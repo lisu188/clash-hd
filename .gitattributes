@@ -319,3 +319,5 @@
 /tools/test_modal_primary_capture.py -text whitespace=cr-at-eol
 /tools/test_modal_primary_surface_audit.py -text whitespace=cr-at-eol
 /tools/test_modal_primary_host.py -text whitespace=cr-at-eol
+
+/tools/test_modal_primary_cursor_regressions.py text eol=lf
