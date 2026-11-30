@@ -11,8 +11,9 @@ written slot rewritten. Claimed booleans are never trusted.
 save_load_roundtrip: slot 0 is saved into slot 7, then slot 7 is reloaded and
 saved into slot 8. The reload must read exactly the first save's bytes, and
 resaving must reproduce the first save except the process-local pointer fields
-the save format copies verbatim (route_extras.POINTER_FIELDS); raw hashes stay
-recorded.
+the save format copies verbatim (route_extras.POINTER_FIELDS) and the map
+cells' animation timers, which the native loader resets
+(route_extras.MAP_CELL_TIMER_FIELDS); raw hashes stay recorded.
 
 turn_advancement: one forced-turn run saves slot 5, calls the native
 nextPlayer until the day word has advanced by one and player 0 is current
@@ -25,7 +26,9 @@ campaign_routes: one forced-campaign run saves slot 3, drives three consecutive
 day transitions and saves slot 4; a forced-save run then reloads slot 4 and
 saves it into slot 2. Each day must return through its banner and release
 wait to player 0, the reload must read exactly the campaign's end save and
-reproduce its state, and the map must keep redrawing after the last day.
+reproduce its state, and the map must keep redrawing after the last day. The
+redraw keeps animation timers in the cells it animates, so the end save
+carries more of them the larger the HD view; the reload has reset them.
 
 A pass is hidden_cdb_host continuity evidence: map entry, saves and turn
 calls are debugger-forced and disclosed. It is not manual input, a played

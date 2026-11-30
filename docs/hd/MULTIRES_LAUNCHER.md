@@ -211,6 +211,17 @@ save/load comparison zeroes only those 2,400 bytes
 (`route_extras.POINTER_FIELDS`, derived from the bounds and fields the code
 uses) and keeps the raw hashes.
 
+The map grid (100 x 100 cells of 14 bytes from game data `+0`, cell (x, y) at
+`1400 * x + 14 * y`) also holds two animation timers per cell, the dwords at
+`+6` and `+10`. Each time the native map redraw (`0x406FA0`) advances an
+animated terrain or object frame in its window, it stores `Time_Now` plus a
+frame delay there. The loader (`0x444490`) zeroes both timers in every cell
+of the loaded map's dimensions (`+0x222E0` and `+0x222E4`) right after it
+reads a save. A save written after map play therefore carries uptime-based
+timers that any reload resets, so the comparison also zeroes those timers
+(`route_extras.MAP_CELL_TIMER_FIELDS`) inside the loaded map. Saves 2, 3
+and 5 of the user's original game carry such timers too.
+
 On Framed 1920x1080 a forced save of slot 0 into slot 7, then a reload of
 slot 7 saved into slot 8, both passed. Each `saveGame` returned 1. The
 reload read exactly the first save's bytes. The two saves differ in 22
@@ -253,6 +264,18 @@ the day word 1 to 4 in 12 calls, each day back at player 0. Days 3 and 4 each
 needed one disclosed right-release override in the eighth iteration, and both
 saves returned 1. A forced save then reloaded the campaign's end slot. Its
 resave had the same normalized state.
+
+Before the timers were normalized, the campaign failed its state check in
+all 12 cells at 2560x1440, 3440x1440 and 3840x2160, and in none of the 20
+narrower cells:
+- Each end save differs from its reload's resave only in those two timers:
+  70, about 148 and about 221 cells respectively.
+- From the slot-0 start the animated cells begin 18 rows below the top of
+  the view, so only views at least 1440 pixels tall reach them.
+- The resave is written at map-loop entry, before the first redraw.
+
+The 12 retained campaigns pass unchanged once the timers are zeroed. This is
+a comparison artifact, not an HD defect.
 
 ### Neutralized failed mouse reads
 
@@ -494,6 +517,30 @@ The existing schedule is 54 minutes of short rungs, then two hours map-idle
 and two hours map-pan: **4h54 per cell, 156h48 for the thirty-two successor cells**, before setup,
 failed attempts and other observations. Visible/manual sessions require
 specific approval under the repository rules.
+
+### Hidden-lane receipt (`matrix_hidden_receipt.py`)
+
+`tools/matrix_hidden_receipt.py` assembles the successor cells' hidden lanes
+from retained farm runs. It is offline: it launches nothing and writes only
+under a new directory in `C:\ClashTests`.
+
+- For each cell it authenticates the candidate bundle in a matrix index
+  directory.
+- For each implemented hidden lane it reads every farm's
+  `lists/<cell>-<lane>*.json`, newest session first. It pins each list's
+  reports, logs and saves as a `matrix_cell_lane_evidence_v1` report and
+  replays it, keeping the first list that passes, or else the newest one.
+- It writes the cell's `matrix_cell_release_manifest_v1`, which
+  `tools/matrix_release_evidence.py` then evaluates independently, and
+  records the evaluator's verdict and failing checks in `receipt.json`.
+
+```powershell
+python -B tools/matrix_hidden_receipt.py --index-root C:/ClashTests/matrix-index-20261103 --farm-root C:/ClashTests/<farm> [--farm-root ...] --output-root C:/ClashTests/<new receipt directory>
+```
+
+Evaluate from a checkout whose `tools/hd_multires_hidden_session.py` has the
+exact bytes that produced the runs (SHA-256 `2755e5a2…`): every replay binds
+sessions to that producer and to the checkout's source closure.
 
 ## Local packaging check
 

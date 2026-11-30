@@ -419,12 +419,13 @@ class CampaignReplayTests(unittest.TestCase):
         self.cases = 0
         self.identity = dict(IDENTITY, resolution=f"{WIDTH}x{HEIGHT}")
 
-    def lane(self, *, resaved=END):
+    def lane(self, *, end=END, resaved=None):
         self.cases += 1
         root = self.root / f"case-{self.cases}"
-        campaign = CampaignRun(root, START)
+        campaign = CampaignRun(root, START, after=end)
         role, request = continuity.SCHEDULE[CAMPAIGN][1]
-        reload = Run(root, role, request, START + timedelta(seconds=300), loaded=END, saved=resaved)
+        reload = Run(root, role, request, START + timedelta(seconds=300), loaded=end,
+                     saved=end if resaved is None else resaved)
         reload.session["identity"] = {key: self.identity[key] for key in continuity.soak.SESSION_IDENTITY_KEYS}
         return root, [campaign, reload]
 
@@ -440,6 +441,24 @@ class CampaignReplayTests(unittest.TestCase):
         # A resave that differs only in process pointers is still the same state.
         checks, failures = self.replay(*self.lane(resaved=flipped(END, POINTER + 1)))
         self.assertTrue(all(value["passed"] for value in checks.values()), failures)
+
+    def test_a_reload_resets_the_end_save_map_cell_animation_timers(self):
+        # The redraw leaves timers in the end save; the native loader zeroes every loaded cell's.
+        dimensions = extras.SAVE_HEADER_BYTES + extras.MAP_DIMENSIONS
+        end = bytearray(END)
+        end[dimensions:dimensions + 8] = (100).to_bytes(4, "little") + (100).to_bytes(4, "little")
+        reset = bytearray(end)
+        for x, y in ((10, 37), (11, 35), (64, 49)):
+            for field in extras.MAP_CELL_TIMER_FIELDS:
+                offset = extras.SAVE_HEADER_BYTES + x * extras.MAP_ROW_BYTES + y * extras.MAP_CELL_BYTES + field
+                end[offset:offset + 4] = (0x01751562 + x).to_bytes(4, "little")
+                reset[offset:offset + 4] = bytes(4)
+        checks, failures = self.replay(*self.lane(end=bytes(end), resaved=bytes(reset)))
+        self.assertTrue(all(value["passed"] for value in checks.values()), failures)
+        # A changed terrain word in one of those cells is still another state.
+        terrain = extras.SAVE_HEADER_BYTES + 10 * extras.MAP_ROW_BYTES + 37 * extras.MAP_CELL_BYTES
+        checks, failures = self.replay(*self.lane(end=bytes(end), resaved=flipped(bytes(reset), terrain)))
+        self.assertEqual({key for key, value in checks.items() if not value["passed"]}, {"state_consistent"}, failures)
 
     def test_each_campaign_check_fails_closed_on_its_own_artifact(self):
         everything = set(continuity.evidence.LANES[CAMPAIGN][1])
