@@ -290,6 +290,20 @@ Scope, not started:
   need per-cell generalization from the candidate recipe, plus a replay
   module with negative fixtures. Expect several days of work.
 
+`tools/matrix_hidden_receipt.py` rebuilds the 32-cell hidden-lane receipt
+offline from the farms' retained lists. The matrix evaluator remains the
+only judge. Two findings come from the 2026-11-30 rebuild:
+- `campaign_routes` had failed `state_consistent` in all 12 cells at
+  2560x1440, 3440x1440 and 3840x2160, and nowhere else. The only differences
+  were per-cell animation timers that the native map redraw (`0x406FA0`)
+  writes and the loader (`0x444490`) zeroes. The state digest now zeroes
+  them as well, inside the loaded map (`route_extras.MAP_CELL_TIMER_FIELDS`).
+  This is not an HD defect; see
+  [the launcher notes](MULTIRES_LAUNCHER.md#hidden-forced-day-of-turns).
+- Telemetry-gap failures in two-hour lanes coincide with the host
+  idle-sleeping during farms. Long re-runs need the host kept awake, and
+  every session must be checked against the sleep and resume events.
+
 The four all-preset source constructors are
 [`classic_all_presets_candidate.py`](../../src/patcher/classic_all_presets_candidate.py),
 [`framed_all_presets_candidate.py`](../../src/patcher/framed_all_presets_candidate.py),

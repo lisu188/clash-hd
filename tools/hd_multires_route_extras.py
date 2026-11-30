@@ -148,12 +148,32 @@ SAVE_BYTES = SAVE_HEADER_BYTES + GAME_DATA_BYTES
 # against 0x1F4 next to loadGame (0x4441FF, 0x444368); the 100 records at
 # +0x7C6EA start where those end, stop at the +0x87D56 table and are bounded
 # by 100. Code reads both fields as object handles (0x456130 tests +0x1CF for
-# null). Only these 2,400 bytes may differ between two saves of one state.
+# null).
 POINTER_FIELDS = ((0x23EE6, 0x2D5, 500, 0x2D1), (0x7C6EA, 0x1D3, 100, 0x1CF))
+# The map grid holds 100 x 100 cells of 14 bytes from game-data offset 0, cell (x, y)
+# at 1400 * x + 14 * y. The loaded map's x and y dimensions follow at +0x222E0 and
+# +0x222E4, and its scroll position at +0x222E8.
+MAP_GRID, MAP_ROW_BYTES, MAP_CELL_BYTES, MAP_DIMENSIONS = 100, 1400, 14, 0x222E0
+# Each cell's dwords at +6 and +10 are animation timers, not map state. The native
+# map redraw (0x406FA0) stores Time_Now plus a frame delay there whenever it advances
+# an animated terrain (+6) or object (+10) frame in its window. The loader (0x444490)
+# zeroes both in every cell of the loaded map's dimensions right after reading a save.
+# A save written after map play therefore carries uptime-based timers that any reload
+# resets; saves the original game wrote carry them too. A larger HD view reaches more
+# animated cells, so more timers differ. Only these timers and the pointer fields above
+# may differ between two saves of one state.
+MAP_CELL_TIMER_FIELDS = (6, 10)
+
+
+def _map_cells(save: bytes) -> tuple[int, int]:
+    """The loaded map's dimensions as the loader bounds them, within the fixed grid."""
+    base = SAVE_HEADER_BYTES + MAP_DIMENSIONS
+    size = [int.from_bytes(save[base + 4 * axis:base + 4 * axis + 4], "little", signed=True) for axis in (0, 1)]
+    return tuple(max(0, min(MAP_GRID, value)) for value in size)
 
 
 def state_digest(save: bytes) -> str:
-    """SHA-256 of one save with every process-local pointer field zeroed."""
+    """SHA-256 of one save with every process-local pointer field and map-cell animation timer zeroed."""
     if len(save) != SAVE_BYTES:
         raise ValueError("A forced save must be exactly the 16-byte name and the whole game-data block.")
     state = bytearray(save)
@@ -161,6 +181,12 @@ def state_digest(save: bytes) -> str:
         for index in range(count):
             offset = SAVE_HEADER_BYTES + base + index * stride + field
             state[offset:offset + 4] = bytes(4)
+    columns, rows = _map_cells(save)
+    for x in range(columns):
+        for y in range(rows):
+            for field in MAP_CELL_TIMER_FIELDS:
+                offset = SAVE_HEADER_BYTES + x * MAP_ROW_BYTES + y * MAP_CELL_BYTES + field
+                state[offset:offset + 4] = bytes(4)
     return hashlib.sha256(bytes(state)).hexdigest()
 
 

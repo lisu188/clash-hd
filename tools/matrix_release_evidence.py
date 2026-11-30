@@ -77,6 +77,15 @@ def _json_reference(ref: Any, base: Path, label: str) -> tuple[Path, bytes, dict
     return path, raw, value
 
 
+def cell_identity(context: dict, cell_id: str, manifest: dict, launcher_sha256: str) -> dict:
+    """The identity every lane report of one freshly authenticated cell must restate."""
+    profile = context["identity"]["profile"]
+    return {**context["identity"], "cell_id": cell_id,
+            "features": dict(manifest["profiles"][profile]["features"]),
+            "launcher_manifest_sha256": launcher_sha256,
+            "source_closure_sha256": matrix.sha(matrix.canonical(context["source_hashes"]).encode("utf-8"))}
+
+
 def _coverage_checks(context: dict, manifest: dict) -> dict:
     from src.launcher import presets
     identity = context["identity"]
@@ -237,11 +246,7 @@ def evaluate_release_manifest(path: Path) -> dict:
         retained_refs.append((release["launcher_manifest"], release_path.parent))
         context = matrix.authenticate_candidate(cell_id, release["candidate"], release_path.parent, manifest,
                                                 repo_root=matrix.ROOT)
-        profile = context["identity"]["profile"]
-        context["identity"] = {**context["identity"], "cell_id": cell_id,
-                               "features": dict(manifest["profiles"][profile]["features"]),
-                               "launcher_manifest_sha256": launcher_ref["sha256"],
-                               "source_closure_sha256": matrix.sha(matrix.canonical(context["source_hashes"]).encode("utf-8"))}
+        context["identity"] = cell_identity(context, cell_id, manifest, launcher_ref["sha256"])
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError, OverflowError, RecursionError) as exc:
         context = {}
         failures.append(f"source context: {type(exc).__name__}: {exc}")
