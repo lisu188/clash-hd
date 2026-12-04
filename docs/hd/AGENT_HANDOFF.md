@@ -63,6 +63,14 @@ and 17 passed the long map pan. Each result binds to the original standard
 candidate and probe. The latest repairs need their own runtime evidence.
 [Standard HD results by profile and resolution](../../reports/hd-multires-hidden-lane-replay-20261204.json)
 
+The standalone Windows launcher prepared the Complete HD 1920×1080 tactical
+candidate `1a163630` from the installed original. Independent prelaunch
+verification checked the deployed executable, probe, metadata, wrapper and
+configuration against the packaged source. This build includes the centered
+castle controls and list. A controlled Peasants-to-map return on its castle
+predecessor encountered a native blit error, which is under investigation.
+[Portable launcher verification](../../reports/hd-complete-castle-tactical-launcher-20261204.json)
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A

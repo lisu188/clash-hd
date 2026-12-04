@@ -1,0 +1,18 @@
+{
+  "schema": "clash_hd_castle_tactical_portable_verification_v1",
+  "launcher_sha256": "6d04452d0f300cc363ebee04d1bb954efe2dbe8ec159c6f02f50ca3c02751815",
+  "packaged_source_inventory_sha256": "538e2df5930d51b5894536b9e55eaf4adef3f0236f141d25fd6f44cdb36c9637",
+  "resources": 98,
+  "package_selftest_sha256": "bc5a0fd80c79b6eb55fceb0e3f174b8ef3199b5b669016b9ff315e04a3f4ef9b",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-tactical-nativepresent-validation",
+  "independent_prelaunch_reconstruction": true,
+  "candidate_sha256": "1a163630af44e4b5dba685b9faf8084f6f9bc55e3f7f821eefe2cd06fd55a912",
+  "probe_sha256": "96fb5640608ea22570b1c97c43ced329628cf3d1f27c460acdcc1c53dc17cada",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "manifest_sha256": "87de4cea89f57ff5959f1ae70ef75d95524eba7f955995a92828cd2850876540",
+  "map_selections": 96,
+  "current_tactical_selections": 4,
+  "earlier_tactical_selection_verified": true,
+  "game_started": false
+}
