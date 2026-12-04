@@ -17,6 +17,13 @@ MINIMAP_BOUNDS_REVISION = "hd_multires_minimap_bounds_v1"
 MODAL_WIDGETS_REPAIR_REVISION = "hd_multires_modal_widgets_repairs_v2"
 BATTLE_INPUT_REVISION = "expanded_battle_edge_native_input_v1"
 BATTLE_FRAMED_REVISION = "expanded_battle_framed_map_v1"
+BATTLE_FRAMED_1080_REVISION = "expanded_battle_framed_1080_v1"
+# The suffix and revision identify the exact tactical constructor for each cell.
+BATTLE_RECIPES = {
+    ("classic", "1280x720"): ("-edgecontrols-nativeinput-validation", BATTLE_INPUT_REVISION),
+    ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
+    ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
+}
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
@@ -105,14 +112,18 @@ def multires_revision(renderer: str, stage: str | None) -> str:
     return HD_MULTIRES_REVISION
 
 
-def battle_stage(renderer="classic") -> str:
-    _require(renderer in ("classic", "framed"), "unsupported_stage", "Expanded battle requires Classic or Framed.")
-    base = importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + "-edgecontrols-nativeinput"
-    return base + ("-framedmap-validation" if renderer == "framed" else "-validation")
+def battle_stage(renderer="classic", resolution="1280x720") -> str:
+    recipe = BATTLE_RECIPES.get((renderer, resolution))
+    _require(recipe is not None, "unsupported_stage", f"No expanded battle recipe for {renderer} at {resolution}.")
+    return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + recipe[0]
 
 
 def is_battle_selection(renderer, resolution, stage):
-    return renderer in ("classic", "framed") and resolution == "1280x720" and stage == battle_stage(renderer)
+    return stage is not None and (renderer, resolution) in BATTLE_RECIPES and stage == battle_stage(renderer, resolution)
+
+
+def battle_resolution(renderer, stage):
+    return next((size for profile, size in BATTLE_RECIPES if profile == renderer and is_battle_selection(profile, size, stage)), None)
 
 
 def is_multires_selection(renderer: str, resolution: str, stage: str | None = None) -> bool:
@@ -246,7 +257,7 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
             selected_stage = stage or multires_stage(renderer)
             selected_revision = multires_revision(renderer, selected_stage)
             if battle:
-                selected_revision = BATTLE_FRAMED_REVISION if renderer == "framed" else BATTLE_INPUT_REVISION
+                selected_revision = BATTLE_RECIPES[renderer, resolution][1]
         return DisplayPlan(renderer, resolution, selected_stage, selected_revision, width, height,
                            scaling_mode, minimap, (profile.off_x, profile.off_y), terrain, full, coverage, partial,
                            bands, cells, minimap_anchor, len(encoded), _digest(encoded),

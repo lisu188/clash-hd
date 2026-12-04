@@ -23,7 +23,7 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
-from src.display_plan import HD_MULTIRES_RESOLUTIONS, battle_stage, is_battle_selection, latest_repair_stage
+from src.display_plan import BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS, battle_stage, is_battle_selection, latest_repair_stage
 
 
 STATUS_BADGES = {
@@ -52,7 +52,7 @@ TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
 
 class LauncherApp:
     def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_repairs: bool = False,
-                 initial_battle: bool = False) -> None:
+                 initial_battle: bool = False, initial_resolution: str | None = None) -> None:
         self.settings = settings_mod.load_settings()
         initial_profile = initial_profile or self.settings["last_profile"]
         if initial_profile not in PROFILE_NAMES:
@@ -83,7 +83,7 @@ class LauncherApp:
         if saved_resolution not in {option.key for option in self.options}:
             saved_resolution = presets.default_key(self.manifest)
         self.profile_var = tk.StringVar(value=initial_profile)
-        self.resolution_var = tk.StringVar(value="1280x720" if initial_battle else saved_resolution)
+        self.resolution_var = tk.StringVar(value=(initial_resolution or "1280x720") if initial_battle else saved_resolution)
         self.repairs_var = tk.BooleanVar(value=initial_repairs)
         self.battle_var = tk.BooleanVar(value=initial_battle)
         self._build_widgets()
@@ -236,7 +236,7 @@ class LauncherApp:
                                              command=lambda: self.battle_var.set(False))
         self.repairs_toggle.grid(row=5, column=0, columnspan=2, sticky="w", pady=self._px(3))
         self.battle_toggle = ttk.Checkbutton(graphics, variable=self.battle_var,
-                                             text="Expanded tactical battle (1280×720)",
+                                             text="Expanded tactical battle",
                                              command=lambda: self.repairs_var.set(False))
         self.battle_toggle.grid(row=6, column=0, columnspan=2, sticky="w", pady=self._px(3))
 
@@ -492,7 +492,8 @@ class LauncherApp:
             if not display.map_geometry_available:
                 detail = "Diagnostic stage: expanded map geometry is not established by this patch selection."
             if is_battle_selection(renderer, plan.resolution, plan.stage):
-                detail = "Native combat with up to 17 columns, seven rows, and edge-anchored commands."
+                columns = 20 if plan.resolution == "1920x1080" else 17
+                detail = f"Native combat with up to {columns} columns, seven rows, and edge-anchored commands."
             self.display_label.configure(text=f"Next launch: {renderer} {plan.resolution} [{info['status']}]. " + detail)
             self._plan_valid = True
             if hasattr(self, "viewport_label"):
@@ -523,13 +524,13 @@ class LauncherApp:
         resolution = self._current_resolution_key()
         eligible = resolution in HD_MULTIRES_RESOLUTIONS
         use_repairs = eligible and self.repairs_var.get()
-        battle_eligible = resolution == "1280x720" and self.profile_var.get() in ("classic", "framed")
+        battle_eligible = (self.profile_var.get(), resolution) in BATTLE_RECIPES
         use_battle = battle_eligible and self.battle_var.get()
         self.repairs_toggle.configure(state="normal" if eligible and not use_battle else "disabled")
         self.battle_toggle.configure(state="normal" if battle_eligible and not use_repairs else "disabled")
         stage = latest_repair_stage(self.profile_var.get()) if use_repairs else None
         if use_battle:
-            stage = battle_stage(self.profile_var.get())
+            stage = battle_stage(self.profile_var.get(), resolution)
         return self._backend().plan_candidate(
             resolution=resolution,
             stage=stage,
@@ -686,13 +687,15 @@ class LauncherApp:
         self.root.destroy()
 
 
-def start_gui(initial_profile: str | None = None, *, initial_repairs: bool = False, initial_battle: bool = False) -> int:
+def start_gui(initial_profile: str | None = None, *, initial_repairs: bool = False, initial_battle: bool = False,
+              initial_resolution: str | None = None) -> int:
     if not settings_mod.acquire_lock(pid_alive=core.pid_alive):
         print("Another Clash95 HD launcher instance is already running.")
         return 1
     try:
         root = tk.Tk()
-        app = LauncherApp(root, initial_profile=initial_profile, initial_repairs=initial_repairs, initial_battle=initial_battle)
+        app = LauncherApp(root, initial_profile=initial_profile, initial_repairs=initial_repairs,
+                          initial_battle=initial_battle, initial_resolution=initial_resolution)
         root.protocol("WM_DELETE_WINDOW", app.on_close)
         root.mainloop()
     finally:
