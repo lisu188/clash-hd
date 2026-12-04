@@ -1162,3 +1162,6 @@
 /probes/cdb/soak/hd_multires_pan_retry_extra.cdb text eol=lf
 /probes/cdb/soak/hd_multires_pan_press_extra.cdb text eol=lf
 /probes/cdb/soak/hd_multires_pan_steady_extra.cdb text eol=lf
+/tools/check_battle_line_replay_v2.py text eol=lf
+/tools/check_battle_line_replay_v2_cpu.py text eol=lf
+/tools/check_battle_effect_sprite_cpu.py text eol=lf
