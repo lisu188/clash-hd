@@ -56,6 +56,13 @@ sample interval by enough to fail the liveness requirement. The three
 sessions closed their owned processes. Their raw reports and separate
 candidate identities are recorded in the [endurance measurements](../../reports/hd-multires-endurance-20261204.json).
 
+For the earlier standard HD recipe, all 32 profile and resolution combinations
+passed replay of the retained resolution, save/load, turn and campaign evidence.
+Of those 32, 24 passed the short endurance ladder, 14 passed the long map idle,
+and 17 passed the long map pan. Each result binds to the original standard
+candidate and probe. The latest repairs need their own runtime evidence.
+[Standard HD results by profile and resolution](../../reports/hd-multires-hidden-lane-replay-20261204.json)
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A
