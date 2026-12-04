@@ -8,6 +8,9 @@ from action_bar_surface_audit import compare_cells, load_sprites, audit_summary,
 from cdb_surface_dump_to_png import convert
 from hd_layout_asset_composition import Sprite
 from src.patcher import hd_multires_candidate as multires
+from src.patcher.hd_multires_complete_primary import STAGE as CASTLE_PRIMARY_STAGE
+from src.patcher.hd_multires_complete_peasants import STAGE as PEASANTS_STAGE
+from src.patcher.hd_multires_complete_peasants_list import STAGE as PEASANTS_LIST_STAGE
 from src.display_plan import latest_repair_stage, multires_repair_stage
 
 
@@ -57,6 +60,12 @@ class ActionBarAuditTests(unittest.TestCase):
                     self.assertEqual([c["exact_source_match"] for c in cells], [profile != "classic"] * 6)
                     with self.assertRaises(ValueError):
                         compare_cells(raw, width, height, self.sprites, stage=stage + "-unknown")
+        for stage in (CASTLE_PRIMARY_STAGE, PEASANTS_STAGE, PEASANTS_LIST_STAGE):
+            with self.subTest(stage=stage):
+                cells = compare_cells(raw,width,height,self.sprites,stage=stage)
+                self.assertEqual([cell["exact_source_match"] for cell in cells],[True]*6)
+                with self.assertRaises(ValueError):
+                    compare_cells(raw,width,height,self.sprites,stage=stage+"-unknown")
 
     def test_partial_overwrite_reports_exact_surviving_rows_without_pass(self):
         raw = self.frame(1024, 768)
