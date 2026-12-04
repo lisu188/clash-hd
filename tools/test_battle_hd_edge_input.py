@@ -14,6 +14,7 @@ from src.patcher import battle_hd_edge_input as battle
 from src.patcher import battle_hd_edge_controls as edge
 from src.patcher import battle_hd_framed as framed_battle
 from src.patcher import battle_hd_complete_facilities_list as facilities, battle_hd_complete_v2
+from src.patcher import battle_hd_complete_mouse as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -33,6 +34,8 @@ class BattleSelection(unittest.TestCase):
                 complete = run.build_plan(run.parse_args(["--battle-hd", "--profile", "completehd", "--dry-run"]))
                 legacy = run.build_plan(run.parse_args(["--stage", battle_hd_complete_v2.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                previous = run.build_plan(run.parse_args(["--stage", facilities.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
             self.assertFalse(candidates.exists())
         self.assertEqual((plan.renderer, plan.resolution, plan.stage), ("classic","1280x720",battle.STAGE))
         self.assertEqual(plan.candidate_dir.relative_to(plan.candidates_root).parts,
@@ -49,9 +52,12 @@ class BattleSelection(unittest.TestCase):
         self.assertNotEqual(hd.stage, framed.stage)
         self.assertTrue(run.core.display_for_plan(hd).bounded_world_renderer)
         self.assertEqual((complete.renderer, complete.resolution, complete.stage),
-                         ("completehd", "1920x1080", facilities.STAGE))
+                         ("completehd", "1920x1080", current_tactical.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
+                         ("battle", current_tactical.REVISION, "1920x1080"))
+        self.assertEqual(previous.candidate_dir.relative_to(previous.candidates_root).parts,
                          ("battle", facilities.REVISION, "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(previous).recipe_revision, facilities.REVISION)
         self.assertEqual(legacy.candidate_dir.relative_to(legacy.candidates_root).parts,
                          ("battle", battle_hd_complete_v2.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(legacy).recipe_revision, battle_hd_complete_v2.REVISION)

@@ -9,7 +9,7 @@ import sys
 
 import core
 from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FACILITIES_REVISION,
-    BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
+    BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
@@ -61,7 +61,8 @@ def _builder(profile, stage=None):
         module = {BATTLE_INPUT_REVISION: "battle_hd_edge_input", BATTLE_FRAMED_REVISION: "battle_hd_framed",
                   BATTLE_FRAMED_1080_REVISION: "battle_hd_1080",
                   BATTLE_COMPLETE_1080_REVISION: "battle_hd_complete_v2",
-                  BATTLE_COMPLETE_FACILITIES_REVISION: "battle_hd_complete_facilities_list"}[expected]
+                  BATTLE_COMPLETE_FACILITIES_REVISION: "battle_hd_complete_facilities_list",
+                  BATTLE_COMPLETE_MOUSE_REVISION: "battle_hd_complete_mouse"}[expected]
         component = importlib.import_module("src.patcher." + module)
         if component.REVISION != expected or component.STAGE != stage or component.RESOLUTIONS != (size,):
             raise core.LauncherError("Experimental battle recipe identity differs.")
