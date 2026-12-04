@@ -1,0 +1,224 @@
+{
+  "schema": "hd_multires_hidden_endurance_and_current_source_20261204_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "hidden_endurance": {
+    "evidence_class": "hidden_cdb_host",
+    "evaluator_source_sha256": "7b0c9bd450fc37d380b487bb2585790546b9cc98d30126ef19c019fdc2bf7528",
+    "matrix_policy_source_sha256": "58d141de38bb9b72c515378a9fd6b112645958281c51e9030c6f82b3ad022a8b",
+    "soak_grader_source_sha256": "710ccbb7ce3461730fb4b55e7b60e1ed505fb65c8ebd19af0333ff85d20e508e",
+    "source_pins_sha256": "4e1298f08885dd48996d5e055b38528832432987d86295475f2b96a58ca00d0e",
+    "source_pins_rechecked_after_every_evaluation": true,
+    "fixed_max_sample_gap_seconds": 5,
+    "system_sleep_resume_events_during_two_hour_sessions": 0,
+    "producer_sha256": "2755e5a27d0afc55d9b32e8390c981c01d00c52eeab063e364f2e4931c796d3a",
+    "sessions": [
+      {
+        "cell": "completehd/1280x720",
+        "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-validation",
+        "recipe_revision": "hd_multires_v1",
+        "candidate_sha256": "582307253c706ef0cb80fb314e77fd66cd28c8c712110bd86741a4e313faac00",
+        "probe_sha256": "fbcd0fa1285fd7901083edd9697375e1862dffa10dcac9a8cb3de722b0a75c6f",
+        "session": "session-20261204-101537-6ce1cf5f",
+        "session_report_sha256": "c8e078494f605a2b8b76fbd7a8f2442c219ce4a373dc1b4098b3ddb762e7ff63",
+        "cdb_log_sha256": "42bc76eb90c25455f63cbde007c05c655ad28d5029b8ffe73217bfe6419e1f42",
+        "lane": "long_map_idle",
+        "route": "map-idle",
+        "started_at": "2026-12-04T09:15:37.445700+00:00",
+        "finished_at": "2026-12-04T11:17:09.622058+00:00",
+        "requested_seconds": 7200,
+        "measured_map_host_seconds": 7200.0,
+        "requested_ticks": 460800,
+        "elapsed_ticks": 460802,
+        "end_hits": 223015,
+        "heartbeats": 107,
+        "pan_events": 0,
+        "frames": 121,
+        "final_indexed_frame_sha256": "f174c98416037e001128fd6b028240c4ab2cf4988060cc425d5dff74318e07ee",
+        "samples": 7201,
+        "gaps_above_five_seconds": 1,
+        "max_gap_seconds": 7.125,
+        "gap_elapsed_seconds": [
+          6828.078,
+          6835.203
+        ],
+        "session_diagnostic_passed": true,
+        "live_saves_unchanged": true,
+        "launch_artifacts_unchanged": true,
+        "cleanup": {
+          "task_job_drained": true,
+          "all_handles_closed": true,
+          "cleanup_verified": true,
+          "errors": []
+        },
+        "release_manifest_sha256": "30519803ea6110dc6dcfe63a3dfb0c40b69b43ef94ab42236a86a9e145a97e1d",
+        "release_evaluation_sha256": "9258ca0055aaee1162ada054f47a1a1dc5d03ea8d72d6124f54668ac1f4041fa",
+        "candidate_authentication_passed": true,
+        "lane_passed": false,
+        "checks": {
+          "route_completed": true,
+          "process_liveness": false,
+          "render_integrity": true,
+          "process_growth": true,
+          "clean_stop": true
+        },
+        "failures": [
+          "soak lane is not an affirmative report",
+          "telemetry has a gap, does not start with the route or stops before its end",
+          "source-artifact check failed: process_liveness"
+        ],
+        "ordered_sessions": [
+          "session-20261204-101537-6ce1cf5f"
+        ]
+      },
+      {
+        "cell": "classic/1280x720",
+        "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-classic-hd-multires-validation",
+        "recipe_revision": "hd_multires_v1",
+        "candidate_sha256": "a654db0f586d2eea05a9aef1117b60399be150251ae5e3725c2145785533fde1",
+        "probe_sha256": "d4e634ec3967e1eaebb21afc39c1d65eda010a2cd18b1beae576f6d87b247ecf",
+        "session": "session-20261204-101611-e867c6a2",
+        "session_report_sha256": "1cb6f20e8604f9c24ed372ba7e14688782724295d334e779bdda4eeba5608f00",
+        "cdb_log_sha256": "9299a47aa65000a5fd7e4066e0e5ec221e5d05f1af8494d8d6a296804ba296ee",
+        "lane": "long_map_idle",
+        "route": "map-idle",
+        "started_at": "2026-12-04T09:16:11.165109+00:00",
+        "finished_at": "2026-12-04T11:17:10.508414+00:00",
+        "requested_seconds": 7200,
+        "measured_map_host_seconds": 7199.953,
+        "requested_ticks": 460800,
+        "elapsed_ticks": 460802,
+        "end_hits": 222734,
+        "heartbeats": 108,
+        "pan_events": 0,
+        "frames": 121,
+        "final_indexed_frame_sha256": "c18e831e69a956ce4db30efa6270d3efb9469fad573369b50d97527636f93fd3",
+        "samples": 7200,
+        "gaps_above_five_seconds": 1,
+        "max_gap_seconds": 6.797,
+        "gap_elapsed_seconds": [
+          6827.14,
+          6833.937
+        ],
+        "session_diagnostic_passed": true,
+        "live_saves_unchanged": true,
+        "launch_artifacts_unchanged": true,
+        "cleanup": {
+          "task_job_drained": true,
+          "all_handles_closed": true,
+          "cleanup_verified": true,
+          "errors": []
+        },
+        "release_manifest_sha256": "d8a104251c70d1ad4bce83cda93b164de12a105eb663129a8cdcd80d25c422e4",
+        "release_evaluation_sha256": "a53e55c15908572165c5f1b3d9357e52f7b46c4b1b52630027d3787866c5fb55",
+        "candidate_authentication_passed": true,
+        "lane_passed": false,
+        "checks": {
+          "route_completed": true,
+          "process_liveness": false,
+          "render_integrity": true,
+          "process_growth": true,
+          "clean_stop": true
+        },
+        "failures": [
+          "soak lane is not an affirmative report",
+          "telemetry has a gap, does not start with the route or stops before its end",
+          "source-artifact check failed: process_liveness"
+        ],
+        "ordered_sessions": [
+          "session-20261204-101611-e867c6a2"
+        ]
+      },
+      {
+        "cell": "completehd/1920x1080",
+        "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-validation",
+        "recipe_revision": "hd_multires_v1",
+        "candidate_sha256": "9af7c78a1bf6f033ed3e1bf3ce783cba40601ad1bed78ce0647832bc4dd24fa0",
+        "probe_sha256": "6315a76bd1cd561f55eba2009bf0446dd971c281c6780f170242c7f02a14e995",
+        "session": "session-20261204-115230-1b3f87e6",
+        "session_report_sha256": "9481ff85ade467c1d7f20f5740311f445c549863bea7f1efe365bf1d73548543",
+        "cdb_log_sha256": "116d02213ad3fe1b006d1f46bab869c037839fe6882d28f7b0afd9a121ebac4e",
+        "lane": "short_soak_ladder",
+        "route": "map-pan",
+        "started_at": "2026-12-04T10:52:30.270675+00:00",
+        "finished_at": "2026-12-04T11:23:59.608171+00:00",
+        "requested_seconds": 1800,
+        "measured_map_host_seconds": 1800.218,
+        "requested_ticks": 115200,
+        "elapsed_ticks": 115203,
+        "end_hits": 18172,
+        "heartbeats": 8,
+        "pan_events": 179,
+        "frames": 31,
+        "final_indexed_frame_sha256": "e8367f556748e9d9eb2b58bae4f7f66d2b1b71f9c92ca1f6b5450aac713f40e2",
+        "samples": 1801,
+        "gaps_above_five_seconds": 1,
+        "max_gap_seconds": 7.344,
+        "gap_elapsed_seconds": [
+          1018.031,
+          1025.375
+        ],
+        "session_diagnostic_passed": true,
+        "live_saves_unchanged": true,
+        "launch_artifacts_unchanged": true,
+        "cleanup": {
+          "task_job_drained": true,
+          "all_handles_closed": true,
+          "cleanup_verified": true,
+          "errors": []
+        },
+        "release_manifest_sha256": "b8dd053fabef1997bd7058969b720fb5797f3475791f61e5de3c4a0544bb2e78",
+        "release_evaluation_sha256": "d7438f7429a8f57276143e7e34c53e2bfb06a9ec8485548f718fc6b239f61971",
+        "candidate_authentication_passed": true,
+        "lane_passed": false,
+        "checks": {
+          "ordered_ladder_completed": true,
+          "process_liveness": false,
+          "render_integrity": true,
+          "process_growth": true,
+          "clean_stop": true
+        },
+        "failures": [
+          "soak lane is not an affirmative report",
+          "telemetry has a gap, does not start with the route or stops before its end",
+          "source-artifact check failed: process_liveness"
+        ],
+        "ordered_sessions": [
+          "session-20261104-071228-0b3e7237",
+          "session-20261104-071640-b5f850ac",
+          "session-20261104-072047-5e2a4525",
+          "session-20261104-073243-4d2ea551",
+          "session-20261204-115230-1b3f87e6"
+        ]
+      }
+    ],
+    "limit": "Map entry and pan were debugger-forced on hidden desktops. Each release evaluation reauthenticated its own frozen v1 candidate and independently replayed the pinned files. The five-row pan ladder includes four historical qualifying rows."
+  },
+  "current_launcher_source": {
+    "cell": "modalwidgets/1920x1080",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-repairs-v2-validation",
+    "recipe_revision": "hd_multires_modal_widgets_repairs_v2",
+    "candidate_sha256": "ad84cf91eb375b6e67ad516b3ef891c9e7a35e491c79c93fe253be2e1e95e8b3",
+    "metadata_sha256": "7df0b31871f263e20ce43c02841fa784959ec4d28f82eeae5b037e4942598c01",
+    "probe_sha256": "e502f5862430e37e666eba6569b175ae8866bd4f72b6de22acfab547a04a7e5c",
+    "source_closure_sha256": "193c7a7ee295f4dc6b4463c2b09424f94dbb183a8a373abf45cbf863bb97b8ec",
+    "launcher_manifest_sha256": "dc8d4399de7aa08f3f1f3888ce683370c44913fffe5174a708bed69a579f7583",
+    "qualification_bundle_sha256": "1ddb2841ecfd231f0a49890bad83154866b764002fffdd6dd5a57fe756c6ca0e",
+    "source_authentication_sha256": "43306ebacd9f64a8bc4793f4b5368eb4048213864c20d77180abba8e1e91233e",
+    "source_authentication_passed": true,
+    "native_lane_results_included": false
+  },
+  "release_accepted": false,
+  "stable_stage_should_change": false,
+  "current_completehd_preparation": {
+    "cell": "completehd/1920x1080",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-validation",
+    "recipe_revision": "hd_multires_minimap_bounds_v1",
+    "candidate_sha256": "48e2aa4635896b87f3b66101213cc67c0e971a46dbb8136a7411d04104b64216",
+    "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+    "source_closure_sha256": "bf9c7d95c4b9ec5136ba1a4a91287706f21f0890ad722d18997fd00aac7e8f7c",
+    "metadata_sha256": "670f3268319afc9f0d272a0d4559b15d438343347faa5a96bc39bd2064655fbf",
+    "source_authentication_passed": true,
+    "normal_preparation_cli_report_sha256": "b6e10b817ed7f3f1ef40a53ae83fefe643c36aabc545e4f8a4f7555b2880ffe3",
+    "native_lane_results_included": false
+  }
+}

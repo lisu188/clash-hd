@@ -1,5 +1,22 @@
 # Ordinary-map native runtime driver
 
+## Complete HD 1080p mouse read on December 4, 2026
+
+The experimental `hd_multires_mouse_poll_v1` stage clears the 16-byte
+mouse packet when DirectInput reports a failed read. It keeps successful
+packets intact and preserves the game's original reacquisition branch.
+Twelve CPU cases checked the native copies, registers and stack at two
+code locations.
+
+On the Windows private desktop, both the unchanged game and candidate
+`a6eaf8e9…` returned `0x80040154` from mouse creation and
+`0x80070005` from keyboard acquisition. Neither reached a mouse read on
+that desktop. In a separate controlled map run the candidate loaded the
+explored 100×100 save with all four frame edges, the footer, six action
+buttons and the minimap outline intact. [Input measurements](../../reports/hd-complete-mouse-poll-1080-20261204.json)
+
+## September 2026 native map driver
+
 As of 2026-09-26, `tools/resolution_playability.py` integrates the measured
 planner, paused decoder and owned native-phase controller. The fifth retained
 game run proves one controlled native selection dispatch: the real handler

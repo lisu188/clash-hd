@@ -50,6 +50,12 @@ metadata file and 32,417,562-byte probe. The release checker resolves the
 same explicit stage as the launcher. Each hidden session must still match
 that candidate, probe and source closure.
 
+Two 1280×720 standard-map idle runs reached their two-hour endpoints, and
+a Complete HD 1920×1080 pan reached 30 minutes. Each run missed one process
+sample interval by enough to fail the liveness requirement. The three
+sessions closed their owned processes. Their raw reports and separate
+candidate identities are recorded in the [endurance measurements](../../reports/hd-multires-endurance-20261204.json).
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A

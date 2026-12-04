@@ -1,0 +1,143 @@
+{
+  "schema": "clash_hd_complete_mouse_poll_1080_v1",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-mousepoll-validation",
+  "recipe_revision": "hd_multires_mouse_poll_v1",
+  "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "candidate_sha256": "a6eaf8e9731fc771fa5c9df07ed98219d9e443a571697d8626b533aaa679b248",
+  "probe_sha256": "e47ca75f128666184619b5850067910e007df6adea3eaf2493886a67c5e85a25",
+  "cell_id": "completehd/1920x1080",
+  "patch": {
+    "native_routine_sha256": "a14789c5b210ada15278f2f6bd1d08864244f7280b662eb54127383e79aa9074",
+    "scope": "Clear the 16-byte mouse packet only when native GetDeviceState returns a negative HRESULT. Preserve the native acquisition branch and successful packets."
+  },
+  "cpu": {
+    "scenarios": 12,
+    "placements": 2,
+    "results": [
+      "S_OK",
+      "S_FALSE",
+      "DIERR_NOTACQUIRED",
+      "E_FAIL",
+      "DIERR_INPUTLOST with successful reacquire",
+      "DIERR_INPUTLOST with failed reacquire"
+    ],
+    "checked": [
+      "caller's 16-byte packet",
+      "native acquisition calls",
+      "copied game axes and buttons",
+      "saved registers and stack"
+    ]
+  },
+  "hidden_map": {
+    "receipt": {
+      "local_run": "completehd-1920x1080-1f04d1a445e4",
+      "report_sha256": "d7ee0417b2f5ab4770ecb37cac7996518f5a2ceb8c1a56c44e61e9d7b56f13f6",
+      "log_sha256": "1fd9696e9a9adf1072c9198a66cdc4e161eca80c92857df193a9f3fd16448981"
+    },
+    "initial_image_verified": true,
+    "map": [
+      100,
+      100
+    ],
+    "scroll": [
+      11,
+      17
+    ],
+    "frame_sha256": "314f4a7980c36b23a3d881bf12f1eaf2aacd1ddddc1bbf5a89b11e1a66caa4e8",
+    "png_sha256": "5cc5cfd8d31427d1c1f9093f2f39745819f0a9833e42f2d318c07556e4ede38b",
+    "backend": {
+      "mouse_ready": 0,
+      "mouse_device_present": false,
+      "keyboard_ready": 1,
+      "keyboard_device_present": true,
+      "controlled_native_poll": false
+    },
+    "edge_errors": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "footer_exact": true,
+    "exact_buttons": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "minimap_outline": {
+      "rect": [
+        1702,
+        56,
+        1761,
+        90
+      ],
+      "pixels": 186,
+      "mismatches": 0,
+      "distinguishable_edges": true,
+      "matched": true
+    },
+    "method": "Debugger-selected isolated slot 5. The owned Windows private desktop uses the nonpresenting proxy."
+  },
+  "windows_initialization": {
+    "repaired_capture": {
+      "local_run": "observe-device-create-289db62b19ca",
+      "report_sha256": "e114695882dfd29f59f405a640d53d175875f6eb6437f880220dfb3a6936e534",
+      "log_sha256": "a54195067c5763f39588cf215c4936ed0bdc714b92ce028add26205d31ee77c6"
+    },
+    "retail_capture": {
+      "local_run": "observe-device-create-b0ae679143c8",
+      "report_sha256": "e51c2aefe8053533da6ed474f093110fa6bda52cdd1d866f31ecd0c0a4098958",
+      "log_sha256": "8ea7816d277a8fde5634ae80f88926d51db3be13484771b5770b47c1ba3337de"
+    },
+    "events": [
+      {
+        "step": "interface",
+        "hresult": "00000000",
+        "mouse_present": false,
+        "keyboard_present": false
+      },
+      {
+        "step": "mouse_create",
+        "hresult": "80040154",
+        "mouse_present": false,
+        "keyboard_present": false
+      },
+      {
+        "step": "keyboard_create",
+        "hresult": "00000000",
+        "mouse_present": false,
+        "keyboard_present": true
+      },
+      {
+        "step": "keyboard_format",
+        "hresult": "00000000",
+        "mouse_present": false,
+        "keyboard_present": true
+      },
+      {
+        "step": "keyboard_coop",
+        "hresult": "00000000",
+        "mouse_present": false,
+        "keyboard_present": true
+      },
+      {
+        "step": "keyboard_acquire",
+        "hresult": "80070005",
+        "mouse_present": false,
+        "keyboard_present": true
+      }
+    ],
+    "method": "Passive debugger observation of the original COM call returns. Both builds used the same proxy, isolated asset copy and private-desktop mode."
+  },
+  "limits": {
+    "native_failed_mouse_read_verified": false,
+    "human_input_verified": false,
+    "launcher_registered": false,
+    "promotion_ready": false
+  }
+}
