@@ -1,0 +1,79 @@
+{
+  "schema": "hd_modal_widgets_v2_retained_parent_cpu_v1",
+  "profile": "modalwidgets",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-repairs-v2-validation",
+  "recipe_revision": "hd_multires_modal_widgets_repairs_v2",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "relocation_deltas": [
+    0,
+    196608
+  ],
+  "method": "Hash-pinned retained bounded-v1 executable. Apply authenticated minimap relocation, then the pinned bounds edits and guarded modal-return continuation. Check edge instructions and emulate the return code in each rebase.",
+  "evidence_scope": "Component-level byte and guarded CPU replay; separate final issuers provide original-to-image probes and runtime evidence.",
+  "cells": [
+    {
+      "resolution": "1024x768",
+      "bounded_v1_sha256": "ad8a47bcb39e7be51e3333d1ce51617821cd843791f7a27826b2c3fb3b195818",
+      "bounds_sha256": "24d5af1ae761a1f6ff3c6be41c0ea0fd3856ab09653f7b3fe1833489bb3577a4",
+      "candidate_sha256": "8e81e88807529fa6cec590f5344868450774f79d571c59c2dec4a8cad78f3098",
+      "bounds_edits_checked": 3,
+      "guarded_x86_cases": 8
+    },
+    {
+      "resolution": "1280x720",
+      "bounded_v1_sha256": "f4f1e67686db77ccb78d921d8856118c5d7d438ba03182f5f8dacb6ae6743b2c",
+      "bounds_sha256": "d14645f1fa1f25cd17a7287994ea3add643cc6693d8a800a56f5ec428347cdbd",
+      "candidate_sha256": "f1fc5fbae707f21e40b5f0e238ee4eed8c614f0f95e7c10279d9935cf72ece54",
+      "bounds_edits_checked": 3,
+      "guarded_x86_cases": 8
+    },
+    {
+      "resolution": "1280x960",
+      "bounded_v1_sha256": "4b123445ad5a979adeb22374bc06b8a3042dcb0a148cfca2bc996cbccee682c2",
+      "bounds_sha256": "250be099385d0a534b7d22b03a1d59d451c2dd5269ea3ed522d90ecc8615fc7a",
+      "candidate_sha256": "c0b01670348547e5fb4cbc936dd60fe469e6dad78d7e560afe25e712dd44f08c",
+      "bounds_edits_checked": 3,
+      "guarded_x86_cases": 8
+    },
+    {
+      "resolution": "1366x768",
+      "bounded_v1_sha256": "3f630d94f39f58ee0a2453c471e9e4412ffa08f4556c79929403bad05ee3df16",
+      "bounds_sha256": "842de4786141c392e84dfd4e4eaa9028c93051a4c16cba4d9f8f5d0e4ba0cb97",
+      "candidate_sha256": "6369099d196ac394f7c1129c081011fef1cfe9a8b27720ad1ac8ae60d1946e55",
+      "bounds_edits_checked": 3,
+      "guarded_x86_cases": 8
+    },
+    {
+      "resolution": "1920x1080",
+      "bounded_v1_sha256": "10e68bce1b07c4d8eaa2ae20b92c77f57239c2f19a5de7ba6f32be014360483f",
+      "bounds_sha256": "698582be75deed556d6d66bfaf9fa0b007ddb5652dc630333681d592e326f742",
+      "candidate_sha256": "ad84cf91eb375b6e67ad516b3ef891c9e7a35e491c79c93fe253be2e1e95e8b3",
+      "bounds_edits_checked": 3,
+      "guarded_x86_cases": 8
+    },
+    {
+      "resolution": "2560x1440",
+      "bounded_v1_sha256": "b9f59802c27f3d40eb4ebfe3fc7433ed892221e0a41ae80365d09774f1258df8",
+      "bounds_sha256": "af277ead3f1f74a23bfddd42b068ac30f17d468bd73b01a26b89a4d7b71f538b",
+      "candidate_sha256": "954fe1c994ad50d72a96424554df874b6c0ea1822f3a49220fdc4d685bbd1bbe",
+      "bounds_edits_checked": 3,
+      "guarded_x86_cases": 8
+    },
+    {
+      "resolution": "3440x1440",
+      "bounded_v1_sha256": "5702113d84b9b749f7376457911fb5d7dd1dfb45863af99a996609ae0aee7630",
+      "bounds_sha256": "4b4afdd5a29d1f5e8bf8c8181c3e9c9b80625e5b0a75df2eb0d6094930cb203b",
+      "candidate_sha256": "4d672235b7292bfada992ed8831be648e79177bc7e0c5c93032bc4f8c282a3b3",
+      "bounds_edits_checked": 3,
+      "guarded_x86_cases": 8
+    },
+    {
+      "resolution": "3840x2160",
+      "bounded_v1_sha256": "e6d5c5e8f9f30c40677fbdc94f9a36868afc488dde3abf9ee888fcc4e2f32f43",
+      "bounds_sha256": "cc480f7fe5bf83cb31321ab7360d225748a56d3fd604211f7610b28629051f82",
+      "candidate_sha256": "998c34545acf51111d97d26f96e96b9f30e6519248cdbf702f07b06ae6b5f920",
+      "bounds_edits_checked": 3,
+      "guarded_x86_cases": 8
+    }
+  ]
+}
