@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Assemble the manual DirectInput proof manifest from an approved VM run.
 
-The HD mod is mechanically complete; the only remaining completion work is
-capturing *real* visible mouse-click evidence for the five required targets and
-feeding it to the promotion-decision tools (see
-``reports/hd_completion_certainty.md``). This tool turns the artifacts of an
-approved visible runtime session -- captured by either the Windows Sandbox
+This tool covers the five manual mouse targets in the legacy promotion
+checklist. The current matrix also requires candidate-specific gameplay,
+composition, continuity and endurance evidence. The tool turns artifacts of
+an approved visible runtime session -- captured by either the Windows Sandbox
 driver (``scripts/smoke/run_clash_hd_full_validation.ps1``) or the Linux/wine
 driver (``tools/run_hd_linux_validation.py``) -- into
 ``captures/current/manual-directinput-proof-current.json`` in the exact schema

@@ -36,6 +36,20 @@ barracks at both 1920×1080 and 3840×2160. After four redraws, the four
 frame edges, footer, all six action buttons and the minimap outline
 matched in each hidden software capture. [Modal return measurements](../../reports/hd-modal-widgets-v2-return-20261204.json)
 
+The opt-in Framed 1920×1080 tactical recipe completed a native 16×7 battle
+and returned through the results screen to the ordinary map loop. The first
+map frame and the next redraw matched byte for byte. The standalone
+launcher built from `c3d3cc54` prepared the same candidate
+(`60b4b8f5…`) with the installed wrapper. Its clean-folder self-test
+passed all 96 map selections and the three tactical selections.
+[Framed 1080p battle measurements](../../reports/battle-framed-1080-20261204.json)
+
+The current Modal Widgets 1920×1080 deployment (`ad84cf91…`) also
+reconstructed from the supported original, including its 40,463,031-byte
+metadata file and 32,417,562-byte probe. The release checker resolves the
+same explicit stage as the launcher. Each hidden session must still match
+that candidate, probe and source closure.
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A

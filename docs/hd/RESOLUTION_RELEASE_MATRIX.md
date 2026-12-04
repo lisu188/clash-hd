@@ -27,6 +27,14 @@ Wide Classic uses its actual resolved menu-widget recipe rather than borrowing
 the narrow Classic identity. A candidate or source change invalidates the
 matching acceptance evidence.
 
+An HD preset may also identify the latest map repairs explicitly selected in
+the launcher. The matrix resolves that profile, resolution, stage and revision,
+then compares the original-backed image, complete metadata, canonical probe
+and source files with the deployed artifacts. This applies to
+`hd_multires_minimap_bounds_v1` and `hd_multires_modal_widgets_repairs_v2`.
+Each repaired executable needs its own runtime observations. An earlier
+standard-map run cannot qualify a newer executable at the same resolution.
+
 ### Versioned matrix-cell release context
 
 Rows can also reference `matrix_cell_release_manifest_v1`. This separate index
@@ -874,12 +882,19 @@ Passing source or CPU fixtures cannot satisfy these requirements.
 
 Expanded battles retain native 64-pixel tiles, seven rows and the actual arena
 width capped at twenty columns. Their right HUD uses native-size top and bottom
-slices, including bottom-anchored commands. Existing modular geometry tests now
-cover all nine presets, but their native hook/routing integration remains
-uninstalled. Preserve historical standalone battle recipes and diagnostics.
+slices, including bottom-anchored commands. Geometry tests cover all nine presets.
+The experimental launcher includes separate tactical recipes for Classic and
+Framed 1280×720 and for Framed 1920×1080. The Framed 1080p recipe completed
+a native 16×7 battle and restored the framed adventure map after retreat.
+Its capacity of 20×7 was checked in the CPU fixture. Matrix-wide integration
+and genuine player command checks remain open.
+[Framed 1080p battle measurements](../../reports/battle-framed-1080-20261204.json)
 
-Resolve the current input failure using the prepared activation observer before
-changing input behavior. Require fresh disk measurements before any compiler,
+The approved Classic 1080p activation diagnostic observed successful mouse
+and keyboard acquisition in the foreground. Ordinary-map consumption and
+focus recovery still require observation on the selected candidate.
+[Acquisition record](../../reports/hd-multires-selected-runtime-20261204.json)
+Require fresh disk measurements before any compiler,
 bundle, copy or game run; preserve the greater-than-ten-percent reserve and
 next-operation allowance. Prior hidden/debugger authorization does not grant a
 new visible/manual session. Prepare concrete candidate-bound human plans and
