@@ -220,7 +220,7 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
             raise core.LauncherError("Complete-HD artifact changed during preparation.")
         if progress:
             progress(_profile_for_plan(plan)[2])
-            progress(f"{'Prepared' if missing else 'Reused'} complete-HD candidate: {plan.candidate_exe}")
+            progress(f"{'Prepared' if missing else 'Reused'} {plan.renderer} candidate: {plan.candidate_exe}")
         return {"reused": not missing, **record}
     except (OSError, ValueError, ImportError) as exc:
         raise core.LauncherError(f"Complete-HD preparation failed: {exc}") from exc

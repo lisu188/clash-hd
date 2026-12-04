@@ -277,6 +277,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         app.profile_var = SimpleNamespace(get=lambda: "framed")
         app.resolution_var = SimpleNamespace(get=lambda: "1366x768")
         app.repairs_var, app.repairs_toggle = SimpleNamespace(get=lambda: False), Mock()
+        app.battle_var, app.battle_toggle = SimpleNamespace(get=lambda: False), Mock()
         app.scaling_var = SimpleNamespace(get=lambda: "integer")
         app.manifest = self.manifest
         app.settings = {"clash_dir": str(self.root / "game"), "candidates_root": str(self.root / "candidates")}

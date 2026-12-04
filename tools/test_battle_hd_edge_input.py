@@ -1,0 +1,46 @@
+"""Verify battle option isolation, native-input composition and expected ancestry."""
+from pathlib import Path
+from contextlib import redirect_stderr
+from io import StringIO
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT/"src/launcher")]
+import run
+from src.patcher import battle_hd_edge_input as battle
+from src.patcher import battle_hd_edge_controls as edge
+
+
+class BattleSelection(unittest.TestCase):
+    def test_selected_stage_and_isolated_directory(self):
+        args = run.parse_args(["--battle-hd","--dry-run"])
+        plan = run.build_plan(args)
+        self.assertEqual((plan.renderer, plan.resolution, plan.stage), ("classic","1280x720",battle.STAGE))
+        self.assertEqual(plan.candidate_dir.relative_to(plan.candidates_root).parts,
+                         ("battle", battle.REVISION, "1280x720"))
+        default = run.build_plan(run.parse_args(["--dry-run","--resolution","1280x720"]))
+        self.assertNotEqual(default.stage, plan.stage)
+        self.assertNotEqual(default.candidate_dir, plan.candidate_dir)
+        for invalid in (["--resolution","1920x1080"], ["--profile","framed"], ["--hd-repairs"]):
+            with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                run.parse_args(["--battle-hd", *invalid])
+
+    @unittest.skipUnless(Path("C:/Clash/clash95.exe").is_file(), "local supported game required")
+    def test_exact_input_and_unaffected_battle_code(self):
+        original = Path("C:/Clash/clash95.exe").read_bytes()
+        frozen, _, _ = edge.build_candidate(original)
+        new, metadata, probe = battle.build_candidate(original,"1280x720")
+        restored = bytearray(new)
+        for e in edge.PREDECESSOR_RESTORATIONS:
+            self.assertEqual(new[e.offset:e.offset+len(e.old)], e.old)
+            self.assertEqual(frozen[e.offset:e.offset+len(e.new)], e.new)
+            restored[e.offset:e.offset+len(e.old)] = e.new
+        self.assertEqual(restored, frozen)
+        self.assertEqual(metadata["candidate_sha256"], "d4c95f68f21396f4b818d3e8f077944a6715c424b870e04b6a1810b00c03af98")
+        self.assertIn(battle.STAGE, probe)
+        self.assertNotIn("stage="+edge.STAGE+" ", probe)
+
+
+if __name__ == "__main__":
+    unittest.main()

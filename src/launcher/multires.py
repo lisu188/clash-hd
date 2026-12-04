@@ -9,7 +9,7 @@ import sys
 
 import core
 from src.display_plan import (HD_MULTIRES_REVISION, HD_MULTIRES_RESOLUTIONS, HD_REPAIR_REVISION,
-    RECIPE_REVISION, is_multires_selection, multires_repair_stage, multires_stage)
+    BATTLE_INPUT_REVISION, RECIPE_REVISION, battle_stage, is_multires_selection, multires_repair_stage, multires_stage)
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
            "establish rendering, controls, save/load, endurance or release acceptance.")
@@ -29,6 +29,8 @@ def is_plan(plan):
 def profile_layout(profile, stage=None):
     if profile not in RECIPE_REVISION:
         raise core.LauncherError("Unknown HD multiresolution profile.")
+    if profile == "classic" and stage == battle_stage():
+        return str(Path("battle") / BATTLE_INPUT_REVISION), stage, "Experimental 1280x720 tactical battle with native units and edge controls."
     revision = HD_REPAIR_REVISION if stage == multires_repair_stage(profile) else HD_MULTIRES_REVISION
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 
@@ -44,6 +46,13 @@ def _builder(profile, stage=None):
             verify()
         except (OSError, ValueError) as error:
             raise core.LauncherError(str(error)) from error
+    if profile == "classic" and stage == battle_stage():
+        component = importlib.import_module("src.patcher.battle_hd_edge_input")
+        if component.REVISION != BATTLE_INPUT_REVISION or component.STAGE != stage or component.RESOLUTIONS != ("1280x720",):
+            raise core.LauncherError("Experimental battle recipe identity differs.")
+        return SimpleNamespace(**{key: getattr(component, key) for key in
+            ("__file__", "STAGE", "REVISION", "RESOLUTIONS", "BASE_SHA256", "build_candidate", "source_hashes")},
+            _write_bundle=importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle)
     repaired = stage == multires_repair_stage(profile)
     component = importlib.import_module("src.patcher.hd_multires_repairs" if repaired
                                         else "src.patcher.hd_multires_candidate")

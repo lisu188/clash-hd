@@ -1,0 +1,113 @@
+{
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-castlecenter-all-battlehd-edgecontrols-nativeinput-validation",
+  "candidate_sha256": "d4c95f68f21396f4b818d3e8f077944a6715c424b870e04b6a1810b00c03af98",
+  "resolution": "1280x720",
+  "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+  "commands_sha256": "d12b76617fd538d579e6324297dd020d56b49af11c8a5eb79a621fcfb588fda0",
+  "passed": true,
+  "markers": {
+    "BATTLEEDGE_CONTRACT_PASS": true,
+    "BATTLE_HD_LIFECYCLE_ENTRY": true,
+    "BATTLE_FIRST_PRESENT": true,
+    "BATTLE_HD_LIFECYCLE_RESULTS_ENTRY": true,
+    "BATTLE_HD_LIFECYCLE_RESULTS_RETURN": true,
+    "BATTLE_RETURN_CLEAR": true,
+    "BATTLE_HD_LIFECYCLE_UNIT_ATTACK_CONTINUATION": true,
+    "BATTLE_HD_LIFECYCLE_MAP_POLL": true,
+    "BATTLE_HD_LIFECYCLE_MAP_REDRAW_RETURNED": true
+  },
+  "indexed8": {
+    "battle": "fc32d28a3c35624fbe9d9dc3cfa21852b43acf524649e351a5d3654edc0473a3",
+    "battle-primary": "e475e1ca0869b5e466e7e2cc36f95ced4dbcf16fccd6d840e600fddb23651048",
+    "map-return": "1c27eb7741d9bcede83c41179c569d36be686043cab127a4d1a61de502493e89",
+    "map-return-primary": "bbe0464450e60f6e4bf65b38b06e9f7f9dfb91b28195c8582432605ee073d4c7"
+  },
+  "input": "CDB-forced menu, battle, retreat and results callbacks",
+  "live_input_verified": false,
+  "release_ready": false,
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "log_sha256": "0f6696ae32127eacf31922caaa054c2666082e2e063eee75a4a09e361e0ac6f5",
+  "button_pixels": {
+    "member_sha256": "4cb1b251455e798400385610b955d2c57e6a7d44e531db546fa0ec8eebb578e9",
+    "primary_sha256": "e475e1ca0869b5e466e7e2cc36f95ced4dbcf16fccd6d840e600fddb23651048",
+    "controls": [
+      {
+        "origin": [
+          1138,
+          610
+        ],
+        "sprite": 7,
+        "opaque_pixels": 2048,
+        "matching": 2048,
+        "mismatch_bounds": null
+      },
+      {
+        "origin": [
+          1201,
+          610
+        ],
+        "sprite": 1,
+        "opaque_pixels": 2048,
+        "matching": 2048,
+        "mismatch_bounds": null
+      },
+      {
+        "origin": [
+          1138,
+          641
+        ],
+        "sprite": 3,
+        "opaque_pixels": 2048,
+        "matching": 2048,
+        "mismatch_bounds": null
+      },
+      {
+        "origin": [
+          1138,
+          672
+        ],
+        "sprite": 5,
+        "opaque_pixels": 2046,
+        "matching": 2046,
+        "mismatch_bounds": null
+      },
+      {
+        "origin": [
+          1201,
+          641
+        ],
+        "sprite": 9,
+        "opaque_pixels": 4032,
+        "matching": 4032,
+        "mismatch_bounds": null
+      },
+      {
+        "origin": [
+          1145,
+          0
+        ],
+        "sprite": 12,
+        "opaque_pixels": 4050,
+        "matching": 3892,
+        "mismatch_bounds": [
+          1145,
+          24,
+          1172,
+          29
+        ]
+      }
+    ],
+    "lower_five_exact": true,
+    "top_exact": false
+  },
+  "source_sha256": {
+    "src/patcher/battle_hd_edge_input.py": "56927aeb2289533b7b21032c16a69ee5af15991a292790d408c0366aedd4de0d",
+    "tools/check_battle_edge_input_hidden.py": "1cb3d0bc2339145bef4c566d8249208d009210b6923c885339e6ffedb932ceae",
+    "tools/audit_battle_edge_controls_pixels.py": "56d4aeab02753c3a5ee734ef63243b55bbe696c1e3e2d42cad2e2b43655afd56",
+    "probes/cdb/battle/clash95_battle_hd_lifecycle_extra.cdb": "1a17fe974d955f4ed75ea2af1c6768c2cfc0911dacbe954df14bf684425e6843"
+  },
+  "map_return_primary_four_edges_pass": false,
+  "map_return_primary_six_lower_right_cells_pass": false,
+  "palette_preview": "GFX/MAP.PAL"
+}

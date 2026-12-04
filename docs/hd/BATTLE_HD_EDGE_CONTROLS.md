@@ -1,5 +1,47 @@
 # Expanded battle controls at the top and bottom edges
 
+## Playable Classic 1280×720 successor
+
+The launcher has an opt-in **Expanded tactical battle** checkbox for Classic
+at 1280×720. The CLI selects the same variant with `--battle-hd`. Preparing
+it builds the candidate and installs the user's local wrapper in its own
+`battle/expanded_battle_edge_native_input_v1/1280x720` directory. The GUI
+Play button or the CLI's explicit launch confirmation starts it.
+
+```powershell
+python -B src/launcher/run.py --battle-hd --describe-plan
+python -B src/launcher/run.py --battle-hd --prepare
+python -B src/launcher/run.py --battle-hd --launch --yes-launch
+```
+
+The [successor constructor](../../src/patcher/battle_hd_edge_input.py)
+authenticates the original and the complete published edge-controls candidate.
+It reinstates the two native-input hooks and both corresponding helpers from
+the current expanded-battle predecessor. Every other byte of the edge-controls
+candidate is preserved. The resulting executable has SHA-256
+`d4c95f68f21396f4b818d3e8f077944a6715c424b870e04b6a1810b00c03af98`.
+It retains the 17-column capacity, seven-row battlefield, game-drawn units,
+native commands, map-return cleanup and separate top/bottom sidebar anchors.
+The [20-column terrain renderer](TACTICAL_BATTLE_HD.md) has its own validation
+scope. The selectable battle candidate supports 1280×720 only.
+
+The [hidden lifecycle receipt](../../reports/battle-edge-input-hidden-20261204.json)
+records the launcher-produced executable entering combat from slot zero,
+showing both units, executing results and the post-free map-clear hook, and
+returning to the calling army action and map poll. The hidden CDB fixture
+forced input acquisition, test attack, retreat, results dismissal and a map
+redraw. The non-presenting proxy exposed the physical and primary surfaces.
+
+At the first presentation, the physical surface contained the battlefield and
+upper statistics. At the first native command poll, the primary contained
+all five lower controls. Their 12,222 opaque pixels matched the local
+`GFX/BATTLE/BUTTONS.S32` artwork at the five expected origins. The top
+control matched 3,892 of 4,050 pixels. Its differences occupied
+`(1145,24)..(1172,29)`. After the forced map redraw the castle and units
+returned. The primary still had black right/bottom areas and lacked the six
+lower-right adventure controls. Ordinary battle input, the final wrapper
+composition, and visual acceptance of the returned adventure map remain open.
+
 The separate `expanded_battle_edge_controls_v1` recipe builds a 1280x720
 successor to the existing expanded-battle experiment. Its stage is:
 
