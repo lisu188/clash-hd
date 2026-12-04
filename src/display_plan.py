@@ -18,11 +18,13 @@ MODAL_WIDGETS_REPAIR_REVISION = "hd_multires_modal_widgets_repairs_v2"
 BATTLE_INPUT_REVISION = "expanded_battle_edge_native_input_v1"
 BATTLE_FRAMED_REVISION = "expanded_battle_framed_map_v1"
 BATTLE_FRAMED_1080_REVISION = "expanded_battle_framed_1080_v1"
+BATTLE_COMPLETE_1080_REVISION = "complete_hd_tactical_native_present_1080_v2"
 # The suffix and revision identify the exact tactical constructor for each cell.
 BATTLE_RECIPES = {
     ("classic", "1280x720"): ("-edgecontrols-nativeinput-validation", BATTLE_INPUT_REVISION),
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
+    ("completehd", "1920x1080"): ("-tactical-1080-nativepresent-validation", BATTLE_COMPLETE_1080_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
@@ -115,6 +117,8 @@ def multires_revision(renderer: str, stage: str | None) -> str:
 def battle_stage(renderer="classic", resolution="1280x720") -> str:
     recipe = BATTLE_RECIPES.get((renderer, resolution))
     _require(recipe is not None, "unsupported_stage", f"No expanded battle recipe for {renderer} at {resolution}.")
+    if renderer == "completehd":
+        return latest_repair_stage(renderer).removesuffix("-validation") + recipe[0]
     return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + recipe[0]
 
 
@@ -200,7 +204,7 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
         successor = is_multires_selection(renderer, resolution, stage)
         battle = is_battle_selection(renderer, resolution, stage)
         bounded_world = False
-        if successor and (not battle or renderer == "framed"):
+        if successor and (not battle or renderer != "classic"):
             component = importlib.import_module("src.patcher.hd_multires_candidate")
             _require(component.REVISION == HD_MULTIRES_REVISION and
                      tuple(component.RESOLUTIONS) == HD_MULTIRES_RESOLUTIONS and

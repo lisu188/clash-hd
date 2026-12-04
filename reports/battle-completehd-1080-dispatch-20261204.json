@@ -1,0 +1,83 @@
+{
+  "candidate_sha256": "3e206a7d58c7db4e66005131c60c68b978ae844e501d7db07744e87e698b3aff",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-tactical-1080-nativepresent-validation",
+  "grid_boundary_trials": 21,
+  "physical_commands": [
+    {
+      "index": 0,
+      "anchor": [
+        1778,
+        970
+      ],
+      "interior": [
+        1810,
+        986
+      ],
+      "native_descriptor_va": "0x514b78"
+    },
+    {
+      "index": 1,
+      "anchor": [
+        1841,
+        970
+      ],
+      "interior": [
+        1873,
+        986
+      ],
+      "native_descriptor_va": "0x514bad"
+    },
+    {
+      "index": 2,
+      "anchor": [
+        1778,
+        1001
+      ],
+      "interior": [
+        1810,
+        1017
+      ],
+      "native_descriptor_va": "0x514be2"
+    },
+    {
+      "index": 3,
+      "anchor": [
+        1778,
+        1032
+      ],
+      "interior": [
+        1810,
+        1048
+      ],
+      "native_descriptor_va": "0x514c17"
+    },
+    {
+      "index": 4,
+      "anchor": [
+        1841,
+        1001
+      ],
+      "interior": [
+        1873,
+        1032
+      ],
+      "native_descriptor_va": "0x514c4c"
+    },
+    {
+      "index": 5,
+      "anchor": [
+        1785,
+        0
+      ],
+      "interior": [
+        1852,
+        15
+      ],
+      "native_descriptor_va": "0x514c81"
+    }
+  ],
+  "unused_canvas_rejected": true,
+  "native_present_reached": true,
+  "evidence": "original-backed Unicorn CPU at the real three native call sites; stops before command side effects",
+  "live_clicks": false
+}

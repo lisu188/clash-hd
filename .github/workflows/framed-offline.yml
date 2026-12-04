@@ -48,6 +48,8 @@ jobs:
           python -B tools/test_resolution_manifest_guard.py
       - name: Test the evidence runner
         run: python tools/test_run_framed_offline_tests.py -v
+      - name: Compare facility controls and backgrounds using synthetic artwork
+        run: python -B tools/test_castle_facility_artwork.py -v
       - name: Keep failed refresh inputs and completed results without running the aggregate
         run: |
           python -B tools/test_current_evidence_refresh_collection.py
