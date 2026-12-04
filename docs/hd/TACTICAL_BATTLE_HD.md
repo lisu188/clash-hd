@@ -262,3 +262,46 @@ With Unicorn available, the core suite exercises all 140 cells of an authored
 `CLASH_HD_BATTLE_1080_ORIGINAL` to an explicit local executable enables the
 optional original-to-final replay test. The dedicated hidden runner and pixel
 auditor are `tools/check_battle_1080_hidden.py` and `tools/audit_battle_1080.py`.
+
+## Complete HD 1920×1080 tactical gameplay
+
+The Complete HD recipe retains the adventure map, army and castle code from
+the Complete HD profile. It installs the tactical drawer and its two private
+state words in separate PE sections. On leaving battle, the original game
+calls Complete HD's map redraw routines.
+
+The first candidate reached retreat, results, the adventure map and the castle
+school. Its primary surface showed an extra copy of terrain in the gap between
+the battlefield and the commands. The v2 recipe restores the original physical
+presentation call and two native input dispatch calls. With v2, the entire gap
+was clear, the 16×7 arena and native controls were present, and the next two
+map frames were identical. The school still showed the underlying map outside
+its centered canvas on the primary surface.
+
+The [initial capture](../../reports/battle-completehd-1080-initial-20261204.json),
+[v2 capture](../../reports/battle-completehd-1080-native-present-20261204.json)
+and [native dispatch checks](../../reports/battle-completehd-1080-dispatch-20261204.json)
+identify the exact candidates, probes and evidence paths. The dispatch checks
+exercise the first and last cell and exterior coordinates for three arena
+widths, plus all six original command descriptors. They stop before command
+side effects. The lifecycle capture uses debugger-selected callbacks on an
+isolated saved game. Manual mouse input and full-turn combat need separate
+validation.
+
+The combined recipe `complete_hd_facilities_list_tactical_1080_v1` builds on
+the Complete HD castle primary, Peasants controls and destination-list
+repairs. It preserves 22 native castle hook sites and the five existing map,
+modal, army and slot sections. The intermediate combination cleared all four
+school margins after retreat. The final combination returned to the adventure
+map with six exact action cells, its original footer and four frame edges.
+The first Peasants primary then matched the original 640×480 raster centered
+in the 1920×1080 display and the game's own cursor. The comparison covered all
+2,073,600 pixels, including ten controls and seven quantity fields. The next
+map redraw differed only at the two observed cursor positions.
+
+The [school capture](../../reports/battle-completehd-facilities-school-20261204.json),
+[final Peasants capture](../../reports/battle-completehd-facilities-list-peasants-20261204.json)
+and [final native dispatch checks](../../reports/battle-completehd-facilities-list-dispatch-20261204.json)
+identify the separate recipes and the source of each comparison. The
+final executable SHA-256 begins `1a163630` and its initial-image probe
+begins `96fb5640`. These captures end on the facility's first presentation.

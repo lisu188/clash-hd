@@ -75,9 +75,16 @@ still need a player session. [1080p battle measurements](../../reports/battle-fr
 The option combines the repaired Complete HD adventure map with the native
 tactical field and command positions. The hidden battle primary showed a
 clear margin beyond the 16-column arena. Retreat restored all four map
-edges, the footer and all six map buttons on the first frame. On this
-version the school can retain adventure-map pixels around its centered panel.
-[Complete HD battle and school measurements](../../reports/battle-completehd-1080-native-present-20261204.json)
+edges, the footer and all six map buttons on the first frame. The current
+option also draws the castle Peasants panel, its destination list, all ten
+controls and seven quantity fields at their centered positions. After the
+battle, the complete hidden primary matched the independent retail reference
+with its cursor. [Complete HD battle-to-Peasants measurements](../../reports/battle-completehd-facilities-list-peasants-20261204.json)
+
+The earlier tactical build remains available through its exact `--stage`
+ending in `-minimap-bounds-tactical-1080-nativepresent-validation`. Its
+school screen retained adventure-map pixels around the centered panel.
+[Earlier school measurements](../../reports/battle-completehd-1080-native-present-20261204.json)
 
 ```powershell
 ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --prepare
