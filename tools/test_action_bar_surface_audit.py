@@ -8,6 +8,7 @@ from action_bar_surface_audit import compare_cells, load_sprites, audit_summary,
 from cdb_surface_dump_to_png import convert
 from hd_layout_asset_composition import Sprite
 from src.patcher import hd_multires_candidate as multires
+from src.display_plan import latest_repair_stage, multires_repair_stage
 
 
 class ActionBarAuditTests(unittest.TestCase):
@@ -50,12 +51,12 @@ class ActionBarAuditTests(unittest.TestCase):
         width, height = 1366, 768
         raw = self.frame(width, height, framed=True)
         for profile in multires.PROFILES:
-            with self.subTest(profile=profile):
-                stage = multires.stage(profile)
-                cells = compare_cells(raw, width, height, self.sprites, stage=stage)
-                self.assertEqual([c["exact_source_match"] for c in cells], [profile != "classic"] * 6)
-                with self.assertRaises(ValueError):
-                    compare_cells(raw, width, height, self.sprites, stage=stage + "-unknown")
+            for stage in (multires.stage(profile), multires_repair_stage(profile), latest_repair_stage(profile)):
+                with self.subTest(profile=profile, stage=stage):
+                    cells = compare_cells(raw, width, height, self.sprites, stage=stage)
+                    self.assertEqual([c["exact_source_match"] for c in cells], [profile != "classic"] * 6)
+                    with self.assertRaises(ValueError):
+                        compare_cells(raw, width, height, self.sprites, stage=stage + "-unknown")
 
     def test_partial_overwrite_reports_exact_surviving_rows_without_pass(self):
         raw = self.frame(1024, 768)

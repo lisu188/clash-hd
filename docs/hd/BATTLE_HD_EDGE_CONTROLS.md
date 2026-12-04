@@ -42,6 +42,51 @@ returned. The primary still had black right/bottom areas and lacked the six
 lower-right adventure controls. Ordinary battle input, the final wrapper
 composition, and visual acceptance of the returned adventure map remain open.
 
+## Framed map with the playable 1280×720 battle
+
+The same-save comparison located the missing lower-right controls in Classic’s
+ordinary layout. Its forced native map redraw before battle and the previous
+tactical candidate’s forced native map redraw after battle matched in every
+pixel right of x=639 and below y=479. Across the two primary surfaces, 4,867 of
+921,600 indices differed. This comparison used the same saved game, map owner
+and nonpresenting proxy.
+
+The separate Framed battle recipe generates the source-owned map renderer after
+the native battle code. It carries the 13 Framed map drawing and input hooks,
+the original map sprites and six command descriptors, bounded-world paint and
+input, and the repaired minimap intersection. The exact battle predecessor is
+`d4c95f68f21396f4b818d3e8f077944a6715c424b870e04b6a1810b00c03af98`. The two
+shared mouse hooks and their helpers retain the dedicated battle implementation.
+
+The first arrangement preserved the preceding battle command-poll primary
+pixel for pixel. Upon return, the adventure primary contained two exact
+buttons, a complete right edge and the exact footer. Its software surface
+contained four exact buttons. Result updates and final unit sprite draws occur
+after the native GUI reload. The return repair hooks the final epilogue of
+each graphical unit or building attack, checks ownership and reload state, and
+redraws the active map controls and frame. Four border bands and the command
+rectangle are presented separately, preserving primary tooltip pixels.
+[Initial indexed comparison](../../reports/battle-framed-map-return-initial-20261204.json)
+
+The corrected candidate is
+`03d198d4e8d28c087f948467169b04e0a65a0334d1ed87d46d64840bf6a04ecc`.
+The x86 debugger observed the graphical unit-attack epilogue, ordinary owner
+admission, frame painting, command painting and presentation. At the first
+map poll, **before the debugger requested a map update**, every checked pixel
+of all four primary borders, the footer and all six adventure buttons matched
+the original artwork. The subsequent map update retained six exact buttons.
+Its primary showed the native 29×27 magnifying glass at (4,359). All 265
+opaque cursor pixels matched the source, accounting for all 262 raw border
+differences. The software surface retained exact border and footer pixels.
+The early and later battle surfaces contain the gameplay units and terrain;
+the five lower command buttons still match all 12,222 opaque source pixels.
+
+The native route uses a private slot-zero save and debugger-controlled battle
+entry, retreat and results callbacks. The building-attack epilogue has
+source-only x86 coverage. Visible-wrapper output, physical-device input,
+other saves and endurance remain separate qualifications.
+[Corrected return metrics and capture hashes](../../reports/battle-framed-map-return-20261204.json)
+
 The separate `expanded_battle_edge_controls_v1` recipe builds a 1280x720
 successor to the existing expanded-battle experiment. Its stage is:
 

@@ -10,6 +10,7 @@ sys.path[:0] = [str(ROOT), str(ROOT/"src/launcher")]
 import run
 from src.patcher import battle_hd_edge_input as battle
 from src.patcher import battle_hd_edge_controls as edge
+from src.patcher import battle_hd_framed as framed_battle
 
 
 class BattleSelection(unittest.TestCase):
@@ -22,7 +23,13 @@ class BattleSelection(unittest.TestCase):
         default = run.build_plan(run.parse_args(["--dry-run","--resolution","1280x720"]))
         self.assertNotEqual(default.stage, plan.stage)
         self.assertNotEqual(default.candidate_dir, plan.candidate_dir)
-        for invalid in (["--resolution","1920x1080"], ["--profile","framed"], ["--hd-repairs"]):
+        framed = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed", "--dry-run"]))
+        self.assertEqual((framed.renderer, framed.resolution, framed.stage), ("framed", "1280x720", framed_battle.STAGE))
+        self.assertEqual(framed.candidate_dir.relative_to(framed.candidates_root).parts,
+                         ("battle", framed_battle.REVISION, "1280x720"))
+        self.assertTrue(run.core.display_for_plan(framed).bounded_world_renderer)
+        self.assertNotEqual(framed.candidate_dir, plan.candidate_dir)
+        for invalid in (["--resolution","1920x1080"], ["--profile","completehd"], ["--profile","modalwidgets"], ["--hd-repairs"]):
             with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
                 run.parse_args(["--battle-hd", *invalid])
 

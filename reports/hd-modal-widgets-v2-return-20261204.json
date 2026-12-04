@@ -1,0 +1,411 @@
+{
+  "schema": "hd_multires_combined_modal_widgets_observations_v1",
+  "local_evidence_root": "C:\\ClashTests\\hd-modal-20261204-394d",
+  "recipe_revision": "hd_multires_modal_widgets_repairs_v2",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-repairs-v2-validation",
+  "source_frame_sha256": "8501cbae69c35aa5a804823227bbd56fb21e84b4f1e5c0f15e4419f522c4053d",
+  "source_buttons_sha256": "511dd0aa848a8a7582139f7df9bd39ee87580c503dd9f731f3c4206f5206e620",
+  "method": "Debugger-forced slot 0 and castle 0 barracks/overview exit. Hidden non-presenting proxy. Runtime stopped on the same thread, map owner and native stack after four redraws. Compared two reads of the returned map.",
+  "limits": [
+    "No visible primary composition, human input, endurance or stage promotion."
+  ],
+  "issued_candidates": {
+    "1920x1080": {
+      "prepared": "prepared-v2-1920x1080-c163be5db370",
+      "receipt_sha256": "c3e730090e17c60d84dcc1f0aa0c0cb9fb83b2dbde5381580ee64e6696a3255a",
+      "candidate_sha256": "ad84cf91eb375b6e67ad516b3ef891c9e7a35e491c79c93fe253be2e1e95e8b3",
+      "probe_sha256": "e502f5862430e37e666eba6569b175ae8866bd4f72b6de22acfab547a04a7e5c",
+      "bounds_predecessor_sha256": "698582be75deed556d6d66bfaf9fa0b007ddb5652dc630333681d592e326f742",
+      "source_manifest_sha256": "504a7d8b83daf1fc056999ab13c67f6ea71a59716debc3288b52b426f9ee5477",
+      "required_probe_chunks": 18045,
+      "original_replay_verified": true
+    },
+    "3840x2160": {
+      "prepared": "prepared-v2-3840x2160-f870077f8eb2",
+      "receipt_sha256": "bd28b5583022b729f32aabb10d1e58cb3cc9e3f838aa90a7e830f462e4ca4a02",
+      "candidate_sha256": "998c34545acf51111d97d26f96e96b9f30e6519248cdbf702f07b06ae6b5f920",
+      "probe_sha256": "7a31cf1ad2c7a758126056ad16ba61bbf5cf9233f2cdca487a79f2cb4c55e618",
+      "bounds_predecessor_sha256": "cc480f7fe5bf83cb31321ab7360d225748a56d3fd604211f7610b28629051f82",
+      "source_manifest_sha256": "5350a24ebfa68004e5e75e2c5c267ebf0f0cf8fb543dd578eff58bc4af265504",
+      "required_probe_chunks": 18096,
+      "original_replay_verified": true
+    }
+  },
+  "runs": [
+    {
+      "run": "widgets-v2-map-return-1920x1080-01d78e7ecf6e",
+      "candidate_sha256": "ad84cf91eb375b6e67ad516b3ef891c9e7a35e491c79c93fe253be2e1e95e8b3",
+      "probe_sha256": "e502f5862430e37e666eba6569b175ae8866bd4f72b6de22acfab547a04a7e5c",
+      "resolution": "1920x1080",
+      "report_sha256": "99afef27e58c06c0d85f9a90b6134a363a6fb5717e88eefcbfe6615c91d829d9",
+      "command_sha256": "d99443951832a351f93bd76061a076c4f9f717352f0b36ef42854f862f9e2dcb",
+      "capture_host_sha256": "2e59ab1cb989b310fe3421efe27fce761ce0b6beedc1a9e7ad70ddd6e4c984d4",
+      "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+      "observed_gate_passed": true,
+      "failures": [],
+      "cleanup_verified": true,
+      "indexed_sha256": "290b651bf6dfedeecfefbafd3ffb0b390d0ac362eb29ec32fe78d8e34b930194",
+      "png_sha256": "34d7f4b10dabf1183fd24bfb71b1a35f7e9e168f5c4c9cbb754d25f16cb54c0d",
+      "audited_action_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-repairs-v2-validation",
+      "palette_sha256": "7dccc08143e0e93e70430429014198db29b578a83b9b21150f81215d4d4092c2",
+      "post_return_redraws": 4,
+      "milestones": [
+        "HDCAS_FORCE_BARRACKS_EXIT_FLAG",
+        "HDCAS_NATIVE_BARRACKS_RETURN",
+        "HDCAS_FORCE_OVERVIEW_EXIT_RESULT",
+        "HDCAS_RESTORED",
+        "HDCAS_INSTALLED_FRAME_ENTER",
+        "HDCAS_INSTALLED_FRAME_PRESENT"
+      ],
+      "canvas_lifetime": {
+        "allocations": 1,
+        "frees": 1,
+        "phase": 0,
+        "fault": 0,
+        "mirrors": 5,
+        "leave_status": 1
+      },
+      "frame_bands": {
+        "top": {
+          "rect_inclusive": [
+            0,
+            0,
+            1919,
+            15
+          ],
+          "indices": 30720,
+          "mismatches": 0
+        },
+        "bottom": {
+          "rect_inclusive": [
+            0,
+            1064,
+            1919,
+            1079
+          ],
+          "indices": 25860,
+          "mismatches": 0
+        },
+        "left": {
+          "rect_inclusive": [
+            0,
+            16,
+            31,
+            1063
+          ],
+          "indices": 33536,
+          "mismatches": 0
+        },
+        "right": {
+          "rect_inclusive": [
+            1888,
+            16,
+            1919,
+            1063
+          ],
+          "indices": 33536,
+          "mismatches": 0
+        }
+      },
+      "footer": {
+        "sprite": 5,
+        "origin": [
+          795,
+          1065
+        ],
+        "size": [
+          324,
+          15
+        ],
+        "checked_pixels": 4860,
+        "exact_matches": 4860,
+        "exact": true,
+        "status": "exact_background"
+      },
+      "action_cells": [
+        {
+          "cell": 0,
+          "anchor": [
+            1696,
+            1000
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 1,
+          "anchor": [
+            1760,
+            1000
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 2,
+          "anchor": [
+            1824,
+            1000
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 3,
+          "anchor": [
+            1696,
+            1032
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 4,
+          "anchor": [
+            1760,
+            1032
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 5,
+          "anchor": [
+            1824,
+            1032
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        }
+      ],
+      "minimap_outline": {
+        "rect": [
+          1700,
+          56,
+          1759,
+          90
+        ],
+        "pixels": 186,
+        "mismatches": 0,
+        "distinguishable_edges": true,
+        "matched": true
+      }
+    },
+    {
+      "run": "widgets-v2-map-return-1920x1080-a248b5ddbb58",
+      "candidate_sha256": "ad84cf91eb375b6e67ad516b3ef891c9e7a35e491c79c93fe253be2e1e95e8b3",
+      "probe_sha256": "e502f5862430e37e666eba6569b175ae8866bd4f72b6de22acfab547a04a7e5c",
+      "resolution": "1920x1080",
+      "report_sha256": "6d0e6333ecc57098e9ca343412d9880855381407e40518ae604610e503cbc250",
+      "command_sha256": "d99443951832a351f93bd76061a076c4f9f717352f0b36ef42854f862f9e2dcb",
+      "capture_host_sha256": "8b79c9d0253632b8c03a0d8b872c1ef51acf4e4498dca1c49c4b983bb3699b84",
+      "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+      "observed_gate_passed": false,
+      "failures": [
+        "TimeoutError: castle did not reach its bounded pause"
+      ],
+      "cleanup_verified": true
+    },
+    {
+      "run": "widgets-v2-map-return-3840x2160-71fe1d53f5ae",
+      "candidate_sha256": "998c34545acf51111d97d26f96e96b9f30e6519248cdbf702f07b06ae6b5f920",
+      "probe_sha256": "7a31cf1ad2c7a758126056ad16ba61bbf5cf9233f2cdca487a79f2cb4c55e618",
+      "resolution": "3840x2160",
+      "report_sha256": "113d550c13e19b8c6c57ed78acbe35ccad789724abc78438bba61a2fb67fd1d3",
+      "command_sha256": "d38f2f0cc1d8cce28a032723f3a5c9513e542d2ee12516a2d58221e5032f35b0",
+      "capture_host_sha256": "2e59ab1cb989b310fe3421efe27fce761ce0b6beedc1a9e7ad70ddd6e4c984d4",
+      "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+      "observed_gate_passed": true,
+      "failures": [],
+      "cleanup_verified": true,
+      "indexed_sha256": "b5f4b6ac82cfba720a7836e6a429ccb1e6bc6c4d59197f8e5c9377fefc2fe5ea",
+      "png_sha256": "82b17ed3cd161738f7e4867de432a5e07b3f7ad0e2843980edf932c67eafe1c4",
+      "audited_action_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-repairs-v2-validation",
+      "palette_sha256": "7dccc08143e0e93e70430429014198db29b578a83b9b21150f81215d4d4092c2",
+      "post_return_redraws": 4,
+      "milestones": [
+        "HDCAS_FORCE_BARRACKS_EXIT_FLAG",
+        "HDCAS_NATIVE_BARRACKS_RETURN",
+        "HDCAS_FORCE_OVERVIEW_EXIT_RESULT",
+        "HDCAS_RESTORED",
+        "HDCAS_INSTALLED_FRAME_ENTER",
+        "HDCAS_INSTALLED_FRAME_PRESENT"
+      ],
+      "canvas_lifetime": {
+        "allocations": 1,
+        "frees": 1,
+        "phase": 0,
+        "fault": 0,
+        "mirrors": 5,
+        "leave_status": 1
+      },
+      "frame_bands": {
+        "top": {
+          "rect_inclusive": [
+            0,
+            0,
+            3839,
+            15
+          ],
+          "indices": 61440,
+          "mismatches": 0
+        },
+        "bottom": {
+          "rect_inclusive": [
+            0,
+            2144,
+            3839,
+            2159
+          ],
+          "indices": 56580,
+          "mismatches": 0
+        },
+        "left": {
+          "rect_inclusive": [
+            0,
+            16,
+            31,
+            2143
+          ],
+          "indices": 68096,
+          "mismatches": 0
+        },
+        "right": {
+          "rect_inclusive": [
+            3808,
+            16,
+            3839,
+            2143
+          ],
+          "indices": 68096,
+          "mismatches": 0
+        }
+      },
+      "footer": {
+        "sprite": 5,
+        "origin": [
+          1755,
+          2145
+        ],
+        "size": [
+          324,
+          15
+        ],
+        "checked_pixels": 4860,
+        "exact_matches": 4860,
+        "exact": true,
+        "status": "exact_background"
+      },
+      "action_cells": [
+        {
+          "cell": 0,
+          "anchor": [
+            3616,
+            2080
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 1,
+          "anchor": [
+            3680,
+            2080
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 2,
+          "anchor": [
+            3744,
+            2080
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 3,
+          "anchor": [
+            3616,
+            2112
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 4,
+          "anchor": [
+            3680,
+            2112
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        },
+        {
+          "cell": 5,
+          "anchor": [
+            3744,
+            2112
+          ],
+          "size": [
+            64,
+            32
+          ],
+          "mismatches": 0
+        }
+      ],
+      "minimap_outline": {
+        "rect": [
+          3620,
+          56,
+          3739,
+          124
+        ],
+        "pixels": 374,
+        "mismatches": 0,
+        "distinguishable_edges": true,
+        "matched": true
+      }
+    }
+  ],
+  "pixel_audit_sources": {
+    "tools/action_bar_surface_audit.py": "a6b0227faafe62cce4b18e55ca73b6505bc9863e5d017a65df79ec3074800eaf",
+    "tools/frame_surface_audit.py": "1a9d0684cef0bb19a7b0ecd5ecb02c41ef0280033f2307f99d524a521611bfd3",
+    "tools/hd_multires_map_art.py": "9811b3fb405b7a6bfd8f2f20b958db07b051483984bbddf9b66fc0c2c7b89491"
+  },
+  "pixel_audit_producer_sha256": "a074b85e75f1b34b1cd7f30742c298e3683475fc87cdab7a1f70f08c39a608e3"
+}

@@ -569,10 +569,10 @@ powershell -NoProfile -File scripts/launcher/build_launcher_exe.ps1 -Python C:/p
 ClashHDLauncher.exe --package-selftest C:/ClashTests/package-selftest.json
 ```
 
-The self-test opens neither the GUI nor game. It records four source preflights,
-thirty-two plans, thirty-two temporary settings roundtrips, defaults and false
-runtime/input acceptance flags. It never reads or changes the user's saved
-launcher settings. The build
+The headless self-test checks 32 standard HD selections, the 32 earlier repair
+selections, the 32 latest repair selections, and both Classic and Framed
+1280×720 tactical battle options. It verifies the bundled sources, the Classic 800×600 default and 32
+settings round trips in temporary files. The build
 checks its inputs before and after compilation. Any packaged-source change
 requires a new executable and clean-folder verification.
 
