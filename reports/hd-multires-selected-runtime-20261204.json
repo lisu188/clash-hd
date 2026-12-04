@@ -1,0 +1,93 @@
+{
+  "schema": "hd_multires_v1_selected_runtime_20261204",
+  "visible_menu": {
+    "session_report_sha256": "d493e3fca887a974daa58be3691ec4a54ef898df004797417bcec00f36ec5ead",
+    "identity": {
+      "cell_id": "classic/1920x1080",
+      "profile": "classic",
+      "resolution": "1920x1080",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-classic-hd-multires-validation",
+      "recipe_revision": "hd_multires_v1",
+      "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "candidate_sha256": "130b3101e583b988ef39e6c5b6e7eca809b0c13aaf3701047a0f57e6e332515e",
+      "probe_sha256": "d605079cd609a5c3fb947c829fb74c4ffe0d9922570c2a836f72917c939db895",
+      "source_closure_sha256": "815c11f98efc4006fde0f4800bdc39b0c61f994bf293ba39bd7f9f76a670b403",
+      "launcher_manifest_sha256": "dc8d4399de7aa08f3f1f3888ce683370c44913fffe5174a708bed69a579f7583"
+    },
+    "plan_sha256": "b615edc07ec9856563036b58396201ed8fbf49816418b51848c87f29ac257f24",
+    "method": "PrintWindow_owned_window",
+    "wrapper": "presenting diagnostic proxy",
+    "proxy_sha256": "e4bcf0e80f1d3824dfe88f4d2c826f7031b3ba07891e346e86af08251c2fdff7",
+    "capture_sha256": "288b073c1deeace06e8570d91ba41494edbf910f1a3f8510ae56a4a929b3f963",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "foreground_verified": true,
+    "acquire_hresult": {
+      "mouse": 0,
+      "keyboard": 0
+    },
+    "natural_menu_idle_seconds": 120.438,
+    "input_injected": false,
+    "menu_options_visible": 6,
+    "tear_check": {
+      "captures": 1,
+      "row_column_mean_ratio": 1.246,
+      "suspected": false,
+      "stable_pair": false
+    },
+    "diagnostic_passed": true,
+    "manual_input_proof": false,
+    "input_acquisition_lane_accepted": false,
+    "cleanup_verified": true,
+    "saves_unchanged": true,
+    "plan_files_unchanged": true
+  },
+  "army_panel": {
+    "session_report_sha256": "854b199c9fa06ac6a4daf2c72dc0963add55a30c25d1eb7d284886ce02dea6c1",
+    "identity": {
+      "cell_id": "completehd/1920x1080",
+      "profile": "completehd",
+      "resolution": "1920x1080",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-validation",
+      "recipe_revision": "hd_multires_v1",
+      "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "candidate_sha256": "9af7c78a1bf6f033ed3e1bf3ce783cba40601ad1bed78ce0647832bc4dd24fa0",
+      "probe_sha256": "6315a76bd1cd561f55eba2009bf0446dd971c281c6780f170242c7f02a14e995",
+      "source_closure_sha256": "42c84e4bd799045f615288d7809c9144c591f5bdef6797732974383a27e39e59",
+      "launcher_manifest_sha256": "dc8d4399de7aa08f3f1f3888ce683370c44913fffe5174a708bed69a579f7583"
+    },
+    "method": "hidden_cdb_host",
+    "controls": "debugger-forced map entry and logical unit-3 selection",
+    "command_sha256": "0837884fec980d0e5f85f4ae01cf61dcce21d5d974682452ccb3825b42a233d8",
+    "software_surface_sha256": "0fcf9e2f8040cb4d3386b77ae7548f63b3cf0cd681be0008faf118a5c7a06ecb",
+    "palette_sha256": "7dccc08143e0e93e70430429014198db29b578a83b9b21150f81215d4d4092c2",
+    "png_sha256": "543fe091978fe8ba438e3855b16a3b1acfae234417b160a6d519bd526d8c86f7",
+    "edge_mismatches": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "footer_exact_pixels": 4860,
+    "exact_command_cells": 6,
+    "portrait_body": {
+      "rows_inclusive": [
+        20,
+        48
+      ],
+      "slots": 8,
+      "pixels": 7424,
+      "mismatches": 0
+    },
+    "backing_pixels": 9158,
+    "backing_mismatches": 0,
+    "passed": true,
+    "manual_input_proof": false,
+    "cleanup_verified": true,
+    "saves_unchanged": true,
+    "original_unchanged": true
+  },
+  "promotion_ready": false
+}

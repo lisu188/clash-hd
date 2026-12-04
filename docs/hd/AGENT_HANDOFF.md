@@ -2,6 +2,23 @@
 
 This file intentionally contains only source-level project state.
 
+## Selected HD runtime checks on 2026-12-04
+
+On the Classic 1920×1080 candidate, the presenting diagnostic proxy showed
+all six main-menu choices. Both DirectInput devices returned success from
+Acquire in the owned foreground window. The menu remained idle for 120.438
+seconds. The single frame passed the tear heuristic. Manual device response
+and deployment with the user's wrapper still require separate observations.
+
+On Complete HD 1920×1080, a hidden run selected an army through the native
+selection routine. All four frame bands, the footer, six action buttons,
+the eight checked portrait bodies and the exposed panel background matched
+the expected pixels. The run used debugger-controlled selection, and its
+portrait check covers rows 20–48 of each card. Both sessions closed their
+processes and preserved the live saves. The compact record identifies the
+exact candidates, producer reports and capture hashes. [Selected runtime
+checks](../../reports/hd-multires-selected-runtime-20261204.json)
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A

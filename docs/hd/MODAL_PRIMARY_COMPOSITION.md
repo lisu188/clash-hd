@@ -108,3 +108,25 @@ modal margins and controls, followed by selected-panel/cursor interactions.
 Ordinary input, every castle building and transition, native ownership exit,
 wider tactical battle, endurance, visible/manual proof and promotion remain
 separate unfinished requirements for the full mod.
+
+## Checking native canvas placement
+
+For any of the nine matrix presets, compare the pixels of a retained
+physical mirror with its matching 640x480 native canvas. Supply both opaque PNGs
+from the same modal checkpoint and palette. The expected resolution comes from
+the selected recipe. With Pillow installed, for example, run
+
+```powershell
+python -B tools/castle_ui_center_geometry.py physical.png --resolution 1920x1080 --native-reference native.png --require-centered
+```
+
+The check compares each native pixel at its centered destination and requires
+a nonuniform reference. Indexed PNGs need identical palettes and index zero
+in all four margins. Two indices can have the same displayed color and still
+differ in the backing surface. RGB frames require literal black margins.
+`--rgb-only` requests that RGB check for indexed frames too. Final primary captures may
+include additional layers such as the translated placeholder or cursor. Candidate
+identity, checkpoint provenance and those primary layers require separate checks.
+The existing 800x600 PNG command without a native reference retains its historical
+density heuristic. Run the synthetic regression suite with
+`python -B tools/test_castle_ui_center_geometry.py`.
