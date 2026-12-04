@@ -219,6 +219,11 @@
     "metadata_sha256": "670f3268319afc9f0d272a0d4559b15d438343347faa5a96bc39bd2064655fbf",
     "source_authentication_passed": true,
     "normal_preparation_cli_report_sha256": "b6e10b817ed7f3f1ef40a53ae83fefe643c36aabc545e4f8a4f7555b2880ffe3",
-    "native_lane_results_included": false
+    "native_lane_results_included": false,
+    "release_resolution_coverage_passed": true,
+    "release_manifest_sha256": "eee45cf4dbac7033a4fb444a4632b01e74c47af2248f1213d031c5645ce4491b",
+    "release_evaluation_sha256": "356634787f461255d8e98229cc1ce47c0559325d16e82ea5dc8e97e2fa5570c2",
+    "release_receipt_sha256": "22556626f3706371795eb93e4fd9bd7e70d107ec54790872537b1b7cd8f8df23",
+    "release_builder_sha256": "c7f48c325894af97f3e19db77899c43911b09f2269374a9bef65187ee8ca86b4"
   }
 }
