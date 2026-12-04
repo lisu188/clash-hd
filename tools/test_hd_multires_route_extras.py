@@ -102,6 +102,44 @@ class ForcedSaveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "16-byte name"):
                 extras.state_digest(bytes(size))
 
+    def test_state_digest_masks_map_cell_animation_timers_only_inside_the_loaded_map(self):
+        def save_with(columns: int, rows: int) -> bytes:
+            data = bytearray((index * 13) % 253 for index in range(extras.SAVE_BYTES))
+            base = extras.SAVE_HEADER_BYTES + extras.MAP_DIMENSIONS
+            data[base:base + 8] = columns.to_bytes(4, "little", signed=True) + rows.to_bytes(4, "little", signed=True)
+            return bytes(data)
+
+        def flipped(save: bytes, offset: int) -> bytes:
+            return save[:offset] + bytes([save[offset] ^ 0xFF]) + save[offset + 1:]
+
+        def cell(x: int, y: int) -> int:
+            return extras.SAVE_HEADER_BYTES + x * extras.MAP_ROW_BYTES + y * extras.MAP_CELL_BYTES
+
+        # The 100 x 100 grid of 14-byte cells ends where the loaded map's dimensions begin.
+        self.assertEqual(extras.MAP_GRID * extras.MAP_CELL_BYTES, extras.MAP_ROW_BYTES)
+        self.assertEqual(extras.MAP_GRID * extras.MAP_ROW_BYTES, extras.MAP_DIMENSIONS)
+        self.assertEqual(extras.MAP_CELL_TIMER_FIELDS, (6, 10))
+        save = save_with(100, 100)
+        digest = extras.state_digest(save)
+        for x, y in ((0, 0), (10, 37), (99, 99)):
+            for field in extras.MAP_CELL_TIMER_FIELDS:
+                for byte in (0, 3):
+                    self.assertEqual(extras.state_digest(flipped(save, cell(x, y) + field + byte)), digest, (x, y))
+            # The terrain, object and unit words stay state.
+            for byte in range(6):
+                self.assertNotEqual(extras.state_digest(flipped(save, cell(x, y) + byte)), digest, (x, y, byte))
+        # The loader resets only the loaded map's cells; timers outside it stay state.
+        small = save_with(40, 30)
+        digest = extras.state_digest(small)
+        self.assertEqual(extras.state_digest(flipped(small, cell(39, 29) + 6)), digest)
+        for x, y in ((40, 0), (0, 30)):
+            self.assertNotEqual(extras.state_digest(flipped(small, cell(x, y) + 6)), digest, (x, y))
+        # A negative dimension resets nothing; an oversized one stops at the fixed grid.
+        empty = save_with(-1, 100)
+        self.assertNotEqual(extras.state_digest(flipped(empty, cell(0, 0) + 6)), extras.state_digest(empty))
+        oversized = save_with(0x7FFFFFFF, 0x7FFFFFFF)
+        self.assertEqual(extras.state_digest(flipped(oversized, cell(99, 99) + 10)), extras.state_digest(oversized))
+
     def test_markers_bind_the_requested_slots_order_and_native_success(self):
         fields, failures = extras.observe(spec(), log(extra_loads=3))
         self.assertEqual(failures, [])
