@@ -1,0 +1,31 @@
+{
+  "schema": "clash_hd_responsive_launcher_verification_v1",
+  "launcher_sha256": "e0d0ca3a9be02535074530a681764aebacc6ca4b05808dc7323175abbf03382c",
+  "launcher_bytes": 14386119,
+  "gui_source_sha256": "8e225f557c8a5d5d3f961c32fb0d45953a5287220797824b82aca5b25745ff2d",
+  "inventory_sha256": "ce4de2d81183c26234c6b5037b26e59d382aa31e1c19b3adebe6e254f18eddac",
+  "packaged_resources": 104,
+  "package_selftest_sha256": "3eb3d613ae83f1a28c8ae736ec31f8a5f64e36cb623c2046aef7156e13a6496e",
+  "windows_private_desktop_selftests": {
+    "gui": {
+      "exit_code": 0,
+      "cleanup": {
+        "host_exited": true,
+        "job_empty": true,
+        "handles_closed": true,
+        "errors": []
+      }
+    },
+    "package": {
+      "exit_code": 0,
+      "cleanup": {
+        "host_exited": true,
+        "job_empty": true,
+        "handles_closed": true,
+        "errors": []
+      }
+    }
+  },
+  "game_started": false,
+  "input_injected": false
+}
