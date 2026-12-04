@@ -135,9 +135,66 @@
     "method": "Passive debugger observation of the original COM call returns. Both builds used the same proxy, isolated asset copy and private-desktop mode."
   },
   "limits": {
-    "native_failed_mouse_read_verified": false,
+    "native_failed_mouse_read_verified": true,
     "human_input_verified": false,
     "launcher_registered": false,
     "promotion_ready": false
+  },
+  "wine_private_display": {
+    "environment": "Wine 9.0, x86, private Xvfb display, nonpresenting proxy",
+    "normal": {
+      "local_run": "wine-xvfb-419cabc37465",
+      "report_sha256": "49920bffcb306bf313af5487e8d6237f3390614ed298d0fcf18f5ef5612f3046",
+      "log_sha256": "42f6abdfcbda3c6c7dd1fa7c5ec83b51281fb8af0f47cb8f30516943c712e1c9",
+      "diagnostic_sha256": "12a329b033f900aac743a36af822b08b7e843be5fcef5ef8a5e0f8a266f11c49",
+      "hresult": "00000000",
+      "packet_at_native_return": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "packet_after_guard": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "packet_after_game_copy": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "after_native_unacquire": {
+      "local_run": "wine-xvfb-1fb0f675e1d2",
+      "report_sha256": "373e936e446b1e9f9f5930b8b0ec3261f9c7611a7ccfd08078b88bb9cccab49c",
+      "log_sha256": "ab58ff2b147aed29e31c9227178cfad04972c9551fcd026346c7324ebc1cdcfc",
+      "diagnostic_sha256": "cd8381c3abf1f20d3f0aaad4e07370685c1ded64cb78146458c2adfe8464bcbf",
+      "hresult": "8007000c",
+      "packet_at_native_return": [
+        5505025,
+        5524696,
+        5304836,
+        6
+      ],
+      "packet_after_guard": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "packet_after_game_copy": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "method": "Both runs created and acquired real Wine DirectInput devices. The second test directed the first poll through the game's own device-release routine once. The next mouse read ran normally. No user input or packet contents were injected.",
+    "native_device_release_controlled": true,
+    "actual_human_input": false,
+    "windows_private_desktop_read_observed": false
   }
 }
