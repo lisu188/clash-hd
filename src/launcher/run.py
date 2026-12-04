@@ -32,6 +32,7 @@ import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
 from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FACILITIES_REVISION,
+    BATTLE_COMPLETE_MOUSE_REVISION, PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, latest_repair_stage, multires_repair_stage,
     previous_complete_battle_stage)
@@ -176,6 +177,13 @@ def package_selftest(report_path: Path) -> int:
     profiles = ("classic", "framed", "completehd", "modalwidgets")
     resolutions = HD_MULTIRES_RESOLUTIONS
     sources = {profile: multires.source_status(profile) for profile in profiles}
+    native_checks = []
+    for profile, backend in (("classic", classic), ("framed", framed), ("completehd", completehd),
+                             ("modalwidgets", modalwidgets)):
+        native = presets.resolve_plan(renderer=profile, resolution="800x600", manifest=manifest)
+        status = backend.source_status()
+        native_checks.append(dict(profile=profile, resolution=native.resolution, stage=native.stage,
+            revision=native.recipe_revision, passed=status["passed"] and native.resolution == "800x600"))
     repair_sources = {profile: multires.source_status(profile, multires_repair_stage(profile)) for profile in profiles}
     latest_sources = {profile: multires.source_status(profile, latest_repair_stage(profile)) for profile in profiles}
     def check_battle(profile, resolution, stage, revision):
@@ -186,9 +194,8 @@ def package_selftest(report_path: Path) -> int:
 
     battle_checks = {(profile, size): check_battle(profile, size, battle_stage(profile, size), revision)
                      for (profile, size), (_, revision) in BATTLE_RECIPES.items()}
-    previous_battle = check_battle("completehd", "1920x1080", previous_complete_battle_stage(), BATTLE_COMPLETE_1080_REVISION)
-    previous_facilities = check_battle("completehd", "1920x1080",
-        previous_complete_battle_stage(BATTLE_COMPLETE_FACILITIES_REVISION), BATTLE_COMPLETE_FACILITIES_REVISION)
+    previous_battles = {revision: check_battle("completehd", "1920x1080", previous_complete_battle_stage(revision), revision)
+                        for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES}
     cells = []
     repair_cells = []
     latest_cells = []
@@ -223,22 +230,25 @@ def package_selftest(report_path: Path) -> int:
     passed = (all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
               and len(repair_cells) == len(cells) and all(item["passed"] for item in repair_cells)
               and len(latest_cells) == len(cells) and all(item["passed"] for item in latest_cells)
-              and all(check["passed"] for check in battle_checks.values()) and previous_battle["passed"] and previous_facilities["passed"]
-              and (not frozen or bundle_verified)
+              and all(check["passed"] for check in battle_checks.values())
+              and all(check["passed"] for check in previous_battles.values())
+              and all(row["passed"] for row in native_checks) and (not frozen or bundle_verified)
               and manifest.get("default_renderer") == "classic" and manifest.get("default") == "800x600"
               and all(row["passed"] for row in settings_checks))
     report = {"schema": "clash_hd_launcher_package_selftest_v1", "passed": passed,
               "standalone_executable": frozen, "bundled_sources_verified": bundle_verified,
               "default_profile": manifest.get("default_renderer"), "default_resolution": manifest.get("default"),
               "source_preflight": sources, "cells": cells,
+              "native_800x600": native_checks,
               "repair_source_preflight": repair_sources, "experimental_repair_cells": repair_cells,
               "latest_repair_source_preflight": latest_sources, "latest_repair_cells": latest_cells,
               "experimental_battle": battle_checks["classic", "1280x720"],
               "experimental_framed_battle": battle_checks["framed", "1280x720"],
               "experimental_framed_battle_1080": battle_checks["framed", "1920x1080"],
               "experimental_completehd_battle_1080": battle_checks["completehd", "1920x1080"],
-              "previous_completehd_battle_1080": previous_battle,
-              "previous_completehd_facilities_battle_1080": previous_facilities,
+              "previous_completehd_battle_1080": previous_battles[BATTLE_COMPLETE_1080_REVISION],
+              "previous_completehd_facilities_battle_1080": previous_battles[BATTLE_COMPLETE_FACILITIES_REVISION],
+              "previous_completehd_mouse_battle_1080": previous_battles[BATTLE_COMPLETE_MOUSE_REVISION],
               "settings_roundtrips": settings_checks, "settings_scope": "temporary_files_only",
               "game_runtime_executed": False, "input_executed": False, "runtime_acceptance": False}
     with report_path.open("x", encoding="utf-8", newline="\n") as stream:

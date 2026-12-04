@@ -93,6 +93,12 @@ def commands(run, image, meta, probe, facility="school"):
             "(poi(poi(0051d57c)+5c)!=0)",
         )
     )
+    # Read the 256 PALETTEENTRYs from the actual attached surface while the facility owns it.
+    # On a round trip, the proxy's last palette on disk already belongs to the map.
+    surface = "poi(poi(0051d57c)+a4)"
+    palette = f"poi({surface}+1c)"
+    guard.extend((f"({surface}!=0)", f"({palette}!=0)"))
+    copies.append(f".writemem {(run/(facility+'-palette.bin')).as_posix()} {palette}+c L?400")
     copies.append(
         f".writemem {(run/(facility+'-primary.indexed8')).as_posix()} poi(poi(0051d57c)+5c) L?1fa400"
     )
@@ -114,6 +120,12 @@ COMBINED_PROBE = "60c523c45531c39a6a7e5d8e303d5794b8cc41d7293695f19e7d2b685b478d
 
 
 ISSUED_COMBINATIONS = {
+    "c545fd2af60a05b14fda6fdeeb8456a2e09ebf2137746f273fed4b142d2b4691": (
+        castle_return.panel_stage,
+        castle_return.panel_stage.PARENT_SHA256,
+        castle_return.panel_stage.PROBE_SHA256,
+        19665,
+    ),
     "37b71a08bb57e28df09ab02b5453cdfc67a8f40fd40f2ef4065d610c82f4a00c": (
         castle_return.mouse_stage,
         castle_return.mouse_stage.PARENT_SHA256,
@@ -323,12 +335,14 @@ def main():
         )
     )
     battle.write_previews(run, {k: v for k, v in captures.items() if k in (*battle.STEMS, *return_stems)})
+    facility_palette = run / (args.facility + "-palette.bin")
+    palette_sha = battle.route.sha(facility_palette) if facility_palette.is_file() else None
     for stem in facility_stems:
         if stem not in captures:
             continue
         from PIL import Image
 
-        palette = (run / "ddraw_surfdump_palette.bin").read_bytes()
+        palette = facility_palette.read_bytes()
         pe._require(len(palette) == 1024, "live palette size differs")
         pic = Image.frombytes(
             "P",
@@ -340,6 +354,7 @@ def main():
             pic.save(stream, format="PNG")
     result = dict(
         facility=args.facility,
+        facility_palette_sha256=palette_sha,
         requested_facility_return=args.return_from_peasants,
         returned_from_facility=bool(args.return_from_peasants and passed),
         castle_map_copy_sites=[
