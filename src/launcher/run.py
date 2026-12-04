@@ -31,7 +31,8 @@ import multires
 import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
-from src.display_plan import HD_MULTIRES_RESOLUTIONS, PresentationTransform, battle_stage, latest_repair_stage, multires_repair_stage
+from src.display_plan import (BATTLE_FRAMED_REVISION, BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS,
+    PresentationTransform, battle_stage, is_battle_selection, latest_repair_stage, multires_repair_stage)
 
 
 class _ProfileSelection(argparse.Action):
@@ -56,7 +57,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     stage_group = parser.add_mutually_exclusive_group()
     stage_group.add_argument("--stage", default=None)
     stage_group.add_argument("--battle-hd", action="store_true",
-                             help="use the experimental 1280x720 Classic tactical battle with edge controls")
+                             help="use the experimental Classic or Framed 1280x720 tactical battle with edge controls")
     stage_group.add_argument("--hd-repairs", action="store_true",
                              help="use the latest experimental minimap and profile-specific castle repairs on HD presets")
     parser.add_argument("--clash-dir", type=Path, default=None)
@@ -76,9 +77,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="write source preflight and every HD successor plan without opening the GUI or game")
     args = parser.parse_args(argv)
     if args.battle_hd:
-        if args.profile != "classic" or args.resolution not in (None, "1280x720"):
-            parser.error("--battle-hd requires Classic at 1280x720")
-        args.stage, args.resolution = battle_stage(), "1280x720"
+        if args.profile not in ("classic", "framed") or args.resolution not in (None, "1280x720"):
+            parser.error("--battle-hd requires Classic or Framed at 1280x720")
+        args.stage, args.resolution = battle_stage(args.profile), "1280x720"
     if args.hd_repairs:
         args.stage = latest_repair_stage(args.profile)
     if args.package_selftest and any((args.launch, args.yes_launch, args.prepare, args.dry_run,
@@ -108,7 +109,7 @@ def build_plan(args: argparse.Namespace) -> core.CandidatePlan:
 
 
 def _experimental_stage(profile, stage):
-    return stage in (battle_stage(), multires_repair_stage(profile), latest_repair_stage(profile))
+    return is_battle_selection(profile, "1280x720", stage) or stage in (multires_repair_stage(profile), latest_repair_stage(profile))
 
 
 def _source_preflight(profile, stage):
@@ -173,9 +174,13 @@ def package_selftest(report_path: Path) -> int:
     sources = {profile: multires.source_status(profile) for profile in profiles}
     repair_sources = {profile: multires.source_status(profile, multires_repair_stage(profile)) for profile in profiles}
     latest_sources = {profile: multires.source_status(profile, latest_repair_stage(profile)) for profile in profiles}
-    battle = presets.resolve_plan(renderer="classic", resolution="1280x720", stage=battle_stage(), manifest=manifest)
-    battle_check = {"stage": battle.stage, "revision": battle.recipe_revision, "resolution": battle.resolution,
-                    "passed": multires.source_status("classic", battle.stage)["passed"]}
+    battle_checks = {}
+    for profile, revision in (("classic", BATTLE_INPUT_REVISION), ("framed", BATTLE_FRAMED_REVISION)):
+        stage = battle_stage(profile)
+        battle = presets.resolve_plan(renderer=profile, resolution="1280x720", stage=stage, manifest=manifest)
+        battle_checks[profile] = {"stage": battle.stage, "revision": battle.recipe_revision, "resolution": battle.resolution,
+                                  "passed": battle.stage == stage and battle.recipe_revision == revision
+                                      and multires.source_status(profile, stage)["passed"]}
     cells = []
     repair_cells = []
     latest_cells = []
@@ -210,7 +215,7 @@ def package_selftest(report_path: Path) -> int:
     passed = (all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
               and len(repair_cells) == len(cells) and all(item["passed"] for item in repair_cells)
               and len(latest_cells) == len(cells) and all(item["passed"] for item in latest_cells)
-              and battle_check["passed"] and (not frozen or bundle_verified)
+              and all(check["passed"] for check in battle_checks.values()) and (not frozen or bundle_verified)
               and manifest.get("default_renderer") == "classic" and manifest.get("default") == "800x600"
               and all(row["passed"] for row in settings_checks))
     report = {"schema": "clash_hd_launcher_package_selftest_v1", "passed": passed,
@@ -219,7 +224,7 @@ def package_selftest(report_path: Path) -> int:
               "source_preflight": sources, "cells": cells,
               "repair_source_preflight": repair_sources, "experimental_repair_cells": repair_cells,
               "latest_repair_source_preflight": latest_sources, "latest_repair_cells": latest_cells,
-              "experimental_battle": battle_check,
+              "experimental_battle": battle_checks["classic"], "experimental_framed_battle": battle_checks["framed"],
               "settings_roundtrips": settings_checks, "settings_scope": "temporary_files_only",
               "game_runtime_executed": False, "input_executed": False, "runtime_acceptance": False}
     with report_path.open("x", encoding="utf-8", newline="\n") as stream:
@@ -301,7 +306,7 @@ def _main(args: argparse.Namespace) -> int:
         print("Install a python.org Python 3.10+ build with Tk support.")
         return 1
     if args.battle_hd:
-        return gui.start_gui(initial_profile="classic", initial_battle=True)
+        return gui.start_gui(initial_profile=args.profile, initial_battle=True)
     if args.hd_repairs:
         return gui.start_gui(initial_profile=args.profile if args.profile_explicit else None, initial_repairs=True)
     return gui.start_gui(initial_profile=args.profile if args.profile_explicit else None)

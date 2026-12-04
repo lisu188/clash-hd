@@ -23,7 +23,7 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
-from src.display_plan import HD_MULTIRES_RESOLUTIONS, battle_stage, latest_repair_stage
+from src.display_plan import HD_MULTIRES_RESOLUTIONS, battle_stage, is_battle_selection, latest_repair_stage
 
 
 STATUS_BADGES = {
@@ -236,7 +236,7 @@ class LauncherApp:
                                              command=lambda: self.battle_var.set(False))
         self.repairs_toggle.grid(row=5, column=0, columnspan=2, sticky="w", pady=self._px(3))
         self.battle_toggle = ttk.Checkbutton(graphics, variable=self.battle_var,
-                                             text="Expanded tactical battle (Classic 1280×720)",
+                                             text="Expanded tactical battle (1280×720)",
                                              command=lambda: self.repairs_var.set(False))
         self.battle_toggle.grid(row=6, column=0, columnspan=2, sticky="w", pady=self._px(3))
 
@@ -491,7 +491,7 @@ class LauncherApp:
                           "This experimental recipe supports maps smaller than the selected view.")
             if not display.map_geometry_available:
                 detail = "Diagnostic stage: expanded map geometry is not established by this patch selection."
-            if plan.stage == battle_stage():
+            if is_battle_selection(renderer, plan.resolution, plan.stage):
                 detail = "Native combat with up to 17 columns, seven rows, and edge-anchored commands."
             self.display_label.configure(text=f"Next launch: {renderer} {plan.resolution} [{info['status']}]. " + detail)
             self._plan_valid = True
@@ -523,13 +523,13 @@ class LauncherApp:
         resolution = self._current_resolution_key()
         eligible = resolution in HD_MULTIRES_RESOLUTIONS
         use_repairs = eligible and self.repairs_var.get()
-        battle_eligible = resolution == "1280x720" and self.profile_var.get() == "classic"
+        battle_eligible = resolution == "1280x720" and self.profile_var.get() in ("classic", "framed")
         use_battle = battle_eligible and self.battle_var.get()
         self.repairs_toggle.configure(state="normal" if eligible and not use_battle else "disabled")
         self.battle_toggle.configure(state="normal" if battle_eligible and not use_repairs else "disabled")
         stage = latest_repair_stage(self.profile_var.get()) if use_repairs else None
         if use_battle:
-            stage = battle_stage()
+            stage = battle_stage(self.profile_var.get())
         return self._backend().plan_candidate(
             resolution=resolution,
             stage=stage,

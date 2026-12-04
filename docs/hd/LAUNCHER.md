@@ -48,12 +48,13 @@ saved Classic defaults or grant runtime acceptance.
 | `completehd` | Integrated framed adventure map, minimap, owned native modal canvas and army panel; all sizes experimental. | [Complete candidate](COMPLETE_HD_CANDIDATE.md) |
 | `modalwidgets` | Adds primary composition, barracks quantity text and context-bound widget comparisons to the Complete HD foundation; all sizes experimental. | [Modal-widget launcher](MODAL_WIDGET_LAUNCHER.md) |
 
-Complete HD and Modal widgets admit exactly 800x600, 1024x768, 1280x720,
-1280x960, 1920x1080 and the 802x602 fixture size. Their native menu, castle and
-battle layouts remain centered. Classic 1280×720 also offers an **Expanded
-tactical battle** option with native battle controls. Its separate command-line
-selection is `--battle-hd`. Use `--profile <name> --list-resolutions` for the
-selected recipe's eligibility.
+Each profile offers nine presets, from 800×600 to 3840×2160. Complete HD and
+Modal Widgets center the native menu, castle and battle screens. At 1280×720,
+Classic and Framed also offer an **Expanded tactical battle** option with
+native battle controls. Select `--battle-hd` for Classic or
+`--profile framed --battle-hd` for the Framed adventure map. The two
+selections build into separate candidate folders. Run
+`--profile <name> --list-resolutions` for the selected recipe's eligibility.
 
 ## Complete-HD Validation Profile
 

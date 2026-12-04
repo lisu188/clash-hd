@@ -18,7 +18,7 @@ PROXY_SHA = "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619"
 SAVE_SHA = "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89"
 
 
-def commands(run, canonical_probe):
+def commands(run, canonical_probe, *, framed_map=False):
     base = (ROOT / "probes/cdb/render/clash95_surface_dump_probe.cdb").read_text()
     lifecycle = (ROOT / "probes/cdb/battle/clash95_battle_hd_lifecycle_extra.cdb").read_text()
     # Keep only startup/acquire and native menu/load hooks. The battle
@@ -41,6 +41,15 @@ def commands(run, canonical_probe):
     if lifecycle.count(point) != 1:
         raise ValueError("native command poll anchor changed")
     lifecycle = lifecycle.replace(point, point + primary("battle-primary"))
+    if framed_map:
+        poll = ".echo BATTLE_HD_LIFECYCLE_FORCE_MAP_REDRAW owner=00406fa0;"
+        if lifecycle.count(poll) != 1:
+            raise ValueError("native post-battle poll anchor changed")
+        lifecycle = lifecycle.replace(poll,primary("map-return-natural-primary") + poll)
+        cursor = ('.if (poi(00544d14) != 0) { .printf \\"BATTLE_FRAMED_CURSOR sprite=%d xy=(%d,%d) '
+                  'visible=%d\\\\n\\", poi(poi(00544d14))+poi(poi(00544d14)+20), poi(00544d08), '
+                  'poi(00544d0c), poi(00544d10); }; ')
+        lifecycle = lifecycle.replace("__SURFACE_DUMP_ACTION__",cursor+"__SURFACE_DUMP_ACTION__")
     lifecycle = lifecycle.replace("__SURFACE_DUMP_ACTION__", primary("map-return-primary")
                                   + f".writemem {after} poi(poi(005202e0)+4) L?e1000; q")
     if "__" in menu or "__" in lifecycle:
@@ -74,6 +83,7 @@ def write_previews(run, captures):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--framed-map", action="store_true", help="verify the separately generated Framed map successor")
     for name in ("candidate", "proxy", "assets", "output"):
         parser.add_argument("--"+name, required=True, type=Path)
     args = parser.parse_args()
@@ -81,7 +91,10 @@ def main():
     if not re.fullmatch(r"[a-zA-Z0-9_:/.-]+", run.as_posix()):
         raise ValueError("diagnostic directory needs a plain debugger-compatible path")
     original = (host.GAME / "clash95.exe").read_bytes()
-    image, metadata, probe = battle.build_candidate(original, "1280x720")
+    recipe = battle
+    if args.framed_map:
+        from src.patcher import battle_hd_framed as recipe
+    image, metadata, probe = recipe.build_candidate(original, "1280x720")
     if args.candidate.read_bytes() != image or sha(args.proxy) != PROXY_SHA:
         raise ValueError("launcher candidate or known non-presenting proxy differs")
     host.stage_assets(args.assets, host.asset_inventory())
@@ -91,7 +104,14 @@ def main():
     exe = run / "clash95-battle.exe"
     host._new(exe, image)
     host._new(run / "ddraw.dll", args.proxy.read_bytes())
-    host._new(run / "session.cdb", commands(run, probe).encode("ascii"))
+    if args.framed_map:
+        for key in ("unit","building","recompose","after_guard","after_frame","after_panel","published"):
+            va = metadata["return_observers"][key]
+            probe += (f'bp {va:08x} ".printf \\"BATTLE_FRAMED_{key.upper()} eax=%d owner=%p post=%p '
+                      'lower=%p tip=%p bounds=(%d,%d,%d,%d)\\\\n\\", @eax, poi(005199d8), poi(00526990), '
+                      'poi(00526994), poi(00526ef4), poi(00526ef8), poi(00526efc), poi(00526f00), '
+                      'poi(00526f04); gc"\n')
+    host._new(run / "session.cdb", commands(run, probe,framed_map=args.framed_map).encode("ascii"))
     log = run / "battle.log"
     env = dict(os.environ, CLASH_PROXY_PRESENT="0", _NT_SYMBOL_PATH=".", _NT_ALT_SYMBOL_PATH="")
     with (run / "cdb-stdout.txt").open("xb") as stream:
@@ -107,16 +127,21 @@ def main():
     passed = all(seen) and all(a.start()<b.start() for a,b in zip(seen,seen[1:]))
     passed = bool(passed and not re.search(r"^(BATTLE_AV|BATTLE_HD_LIFECYCLE_FAIL|BATTLEEDGE_CONTRACT_FAIL)",logged,re.M))
     captures = {}
-    for stem in ("battle", "battle-primary", "map-return", "map-return-primary"):
+    stems = ["battle", "battle-primary", "map-return", "map-return-primary"]
+    if args.framed_map:
+        stems.append("map-return-natural-primary")
+    for stem in stems:
         path = run / (stem+".indexed8")
         if path.is_file() and path.stat().st_size == 1280*720:
             captures[stem] = sha(path)
     write_previews(run, captures)
-    result = dict(stage=battle.STAGE, candidate_sha256=metadata["candidate_sha256"], resolution="1280x720",
+    result = dict(stage=recipe.STAGE, candidate_sha256=metadata["candidate_sha256"], resolution="1280x720",
                   proxy_sha256=PROXY_SHA, save_sha256=SAVE_SHA, commands_sha256=sha(run/"session.cdb"),
-                  passed=passed and len(captures)==4, markers={m:bool(found) for m,found in zip(markers,seen)},
+                  passed=passed and len(captures)==len(stems), markers={m:bool(found) for m,found in zip(markers,seen)},
                   indexed8=captures, input="CDB-forced menu, battle, retreat and results callbacks",
                   live_input_verified=False, release_ready=False)
+    if args.framed_map:
+        result["recomposition_published"] = bool(re.search(r"^BATTLE_FRAMED_PUBLISHED ",logged,re.M))
     host._json(run/"result.json",result)
     print(json.dumps(result,indent=2))
     return 0 if result["passed"] else 1

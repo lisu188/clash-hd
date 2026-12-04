@@ -40,6 +40,7 @@ SOURCE_FILES = (
     "src/patcher/battle_hd_core.py",
     "src/patcher/battle_hd_edge_controls.py",
     "src/patcher/battle_hd_edge_input.py",
+    "src/patcher/battle_hd_framed.py",
     "src/patcher/battle_hd_hud.py",
     "src/patcher/battle_hd_layout.py",
     "src/patcher/battle_hd_section.py",

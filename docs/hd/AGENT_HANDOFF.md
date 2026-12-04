@@ -19,6 +19,23 @@ processes and preserved the live saves. The compact record identifies the
 exact candidates, producer reports and capture hashes. [Selected runtime
 checks](../../reports/hd-multires-selected-runtime-20261204.json)
 
+At the same scroll position in an explored 100×100 save, Complete HD
+1920×1080 matched all 199,964 terrain pixels available for comparison with
+the original 640×480 game. The two minimaps matched on all 45,577 sampled
+pixels outside their respective viewport outlines. The larger game view and
+the native reference came from isolated slot loads under the hidden debugger.
+[Explored-map comparison](../../reports/hd-explored-save-1080-20261204.json)
+
+The Framed 1280×720 tactical option returned from the native battle result to
+the adventure map with all four frame edges, the footer and all six action
+buttons intact at the first natural map poll. The debugger initiated the
+battle and retreat. [Battle return measurements](../../reports/battle-framed-map-return-20261204.json)
+
+The Modal Widgets repair restored the adventure map after leaving the
+barracks at both 1920×1080 and 3840×2160. After four redraws, the four
+frame edges, footer, all six action buttons and the minimap outline
+matched in each hidden software capture. [Modal return measurements](../../reports/hd-modal-widgets-v2-return-20261204.json)
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A
@@ -39,11 +56,9 @@ executed endurance evidence. The shared elapsed
 endpoint bound remains `duration - interval - 2`; individual sample/pan gaps
 allow at most two seconds of scheduling jitter.
 
-No game/debugger session was launched at this checkpoint. Local C: usage is
-approximately 94.6%, above the 90% guard; large fixtures, builds, captures and
-both full aggregate refreshes remain deferred. Restore authenticated external
-soak artifacts or obtain a new evidence-strategy decision, and recover capacity
-before runtime.
+At the October 8 checkpoint, C: was about 94.6% used. The disk reserve
+deferred large fixtures, builds, captures and the two aggregate refreshes
+at that time. Measure current capacity before starting a new batch.
 
 The follow-up source batch retains every periodic and terminal raw frame with an
 exclusive create, flush and SHA reread. Admission includes the complete raw

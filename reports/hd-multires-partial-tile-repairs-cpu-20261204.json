@@ -170,10 +170,10 @@
     }
   },
   "source_closure_sha256": {
-    "classic": "0029f70262f9a9e87fb542fba6f381bb12c2697dbf6d171aa9cae148c5da1227",
-    "framed": "764b5971345ca4403a3fb84886d37334f6933cda17dc07529455f4b7ccc3078f",
-    "modalwidgets": "bb540e17f6b9beab6da61f2fbf47d2e9aafcf3034c3c8917cc41b9d478ddbd7e",
-    "completehd": "09fa025a6fb53f3f940fefabacbc90a1006a3c1452c6409cd10d7d93952a6e22"
+    "classic": "2c9a26e264bf9318f1ca88ee8a4e71b9dd397b352bbc3df998e902091aa0c467",
+    "framed": "610521596d297c79ff451283b08551e031e98c5ca992d4e5f6dded5d9a387e75",
+    "modalwidgets": "9549db2a7b110e5c0e09db039b75c1d9227bd34f028703183da084508deefd8d",
+    "completehd": "22ffd94a58b7494b9dae1132a1a6ce23289cc2baf71a1f5375712bade325fa11"
   },
   "command": "python -B tools/check_hd_multires_partial_tile_matrix.py --original <clash95.exe> --terrain-resource <normal.res> --index-root <v1-index-root> --compact",
   "predecessor_inventory": "reports/hd-multires-standalone-restart-20261103.json",

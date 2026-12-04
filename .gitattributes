@@ -1172,5 +1172,8 @@
 /tools/render_battle_terrain_viewport.py text eol=lf
 /tools/check_battle_terrain_viewport.py text eol=lf
 /src/patcher/battle_hd_edge_input.py text eol=lf
+/src/patcher/battle_hd_framed.py text eol=lf
+/tools/audit_battle_framed_map_return.py text eol=lf
+/tools/check_battle_map_baseline_hidden.py text eol=lf
 /tools/check_battle_edge_input_hidden.py text eol=lf
 /tools/audit_battle_edge_controls_pixels.py text eol=lf
