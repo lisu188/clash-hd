@@ -8,6 +8,7 @@ import re
 import struct
 import check_battle_1080_hidden as battle
 import framed_modal_canvas_probe as modal
+import battle_castle_return as castle_return
 from src.patcher import battle_hd_complete as recipe
 from src.patcher import battle_hd_complete_v2 as native_present
 from src.patcher import battle_hd_complete_facilities as combined
@@ -113,6 +114,18 @@ COMBINED_PROBE = "60c523c45531c39a6a7e5d8e303d5794b8cc41d7293695f19e7d2b685b478d
 
 
 ISSUED_COMBINATIONS = {
+    "37b71a08bb57e28df09ab02b5453cdfc67a8f40fd40f2ef4065d610c82f4a00c": (
+        castle_return.mouse_stage,
+        castle_return.mouse_stage.PARENT_SHA256,
+        "a2b7a13ddf0677ca243ce2e51b0b6a5150d0c17c1e6bb98d0de4d13a89cc621a",
+        19665,
+    ),
+    "8c94f37425922041b2b8adc20287d57c34430e9cb73ef9efeecda3ac0c50a0d9": (
+        castle_return.stage,
+        castle_return.stage.PARENT_SHA256,
+        "3c9a0fc38bf52ef49488fcc01173545f84535e59702b9b83c24073a0e099c96d",
+        19665,
+    ),
     "08483c614bb81d2fe8af54ec120d57efab0e2a430d6def331125accdf35e2dee": (
         combined,
         recipe.install.FACILITY_PARENT_SHA256,
@@ -172,6 +185,7 @@ def main():
     versions.add_argument("--native-present", action="store_true")
     versions.add_argument("--combined-issued-directory", type=Path)
     parser.add_argument("--facility", choices=("school", "peasants"), default="school")
+    parser.add_argument("--return-from-peasants", action="store_true")
     args = parser.parse_args()
     host = battle.route.host
     run = host._external(args.output)
@@ -239,7 +253,11 @@ def main():
     exe = run / "clash95-battle.exe"
     host._new(exe, image)
     host._new(run / "ddraw.dll", args.proxy.read_bytes())
-    host._new(run / "session.cdb", commands(run, image, meta, probe, args.facility).encode("ascii"))
+    session = commands(run, image, meta, probe, args.facility)
+    if args.return_from_peasants:
+        pe._require(args.facility == "peasants", "return-from-peasants requires the Peasants route")
+        session = castle_return.extend(session, run, image, meta)
+    host._new(run / "session.cdb", session.encode("ascii"))
     env = dict(os.environ, CLASH_PROXY_PRESENT="0", _NT_SYMBOL_PATH=".", _NT_ALT_SYMBOL_PATH="")
     original_saves = host._live_save_hashes()
     with (run / "stdout.txt").open("xb") as stream:
@@ -252,7 +270,8 @@ def main():
             job.wait(900)
     log = host._read_log(run / "battle.log")
     facility_stems = tuple(args.facility + "-" + layer for layer in ("native", "physical", "primary"))
-    stems = (*battle.STEMS, *facility_stems)
+    return_stems = (*castle_return.STEMS, castle_return.OFFSCREEN) if args.return_from_peasants else ()
+    stems = (*battle.STEMS, *facility_stems, *return_stems)
     captures = {}
     for name in stems:
         path = run / (name + ".indexed8")
@@ -274,8 +293,14 @@ def main():
         "COMPLETE_BATTLE_CASTLE_CALL",
         "COMPLETE_BATTLE_CASTLE_OVERVIEW",
         f"COMPLETE_BATTLE_{args.facility.upper()}_PRESENT",
+        *(castle_return.MARKERS if args.return_from_peasants else ()),
     )
-    log_lines = log.splitlines()
+    log_lines = [
+        line.removeprefix(
+            "Some commands were skipped because previous commands caused target execution inside an event handler."
+        )
+        for line in log.splitlines()
+    ]
     seen = [
         next((i for i, line in enumerate(log_lines) if line == key or line.startswith(key + " ")), None)
         for key in markers
@@ -292,10 +317,12 @@ def main():
         and job.cleanup.get("handles_closed")
         and job.cleanup.get("job_empty")
         and not re.search(
-            r"^(COMPLETE_BATTLE_REJECT|BATTLE_HD_LIFECYCLE_FAIL|BATTLE_AV|HDMULTI_INCOMPLETE)", log, re.M
+            r"^(BATTLE_CASTLE_REJECT|COMPLETE_BATTLE_REJECT|BATTLE_HD_LIFECYCLE_FAIL|BATTLE_AV|HDMULTI_INCOMPLETE)",
+            log,
+            re.M,
         )
     )
-    battle.write_previews(run, {k: v for k, v in captures.items() if k in battle.STEMS})
+    battle.write_previews(run, {k: v for k, v in captures.items() if k in (*battle.STEMS, *return_stems)})
     for stem in facility_stems:
         if stem not in captures:
             continue
@@ -313,6 +340,13 @@ def main():
             pic.save(stream, format="PNG")
     result = dict(
         facility=args.facility,
+        requested_facility_return=args.return_from_peasants,
+        returned_from_facility=bool(args.return_from_peasants and passed),
+        castle_map_copy_sites=[
+            va
+            for va in meta.get("guarded_map_presentation_calls", ())
+            if f"BATTLE_CASTLE_COPY_{va:08X}" in log_lines
+        ],
         stage=stage_owner.STAGE,
         recipe_revision=stage_owner.REVISION,
         resolution=recipe.RESOLUTION,

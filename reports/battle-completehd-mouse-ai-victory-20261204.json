@@ -1,0 +1,252 @@
+{
+  "passed": true,
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-validation",
+  "candidate_sha256": "7b2cd0993cafb949d20e13af1e7df16a5d37f598d48fd5aa195dea9902aa0903",
+  "probe_sha256": "a2b7a13ddf0677ca243ce2e51b0b6a5150d0c17c1e6bb98d0de4d13a89cc621a",
+  "commands_sha256": "45f9901c63f52361c2bf46d093299dbaac6b81d2ea4b9860658c54edc1c123b3",
+  "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+  "observed": [
+    "AIBATTLE_NATIVE_CONTROLLERS",
+    "AIBATTLE_INITIAL_GROUPS attacker=1 defender=1 owners=(0,1)",
+    "AIBATTLE_AI_TURN n=1 player=0",
+    "AIBATTLE_GROUPS_AT_RESULTS attacker=1 defender=0 result=0 turns=3",
+    "AIBATTLE_CONTROLLERS_RESTORED",
+    "BATTLE_HD_LIFECYCLE_RESULTS_RETURN battle=03e31158 result=0",
+    "BATTLE_HD_LIFECYCLE_OWNER_RESTORED battle=00000000 render=03dee540 hook=0040ad40 expected_hook=0040ad40 input_bounds=(1,1,1889,1050) surface=(1920,1080)",
+    "BATTLE_HD_LIFECYCLE_MAP_POLL battle=00000000 render=03dee540 hook=0040ad40 input_bounds=(1,1,1890,1052) surface=(1920,1080)",
+    "BATTLE_HD_LIFECYCLE_MAP_REDRAW_RETURNED proof=forced_hidden_owner_call",
+    "AIBATTLE_NEXT_PLAYER_CALL",
+    "AIBATTLE_NEXT_PLAYER_RETURN old=0 new=1 before_day=1 after_day=1"
+  ],
+  "groups_at_results": [
+    1,
+    0,
+    0,
+    3
+  ],
+  "ai_turns": [
+    [
+      "1",
+      "0"
+    ],
+    [
+      "2",
+      "1"
+    ],
+    [
+      "3",
+      "0"
+    ]
+  ],
+  "indexed8": {
+    "battle-primary": "aceca08bfeacf9be262e217182bde0ef6ca0939c78fdc80ae9ab230be27c2289",
+    "map-return-natural-primary": "e8d1b80e93434dc21e8610b9a06857c0f6fcbab9cb280692176395a5180087ee",
+    "map-return-primary": "e8d1b80e93434dc21e8610b9a06857c0f6fcbab9cb280692176395a5180087ee",
+    "map-return": "0a535d154ef7591798e10f595e1ec0be97560bfcab8641174a4cd4687e5adfea"
+  },
+  "cleanup": {
+    "host_exited": true,
+    "job_empty": true,
+    "handles_closed": true,
+    "errors": []
+  },
+  "live_saves_unchanged": true,
+  "battle_entry": "debugger-positioned adjacent armies and invoked native Unit_Attack",
+  "controller": "both players temporarily use the native tactical AI",
+  "next_turn": "debugger-invoked native nextPlayer",
+  "player_driven_victory": false,
+  "visible_wrapper_proof": false,
+  "promotion_ready": false,
+  "map_frames": [
+    {
+      "stem": "map-return-natural-primary",
+      "raw_sha256": "e8d1b80e93434dc21e8610b9a06857c0f6fcbab9cb280692176395a5180087ee",
+      "cursor_origin": [
+        320,
+        166
+      ],
+      "visible_cursor_indices": 265,
+      "raw_band_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "bands": [
+        {
+          "name": "top",
+          "rectangle_inclusive": [
+            0,
+            0,
+            1919,
+            15
+          ],
+          "checked_pixels": 30720,
+          "exact_matches": 30720,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "bottom",
+          "rectangle_inclusive": [
+            0,
+            1064,
+            1919,
+            1079
+          ],
+          "checked_pixels": 25860,
+          "exact_matches": 25860,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "left",
+          "rectangle_inclusive": [
+            0,
+            16,
+            31,
+            1063
+          ],
+          "checked_pixels": 33536,
+          "exact_matches": 33536,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "right",
+          "rectangle_inclusive": [
+            1888,
+            16,
+            1919,
+            1063
+          ],
+          "checked_pixels": 33536,
+          "exact_matches": 33536,
+          "mismatches": 0,
+          "first_mismatches": []
+        }
+      ],
+      "footer": {
+        "sprite": 5,
+        "origin": [
+          795,
+          1065
+        ],
+        "size": [
+          324,
+          15
+        ],
+        "checked_pixels": 4860,
+        "exact_matches": 4860,
+        "exact": true,
+        "status": "exact_background"
+      },
+      "action_cells": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "stem": "map-return-primary",
+      "raw_sha256": "e8d1b80e93434dc21e8610b9a06857c0f6fcbab9cb280692176395a5180087ee",
+      "cursor_origin": [
+        320,
+        166
+      ],
+      "visible_cursor_indices": 265,
+      "raw_band_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "bands": [
+        {
+          "name": "top",
+          "rectangle_inclusive": [
+            0,
+            0,
+            1919,
+            15
+          ],
+          "checked_pixels": 30720,
+          "exact_matches": 30720,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "bottom",
+          "rectangle_inclusive": [
+            0,
+            1064,
+            1919,
+            1079
+          ],
+          "checked_pixels": 25860,
+          "exact_matches": 25860,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "left",
+          "rectangle_inclusive": [
+            0,
+            16,
+            31,
+            1063
+          ],
+          "checked_pixels": 33536,
+          "exact_matches": 33536,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "right",
+          "rectangle_inclusive": [
+            1888,
+            16,
+            1919,
+            1063
+          ],
+          "checked_pixels": 33536,
+          "exact_matches": 33536,
+          "mismatches": 0,
+          "first_mismatches": []
+        }
+      ],
+      "footer": {
+        "sprite": 5,
+        "origin": [
+          795,
+          1065
+        ],
+        "size": [
+          324,
+          15
+        ],
+        "checked_pixels": 4860,
+        "exact_matches": 4860,
+        "exact": true,
+        "status": "exact_background"
+      },
+      "action_cells": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "map_different_indices": 0,
+  "outside_verified_cursor_differences": 0,
+  "map_pixels_pass": true,
+  "both_surfaces_equal_outside_cursor": true
+}
