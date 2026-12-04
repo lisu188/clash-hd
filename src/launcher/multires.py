@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import sys
 
 import core
-from src.display_plan import (HD_MULTIRES_REVISION, HD_MULTIRES_RESOLUTIONS,
-    RECIPE_REVISION, is_multires_selection, multires_stage)
+from src.display_plan import (HD_MULTIRES_RESOLUTIONS, BATTLE_FRAMED_REVISION, BATTLE_INPUT_REVISION, RECIPE_REVISION,
+    is_battle_selection, is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
            "establish rendering, controls, save/load, endurance or release acceptance.")
@@ -23,17 +23,20 @@ def selected(profile, resolution, stage=None, manifest=None):
 
 
 def is_plan(plan):
-    return (plan.renderer in RECIPE_REVISION and plan.resolution in HD_MULTIRES_RESOLUTIONS
-            and plan.stage == multires_stage(plan.renderer))
+    return plan.stage is not None and is_multires_selection(plan.renderer, plan.resolution, plan.stage)
 
 
-def profile_layout(profile):
+def profile_layout(profile, stage=None):
     if profile not in RECIPE_REVISION:
         raise core.LauncherError("Unknown HD multiresolution profile.")
-    return str(Path("multires") / HD_MULTIRES_REVISION / profile), multires_stage(profile), WARNING
+    if is_battle_selection(profile, "1280x720", stage):
+        revision = BATTLE_FRAMED_REVISION if profile == "framed" else BATTLE_INPUT_REVISION
+        return str(Path("battle") / revision), stage, "Experimental 1280x720 tactical battle with native units and edge controls."
+    revision = multires_revision(profile, stage)
+    return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 
 
-def _builder(profile):
+def _builder(profile, stage=None):
     if profile not in RECIPE_REVISION:
         raise core.LauncherError("Unknown HD multiresolution profile.")
     if getattr(sys, "frozen", False):
@@ -44,24 +47,58 @@ def _builder(profile):
             verify()
         except (OSError, ValueError) as error:
             raise core.LauncherError(str(error)) from error
-    component = importlib.import_module("src.patcher.hd_multires_candidate")
-    if (tuple(component.PROFILES) != tuple(RECIPE_REVISION) or
-            tuple(component.RESOLUTIONS) != HD_MULTIRES_RESOLUTIONS or
-            component.REVISION != HD_MULTIRES_REVISION or
-            component.stage(profile) != multires_stage(profile)):
+    if is_battle_selection(profile, "1280x720", stage):
+        module, expected = (("battle_hd_framed", BATTLE_FRAMED_REVISION) if profile == "framed" else
+                            ("battle_hd_edge_input", BATTLE_INPUT_REVISION))
+        component = importlib.import_module("src.patcher." + module)
+        if component.REVISION != expected or component.STAGE != stage or component.RESOLUTIONS != ("1280x720",):
+            raise core.LauncherError("Experimental battle recipe identity differs.")
+        return SimpleNamespace(**{key: getattr(component, key) for key in
+            ("__file__", "STAGE", "REVISION", "RESOLUTIONS", "BASE_SHA256", "build_candidate", "source_hashes")},
+            _write_bundle=importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle)
+    latest = stage == latest_repair_stage(profile)
+    if latest and profile == "modalwidgets":
+        component = importlib.import_module("src.patcher.hd_multires_modal_widgets_v2")
+        supported_profiles = (component.PROFILE,)
+        resolutions, original_sha = component.RESOLUTIONS, component.ORIGINAL_SHA256
+        pins = lambda: component.source_hashes(profile)
+    elif latest:
+        component = importlib.import_module("src.patcher.hd_multires_minimap_bounds")
+        parent = component.predecessor
+        supported_profiles = parent.PROFILES
+        resolutions, original_sha = parent.RESOLUTIONS, parent.ORIGINAL_SHA256
+
+        def pins():
+            return parent.source_hashes(profile) | {
+                component.SOURCE: core.sha256_bytes(Path(component.__file__).read_bytes())}
+    else:
+        repaired = stage == multires_repair_stage(profile)
+        component = importlib.import_module("src.patcher.hd_multires_repairs" if repaired
+                                            else "src.patcher.hd_multires_candidate")
+        supported_profiles = component.PROFILES
+        resolutions, original_sha = component.RESOLUTIONS, component.ORIGINAL_SHA256
+        pins = lambda: component.source_hashes(profile)
+    expected_profiles = ("modalwidgets",) if latest and profile == "modalwidgets" else tuple(RECIPE_REVISION)
+    if (tuple(supported_profiles) != expected_profiles or tuple(resolutions) != HD_MULTIRES_RESOLUTIONS or
+            component.REVISION != multires_revision(profile, stage) or
+            component.stage(profile) != (stage or multires_stage(profile))):
         raise core.LauncherError("HD multiresolution builder identity differs.")
-    # Reuse the independently authored atomic bundle writer, not a game tool.
+
+    def build(original, resolution):
+        image, metadata, probe = component.build_candidate(original, resolution, profile=profile)
+        if latest:
+            metadata = dict(metadata, launcher_registered=True)
+        return image, metadata, probe
+
     writer = importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle
     return SimpleNamespace(__file__=component.__file__, STAGE=component.stage(profile),
-        REVISION=component.REVISION, RESOLUTIONS=component.RESOLUTIONS,
-        BASE_SHA256=component.ORIGINAL_SHA256,
-        build_candidate=lambda original, resolution: component.build_candidate(original, resolution, profile=profile),
-        source_hashes=lambda: component.source_hashes(profile), _write_bundle=writer)
+        REVISION=component.REVISION, RESOLUTIONS=resolutions, BASE_SHA256=original_sha,
+        build_candidate=build, source_hashes=pins, _write_bundle=writer)
 
 
-def source_status(profile):
+def source_status(profile, stage=None):
     try:
-        adapter = _builder(profile)
+        adapter = _builder(profile, stage)
         pins = adapter.source_hashes()
         if not isinstance(pins, dict) or not pins:
             raise ValueError("HD multiresolution source inventory is empty.")
@@ -90,9 +127,9 @@ def plan_candidate(*, profile, stage=None, **kwargs):
     resolution = kwargs.get("resolution", "800x600")
     if not selected(profile, resolution, stage, kwargs.get("manifest")):
         raise core.LauncherError("Select one of the registered HD successor resolutions above 800x600.")
-    _builder(profile)
-    plan = core.plan_candidate(renderer=profile, stage=multires_stage(profile), **kwargs)
-    directory_name, _, _ = profile_layout(profile)
+    _builder(profile, stage)
+    directory_name, selected_stage, _ = profile_layout(profile, stage)
+    plan = core.plan_candidate(renderer=profile, stage=selected_stage, **kwargs)
     directory = plan.candidates_root / directory_name / plan.resolution
     plan = replace(plan, candidate_dir=directory,
         candidate_exe=directory / f"clash95_hd_{plan.resolution}.exe",

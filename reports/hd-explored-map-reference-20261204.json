@@ -1,0 +1,144 @@
+{
+  "schema": "hd_repair_explored_map_comparison_v1",
+  "captures": [
+    {
+      "identity": {
+        "profile": "retail",
+        "resolution": "640x480",
+        "stage": "unchanged-retail-reference",
+        "recipe_revision": "original_retail",
+        "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+        "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+        "probe_sha256": "f05a74582643b3b33ab7dcfe1a5ac1adfc21df459dc1e18a4f4078e940459cfe",
+        "cell_id": "retail/640x480"
+      },
+      "map": [
+        100,
+        100
+      ],
+      "scroll": [
+        10,
+        17
+      ],
+      "frame_sha256": "8b043939ed9fed9207c6f83702b20c707e90128d2c51c249a4821236ccbf69ab",
+      "palette_sha256": "7dccc08143e0e93e70430429014198db29b578a83b9b21150f81215d4d4092c2",
+      "exact_buttons": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "identity": {
+        "profile": "modalwidgets",
+        "resolution": "1366x768",
+        "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-repairs-validation",
+        "recipe_revision": "hd_multires_repairs_v1",
+        "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+        "candidate_sha256": "a47f1238efd8f5d44c43abb981c5e2b47951d030465c9eaa82e48f4d40c90ec0",
+        "probe_sha256": "c303fc3dbe2cd53cf73e75e9d6f9d99c27155e1aa2118e3b7734aab5502a5b22",
+        "cell_id": "modalwidgets/1366x768"
+      },
+      "map": [
+        100,
+        100
+      ],
+      "scroll": [
+        10,
+        17
+      ],
+      "frame_sha256": "17d698486fe856ac07ebe51aeb400417eb90e01c2605eecc06e58f26d7adae29",
+      "palette_sha256": "7dccc08143e0e93e70430429014198db29b578a83b9b21150f81215d4d4092c2",
+      "edge_errors": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "footer_exact": true,
+      "exact_buttons": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "save_sha256": "08b45b358947e564ff49d490f893bf60018073a220ba12232e34e92796193941",
+  "terrain_layout": "all 10,000 terrain IDs equal their sequential record index modulo 256",
+  "minimap": {
+    "backing_size": [
+      214,
+      214
+    ],
+    "original_outline_relative": [
+      26,
+      40,
+      45,
+      55
+    ],
+    "hd_outline_relative": [
+      26,
+      40,
+      68,
+      64
+    ],
+    "both_outlines_exact": true,
+    "backing_pixels_outside_both_outlines": 45631,
+    "backing_mismatches_outside_outlines": 0
+  },
+  "terrain": {
+    "shared_sample_pixels": 199964,
+    "matched": 192640,
+    "different": 7324,
+    "affected_cells": [
+      {
+        "world": [
+          14,
+          21
+        ],
+        "terrain_id": 141,
+        "differing_pixels": 572,
+        "terrain_sprite_size": [
+          6,
+          5
+        ],
+        "opaque_sprite_pixels": 0
+      },
+      {
+        "world": [
+          14,
+          22
+        ],
+        "terrain_id": 142,
+        "differing_pixels": 2686,
+        "terrain_sprite_size": [
+          6,
+          5
+        ],
+        "opaque_sprite_pixels": 0
+      },
+      {
+        "world": [
+          14,
+          23
+        ],
+        "terrain_id": 143,
+        "differing_pixels": 4066,
+        "terrain_sprite_size": [
+          6,
+          5
+        ],
+        "opaque_sprite_pixels": 0
+      }
+    ],
+    "source_member_sha256": "ba5438f6728189ba4a17e117a31b13ee5e11440c9367fb15951d2d1dd6796705"
+  },
+  "manual_input_proof": false,
+  "promotion_ready": false
+}

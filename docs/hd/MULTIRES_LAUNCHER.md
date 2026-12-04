@@ -26,6 +26,10 @@ The supported original SHA-256 remains
 Generated candidates are isolated under
 `C:/ClashTests/launcher/multires/hd_multires_v1/<profile>/<resolution>/`.
 The GUI remembers its selected profile and each profile's resolution separately.
+**Use experimental HD repairs** selects the latest guarded minimap and castle
+repairs for that profile. Its output uses a separate directory for each recipe
+revision. The [launcher guide](LAUNCHER.md#complete-hd-validation-profile)
+lists the revisions and the command-line options.
 The historical Classic setting and the Classic default for headless commands
 are preserved. An explicit `--profile` overrides the remembered GUI profile.
 
@@ -565,10 +569,10 @@ powershell -NoProfile -File scripts/launcher/build_launcher_exe.ps1 -Python C:/p
 ClashHDLauncher.exe --package-selftest C:/ClashTests/package-selftest.json
 ```
 
-The self-test opens neither the GUI nor game. It records four source preflights,
-thirty-two plans, thirty-two temporary settings roundtrips, defaults and false
-runtime/input acceptance flags. It never reads or changes the user's saved
-launcher settings. The build
+The headless self-test checks 32 standard HD selections, the 32 earlier repair
+selections, the 32 latest repair selections, and both Classic and Framed
+1280×720 tactical battle options. It verifies the bundled sources, the Classic 800×600 default and 32
+settings round trips in temporary files. The build
 checks its inputs before and after compilation. Any packaged-source change
 requires a new executable and clean-folder verification.
 

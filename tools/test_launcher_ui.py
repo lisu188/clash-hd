@@ -124,6 +124,7 @@ class LauncherInteractionTests(unittest.TestCase):
         self.launch.assert_not_called()
 
     def test_apply_folders_preserves_saved_classic_resolution(self):
+        self.use_folder_planner()
         self.app.settings = dict(settings.DEFAULT_SETTINGS, last_resolution='1024x768')
         self.app.game_dir_var = SimpleNamespace(get=lambda: 'C:/Games/Clash')
         self.app.candidates_dir_var = SimpleNamespace(get=lambda: 'C:/ClashTests/launcher')
@@ -133,10 +134,13 @@ class LauncherInteractionTests(unittest.TestCase):
             self.app.on_apply_folders()
         self.assertEqual(save.call_args.args[0]['last_resolution'], '1024x768')
         self.assertEqual(self.app.settings['clash_dir'], 'C:/Games/Clash')
+        self.assertEqual(self.backend.plan_candidate.call_args.kwargs['clash_dir'], Path('C:/Games/Clash'))
+        self.assertEqual(self.backend.plan_candidate.call_args.kwargs['candidates_root'], Path('C:/ClashTests/launcher'))
         self.backend.plan_candidate.assert_called_once()
         self.launch.assert_not_called()
 
     def test_apply_folders_rejection_does_not_persist_or_change_settings(self):
+        self.use_folder_planner()
         self.app.settings = dict(settings.DEFAULT_SETTINGS)
         before = dict(self.app.settings)
         self.app.game_dir_var = SimpleNamespace(get=lambda: 'C:/Clash')
@@ -149,6 +153,14 @@ class LauncherInteractionTests(unittest.TestCase):
         save.assert_not_called()
         self.assertEqual(self.app.settings, before)
         self.error.assert_called_once()
+
+    def use_folder_planner(self):
+        del self.app._selected_plan
+        self.app.profile_var = SimpleNamespace(get=lambda: 'framed')
+        self.app.repairs_var = SimpleNamespace(get=lambda: False)
+        self.app.repairs_toggle = Mock()
+        self.app.battle_var = SimpleNamespace(get=lambda: False)
+        self.app.battle_toggle = Mock()
 
     def test_empty_folder_and_cancelled_browse_are_no_ops(self):
         self.app.game_dir_var = SimpleNamespace(get=lambda: '')

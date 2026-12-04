@@ -133,11 +133,11 @@ def _paths(plan: core.CandidatePlan) -> tuple[Path, ...]:
 
 
 def _profile_for_plan(plan):
-    return multires.profile_layout(plan.renderer) if multires.is_plan(plan) else _profile(plan.renderer)
+    return multires.profile_layout(plan.renderer, plan.stage) if multires.is_plan(plan) else _profile(plan.renderer)
 
 
 def _builder_for_plan(plan):
-    return multires._builder(plan.renderer) if multires.is_plan(plan) else _builder(plan.renderer)
+    return multires._builder(plan.renderer, plan.stage) if multires.is_plan(plan) else _builder(plan.renderer)
 
 
 def _assert_plan(plan: core.CandidatePlan) -> None:
@@ -220,7 +220,7 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
             raise core.LauncherError("Complete-HD artifact changed during preparation.")
         if progress:
             progress(_profile_for_plan(plan)[2])
-            progress(f"{'Prepared' if missing else 'Reused'} complete-HD candidate: {plan.candidate_exe}")
+            progress(f"{'Prepared' if missing else 'Reused'} {plan.renderer} candidate: {plan.candidate_exe}")
         return {"reused": not missing, **record}
     except (OSError, ValueError, ImportError) as exc:
         raise core.LauncherError(f"Complete-HD preparation failed: {exc}") from exc

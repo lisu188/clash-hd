@@ -1,0 +1,120 @@
+{
+  "schema": "hd_multires_modal_widgets_return_observations_v1",
+  "resolution": "1920x1080",
+  "local_evidence_root": "C:\\ClashTests\\hd-modal-20261204-394d",
+  "environment": "hidden_cdb_host_nonpresenting_proxy",
+  "method": "Debugger-forced slot 0 and castle 0 barracks/overview exit. Paused after four world-map redraws and read the returned map surface and released-canvas state twice.",
+  "source_frame_sha256": "8501cbae69c35aa5a804823227bbd56fb21e84b4f1e5c0f15e4419f522c4053d",
+  "source_buttons_sha256": "511dd0aa848a8a7582139f7df9bd39ee87580c503dd9f731f3c4206f5206e620",
+  "candidates": {
+    "10e68bce1b07c4d8eaa2ae20b92c77f57239c2f19a5de7ba6f32be014360483f": {
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-validation",
+      "revision": "hd_multires_v1",
+      "probe_sha256": "e163aad9eb8757d4b2036a0c01d45a80bc39648b0d708f684572faf0840affe6"
+    }
+  },
+  "runs": [
+    {
+      "run": "widgets-map-return-c1f48cb107d5",
+      "report_sha256": "eb460670a1da1a3123266b02d1af52b6cb6da2b864b844a9a9a33e89d040f5b5",
+      "candidate_sha256": "10e68bce1b07c4d8eaa2ae20b92c77f57239c2f19a5de7ba6f32be014360483f",
+      "command_sha256": "a6af22bfb7e61aa44fe7ab4eb1818a5a4ea9c35405d919c9fdf02419a7495226",
+      "capture_host_sha256": "b2dec671677dcf81f9e4f5df18fb5c3304f7dfb2de606f48a1fe593e3683299b",
+      "observed_gate_passed": false,
+      "capture_outcome": [
+        "ValueError: debugger exited before castle pause; see cdb.log"
+      ]
+    },
+    {
+      "run": "widgets-map-return-fc888627581c",
+      "report_sha256": "996f961ba9aa125fbdf2d602ceef1f6b227a210288d1fa75c32cde6702ebe616",
+      "candidate_sha256": "10e68bce1b07c4d8eaa2ae20b92c77f57239c2f19a5de7ba6f32be014360483f",
+      "command_sha256": "a6af22bfb7e61aa44fe7ab4eb1818a5a4ea9c35405d919c9fdf02419a7495226",
+      "capture_host_sha256": "b2dec671677dcf81f9e4f5df18fb5c3304f7dfb2de606f48a1fe593e3683299b",
+      "observed_gate_passed": true,
+      "indexed_sha256": {
+        "map": "19e5920f036333b124a529237087f30378016d8349914e3f9093af86aad12187"
+      },
+      "frame_art_exact": false,
+      "edge_mismatches": {
+        "top": 19000,
+        "bottom": 488,
+        "left": 17718,
+        "right": 0
+      },
+      "footer_mismatches": 0,
+      "action_cell_mismatches": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "minimap_outline_mismatches": 0,
+      "post_return_redraws": 4,
+      "capture_outcome": [
+        "bounded route completed"
+      ]
+    }
+  ],
+  "limits": [
+    "Hidden memory-surface pixels and a debugger-forced castle route. Visible primary composition, human input, endurance and promotion remain open."
+  ],
+  "frame_bands_inclusive": {
+    "top": [
+      0,
+      0,
+      1919,
+      15
+    ],
+    "bottom": [
+      0,
+      1064,
+      1919,
+      1079
+    ],
+    "left": [
+      0,
+      16,
+      31,
+      1063
+    ],
+    "right": [
+      1888,
+      16,
+      1919,
+      1063
+    ]
+  },
+  "action_cell_origins": [
+    [
+      1696,
+      1000
+    ],
+    [
+      1760,
+      1000
+    ],
+    [
+      1824,
+      1000
+    ],
+    [
+      1696,
+      1032
+    ],
+    [
+      1760,
+      1032
+    ],
+    [
+      1824,
+      1032
+    ]
+  ],
+  "action_cell_size": [
+    64,
+    32
+  ]
+}

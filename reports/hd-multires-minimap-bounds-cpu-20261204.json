@@ -1,0 +1,129 @@
+{
+  "schema": "hd_multires_minimap_bounds_surface_cpu_summary_v1",
+  "revision": "hd_multires_minimap_bounds_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "cases": 146,
+  "passed": 146,
+  "cells": [
+    {
+      "cell": "classic/1280x720",
+      "candidate_sha256": "9dbe8a73e0eb39b8d07da710bdcdbd46a96a8b3898617194e821277f4b7f0d68",
+      "predecessor_sha256": "2f1123caa9bd97806dcdec6a8590b74027ee459e8d1d9df93c7473eb10fa18f4",
+      "probe_sha256": "b9d72d68dad473aac274983034f1b3aaddc4526e94bf4053fbf22f91dfc418d8",
+      "source_closure_sha256": "8a9ab9c634405288999ac69e8c7e7a3f90e80f32377239eb6914e1da99497cb6",
+      "successor": {
+        "0x400000": {
+          "cases": 16,
+          "passed": 16,
+          "mismatched_pixels": 0
+        },
+        "0x430000": {
+          "cases": 16,
+          "passed": 16,
+          "mismatched_pixels": 0
+        }
+      },
+      "predecessor_incremental": {}
+    },
+    {
+      "cell": "framed/1366x768",
+      "candidate_sha256": "173a4f3f70bdfdd73c122dcaf2b099adb98dfa97b835c725a7db26bf4fb27374",
+      "predecessor_sha256": "285064faa10fe147c4c6df534e113971f8b12e10ee17a095b9c884435ff3d2f2",
+      "probe_sha256": "2d82e3b4cf8befb32c2e167bca706bea9c886a229ee84c7df5dbf20cf9420452",
+      "source_closure_sha256": "4bbc6af6640a75aa4941e3d4a6704f1e987cc7ddff65072c52a35a4bca2a39dc",
+      "successor": {
+        "0x400000": {
+          "cases": 19,
+          "passed": 19,
+          "mismatched_pixels": 0
+        },
+        "0x430000": {
+          "cases": 19,
+          "passed": 19,
+          "mismatched_pixels": 0
+        }
+      },
+      "predecessor_incremental": {
+        "0x400000": {
+          "cases": 3,
+          "passed": 2,
+          "mismatched_pixels": 132
+        },
+        "0x430000": {
+          "cases": 3,
+          "passed": 2,
+          "mismatched_pixels": 132
+        }
+      }
+    },
+    {
+      "cell": "completehd/1920x1080",
+      "candidate_sha256": "48e2aa4635896b87f3b66101213cc67c0e971a46dbb8136a7411d04104b64216",
+      "predecessor_sha256": "667c5eae3c8a740bc08d41f80aeaf255f742b3fa93d7445ec30280ac595e9823",
+      "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+      "source_closure_sha256": "bf9c7d95c4b9ec5136ba1a4a91287706f21f0890ad722d18997fd00aac7e8f7c",
+      "successor": {
+        "0x400000": {
+          "cases": 19,
+          "passed": 19,
+          "mismatched_pixels": 0
+        },
+        "0x430000": {
+          "cases": 19,
+          "passed": 19,
+          "mismatched_pixels": 0
+        }
+      },
+      "predecessor_incremental": {
+        "0x400000": {
+          "cases": 3,
+          "passed": 2,
+          "mismatched_pixels": 186
+        },
+        "0x430000": {
+          "cases": 3,
+          "passed": 2,
+          "mismatched_pixels": 186
+        }
+      }
+    },
+    {
+      "cell": "modalwidgets/3840x2160",
+      "candidate_sha256": "cc480f7fe5bf83cb31321ab7360d225748a56d3fd604211f7610b28629051f82",
+      "predecessor_sha256": "afaf022c773df0b5d069c7204abe0856004360a93bd1d0e0e39cd99e28856b81",
+      "probe_sha256": "9756b0d5d6f08998f5ca87b220f96837335096bcd305e1e892f96b343ccf0703",
+      "source_closure_sha256": "eb62b6ff7f9529254601be9d69b06d4ae5e304bf753fe8c2b84fb6e3d2cdb400",
+      "successor": {
+        "0x400000": {
+          "cases": 19,
+          "passed": 19,
+          "mismatched_pixels": 0
+        },
+        "0x430000": {
+          "cases": 19,
+          "passed": 19,
+          "mismatched_pixels": 0
+        }
+      },
+      "predecessor_incremental": {
+        "0x400000": {
+          "cases": 3,
+          "passed": 2,
+          "mismatched_pixels": 374
+        },
+        "0x430000": {
+          "cases": 3,
+          "passed": 2,
+          "mismatched_pixels": 374
+        }
+      }
+    }
+  ],
+  "normal_map_case": "The native incremental update receives world coordinates for ordinary rows 1, 2 and 3 on a controlled 100x57 map at its normal 2x minimap scale. The fixture executes the installed cell, real Tile, blit and outline paths through the cell return. Row 2 begins at the exclusive bottom of the backing. The predecessor repaints its outline during this disjoint update.",
+  "direct_cases": "At both PE load bases and native scales 2 and 4, compare the entire indexed canvas after interior, side crossing, final backing row, inclusive-bottom equality, disjoint first row, top crossing, wholly above and wholly right updates.",
+  "method": "Actual candidate instructions on an emulated indexed memory surface. Surface state, patterned backing and iterator allocation are controlled. Framed-family cells include the ordinary incremental caller. Classic contributes the direct rectangle checks.",
+  "command": "python -B tools/check_hd_multires_minimap_bounds_pixels.py --original <clash95.exe> --cell <profile/resolution> --compact",
+  "runtime_launched": false,
+  "manual_input_proof": false,
+  "promotion_ready": false
+}

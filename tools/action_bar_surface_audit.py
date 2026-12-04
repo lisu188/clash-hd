@@ -19,7 +19,9 @@ import zlib
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.patcher.framed_viewport import FramedViewport
 from src.patcher.complete_hd_candidate import STAGE as COMPLETE_HD_STAGE
+from src.patcher.battle_hd_framed import STAGE as BATTLE_FRAMED_STAGE
 from src.patcher import hd_multires_candidate as multires
+from src.display_plan import latest_repair_stage, multires_repair_stage
 
 from cdb_surface_dump_to_png import PNG_SIGNATURE, indices_to_rgb_rows, load_palette, png_chunk
 
@@ -37,10 +39,11 @@ def framed_stage(stage: str | None) -> bool:
     """Select only the exact producer stage; never guess a similar suffix."""
     if stage is not None and not isinstance(stage, str):
         raise ValueError("stage must be a string")
-    if stage in (FRAMED_STAGE, COMPLETE_HD_STAGE) or stage in (
-            multires.stage("framed"), multires.stage("completehd"), multires.stage("modalwidgets")):
+    if stage in (FRAMED_STAGE, COMPLETE_HD_STAGE, BATTLE_FRAMED_STAGE) or any(
+            stage in (multires.stage(profile), multires_repair_stage(profile), latest_repair_stage(profile))
+            for profile in ("framed", "completehd", "modalwidgets")):
         return True
-    if stage == multires.stage("classic"):
+    if stage in (multires.stage("classic"), multires_repair_stage("classic"), latest_repair_stage("classic")):
         return False
     if stage is not None and any(name in stage.lower() for name in ("framed", "completehd", "hd-multires")):
         raise ValueError("unsupported framed stage identity")
