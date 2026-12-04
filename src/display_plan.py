@@ -13,6 +13,7 @@ RECIPE_REVISION = {"classic": "classic-frozen-800-v1", "framed": "four-border-pa
                    "completehd": "complete_hd_v1", "modalwidgets": "owned_modal_widget_bounds_v1"}
 HD_MULTIRES_REVISION = "hd_multires_v1"
 HD_REPAIR_REVISION = "hd_multires_repairs_v1"
+BATTLE_INPUT_REVISION = "expanded_battle_edge_native_input_v1"
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
@@ -87,8 +88,16 @@ def multires_repair_stage(renderer: str) -> str:
     return multires_stage(renderer).removesuffix("-validation") + "-repairs-validation"
 
 
+def battle_stage() -> str:
+    return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + "-edgecontrols-nativeinput-validation"
+
+
+def is_battle_selection(renderer, resolution, stage):
+    return renderer == "classic" and resolution == "1280x720" and stage == battle_stage()
+
+
 def is_multires_selection(renderer: str, resolution: str, stage: str | None = None) -> bool:
-    return (renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
+    return is_battle_selection(renderer, resolution, stage) or (renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
             and stage in (None, multires_stage(renderer), multires_repair_stage(renderer)))
 
 
@@ -159,8 +168,9 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
     try:
         patcher = importlib.import_module("patch_clash95_hd")
         successor = is_multires_selection(renderer, resolution, stage)
+        battle = is_battle_selection(renderer, resolution, stage)
         bounded_world = False
-        if successor:
+        if successor and not battle:
             component = importlib.import_module("src.patcher.hd_multires_candidate")
             _require(component.REVISION == HD_MULTIRES_REVISION and
                      tuple(component.RESOLUTIONS) == HD_MULTIRES_RESOLUTIONS and
@@ -191,7 +201,7 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
         else:
             if successor:
                 selected_stage = patcher.DEFAULT_STAGE
-                scalar_stage = selected_stage
+                scalar_stage = patcher.BATTLE_HD_STAGE if battle else selected_stage
             menu_stage = patcher.DEFAULT_STAGE + "-menuwidgets-validation"
             if selected_stage == menu_stage:
                 menu = importlib.import_module("src.patcher.classic_menu_candidate")
@@ -216,6 +226,8 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
         if successor:
             selected_stage = stage or multires_stage(renderer)
             selected_revision = HD_REPAIR_REVISION if selected_stage == multires_repair_stage(renderer) else HD_MULTIRES_REVISION
+            if battle:
+                selected_revision = BATTLE_INPUT_REVISION
         return DisplayPlan(renderer, resolution, selected_stage, selected_revision, width, height,
                            scaling_mode, minimap, (profile.off_x, profile.off_y), terrain, full, coverage, partial,
                            bands, cells, minimap_anchor, len(encoded), _digest(encoded),
