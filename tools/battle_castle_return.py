@@ -4,6 +4,9 @@ import struct
 from pathlib import Path
 from src.patcher import battle_hd_complete_present_bounds as stage
 from src.patcher import battle_hd_complete_mouse as mouse_stage
+from src.patcher import battle_hd_complete_castle_panel as panel_stage
+
+STAGES = (stage, mouse_stage, panel_stage)
 
 MARKERS = (
     "BATTLE_CASTLE_INCREMENT",
@@ -24,7 +27,7 @@ def extend(commands, folder: Path, image, meta):
     pe = stage.pe
     pe._require(
         (meta["stage"], pe._sha(image))
-        in ((stage.STAGE, stage.CANDIDATE_SHA256), (mouse_stage.STAGE, mouse_stage.CANDIDATE_SHA256)),
+        in {(item.STAGE, item.CANDIDATE_SHA256) for item in STAGES},
         "clipped tactical stage required",
     )
     old = "L?1fa400; q } .else { .echo COMPLETE_BATTLE_REJECT_PEASANTS"
@@ -92,5 +95,13 @@ def extend(commands, folder: Path, image, meta):
         lines.append(
             f'bp {va:08x} ".if ((@$t0==0n13) & (@$tid==@$t16)) {{ .echo BATTLE_CASTLE_COPY_{va:08X} }}; gc"'
         )
+    if meta["stage"] == panel_stage.STAGE:
+        dispatch = meta["castle_return_panel"]["dispatch"]
+        lines.extend((
+            f'bp {dispatch:08x} ".if ((@$t0==0n14) & (@$tid==@$t16)) {{ .echo BATTLE_CASTLE_REPAINT_ENTER }}; gc"',
+            f'bp {dispatch+5:08x} ".if ((@$t0==0n14) & (@$tid==@$t16)) {{ .echo BATTLE_CASTLE_REPAINT_RETURN; '
+            + capture("castle-repaint-primary")
+            + f'; .writemem {(folder/"castle-repaint-backing.indexed8").as_posix()} poi(poi(005202e0)+4) L?1fa400 }}; gc"',
+        ))
     pe._require(commands.endswith("\ng\n"), "execution boundary differs")
     return commands[:-2] + "\n".join(lines) + "\ng\n"

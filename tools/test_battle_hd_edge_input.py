@@ -14,7 +14,8 @@ from src.patcher import battle_hd_edge_input as battle
 from src.patcher import battle_hd_edge_controls as edge
 from src.patcher import battle_hd_framed as framed_battle
 from src.patcher import battle_hd_complete_facilities_list as facilities, battle_hd_complete_v2
-from src.patcher import battle_hd_complete_mouse as current_tactical
+from src.patcher import battle_hd_complete_mouse as mouse_tactical
+from src.patcher import battle_hd_complete_castle_panel as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -35,6 +36,8 @@ class BattleSelection(unittest.TestCase):
                 legacy = run.build_plan(run.parse_args(["--stage", battle_hd_complete_v2.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 previous = run.build_plan(run.parse_args(["--stage", facilities.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                mouse = run.build_plan(run.parse_args(["--stage", mouse_tactical.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
             self.assertFalse(candidates.exists())
         self.assertEqual((plan.renderer, plan.resolution, plan.stage), ("classic","1280x720",battle.STAGE))
@@ -58,6 +61,8 @@ class BattleSelection(unittest.TestCase):
         self.assertEqual(previous.candidate_dir.relative_to(previous.candidates_root).parts,
                          ("battle", facilities.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(previous).recipe_revision, facilities.REVISION)
+        self.assertEqual(mouse.candidate_dir.relative_to(mouse.candidates_root).parts,
+                         ("battle", mouse_tactical.REVISION, "1920x1080"))
         self.assertEqual(legacy.candidate_dir.relative_to(legacy.candidates_root).parts,
                          ("battle", battle_hd_complete_v2.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(legacy).recipe_revision, battle_hd_complete_v2.REVISION)

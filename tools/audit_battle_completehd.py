@@ -20,6 +20,10 @@ def audit(folder, game, reference, cursor_reference=None, retail_before=None):
     pe = run.recipe.pe
     meta = json.loads((folder / "result.json").read_bytes())
     parents = {
+        run.castle_return.panel_stage.STAGE: (
+            run.castle_return.panel_stage.CANDIDATE_SHA256,
+            run.castle_return.panel_stage.PARENT_SHA256,
+        ),
         run.recipe.STAGE: (run.recipe.CANDIDATE_SHA256, run.recipe.install.PARENT_SHA256),
         run.castle_return.mouse_stage.STAGE: (
             run.castle_return.mouse_stage.CANDIDATE_SHA256,
@@ -223,8 +227,12 @@ def audit(folder, game, reference, cursor_reference=None, retail_before=None):
         )
     facility_cursor, facility_overlay = None, {}
     if cursor_reference is not None:
+        palette_file = folder / "ddraw_surfdump_palette.bin"
+        if "facility_palette_sha256" in meta:
+            palette_file = folder / (facility + "-palette.bin")
+            pe._identity(palette_file.read_bytes(), meta["facility_palette_sha256"], "live facility palette")
         cursor_colors = cursors.castle_cursor(
-            cursor_shape, cursor_reference.read_bytes(), (folder / "ddraw_surfdump_palette.bin").read_bytes()
+            cursor_shape, cursor_reference.read_bytes(), palette_file.read_bytes()
         )
         facility_cursor, facility_overlay = cursors.find_cursor(primary_layer, cursor_colors)
     composed = bytearray(expected)

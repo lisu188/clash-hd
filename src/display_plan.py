@@ -21,17 +21,19 @@ BATTLE_FRAMED_1080_REVISION = "expanded_battle_framed_1080_v1"
 BATTLE_COMPLETE_1080_REVISION = "complete_hd_tactical_native_present_1080_v2"
 BATTLE_COMPLETE_FACILITIES_REVISION = "complete_hd_facilities_list_tactical_1080_v1"
 BATTLE_COMPLETE_MOUSE_REVISION = "complete_hd_tactical_present_bounds_mouse_1080_v1"
+BATTLE_COMPLETE_PANEL_REVISION = "complete_hd_tactical_castle_panel_1080_v1"
+_BOUNDED_TACTICAL = "-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
     BATTLE_COMPLETE_1080_REVISION: "-tactical-1080-nativepresent-validation",
     BATTLE_COMPLETE_FACILITIES_REVISION: "-castle-primary-peasants-list-tactical-nativepresent-validation",
+    BATTLE_COMPLETE_MOUSE_REVISION: _BOUNDED_TACTICAL + "-validation",
 }
 # The suffix and revision identify the exact tactical constructor for each cell.
 BATTLE_RECIPES = {
     ("classic", "1280x720"): ("-edgecontrols-nativeinput-validation", BATTLE_INPUT_REVISION),
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
-    ("completehd", "1920x1080"): ("-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-validation",
-                                BATTLE_COMPLETE_MOUSE_REVISION),
+    ("completehd", "1920x1080"): (_BOUNDED_TACTICAL + "-castlepanel-validation", BATTLE_COMPLETE_PANEL_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
