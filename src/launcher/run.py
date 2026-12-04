@@ -31,8 +31,8 @@ import multires
 import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
-from src.display_plan import (BATTLE_FRAMED_REVISION, BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS,
-    PresentationTransform, battle_stage, is_battle_selection, latest_repair_stage, multires_repair_stage)
+from src.display_plan import (BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS, PresentationTransform,
+    battle_resolution, battle_stage, latest_repair_stage, multires_repair_stage)
 
 
 class _ProfileSelection(argparse.Action):
@@ -57,7 +57,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     stage_group = parser.add_mutually_exclusive_group()
     stage_group.add_argument("--stage", default=None)
     stage_group.add_argument("--battle-hd", action="store_true",
-                             help="use the experimental Classic or Framed 1280x720 tactical battle with edge controls")
+                             help="use the expanded tactical battle at 1280x720, or Framed 1920x1080")
     stage_group.add_argument("--hd-repairs", action="store_true",
                              help="use the latest experimental minimap and profile-specific castle repairs on HD presets")
     parser.add_argument("--clash-dir", type=Path, default=None)
@@ -77,9 +77,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="write source preflight and every HD successor plan without opening the GUI or game")
     args = parser.parse_args(argv)
     if args.battle_hd:
-        if args.profile not in ("classic", "framed") or args.resolution not in (None, "1280x720"):
-            parser.error("--battle-hd requires Classic or Framed at 1280x720")
-        args.stage, args.resolution = battle_stage(args.profile), "1280x720"
+        args.resolution = args.resolution or "1280x720"
+        if (args.profile, args.resolution) not in BATTLE_RECIPES:
+            parser.error("--battle-hd supports Classic or Framed at 1280x720 and Framed at 1920x1080")
+        args.stage = battle_stage(args.profile, args.resolution)
     if args.hd_repairs:
         args.stage = latest_repair_stage(args.profile)
     if args.package_selftest and any((args.launch, args.yes_launch, args.prepare, args.dry_run,
@@ -109,7 +110,7 @@ def build_plan(args: argparse.Namespace) -> core.CandidatePlan:
 
 
 def _experimental_stage(profile, stage):
-    return is_battle_selection(profile, "1280x720", stage) or stage in (multires_repair_stage(profile), latest_repair_stage(profile))
+    return battle_resolution(profile, stage) is not None or stage in (multires_repair_stage(profile), latest_repair_stage(profile))
 
 
 def _source_preflight(profile, stage):
@@ -175,10 +176,10 @@ def package_selftest(report_path: Path) -> int:
     repair_sources = {profile: multires.source_status(profile, multires_repair_stage(profile)) for profile in profiles}
     latest_sources = {profile: multires.source_status(profile, latest_repair_stage(profile)) for profile in profiles}
     battle_checks = {}
-    for profile, revision in (("classic", BATTLE_INPUT_REVISION), ("framed", BATTLE_FRAMED_REVISION)):
-        stage = battle_stage(profile)
-        battle = presets.resolve_plan(renderer=profile, resolution="1280x720", stage=stage, manifest=manifest)
-        battle_checks[profile] = {"stage": battle.stage, "revision": battle.recipe_revision, "resolution": battle.resolution,
+    for (profile, resolution), (_, revision) in BATTLE_RECIPES.items():
+        stage = battle_stage(profile, resolution)
+        battle = presets.resolve_plan(renderer=profile, resolution=resolution, stage=stage, manifest=manifest)
+        battle_checks[profile, resolution] = {"stage": battle.stage, "revision": battle.recipe_revision, "resolution": battle.resolution,
                                   "passed": battle.stage == stage and battle.recipe_revision == revision
                                       and multires.source_status(profile, stage)["passed"]}
     cells = []
@@ -224,7 +225,9 @@ def package_selftest(report_path: Path) -> int:
               "source_preflight": sources, "cells": cells,
               "repair_source_preflight": repair_sources, "experimental_repair_cells": repair_cells,
               "latest_repair_source_preflight": latest_sources, "latest_repair_cells": latest_cells,
-              "experimental_battle": battle_checks["classic"], "experimental_framed_battle": battle_checks["framed"],
+              "experimental_battle": battle_checks["classic", "1280x720"],
+              "experimental_framed_battle": battle_checks["framed", "1280x720"],
+              "experimental_framed_battle_1080": battle_checks["framed", "1920x1080"],
               "settings_roundtrips": settings_checks, "settings_scope": "temporary_files_only",
               "game_runtime_executed": False, "input_executed": False, "runtime_acceptance": False}
     with report_path.open("x", encoding="utf-8", newline="\n") as stream:
@@ -306,7 +309,7 @@ def _main(args: argparse.Namespace) -> int:
         print("Install a python.org Python 3.10+ build with Tk support.")
         return 1
     if args.battle_hd:
-        return gui.start_gui(initial_profile=args.profile, initial_battle=True)
+        return gui.start_gui(initial_profile=args.profile, initial_battle=True, initial_resolution=args.resolution)
     if args.hd_repairs:
         return gui.start_gui(initial_profile=args.profile if args.profile_explicit else None, initial_repairs=True)
     return gui.start_gui(initial_profile=args.profile if args.profile_explicit else None)

@@ -29,6 +29,11 @@ class BattleSelection(unittest.TestCase):
                          ("battle", framed_battle.REVISION, "1280x720"))
         self.assertTrue(run.core.display_for_plan(framed).bounded_world_renderer)
         self.assertNotEqual(framed.candidate_dir, plan.candidate_dir)
+        hd = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed", "--resolution", "1920x1080", "--dry-run"]))
+        self.assertEqual(hd.candidate_dir.relative_to(hd.candidates_root).parts,
+                         ("battle", "expanded_battle_framed_1080_v1", "1920x1080"))
+        self.assertNotEqual(hd.stage, framed.stage)
+        self.assertTrue(run.core.display_for_plan(hd).bounded_world_renderer)
         for invalid in (["--resolution","1920x1080"], ["--profile","completehd"], ["--profile","modalwidgets"], ["--hd-repairs"]):
             with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
                 run.parse_args(["--battle-hd", *invalid])
