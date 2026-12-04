@@ -69,7 +69,7 @@ after a debugger-selected overview exit.
 
 All five source pointers matched the restored 1920×1080 map. Three requested
 rows had top 750 and bottom 463. After the guard skipped those reversed rows,
-the original map renderer completed four redraws. The four frame bands matched
+the original map renderer completed four redraws. On its backing surface, the four frame bands matched
 123,652 original indices, the footer matched 4,860, all six 64×32 action
 buttons matched, and all 186 pixels of the minimap outline matched.
 The [controlled input and map-return receipt](../../reports/hd-complete-present-bounds-map-return-1080-20261204.json)
@@ -82,7 +82,10 @@ the separately observed cursor in the same facility palette. Every comparison
 covered all 2,073,600 primary indices, including all four edges and the 4,896
 indices in the native Back arrow. The [four-room receipt](../../reports/hd-complete-present-bounds-castle-facilities-1080-20261204.json)
 binds each room to its native loader, blitter, first present and original
-artwork. The [Peasants comparison](../../reports/hd-complete-present-bounds-peasants-1080-20261204.json)
+artwork. The castle-return check above sampled the backing surface only. The
+separate tactical [paired-surface run](../../reports/battle-completehd-mouse-castle-map-20261204.json)
+reached the map with four buttons missing from the DirectDraw primary.
+The [Peasants comparison](../../reports/hd-complete-present-bounds-peasants-1080-20261204.json)
 matches both original cursor phases at the same slot and castle. These
 observations cover the CHR artwork selected by slot 0, castle 0.
 
