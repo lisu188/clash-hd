@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import sys
 
 import core
-from src.display_plan import (HD_MULTIRES_REVISION, HD_MULTIRES_RESOLUTIONS,
-    RECIPE_REVISION, is_multires_selection, multires_stage)
+from src.display_plan import (HD_MULTIRES_REVISION, HD_MULTIRES_RESOLUTIONS, HD_REPAIR_REVISION,
+    RECIPE_REVISION, is_multires_selection, multires_repair_stage, multires_stage)
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
            "establish rendering, controls, save/load, endurance or release acceptance.")
@@ -23,17 +23,17 @@ def selected(profile, resolution, stage=None, manifest=None):
 
 
 def is_plan(plan):
-    return (plan.renderer in RECIPE_REVISION and plan.resolution in HD_MULTIRES_RESOLUTIONS
-            and plan.stage == multires_stage(plan.renderer))
+    return plan.stage is not None and is_multires_selection(plan.renderer, plan.resolution, plan.stage)
 
 
-def profile_layout(profile):
+def profile_layout(profile, stage=None):
     if profile not in RECIPE_REVISION:
         raise core.LauncherError("Unknown HD multiresolution profile.")
-    return str(Path("multires") / HD_MULTIRES_REVISION / profile), multires_stage(profile), WARNING
+    revision = HD_REPAIR_REVISION if stage == multires_repair_stage(profile) else HD_MULTIRES_REVISION
+    return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 
 
-def _builder(profile):
+def _builder(profile, stage=None):
     if profile not in RECIPE_REVISION:
         raise core.LauncherError("Unknown HD multiresolution profile.")
     if getattr(sys, "frozen", False):
@@ -44,11 +44,13 @@ def _builder(profile):
             verify()
         except (OSError, ValueError) as error:
             raise core.LauncherError(str(error)) from error
-    component = importlib.import_module("src.patcher.hd_multires_candidate")
+    repaired = stage == multires_repair_stage(profile)
+    component = importlib.import_module("src.patcher.hd_multires_repairs" if repaired
+                                        else "src.patcher.hd_multires_candidate")
     if (tuple(component.PROFILES) != tuple(RECIPE_REVISION) or
             tuple(component.RESOLUTIONS) != HD_MULTIRES_RESOLUTIONS or
-            component.REVISION != HD_MULTIRES_REVISION or
-            component.stage(profile) != multires_stage(profile)):
+            component.REVISION != (HD_REPAIR_REVISION if repaired else HD_MULTIRES_REVISION) or
+            component.stage(profile) != (stage or multires_stage(profile))):
         raise core.LauncherError("HD multiresolution builder identity differs.")
     # Reuse the independently authored atomic bundle writer, not a game tool.
     writer = importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle
@@ -59,9 +61,9 @@ def _builder(profile):
         source_hashes=lambda: component.source_hashes(profile), _write_bundle=writer)
 
 
-def source_status(profile):
+def source_status(profile, stage=None):
     try:
-        adapter = _builder(profile)
+        adapter = _builder(profile, stage)
         pins = adapter.source_hashes()
         if not isinstance(pins, dict) or not pins:
             raise ValueError("HD multiresolution source inventory is empty.")
@@ -90,9 +92,9 @@ def plan_candidate(*, profile, stage=None, **kwargs):
     resolution = kwargs.get("resolution", "800x600")
     if not selected(profile, resolution, stage, kwargs.get("manifest")):
         raise core.LauncherError("Select one of the registered HD successor resolutions above 800x600.")
-    _builder(profile)
-    plan = core.plan_candidate(renderer=profile, stage=multires_stage(profile), **kwargs)
-    directory_name, _, _ = profile_layout(profile)
+    _builder(profile, stage)
+    directory_name, selected_stage, _ = profile_layout(profile, stage)
+    plan = core.plan_candidate(renderer=profile, stage=selected_stage, **kwargs)
     directory = plan.candidates_root / directory_name / plan.resolution
     plan = replace(plan, candidate_dir=directory,
         candidate_exe=directory / f"clash95_hd_{plan.resolution}.exe",

@@ -133,11 +133,11 @@ def _paths(plan: core.CandidatePlan) -> tuple[Path, ...]:
 
 
 def _profile_for_plan(plan):
-    return multires.profile_layout(plan.renderer) if multires.is_plan(plan) else _profile(plan.renderer)
+    return multires.profile_layout(plan.renderer, plan.stage) if multires.is_plan(plan) else _profile(plan.renderer)
 
 
 def _builder_for_plan(plan):
-    return multires._builder(plan.renderer) if multires.is_plan(plan) else _builder(plan.renderer)
+    return multires._builder(plan.renderer, plan.stage) if multires.is_plan(plan) else _builder(plan.renderer)
 
 
 def _assert_plan(plan: core.CandidatePlan) -> None:
