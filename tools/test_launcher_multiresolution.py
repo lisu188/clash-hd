@@ -299,7 +299,13 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         normal_plan = app._selected_plan()
         app.repairs_var = SimpleNamespace(get=lambda: True)
         repair_plan = app._selected_plan()
-        self.assertTrue(repair_plan.stage.endswith("-hd-multires-repairs-validation"))
+        self.assertTrue(repair_plan.stage.endswith("-hd-multires-repairs-minimap-bounds-validation"))
+        old_stage = normal_plan.stage.removesuffix("-validation") + "-repairs-validation"
+        previous = self.framed.plan_candidate(resolution="1366x768", stage=old_stage, manifest=self.manifest,
+                    clash_dir=self.root / "game", candidates_root=self.root / "candidates")
+        self.assertEqual(previous.stage, old_stage)
+        self.assertEqual(previous.candidate_dir.parent.parent.name, "hd_multires_repairs_v1")
+        self.assertEqual(repair_plan.candidate_dir.parent.parent.name, "hd_multires_minimap_bounds_v1")
         self.assertNotEqual(normal_plan.candidate_dir, repair_plan.candidate_dir)
         app.play_button.configure.assert_called_with(state="normal")
         self.assertFalse(app.experimental_warned)

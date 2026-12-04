@@ -50,19 +50,27 @@ saved Classic defaults or grant runtime acceptance.
 
 Complete HD and Modal widgets admit exactly 800x600, 1024x768, 1280x720,
 1280x960, 1920x1080 and the 802x602 fixture size. Their native menu, castle and
-battle layouts remain centered. Expanded battle is a separate validation lane,
-not a launcher profile. Use `--profile <name> --list-resolutions` for the
-selected recipe's eligibility rather than applying another profile's presets.
+battle layouts remain centered. Classic 1280×720 also offers an **Expanded
+tactical battle** option with native battle controls. Its separate command-line
+selection is `--battle-hd`. Use `--profile <name> --list-resolutions` for the
+selected recipe's eligibility.
 
 ## Complete-HD Validation Profile
 
 For any of the eight HD presets above 800×600, select **Use experimental HD
-repairs** to build the separate `hd_multires_repairs_v1` candidate. All four
-profiles correct the minimap drawing routine when Windows loads the game at
-a different base address. Complete HD also copies updated barracks portraits
-from the centered native canvas to the display and restores the map border
-after returning from the castle. The default recipe and
-the 800×600 stable stage keep their existing identities.
+repairs** to build the latest repair candidate for the selected profile.
+All four profiles correct the minimap drawing routine when Windows loads the
+game at a different base address. They also skip redraws wholly below its
+backing. Complete HD copies updated barracks portraits from the centered
+castle canvas to the display. Complete HD and Modal Widgets restore the map
+frame after returning from the castle.
+
+The launcher puts each version in its own directory. For Classic, Framed and
+Complete HD the latest repair revision is `hd_multires_minimap_bounds_v1`.
+Modal Widgets uses `hd_multires_modal_widgets_repairs_v2` to combine both
+repairs. To reproduce the earlier `hd_multires_repairs_v1` revision, pass
+its full `-hd-multires-repairs-validation` stage using `--stage`. The
+default selection remains Classic 800×600.
 
 ```powershell
 python -B src/launcher/run.py --profile completehd --resolution 1920x1080 --hd-repairs --prepare

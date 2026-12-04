@@ -136,6 +136,14 @@ class PackageSelftestTests(unittest.TestCase):
             self.assertEqual(len(recorded["experimental_repair_cells"]), 32)
             self.assertTrue(all(c["passed"] and c["revision"] == "hd_multires_repairs_v1"
                                 for c in recorded["experimental_repair_cells"]))
+            self.assertEqual(len(recorded["latest_repair_cells"]), 32)
+            for row in recorded["latest_repair_cells"]:
+                profile, resolution = row["cell_id"].split("/")
+                parsed = run.parse_args(["--hd-repairs", "--profile", profile, "--resolution", resolution])
+                self.assertEqual(parsed.stage, row["stage"])
+                self.assertTrue(row["passed"])
+                expected = "hd_multires_modal_widgets_repairs_v2" if profile == "modalwidgets" else "hd_multires_minimap_bounds_v1"
+                self.assertEqual(row["revision"], expected)
             self.assertTrue(all(row["passed"] for row in recorded["settings_roundtrips"]))
             self.assertEqual(recorded["settings_scope"], "temporary_files_only")
             self.assertFalse(recorded["standalone_executable"])

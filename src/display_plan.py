@@ -13,6 +13,8 @@ RECIPE_REVISION = {"classic": "classic-frozen-800-v1", "framed": "four-border-pa
                    "completehd": "complete_hd_v1", "modalwidgets": "owned_modal_widget_bounds_v1"}
 HD_MULTIRES_REVISION = "hd_multires_v1"
 HD_REPAIR_REVISION = "hd_multires_repairs_v1"
+MINIMAP_BOUNDS_REVISION = "hd_multires_minimap_bounds_v1"
+MODAL_WIDGETS_REPAIR_REVISION = "hd_multires_modal_widgets_repairs_v2"
 BATTLE_INPUT_REVISION = "expanded_battle_edge_native_input_v1"
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
@@ -88,6 +90,20 @@ def multires_repair_stage(renderer: str) -> str:
     return multires_stage(renderer).removesuffix("-validation") + "-repairs-validation"
 
 
+def latest_repair_stage(renderer: str) -> str:
+    if renderer == "modalwidgets":
+        return multires_stage(renderer).removesuffix("-validation") + "-repairs-v2-validation"
+    return multires_repair_stage(renderer).removesuffix("-validation") + "-minimap-bounds-validation"
+
+
+def multires_revision(renderer: str, stage: str | None) -> str:
+    if stage == latest_repair_stage(renderer):
+        return MODAL_WIDGETS_REPAIR_REVISION if renderer == "modalwidgets" else MINIMAP_BOUNDS_REVISION
+    if stage == multires_repair_stage(renderer):
+        return HD_REPAIR_REVISION
+    return HD_MULTIRES_REVISION
+
+
 def battle_stage() -> str:
     return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + "-edgecontrols-nativeinput-validation"
 
@@ -98,7 +114,7 @@ def is_battle_selection(renderer, resolution, stage):
 
 def is_multires_selection(renderer: str, resolution: str, stage: str | None = None) -> bool:
     return is_battle_selection(renderer, resolution, stage) or (renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
-            and stage in (None, multires_stage(renderer), multires_repair_stage(renderer)))
+            and stage in (None, multires_stage(renderer), multires_repair_stage(renderer), latest_repair_stage(renderer)))
 
 
 @dataclass(frozen=True)
@@ -225,7 +241,7 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
         _require(bool(encoded), "unsupported_stage", "The selected recipe contains no patches.")
         if successor:
             selected_stage = stage or multires_stage(renderer)
-            selected_revision = HD_REPAIR_REVISION if selected_stage == multires_repair_stage(renderer) else HD_MULTIRES_REVISION
+            selected_revision = multires_revision(renderer, selected_stage)
             if battle:
                 selected_revision = BATTLE_INPUT_REVISION
         return DisplayPlan(renderer, resolution, selected_stage, selected_revision, width, height,
