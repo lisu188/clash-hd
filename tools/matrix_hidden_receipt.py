@@ -307,15 +307,16 @@ def summarize_cell(cell_id: str, identity: dict, evaluation: dict, chosen_lists:
             "lanes": lanes}
 
 
-def summarize(cells: dict[str, dict]) -> dict:
+def summarize(cells: dict[str, dict], requested_count: int) -> dict:
     return {lane: {"passed": sum(1 for cell in cells.values() if cell["lanes"].get(lane, {}).get("passed")),
-                   "cells": len(cells)} for lane in IMPLEMENTED_LANES}
+                   "cells": requested_count} for lane in IMPLEMENTED_LANES}
 
 
 def build_receipt(index_root: Path, farm_roots: list[Path], out_root: Path, cells: Iterable[str],
                   original: Path = ORIGINAL, source_commit: str | None = None) -> dict:
+    requested = tuple(dict.fromkeys(cells))
     results, errors = {}, {}
-    for cell_id in cells:
+    for cell_id in requested:
         try:
             results[cell_id] = assemble_cell(cell_id, index_root, farm_roots, out_root, original)
         except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError) as exc:
@@ -332,7 +333,8 @@ def build_receipt(index_root: Path, farm_roots: list[Path], out_root: Path, cell
             "evidence_limits": EVIDENCE_LIMITS, "runtime_launched": False,
             "implemented_lanes": list(IMPLEMENTED_LANES),
             "unimplemented_lanes": list(release.UNIMPLEMENTED_LANES),
-            "summary": summarize(results), "cell_errors": errors, "cells": results}
+            "cell_counts": {"requested": len(requested), "assembled": len(results), "errors": len(errors)},
+            "summary": summarize(results, len(requested)), "cell_errors": errors, "cells": results}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -354,9 +356,11 @@ def main(argv: list[str] | None = None) -> int:
     out_root.mkdir(parents=True, exist_ok=True)
     receipt = build_receipt(args.index_root, args.farm_root, out_root, cells, args.original, args.source_commit)
     _write_new(out_root / "receipt.json", receipt)
+    counts = receipt["cell_counts"]
+    print(f"Cells assembled: {counts['assembled']}/{counts['requested']} ({counts['errors']} errors)")
     for lane, row in receipt["summary"].items():
         print(f"{lane}: {row['passed']}/{row['cells']}")
-    return 0
+    return 1 if receipt["cell_errors"] else 0
 
 
 if __name__ == "__main__":

@@ -6,12 +6,15 @@ runs; the evaluator's real replays grade the synthetic runs.
 """
 from __future__ import annotations
 
+from contextlib import redirect_stdout
 from datetime import timedelta
+import io
 import json
 from pathlib import Path, PureWindowsPath
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import matrix_continuity_lanes as continuity  # noqa: E402
@@ -159,11 +162,43 @@ class ReportTests(unittest.TestCase):
     def test_summary_counts_each_implemented_lane(self):
         cells = {"a": {"lanes": {lane: {"passed": True} for lane in receipt.IMPLEMENTED_LANES}},
                  "b": {"lanes": {"campaign_routes": {"passed": False}, "resolution_coverage": {"passed": True}}}}
-        summary = receipt.summarize(cells)
+        summary = receipt.summarize(cells, len(cells))
         self.assertEqual(summary["resolution_coverage"], {"passed": 2, "cells": 2})
         self.assertEqual(summary["campaign_routes"], {"passed": 1, "cells": 2})
         self.assertEqual(summary["long_map_pan"], {"passed": 1, "cells": 2})
         self.assertEqual(list(summary), list(receipt.IMPLEMENTED_LANES))
+
+    def test_partial_build_counts_each_requested_cell_and_preserves_receipt_on_error(self):
+        healthy = {"lanes": {"resolution_coverage": {"passed": True}}}
+        missing = "classic/1280x720"
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            original = root / "synthetic-input"
+            original.write_bytes(b"synthetic")
+            for name, requested, outcomes, status in (
+                ("partial", [CELL, CELL, missing], [healthy, FileNotFoundError("missing input")], 1),
+                ("complete", [CELL], [healthy], 0),
+            ):
+                with self.subTest(name=name):
+                    output = root / name
+                    argv = ["--index-root", temp, "--farm-root", temp, "--output-root", str(output),
+                            "--original", str(original)]
+                    for cell in requested:
+                        argv.extend(["--cell", cell])
+                    stdout = io.StringIO()
+                    with patch.object(receipt, "output_root", return_value=output), \
+                            patch.object(receipt, "assemble_cell", side_effect=outcomes) as assembly, \
+                            redirect_stdout(stdout):
+                        self.assertEqual(receipt.main(argv), status)
+                    result = json.loads((output / "receipt.json").read_bytes())
+                    unique = list(dict.fromkeys(requested))
+                    self.assertEqual([call.args[0] for call in assembly.call_args_list], unique)
+                    self.assertEqual(result["cell_counts"],
+                                     {"requested": len(unique), "assembled": 1, "errors": status})
+                    self.assertEqual(set(result["cell_errors"]), {missing} if status else set())
+                    self.assertEqual(result["summary"]["resolution_coverage"], {"passed": 1, "cells": len(unique)})
+                    self.assertEqual(result["summary"]["long_map_pan"], {"passed": 0, "cells": len(unique)})
+                    self.assertIn(f"resolution_coverage: 1/{len(unique)}", stdout.getvalue())
 
     def test_successor_cells_exclude_every_800x600_cell(self):
         cells = receipt.successor_cells()
