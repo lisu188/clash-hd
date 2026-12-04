@@ -28,7 +28,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\launcher\run_l
 | `--dry-run` | Reports the local environment and candidate plan without writes; missing game/source prerequisites can return failure |
 | `--prepare` / GUI **Create HD exe** | Builds/deploys a candidate without starting the game |
 | GUI **Play** / `--launch --yes-launch` | Explicitly starts a visible game process |
-| `--gui-selftest` | Constructs and destroys a withdrawn Tk window; still needs a working Tk display |
+| `--gui-selftest` | Checks that a hidden Tk window receives progress from its worker thread |
+
+During preparation, the launcher shows the selected profile and resolution.
+Closing the window cancels a pending Play action. The launcher finishes any
+ongoing file operation before releasing its instance lock.
 
 CLI launch does not make the game headless. `--prepare` cannot be combined with
 `--launch`, `--dry-run` or `--gui-selftest`. Preparation can succeed without a

@@ -8,8 +8,10 @@ user action that passes ``confirmed=True`` to ``core.launch_game``.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+from queue import Empty, SimpleQueue
 import sys
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, ttk
@@ -67,6 +69,7 @@ class LauncherApp:
         self.experimental_warned = False
 
         self._busy = False
+        self._close_requested = False
         self._plan_valid = False
         self.ui_scale = float(root.tk.call("tk", "scaling")) / (96 / 72)
         root.title("Clash HD Launcher")
@@ -548,6 +551,57 @@ class LauncherApp:
 
     # -- actions ----------------------------------------------------------
 
+    def _with_progress(self, operation):
+        """Run candidate work off the Tk thread while keeping its progress on the Tk thread."""
+        messages = SimpleQueue()
+        finished = tk.BooleanVar(master=self.root)
+        self.root.tk.call("tk", "busy", "hold", self.root)
+        try:
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                work = pool.submit(operation, messages.put)
+
+                def poll():
+                    # Check completion first so all messages produced before the
+                    # worker returned are drained before the final status.
+                    complete = work.done()
+                    while True:
+                        try:
+                            message = messages.get_nowait()
+                        except Empty:
+                            break
+                        self.log(message)
+                    if complete:
+                        finished.set(True)
+                    else:
+                        self.root.after(80, poll)
+
+                self.root.after(0, poll)
+                self.root.wait_variable(finished)
+                return work.result()
+        finally:
+            self.root.tk.call("tk", "busy", "forget", self.root)
+
+    def _prepare_deployment(self, plan, *, for_play):
+        backend = self._backend()
+        self.status_label.configure(text=f"Preparing {PROFILE_NAMES[plan.renderer]} at {plan.resolution}…")
+
+        def prepare(progress):
+            candidate = backend.ensure_candidate(plan, progress=progress)
+            deployment = backend.deploy_runtime_files(plan, candidate, progress=progress)
+            if for_play and deployment["wrapper"] == "copied" and backend is not core:
+                progress("Verifying the prepared game before launch…")
+                backend.verify_launch(plan)
+            return deployment
+
+        return self._with_progress(prepare)
+
+    def _finish_action(self):
+        self._busy = False
+        if self._close_requested:
+            self.on_close()
+        else:
+            self.refresh_display_plan()
+
     def on_prepare(self) -> None:
         if getattr(self, "_busy", False):
             return
@@ -564,9 +618,9 @@ class LauncherApp:
             if info["status"] == "experimental" and not messagebox.askokcancel(
                     "Experimental candidate", "Create this experimental HD executable? This action will not start the game."):
                 return
-            backend = self._backend()
-            result = backend.ensure_candidate(plan, progress=self.log)
-            deployment = backend.deploy_runtime_files(plan, result, progress=self.log)
+            deployment = self._prepare_deployment(plan, for_play=False)
+            if self._close_requested:
+                return
             status = "HD executable prepared. No game was launched."
             if deployment["wrapper"] != "copied":
                 status += " Add a DirectDraw wrapper before Play."
@@ -574,10 +628,10 @@ class LauncherApp:
             self.status_label.configure(text=status)
         except (core.LauncherError, presets.ManifestError, OSError) as exc:
             self.log(f"ERROR: {exc}")
-            messagebox.showerror("Clash HD Launcher", str(exc))
+            if not self._close_requested:
+                messagebox.showerror("Clash HD Launcher", str(exc))
         finally:
-            self._busy = False
-            self.refresh_display_plan()
+            self._finish_action()
 
     def on_play(self) -> None:
         if getattr(self, "_busy", False):
@@ -588,15 +642,12 @@ class LauncherApp:
             self.prepare_button.configure(state="disabled")
         try:
             self._play_sequence()
-        except core.LauncherError as exc:
+        except (core.LauncherError, presets.ManifestError, OSError) as exc:
             self.log(f"ERROR: {exc}")
-            messagebox.showerror("Clash95 HD Launcher", str(exc))
-        except presets.ManifestError as exc:
-            self.log(f"ERROR: {exc}")
-            messagebox.showerror("Clash95 HD Launcher", str(exc))
+            if not self._close_requested:
+                messagebox.showerror("Clash95 HD Launcher", str(exc))
         finally:
-            self._busy = False
-            self.refresh_display_plan()
+            self._finish_action()
 
     def _play_sequence(self) -> None:
         self.refresh_environment()
@@ -630,16 +681,14 @@ class LauncherApp:
         plan = self._selected_plan()
         self.log(f"Stage: {plan.stage}")
         self.log(f"Resolution: {plan.resolution}  Scaling: {plan.scaling_mode}")
-        backend = self._backend()
-        result = backend.ensure_candidate(plan, progress=self.log)
-        deploy = backend.deploy_runtime_files(plan, result, progress=self.log)
+        deploy = self._prepare_deployment(plan, for_play=True)
+        if self._close_requested:
+            return
         if deploy["wrapper"] != "copied":
             messagebox.showwarning("DirectDraw wrapper missing", WRAPPER_HELP)
             self.log("Launch blocked: wrapper ddraw.dll missing in C:\\Clash.")
             return
 
-        if backend is not core:
-            backend.verify_launch(plan)
         process = core.launch_game(plan, confirmed=True)
         self.log(f"Launched PID {process.pid}: {plan.candidate_exe}")
         self._save_settings()
@@ -654,6 +703,8 @@ class LauncherApp:
         os.startfile(str(plan.candidate_dir))  # noqa: S606 - user-clicked folder open
 
     def on_clean(self) -> None:
+        if self._busy:
+            return
         try:
             plan = self._selected_plan()
         except core.LauncherError as exc:
@@ -682,6 +733,11 @@ class LauncherApp:
         settings_mod.save_settings(self.settings)
 
     def on_close(self) -> None:
+        if self._busy:
+            # Keep the instance lock until the worker has finished its writes.
+            self._close_requested = True
+            self.root.withdraw()
+            return
         self._save_settings()
         settings_mod.release_lock()
         self.root.destroy()
@@ -704,13 +760,18 @@ def start_gui(initial_profile: str | None = None, *, initial_repairs: bool = Fal
 
 
 def widget_selftest() -> str:
-    """Construct and destroy the widget tree without entering the main loop."""
+    """Construct a hidden window and exercise progress delivery without building a candidate."""
     root = tk.Tk()
     root.withdraw()
     try:
         app = LauncherApp(root)
         app.log("selftest: widgets constructed")
-        root.update_idletasks()
+        def verify_worker(progress):
+            progress("selftest: background work finished")
+
+        app._with_progress(verify_worker)
+        if "selftest: background work finished" not in app.log_text.get("1.0", "end"):
+            raise core.LauncherError("Launcher worker progress did not reach the window.")
     finally:
         root.destroy()
     return "ok"
