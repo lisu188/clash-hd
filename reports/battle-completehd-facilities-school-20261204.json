@@ -1,0 +1,259 @@
+{
+  "schema": "clash95_complete_hd_tactical_natural_return_and_school_v1",
+  "facility": "school",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-tactical-nativepresent-validation",
+  "candidate_sha256": "e2cf1e8ca649e1686656c057df2df5d0744d190ed5da7a22cfc6b3daa732ee20",
+  "parent_sha256": "603733877f6f92d6fbdf82b71db00f711789b783137422705c22af84e0b0cac6",
+  "probe_sha256": "60c523c45531c39a6a7e5d8e303d5794b8cc41d7293695f19e7d2b685b478d1c",
+  "commands_sha256": "01aae0bdd60612fcd23db75ebb3749579516b856399673cb8607d8c3d4150bd1",
+  "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+  "resolution": "1920x1080",
+  "indexed8": {
+    "battle": "6aa8c70031dff8706e9bc5927113b1f0dbea77da73a7f441affeb11d9af17473",
+    "battle-primary": "1979263794f1b83d01f6b6961b1ce761282a8cd1c90f29d2eb7c94df63952da3",
+    "map-return-natural-primary": "ee577b45dc42136b1e501b1253b19b837237864f7dc63b2bc9a58cd42ed37575",
+    "map-return-primary": "6d581eb12d3c6824edc5bea7a0df8bdc9da0b9c342e1a716a0b41c423bc59af5",
+    "map-return": "0a535d154ef7591798e10f595e1ec0be97560bfcab8641174a4cd4687e5adfea",
+    "school-native": "7e7b6731d631b9d3945cf780fc3085328b97bd65fedb0f15b12596160ae31f80",
+    "school-physical": "7f1e9928d77a234d0a342f9b807936814f172f625e5eb06363eab66d83e91ef1",
+    "school-primary": "1f9d6141dcc79e5096fa31514e2589cc0c393c28f0d36c290869eadbf0cae13b"
+  },
+  "battle_cursor": {
+    "origin": [
+      672,
+      1052
+    ],
+    "original_art_indices": 265,
+    "underlying_source": "simultaneous native offscreen battle surface"
+  },
+  "battle_controls": [
+    {
+      "sprite": 7,
+      "anchor": [
+        1778,
+        970
+      ],
+      "opaque": 2048,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 1,
+      "anchor": [
+        1841,
+        970
+      ],
+      "opaque": 2048,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 3,
+      "anchor": [
+        1778,
+        1001
+      ],
+      "opaque": 2048,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 5,
+      "anchor": [
+        1778,
+        1032
+      ],
+      "opaque": 2046,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 9,
+      "anchor": [
+        1841,
+        1001
+      ],
+      "opaque": 4032,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 12,
+      "anchor": [
+        1785,
+        0
+      ],
+      "opaque": 4050,
+      "mismatches": 158,
+      "mismatch_bounds": [
+        1785,
+        24,
+        1812,
+        29
+      ]
+    }
+  ],
+  "battle_edge_mismatches": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+  },
+  "arena_columns": 16,
+  "arena_rows": 7,
+  "gutter_nonzero": 0,
+  "below_field_nonzero": 8,
+  "below_field_reference_mismatches": 0,
+  "battle_primary_equals_framed_reference": false,
+  "map_frame": [
+    {
+      "name": "top",
+      "rectangle_inclusive": [
+        0,
+        0,
+        1919,
+        15
+      ],
+      "checked_pixels": 30720,
+      "exact_matches": 30720,
+      "mismatches": 0,
+      "first_mismatches": []
+    },
+    {
+      "name": "bottom",
+      "rectangle_inclusive": [
+        0,
+        1064,
+        1919,
+        1079
+      ],
+      "checked_pixels": 25860,
+      "exact_matches": 25860,
+      "mismatches": 0,
+      "first_mismatches": []
+    },
+    {
+      "name": "left",
+      "rectangle_inclusive": [
+        0,
+        16,
+        31,
+        1063
+      ],
+      "checked_pixels": 33536,
+      "exact_matches": 33536,
+      "mismatches": 0,
+      "first_mismatches": []
+    },
+    {
+      "name": "right",
+      "rectangle_inclusive": [
+        1888,
+        16,
+        1919,
+        1063
+      ],
+      "checked_pixels": 33536,
+      "exact_matches": 33536,
+      "mismatches": 0,
+      "first_mismatches": []
+    }
+  ],
+  "map_footer": {
+    "sprite": 5,
+    "origin": [
+      795,
+      1065
+    ],
+    "size": [
+      324,
+      15
+    ],
+    "checked_pixels": 4860,
+    "exact_matches": 4860,
+    "exact": true,
+    "status": "exact_background"
+  },
+  "map_six_buttons": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "repeated_map_primary_identical": false,
+  "repeated_map_cursor": {
+    "first": [
+      672,
+      239
+    ],
+    "second": [
+      4,
+      239
+    ],
+    "different_indices": 449,
+    "differing_outside_verified_cursor_art": 0
+  },
+  "facility_composition": {
+    "external_reference_sha256": null,
+    "verified_cursor_origin": [
+      4,
+      239
+    ],
+    "verified_opaque_cursor_indices": 265,
+    "full_primary_mismatches": 0
+  },
+  "school_mirror": {
+    "center_mismatches": 0,
+    "outside_nonzero": 0,
+    "edge_nonzero": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "school_primary": {
+    "center_mismatches": 0,
+    "outside_nonzero": 265,
+    "edge_nonzero": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "admitted_route": {
+    "HDMULTI_LOADED_BYTES_OK profile=completehd resolution=1920x1080 stage=gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-tactical-nativepresent-validation candidate_sha256=e2cf1e8ca649e1686656c057df2df5d0744d190ed5da7a22cfc6b3daa732ee20 revision=complete_hd_facilities_tactical_1080_v1": true,
+    "BATTLE_HD_LIFECYCLE_ENTRY": true,
+    "BATTLE_FIRST_PRESENT": true,
+    "BATTLE1080_FIELD": true,
+    "BATTLE_HD_LIFECYCLE_RESULTS_ENTRY": true,
+    "BATTLE_HD_LIFECYCLE_RESULTS_RETURN": true,
+    "BATTLE_RETURN_CLEAR": true,
+    "BATTLE_HD_LIFECYCLE_UNIT_ATTACK_CONTINUATION": true,
+    "BATTLE1080_RETURN_PUBLISHED": true,
+    "BATTLE_HD_LIFECYCLE_MAP_POLL": true,
+    "BATTLE_HD_LIFECYCLE_MAP_REDRAW_RETURNED": true,
+    "COMPLETE_BATTLE_CASTLE_CALL": true,
+    "COMPLETE_BATTLE_CASTLE_OVERVIEW": true,
+    "COMPLETE_BATTLE_SCHOOL_PRESENT": true
+  },
+  "battle_pixels_pass": true,
+  "return_map_pixels_pass": true,
+  "school_mirror_pixels_pass": true,
+  "school_primary_pixels_pass": true,
+  "all_screens_pass": true,
+  "input": "debugger-selected native load, battle, retreat and castle school callbacks",
+  "cleanup": {
+    "host_exited": true,
+    "job_empty": true,
+    "handles_closed": true,
+    "errors": []
+  },
+  "manual_input_proof": false,
+  "visible_wrapper_proof": false,
+  "promotion_ready": false
+}

@@ -7,13 +7,15 @@ import struct
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.patcher import battle_hd_complete_v2 as stage
+from src.patcher import battle_hd_complete_v2 as native_present
+from src.patcher import battle_hd_complete_facilities as combined
+from src.patcher import battle_hd_complete_facilities_list as combined_list
 from hd_layout_asset_composition import decode_sprite
 from modal_primary_surface_audit import resource_member
 import action_bar_surface_audit as buttons
 
 
-def check(image, archive):
+def check(image, archive, stage=native_present):
     import unicorn as uc
     from unicorn import x86_const as x
 
@@ -28,7 +30,8 @@ def check(image, archive):
     for section in view.sections:
         if section.raw_size:
             m.mem_write(
-                view.image_base + section.rva, image[section.raw_offset : section.raw_offset + section.raw_size]
+                view.image_base + section.rva,
+                image[section.raw_offset : section.raw_offset + section.raw_size],
             )
     m.mem_map(0x700000, 0x14000)
 
@@ -116,8 +119,17 @@ def check(image, archive):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--original", required=True, type=Path)
-    cli.add_argument("--initial-candidate", required=True, type=Path)
+    issued = cli.add_mutually_exclusive_group(required=True)
+    issued.add_argument("--initial-candidate", type=Path)
+    issued.add_argument("--combined-candidate", type=Path)
     cli.add_argument("--art-archive", required=True, type=Path)
     args = cli.parse_args()
-    image, _ = stage.restore_native(args.original.read_bytes(), args.initial_candidate.read_bytes())
-    print(json.dumps(check(image, args.art_archive.read_bytes()), indent=2))
+    original = args.original.read_bytes()
+    native_present.pe._identity(original, native_present.pe.ORIGINAL_SHA256, "retail executable")
+    if args.combined_candidate:
+        image = args.combined_candidate.read_bytes()
+        stage = combined_list if combined_list.pe._sha(image) == combined_list.CANDIDATE_SHA256 else combined
+    else:
+        image, _ = native_present.restore_native(original, args.initial_candidate.read_bytes())
+        stage = native_present
+    print(json.dumps(check(image, args.art_archive.read_bytes(), stage), indent=2))

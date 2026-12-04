@@ -136,6 +136,37 @@ class ChoiceTests(unittest.TestCase):
 
 
 class ReportTests(unittest.TestCase):
+    def test_explicit_latest_bundle_uses_its_exact_declared_paths_and_original(self):
+        import hd_multires_qualification as qualification
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            cell = "modalwidgets/1920x1080"
+            folder = root / cell
+            folder.mkdir(parents=True)
+            original = root / "owned-original"
+            original.write_bytes(b"fixture")
+            shipped = root / "launcher"
+            shipped.mkdir()
+            refs = {"base_executable": receipt.file_ref(original)}
+            for name in ("executable", "metadata", "probe"):
+                artifact = shipped / name
+                artifact.write_text(name)
+                refs[name] = receipt.file_ref(artifact)
+            spec = dict(schema=qualification.CURRENT_SCHEMA, cell_id=cell, artifacts=refs)
+            bundle = folder / "bundle.json"
+            bundle.write_text(json.dumps(spec))
+            selected, declaration = receipt.current_bundle_refs(root, cell, original)
+            self.assertEqual(selected, refs)
+            self.assertEqual(Path(declaration["path"]), bundle)
+            self.assertEqual(declaration["sha256"], receipt.sha_file(bundle))
+            with self.assertRaisesRegex(ValueError, "selected original"):
+                receipt.current_bundle_refs(root, cell, shipped / "probe")
+            for replacement in (dict(schema=qualification.SCHEMA), dict(cell_id="framed/1920x1080"),
+                                dict(artifacts=refs | {"unexpected": refs["probe"]})):
+                bundle.write_text(json.dumps(spec | replacement))
+                with self.assertRaisesRegex(ValueError, "exact current launcher"):
+                    receipt.current_bundle_refs(root, cell, original)
+
     def test_a_lane_report_claims_exactly_its_measured_checks(self):
         producer = {"path": "C:\\x\\tools\\hd_multires_hidden_session.py", "sha256": sha(PRODUCER)}
         passing = {"a": {"passed": True, "failures": []}}

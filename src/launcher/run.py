@@ -31,8 +31,9 @@ import multires
 import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
-from src.display_plan import (BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS, PresentationTransform,
-    battle_resolution, battle_stage, latest_repair_stage, multires_repair_stage)
+from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
+    PresentationTransform, battle_resolution, battle_stage, latest_repair_stage, multires_repair_stage,
+    previous_complete_battle_stage)
 
 
 class _ProfileSelection(argparse.Action):
@@ -176,13 +177,15 @@ def package_selftest(report_path: Path) -> int:
     sources = {profile: multires.source_status(profile) for profile in profiles}
     repair_sources = {profile: multires.source_status(profile, multires_repair_stage(profile)) for profile in profiles}
     latest_sources = {profile: multires.source_status(profile, latest_repair_stage(profile)) for profile in profiles}
-    battle_checks = {}
-    for (profile, resolution), (_, revision) in BATTLE_RECIPES.items():
-        stage = battle_stage(profile, resolution)
+    def check_battle(profile, resolution, stage, revision):
         battle = presets.resolve_plan(renderer=profile, resolution=resolution, stage=stage, manifest=manifest)
-        battle_checks[profile, resolution] = {"stage": battle.stage, "revision": battle.recipe_revision, "resolution": battle.resolution,
-                                  "passed": battle.stage == stage and battle.recipe_revision == revision
-                                      and multires.source_status(profile, stage)["passed"]}
+        return {"stage": battle.stage, "revision": battle.recipe_revision, "resolution": battle.resolution,
+                "passed": battle.stage == stage and battle.recipe_revision == revision
+                          and multires.source_status(profile, stage)["passed"]}
+
+    battle_checks = {(profile, size): check_battle(profile, size, battle_stage(profile, size), revision)
+                     for (profile, size), (_, revision) in BATTLE_RECIPES.items()}
+    previous_battle = check_battle("completehd", "1920x1080", previous_complete_battle_stage(), BATTLE_COMPLETE_1080_REVISION)
     cells = []
     repair_cells = []
     latest_cells = []
@@ -217,7 +220,8 @@ def package_selftest(report_path: Path) -> int:
     passed = (all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
               and len(repair_cells) == len(cells) and all(item["passed"] for item in repair_cells)
               and len(latest_cells) == len(cells) and all(item["passed"] for item in latest_cells)
-              and all(check["passed"] for check in battle_checks.values()) and (not frozen or bundle_verified)
+              and all(check["passed"] for check in battle_checks.values()) and previous_battle["passed"]
+              and (not frozen or bundle_verified)
               and manifest.get("default_renderer") == "classic" and manifest.get("default") == "800x600"
               and all(row["passed"] for row in settings_checks))
     report = {"schema": "clash_hd_launcher_package_selftest_v1", "passed": passed,
@@ -230,6 +234,7 @@ def package_selftest(report_path: Path) -> int:
               "experimental_framed_battle": battle_checks["framed", "1280x720"],
               "experimental_framed_battle_1080": battle_checks["framed", "1920x1080"],
               "experimental_completehd_battle_1080": battle_checks["completehd", "1920x1080"],
+              "previous_completehd_battle_1080": previous_battle,
               "settings_roundtrips": settings_checks, "settings_scope": "temporary_files_only",
               "game_runtime_executed": False, "input_executed": False, "runtime_acceptance": False}
     with report_path.open("x", encoding="utf-8", newline="\n") as stream:
