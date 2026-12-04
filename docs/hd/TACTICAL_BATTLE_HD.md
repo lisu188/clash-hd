@@ -305,3 +305,14 @@ and [final native dispatch checks](../../reports/battle-completehd-facilities-li
 identify the separate recipes and the source of each comparison. The
 final executable SHA-256 begins `1a163630` and its initial-image probe
 begins `96fb5640`. These captures end on the facility's first presentation.
+
+On the [native AI victory route](../../reports/battle-completehd-ai-victory-20261204.json),
+both original AI controllers played on the tactical field. The initial
+one-group armies took four AI turns. The attacker survived, the defender's
+last group was eliminated, and the original results function returned zero.
+After both controller flags were restored, the adventure map recovered all
+six action cells, its footer and four edges. Its natural and repeated frames
+were pixel-identical. The original next-player function advanced player
+zero to player one on day one. The harness placed the armies adjacent in
+memory, asked the game to begin the fight and called next-player on return.
+The game's AI controlled every tactical turn and determined the outcome.

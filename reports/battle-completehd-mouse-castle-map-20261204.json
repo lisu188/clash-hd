@@ -1,0 +1,261 @@
+{
+  "facility": "peasants",
+  "requested_facility_return": true,
+  "returned_from_facility": true,
+  "castle_map_copy_sites": [
+    4294891,
+    4294932,
+    4294994,
+    4295053,
+    4295283
+  ],
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-validation",
+  "recipe_revision": "complete_hd_tactical_present_bounds_mouse_1080_v1",
+  "resolution": "1920x1080",
+  "candidate_sha256": "7b2cd0993cafb949d20e13af1e7df16a5d37f598d48fd5aa195dea9902aa0903",
+  "probe_sha256": "a2b7a13ddf0677ca243ce2e51b0b6a5150d0c17c1e6bb98d0de4d13a89cc621a",
+  "commands_sha256": "08322bb77e3b914b32d7ad752f81d7e2b69b11ac36db09976e36209ee30f09a8",
+  "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+  "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "parent_sha256": "cdacb1c2dc78b07d157be1331eb41402c046ff2aac82a2bbcc1c57a4dcadc304",
+  "battle_donor_sha256": "60b4b8f5c878e0ea79d85d86a9e61a3d2e044e25a7f81217cc600d808aefc4c2",
+  "indexed8": {
+    "battle": "754634626fcdd1780865e3fd1f17129cf3a5bd94a70473ac70d54899203cfe21",
+    "battle-primary": "769e8689748138d886d29ccfb29ed0143598f914be5c4002461a4ac124c3af7b",
+    "map-return-natural-primary": "e4b14aba016b46538a43ad1c3820ad910195c99787d925553895d270071181b1",
+    "map-return-primary": "e4b14aba016b46538a43ad1c3820ad910195c99787d925553895d270071181b1",
+    "map-return": "0a535d154ef7591798e10f595e1ec0be97560bfcab8641174a4cd4687e5adfea",
+    "peasants-native": "a07d41646d7503dfd357edcf8d9c067f22dfd24b20885ef04ea35722728eef25",
+    "peasants-physical": "5c13b73709214e3b8fe448503273e57e854077c85fa4348aeaa2c840d7b80a48",
+    "peasants-primary": "6a8617384d0ff1999da22edc320c158a0df2280bff0cda7f1b1b0c644345f1b5",
+    "post-castle-map-natural-primary": "593fbf43bc0b3f597b7621050dfb4586f7708c499d2df8699fa15a26c408deaf",
+    "post-castle-map-primary": "66f8c5db45930b7661c827a50bb3d6dd416d2c39ec91bbca16448c9956ad9acb",
+    "post-castle-map-offscreen": "290b651bf6dfedeecfefbafd3ffb0b390d0ac362eb29ec32fe78d8e34b930194"
+  },
+  "passed": true,
+  "markers": {
+    "HDMULTI_LOADED_BYTES_OK profile=completehd resolution=1920x1080 stage=gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-validation candidate_sha256=7b2cd0993cafb949d20e13af1e7df16a5d37f598d48fd5aa195dea9902aa0903 revision=complete_hd_tactical_present_bounds_mouse_1080_v1": true,
+    "BATTLE_HD_LIFECYCLE_ENTRY": true,
+    "BATTLE_FIRST_PRESENT": true,
+    "BATTLE1080_FIELD": true,
+    "BATTLE_HD_LIFECYCLE_RESULTS_ENTRY": true,
+    "BATTLE_HD_LIFECYCLE_RESULTS_RETURN": true,
+    "BATTLE_RETURN_CLEAR": true,
+    "BATTLE_HD_LIFECYCLE_UNIT_ATTACK_CONTINUATION": true,
+    "BATTLE1080_RETURN_PUBLISHED": true,
+    "BATTLE_HD_LIFECYCLE_MAP_POLL": true,
+    "BATTLE_HD_LIFECYCLE_MAP_REDRAW_RETURNED": true,
+    "COMPLETE_BATTLE_CASTLE_CALL": true,
+    "COMPLETE_BATTLE_CASTLE_OVERVIEW": true,
+    "COMPLETE_BATTLE_PEASANTS_PRESENT": true,
+    "BATTLE_CASTLE_INCREMENT": true,
+    "BATTLE_CASTLE_INCREMENT_RETURN": true,
+    "BATTLE_CASTLE_BACK": true,
+    "BATTLE_CASTLE_CONTROLS_RELEASED": true,
+    "BATTLE_CASTLE_NATIVE_RETURN": true,
+    "BATTLE_CASTLE_FORCE_OVERVIEW_EXIT": true,
+    "BATTLE_CASTLE_MAP_RESTORED": true,
+    "BATTLE_CASTLE_MAP_LOOP": true,
+    "BATTLE_CASTLE_MAP_REDRAW_RETURNED": true
+  },
+  "cleanup": {
+    "host_exited": true,
+    "job_empty": true,
+    "handles_closed": true,
+    "errors": []
+  },
+  "live_saves_unchanged": true,
+  "manual_input_proof": false,
+  "visible_wrapper_proof": false,
+  "promotion_ready": false,
+  "map_frames": [
+    {
+      "stem": "post-castle-map-natural-primary",
+      "raw_sha256": "593fbf43bc0b3f597b7621050dfb4586f7708c499d2df8699fa15a26c408deaf",
+      "cursor_origin": [
+        730,
+        750
+      ],
+      "visible_cursor_indices": 265,
+      "raw_band_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "bands": [
+        {
+          "name": "top",
+          "rectangle_inclusive": [
+            0,
+            0,
+            1919,
+            15
+          ],
+          "checked_pixels": 30720,
+          "exact_matches": 30720,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "bottom",
+          "rectangle_inclusive": [
+            0,
+            1064,
+            1919,
+            1079
+          ],
+          "checked_pixels": 25860,
+          "exact_matches": 25860,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "left",
+          "rectangle_inclusive": [
+            0,
+            16,
+            31,
+            1063
+          ],
+          "checked_pixels": 33536,
+          "exact_matches": 33536,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "right",
+          "rectangle_inclusive": [
+            1888,
+            16,
+            1919,
+            1063
+          ],
+          "checked_pixels": 33536,
+          "exact_matches": 33536,
+          "mismatches": 0,
+          "first_mismatches": []
+        }
+      ],
+      "footer": {
+        "sprite": 5,
+        "origin": [
+          795,
+          1065
+        ],
+        "size": [
+          324,
+          15
+        ],
+        "checked_pixels": 4860,
+        "exact_matches": 4860,
+        "exact": true,
+        "status": "exact_background"
+      },
+      "action_cells": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "stem": "post-castle-map-primary",
+      "raw_sha256": "66f8c5db45930b7661c827a50bb3d6dd416d2c39ec91bbca16448c9956ad9acb",
+      "cursor_origin": [
+        730,
+        750
+      ],
+      "visible_cursor_indices": 265,
+      "raw_band_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "bands": [
+        {
+          "name": "top",
+          "rectangle_inclusive": [
+            0,
+            0,
+            1919,
+            15
+          ],
+          "checked_pixels": 30720,
+          "exact_matches": 30720,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "bottom",
+          "rectangle_inclusive": [
+            0,
+            1064,
+            1919,
+            1079
+          ],
+          "checked_pixels": 25860,
+          "exact_matches": 25860,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "left",
+          "rectangle_inclusive": [
+            0,
+            16,
+            31,
+            1063
+          ],
+          "checked_pixels": 33536,
+          "exact_matches": 33536,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "right",
+          "rectangle_inclusive": [
+            1888,
+            16,
+            1919,
+            1063
+          ],
+          "checked_pixels": 33536,
+          "exact_matches": 33536,
+          "mismatches": 0,
+          "first_mismatches": []
+        }
+      ],
+      "footer": {
+        "sprite": 5,
+        "origin": [
+          795,
+          1065
+        ],
+        "size": [
+          324,
+          15
+        ],
+        "checked_pixels": 4860,
+        "exact_matches": 4860,
+        "exact": true,
+        "status": "exact_background"
+      },
+      "action_cells": [
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ]
+    }
+  ],
+  "map_different_indices": 34,
+  "outside_verified_cursor_differences": 34,
+  "map_pixels_pass": false,
+  "both_surfaces_equal_outside_cursor": false
+}

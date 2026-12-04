@@ -21,6 +21,14 @@ def audit(folder, game, reference, cursor_reference=None, retail_before=None):
     meta = json.loads((folder / "result.json").read_bytes())
     parents = {
         run.recipe.STAGE: (run.recipe.CANDIDATE_SHA256, run.recipe.install.PARENT_SHA256),
+        run.castle_return.mouse_stage.STAGE: (
+            run.castle_return.mouse_stage.CANDIDATE_SHA256,
+            run.castle_return.mouse_stage.PARENT_SHA256,
+        ),
+        run.castle_return.stage.STAGE: (
+            run.castle_return.stage.CANDIDATE_SHA256,
+            run.castle_return.stage.PARENT_SHA256,
+        ),
         run.combined_list.STAGE: (run.combined_list.CANDIDATE_SHA256, run.combined_list.PARENT_SHA256),
         run.combined.STAGE: (run.combined.CANDIDATE_SHA256, run.recipe.install.FACILITY_PARENT_SHA256),
         run.native_present.STAGE: (run.native_present.CANDIDATE_SHA256, run.recipe.CANDIDATE_SHA256),
@@ -114,11 +122,16 @@ def audit(folder, game, reference, cursor_reference=None, retail_before=None):
         )
     world = FramedViewport(1920, 1080)
     map_data = raw("map-return-natural-primary")
+    first_location, first_overlay = cursors.find_cursor(map_data, cursor_shape)
+    map_artwork = bytearray(map_data)
+    map_backing = raw("map-return")
+    for offset in first_overlay:
+        map_artwork[offset] = map_backing[offset]
     layout = frame.audit_surface(
-        map_data, world, frame.load_native_frame((game / "DATA/GFX3.RES").read_bytes())
+        map_artwork, world, frame.load_native_frame((game / "DATA/GFX3.RES").read_bytes())
     )
     sprites, _ = buttons.load_sprites(archive)
-    cells = buttons.compare_cells(map_data, 1920, 1080, sprites, stage=buttons.FRAMED_STAGE)
+    cells = buttons.compare_cells(map_artwork, 1920, 1080, sprites, stage=buttons.FRAMED_STAGE)
     v = pe.inspect_pe(candidate)
     for i, cell in enumerate(cells):
         at = v.file_offset(0x511D40 + i * 53 - v.image_base, 8)
@@ -221,7 +234,6 @@ def audit(folder, game, reference, cursor_reference=None, retail_before=None):
     screen_ok = display_mismatches == 0
     repeated = raw("map-return-primary")
     repeated_map_identical = map_data == repeated
-    first_location, first_overlay = cursors.find_cursor(map_data, cursor_shape)
     next_location, next_overlay = cursors.find_cursor(repeated, cursor_shape)
     map_differences = {i for i, (a, b) in enumerate(zip(map_data, repeated)) if a != b}
     unexpected_changes = map_differences - first_overlay.keys() - next_overlay.keys()
