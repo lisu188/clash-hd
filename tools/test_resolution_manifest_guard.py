@@ -9,6 +9,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 
@@ -614,10 +615,10 @@ def test_malformed_profiles_fail_without_exception(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "resolution-manifest-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    scratch = ROOT / ".codex-loop" / "tmp-tests"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="resolution-manifest-guard-", dir=scratch) as directory:
+        fixture = Path(directory)
         test_good_fixture(fixture / "good")
         test_missing_manifest_fails(fixture / "missing")
         test_two_stable_entries_fail(fixture / "two-stable")
@@ -647,8 +648,6 @@ def run_tests() -> None:
         test_profile_evidence_and_source_failures(fixture / "profile-evidence")
         test_duplicate_keys_fail(fixture / "duplicates")
         test_malformed_profiles_fail_without_exception(fixture / "malformed")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:
