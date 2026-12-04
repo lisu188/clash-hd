@@ -979,6 +979,9 @@
 /reports/ordinary-map-activation-source-20260930.json text eol=lf
 /tools/resolution_release_matrix.py text eol=lf
 /tools/matrix_map_geometry.py text eol=lf
+/tools/matrix_pan_geometry.py text eol=lf
+/tools/test_matrix_pan_geometry.py text eol=lf
+/tools/hidden_soak_probe_composition.py text eol=crlf
 /tools/matrix_hidden_receipt.py text eol=crlf
 /tools/matrix_release_evidence.py text eol=crlf
 /tools/matrix_soak_lanes.py text eol=crlf

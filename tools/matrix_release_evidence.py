@@ -181,8 +181,12 @@ def _lane(name: str, ref: Any, base: Path, context: dict, manifest: dict,
             failures.append("lane schema/name does not identify the selected matrix-cell requirement")
         if not context or not _same(report.get("identity"), context["identity"]):
             failures.append("lane identity differs from the freshly authenticated matrix cell")
-        if name == "geometry" and report.get("evidence_class") == "hidden_cdb_geometry" and "step" in report:
-            import matrix_map_geometry as geometry
+        geometry_type = report.get("evidence_class") if name == "geometry" else None
+        if (geometry_type == "hidden_cdb_geometry" and "step" in report) or geometry_type == "hidden_cdb_pan_geometry_v1":
+            if geometry_type == "hidden_cdb_pan_geometry_v1":
+                import matrix_pan_geometry as geometry
+            else:
+                import matrix_map_geometry as geometry
             if not context or not _same(report.get("identity"), context["identity"]):
                 raise ValueError("partial geometry requires an exact reconstructed candidate identity")
             measured = geometry.replay(report, report_path, context, _reference_bytes, retained_refs)
@@ -225,9 +229,13 @@ def _lane(name: str, ref: Any, base: Path, context: dict, manifest: dict,
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError, OverflowError, RecursionError) as exc:
         failures.append(f"{type(exc).__name__}: {exc}")
     if not implemented:
-        failures.insert(0, "Only the loaded-image and frame/footer parts of geometry have a verifier."
-                        if name == "geometry" and measured else
-                        f"matrix-context source-artifact verifier is not implemented for {name}")
+        if name == "geometry" and measured:
+            scope = ("Loaded-image, frame/footer and moving minimap have source-artifact verifiers."
+                     if geometry_type == "hidden_cdb_pan_geometry_v1"
+                     else "Only the loaded-image and frame/footer parts of geometry have a verifier.")
+            failures.insert(0, scope)
+        else:
+            failures.insert(0, f"matrix-context source-artifact verifier is not implemented for {name}")
     return {"lane": name, "implemented": implemented, "passed": not failures,
             "report_path": str(report_path) if report_path else None,
             "report_sha256": ref.get("sha256") if type(ref) is dict else None,
