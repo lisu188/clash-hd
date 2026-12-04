@@ -276,6 +276,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         app = object.__new__(self.gui.LauncherApp)
         app.profile_var = SimpleNamespace(get=lambda: "framed")
         app.resolution_var = SimpleNamespace(get=lambda: "1366x768")
+        app.repairs_var, app.repairs_toggle = SimpleNamespace(get=lambda: False), Mock()
         app.scaling_var = SimpleNamespace(get=lambda: "integer")
         app.manifest = self.manifest
         app.settings = {"clash_dir": str(self.root / "game"), "candidates_root": str(self.root / "candidates")}
@@ -294,6 +295,11 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         self.assertIn("1302x736", text)
         self.assertIn("coverage 21x12", text)
         self.assertEqual(app._selected_plan().clash_dir, self.root / "game")
+        normal_plan = app._selected_plan()
+        app.repairs_var = SimpleNamespace(get=lambda: True)
+        repair_plan = app._selected_plan()
+        self.assertTrue(repair_plan.stage.endswith("-hd-multires-repairs-validation"))
+        self.assertNotEqual(normal_plan.candidate_dir, repair_plan.candidate_dir)
         app.play_button.configure.assert_called_with(state="normal")
         self.assertFalse(app.experimental_warned)
         launch.assert_not_called()
