@@ -159,6 +159,8 @@ class LauncherInteractionTests(unittest.TestCase):
         self.app.profile_var = SimpleNamespace(get=lambda: 'framed')
         self.app.repairs_var = SimpleNamespace(get=lambda: False)
         self.app.repairs_toggle = Mock()
+        self.app.battle_var = SimpleNamespace(get=lambda: False)
+        self.app.battle_toggle = Mock()
 
     def test_empty_folder_and_cancelled_browse_are_no_ops(self):
         self.app.game_dir_var = SimpleNamespace(get=lambda: '')
