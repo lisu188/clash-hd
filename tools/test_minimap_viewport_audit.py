@@ -216,7 +216,8 @@ class Artifacts:
         packet=producer.build_observed_probe(self.original.read_bytes(),self.image,resolution="800x600",rendered_probe=self.source.read_bytes().decode("ascii"))
         self.observed.write_bytes(packet["probe"].encode("ascii"))
         value={key:item for key,item in packet.items() if key!="probe"}
-        value.update(producer_source_sha256=audit.sha(Path(producer.__file__).read_bytes()),source_main_path=str(self.source),observed_main_path=str(self.observed))
+        value.update(producer_source_sha256=audit.sha(Path(producer.__file__).read_bytes()),
+                     source_main_path=str(self.source.resolve()), observed_main_path=str(self.observed.resolve()))
         write_json(self.packet,value)
 
     def regenerate_png(self):

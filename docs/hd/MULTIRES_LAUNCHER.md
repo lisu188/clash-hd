@@ -133,6 +133,22 @@ The receipt measures each run's final frame through its own palette:
   known proxy and frame-gutter limits.
 
 These are `hidden_cdb_host` observations with `input_or_callback_forced` set.
+On 2026-12-04 the [source-art comparison](../../reports/hd-multires-map-art-20261204.json)
+reopened the final indexed frame, candidate and probe recorded for each of the
+32 runs. Across all eight resolutions, each Framed, Complete HD and Modal
+Widgets frame matched every native frame-band and footer pixel and all six
+buttons. Each also had the expected contrasting one-pixel minimap perimeter
+at the recorded scroll. This compares the outline pixels without observing a
+native drawing call. In the eight Classic frames none of the six buttons
+matched at the bottom-right or native 640×480 anchor. Visible Classic HUD
+composition still needs a wrapper capture.
+
+To repeat the comparison against the archived map-idle sessions, run
+`python -B tools/hd_multires_map_art.py --session-root C:/ClashTests/hd-multires-hidden --game-data C:/Clash/DATA`.
+It prints measurements and any pixel mismatches. Missing or changed inputs
+interrupt the replay. The full geometry lane also requires tile, panel, modal
+and return-route observations.
+
 The memory-only proxy's software surface can omit separately composed HUD
 layers, so its frames are not visible composition, input or endurance
 acceptance. The old Classic 800x600 runner is separate. A local Classic 1080p
