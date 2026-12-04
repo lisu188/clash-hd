@@ -15,6 +15,14 @@ that desktop. In a separate controlled map run the candidate loaded the
 explored 100×100 save with all four frame edges, the footer, six action
 buttons and the minimap outline intact. [Input measurements](../../reports/hd-complete-mouse-poll-1080-20261204.json)
 
+In a private Wine 9 display the same executable created and acquired both
+devices, then preserved a successful idle mouse read. A second run directed
+the game through its own device-release routine once. The next DirectInput
+read returned `DIERR_NOTACQUIRED` with four nonzero words left in the
+caller's packet. The repair cleared all four before the game's normal copy.
+Both runs used the actual device interface and finished with the original
+and live saves intact. [Private-display input results](../../reports/hd-complete-mouse-poll-1080-20261204.json)
+
 ## September 2026 native map driver
 
 As of 2026-09-26, `tools/resolution_playability.py` integrates the measured
