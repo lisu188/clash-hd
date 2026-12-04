@@ -3,7 +3,9 @@ from pathlib import Path
 from contextlib import redirect_stderr
 from io import StringIO
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT/"src/launcher")]
@@ -11,37 +13,45 @@ import run
 from src.patcher import battle_hd_edge_input as battle
 from src.patcher import battle_hd_edge_controls as edge
 from src.patcher import battle_hd_framed as framed_battle
+from src.patcher import battle_hd_complete_facilities_list as facilities, battle_hd_complete_v2
 
 
 class BattleSelection(unittest.TestCase):
     def test_selected_stage_and_isolated_directory(self):
-        args = run.parse_args(["--battle-hd","--dry-run"])
-        plan = run.build_plan(args)
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            candidates = root / "candidates"
+            settings = dict(run.settings_mod.defaults(), clash_dir=str(root / "install"),
+                            candidates_root=str(candidates))
+            with (patch.object(run.settings_mod, "load_settings", return_value=settings),
+                  patch.object(run.completehd, "CANDIDATE_ROOT", candidates)):
+                plan = run.build_plan(run.parse_args(["--battle-hd", "--dry-run"]))
+                default = run.build_plan(run.parse_args(["--dry-run", "--resolution", "1280x720"]))
+                framed = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed", "--dry-run"]))
+                hd = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed",
+                                                    "--resolution", "1920x1080", "--dry-run"]))
+                complete = run.build_plan(run.parse_args(["--battle-hd", "--profile", "completehd", "--dry-run"]))
+                legacy = run.build_plan(run.parse_args(["--stage", battle_hd_complete_v2.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+            self.assertFalse(candidates.exists())
         self.assertEqual((plan.renderer, plan.resolution, plan.stage), ("classic","1280x720",battle.STAGE))
         self.assertEqual(plan.candidate_dir.relative_to(plan.candidates_root).parts,
                          ("battle", battle.REVISION, "1280x720"))
-        default = run.build_plan(run.parse_args(["--dry-run","--resolution","1280x720"]))
         self.assertNotEqual(default.stage, plan.stage)
         self.assertNotEqual(default.candidate_dir, plan.candidate_dir)
-        framed = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed", "--dry-run"]))
         self.assertEqual((framed.renderer, framed.resolution, framed.stage), ("framed", "1280x720", framed_battle.STAGE))
         self.assertEqual(framed.candidate_dir.relative_to(framed.candidates_root).parts,
                          ("battle", framed_battle.REVISION, "1280x720"))
         self.assertTrue(run.core.display_for_plan(framed).bounded_world_renderer)
         self.assertNotEqual(framed.candidate_dir, plan.candidate_dir)
-        hd = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed", "--resolution", "1920x1080", "--dry-run"]))
         self.assertEqual(hd.candidate_dir.relative_to(hd.candidates_root).parts,
                          ("battle", "expanded_battle_framed_1080_v1", "1920x1080"))
         self.assertNotEqual(hd.stage, framed.stage)
         self.assertTrue(run.core.display_for_plan(hd).bounded_world_renderer)
-        complete = run.build_plan(run.parse_args(["--battle-hd", "--profile", "completehd", "--dry-run"]))
-        from src.patcher import battle_hd_complete_facilities_list as facilities, battle_hd_complete_v2
         self.assertEqual((complete.renderer, complete.resolution, complete.stage),
                          ("completehd", "1920x1080", facilities.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", facilities.REVISION, "1920x1080"))
-        legacy = run.build_plan(run.parse_args(["--stage", battle_hd_complete_v2.STAGE,
-            "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
         self.assertEqual(legacy.candidate_dir.relative_to(legacy.candidates_root).parts,
                          ("battle", battle_hd_complete_v2.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(legacy).recipe_revision, battle_hd_complete_v2.REVISION)
