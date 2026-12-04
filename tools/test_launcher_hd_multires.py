@@ -53,7 +53,8 @@ class MultiresLauncherTests(unittest.TestCase):
             guard.start()
             self.addCleanup(guard.stop)
 
-    def adapter(self, profile):
+    def adapter(self, profile, stage=None):
+        self.assertIn(stage, (None, display_plan.multires_stage(profile)))
         def build(original, resolution):
             self.builder_calls.append((original, profile, resolution))
             image = original + f"|{profile}/{resolution}".encode()
