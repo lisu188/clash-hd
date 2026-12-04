@@ -3,7 +3,9 @@ from pathlib import Path
 from contextlib import redirect_stderr
 from io import StringIO
 import sys
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT/"src/launcher")]
@@ -15,15 +17,22 @@ from src.patcher import battle_hd_framed as framed_battle
 
 class BattleSelection(unittest.TestCase):
     def test_selected_stage_and_isolated_directory(self):
-        args = run.parse_args(["--battle-hd","--dry-run"])
-        plan = run.build_plan(args)
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            candidates = root / "candidates"
+            settings = dict(run.settings_mod.defaults(), clash_dir=str(root / "install"),
+                            candidates_root=str(candidates))
+            with (patch.object(run.settings_mod, "load_settings", return_value=settings),
+                  patch.object(run.completehd, "CANDIDATE_ROOT", candidates)):
+                plan = run.build_plan(run.parse_args(["--battle-hd", "--dry-run"]))
+                default = run.build_plan(run.parse_args(["--dry-run", "--resolution", "1280x720"]))
+                framed = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed", "--dry-run"]))
+            self.assertFalse(candidates.exists())
         self.assertEqual((plan.renderer, plan.resolution, plan.stage), ("classic","1280x720",battle.STAGE))
         self.assertEqual(plan.candidate_dir.relative_to(plan.candidates_root).parts,
                          ("battle", battle.REVISION, "1280x720"))
-        default = run.build_plan(run.parse_args(["--dry-run","--resolution","1280x720"]))
         self.assertNotEqual(default.stage, plan.stage)
         self.assertNotEqual(default.candidate_dir, plan.candidate_dir)
-        framed = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed", "--dry-run"]))
         self.assertEqual((framed.renderer, framed.resolution, framed.stage), ("framed", "1280x720", framed_battle.STAGE))
         self.assertEqual(framed.candidate_dir.relative_to(framed.candidates_root).parts,
                          ("battle", framed_battle.REVISION, "1280x720"))
