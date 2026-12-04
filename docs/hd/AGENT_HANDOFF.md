@@ -274,7 +274,12 @@ every extra idempotent per state. See
 The `geometry` lane (`hidden_cdb_geometry`) is the last runtime lane that a
 hidden desktop can produce, and neither context has a verifier for it yet
 (`LANE_VERIFIERS` holds only `resolution_coverage` and `panel_command`).
-Scope, not started:
+The [December map-art replay](../../reports/hd-multires-map-art-20261204.json)
+checks exact frame bands, footer and six buttons in all 24 four-sided profile
+captures. The predicted minimap perimeter also matches the indexed pixels
+at every recorded scroll. All eight Classic captures lack matching button
+pixels at the two tested anchors. These observations cover one retained
+map frame per cell. The remaining geometry work includes:
 - `loaded_candidate_contract`: the canonical loaded-image marker, which every
   successor session already requires.
 - `frame_and_footer`, `partial_tiles` and `minimap_viewport`: measurements on
