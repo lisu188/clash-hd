@@ -11,6 +11,7 @@ from src.patcher import hd_multires_candidate as multires
 from src.patcher.hd_multires_complete_primary import STAGE as CASTLE_PRIMARY_STAGE
 from src.patcher.hd_multires_complete_peasants import STAGE as PEASANTS_STAGE
 from src.patcher.hd_multires_complete_peasants_list import STAGE as PEASANTS_LIST_STAGE
+from src.patcher.hd_multires_complete_present_bounds import STAGE as PEASANTS_PRESENT_STAGE
 from src.display_plan import latest_repair_stage, multires_repair_stage
 
 
@@ -60,7 +61,7 @@ class ActionBarAuditTests(unittest.TestCase):
                     self.assertEqual([c["exact_source_match"] for c in cells], [profile != "classic"] * 6)
                     with self.assertRaises(ValueError):
                         compare_cells(raw, width, height, self.sprites, stage=stage + "-unknown")
-        for stage in (CASTLE_PRIMARY_STAGE, PEASANTS_STAGE, PEASANTS_LIST_STAGE):
+        for stage in (CASTLE_PRIMARY_STAGE, PEASANTS_STAGE, PEASANTS_LIST_STAGE, PEASANTS_PRESENT_STAGE):
             with self.subTest(stage=stage):
                 cells = compare_cells(raw,width,height,self.sprites,stage=stage)
                 self.assertEqual([cell["exact_source_match"] for cell in cells],[True]*6)

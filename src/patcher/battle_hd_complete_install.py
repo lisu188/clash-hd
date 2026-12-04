@@ -11,6 +11,7 @@ STATE_SIZE = 8
 PARENT_SHA256 = "48e2aa4635896b87f3b66101213cc67c0e971a46dbb8136a7411d04104b64216"
 FACILITY_PARENT_SHA256 = "603733877f6f92d6fbdf82b71db00f711789b783137422705c22af84e0b0cac6"
 FACILITY_LIST_PARENT_SHA256 = "936269f1940a29b7e4ed911c0e07c19ef5fbb70ff1e4f610a7690450f66e3abe"
+FACILITY_PRESENT_PARENT_SHA256 = "88f661ea30bee4019c6b2a1d10166ac1395e53c7841793cf3b0d3bd9c0062bf0"
 SHARED_MOUSE = {0x460A61: 0x4E9810, 0x460E11: 0x4E99C0}
 
 # Each declared VA is a direct rel32 instruction operand in the tactical donor.
@@ -113,7 +114,13 @@ def native_edits(original, parent, donor, view, base):
 def install(parent, code, fields, edits):
     pe._require(
         isinstance(parent, bytes)
-        and pe._sha(parent) in (PARENT_SHA256, FACILITY_PARENT_SHA256, FACILITY_LIST_PARENT_SHA256),
+        and pe._sha(parent)
+        in (
+            PARENT_SHA256,
+            FACILITY_PARENT_SHA256,
+            FACILITY_LIST_PARENT_SHA256,
+            FACILITY_PRESENT_PARENT_SHA256,
+        ),
         "unknown Complete HD tactical allocation parent",
     )
     view = pe.inspect_pe(parent)
