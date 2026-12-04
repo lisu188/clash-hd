@@ -122,7 +122,7 @@ def main():
     pe._require(admission is not None, "unknown issued AI candidate metadata")
     stage, _, expected_probe, _ = admission
     pe._require(
-        stage in (route.combined_list, route.castle_return.stage, route.castle_return.mouse_stage),
+        stage in (route.combined_list, *route.castle_return.STAGES),
         "unsupported AI stage",
     )
     for data, expected, purpose in (

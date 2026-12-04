@@ -86,7 +86,8 @@ ending in `-minimap-bounds-tactical-1080-nativepresent-validation`. Its
 school screen retained adventure-map pixels around the centered panel.
 [Earlier school measurements](../../reports/battle-completehd-1080-native-present-20261204.json)
 
-The current 1080p tactical selection prepares candidate `7b2cd099`. The
+The earlier 1080p tactical candidate `7b2cd099` remains selectable by the
+exact stage ending in `-presentbounds-tactical-nativepresent-mousepoll-validation`. The
 game discards a failed DirectInput mouse read before copying its packet into
 the input state. A hidden battle with the original AI returned to the map
 with all six buttons after victory. A separate retreat followed by a castle
@@ -95,6 +96,13 @@ appeared after four redraws. The preceding `1a163630` build remains available
 at the exact stage ending in `-castle-primary-peasants-list-tactical-nativepresent-validation`.
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
+
+The current 1920×1080 tactical selection prepares `31e2078d`. After retreat,
+entering Peasants, pressing increment and returning to the map, the game
+publishes all six command buttons to the DirectDraw primary. Both sampled
+map presentations matched all six button sprites, four frame edges and the
+footer. The route used the hidden Windows debugger and a nonpresenting proxy.
+[Map-button measurements](../../reports/battle-completehd-castle-panel-map-20261204.json)
 
 ```powershell
 ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --prepare
@@ -232,6 +240,10 @@ After installing PyInstaller in the selected Python environment, add `-Execute`
 to build locally. Outputs default to `C:\ClashTests\launcher\build`; the helper
 refuses a repository output directory. Do not commit the generated executable.
 The standalone package includes verified source resources for all four profiles.
+At 800×600 the launcher selects each profile's native recipe. Its package
+self-test checks those four recipes separately from the eight larger presets.
+Use `--profile framed --resolution 800x600 --prepare`, for example, to build
+the native Framed candidate from the installed game.
 The selected 1920x1080, 2560x1440 and 3840x2160 modes use a separate experimental
 recipe; see [the multi-resolution launcher](MULTIRES_LAUNCHER.md). The package
 runs without Python or a checkout. Building it does not certify gameplay or

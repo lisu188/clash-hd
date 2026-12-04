@@ -11,9 +11,30 @@ from src.patcher import battle_hd_complete as recipe
 from src.patcher import battle_hd_complete_facilities as combined
 from src.patcher import battle_hd_complete_facilities_list as combined_list
 from src.patcher import battle_hd_complete_v2 as native_present
+from src.patcher import battle_hd_complete_castle_panel as castle_panel
 
 
 class CompleteBattle(unittest.TestCase):
+    def test_castle_panel_release_uses_only_relative_transfers(self):
+        source = castle_panel.RELEASE_CALL
+        thunk = 0x643750
+        calls = (
+            (0xE8, source, thunk),
+            (0xE8, thunk, castle_panel.RECOMPOSE),
+            (0xE9, thunk + 5, castle_panel.FRAME_PRESENTER),
+        )
+        for opcode, site, target in calls:
+            branch = castle_panel._branch(opcode, site, target)
+            self.assertEqual(len(branch), 5)
+            self.assertEqual(branch[0], opcode)
+            displacement = struct.unpack_from("<i", branch, 1)[0]
+            for delta in (0, 0x310000):
+                self.assertEqual(site + delta + 5 + displacement, target + delta)
+        self.assertEqual(castle_panel.PARENT_SHA256, castle_panel.previous.CANDIDATE_SHA256)
+        self.assertNotEqual(castle_panel.CANDIDATE_SHA256, castle_panel.PARENT_SHA256)
+        with self.assertRaises(ValueError):
+            castle_panel.build_candidate(b"unknown input", "1920x1080")
+
     def test_list_stage_requires_the_distinct_corrected_facilities(self):
         self.assertEqual(combined_list.RESOLUTIONS, combined.RESOLUTIONS)
         self.assertTrue(

@@ -9,7 +9,7 @@ import sys
 
 import core
 from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FACILITIES_REVISION,
-    BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
+    BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_COMPLETE_PANEL_REVISION, BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
@@ -39,22 +39,28 @@ def profile_layout(profile, stage=None):
             description += " The school can retain map pixels around its panel."
         if revision == BATTLE_COMPLETE_FACILITIES_REVISION:
             description += " The return from Peasants to the adventure map is still under test."
+        if revision == BATTLE_COMPLETE_MOUSE_REVISION:
+            description += " Four command buttons can disappear after leaving the castle."
         return str(Path("battle") / revision), stage, description
     revision = multires_revision(profile, stage)
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 
 
-def _builder(profile, stage=None):
-    if profile not in RECIPE_REVISION:
-        raise core.LauncherError("Unknown HD multiresolution profile.")
+def require_packaged_sources():
     if getattr(sys, "frozen", False):
         verify = getattr(core.bootstrap, "require_bundled_sources", None)
         if not callable(verify):
             raise core.LauncherError("Verified bundled HD sources are unavailable.")
         try:
             verify()
-        except (OSError, ValueError) as error:
+        except (AttributeError, ImportError, OSError, ValueError) as error:
             raise core.LauncherError(str(error)) from error
+
+
+def _builder(profile, stage=None):
+    if profile not in RECIPE_REVISION:
+        raise core.LauncherError("Unknown HD multiresolution profile.")
+    require_packaged_sources()
     size = battle_resolution(profile, stage)
     if size:
         expected = battle_revision(profile, size, stage)
@@ -62,7 +68,8 @@ def _builder(profile, stage=None):
                   BATTLE_FRAMED_1080_REVISION: "battle_hd_1080",
                   BATTLE_COMPLETE_1080_REVISION: "battle_hd_complete_v2",
                   BATTLE_COMPLETE_FACILITIES_REVISION: "battle_hd_complete_facilities_list",
-                  BATTLE_COMPLETE_MOUSE_REVISION: "battle_hd_complete_mouse"}[expected]
+                  BATTLE_COMPLETE_MOUSE_REVISION: "battle_hd_complete_mouse",
+                  BATTLE_COMPLETE_PANEL_REVISION: "battle_hd_complete_castle_panel"}[expected]
         component = importlib.import_module("src.patcher." + module)
         if component.REVISION != expected or component.STAGE != stage or component.RESOLUTIONS != (size,):
             raise core.LauncherError("Experimental battle recipe identity differs.")

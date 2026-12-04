@@ -4,7 +4,6 @@ from dataclasses import replace
 import importlib
 import json
 from pathlib import Path
-import sys
 from typing import Any, Callable
 
 import core
@@ -25,8 +24,10 @@ WARNING = (
 
 
 def source_status() -> dict[str, Any]:
-    if getattr(sys, "frozen", False):
-        return multires.source_status(PROFILE)
+    try:
+        multires.require_packaged_sources()
+    except core.LauncherError as error:
+        return {"passed": False, "error": str(error), "runtime_executed": False}
     from run_framed_offline_tests import source_preflight
     result = source_preflight(core.REPO_ROOT)
     if result.get("builder_sha256") != BUILDER_SHA256:
@@ -51,8 +52,7 @@ def plan_candidate(*, stage: str | None = None, **kwargs: Any) -> core.Candidate
         return multires.plan_candidate(profile=PROFILE, stage=stage, **kwargs)
     if stage not in (None, STAGE):
         raise core.LauncherError("The framed profile cannot be combined with another --stage.")
-    if getattr(sys, "frozen", False):
-        raise core.LauncherError("The framed profile requires the source-tree launcher.")
+    multires.require_packaged_sources()
     plan = core.plan_candidate(stage=STAGE, renderer=PROFILE, **kwargs)
     profile = core.patch_clash95_hd.parse_resolution(plan.resolution)
     if profile.key != plan.resolution:

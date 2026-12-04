@@ -6,7 +6,6 @@ import importlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
-import sys
 from typing import Any, Callable
 
 import core
@@ -49,8 +48,7 @@ def _profile(profile: str) -> tuple[str, str, str]:
 
 
 def _builder(profile: str = PROFILE):
-    if getattr(sys, "frozen", False):
-        raise core.LauncherError("Complete HD requires the source-tree launcher.")
+    multires.require_packaged_sources()
     _profile(profile)
     if profile == "classic":
         module = importlib.import_module("src.patcher.classic_menu_candidate")
@@ -75,8 +73,6 @@ def _builder(profile: str = PROFILE):
 
 def source_status(profile: str = PROFILE) -> dict[str, Any]:
     """Check the same inherited source pins without reading or running a game."""
-    if getattr(sys, "frozen", False) and profile in core.presets.RECIPE_REVISION:
-        return multires.source_status(profile)
     try:
         adapter = _builder(profile)
         pins = dict(adapter.PINNED) if profile == "classic" else {}
