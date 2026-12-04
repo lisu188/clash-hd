@@ -8,8 +8,8 @@ from types import SimpleNamespace
 import sys
 
 import core
-from src.display_plan import (HD_MULTIRES_REVISION, HD_MULTIRES_RESOLUTIONS, HD_REPAIR_REVISION,
-    BATTLE_INPUT_REVISION, RECIPE_REVISION, battle_stage, is_multires_selection, multires_repair_stage, multires_stage)
+from src.display_plan import (HD_MULTIRES_RESOLUTIONS, BATTLE_INPUT_REVISION, RECIPE_REVISION,
+    battle_stage, is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
            "establish rendering, controls, save/load, endurance or release acceptance.")
@@ -31,7 +31,7 @@ def profile_layout(profile, stage=None):
         raise core.LauncherError("Unknown HD multiresolution profile.")
     if profile == "classic" and stage == battle_stage():
         return str(Path("battle") / BATTLE_INPUT_REVISION), stage, "Experimental 1280x720 tactical battle with native units and edge controls."
-    revision = HD_REPAIR_REVISION if stage == multires_repair_stage(profile) else HD_MULTIRES_REVISION
+    revision = multires_revision(profile, stage)
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 
 
@@ -53,21 +53,44 @@ def _builder(profile, stage=None):
         return SimpleNamespace(**{key: getattr(component, key) for key in
             ("__file__", "STAGE", "REVISION", "RESOLUTIONS", "BASE_SHA256", "build_candidate", "source_hashes")},
             _write_bundle=importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle)
-    repaired = stage == multires_repair_stage(profile)
-    component = importlib.import_module("src.patcher.hd_multires_repairs" if repaired
-                                        else "src.patcher.hd_multires_candidate")
-    if (tuple(component.PROFILES) != tuple(RECIPE_REVISION) or
-            tuple(component.RESOLUTIONS) != HD_MULTIRES_RESOLUTIONS or
-            component.REVISION != (HD_REPAIR_REVISION if repaired else HD_MULTIRES_REVISION) or
+    latest = stage == latest_repair_stage(profile)
+    if latest and profile == "modalwidgets":
+        component = importlib.import_module("src.patcher.hd_multires_modal_widgets_v2")
+        supported_profiles = (component.PROFILE,)
+        resolutions, original_sha = component.RESOLUTIONS, component.ORIGINAL_SHA256
+        pins = lambda: component.source_hashes(profile)
+    elif latest:
+        component = importlib.import_module("src.patcher.hd_multires_minimap_bounds")
+        parent = component.predecessor
+        supported_profiles = parent.PROFILES
+        resolutions, original_sha = parent.RESOLUTIONS, parent.ORIGINAL_SHA256
+
+        def pins():
+            return parent.source_hashes(profile) | {
+                component.SOURCE: core.sha256_bytes(Path(component.__file__).read_bytes())}
+    else:
+        repaired = stage == multires_repair_stage(profile)
+        component = importlib.import_module("src.patcher.hd_multires_repairs" if repaired
+                                            else "src.patcher.hd_multires_candidate")
+        supported_profiles = component.PROFILES
+        resolutions, original_sha = component.RESOLUTIONS, component.ORIGINAL_SHA256
+        pins = lambda: component.source_hashes(profile)
+    expected_profiles = ("modalwidgets",) if latest and profile == "modalwidgets" else tuple(RECIPE_REVISION)
+    if (tuple(supported_profiles) != expected_profiles or tuple(resolutions) != HD_MULTIRES_RESOLUTIONS or
+            component.REVISION != multires_revision(profile, stage) or
             component.stage(profile) != (stage or multires_stage(profile))):
         raise core.LauncherError("HD multiresolution builder identity differs.")
-    # Reuse the independently authored atomic bundle writer, not a game tool.
+
+    def build(original, resolution):
+        image, metadata, probe = component.build_candidate(original, resolution, profile=profile)
+        if latest:
+            metadata = dict(metadata, launcher_registered=True)
+        return image, metadata, probe
+
     writer = importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle
     return SimpleNamespace(__file__=component.__file__, STAGE=component.stage(profile),
-        REVISION=component.REVISION, RESOLUTIONS=component.RESOLUTIONS,
-        BASE_SHA256=component.ORIGINAL_SHA256,
-        build_candidate=lambda original, resolution: component.build_candidate(original, resolution, profile=profile),
-        source_hashes=lambda: component.source_hashes(profile), _write_bundle=writer)
+        REVISION=component.REVISION, RESOLUTIONS=resolutions, BASE_SHA256=original_sha,
+        build_candidate=build, source_hashes=pins, _write_bundle=writer)
 
 
 def source_status(profile, stage=None):

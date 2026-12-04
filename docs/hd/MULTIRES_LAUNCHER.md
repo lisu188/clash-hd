@@ -26,6 +26,10 @@ The supported original SHA-256 remains
 Generated candidates are isolated under
 `C:/ClashTests/launcher/multires/hd_multires_v1/<profile>/<resolution>/`.
 The GUI remembers its selected profile and each profile's resolution separately.
+**Use experimental HD repairs** selects the latest guarded minimap and castle
+repairs for that profile. Its output uses a separate directory for each recipe
+revision. The [launcher guide](LAUNCHER.md#complete-hd-validation-profile)
+lists the revisions and the command-line options.
 The historical Classic setting and the Classic default for headless commands
 are preserved. An explicit `--profile` overrides the remembered GUI profile.
 

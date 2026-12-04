@@ -23,7 +23,7 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
-from src.display_plan import HD_MULTIRES_RESOLUTIONS, battle_stage, multires_repair_stage
+from src.display_plan import HD_MULTIRES_RESOLUTIONS, battle_stage, latest_repair_stage
 
 
 STATUS_BADGES = {
@@ -527,7 +527,7 @@ class LauncherApp:
         use_battle = battle_eligible and self.battle_var.get()
         self.repairs_toggle.configure(state="normal" if eligible and not use_battle else "disabled")
         self.battle_toggle.configure(state="normal" if battle_eligible and not use_repairs else "disabled")
-        stage = multires_repair_stage(self.profile_var.get()) if use_repairs else None
+        stage = latest_repair_stage(self.profile_var.get()) if use_repairs else None
         if use_battle:
             stage = battle_stage()
         return self._backend().plan_candidate(
