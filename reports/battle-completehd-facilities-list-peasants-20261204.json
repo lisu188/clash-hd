@@ -1,0 +1,459 @@
+{
+  "schema": "clash95_complete_hd_tactical_natural_return_and_peasants_v1",
+  "facility": "peasants",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-tactical-nativepresent-validation",
+  "candidate_sha256": "1a163630af44e4b5dba685b9faf8084f6f9bc55e3f7f821eefe2cd06fd55a912",
+  "parent_sha256": "936269f1940a29b7e4ed911c0e07c19ef5fbb70ff1e4f610a7690450f66e3abe",
+  "probe_sha256": "96fb5640608ea22570b1c97c43ced329628cf3d1f27c460acdcc1c53dc17cada",
+  "commands_sha256": "5a5ac3dce55bda34a4f991e964bcb4367ffa4cabe87c4b002a9fc32f26d061bd",
+  "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+  "resolution": "1920x1080",
+  "indexed8": {
+    "battle": "754634626fcdd1780865e3fd1f17129cf3a5bd94a70473ac70d54899203cfe21",
+    "battle-primary": "79e70def0d3724305476c5f04261a56c1495b58d80f0033fc0a9001c491aec64",
+    "map-return-natural-primary": "ee577b45dc42136b1e501b1253b19b837237864f7dc63b2bc9a58cd42ed37575",
+    "map-return-primary": "6d581eb12d3c6824edc5bea7a0df8bdc9da0b9c342e1a716a0b41c423bc59af5",
+    "map-return": "0a535d154ef7591798e10f595e1ec0be97560bfcab8641174a4cd4687e5adfea",
+    "peasants-native": "a07d41646d7503dfd357edcf8d9c067f22dfd24b20885ef04ea35722728eef25",
+    "peasants-physical": "5c13b73709214e3b8fe448503273e57e854077c85fa4348aeaa2c840d7b80a48",
+    "peasants-primary": "f7035c54831a10d16a51110ae15c8b373582a3270c3eb143bd210aa54f692885"
+  },
+  "battle_cursor": {
+    "origin": [
+      672,
+      1052
+    ],
+    "original_art_indices": 265,
+    "underlying_source": "simultaneous native offscreen battle surface"
+  },
+  "battle_controls": [
+    {
+      "sprite": 7,
+      "anchor": [
+        1778,
+        970
+      ],
+      "opaque": 2048,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 1,
+      "anchor": [
+        1841,
+        970
+      ],
+      "opaque": 2048,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 3,
+      "anchor": [
+        1778,
+        1001
+      ],
+      "opaque": 2048,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 5,
+      "anchor": [
+        1778,
+        1032
+      ],
+      "opaque": 2046,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 9,
+      "anchor": [
+        1841,
+        1001
+      ],
+      "opaque": 4032,
+      "mismatches": 0,
+      "mismatch_bounds": null
+    },
+    {
+      "sprite": 12,
+      "anchor": [
+        1785,
+        0
+      ],
+      "opaque": 4050,
+      "mismatches": 158,
+      "mismatch_bounds": [
+        1785,
+        24,
+        1812,
+        29
+      ]
+    }
+  ],
+  "battle_edge_mismatches": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+  },
+  "arena_columns": 16,
+  "arena_rows": 7,
+  "gutter_nonzero": 0,
+  "below_field_nonzero": 8,
+  "below_field_reference_mismatches": 0,
+  "battle_primary_equals_framed_reference": false,
+  "map_frame": [
+    {
+      "name": "top",
+      "rectangle_inclusive": [
+        0,
+        0,
+        1919,
+        15
+      ],
+      "checked_pixels": 30720,
+      "exact_matches": 30720,
+      "mismatches": 0,
+      "first_mismatches": []
+    },
+    {
+      "name": "bottom",
+      "rectangle_inclusive": [
+        0,
+        1064,
+        1919,
+        1079
+      ],
+      "checked_pixels": 25860,
+      "exact_matches": 25860,
+      "mismatches": 0,
+      "first_mismatches": []
+    },
+    {
+      "name": "left",
+      "rectangle_inclusive": [
+        0,
+        16,
+        31,
+        1063
+      ],
+      "checked_pixels": 33536,
+      "exact_matches": 33536,
+      "mismatches": 0,
+      "first_mismatches": []
+    },
+    {
+      "name": "right",
+      "rectangle_inclusive": [
+        1888,
+        16,
+        1919,
+        1063
+      ],
+      "checked_pixels": 33536,
+      "exact_matches": 33536,
+      "mismatches": 0,
+      "first_mismatches": []
+    }
+  ],
+  "map_footer": {
+    "sprite": 5,
+    "origin": [
+      795,
+      1065
+    ],
+    "size": [
+      324,
+      15
+    ],
+    "checked_pixels": 4860,
+    "exact_matches": 4860,
+    "exact": true,
+    "status": "exact_background"
+  },
+  "map_six_buttons": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "repeated_map_primary_identical": false,
+  "repeated_map_cursor": {
+    "first": [
+      672,
+      239
+    ],
+    "second": [
+      4,
+      239
+    ],
+    "different_indices": 449,
+    "differing_outside_verified_cursor_art": 0
+  },
+  "facility_composition": {
+    "external_reference_sha256": "81f33be2432ad7e9c18d2768bd63110fd71f9fb93a5525b6cc78a1a94cd8440a",
+    "verified_cursor_origin": [
+      4,
+      239
+    ],
+    "verified_opaque_cursor_indices": 265,
+    "full_primary_mismatches": 0
+  },
+  "peasants_artwork": {
+    "controls": [
+      {
+        "origin": [
+          174,
+          173
+        ],
+        "closest": {
+          "index": 6,
+          "mismatches": 0,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          174,
+          206
+        ],
+        "closest": {
+          "index": 8,
+          "mismatches": 0,
+          "opaque_indices": 891
+        }
+      },
+      {
+        "origin": [
+          459,
+          270
+        ],
+        "closest": {
+          "index": 10,
+          "mismatches": 0,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          459,
+          323
+        ],
+        "closest": {
+          "index": 12,
+          "mismatches": 0,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          513,
+          331
+        ],
+        "closest": {
+          "index": 18,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          365
+        ],
+        "closest": {
+          "index": 20,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          247
+        ],
+        "closest": {
+          "index": 14,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          281
+        ],
+        "closest": {
+          "index": 16,
+          "mismatches": 0,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          42,
+          426
+        ],
+        "closest": {
+          "index": 22,
+          "mismatches": 0,
+          "opaque_indices": 4650
+        }
+      },
+      {
+        "origin": [
+          505,
+          426
+        ],
+        "closest": {
+          "index": 24,
+          "mismatches": 0,
+          "opaque_indices": 4650
+        }
+      }
+    ],
+    "native_edges": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    },
+    "quantities": [
+      {
+        "bounds": [
+          267,
+          90,
+          343,
+          113
+        ],
+        "retail_value": 50,
+        "retail_second": null,
+        "glyph_region_mismatches": 0
+      },
+      {
+        "bounds": [
+          444,
+          198,
+          503,
+          221
+        ],
+        "retail_value": 0,
+        "retail_second": null,
+        "glyph_region_mismatches": 0
+      },
+      {
+        "bounds": [
+          208,
+          198,
+          260,
+          221
+        ],
+        "retail_value": 0,
+        "retail_second": 0,
+        "glyph_region_mismatches": 0
+      },
+      {
+        "bounds": [
+          0,
+          20,
+          370,
+          43
+        ],
+        "retail_value": 100,
+        "retail_second": null,
+        "glyph_region_mismatches": 0
+      },
+      {
+        "bounds": [
+          548,
+          360,
+          601,
+          383
+        ],
+        "retail_value": 0,
+        "retail_second": null,
+        "glyph_region_mismatches": 0
+      },
+      {
+        "bounds": [
+          548,
+          272,
+          601,
+          295
+        ],
+        "retail_value": 0,
+        "retail_second": null,
+        "glyph_region_mismatches": 0
+      },
+      {
+        "bounds": [
+          545,
+          30,
+          602,
+          53
+        ],
+        "retail_value": 250,
+        "retail_second": null,
+        "glyph_region_mismatches": 0
+      }
+    ],
+    "complete_center_mismatches": 0
+  },
+  "peasants_mirror": {
+    "center_mismatches": 0,
+    "outside_nonzero": 0,
+    "edge_nonzero": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "peasants_primary": {
+    "center_mismatches": 24188,
+    "outside_nonzero": 265,
+    "edge_nonzero": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "admitted_route": {
+    "HDMULTI_LOADED_BYTES_OK profile=completehd resolution=1920x1080 stage=gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-tactical-nativepresent-validation candidate_sha256=1a163630af44e4b5dba685b9faf8084f6f9bc55e3f7f821eefe2cd06fd55a912 revision=complete_hd_facilities_list_tactical_1080_v1": true,
+    "BATTLE_HD_LIFECYCLE_ENTRY": true,
+    "BATTLE_FIRST_PRESENT": true,
+    "BATTLE1080_FIELD": true,
+    "BATTLE_HD_LIFECYCLE_RESULTS_ENTRY": true,
+    "BATTLE_HD_LIFECYCLE_RESULTS_RETURN": true,
+    "BATTLE_RETURN_CLEAR": true,
+    "BATTLE_HD_LIFECYCLE_UNIT_ATTACK_CONTINUATION": true,
+    "BATTLE1080_RETURN_PUBLISHED": true,
+    "BATTLE_HD_LIFECYCLE_MAP_POLL": true,
+    "BATTLE_HD_LIFECYCLE_MAP_REDRAW_RETURNED": true,
+    "COMPLETE_BATTLE_CASTLE_CALL": true,
+    "COMPLETE_BATTLE_CASTLE_OVERVIEW": true,
+    "COMPLETE_BATTLE_PEASANTS_PRESENT": true
+  },
+  "battle_pixels_pass": true,
+  "return_map_pixels_pass": true,
+  "peasants_mirror_pixels_pass": true,
+  "peasants_primary_pixels_pass": true,
+  "all_screens_pass": true,
+  "input": "debugger-selected native load, battle, retreat and castle peasants callbacks",
+  "cleanup": {
+    "host_exited": true,
+    "job_empty": true,
+    "handles_closed": true,
+    "errors": []
+  },
+  "manual_input_proof": false,
+  "visible_wrapper_proof": false,
+  "promotion_ready": false
+}
