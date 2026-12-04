@@ -51,6 +51,8 @@ jobs:
         run: python -B tools/test_matrix_soak_lanes.py
       - name: Replay synthetic hidden save/load round trips from retained artifacts without runtime
         run: python -B tools/test_matrix_continuity_lanes.py
+      - name: Assemble synthetic hidden-lane receipts from farm lists without runtime
+        run: python -B tools/test_matrix_hidden_receipt.py
       - name: Authenticate the canonical Complete HD source graph without original game material
         run: python -B tools/test_resolution_recipe_authentication.py SourceTests
       - name: Verify profile-specific battle parent and allocation plans
