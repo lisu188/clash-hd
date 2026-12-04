@@ -35,6 +35,18 @@ and source files with the deployed artifacts. This applies to
 Each repaired executable needs its own runtime observations. An earlier
 standard-map run cannot qualify a newer executable at the same resolution.
 
+The December 4 geometry replay authenticated the loaded image in 32 standard
+HD sessions and one current Modal Widgets 1920×1080 session. All 24 standard
+Framed, Complete HD and Modal Widgets sessions and the current session matched
+the original four border bands and footer. Classic has no matching four-sided
+artwork reference in this check. Six of the eight geometry checks remain open.
+[Geometry measurements](../../reports/hd-multires-matrix-geometry-20261204.json)
+
+The current Modal Widgets 1920×1080 executable (`ad84cf91`) also passed its
+five-session short endurance ladder. Its final 30-minute pan recorded 179
+native arrow events and 1,800 process samples. This candidate now passes the
+resolution coverage and short endurance lanes. [Current endurance measurements](../../reports/hd-multires-current-modal-ladder-20261204.json)
+
 ### Versioned matrix-cell release context
 
 Rows can also reference `matrix_cell_release_manifest_v1`. This separate index
