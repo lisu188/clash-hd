@@ -1,0 +1,1127 @@
+{
+  "schema": "hd_complete_castle_facilities_1080_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "candidate_sha256": "48e2aa4635896b87f3b66101213cc67c0e971a46dbb8136a7411d04104b64216",
+  "source_archive_sha256": "44f545780f11081cd0d45421eb8b7ed985221ef776319573bbfd89ff6431ccf2",
+  "local_root": "C:\\ClashTests\\hd-1080-castle-facilities-20261204-394d",
+  "method": "Hidden CDB; forced slot 0, castle 0 and facility dispatch; game-owned 640x480 and 1920x1080 surfaces read twice at first present; exact decoded indexed background and sprite comparisons.",
+  "limits": [
+    "No physical input, visible-primary composition, map exit, endurance or promotion claim.",
+    "Background difference counts include titles, body text and controls painted over the base artwork.",
+    "All sprite matches use every nontransparent original source index; other controls can belong to a separate primary composition."
+  ],
+  "producer_sha256": "b37fc78a5bf714db59675a106ed9d838d235ceae367d26cd3cf13e0a690cab5b",
+  "artwork_auditor_sha256": "9d19f7350afa1a31152fa8aced12116ee115a5d56123e8e6950b8f1fe06c36a9",
+  "runs": [
+    {
+      "facility": "hospital",
+      "run": "hospital-19f41896a618",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-validation",
+      "revision": "hd_multires_minimap_bounds_v1",
+      "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+      "report_sha256": "80b28990356c9cdb85344aef09b4f21f539f768086484fd4894fc134cc0f9f8d",
+      "command_sha256": "8e37d08bcfb29766570514c15abd99ec0980c62d089983bdbe7503606491bfc9",
+      "capture_producer_sha256": "31b4770e476bcb7d2767beabcb7c4d189d75cdfcf68f888dff41899ac58417e0",
+      "host_passed": true,
+      "failures": [],
+      "cleanup": true,
+      "held_first_present_va": "0x43de53",
+      "canvas_mirrors": 3,
+      "native_draw_events": null,
+      "center_rect_exclusive": [
+        640,
+        300,
+        1280,
+        780
+      ],
+      "center_index_mismatches": 0,
+      "indexed_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "literal_rgb_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "source_background": "DW_20.GFX",
+      "source_background_sha256": "760bb8908b34b6f268fd4dc75fc676a30e7f10435c9d0591e0ba3a66e0baec3a",
+      "source_sprite_sha256": "e94c4a2c7441e6098d4a5d597e03f15c6bdef0172f8aaed91ffca2930d347477",
+      "source_background_indices": 307200,
+      "native_background_difference_indices": 20596,
+      "native_background_difference_rect_exclusive": [
+        39,
+        82,
+        532,
+        477
+      ],
+      "native_source_edge_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "native_sprite_matches": [
+        {
+          "index": 1,
+          "origin": [
+            39,
+            426
+          ],
+          "size": [
+            96,
+            51
+          ],
+          "opaque_indices": 4896
+        }
+      ],
+      "native_sha256": "2cd349e548bac1be3266c498d34ecfcddd405fb8a6daf00a731dbbdb32fd660a",
+      "physical_sha256": "a1508e5ec817d80afdaeedc0a05b197b63ccfd1c087e5574ceb39e0c2198d3bf",
+      "physical_png_sha256": "f23e9dccca5c5fd8aeecfc45f7aca5cd8772e3520a992910f5e927c2ae90b40e",
+      "palette_sha256": "c20a684217f247df98879062c2e6e38e0624781cd49df01eef8249796b592856",
+      "source_family_background_mismatch_counts": {
+        "CHR": 20596,
+        "POG": 305908
+      },
+      "descriptor_controls": [
+        {
+          "origin": [
+            39,
+            426
+          ],
+          "closest": {
+            "index": 1,
+            "mismatches": 0,
+            "opaque_indices": 4896
+          }
+        }
+      ]
+    },
+    {
+      "facility": "peasants",
+      "run": "peasants-5ea1e111b99c",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-validation",
+      "revision": "hd_multires_minimap_bounds_v1",
+      "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+      "report_sha256": "378d033957bb7de9634871ede0adc4734b0cba54619c182b400b55913e4af973",
+      "command_sha256": "292e8e37eb8ad889f8739db52404a802b5f2f99bed28122fbbad6e6c77b7d11f",
+      "capture_producer_sha256": "94c8f32ad0789e75ed517e9ce96209aa11fe8cd19e67d9418e4f069e6cb860d7",
+      "host_passed": true,
+      "failures": [],
+      "cleanup": true,
+      "held_first_present_va": "0x42b363",
+      "canvas_mirrors": 3,
+      "native_draw_events": [
+        {
+          "name": "LOAD",
+          "pc": 4202656,
+          "mirrors": 2
+        },
+        {
+          "name": "LOAD_RETURN",
+          "pc": 4370709,
+          "mirrors": 2
+        },
+        {
+          "name": "BLIT",
+          "pc": 4202032,
+          "mirrors": 2
+        },
+        {
+          "name": "BLIT_RETURN",
+          "pc": 4370857,
+          "mirrors": 3
+        }
+      ],
+      "center_rect_exclusive": [
+        640,
+        300,
+        1280,
+        780
+      ],
+      "center_index_mismatches": 0,
+      "indexed_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "literal_rgb_margin_mismatches": {
+        "top": 576000,
+        "bottom": 576000,
+        "left": 307200,
+        "right": 307200
+      },
+      "source_background": "DW_15.GFX",
+      "source_background_sha256": "709fdd241fc5bc6c4ac7f4f85ebc79be77c2c387cf4de210b349033d45bb2368",
+      "source_sprite_sha256": "3f90bf64967c91b39c821d4fe4af4fd86191be85afcdb0e198a74f527f93e650",
+      "source_background_indices": 307200,
+      "native_background_difference_indices": 2140,
+      "native_background_difference_rect_exclusive": [
+        267,
+        149,
+        374,
+        169
+      ],
+      "native_source_edge_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "native_sprite_matches": [
+        {
+          "index": 1,
+          "origin": [
+            267,
+            149
+          ],
+          "size": [
+            107,
+            20
+          ],
+          "opaque_indices": 2140
+        }
+      ],
+      "native_sha256": "a07d41646d7503dfd357edcf8d9c067f22dfd24b20885ef04ea35722728eef25",
+      "physical_sha256": "5c13b73709214e3b8fe448503273e57e854077c85fa4348aeaa2c840d7b80a48",
+      "physical_png_sha256": "ef2c722ba47df75cb6dcefa514da986517daef02ec26acf0704c34647fabb964",
+      "palette_sha256": "5c0ca4c006ca68b19a1517aa564bede43f571150acd10aacecae58b39bcb006a",
+      "source_family_background_mismatch_counts": {
+        "CHR": 2140,
+        "POG": 282571
+      },
+      "descriptor_controls": [
+        {
+          "origin": [
+            174,
+            173
+          ],
+          "closest": {
+            "index": 6,
+            "mismatches": 837,
+            "opaque_indices": 837
+          }
+        },
+        {
+          "origin": [
+            174,
+            206
+          ],
+          "closest": {
+            "index": 8,
+            "mismatches": 891,
+            "opaque_indices": 891
+          }
+        },
+        {
+          "origin": [
+            459,
+            270
+          ],
+          "closest": {
+            "index": 10,
+            "mismatches": 1500,
+            "opaque_indices": 1500
+          }
+        },
+        {
+          "origin": [
+            459,
+            323
+          ],
+          "closest": {
+            "index": 12,
+            "mismatches": 1500,
+            "opaque_indices": 1500
+          }
+        },
+        {
+          "origin": [
+            513,
+            331
+          ],
+          "closest": {
+            "index": 18,
+            "mismatches": 864,
+            "opaque_indices": 864
+          }
+        },
+        {
+          "origin": [
+            513,
+            365
+          ],
+          "closest": {
+            "index": 20,
+            "mismatches": 864,
+            "opaque_indices": 864
+          }
+        },
+        {
+          "origin": [
+            513,
+            247
+          ],
+          "closest": {
+            "index": 14,
+            "mismatches": 864,
+            "opaque_indices": 864
+          }
+        },
+        {
+          "origin": [
+            513,
+            281
+          ],
+          "closest": {
+            "index": 16,
+            "mismatches": 837,
+            "opaque_indices": 837
+          }
+        },
+        {
+          "origin": [
+            42,
+            426
+          ],
+          "closest": {
+            "index": 22,
+            "mismatches": 4650,
+            "opaque_indices": 4650
+          }
+        },
+        {
+          "origin": [
+            505,
+            426
+          ],
+          "closest": {
+            "index": 24,
+            "mismatches": 4650,
+            "opaque_indices": 4650
+          }
+        }
+      ],
+      "cached_primary": {
+        "passed": true,
+        "error": null,
+        "index_sha256": "d5c124f5df6cec431bc1eef6a8c4faeeea127cfcafeac5fe986b94a07784b704",
+        "png_sha256": "e7faa403a1e9f0ebf774754a43d21a46c89f2cb95d2a8db34c5eeaff6bdb1b24",
+        "centered_source_sprite_matches": [
+          {
+            "index": 1,
+            "origin": [
+              267,
+              149
+            ],
+            "size": [
+              107,
+              20
+            ],
+            "opaque_indices": 2140
+          }
+        ],
+        "centered_descriptor_controls": [
+          {
+            "origin": [
+              814,
+              473
+            ],
+            "closest": {
+              "index": 6,
+              "mismatches": 837,
+              "opaque_indices": 837
+            }
+          },
+          {
+            "origin": [
+              814,
+              506
+            ],
+            "closest": {
+              "index": 8,
+              "mismatches": 891,
+              "opaque_indices": 891
+            }
+          },
+          {
+            "origin": [
+              1099,
+              570
+            ],
+            "closest": {
+              "index": 10,
+              "mismatches": 1500,
+              "opaque_indices": 1500
+            }
+          },
+          {
+            "origin": [
+              1099,
+              623
+            ],
+            "closest": {
+              "index": 12,
+              "mismatches": 1500,
+              "opaque_indices": 1500
+            }
+          },
+          {
+            "origin": [
+              1153,
+              631
+            ],
+            "closest": {
+              "index": 18,
+              "mismatches": 864,
+              "opaque_indices": 864
+            }
+          },
+          {
+            "origin": [
+              1153,
+              665
+            ],
+            "closest": {
+              "index": 20,
+              "mismatches": 864,
+              "opaque_indices": 864
+            }
+          },
+          {
+            "origin": [
+              1153,
+              547
+            ],
+            "closest": {
+              "index": 14,
+              "mismatches": 864,
+              "opaque_indices": 864
+            }
+          },
+          {
+            "origin": [
+              1153,
+              581
+            ],
+            "closest": {
+              "index": 16,
+              "mismatches": 837,
+              "opaque_indices": 837
+            }
+          },
+          {
+            "origin": [
+              682,
+              726
+            ],
+            "closest": {
+              "index": 22,
+              "mismatches": 4650,
+              "opaque_indices": 4650
+            }
+          },
+          {
+            "origin": [
+              1145,
+              726
+            ],
+            "closest": {
+              "index": 24,
+              "mismatches": 4650,
+              "opaque_indices": 4650
+            }
+          }
+        ],
+        "upper_left_descriptor_controls": [
+          {
+            "origin": [
+              174,
+              173
+            ],
+            "closest": {
+              "index": 6,
+              "mismatches": 0,
+              "opaque_indices": 837
+            }
+          },
+          {
+            "origin": [
+              174,
+              206
+            ],
+            "closest": {
+              "index": 8,
+              "mismatches": 0,
+              "opaque_indices": 891
+            }
+          },
+          {
+            "origin": [
+              459,
+              270
+            ],
+            "closest": {
+              "index": 10,
+              "mismatches": 0,
+              "opaque_indices": 1500
+            }
+          },
+          {
+            "origin": [
+              459,
+              323
+            ],
+            "closest": {
+              "index": 12,
+              "mismatches": 0,
+              "opaque_indices": 1500
+            }
+          },
+          {
+            "origin": [
+              513,
+              331
+            ],
+            "closest": {
+              "index": 18,
+              "mismatches": 0,
+              "opaque_indices": 864
+            }
+          },
+          {
+            "origin": [
+              513,
+              365
+            ],
+            "closest": {
+              "index": 20,
+              "mismatches": 0,
+              "opaque_indices": 864
+            }
+          },
+          {
+            "origin": [
+              513,
+              247
+            ],
+            "closest": {
+              "index": 14,
+              "mismatches": 0,
+              "opaque_indices": 864
+            }
+          },
+          {
+            "origin": [
+              513,
+              281
+            ],
+            "closest": {
+              "index": 16,
+              "mismatches": 0,
+              "opaque_indices": 837
+            }
+          },
+          {
+            "origin": [
+              42,
+              426
+            ],
+            "closest": {
+              "index": 22,
+              "mismatches": 0,
+              "opaque_indices": 4650
+            }
+          },
+          {
+            "origin": [
+              505,
+              426
+            ],
+            "closest": {
+              "index": 24,
+              "mismatches": 0,
+              "opaque_indices": 4650
+            }
+          }
+        ],
+        "primary_vs_physical": {
+          "center": {
+            "differing_indices": 0,
+            "local_rect_exclusive": null
+          },
+          "top": {
+            "differing_indices": 575742,
+            "local_rect_exclusive": [
+              0,
+              0,
+              1920,
+              300
+            ]
+          },
+          "bottom": {
+            "differing_indices": 571604,
+            "local_rect_exclusive": [
+              0,
+              0,
+              1920,
+              300
+            ]
+          },
+          "left": {
+            "differing_indices": 307191,
+            "local_rect_exclusive": [
+              0,
+              0,
+              640,
+              480
+            ]
+          },
+          "right": {
+            "differing_indices": 307200,
+            "local_rect_exclusive": [
+              0,
+              0,
+              640,
+              480
+            ]
+          }
+        }
+      }
+    },
+    {
+      "facility": "school",
+      "run": "school-096fb6873d47",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-validation",
+      "revision": "hd_multires_minimap_bounds_v1",
+      "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+      "report_sha256": "09ad4677e42417533c8a67f32724465856608b49aa612451b45472eeb93ab9bf",
+      "command_sha256": "332b895f183f14bb06eee64e803a1dedd55ff6aed47a0455e896bc3d77e69be0",
+      "capture_producer_sha256": "963910b46fb9369e68595ad9c3d9d3ac8cd367945a65959fd2e7b6c56749c1a2",
+      "host_passed": false,
+      "failures": [
+        "ValueError: debugger exited before castle pause; see cdb.log"
+      ],
+      "cleanup": true
+    },
+    {
+      "facility": "school",
+      "run": "school-cba50040d650",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-validation",
+      "revision": "hd_multires_minimap_bounds_v1",
+      "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+      "report_sha256": "698db77b686a90a9a281a12d8317780d7ceb5f2552c66b67d27b314c8b1c46fa",
+      "command_sha256": "7ca35e2605adb4f11ff70d8825a3316521c3fc0ba22054bca0f20d030b91bc7e",
+      "capture_producer_sha256": "45f2ccffc2de9ef922952a2c17a32d5598a10388856fd62c8d8e920a93abda9f",
+      "host_passed": true,
+      "failures": [],
+      "cleanup": true,
+      "held_first_present_va": "0x43da53",
+      "canvas_mirrors": 3,
+      "native_draw_events": [
+        {
+          "name": "LOAD",
+          "pc": 4202656,
+          "mirrors": 2
+        },
+        {
+          "name": "LOAD_RETURN",
+          "pc": 4446519,
+          "mirrors": 2
+        },
+        {
+          "name": "BLIT",
+          "pc": 4202032,
+          "mirrors": 2
+        },
+        {
+          "name": "BLIT_RETURN",
+          "pc": 4446736,
+          "mirrors": 3
+        }
+      ],
+      "center_rect_exclusive": [
+        640,
+        300,
+        1280,
+        780
+      ],
+      "center_index_mismatches": 0,
+      "indexed_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "literal_rgb_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "source_background": "DW_20.GFX",
+      "source_background_sha256": "760bb8908b34b6f268fd4dc75fc676a30e7f10435c9d0591e0ba3a66e0baec3a",
+      "source_sprite_sha256": "e94c4a2c7441e6098d4a5d597e03f15c6bdef0172f8aaed91ffca2930d347477",
+      "source_background_indices": 307200,
+      "native_background_difference_indices": 19414,
+      "native_background_difference_rect_exclusive": [
+        39,
+        83,
+        533,
+        477
+      ],
+      "native_source_edge_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "native_sprite_matches": [
+        {
+          "index": 1,
+          "origin": [
+            39,
+            426
+          ],
+          "size": [
+            96,
+            51
+          ],
+          "opaque_indices": 4896
+        }
+      ],
+      "native_sha256": "7e7b6731d631b9d3945cf780fc3085328b97bd65fedb0f15b12596160ae31f80",
+      "physical_sha256": "7f1e9928d77a234d0a342f9b807936814f172f625e5eb06363eab66d83e91ef1",
+      "physical_png_sha256": "e70fba51a9253420fcdd6f1a8639f9d0a874f814fc17054547c65d7b8726bac4",
+      "palette_sha256": "c20a684217f247df98879062c2e6e38e0624781cd49df01eef8249796b592856",
+      "source_family_background_mismatch_counts": {
+        "CHR": 19414,
+        "POG": 305913
+      },
+      "descriptor_controls": [
+        {
+          "origin": [
+            39,
+            426
+          ],
+          "closest": {
+            "index": 1,
+            "mismatches": 0,
+            "opaque_indices": 4896
+          }
+        }
+      ]
+    },
+    {
+      "facility": "smith",
+      "run": "smith-75d65db27d57",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-validation",
+      "revision": "hd_multires_minimap_bounds_v1",
+      "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+      "report_sha256": "8b0c05b1831b905f9122c1094e48449432d68e01f0b3609a1688b110f1e3ed21",
+      "command_sha256": "5c7dafbc731e83ed742a7dd27832eee2d7ceaa4107fe97b6868a5876c0fae3c1",
+      "capture_producer_sha256": "94c8f32ad0789e75ed517e9ce96209aa11fe8cd19e67d9418e4f069e6cb860d7",
+      "host_passed": false,
+      "failures": [
+        "ValueError: debugger exited before castle pause; see cdb.log"
+      ],
+      "cleanup": true
+    },
+    {
+      "facility": "smith",
+      "run": "smith-bb3e9c4a920c",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-validation",
+      "revision": "hd_multires_minimap_bounds_v1",
+      "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+      "report_sha256": "ea7c0f655dc1480ec1bc2e2a96330efc899d52e2337e76b3c6754dd88b5334ff",
+      "command_sha256": "c6f837c7313f56c0fb003c6a79256cbb2c7aff3e75c7a40f87e2e1ada6817f0a",
+      "capture_producer_sha256": "d2d7b464db98f27bdbe9ca267881991cded70b24dea96e9ef54ed4017a83bd4a",
+      "host_passed": true,
+      "failures": [],
+      "cleanup": true,
+      "held_first_present_va": "0x43dc53",
+      "canvas_mirrors": 3,
+      "native_draw_events": [
+        {
+          "name": "LOAD",
+          "pc": 4202656,
+          "mirrors": 2
+        },
+        {
+          "name": "LOAD_RETURN",
+          "pc": 4447031,
+          "mirrors": 2
+        },
+        {
+          "name": "BLIT",
+          "pc": 4202032,
+          "mirrors": 2
+        },
+        {
+          "name": "BLIT_RETURN",
+          "pc": 4447248,
+          "mirrors": 3
+        }
+      ],
+      "center_rect_exclusive": [
+        640,
+        300,
+        1280,
+        780
+      ],
+      "center_index_mismatches": 0,
+      "indexed_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "literal_rgb_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "source_background": "DW_20.GFX",
+      "source_background_sha256": "760bb8908b34b6f268fd4dc75fc676a30e7f10435c9d0591e0ba3a66e0baec3a",
+      "source_sprite_sha256": "e94c4a2c7441e6098d4a5d597e03f15c6bdef0172f8aaed91ffca2930d347477",
+      "source_background_indices": 307200,
+      "native_background_difference_indices": 18545,
+      "native_background_difference_rect_exclusive": [
+        39,
+        83,
+        534,
+        477
+      ],
+      "native_source_edge_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "native_sprite_matches": [
+        {
+          "index": 1,
+          "origin": [
+            39,
+            426
+          ],
+          "size": [
+            96,
+            51
+          ],
+          "opaque_indices": 4896
+        }
+      ],
+      "native_sha256": "1f11c195b02c3cf8dfdb40a27bd5249272c72826afba08dec9fcd61e4091a7e0",
+      "physical_sha256": "3cfa29f47dc382fe5cdf55d327eb537048a17a45cfbc8b8fdd79957d1f32939b",
+      "physical_png_sha256": "84db7b8a33c3eb86491520cd1fcf9d910deac76bb4baf9e4545fe6b8f3ecdfda",
+      "palette_sha256": "c20a684217f247df98879062c2e6e38e0624781cd49df01eef8249796b592856",
+      "source_family_background_mismatch_counts": {
+        "CHR": 18545,
+        "POG": 305908
+      },
+      "descriptor_controls": [
+        {
+          "origin": [
+            39,
+            426
+          ],
+          "closest": {
+            "index": 1,
+            "mismatches": 0,
+            "opaque_indices": 4896
+          }
+        }
+      ],
+      "cached_primary": {
+        "passed": true,
+        "error": null,
+        "index_sha256": "cb6f9b6888670d242b24d202bd07fea1780ce44bc96b84ae67ecf9dee4e24e85",
+        "png_sha256": "8585f6315a6db594958020ea7ab4a246fd150bfe9b7ff7e4174b60f0ccc0f262",
+        "centered_source_sprite_matches": [
+          {
+            "index": 1,
+            "origin": [
+              39,
+              426
+            ],
+            "size": [
+              96,
+              51
+            ],
+            "opaque_indices": 4896
+          }
+        ],
+        "centered_descriptor_controls": [
+          {
+            "origin": [
+              679,
+              726
+            ],
+            "closest": {
+              "index": 1,
+              "mismatches": 0,
+              "opaque_indices": 4896
+            }
+          }
+        ],
+        "upper_left_descriptor_controls": [
+          {
+            "origin": [
+              39,
+              426
+            ],
+            "closest": {
+              "index": 1,
+              "mismatches": 4887,
+              "opaque_indices": 4896
+            }
+          }
+        ],
+        "primary_vs_physical": {
+          "center": {
+            "differing_indices": 0,
+            "local_rect_exclusive": null
+          },
+          "top": {
+            "differing_indices": 575742,
+            "local_rect_exclusive": [
+              0,
+              0,
+              1920,
+              300
+            ]
+          },
+          "bottom": {
+            "differing_indices": 571604,
+            "local_rect_exclusive": [
+              0,
+              0,
+              1920,
+              300
+            ]
+          },
+          "left": {
+            "differing_indices": 307173,
+            "local_rect_exclusive": [
+              0,
+              0,
+              640,
+              480
+            ]
+          },
+          "right": {
+            "differing_indices": 307200,
+            "local_rect_exclusive": [
+              0,
+              0,
+              640,
+              480
+            ]
+          }
+        }
+      }
+    },
+    {
+      "facility": "workshop",
+      "run": "workshop-8f0ebe2454bf",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-validation",
+      "revision": "hd_multires_minimap_bounds_v1",
+      "probe_sha256": "c550f0a1e6726e3e91b7d294bcc377db3bf986e908ba66a7595fd8f966cf4cdf",
+      "report_sha256": "7d6f710e46e7ed76e8415af98083db55295769c1b33a25f9205e9945aa03ecde",
+      "command_sha256": "53c8eea2b456d7137b151294e9d7f2e33e006c20d8c24ad4c422573e2a332ebe",
+      "capture_producer_sha256": "94c8f32ad0789e75ed517e9ce96209aa11fe8cd19e67d9418e4f069e6cb860d7",
+      "host_passed": true,
+      "failures": [],
+      "cleanup": true,
+      "held_first_present_va": "0x43e053",
+      "canvas_mirrors": 3,
+      "native_draw_events": [
+        {
+          "name": "LOAD",
+          "pc": 4202656,
+          "mirrors": 2
+        },
+        {
+          "name": "LOAD_RETURN",
+          "pc": 4448055,
+          "mirrors": 2
+        },
+        {
+          "name": "BLIT",
+          "pc": 4202032,
+          "mirrors": 2
+        },
+        {
+          "name": "BLIT_RETURN",
+          "pc": 4448272,
+          "mirrors": 3
+        }
+      ],
+      "center_rect_exclusive": [
+        640,
+        300,
+        1280,
+        780
+      ],
+      "center_index_mismatches": 0,
+      "indexed_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "literal_rgb_margin_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "source_background": "DW_20.GFX",
+      "source_background_sha256": "760bb8908b34b6f268fd4dc75fc676a30e7f10435c9d0591e0ba3a66e0baec3a",
+      "source_sprite_sha256": "e94c4a2c7441e6098d4a5d597e03f15c6bdef0172f8aaed91ffca2930d347477",
+      "source_background_indices": 307200,
+      "native_background_difference_indices": 18333,
+      "native_background_difference_rect_exclusive": [
+        39,
+        83,
+        534,
+        477
+      ],
+      "native_source_edge_mismatches": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "native_sprite_matches": [
+        {
+          "index": 1,
+          "origin": [
+            39,
+            426
+          ],
+          "size": [
+            96,
+            51
+          ],
+          "opaque_indices": 4896
+        }
+      ],
+      "native_sha256": "1395782974a6f3e540ce1d62bc1e4225c4daf7ac2c9eb4d2fd44923fd20f7219",
+      "physical_sha256": "e4e007790e924577e173d9934f859112bde1c69e7f5c1526c1da935f50b8fa8f",
+      "physical_png_sha256": "b3a76633b23826e0609caf6c0ad5b38eab1e8125eb28f037935af6e3008a9bc2",
+      "palette_sha256": "c20a684217f247df98879062c2e6e38e0624781cd49df01eef8249796b592856",
+      "source_family_background_mismatch_counts": {
+        "CHR": 18333,
+        "POG": 305904
+      },
+      "descriptor_controls": [
+        {
+          "origin": [
+            39,
+            426
+          ],
+          "closest": {
+            "index": 1,
+            "mismatches": 0,
+            "opaque_indices": 4896
+          }
+        }
+      ],
+      "cached_primary": {
+        "passed": true,
+        "error": null,
+        "index_sha256": "9c4c0bbf5ceccf8fc36bd0cdd538c27911d908acc66787eb41f69eeddc77ede2",
+        "png_sha256": "54bc9580a088182269803d89dde52cdd697b331e4d01599faac79beedd246105",
+        "centered_source_sprite_matches": [
+          {
+            "index": 1,
+            "origin": [
+              39,
+              426
+            ],
+            "size": [
+              96,
+              51
+            ],
+            "opaque_indices": 4896
+          }
+        ],
+        "centered_descriptor_controls": [
+          {
+            "origin": [
+              679,
+              726
+            ],
+            "closest": {
+              "index": 1,
+              "mismatches": 0,
+              "opaque_indices": 4896
+            }
+          }
+        ],
+        "upper_left_descriptor_controls": [
+          {
+            "origin": [
+              39,
+              426
+            ],
+            "closest": {
+              "index": 1,
+              "mismatches": 4887,
+              "opaque_indices": 4896
+            }
+          }
+        ],
+        "primary_vs_physical": {
+          "center": {
+            "differing_indices": 0,
+            "local_rect_exclusive": null
+          },
+          "top": {
+            "differing_indices": 575742,
+            "local_rect_exclusive": [
+              0,
+              0,
+              1920,
+              300
+            ]
+          },
+          "bottom": {
+            "differing_indices": 571604,
+            "local_rect_exclusive": [
+              0,
+              0,
+              1920,
+              300
+            ]
+          },
+          "left": {
+            "differing_indices": 307173,
+            "local_rect_exclusive": [
+              0,
+              0,
+              640,
+              480
+            ]
+          },
+          "right": {
+            "differing_indices": 307200,
+            "local_rect_exclusive": [
+              0,
+              0,
+              640,
+              480
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
