@@ -1,0 +1,152 @@
+{
+  "stage": "battle-terrain-viewport-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "archive_sha256": {
+    "MAPS.RES": "02d8b33085bf945d99fedb15c5bcaf90bdbb81bcac794ca3e4db3a06a0b1ed1e",
+    "NORMAL.RES": "cfee4443248ac36e2d19184f436dede9054d0761e50246677716d86b0bfe0f2e",
+    "MINIMUM.RES": "86b43f5e01350d9d9dfbf02a91fd3f83809050474875c2f3c4e640519f437116"
+  },
+  "cases": [
+    {
+      "arena": "FAJNE3.MAB",
+      "theme": 1,
+      "arena_sha256": "d42d3612f8dae0df3031e78d7cf90e1c96cc83720bf0cb937235173cdb666141",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "world_columns": 16,
+      "visible_columns": 16,
+      "scroll_x": 0,
+      "full_tile_calls": 112,
+      "field_rect": [
+        32,
+        16,
+        1055,
+        463
+      ],
+      "indexed_sha256": "7072c2f5cbf8527fc0631aa7b31e260a46e1f16f5a479606961cf1877a794062"
+    },
+    {
+      "arena": "FAJNE3.MAB",
+      "theme": 1,
+      "arena_sha256": "d42d3612f8dae0df3031e78d7cf90e1c96cc83720bf0cb937235173cdb666141",
+      "canvas": [
+        800,
+        600
+      ],
+      "world_columns": 16,
+      "visible_columns": 9,
+      "scroll_x": 0,
+      "full_tile_calls": 63,
+      "field_rect": [
+        32,
+        16,
+        607,
+        463
+      ],
+      "indexed_sha256": "d65010685511d8031748a08d34b5a40ceaddb3f323e5ea2665ad06fa26ba4a19"
+    },
+    {
+      "arena": "FAJNE3.MAB",
+      "theme": 1,
+      "arena_sha256": "d42d3612f8dae0df3031e78d7cf90e1c96cc83720bf0cb937235173cdb666141",
+      "canvas": [
+        800,
+        600
+      ],
+      "world_columns": 16,
+      "visible_columns": 9,
+      "scroll_x": 7,
+      "full_tile_calls": 63,
+      "field_rect": [
+        32,
+        16,
+        607,
+        463
+      ],
+      "indexed_sha256": "204331c9a25691de8987d10c6a28fd0b7cc0c162dfc8fb8e82898c5252fce64e"
+    },
+    {
+      "arena": "HPD0.MAB",
+      "theme": 2,
+      "arena_sha256": "88f1481c0afdaf3656490f5944a513a9ed643f9fa4a7bf8e4baa825806940e7d",
+      "canvas": [
+        2560,
+        1440
+      ],
+      "world_columns": 14,
+      "visible_columns": 14,
+      "scroll_x": 0,
+      "full_tile_calls": 98,
+      "field_rect": [
+        32,
+        16,
+        927,
+        463
+      ],
+      "indexed_sha256": "313f1c156082b1a767b64f5e0c54a9802008a73dc2074274df99939ee018ef65"
+    },
+    {
+      "arena": "VTD1.MAB",
+      "theme": 3,
+      "arena_sha256": "87780b445d34a86564d11377a68cf8aecf1d6ab9f36a081a8b1029a053afe229",
+      "canvas": [
+        3840,
+        2160
+      ],
+      "world_columns": 16,
+      "visible_columns": 16,
+      "scroll_x": 0,
+      "full_tile_calls": 112,
+      "field_rect": [
+        32,
+        16,
+        1055,
+        463
+      ],
+      "indexed_sha256": "5c2b538384d5e6ee75c02cd764be35a81aa2b889e14ce72b82d4fd7caa037733"
+    },
+    {
+      "arena": "authored-20-column-fixture",
+      "theme": 3,
+      "arena_sha256": "6c02b9e0b3553aebb3d24b89e7afbdc0a8f0548447c9f87533e14f5897be17a2",
+      "canvas": [
+        1920,
+        1080
+      ],
+      "world_columns": 20,
+      "visible_columns": 20,
+      "scroll_x": 0,
+      "full_tile_calls": 140,
+      "field_rect": [
+        32,
+        16,
+        1311,
+        463
+      ],
+      "indexed_sha256": "d06bd6d9168a3a7fc0a3056d080bb6976344733ac73dc24978b0098ab6b83896"
+    }
+  ],
+  "sources_sha256": {
+    "tools/render_battle_terrain_viewport.py": "f2b2331c6d2deccb8a0672002f5e403e6ce16143e32a0b499881b3112ec7cd50",
+    "tools/check_battle_terrain_viewport.py": "109f189d09334174a7b981c82f3da9a0ac374575ea9ee6610815806d64814117",
+    "src/patcher/framed_battle_field.py": "f690865e615db65d02e8c59b5c43e0cfbaa1e371dd6502441d16e0d270a7196d",
+    "src/patcher/framed_battle_viewport.py": "8673e36bd04ded2afc8cc3b9d7ff2fed4c48dae891fe289509b44a9070c23bc6"
+  },
+  "modeled": [
+    "owner admission",
+    "empty battlefield overlays",
+    "S32 descriptor table",
+    "iterator allocations",
+    "field and primary memory surfaces",
+    "off-field cursor"
+  ],
+  "native": [
+    "MAB dimensions",
+    "complete Tile",
+    "indexed sprite",
+    "field rectangle copy"
+  ],
+  "gameplay_runtime_verified": false
+}
