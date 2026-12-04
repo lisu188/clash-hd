@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILDER = "tools/build_framed_candidate.py"
 SUITES = (
     "test_action_bar_surface_audit",
+    "test_hd_multires_map_art",
     "test_build_framed_candidate",
     "test_build_partial_tile_candidate",
     "test_four_sided_frame",
