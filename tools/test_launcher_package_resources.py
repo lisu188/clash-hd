@@ -133,6 +133,9 @@ class PackageSelftestTests(unittest.TestCase):
             self.assertEqual(len(recorded["cells"]), 32)
             self.assertEqual(len({row["cell_id"] for row in recorded["cells"]}), 32)
             self.assertEqual(len(recorded["settings_roundtrips"]), 32)
+            self.assertEqual(len(recorded["experimental_repair_cells"]), 32)
+            self.assertTrue(all(c["passed"] and c["revision"] == "hd_multires_repairs_v1"
+                                for c in recorded["experimental_repair_cells"]))
             self.assertTrue(all(row["passed"] for row in recorded["settings_roundtrips"]))
             self.assertEqual(recorded["settings_scope"], "temporary_files_only")
             self.assertFalse(recorded["standalone_executable"])

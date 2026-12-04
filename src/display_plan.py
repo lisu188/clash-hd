@@ -12,6 +12,7 @@ PLAN_SCHEMA = 1
 RECIPE_REVISION = {"classic": "classic-frozen-800-v1", "framed": "four-border-partial-initial-v1",
                    "completehd": "complete_hd_v1", "modalwidgets": "owned_modal_widget_bounds_v1"}
 HD_MULTIRES_REVISION = "hd_multires_v1"
+HD_REPAIR_REVISION = "hd_multires_repairs_v1"
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
@@ -82,9 +83,13 @@ def multires_stage(renderer: str) -> str:
     return patcher.DEFAULT_STAGE + f"-{renderer}-hd-multires-validation"
 
 
+def multires_repair_stage(renderer: str) -> str:
+    return multires_stage(renderer).removesuffix("-validation") + "-repairs-validation"
+
+
 def is_multires_selection(renderer: str, resolution: str, stage: str | None = None) -> bool:
     return (renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
-            and stage in (None, multires_stage(renderer)))
+            and stage in (None, multires_stage(renderer), multires_repair_stage(renderer)))
 
 
 @dataclass(frozen=True)
@@ -209,7 +214,8 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
         encoded = [{"group": p.group, "offset": p.offset, "old": p.old.hex(), "new": p.new.hex()} for p in patches]
         _require(bool(encoded), "unsupported_stage", "The selected recipe contains no patches.")
         if successor:
-            selected_stage, selected_revision = multires_stage(renderer), HD_MULTIRES_REVISION
+            selected_stage = stage or multires_stage(renderer)
+            selected_revision = HD_REPAIR_REVISION if selected_stage == multires_repair_stage(renderer) else HD_MULTIRES_REVISION
         return DisplayPlan(renderer, resolution, selected_stage, selected_revision, width, height,
                            scaling_mode, minimap, (profile.off_x, profile.off_y), terrain, full, coverage, partial,
                            bands, cells, minimap_anchor, len(encoded), _digest(encoded),
