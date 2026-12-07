@@ -562,6 +562,20 @@ Evaluate from a checkout whose `tools/hd_multires_hidden_session.py` has the
 exact bytes that produced the runs (SHA-256 `2755e5a2…`): every replay binds
 sessions to that producer and to the checkout's source closure.
 
+## Comparing an explored map with the retail renderer
+
+Run `python -B tools/compare_explored_map.py <retail_capture_directory> <hd_capture_directory>`
+on a pair of completed hidden map captures. Both captures must have the same
+save, facility data, map dimensions, scroll position and palette. The tool
+rebuilds the HD executable and probe from the retained original, then compares
+the shared terrain and the minimap backing. It checks each viewport outline
+at its own size and lists differing terrain pixels by world tile.
+
+On the explored 100×100 map at scroll (11, 17), CompleteHD 1920×1080 matched
+retail across all 199,964 shared terrain pixels and 45,577 minimap pixels.
+This result covers the captured scroll position and the earlier repairs stage.
+See the [comparison receipt](../../reports/hd-explored-save-1080-20261204.json).
+
 ## Local packaging check
 
 ```powershell
@@ -570,8 +584,8 @@ ClashHDLauncher.exe --package-selftest C:/ClashTests/package-selftest.json
 ```
 
 The headless self-test checks 32 standard HD selections, the 32 earlier repair
-selections, the 32 latest repair selections, and both Classic and Framed
-1280×720 tactical battle options. It verifies the bundled sources, the Classic 800×600 default and 32
+selections, the 32 latest repair selections, the Classic and Framed 1280×720
+tactical options, and the Framed 1920×1080 tactical option. It verifies the bundled sources, the Classic 800×600 default and 32
 settings round trips in temporary files. The build
 checks its inputs before and after compilation. Any packaged-source change
 requires a new executable and clean-folder verification.
