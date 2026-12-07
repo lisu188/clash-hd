@@ -130,6 +130,8 @@ class PackageSelftestTests(unittest.TestCase):
                 self.assertEqual(run.main(["--package-selftest", str(report)]), 0)
             recorded = json.loads(report.read_text())
             self.assertTrue(recorded["passed"])
+            for selection in ("experimental_battle", "experimental_framed_battle", "experimental_framed_battle_1080"):
+                self.assertTrue(recorded[selection]["passed"], selection)
             self.assertEqual(len(recorded["cells"]), 32)
             self.assertEqual(len({row["cell_id"] for row in recorded["cells"]}), 32)
             self.assertEqual(len(recorded["settings_roundtrips"]), 32)

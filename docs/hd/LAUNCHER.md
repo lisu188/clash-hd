@@ -56,6 +56,21 @@ native battle controls. Select `--battle-hd` for Classic or
 selections build into separate candidate folders. Run
 `--profile <name> --list-resolutions` for the selected recipe's eligibility.
 
+Framed also offers expanded tactical battles at 1920×1080. Select
+**Framed**, **1920×1080** and **Expanded tactical battle**, or prepare it
+from the command line:
+
+```powershell
+ClashHDLauncher.exe --profile framed --resolution 1920x1080 --battle-hd --prepare
+```
+
+The arena retains native 64-pixel tiles and displays up to 20 columns and
+seven rows. A hidden run exercised the native 16×7 arena on the test save,
+its retreat and result routines, and the first map poll after returning.
+The map had its four borders, centered footer and all six action buttons.
+The debugger triggered the route. Physical selection and command clicks
+still need a player session. [1080p battle measurements](../../reports/battle-framed-1080-20261204.json)
+
 ## Complete-HD Validation Profile
 
 For any of the eight HD presets above 800×600, select **Use experimental HD

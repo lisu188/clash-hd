@@ -8,8 +8,9 @@ from types import SimpleNamespace
 import sys
 
 import core
-from src.display_plan import (HD_MULTIRES_RESOLUTIONS, BATTLE_FRAMED_REVISION, BATTLE_INPUT_REVISION, RECIPE_REVISION,
-    is_battle_selection, is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
+from src.display_plan import (HD_MULTIRES_RESOLUTIONS, BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
+    BATTLE_INPUT_REVISION, BATTLE_RECIPES, RECIPE_REVISION, battle_resolution, is_multires_selection,
+    latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
            "establish rendering, controls, save/load, endurance or release acceptance.")
@@ -29,9 +30,10 @@ def is_plan(plan):
 def profile_layout(profile, stage=None):
     if profile not in RECIPE_REVISION:
         raise core.LauncherError("Unknown HD multiresolution profile.")
-    if is_battle_selection(profile, "1280x720", stage):
-        revision = BATTLE_FRAMED_REVISION if profile == "framed" else BATTLE_INPUT_REVISION
-        return str(Path("battle") / revision), stage, "Experimental 1280x720 tactical battle with native units and edge controls."
+    size = battle_resolution(profile, stage)
+    if size:
+        revision = BATTLE_RECIPES[profile, size][1]
+        return str(Path("battle") / revision), stage, f"Experimental {size} tactical battle with native units and edge controls."
     revision = multires_revision(profile, stage)
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 
@@ -47,11 +49,13 @@ def _builder(profile, stage=None):
             verify()
         except (OSError, ValueError) as error:
             raise core.LauncherError(str(error)) from error
-    if is_battle_selection(profile, "1280x720", stage):
-        module, expected = (("battle_hd_framed", BATTLE_FRAMED_REVISION) if profile == "framed" else
-                            ("battle_hd_edge_input", BATTLE_INPUT_REVISION))
+    size = battle_resolution(profile, stage)
+    if size:
+        expected = BATTLE_RECIPES[profile, size][1]
+        module = {BATTLE_INPUT_REVISION: "battle_hd_edge_input", BATTLE_FRAMED_REVISION: "battle_hd_framed",
+                  BATTLE_FRAMED_1080_REVISION: "battle_hd_1080"}[expected]
         component = importlib.import_module("src.patcher." + module)
-        if component.REVISION != expected or component.STAGE != stage or component.RESOLUTIONS != ("1280x720",):
+        if component.REVISION != expected or component.STAGE != stage or component.RESOLUTIONS != (size,):
             raise core.LauncherError("Experimental battle recipe identity differs.")
         return SimpleNamespace(**{key: getattr(component, key) for key in
             ("__file__", "STAGE", "REVISION", "RESOLUTIONS", "BASE_SHA256", "build_candidate", "source_hashes")},

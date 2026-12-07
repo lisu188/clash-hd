@@ -44,6 +44,8 @@ jobs:
           python -B tools/test_hd_multires_classic_bounded.py
           python -B tools/test_hd_multires_installed_cpu.py
           python -B tools/test_battle_hd_framed.py FramedBattle.test_return_binding_without_game FramedBattle.test_return_cpu_without_game
+          python -B tools/test_battle_hd_1080_core.py -v
+          python -B tools/test_battle_hd_1080.py -v
           python -B tools/test_battle_hd_edge_input.py BattleSelection.test_selected_stage_and_isolated_directory
       - name: Verify the shared launcher and selected qualification report
         run: |
@@ -109,6 +111,7 @@ jobs:
           if ($taskResult.passed -ne $true -or @($taskResult.cells).Count -ne 32 -or
               @($taskResult.experimental_repair_cells).Count -ne 32 -or @($taskResult.latest_repair_cells).Count -ne 32 -or
               $taskResult.experimental_battle.passed -ne $true -or $taskResult.experimental_framed_battle.passed -ne $true -or
+              $taskResult.experimental_framed_battle_1080.passed -ne $true -or
               $taskResult.game_runtime_executed -ne $false) { throw 'Incomplete standalone launcher proof.' }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
