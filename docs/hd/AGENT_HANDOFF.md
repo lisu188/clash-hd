@@ -213,18 +213,53 @@ two line requests). Saved Effect identity and native argument shadows are
 checked before and after modeled Thread callbacks. The selected twelve-cell
 source/CPU suite and original-authenticated RAM construction passed; the compact
 receipt is `reports/battle-primitive-request-v2-source-cpu-20261027.json`.
-Its minimum unallocated RX remainder is 2,990 bytes. These queries call no native
-sprite/line primitive and install no hooks or provider records. Fresh line
-replay, resource/RLE lifetime and complete atomic installation remain open.
+Its minimum unallocated RX remainder is 2,990 bytes. The parent supplies
+eleven sprite queries and two line queries. Installation remains open.
 
-The separately versioned `battle_profile_line_replay_v2.py` now has an
-authoring-only successor for the two whole Line windows, with exact overlap
-removal, literal vtable admission and pre/post native helper phase checks.
-Four tiny source/assembly checks and read-only original span authentication
-passed. Full canonical emission, the twelve-cell RAM/CPU matrix, native Line
-ABI/pixels and installation remain unverified under the current capacity hold.
-See `reports/battle-line-replay-v2-authoring-20261027.json`; its 390-byte RX
-upper bound is a source capacity plan, not a full-emission receipt.
+On 2026-12-04 the separate Line V2 producer constructed both whole-window
+line adapters in RAM for all four profiles at 1920x1080, 2560x1440 and
+3840x2160. The checker decoded every emitted instruction, checked all declared
+relocation operands and both native Line calls, and matched the 43 proposed
+hook windows against the original. The smallest measured RX remainder was
+2,616 bytes. See the [canonical construction receipt](../../reports/battle-line-replay-v2-construction-20261204.json).
+
+The [separate CPU receipt](../../reports/battle-line-replay-v2-cpu-20261204.json)
+covers 288 cases across those twelve cells, two bases and two draw modes.
+192 prepared requests executed the original x86 Line/fill path. The other
+96 had an empty clip and bypassed drawing. The fixture compared the full
+indexed surface, caller registers, arithmetic flags, caller arguments, stack
+cleanup and both continuations. It uses synthetic allocations, surfaces and
+caller frames with modeled Thread callbacks. Both checks run locally with
+the explicit original path and the battle workflow's Capstone and Unicorn
+versions:
+
+```powershell
+python -B tools/check_battle_line_replay_v2.py --original-backed C:/Clash/clash95.exe
+python -B tools/check_battle_line_replay_v2_cpu.py --original-backed C:/Clash/clash95.exe
+```
+
+The [battle effect CPU receipt](../../reports/battle-tile-effect-cpu-20261204.json)
+covers the finite 64x64 Tile sprite call at `0x430733`. Two original owner
+branches load `EXPL1.S32` and `EXPL3.S32` from the exact local `minimum.res`.
+The native loader allocates descriptors and publishes its table. The Tile
+branch looks up each descriptor, renders its RLE stream and returns to
+`0x430736`. The native release branch frees the descriptors and payload and
+clears the owner pointer. File I/O, logging and allocation services are
+modeled. The fixture supplies the Tile frame and a 1920x1080 memory surface.
+
+All 84 source frames matched an independent full-buffer pixel oracle at both
+the first and last cells of a 20x7 arena and at two image bases. Four
+mismatched-cell cases skipped the draw. Every pixel write stayed inside its
+Tile clip. EXPL1 made 160 reads before the selected frame's start, all inside
+the same live member. A future provider must therefore retain the complete
+encoded member while such frames draw. Production allocator lifetime,
+interrupted decoding, the remaining ten sprite sites, battle installation and
+return to the map remain open. The local checker uses Unicorn and the existing
+asset reader's NumPy and Pillow dependencies:
+
+```powershell
+python -B tools/check_battle_effect_sprite_cpu.py --original-backed C:/Clash/clash95.exe --resource C:/Clash/DATA/minimum.res
+```
 
 The source tree remains the authority for implemented patch stages and
 resolution behavior. `src/launcher/resolutions.json` is the user-facing

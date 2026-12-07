@@ -1,0 +1,49 @@
+{
+  "schema": "clash95_battle_tile_effect_cpu_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "resource_sha256": "86b43f5e01350d9d9dfbf02a91fd3f83809050474875c2f3c4e640519f437116",
+  "verifier_sha256": "8248d25f5bbc3a25b0dda42d7cf8d97b0ebd4ca47c1ac671189e7184726341cd",
+  "tile_site_va": 4392755,
+  "canvas": [
+    1920,
+    1080
+  ],
+  "tile_cells": [
+    [
+      0,
+      0
+    ],
+    [
+      19,
+      6
+    ]
+  ],
+  "load_base_deltas": [
+    0,
+    196608
+  ],
+  "results": [
+    {
+      "member": "EXPL1.S32",
+      "member_sha256": "b14fb9b9f244ec1d4c5993b2187cb70f4f87526a31e749b2192ee4f27ee81f18",
+      "frames": 35,
+      "cases": 142,
+      "pixel_write_bytes": 97000,
+      "reads_before_selected_frame": 160
+    },
+    {
+      "member": "EXPL3.S32",
+      "member_sha256": "86138d35b8fa1af861c8f752af88811c713648d60ab4ed96c898ea07f3c10634",
+      "frames": 49,
+      "cases": 198,
+      "pixel_write_bytes": 28596,
+      "reads_before_selected_frame": 0
+    }
+  ],
+  "allocator_modeled": true,
+  "file_io_modeled": true,
+  "tile_frame_modeled": true,
+  "native_table_build_publish_release": true,
+  "provider_lifetime_verified": false,
+  "battle_installed": false
+}

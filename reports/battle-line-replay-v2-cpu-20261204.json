@@ -1,0 +1,117 @@
+{
+  "schema": "clash95_battle_line_v2_cpu_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "source_sha256": "2fd82327341cee7b3566cf74d588442fcbf6143fb8ecd266e86d507ce8d14668",
+  "verifier_sha256": "407370382afddde30ea12971a3fafba7ee1a5bf1c517054c848ad6114199bc52",
+  "cells": [
+    {
+      "profile": "classic",
+      "resolution": "1920x1080",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268642432,
+      "synthetic_emission_sha256": "a42429eae8896cca3044f64830d7b57c34248d53a5e627fe3e454383781eac05"
+    },
+    {
+      "profile": "classic",
+      "resolution": "2560x1440",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268642768,
+      "synthetic_emission_sha256": "16cf7865bf62e6201478b36f87bc70a95bcc38e4f1903252cea817e0c3490ea0"
+    },
+    {
+      "profile": "classic",
+      "resolution": "3840x2160",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268643264,
+      "synthetic_emission_sha256": "0ecb743d7e441f11acf59ea223b51b606682341176e22e73c55792c0c714cb13"
+    },
+    {
+      "profile": "framed",
+      "resolution": "1920x1080",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268642432,
+      "synthetic_emission_sha256": "a42429eae8896cca3044f64830d7b57c34248d53a5e627fe3e454383781eac05"
+    },
+    {
+      "profile": "framed",
+      "resolution": "2560x1440",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268642768,
+      "synthetic_emission_sha256": "16cf7865bf62e6201478b36f87bc70a95bcc38e4f1903252cea817e0c3490ea0"
+    },
+    {
+      "profile": "framed",
+      "resolution": "3840x2160",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268643264,
+      "synthetic_emission_sha256": "0ecb743d7e441f11acf59ea223b51b606682341176e22e73c55792c0c714cb13"
+    },
+    {
+      "profile": "completehd",
+      "resolution": "1920x1080",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268670496,
+      "synthetic_emission_sha256": "96cea060b27f932027bf0f200371f25bbfef528ff70cacb69f9e590c0853b1e4"
+    },
+    {
+      "profile": "completehd",
+      "resolution": "2560x1440",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268670832,
+      "synthetic_emission_sha256": "0817bbfd7996474a9f3c7927c2a9d7c8b212d91a6a490044914f7f1cf2625b10"
+    },
+    {
+      "profile": "completehd",
+      "resolution": "3840x2160",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268671344,
+      "synthetic_emission_sha256": "2d5a7a39b28e43464f535efa47c7961e6d06336c850539b4e2aa3039e0658cab"
+    },
+    {
+      "profile": "modalwidgets",
+      "resolution": "1920x1080",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268670496,
+      "synthetic_emission_sha256": "96cea060b27f932027bf0f200371f25bbfef528ff70cacb69f9e590c0853b1e4"
+    },
+    {
+      "profile": "modalwidgets",
+      "resolution": "2560x1440",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268670832,
+      "synthetic_emission_sha256": "0817bbfd7996474a9f3c7927c2a9d7c8b212d91a6a490044914f7f1cf2625b10"
+    },
+    {
+      "profile": "modalwidgets",
+      "resolution": "3840x2160",
+      "cases": 24,
+      "native_calls": 16,
+      "synthetic_emission_va": 268671344,
+      "synthetic_emission_sha256": "2d5a7a39b28e43464f535efa47c7961e6d06336c850539b4e2aa3039e0658cab"
+    }
+  ],
+  "load_base_deltas": [
+    0,
+    196608
+  ],
+  "draw_modes": [
+    0,
+    1
+  ],
+  "synthetic_allocations": true,
+  "synthetic_caller_frames": true,
+  "thread_callback_modeled": true,
+  "battle_installed": false,
+  "release_accepted": false
+}
