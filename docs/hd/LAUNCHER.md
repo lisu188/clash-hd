@@ -56,6 +56,18 @@ selected recipe's eligibility rather than applying another profile's presets.
 
 ## Complete-HD Validation Profile
 
+For any of the eight HD presets above 800×600, select **Use experimental HD
+repairs** to build the separate `hd_multires_repairs_v1` candidate. All four
+profiles correct the minimap drawing routine when Windows loads the game at
+a different base address. Complete HD also copies updated barracks portraits
+from the centered native canvas to the display and restores the map border
+after returning from the castle. The default recipe and
+the 800×600 stable stage keep their existing identities.
+
+```powershell
+python -B src/launcher/run.py --profile completehd --resolution 1920x1080 --hd-repairs --prepare
+```
+
 Inspect the profile without executing a game or writing candidate files:
 
 ```powershell

@@ -1,5 +1,63 @@
 # Barracks dirty-slot diagnosis and separate validation builder
 
+## December 2026 Complete HD multiresolution successor
+
+At 1920×1080, the bounded Complete HD launcher candidate reproduced the stale
+barracks slots at the first return from the native present call. The native
+canvas and its centered mirror differed in all twelve 32×64 interiors
+(24,576 indexed pixels). The physical margins matched index zero on all four
+sides. A separately built slots-only successor and the existing Modal Widgets
+candidate both matched every centered pixel and margin on that same route.
+Five bottom barracks buttons were visible. These observations concern the
+software mirror. Human interaction and visible primary composition remain open.
+
+The slots-only constructor accepts the eight bounded resolutions, verifies
+the entire original-derived Complete HD parent, and appends the guarded
+dirty-rectangle adapter at the end of the actual bounded image. Its
+original-to-final replay, PE fixups and final-image probe are independent of
+the frozen Complete HD v1 recipe. The corrected 1080p candidate SHA-256 is
+`984bae0601558c29a2f15f8c91849985caad31737cdf8d04dca46564d0560bd8`.
+
+```powershell
+python -B tools/test_hd_multires_complete_slots.py
+python -B tools/test_hd_multires_complete_slots.py --original C:/Clash/clash95.exe --resolution 1920x1080 --combined
+```
+
+The [December capture record](../../reports/hd-multires-native-modal-20261204.json)
+identifies each local run, exact candidate, probe, capture script and comparison.
+It preserves the original failing overview color check. That overview palette
+maps index zero to RGB (6, 5, 5), so all 1,766,400 margin indices passed the
+producer's zero-fill contract and differed from literal RGB black. The original
+Complete HD barracks also returned to the ordinary map, released its native
+canvas once, and continued redrawing. The frame-art comparison on that return
+found 19,000, 488, and 17,718 mismatches along the top, bottom, and left bands.
+The right band, footer, all six action buttons and the minimap outline matched.
+
+Four samples in one v1 execution separated the transitions. The pre-castle
+map matched all four bands. Immediately after releasing the canvas all four
+bands had been cleared. Calling the installed frame painter restored them
+exactly, then the native map redraw at 0x40AD40 overwrote the top, bottom and
+left again. In a separate controlled trial, repainting after that redraw and
+presenting the four bands produced zero border errors four native redraws
+later. The six buttons, footer and minimap outline still matched.
+
+The opt-in Complete HD repairs stage installs that ordering at the native
+return point 0x4224B7. Its adapter checks successful owned-canvas release,
+ordinary map ownership and inactive nested callbacks, repaints the four bands
+and publishes them after successful drawing. It replays the original native
+flag comparison and resumes at 0x4224BE. The returned flag state, stack and
+registers are covered by the optional `--combined --cpu` fixture at both the
+preferred and shifted PE load bases. The 1080p combined image, including the
+minimap relocations, is
+`667c5eae3c8a740bc08d41f80aeaf255f742b3fa93d7445ec30280ac595e9823`.
+On this exact image two independent hidden runs verified the barracks at first
+present and the map after return. All 307,200 centered barracks pixels and all
+four margins matched. The map run observed the installed callback and presenter
+then four further native redraws. All 123,652 border pixels, the footer,
+six action cells, and the 186-pixel minimap outline matched.
+
+## September 2026 standalone adapter
+
 2026-09-08. This change provides source-bound emitted x86, a synthetic ABI
 fixture, and a separate validation builder. It does not run the game, change
 complete-HD v1 or resolve the outstanding release evidence.

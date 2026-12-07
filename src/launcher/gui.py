@@ -23,6 +23,7 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
+from src.display_plan import HD_MULTIRES_RESOLUTIONS, multires_repair_stage
 
 
 STATUS_BADGES = {
@@ -50,7 +51,7 @@ TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
 
 
 class LauncherApp:
-    def __init__(self, root: tk.Tk, initial_profile: str | None = None) -> None:
+    def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_repairs: bool = False) -> None:
         self.settings = settings_mod.load_settings()
         initial_profile = initial_profile or self.settings["last_profile"]
         if initial_profile not in PROFILE_NAMES:
@@ -82,8 +83,9 @@ class LauncherApp:
             saved_resolution = presets.default_key(self.manifest)
         self.profile_var = tk.StringVar(value=initial_profile)
         self.resolution_var = tk.StringVar(value=saved_resolution)
+        self.repairs_var = tk.BooleanVar(value=initial_repairs)
         self._build_widgets()
-        for variable in (self.resolution_var, self.custom_width_var, self.custom_height_var, self.scaling_var):
+        for variable in (self.resolution_var, self.custom_width_var, self.custom_height_var, self.scaling_var, self.repairs_var):
             variable.trace_add("write", self.refresh_display_plan)
         self.on_profile_change()
         self.refresh_environment()
@@ -227,6 +229,8 @@ class LauncherApp:
         self.custom_row.grid_remove()
         ttk.Label(graphics, text="Mode:", width=12).grid(row=4, column=0, sticky="w", pady=self._px(3))
         ttk.Label(graphics, text="Windowed / DirectDraw wrapper").grid(row=4, column=1, sticky="w", pady=self._px(3))
+        self.repairs_toggle = ttk.Checkbutton(graphics, variable=self.repairs_var, text="Use experimental HD repairs")
+        self.repairs_toggle.grid(row=5, column=0, columnspan=2, sticky="w", pady=self._px(3))
 
         components = ttk.LabelFrame(tab, text="Profile components", padding=gap)
         components.grid(row=1, column=1, sticky="nsew")
@@ -322,8 +326,7 @@ class LauncherApp:
             game, candidates = self.game_dir_var.get().strip(), self.candidates_dir_var.get().strip()
             if not game or not candidates:
                 raise core.LauncherError("Both folder paths are required.")
-            self._backend().plan_candidate(resolution=self._current_resolution_key(), scaling_mode=self.scaling_var.get(),
-                                           manifest=self.manifest, clash_dir=Path(game), candidates_root=Path(candidates))
+            self._selected_plan(clash_dir=Path(game), candidates_root=Path(candidates))
             updated = dict(self.settings, clash_dir=game, candidates_root=candidates)
             settings_mod.save_settings(updated)
             self.settings = updated
@@ -506,13 +509,18 @@ class LauncherApp:
                 self.validation_label.configure(text=str(exc))
             self._set_action_state()
 
-    def _selected_plan(self) -> core.CandidatePlan:
+    def _selected_plan(self, *, clash_dir=None, candidates_root=None) -> core.CandidatePlan:
+        resolution = self._current_resolution_key()
+        eligible = resolution in HD_MULTIRES_RESOLUTIONS
+        self.repairs_toggle.configure(state="normal" if eligible else "disabled")
+        use_repairs = eligible and self.repairs_var.get()
         return self._backend().plan_candidate(
-            resolution=self._current_resolution_key(),
+            resolution=resolution,
+            stage=multires_repair_stage(self.profile_var.get()) if use_repairs else None,
             scaling_mode=self.scaling_var.get(),
             manifest=self.manifest,
-            clash_dir=Path(self.settings["clash_dir"]),
-            candidates_root=Path(self.settings["candidates_root"]),
+            clash_dir=clash_dir or Path(self.settings["clash_dir"]),
+            candidates_root=candidates_root or Path(self.settings["candidates_root"]),
         )
 
     def _selected_option(self) -> presets.ResolutionOption | None:
@@ -662,13 +670,13 @@ class LauncherApp:
         self.root.destroy()
 
 
-def start_gui(initial_profile: str | None = None) -> int:
+def start_gui(initial_profile: str | None = None, *, initial_repairs: bool = False) -> int:
     if not settings_mod.acquire_lock(pid_alive=core.pid_alive):
         print("Another Clash95 HD launcher instance is already running.")
         return 1
     try:
         root = tk.Tk()
-        app = LauncherApp(root, initial_profile=initial_profile)
+        app = LauncherApp(root, initial_profile=initial_profile, initial_repairs=initial_repairs)
         root.protocol("WM_DELETE_WINDOW", app.on_close)
         root.mainloop()
     finally:
