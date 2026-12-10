@@ -1,0 +1,83 @@
+{
+  "schema": "hd_multires_partial_tile_observation_v1",
+  "cell": "completehd/1366x768",
+  "predecessor_sha256": "78fd72cff0e4da4ae951bb49682fd0659053a4457e841b4d5045466c01ab5c83",
+  "predecessor_source_closure_sha256": "42c84e4bd799045f615288d7809c9144c591f5bdef6797732974383a27e39e59",
+  "minimap_only_sha256": "bf4c28892afcfd84ff03160128053aef0a54a4c178297c67f4dbfc74a7ce84cc",
+  "session_id": "session-20261103-224233-99dc7911",
+  "session_sha256": "237f4232a1ff1509f5717c67f7d05560eb4f3a2a6cc2d88f4599de065a0273f6",
+  "cdb_log_sha256": "019a73e8fa6b7b35be5dcd998fe36ba39fd168f3d18787fd367054e130f60555",
+  "frame": "map-frame-0002.indexed8",
+  "frame_sha256": "9e296661c994a506788b32c96e5f8cd8ed78b62d73e5122c9101a58dba7ed329",
+  "map_dimensions": [
+    100,
+    100
+  ],
+  "idle_camera": [
+    10,
+    17
+  ],
+  "partial_remainders": [
+    22,
+    32
+  ],
+  "partial_cells": 32,
+  "unoccluded_cells": 20,
+  "unoccluded_pixels": 39040,
+  "unoccluded_index_one_pixels": 39040,
+  "texture": {
+    "normal_sha256": "cfee4443248ac36e2d19184f436dede9054d0761e50246677716d86b0bfe0f2e",
+    "member": "GFX/BACKGR3.S32",
+    "member_sha256": "ba5438f6728189ba4a17e117a31b13ee5e11440c9367fb15951d2d1dd6796705",
+    "index": 0
+  },
+  "before": [
+    {
+      "image_base": 4194304,
+      "passed_by_case": {
+        "fog": 3,
+        "outside": 3,
+        "terrain": 3
+      },
+      "cases": 9,
+      "failure_pcs": []
+    },
+    {
+      "image_base": 4390912,
+      "passed_by_case": {
+        "fog": 0,
+        "outside": 0,
+        "terrain": 0
+      },
+      "cases": 9,
+      "failure_pcs": [
+        4445544
+      ]
+    }
+  ],
+  "minimap_only": [
+    {
+      "image_base": 4194304,
+      "passed_by_case": {
+        "fog": 3,
+        "outside": 3,
+        "terrain": 3
+      },
+      "cases": 9,
+      "failure_pcs": []
+    },
+    {
+      "image_base": 4390912,
+      "passed_by_case": {
+        "fog": 3,
+        "outside": 3,
+        "terrain": 3
+      },
+      "cases": 9,
+      "failure_pcs": []
+    }
+  ],
+  "command": "python -B tools/check_hd_multires_partial_tile_pixels.py --session-report <session-report.json> --terrain-resource <normal.res> --compact",
+  "limits": "The retained frame belongs to the v1 predecessor. Its indexed values cannot identify their native writer. CPU cases use controlled game and sprite-table state, disabled minimap and sentinel pixels at two image bases. A supplied terrain resource adds a native sprite path with modeled iterator allocation.",
+  "geometry_lane_accepted": false
+}

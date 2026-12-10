@@ -1,0 +1,68 @@
+"""Verify battle option isolation, native-input composition and expected ancestry."""
+from pathlib import Path
+from contextlib import redirect_stderr
+from io import StringIO
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT/"src/launcher")]
+import run
+from src.patcher import battle_hd_edge_input as battle
+from src.patcher import battle_hd_edge_controls as edge
+from src.patcher import battle_hd_framed as framed_battle
+
+
+class BattleSelection(unittest.TestCase):
+    def test_selected_stage_and_isolated_directory(self):
+        with TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            candidates = root / "candidates"
+            settings = dict(run.settings_mod.defaults(), clash_dir=str(root / "install"),
+                            candidates_root=str(candidates))
+            with (patch.object(run.settings_mod, "load_settings", return_value=settings),
+                  patch.object(run.completehd, "CANDIDATE_ROOT", candidates)):
+                plan = run.build_plan(run.parse_args(["--battle-hd", "--dry-run"]))
+                default = run.build_plan(run.parse_args(["--dry-run", "--resolution", "1280x720"]))
+                framed = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed", "--dry-run"]))
+                hd = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed",
+                                                    "--resolution", "1920x1080", "--dry-run"]))
+            self.assertFalse(candidates.exists())
+        self.assertEqual((plan.renderer, plan.resolution, plan.stage), ("classic","1280x720",battle.STAGE))
+        self.assertEqual(plan.candidate_dir.relative_to(plan.candidates_root).parts,
+                         ("battle", battle.REVISION, "1280x720"))
+        self.assertNotEqual(default.stage, plan.stage)
+        self.assertNotEqual(default.candidate_dir, plan.candidate_dir)
+        self.assertEqual((framed.renderer, framed.resolution, framed.stage), ("framed", "1280x720", framed_battle.STAGE))
+        self.assertEqual(framed.candidate_dir.relative_to(framed.candidates_root).parts,
+                         ("battle", framed_battle.REVISION, "1280x720"))
+        self.assertTrue(run.core.display_for_plan(framed).bounded_world_renderer)
+        self.assertNotEqual(framed.candidate_dir, plan.candidate_dir)
+        self.assertEqual(hd.candidate_dir.relative_to(hd.candidates_root).parts,
+                         ("battle", "expanded_battle_framed_1080_v1", "1920x1080"))
+        self.assertNotEqual(hd.stage, framed.stage)
+        self.assertTrue(run.core.display_for_plan(hd).bounded_world_renderer)
+        for invalid in (["--resolution","1920x1080"], ["--profile","completehd"], ["--profile","modalwidgets"], ["--hd-repairs"]):
+            with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+                run.parse_args(["--battle-hd", *invalid])
+
+    @unittest.skipUnless(Path("C:/Clash/clash95.exe").is_file(), "local supported game required")
+    def test_exact_input_and_unaffected_battle_code(self):
+        original = Path("C:/Clash/clash95.exe").read_bytes()
+        frozen, _, _ = edge.build_candidate(original)
+        new, metadata, probe = battle.build_candidate(original,"1280x720")
+        restored = bytearray(new)
+        for e in edge.PREDECESSOR_RESTORATIONS:
+            self.assertEqual(new[e.offset:e.offset+len(e.old)], e.old)
+            self.assertEqual(frozen[e.offset:e.offset+len(e.new)], e.new)
+            restored[e.offset:e.offset+len(e.old)] = e.new
+        self.assertEqual(restored, frozen)
+        self.assertEqual(metadata["candidate_sha256"], "d4c95f68f21396f4b818d3e8f077944a6715c424b870e04b6a1810b00c03af98")
+        self.assertIn(battle.STAGE, probe)
+        self.assertNotIn("stage="+edge.STAGE+" ", probe)
+
+
+if __name__ == "__main__":
+    unittest.main()

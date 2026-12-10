@@ -48,21 +48,45 @@ saved Classic defaults or grant runtime acceptance.
 | `completehd` | Integrated framed adventure map, minimap, owned native modal canvas and army panel; all sizes experimental. | [Complete candidate](COMPLETE_HD_CANDIDATE.md) |
 | `modalwidgets` | Adds primary composition, barracks quantity text and context-bound widget comparisons to the Complete HD foundation; all sizes experimental. | [Modal-widget launcher](MODAL_WIDGET_LAUNCHER.md) |
 
-Complete HD and Modal widgets admit exactly 800x600, 1024x768, 1280x720,
-1280x960, 1920x1080 and the 802x602 fixture size. Their native menu, castle and
-battle layouts remain centered. Expanded battle is a separate validation lane,
-not a launcher profile. Use `--profile <name> --list-resolutions` for the
-selected recipe's eligibility rather than applying another profile's presets.
+Each profile offers nine presets, from 800×600 to 3840×2160. Complete HD and
+Modal Widgets center the native menu, castle and battle screens. At 1280×720,
+Classic and Framed also offer an **Expanded tactical battle** option with
+native battle controls. Select `--battle-hd` for Classic or
+`--profile framed --battle-hd` for the Framed adventure map. The two
+selections build into separate candidate folders. Run
+`--profile <name> --list-resolutions` for the selected recipe's eligibility.
+
+Framed also offers expanded tactical battles at 1920×1080. Select
+**Framed**, **1920×1080** and **Expanded tactical battle**, or prepare it
+from the command line:
+
+```powershell
+ClashHDLauncher.exe --profile framed --resolution 1920x1080 --battle-hd --prepare
+```
+
+The arena retains native 64-pixel tiles and displays up to 20 columns and
+seven rows. A hidden run exercised the native 16×7 arena on the test save,
+its retreat and result routines, and the first map poll after returning.
+The map had its four borders, centered footer and all six action buttons.
+The debugger triggered the route. Physical selection and command clicks
+still need a player session. [1080p battle measurements](../../reports/battle-framed-1080-20261204.json)
 
 ## Complete-HD Validation Profile
 
 For any of the eight HD presets above 800×600, select **Use experimental HD
-repairs** to build the separate `hd_multires_repairs_v1` candidate. All four
-profiles correct the minimap drawing routine when Windows loads the game at
-a different base address. Complete HD also copies updated barracks portraits
-from the centered native canvas to the display and restores the map border
-after returning from the castle. The default recipe and
-the 800×600 stable stage keep their existing identities.
+repairs** to build the latest repair candidate for the selected profile.
+All four profiles correct the minimap drawing routine when Windows loads the
+game at a different base address. They also skip redraws wholly below its
+backing. Complete HD copies updated barracks portraits from the centered
+castle canvas to the display. Complete HD and Modal Widgets restore the map
+frame after returning from the castle.
+
+The launcher puts each version in its own directory. For Classic, Framed and
+Complete HD the latest repair revision is `hd_multires_minimap_bounds_v1`.
+Modal Widgets uses `hd_multires_modal_widgets_repairs_v2` to combine both
+repairs. To reproduce the earlier `hd_multires_repairs_v1` revision, pass
+its full `-hd-multires-repairs-validation` stage using `--stage`. The
+default selection remains Classic 800×600.
 
 ```powershell
 python -B src/launcher/run.py --profile completehd --resolution 1920x1080 --hd-repairs --prepare
