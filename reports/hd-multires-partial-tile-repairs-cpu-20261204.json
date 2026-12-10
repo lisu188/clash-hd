@@ -1,0 +1,184 @@
+{
+  "schema": "hd_multires_repairs_partial_tile_cpu_summary_v1",
+  "revision": "hd_multires_repairs_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "normal_sha256": "cfee4443248ac36e2d19184f436dede9054d0761e50246677716d86b0bfe0f2e",
+  "terrain": {
+    "member": "GFX/BACKGR3.S32",
+    "sha256": "ba5438f6728189ba4a17e117a31b13ee5e11440c9367fb15951d2d1dd6796705",
+    "index": 0,
+    "dimensions": [
+      64,
+      64
+    ]
+  },
+  "minimap": {
+    "native_calls_passed": 64,
+    "image_bases": [
+      "0x400000",
+      "0x430000"
+    ],
+    "checks": [
+      "all three relocated data reads",
+      "native return",
+      "ESP",
+      "ESI",
+      "EBP"
+    ]
+  },
+  "partial_cell": {
+    "shapes_by_resolution": {
+      "1024x768": [
+        {
+          "width": 64,
+          "height": 32,
+          "indices": 17
+        }
+      ],
+      "1280x720": [
+        {
+          "width": 64,
+          "height": 48,
+          "indices": 18
+        }
+      ],
+      "1280x960": [
+        {
+          "width": 64,
+          "height": 32,
+          "indices": 17
+        }
+      ],
+      "1366x768": [
+        {
+          "width": 22,
+          "height": 64,
+          "indices": 17
+        },
+        {
+          "width": 64,
+          "height": 32,
+          "indices": 17
+        },
+        {
+          "width": 22,
+          "height": 32,
+          "indices": 15
+        }
+      ],
+      "1920x1080": [
+        {
+          "width": 64,
+          "height": 24,
+          "indices": 16
+        }
+      ],
+      "2560x1440": [],
+      "3440x1440": [
+        {
+          "width": 48,
+          "height": 64,
+          "indices": 18
+        }
+      ],
+      "3840x2160": [
+        {
+          "width": 64,
+          "height": 16,
+          "indices": 15
+        }
+      ]
+    },
+    "totals": {
+      "predecessor": {
+        "0x400000": {
+          "cases": 81,
+          "fog": 27,
+          "outside": 27,
+          "terrain": 27,
+          "failures_at": {}
+        },
+        "0x430000": {
+          "cases": 81,
+          "fog": 0,
+          "outside": 0,
+          "terrain": 0,
+          "failures_at": {
+            "0x43d568": 81
+          }
+        }
+      },
+      "repairs": {
+        "0x400000": {
+          "cases": 81,
+          "fog": 27,
+          "outside": 27,
+          "terrain": 27,
+          "failures_at": {}
+        },
+        "0x430000": {
+          "cases": 81,
+          "fog": 27,
+          "outside": 27,
+          "terrain": 27,
+          "failures_at": {}
+        }
+      }
+    },
+    "repair_failures": {}
+  },
+  "candidates": {
+    "classic": {
+      "1024x768": "2f54f500f69e58fde5432f5c79bccc47164de84120dfa90ff4d2f15a1015a961",
+      "1280x720": "2f1123caa9bd97806dcdec6a8590b74027ee459e8d1d9df93c7473eb10fa18f4",
+      "1280x960": "88b59115dfd31e2d0d6a045f1a6fbf0f18ee923ef117cf54e015350b022b3f90",
+      "1366x768": "f7799cf675214549595d27ec027470bb96952f0efdf7ffcef994b78d8fba0a3a",
+      "1920x1080": "c5b7a727cc4f0cf85d01718ca80705d2020ad742d6d1f91231d8b2a50093cc8e",
+      "2560x1440": "dcc95316f34b2a1b7aed4d4392dda6492783a63a889330e17d826a5288e01c22",
+      "3440x1440": "d84054917a4ffef23aa7f2ffcb0ab0c5a254855f700fa4df735a21c32fc694f5",
+      "3840x2160": "18971b44052c1b6a162aed521e6dbc2daaf81c88be19823d30f8b61bb1964769"
+    },
+    "framed": {
+      "1024x768": "363c1c15f850cdf2f8e520a8efb13b3f115c9adba7b0d99bdc9fabcdc8c4d7ad",
+      "1280x720": "5d508ddc2fe1edd28374174b6ed8a31bc4d000ac0c60bef07bae7bbb6f98ed99",
+      "1280x960": "07c7a1e64144259d80da46acf9ef9b814ff6b0878451da6797ee2d0deb3278c8",
+      "1366x768": "285064faa10fe147c4c6df534e113971f8b12e10ee17a095b9c884435ff3d2f2",
+      "1920x1080": "ee9f892b25256015f0b7fed160f6b9340053b2715eef884eedc915f608ef3d18",
+      "2560x1440": "9382d1ea6e36a6e92770b4ef5ab33e1e8a20d55d29cec4a75f59b64e9bd821ba",
+      "3440x1440": "0c7edf27736c40648191ee05cfa52a8215c786973c51992c0b2149a9d565ce74",
+      "3840x2160": "8e27213adbc2dba3e388be8490e531135c6fc7d16dbd568de9de43a703da960c"
+    },
+    "modalwidgets": {
+      "1024x768": "b9c62497b50d5b3cffdda32a0a68ac7233ba938c1ae3c648261d88a7c6ff24e4",
+      "1280x720": "31869705c5b167fa99a8a1d8021d1c10215afcc41ead0c38cc119f908ddb47a8",
+      "1280x960": "6ba5a3654c7c77f1cbaaca057cea33cdf33d08bbc94c57e41b5d9eda9a7edeb2",
+      "1366x768": "a47f1238efd8f5d44c43abb981c5e2b47951d030465c9eaa82e48f4d40c90ec0",
+      "1920x1080": "74c416da278d4635f1e6a04dcc879418ee181dbca26d4765e3aa6654b1121383",
+      "2560x1440": "c6783f8ba07e5e4ba37837960a4d649d047678cd0dbc34001933fc0a6be9c376",
+      "3440x1440": "9ece6458a12c17e951acd503c33fb3bc590f09cc1b6f0f3332bfcf6fb177221c",
+      "3840x2160": "afaf022c773df0b5d069c7204abe0856004360a93bd1d0e0e39cd99e28856b81"
+    },
+    "completehd": {
+      "1024x768": "c8533975844f95d83a84c3c26ce59a6bca815eb8b0c752e1208b7c3e997b1f91",
+      "1280x720": "651e43d8029868672875122a3e01e38ef468af41c7f92297653a44922846f43e",
+      "1280x960": "91e41f8e1f02f528e364ba5fe15e1589cff0098f42c01bff00280b7f7acdf28c",
+      "1366x768": "d39c293acc3d84924244c538f1e55bbb4f9bdf603df4ca39c7b05f2611ff7afa",
+      "1920x1080": "667c5eae3c8a740bc08d41f80aeaf255f742b3fa93d7445ec30280ac595e9823",
+      "2560x1440": "116548f9bb2371d0d31a5b228bba59ed098e7e464439a9e51407b8e3e7bb2a1a",
+      "3440x1440": "328c897c32e5b6345973df0591b9d2ab63715181eef8a08867bf056fd60393f8",
+      "3840x2160": "fea087587b48d42e7718c6748470905043ea15c047fa1b651f317b540bdfdc48"
+    }
+  },
+  "source_closure_sha256": {
+    "classic": "2c9a26e264bf9318f1ca88ee8a4e71b9dd397b352bbc3df998e902091aa0c467",
+    "framed": "610521596d297c79ff451283b08551e031e98c5ca992d4e5f6dded5d9a387e75",
+    "modalwidgets": "9549db2a7b110e5c0e09db039b75c1d9227bd34f028703183da084508deefd8d",
+    "completehd": "22ffd94a58b7494b9dae1132a1a6ce23289cc2baf71a1f5375712bade325fa11"
+  },
+  "command": "python -B tools/check_hd_multires_partial_tile_matrix.py --original <clash95.exe> --terrain-resource <normal.res> --index-root <v1-index-root> --compact",
+  "predecessor_inventory": "reports/hd-multires-standalone-restart-20261103.json",
+  "limits": "Classic contributes minimap calls only. Framed-family cells contribute one controlled call per nonempty partial shape, mode and base. Cases exercise fog fill, outside-world clear and a native textured Tile against an independently decoded opaque retail sprite. The fixture sets a 100x100 visibility/occupancy map for in-world calls, disables the minimap and models the sprite descriptor and temporary allocator. The neighboring framebuffer remains sentinel-filled.",
+  "game_executed": false,
+  "geometry_lane_accepted": false,
+  "promotion_ready": false
+}

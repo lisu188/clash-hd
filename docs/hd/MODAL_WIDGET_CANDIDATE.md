@@ -106,3 +106,57 @@ The separate [barracks probe preparation](MODAL_WIDGET_BARRACKS_PROBE.md) now
 binds the actual widget bundle and genuine ancestor observer sites. It keeps
 the compiled diagnostic command explicitly not ready for runtime while trace,
 Lock/text/owner observations, host queries and pixel validation are integrated.
+
+## Multiresolution map return
+
+The 1920×1080 Modal Widgets launcher candidate reproduced the castle
+return problem on the hidden software surface. After exiting the barracks
+and overview, the game released its native canvas and resumed the ordinary
+map. Four redraws later the top, bottom and left bands had 19,000, 488 and
+17,718 differing palette indices respectively. The right edge, footer, all
+six action cells and the 186-pixel minimap outline matched their sources.
+The [1080p return receipts](../../reports/hd-modal-widgets-return-20261204.json)
+include both the stopped route attempt and the captured defective map.
+
+`src/patcher/hd_multires_modal_widgets_return.py` builds an independent
+validation stage from the exact original and the minimap-repaired Modal
+Widgets predecessor. It retains the existing four widget layers and adds
+the guarded post-redraw frame continuation to the last RX section. The
+constructor replays all edits from the original and issues a new
+relocation-aware initial-image probe, including the inherited startup-zero
+descriptor checks. Source and optional original-backed CPU checks run with
+
+```powershell
+python -B tools/test_hd_multires_modal_widgets_return.py
+python -B tools/test_hd_multires_modal_widgets_return.py --original C:/Clash/clash95.exe --resolution 1920x1080 --cpu
+```
+
+The separate `-modalwidgets-hd-multires-repairs-v2-validation` stage combines
+that return renderer with the minimap backing's vertical intersection fix.
+`src/patcher/hd_multires_modal_widgets_v2.py` starts with the exact original
+and reconstructs the minimap-bounds successor. The constructor reverses its
+three instruction edits, requires the pinned repaired-v1 image, reapplies the
+edits, then installs the return renderer and checks that all three instructions
+survived. It replays the final image from the original and issues a new
+relocation-aware probe under the combined stage identity.
+
+The [eight-preset CPU report](../../reports/hd-modal-widgets-v2-cpu-20261204.json)
+records four guarded return paths at the preferred and shifted load addresses
+for every combined executable. It also checks the three minimap edits in each
+mapped image. The combined executable SHA-256 starts with `ad84cf91eb37` at
+1920×1080 and `998c34545acf` at 3840×2160.
+
+The [combined-stage return observations](../../reports/hd-modal-widgets-v2-return-20261204.json)
+include a hidden castle, barracks and map round trip at 1920×1080 and 3840×2160.
+At both resolutions the debugger observed the installed presenter after the
+castle canvas was freed. After four world-map redraws, all six 64×32 action
+cells and all 4,860 footer pixels matched their indexed sources. All 123,652
+border pixels and 186 minimap-outline pixels matched at 1080p. At 4K the
+corresponding counts were 254,212 and 374. Both runs used slot 0, a debugger-
+forced route and a non-presenting proxy. The earlier 1080p attempt expired
+during the full initial-image probe.
+
+```powershell
+python -B tools/test_hd_multires_modal_widgets_v2.py
+python -B tools/test_hd_multires_modal_widgets_v2.py --original C:/Clash/clash95.exe --resolution 1920x1080 --resolution 3840x2160 --cpu
+```

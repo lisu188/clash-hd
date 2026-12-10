@@ -1,0 +1,97 @@
+{
+  "schema": "clash_hd_explored_map_comparison_v1",
+  "method": "Hidden native slot load and isolated resave; both software surfaces read twice while paused.",
+  "map_size": [
+    100,
+    100
+  ],
+  "scroll": [
+    11,
+    17
+  ],
+  "source_save_sha256": "01808162c11e9b1f8722c7ecc164a367e5767a2d4a2f8c99fd71ec96198c0621",
+  "captures": [
+    {
+      "identity": {
+        "profile": "retail",
+        "resolution": "640x480",
+        "stage": "unchanged-retail-reference",
+        "recipe_revision": "original_retail",
+        "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+        "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+        "probe_sha256": "f05a74582643b3b33ab7dcfe1a5ac1adfc21df459dc1e18a4f4078e940459cfe",
+        "cell_id": "retail/640x480"
+      },
+      "report_sha256": "1becd52cfebf59e36f25951b89b395a920994331f4e5adabce55934a712ac236",
+      "frame_sha256": "c63417190e40be1eb8420abff24b1c334dcc4eb78b664e7f6aa03f37b4744773",
+      "capture_host_sha256": "9166ca66fd20ee239bcc1b8a26a15982a25e184bfc889c80c8db20ea159645ea",
+      "palette_sha256": "7dccc08143e0e93e70430429014198db29b578a83b9b21150f81215d4d4092c2",
+      "outline": {
+        "rect": [
+          422,
+          56,
+          441,
+          71
+        ],
+        "pixels": 68,
+        "mismatches": 0,
+        "distinguishable_edges": true,
+        "matched": true
+      },
+      "six_action_buttons_exact": true
+    },
+    {
+      "identity": {
+        "profile": "completehd",
+        "resolution": "1920x1080",
+        "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-validation",
+        "recipe_revision": "hd_multires_repairs_v1",
+        "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+        "candidate_sha256": "667c5eae3c8a740bc08d41f80aeaf255f742b3fa93d7445ec30280ac595e9823",
+        "probe_sha256": "9e46ad30506d06673b83c800c9e9894c5b55ee6e12f870ce57fbd2687cadddde",
+        "cell_id": "completehd/1920x1080"
+      },
+      "report_sha256": "f7e26045df23bf330367a788d6ff8abeb4c7aa5b016b495d97ace488cfb5a8f3",
+      "frame_sha256": "314f4a7980c36b23a3d881bf12f1eaf2aacd1ddddc1bbf5a89b11e1a66caa4e8",
+      "capture_host_sha256": "9166ca66fd20ee239bcc1b8a26a15982a25e184bfc889c80c8db20ea159645ea",
+      "palette_sha256": "7dccc08143e0e93e70430429014198db29b578a83b9b21150f81215d4d4092c2",
+      "outline": {
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "pixels": 186,
+        "mismatches": 0,
+        "distinguishable_edges": true,
+        "matched": true
+      },
+      "six_action_buttons_exact": true
+    }
+  ],
+  "minimap": {
+    "backing_size": [
+      214,
+      214
+    ],
+    "compared_pixels": 45577,
+    "different_pixels": 0,
+    "excluded": "perimeters of the two independently checked viewport outlines"
+  },
+  "terrain": {
+    "compared_pixels": 199964,
+    "different_pixels": 0,
+    "cells_with_differences": [],
+    "excluded": "retail minimap and action bar"
+  },
+  "hd_edge_mismatches": {
+    "top": 0,
+    "bottom": 0,
+    "left": 0,
+    "right": 0
+  },
+  "hd_footer_exact": true,
+  "manual_input_proof": false,
+  "release_ready": false
+}

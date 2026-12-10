@@ -31,7 +31,8 @@ import multires
 import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
-from src.display_plan import HD_MULTIRES_RESOLUTIONS, PresentationTransform, multires_repair_stage
+from src.display_plan import (BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS, PresentationTransform,
+    battle_resolution, battle_stage, latest_repair_stage, multires_repair_stage)
 
 
 class _ProfileSelection(argparse.Action):
@@ -55,8 +56,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--scaling", default=None)
     stage_group = parser.add_mutually_exclusive_group()
     stage_group.add_argument("--stage", default=None)
+    stage_group.add_argument("--battle-hd", action="store_true",
+                             help="use the expanded tactical battle at 1280x720, or Framed 1920x1080")
     stage_group.add_argument("--hd-repairs", action="store_true",
-                             help="use experimental minimap and Complete HD barracks fixes on HD presets")
+                             help="use the latest experimental minimap and profile-specific castle repairs on HD presets")
     parser.add_argument("--clash-dir", type=Path, default=None)
     parser.add_argument("--candidates-root", type=Path, default=None)
     parser.add_argument(
@@ -73,8 +76,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--package-selftest", type=Path, metavar="REPORT_JSON",
                         help="write source preflight and every HD successor plan without opening the GUI or game")
     args = parser.parse_args(argv)
+    if args.battle_hd:
+        args.resolution = args.resolution or "1280x720"
+        if (args.profile, args.resolution) not in BATTLE_RECIPES:
+            parser.error("--battle-hd supports Classic or Framed at 1280x720 and Framed at 1920x1080")
+        args.stage = battle_stage(args.profile, args.resolution)
     if args.hd_repairs:
-        args.stage = multires_repair_stage(args.profile)
+        args.stage = latest_repair_stage(args.profile)
     if args.package_selftest and any((args.launch, args.yes_launch, args.prepare, args.dry_run,
                                      args.gui_selftest, args.describe_plan, args.list_resolutions,
                                      args.map_size, args.client_size)):
@@ -101,8 +109,12 @@ def build_plan(args: argparse.Namespace) -> core.CandidatePlan:
     )
 
 
+def _experimental_stage(profile, stage):
+    return battle_resolution(profile, stage) is not None or stage in (multires_repair_stage(profile), latest_repair_stage(profile))
+
+
 def _source_preflight(profile, stage):
-    if stage == multires_repair_stage(profile):
+    if _experimental_stage(profile, stage):
         return multires.source_status(profile, stage)
     return {"framed": framed, "completehd": completehd, "modalwidgets": modalwidgets}[profile].source_status()
 
@@ -115,7 +127,7 @@ def inspect_display(args: argparse.Namespace) -> int:
                        for option in presets.load_options(manifest, args.profile)]
         payload = {"schema": 1, "profile": args.profile, "default": presets.default_key(manifest, args.profile),
                    "resolutions": resolutions, "game_runtime_executed": False}
-        if args.profile != "classic" or args.stage == multires_repair_stage(args.profile):
+        if args.profile != "classic" or _experimental_stage(args.profile, args.stage):
             payload["source_preflight"] = _source_preflight(args.profile, args.stage)
         print(json.dumps(payload, indent=2))
         return 0 if payload.get("source_preflight", {"passed": True})["passed"] else 1
@@ -133,7 +145,7 @@ def inspect_display(args: argparse.Namespace) -> int:
                     stage=display.stage, scaling_mode=display.scaling_mode, manifest=manifest),
                "game_runtime_executed": False}
     compatible = True
-    if args.profile != "classic" or display.stage == multires_repair_stage(args.profile):
+    if args.profile != "classic" or _experimental_stage(args.profile, display.stage):
         payload["source_preflight"] = _source_preflight(args.profile, display.stage)
         compatible = payload["source_preflight"]["passed"]
     if args.map_size:
@@ -162,19 +174,29 @@ def package_selftest(report_path: Path) -> int:
     resolutions = HD_MULTIRES_RESOLUTIONS
     sources = {profile: multires.source_status(profile) for profile in profiles}
     repair_sources = {profile: multires.source_status(profile, multires_repair_stage(profile)) for profile in profiles}
+    latest_sources = {profile: multires.source_status(profile, latest_repair_stage(profile)) for profile in profiles}
+    battle_checks = {}
+    for (profile, resolution), (_, revision) in BATTLE_RECIPES.items():
+        stage = battle_stage(profile, resolution)
+        battle = presets.resolve_plan(renderer=profile, resolution=resolution, stage=stage, manifest=manifest)
+        battle_checks[profile, resolution] = {"stage": battle.stage, "revision": battle.recipe_revision, "resolution": battle.resolution,
+                                  "passed": battle.stage == stage and battle.recipe_revision == revision
+                                      and multires.source_status(profile, stage)["passed"]}
     cells = []
     repair_cells = []
+    latest_cells = []
     for profile in profiles:
         for resolution in resolutions:
             display = presets.resolve_plan(renderer=profile, resolution=resolution, manifest=manifest)
             info = presets.resolution_info(resolution, renderer=profile, stage=display.stage, manifest=manifest)
             cells.append({"cell_id": profile + "/" + resolution, "display_plan": display.to_dict(),
                           "compatibility": info, "passed": sources[profile]["passed"] and info["recipe_eligible"]})
-            candidate = presets.resolve_plan(renderer=profile, resolution=resolution,
-                                             stage=multires_repair_stage(profile), manifest=manifest)
-            repair_cells.append({"cell_id": profile + "/" + resolution, "stage": candidate.stage,
-                                 "revision": candidate.recipe_revision,
-                                 "passed": repair_sources[profile]["passed"] and candidate.stage != display.stage})
+            for stage, checks, rows in ((multires_repair_stage(profile), repair_sources, repair_cells),
+                                        (latest_repair_stage(profile), latest_sources, latest_cells)):
+                candidate = presets.resolve_plan(renderer=profile, resolution=resolution, stage=stage, manifest=manifest)
+                rows.append({"cell_id": profile + "/" + resolution, "stage": candidate.stage,
+                             "revision": candidate.recipe_revision,
+                             "passed": checks[profile]["passed"] and candidate.stage == stage and stage != display.stage})
     frozen = bool(getattr(sys, "frozen", False))
     bundle_verified = bootstrap.bundled_sources_verified() if frozen else False
     settings_checks = []
@@ -193,7 +215,8 @@ def package_selftest(report_path: Path) -> int:
                         and (profile == "classic" or data["last_resolution"] == previous_classic)})
     passed = (all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
               and len(repair_cells) == len(cells) and all(item["passed"] for item in repair_cells)
-              and (not frozen or bundle_verified)
+              and len(latest_cells) == len(cells) and all(item["passed"] for item in latest_cells)
+              and all(check["passed"] for check in battle_checks.values()) and (not frozen or bundle_verified)
               and manifest.get("default_renderer") == "classic" and manifest.get("default") == "800x600"
               and all(row["passed"] for row in settings_checks))
     report = {"schema": "clash_hd_launcher_package_selftest_v1", "passed": passed,
@@ -201,6 +224,10 @@ def package_selftest(report_path: Path) -> int:
               "default_profile": manifest.get("default_renderer"), "default_resolution": manifest.get("default"),
               "source_preflight": sources, "cells": cells,
               "repair_source_preflight": repair_sources, "experimental_repair_cells": repair_cells,
+              "latest_repair_source_preflight": latest_sources, "latest_repair_cells": latest_cells,
+              "experimental_battle": battle_checks["classic", "1280x720"],
+              "experimental_framed_battle": battle_checks["framed", "1280x720"],
+              "experimental_framed_battle_1080": battle_checks["framed", "1920x1080"],
               "settings_roundtrips": settings_checks, "settings_scope": "temporary_files_only",
               "game_runtime_executed": False, "input_executed": False, "runtime_acceptance": False}
     with report_path.open("x", encoding="utf-8", newline="\n") as stream:
@@ -242,7 +269,7 @@ def _main(args: argparse.Namespace) -> int:
             "write_policy": core.WRITE_POLICY,
         }
         payload["profile"] = args.profile
-        if args.profile != "classic" or plan.stage == multires_repair_stage(args.profile):
+        if args.profile != "classic" or _experimental_stage(args.profile, plan.stage):
             payload["source_preflight"] = _source_preflight(args.profile, plan.stage)
             payload["warning"] = multires.WARNING if multires.is_plan(plan) else backend.WARNING
         print(json.dumps(payload, indent=2))
@@ -281,6 +308,8 @@ def _main(args: argparse.Namespace) -> int:
         print(f"Tk is not available in this Python: {exc}")
         print("Install a python.org Python 3.10+ build with Tk support.")
         return 1
+    if args.battle_hd:
+        return gui.start_gui(initial_profile=args.profile, initial_battle=True, initial_resolution=args.resolution)
     if args.hd_repairs:
         return gui.start_gui(initial_profile=args.profile if args.profile_explicit else None, initial_repairs=True)
     return gui.start_gui(initial_profile=args.profile if args.profile_explicit else None)

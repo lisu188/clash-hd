@@ -198,3 +198,67 @@ not integrated with a live host and establishes no runtime or visual result.
 The latest user request shifted runtime work to the
 [selected-army portrait diagnostic](UNIT_SELECTION_HD.md); tactical runtime
 and expanded-layout implementation remain unfinished.
+
+## Headless terrain rendering on 2026-12-04
+
+`battle-terrain-viewport-validation` renders a selected local arena through
+the emitted `draw_full` x86 adapter. It runs the original MAB dimension scan
+at `0042EE32`, complete Tile routine at `0042FFB0`, indexed sprite routine
+at `00402E80`, and rectangle transfer at `004024E0` in Unicorn. The 800-byte
+MAB supplies the terrain indices. The caller supplies an empty unit/overlay
+state, a cursor outside the field, validated S32 descriptors and two independent
+emulated memory surfaces.
+
+With the project's Python dependencies and Unicorn available, generate a
+local PNG using a new filename in an existing external capture directory:
+
+```powershell
+python -B tools/render_battle_terrain_viewport.py --game-dir C:\Clash --arena FAJNE3.MAB --theme 1 --width 1920 --height 1080 --png C:\ClashCaptures\battle-terrain.png
+python -B tools/check_battle_terrain_viewport.py --game-dir C:\Clash
+```
+
+The renderer checks both full surfaces against a separate S32 decoder. A
+distinct padding value on the source surface catches transfers outside the
+field. The displayed PNG uses the indexed primary output and the archive
+`GFX/MAP.PAL` preview palette. The live attached palette, frame edges, HUD,
+interactive input, active units, and game-owned surface lifetime still need
+runtime evidence. The CLI writes its optional image locally and never
+installs a candidate.
+
+The [verification receipt](../../reports/battle-terrain-viewport-20261204.json)
+records six complete renders and 588 native Tile calls. Retail maps exercised
+14 and 16 columns, all three terrain themes, 800×600 at both scroll endpoints,
+1920×1080, 2560×1440 and 3840×2160. An authored 20×7 map exercised the
+maximum 140 cells at 1920×1080. The supplied `MAPS.RES` has 109 root MAB
+entries. Of these, 106 have 16 occupied columns, two have 14, and one is empty.
+
+## Framed 1920×1080 tactical gameplay
+
+The separate `expanded_battle_framed_1080_v1` recipe installs a 20×7-capacity
+native tactical viewport at (32,16), 64-pixel tiles, and a 160-pixel sidebar
+at the right edge. The game supplies each arena's actual dimensions. The
+unused area stays clear and rejects tactical cell input. Both the field and the
+sidebar fit the 1920×1080 primary without scaling the sprites.
+
+On December 4, 2026, the hidden x86 CDB run entered a genuine 16×7 battle from
+slot 0, exercised a native battle command, retreated, acknowledged results and
+returned to the adventure map. The original software primary showed both armies
+and the stats sidebar. All four tactical borders and all 12,222 opaque pixels
+across five lower command sprites matched the original artwork. The upper
+command matched 3,892 of its 4,050 pixels, with differences in the 28×6 stats
+overlay area. The first natural map poll restored all six actions, the footer,
+and all four frame edges exactly. The next redraw produced the same primary.
+
+The [source and capture receipt](../../reports/battle-framed-1080-20261204.json)
+binds candidate `60b4b8f5c878e0ea79d85d86a9e61a3d2e044e25a7f81217cc600d808aefc4c2`
+and probe `cb22babf4f6f2f502af0651aeebc1f4d90d85bb2b7dfab378d3eed8bab7ffd2b`.
+The original executable and local captures are user-supplied. The forced native
+callbacks establish this hidden route. Visible wrapper presentation, manual
+mouse use, a full turn of combat and long-session endurance remain open.
+
+Run the two source suites with `python -B -m unittest tools.test_battle_hd_1080_core tools.test_battle_hd_1080`.
+With Unicorn available, the core suite exercises all 140 cells of an authored
+20×7 arena and verifies the cursor boundaries. Setting
+`CLASH_HD_BATTLE_1080_ORIGINAL` to an explicit local executable enables the
+optional original-to-final replay test. The dedicated hidden runner and pixel
+auditor are `tools/check_battle_1080_hidden.py` and `tools/audit_battle_1080.py`.
