@@ -48,6 +48,7 @@ import matrix_soak_lanes as soak
 LANES = ("save_load_roundtrip", "turn_advancement", "campaign_routes")
 EVIDENCE_CLASS = "approved_hidden_cdb_continuity"
 PRODUCER = soak.PRODUCER
+PRODUCERS = soak.PRODUCERS
 SCHEDULE = {
     "save_load_roundtrip": (
         ("save", {"name": route_extras.FORCED_SAVE, "load_slot": 0, "save_slot": 7}),
@@ -111,7 +112,7 @@ def _post_day(session: dict, observed: dict, lines: list[str], run: Path, read: 
 
 
 def _step(lane: str, index: int, row: Any, expected: tuple, base: Path, identity: dict, read: soak.Reader,
-          producer_sha: str, marker: str, repo_root: Path) -> dict:
+          producer_sha: str, marker: str, repo_root: Path, producer: str = soak.PRODUCER) -> dict:
     role, request = expected
     notes: list[str] = []
     result = dict(role=role, completed=False, clean=False, live_saves=False, asset_root=None, loaded=None,
@@ -149,7 +150,7 @@ def _step(lane: str, index: int, row: Any, expected: tuple, base: Path, identity
         return result
     retained, hashes = session.get("retained_log"), session.get("producer_source_hashes")
     completed = (
-        session.get("schema") == soak.SESSION_SCHEMA and session.get("executed") is True
+        soak.producer_bound(session, producer, producer_sha, repo_root) and session.get("executed") is True
         and session.get("route") == route_extras.ROUTE and session.get("duration_sec") == route_extras.DURATION
         and session.get("environment") == "hidden_cdb_host"
         and session.get("input_responsiveness") == "not_applicable_hidden"
@@ -162,7 +163,7 @@ def _step(lane: str, index: int, row: Any, expected: tuple, base: Path, identity
         and session.get("load_slot") == spec["load_slot"]
         and evidence._same_raw_json(session.get("route_extra"), spec)
         and evidence._same_raw_json(retained, {"path": "cdb.log", "sha256": soak._sha(log_raw), "bytes": len(log_raw)})
-        and type(hashes) is dict and hashes.get(PRODUCER) == producer_sha)
+        and type(hashes) is dict)
     if not completed:
         notes.append(f"{role}: session is not a passing {spec['name']} run of the pinned producer with its retained log")
     lines = [line.strip() for line in log_raw.decode("latin-1").split("\n")]
@@ -260,7 +261,7 @@ def _campaign_values(rows: list[dict], repo_root: Path) -> dict:
 
 
 def replay(lane: str, report: dict, report_path: Path, identity: dict, read: soak.Reader,
-           producer_raw: bytes, marker: str, repo_root: Path) -> tuple[dict, list[str]]:
+           producer_raw: bytes, marker: str, repo_root: Path, producer: str = soak.PRODUCER) -> tuple[dict, list[str]]:
     """Recompute a continuity lane's required checks from its pinned retained runs."""
     schedule = SCHEDULE[lane]
     steps = report.get("steps")
@@ -268,7 +269,7 @@ def replay(lane: str, report: dict, report_path: Path, identity: dict, read: soa
         rows, failures = [], [f"{lane} requires exactly its {len(schedule)} fixed runs"]
     else:
         rows = [_step(lane, index, row, expected, report_path.parent, identity, read, soak._sha(producer_raw),
-                      marker, repo_root) for index, (row, expected) in enumerate(zip(steps, schedule))]
+                      marker, repo_root, producer) for index, (row, expected) in enumerate(zip(steps, schedule))]
         failures = [note for row in rows for note in row["notes"]]
     full = len(rows) == len(schedule)
     if lane == "turn_advancement":

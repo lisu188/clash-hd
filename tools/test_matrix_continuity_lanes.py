@@ -92,12 +92,12 @@ class RoundTripReplayTests(unittest.TestCase):
                 Run(root, second, request_b, START + timedelta(seconds=300), loaded=STATE, saved=resaved)]
         return root, runs
 
-    def replay(self, root, runs, *, producer=PRODUCER, mutate=None):
+    def replay(self, root, runs, *, producer=PRODUCER, mutate=None, producer_name=continuity.PRODUCER):
         report = {"steps": [run.save() for run in runs]}
         if mutate:
             mutate(report)
         return continuity.replay(LANE, report, root / "lane.json", IDENTITY, release._reference_bytes, producer,
-                                 MARKER, Path(__file__).resolve().parents[1])
+                                 MARKER, Path(__file__).resolve().parents[1], producer_name)
 
     def failed(self, root, runs, **kwargs):
         checks, failures = self.replay(root, runs, **kwargs)
@@ -108,6 +108,33 @@ class RoundTripReplayTests(unittest.TestCase):
         self.assertEqual(list(checks), list(continuity.evidence.LANES[LANE][1]))
         self.assertFalse(failures)
         self.assertTrue(all(value == {"passed": True, "failures": []} for value in checks.values()), checks)
+
+    def test_versioned_producer_runs_replay_only_under_their_own_pin(self):
+        soak = continuity.soak
+        frozen = (Path(__file__).resolve().parents[1] / soak.PRODUCER).read_bytes()
+
+        def v2_lane():
+            root, runs = self.lane()
+            for run in runs:
+                run.session.update(schema=soak.SESSION_SCHEMA_V2, telemetry_sampler=soak.V2_SAMPLER,
+                                   producer_source_hashes={soak.PRODUCER: sha(frozen), soak.PRODUCER_V2: sha(PRODUCER)})
+            return root, runs
+
+        checks, failures = self.replay(*v2_lane(), producer_name=soak.PRODUCER_V2)
+        self.assertFalse(failures)
+        self.assertTrue(all(value["passed"] for value in checks.values()), checks)
+        for label, mutate, name in (
+                ("v2 run named v1", lambda runs: None, soak.PRODUCER),
+                ("v1 run named v2", lambda runs: runs[1].session.update(schema=soak.SESSION_SCHEMA), soak.PRODUCER_V2),
+                ("other v1 bytes", lambda runs: runs[0].session["producer_source_hashes"].__setitem__(
+                    soak.PRODUCER, "8" * 64), soak.PRODUCER_V2),
+                ("sampler missing", lambda runs: runs[1].session.pop("telemetry_sampler"), soak.PRODUCER_V2)):
+            with self.subTest(case=label):
+                root, runs = v2_lane()
+                mutate(runs)
+                failed, failures = self.failed(root, runs, producer_name=name)
+                self.assertIn("roundtrip_completed", failed, failures)
+                self.assertTrue(any("pinned producer" in item for item in failures), failures)
         self.assertEqual(continuity.STEP_BOUNDS["save"], extras.MAX_SAVE_BYTES)
 
     def test_each_gate_fails_closed_on_its_own_artifact(self):

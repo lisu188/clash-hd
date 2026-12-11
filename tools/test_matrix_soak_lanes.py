@@ -139,13 +139,53 @@ class SoakReplayTests(unittest.TestCase):
             started += timedelta(seconds=seconds + 60)
         return root, runs
 
-    def replay(self, name, root, runs, *, producer=PRODUCER, mutate=None):
+    def replay(self, name, root, runs, *, producer=PRODUCER, mutate=None, producer_name=soak.PRODUCER):
         steps = [run.save() for run in runs]
         report = {"steps": steps}
         if mutate:
             mutate(report)
         return soak.replay(name, report, root / "lane.json", IDENTITY, release._reference_bytes, producer, MARKER,
-                           Path(__file__).resolve().parents[1])
+                           Path(__file__).resolve().parents[1], producer_name)
+
+    def v2_lane(self, name):
+        """The same lane recorded by the versioned producer: its schema and sampler, and both pinned sources."""
+        root, runs = self.lane(name)
+        frozen = (Path(__file__).resolve().parents[1] / soak.PRODUCER).read_bytes()
+        for run in runs:
+            run.session.update(schema=soak.SESSION_SCHEMA_V2, telemetry_sampler=soak.V2_SAMPLER)
+            run.session["producer_source_hashes"] = {soak.PRODUCER: sha(frozen), soak.PRODUCER_V2: sha(PRODUCER)}
+        return root, runs
+
+    def test_versioned_producer_rows_replay_only_under_their_own_pin(self):
+        for name in soak.LANES:
+            with self.subTest(lane=name):
+                self.assert_passes(name, *self.v2_lane(name), producer_name=soak.PRODUCER_V2)
+        frozen = (Path(__file__).resolve().parents[1] / soak.PRODUCER).read_bytes()
+        cases = {
+            # A v2 run graded as v1, and a v1 run graded as v2.
+            "v2 run named v1": (lambda runs: None, soak.PRODUCER, True),
+            "v1 run named v2": (lambda runs: runs[0].session.update(schema=soak.SESSION_SCHEMA), soak.PRODUCER_V2, True),
+            # v2 runs the frozen v1 routes, so it pins the exact current v1 bytes too.
+            "other v1 bytes": (lambda runs: runs[0].session["producer_source_hashes"].__setitem__(
+                soak.PRODUCER, sha(frozen + b"\n")), soak.PRODUCER_V2, True),
+            "v1 pin missing": (lambda runs: runs[0].session["producer_source_hashes"].pop(soak.PRODUCER),
+                               soak.PRODUCER_V2, True),
+            "sampler missing": (lambda runs: runs[0].session.pop("telemetry_sampler"), soak.PRODUCER_V2, True),
+            "other sampler": (lambda runs: runs[0].session.__setitem__("telemetry_sampler", "inline"),
+                              soak.PRODUCER_V2, True),
+            # One lane report names one producer; a mixed list fails its other rows.
+            "mixed producers": (lambda runs: runs[-1].session.update(
+                schema=soak.SESSION_SCHEMA, producer_source_hashes={soak.PRODUCER: sha(PRODUCER)}),
+                soak.PRODUCER_V2, True),
+            "unknown producer": (lambda runs: None, "tools/hd_multires_hidden_session_v3.py", True),
+        }
+        for label, (mutate, producer_name, fails) in cases.items():
+            with self.subTest(case=label):
+                root, runs = self.v2_lane("short_soak_ladder")
+                mutate(runs)
+                failed, failures = self.failed("short_soak_ladder", root, runs, producer_name=producer_name)
+                self.assertIn("ordered_ladder_completed", failed, failures)
+                self.assertTrue(any("pinned producer" in item for item in failures), failures)
 
     def assert_passes(self, name, root, runs, **kwargs):
         checks, failures = self.replay(name, root, runs, **kwargs)
@@ -378,6 +418,44 @@ class SoakReplayTests(unittest.TestCase):
         context["artifact_refs"]["metadata"] = write(path.parent / "other.json", b'{"probe_contract": {}}')
         with self.assertRaises(KeyError):
             release._hidden_lane("long_map_idle", release.soak_lanes, report, path, context, [], [])
+
+    def test_release_dispatch_grades_each_report_by_the_producer_it_names(self):
+        frozen = (release.matrix.ROOT / soak.PRODUCER).resolve()
+        versioned = (release.matrix.ROOT / soak.PRODUCER_V2).resolve()
+        hashes = {soak.PRODUCER: sha(frozen.read_bytes()), soak.PRODUCER_V2: sha(versioned.read_bytes())}
+
+        def v2_report(**changes):
+            root, runs = self.lane("long_map_idle")
+            for run in runs:
+                run.session.update(schema=soak.SESSION_SCHEMA_V2, telemetry_sampler=soak.V2_SAMPLER,
+                                   producer_source_hashes=dict(hashes))
+            steps = [run.save() for run in runs]
+            checks, _ = soak.replay("long_map_idle", {"steps": steps}, root / "lane.json", IDENTITY,
+                                    release._reference_bytes, versioned.read_bytes(), MARKER, release.matrix.ROOT,
+                                    soak.PRODUCER_V2)
+            report = {"schema": release.LANE_SCHEMA, "lane": "long_map_idle", "identity": IDENTITY,
+                      "evidence_class": soak.EVIDENCE_CLASS,
+                      "producer": {"path": str(versioned), "sha256": hashes[soak.PRODUCER_V2]},
+                      "steps": steps, "checks": checks, "passed": True, "failures": [], "stable_stage_should_change": False}
+            report.update(changes)
+            metadata = write(root / "candidate.json", json.dumps({"probe_contract": {"acceptance_marker": MARKER}}).encode())
+            return report, root / "lane.json", {"identity": IDENTITY, "artifact_refs": {"metadata": metadata}}
+
+        report, path, context = v2_report()
+        failures = []
+        measured = release._hidden_lane("long_map_idle", release.soak_lanes, report, path, context, [], failures)
+        self.assertFalse(failures)
+        self.assertTrue(all(value["passed"] for value in measured.values()))
+        # The same v2 runs under a report naming the frozen v1 producer fail their pin.
+        report, path, context = v2_report(producer={"path": str(frozen), "sha256": hashes[soak.PRODUCER]})
+        failures = []
+        release._hidden_lane("long_map_idle", release.soak_lanes, report, path, context, [], failures)
+        self.assertTrue(any("differ from source-artifact replay" in item for item in failures), failures)
+        # v1 reports over v1 runs still replay unchanged.
+        report, path, context = self.release_lane("long_map_idle")
+        failures = []
+        release._hidden_lane("long_map_idle", release.soak_lanes, report, path, context, [], failures)
+        self.assertFalse(failures)
 
     def test_tampered_frame_or_report_bytes_raise_before_any_check(self):
         root, runs = self.lane("long_map_idle")

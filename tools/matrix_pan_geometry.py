@@ -119,8 +119,13 @@ def _pan_check(step, identity, context, parent, seed, pinned):
     limit = matrix.candidate_artifact_limit(identity, "metadata", json_default=2 << 20, binary_default=32 << 20)
     _, meta_raw = pinned(context["artifact_refs"]["metadata"], Path("."), "pan candidate metadata", maximum=limit)
     meta = evidence.parse_evidence_json(meta_raw, "pan metadata")
+    # The pan run must come from the same pinned producer as its idle geometry seed.
+    producer = next((name for name in soak.PRODUCERS
+                     if Path(seed["producer"]["path"]) == (matrix.ROOT / name).resolve()), None)
+    if producer is None:
+        raise ValueError("moving minimap requires a fixed hidden session producer")
     status = soak._step(step, (PAN_SCHEDULE[duration], "map-pan", duration), parent, identity, pinned,
-                        seed["producer"]["sha256"], meta["probe_contract"]["acceptance_marker"], matrix.ROOT)
+                        seed["producer"]["sha256"], meta["probe_contract"]["acceptance_marker"], matrix.ROOT, producer)
     if not all(status[key] for key in ("completed", "clean", "render", "progression", "liveness")):
         raise ValueError("moving minimap requires a complete clean native pan: " + ", ".join(status["notes"]))
     path, raw = pinned(step["session_report"], parent, "pan session", maximum=soak.MAX_SESSION_BYTES)
@@ -136,9 +141,14 @@ def _pan_check(step, identity, context, parent, seed, pinned):
         if key == "canonical_probe":
             probe = data
     sources = session["producer_source_hashes"]
-    if set(sources) != set(session_tool.PRODUCER_SOURCES):
+    if producer == soak.PRODUCER_V2:
+        import hd_multires_hidden_session_v2 as session_v2
+        inventory = session_v2.PRODUCER_SOURCES
+    else:
+        inventory = session_tool.PRODUCER_SOURCES
+    if set(sources) != set(inventory):
         raise ValueError("pan producer source inventory is incomplete")
-    for name in session_tool.PRODUCER_SOURCES:
+    for name in inventory:
         pinned({"path": name, "sha256": sources[name]}, matrix.ROOT, "pan producer source", maximum=4 << 20)
     extra = session.get("route_extra")
     commands = session_tool.map_command_script(probe, identity, meta, route="map-pan", duration=duration,
