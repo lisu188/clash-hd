@@ -139,7 +139,8 @@ class ReportTests(unittest.TestCase):
     def test_explicit_latest_bundle_uses_its_exact_declared_paths_and_original(self):
         import hd_multires_qualification as qualification
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            # The receipt resolves declared paths, and a runner's temp root can be an 8.3 short name.
+            root = Path(temp).resolve()
             cell = "modalwidgets/1920x1080"
             folder = root / cell
             folder.mkdir(parents=True)
