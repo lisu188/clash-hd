@@ -82,9 +82,17 @@ class MultiresMatrixTests(unittest.TestCase):
                         fixture.authenticate()
                 else:
                     self.assertTrue(fixture.authenticate()["byte_rebuild_passed"])
+        # The pre-parse read cap is the largest admitted metadata bound (the latest repair's);
+        # standard metadata keeps its own bound, checked once the recipe is known.
+        fixture = self.fixture("framed")
+        padded = json.dumps(fixture.metadata).encode() + b" " * 4096
+        fixture.spec["metadata"] = write(Path(fixture.spec["metadata"]["path"]), padded)
+        with patch.object(matrix, "MULTIRES_METADATA_BYTES", 4096), \
+                self.assertRaisesRegex(ValueError, "standard HD metadata exceeds its unchanged JSON bound"):
+            fixture.authenticate()
         fixture = self.fixture("framed")
         fixture.spec["metadata"] = write(Path(fixture.spec["metadata"]["path"]), b" " * 4097)
-        with patch.object(matrix, "MULTIRES_METADATA_BYTES", 4096), self.assertRaisesRegex(ValueError, "bounded nonempty"):
+        with patch.object(matrix, "REPAIR_METADATA_BYTES", 4096), self.assertRaisesRegex(ValueError, "bounded nonempty"):
             fixture.authenticate()
 
     def test_frozen_complete_family_metadata_uses_its_own_bound_only_at_its_cell(self):
