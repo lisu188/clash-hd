@@ -9,7 +9,8 @@ import sys
 
 import core
 from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FACILITIES_REVISION,
-    BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_COMPLETE_PANEL_REVISION, BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
+    BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_COMPLETE_PANEL_REVISION, BATTLE_COMPLETE_LOAD_ROWS_REVISION,
+    BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
@@ -41,6 +42,8 @@ def profile_layout(profile, stage=None):
             description += " The return from Peasants to the adventure map is still under test."
         if revision == BATTLE_COMPLETE_MOUSE_REVISION:
             description += " Four command buttons can disappear after leaving the castle."
+        if revision == BATTLE_COMPLETE_PANEL_REVISION:
+            description += " The startup Load rows and castle return may display incorrectly."
         return str(Path("battle") / revision), stage, description
     revision = multires_revision(profile, stage)
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
@@ -69,12 +72,15 @@ def _builder(profile, stage=None):
                   BATTLE_COMPLETE_1080_REVISION: "battle_hd_complete_v2",
                   BATTLE_COMPLETE_FACILITIES_REVISION: "battle_hd_complete_facilities_list",
                   BATTLE_COMPLETE_MOUSE_REVISION: "battle_hd_complete_mouse",
-                  BATTLE_COMPLETE_PANEL_REVISION: "battle_hd_complete_castle_panel"}[expected]
+                  BATTLE_COMPLETE_PANEL_REVISION: "battle_hd_complete_castle_panel",
+                  BATTLE_COMPLETE_LOAD_ROWS_REVISION: "battle_hd_complete_castle_load_rows"}[expected]
         component = importlib.import_module("src.patcher." + module)
-        if component.REVISION != expected or component.STAGE != stage or component.RESOLUTIONS != (size,):
+        resolutions = (component.RESOLUTION,) if expected == BATTLE_COMPLETE_LOAD_ROWS_REVISION else component.RESOLUTIONS
+        if component.REVISION != expected or component.STAGE != stage or resolutions != (size,):
             raise core.LauncherError("Experimental battle recipe identity differs.")
         return SimpleNamespace(**{key: getattr(component, key) for key in
-            ("__file__", "STAGE", "REVISION", "RESOLUTIONS", "BASE_SHA256", "build_candidate", "source_hashes")},
+            ("__file__", "STAGE", "REVISION", "BASE_SHA256", "build_candidate", "source_hashes")},
+            RESOLUTIONS=resolutions,
             _write_bundle=importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle)
     latest = stage == latest_repair_stage(profile)
     if latest and profile == "modalwidgets":
