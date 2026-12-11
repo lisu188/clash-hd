@@ -142,8 +142,12 @@ def _hidden_lane(name: str, lanes: Any, report: dict, report_path: Path, context
     if not context:
         raise ValueError(f"{kind} replay requires freshly authenticated candidate bytes")
     identity = context["identity"]
-    if not (matrix._multires_identity(identity) or matrix._latest_repair_identity(identity)):
-        raise ValueError(f"the hidden {kind} producer requires a supported HD map candidate")
+    # The identity was just authenticated from candidate bytes; this gate only scopes which
+    # recipe families the hidden producer serves: the hd_multires_v1 successors and their
+    # explicit latest repairs.
+    if not (identity.get("recipe_revision") == matrix.MULTIRES_REVISION or matrix._latest_repair_identity(identity)):
+        raise ValueError(f"the hidden {kind} producer supports only hd_multires_v1 successor cells "
+                         "and their latest launcher repairs")
     producer_bound = 4 * 1024 * 1024
     producer_path, producer_raw = _reference_bytes(report.get("producer"), report_path.parent,
                                                    f"{kind} producer source", maximum=producer_bound)
