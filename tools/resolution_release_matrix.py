@@ -196,10 +196,17 @@ def _latest_repair_identity(identity: dict) -> bool:
                               identity.get("stage"), identity.get("recipe_revision"))
 
 
+def _battle_identity(identity: dict) -> bool:
+    """An admitted explicit launcher tactical-battle stage (tools/hd_multires_battle_recipe.py)."""
+    from hd_multires_battle_recipe import is_battle_identity
+    return is_battle_identity(identity.get("profile"), identity.get("resolution"),
+                              identity.get("stage"), identity.get("recipe_revision"))
+
+
 def candidate_artifact_limit(identity: dict, name: str, *, json_default=None, binary_default=None) -> int:
     """Large sidecars belong only to the multiresolution successor or a frozen recipe's own profile."""
     repair = _latest_repair_identity(identity)
-    if _multires_identity(identity) or repair:
+    if _multires_identity(identity) or repair or _battle_identity(identity):
         if name == "metadata":
             return REPAIR_METADATA_BYTES if repair else MULTIRES_METADATA_BYTES
         if name == "probe":
@@ -273,6 +280,19 @@ def _rebuild(profile: str, resolution: str, original: bytes, display, repo_root:
         pins = metadata["source_hashes"]
         if not pins or _source_hashes(pins, repo_root) != pins:
             raise ValueError("launcher repair sources differ from the reconstructed closure")
+        return {"image": image, "metadata": metadata, "probe": probe, "projection": False, "source_hashes": pins}
+    if _battle_identity(identity):
+        import hd_multires_battle_recipe as battle
+        if Path(battle.__file__).resolve() != (ROOT / "tools/hd_multires_battle_recipe.py").resolve():
+            raise ValueError("HD battle release verifier belongs to another checkout")
+        image, metadata, probe = battle.rebuild(original, resolution, profile=profile)
+        if (any(metadata[key] != value for key, value in identity.items())
+                or metadata["launcher_registered"] is not True or metadata["expanded_battle_installed"] is not True
+                or metadata["candidate_sha256"] != sha(image) or metadata["probe_sha256"] != sha(probe.encode("ascii"))):
+            raise ValueError("launcher battle reconstruction differs from its fixed identity")
+        pins = metadata["source_hashes"]
+        if not pins or _source_hashes(pins, repo_root) != pins:
+            raise ValueError("launcher battle sources differ from the reconstructed closure")
         return {"image": image, "metadata": metadata, "probe": probe, "projection": False, "source_hashes": pins}
     validation = VALIDATION_RECIPES.get(revision)
     if validation is not None:
@@ -483,13 +503,19 @@ def authenticate_candidate(cell_id: str, spec: Any, base: Path, manifest: dict,
         maximum = REPAIR_METADATA_BYTES if selected_hd and name == "metadata" else None
         if name == "metadata" and legacy_bound is not None:
             maximum = legacy_bound
-        if name == "probe" and selected_hd and (
-                _multires_identity(values["metadata"]) or _latest_repair_identity(values["metadata"])):
+        if name == "probe" and selected_hd and (_multires_identity(values["metadata"])
+                                                or _latest_repair_identity(values["metadata"])
+                                                or _battle_identity(values["metadata"])):
             maximum = MULTIRES_PROBE_BYTES
         path, value = read_reference(reference, base, object_required=name == "metadata", maximum=maximum)
         if name == "metadata" and _latest_repair_identity(value):
             if not selected_hd or value["profile"] != profile or value["resolution"] != resolution:
                 raise ValueError("HD repair belongs to a different launcher selection")
+        elif name == "metadata" and _battle_identity(value):
+            if not selected_hd or value["profile"] != profile or value["resolution"] != resolution:
+                raise ValueError("HD tactical battle belongs to a different launcher selection")
+            if path.stat().st_size > MULTIRES_METADATA_BYTES:
+                raise ValueError("HD tactical battle metadata exceeds its JSON bound")
         elif name == "metadata" and value.get("recipe_revision") == MULTIRES_REVISION:
             if path.stat().st_size > MULTIRES_METADATA_BYTES:
                 raise ValueError("standard HD metadata exceeds its unchanged JSON bound")
@@ -535,6 +561,11 @@ def authenticate_candidate(cell_id: str, spec: Any, base: Path, manifest: dict,
             if display.recipe_revision != revision or display.stage != metadata["stage"]:
                 raise ValueError("explicit launcher repair selection differs")
             selection_scope = "launcher_explicit_repair_recipe"
+        elif _battle_identity(metadata):
+            display = presets.resolve_plan(renderer=profile, resolution=resolution, stage=metadata["stage"], manifest=manifest)
+            if display.recipe_revision != revision or display.stage != metadata["stage"]:
+                raise ValueError("explicit launcher tactical-battle selection differs")
+            selection_scope = "launcher_explicit_battle_recipe"
         elif revision in PROFILE_RECIPES[profile] and revision != MULTIRES_REVISION and selected is not None and selected.recipe_revision != revision:
             try:
                 display = presets.resolve_plan(renderer=profile, resolution=resolution,

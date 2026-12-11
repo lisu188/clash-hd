@@ -22,10 +22,13 @@ from src.patcher import hd_multires_candidate as candidate
 import complete_hd_evidence as policy
 import presets
 import hd_multires_current_recipe as current_recipe
-from src.display_plan import latest_repair_stage
+import hd_multires_battle_recipe as battle_recipe
+from src.display_plan import battle_stage, latest_repair_stage
 
 SCHEMA = "hd_multires_candidate_bundle_v1"
 CURRENT_SCHEMA = "hd_multires_latest_map_candidate_bundle_v1"
+# An explicit launcher tactical-battle stage, reissued with the canonical HD probe.
+BATTLE_SCHEMA = "hd_multires_battle_candidate_bundle_v1"
 QUALIFICATION_SCHEMA = "hd_multires_selected_qualification_v1"
 SELECTED_IDS = tuple(f"{p}/{r}" for r in candidate.RESOLUTIONS for p in candidate.PROFILES)
 MAX_BYTES = {"base_executable": 16 * 1024 * 1024, "executable": 16 * 1024 * 1024,
@@ -103,12 +106,15 @@ def _selected(cell_id):
     return cell_id.split("/")
 
 
-def _authenticate_bundle(path: Path, rebuild, expected_original_sha: str, *, latest_repair=False) -> dict:
+def _authenticate_bundle(path: Path, rebuild, expected_original_sha: str, *, latest_repair=False,
+                         battle=False) -> dict:
+    if latest_repair and battle:
+        raise ValueError("a bundle is either the latest map repair or a tactical-battle stage")
     path = plain_path(path)
     bundle_raw = read_file(path, 2 * 1024 * 1024)
     bundle = policy.parse_evidence_json(bundle_raw, "HD bundle")
-    schema = CURRENT_SCHEMA if latest_repair else SCHEMA
-    bounds = MAX_BYTES if latest_repair else V1_MAX_BYTES
+    schema = CURRENT_SCHEMA if latest_repair else BATTLE_SCHEMA if battle else SCHEMA
+    bounds = V1_MAX_BYTES if not latest_repair else MAX_BYTES
     if type(bundle) is not dict or set(bundle) != {"schema", "cell_id", "artifacts"} or bundle["schema"] != schema:
         raise ValueError("fixed HD candidate bundle schema required")
     profile, resolution = _selected(bundle["cell_id"])
@@ -125,10 +131,15 @@ def _authenticate_bundle(path: Path, rebuild, expected_original_sha: str, *, lat
     catalog_raw = read_file(catalog_path, 2 * 1024 * 1024)
     catalog = policy.parse_evidence_json(catalog_raw, "actual launcher catalog")
     presets.validate_manifest(catalog)
-    selected_stage = latest_repair_stage(profile) if latest_repair else None
+    if battle and (profile, resolution) not in battle_recipe.display_plan.BATTLE_RECIPES:
+        raise ValueError("no admitted tactical-battle release recipe for this exact cell")
+    selected_stage = (latest_repair_stage(profile) if latest_repair else
+                      battle_stage(profile, resolution) if battle else None)
     display = presets.resolve_plan(renderer=profile, resolution=resolution, stage=selected_stage, manifest=catalog)
     if latest_repair and not current_recipe.is_latest_identity(profile, resolution, display.stage, display.recipe_revision):
         raise ValueError("launcher does not select the current map recipe for this exact cell")
+    if battle and not battle_recipe.is_battle_identity(profile, resolution, display.stage, display.recipe_revision):
+        raise ValueError("launcher does not select the tactical-battle recipe for this exact cell")
     image, metadata, probe = rebuild(original, resolution, profile=profile)
     recorded = policy.parse_evidence_json(loaded["metadata"][1], "candidate metadata")
     if (loaded["executable"][1] != image or canonical(recorded) != canonical(metadata)
@@ -167,12 +178,15 @@ def _bind_authenticator():
     build, _ = values["create_issuer"]()
     implement = _authenticate_bundle
     current_build = current_recipe.rebuild
+    battle_build = battle_recipe.rebuild
     original_sha = "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae"
 
     def authenticate_bundle(path):
         declaration = read_json(path)
         if type(declaration) is dict and declaration.get("schema") == CURRENT_SCHEMA:
             return implement(path, current_build, original_sha, latest_repair=True)
+        if type(declaration) is dict and declaration.get("schema") == BATTLE_SCHEMA:
+            return implement(path, battle_build, original_sha, battle=True)
         return implement(path, build, original_sha)
 
     return authenticate_bundle
@@ -229,7 +243,10 @@ def _reserve(path: Path, pending: int):
     raise ValueError("output volume unavailable")
 
 
-def prepare_bundle(original_path: Path, output_root: Path, cell_id: str, *, latest_repair=False) -> Path:
+def prepare_bundle(original_path: Path, output_root: Path, cell_id: str, *, latest_repair=False,
+                   battle=False) -> Path:
+    if latest_repair and battle:
+        raise ValueError("prepare either the latest map repair or a tactical-battle stage")
     profile, resolution = _selected(cell_id)
     original_path = plain_path(original_path)
     output_root = plain_path(output_root, existing=False)
@@ -244,7 +261,8 @@ def prepare_bundle(original_path: Path, output_root: Path, cell_id: str, *, late
         raise FileExistsError("candidate bundle destination exists; choose a fresh output root")
     _reserve(output_root, 128 * 1024 * 1024)
     original = read_file(original_path, MAX_BYTES["base_executable"])
-    rebuild = current_recipe.rebuild if latest_repair else candidate.build_candidate
+    rebuild = (current_recipe.rebuild if latest_repair else battle_recipe.rebuild if battle
+               else candidate.build_candidate)
     image, metadata, probe = rebuild(original, resolution, profile=profile)
     payloads = {"executable": image, "metadata": encode(metadata), "probe": probe.encode()}
     _reserve(output_root, sum(map(len, payloads.values())) + 1024 * 1024)
@@ -254,7 +272,7 @@ def prepare_bundle(original_path: Path, output_root: Path, cell_id: str, *, late
     for name, data in payloads.items():
         _write_new(paths[name], data)
     refs = {"base_executable": reference(original_path), **{name: reference(p) for name, p in paths.items()}}
-    schema = CURRENT_SCHEMA if latest_repair else SCHEMA
+    schema = CURRENT_SCHEMA if latest_repair else BATTLE_SCHEMA if battle else SCHEMA
     _write_new(manifest, encode(dict(schema=schema, cell_id=cell_id, artifacts=refs)))
     return manifest
 
@@ -264,6 +282,8 @@ def main() -> int:
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--latest-repair", action="store_true",
                         help="prepare the launcher's explicit latest repaired map stage")
+    parser.add_argument("--battle", action="store_true",
+                        help="prepare the launcher's explicit tactical-battle stage with the canonical HD probe")
     parser.add_argument("--original", type=Path, default=Path("C:/Clash/clash95.exe"))
     parser.add_argument("--output-root", type=Path)
     parser.add_argument("--cell", action="append", choices=SELECTED_IDS)
@@ -274,12 +294,17 @@ def main() -> int:
     if args.prepare:
         if args.output_root is None:
             parser.error("--prepare requires --output-root")
+        if args.battle and args.latest_repair:
+            parser.error("--battle and --latest-repair select different stages")
+        if args.battle and not args.cell:
+            parser.error("--battle requires an explicit --cell with an admitted tactical recipe")
         for cell_id in args.cell or SELECTED_IDS:
-            manifest = prepare_bundle(args.original, args.output_root, cell_id, latest_repair=args.latest_repair)
+            manifest = prepare_bundle(args.original, args.output_root, cell_id, latest_repair=args.latest_repair,
+                                      battle=args.battle)
             bundles.append(manifest)
             print(json.dumps(dict(prepared=cell_id, bundle=str(manifest))), flush=True)
-    elif args.output_root or args.cell or args.latest_repair:
-        parser.error("--output-root/--cell/--latest-repair require --prepare")
+    elif args.output_root or args.cell or args.latest_repair or args.battle:
+        parser.error("--output-root/--cell/--latest-repair/--battle require --prepare")
     report = selected_report(bundles)
     if args.report:
         _write_new(args.report, encode(report))
