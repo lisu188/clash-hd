@@ -167,6 +167,31 @@ class ReportTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "exact current launcher"):
                     receipt.current_bundle_refs(root, cell, original)
 
+    def test_a_tactical_battle_bundle_is_read_with_its_own_schema(self):
+        import hd_multires_qualification as qualification
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            cell = "framed/1920x1080"
+            (root / cell).mkdir(parents=True)
+            original = root / "owned-original"
+            original.write_bytes(b"fixture")
+            refs = {"base_executable": receipt.file_ref(original)}
+            for name in ("executable", "metadata", "probe"):
+                artifact = root / name
+                artifact.write_text(name)
+                refs[name] = receipt.file_ref(artifact)
+            bundle = root / cell / "bundle.json"
+            spec = dict(schema=qualification.BATTLE_SCHEMA, cell_id=cell, artifacts=refs)
+            bundle.write_text(json.dumps(spec))
+            selected, declaration, schema = receipt.bundle_refs(root, cell, original)
+            self.assertEqual((selected, schema), (refs, qualification.BATTLE_SCHEMA))
+            self.assertEqual(declaration, {"path": str(bundle), "sha256": receipt.sha_file(bundle)})
+            # The latest-map reader keeps its two-value form; the plain bundle schema stays rejected.
+            self.assertEqual(receipt.current_bundle_refs(root, cell, original), (refs, declaration))
+            bundle.write_text(json.dumps(spec | dict(schema=qualification.SCHEMA)))
+            with self.assertRaisesRegex(ValueError, "exact current launcher"):
+                receipt.bundle_refs(root, cell, original)
+
     def test_a_lane_report_claims_exactly_its_measured_checks(self):
         producer = {"path": "C:\\x\\tools\\hd_multires_hidden_session.py", "sha256": sha(PRODUCER)}
         passing = {"a": {"passed": True, "failures": []}}

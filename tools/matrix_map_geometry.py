@@ -45,7 +45,8 @@ def replay(report, report_path, context, read, retained):
         return path, data
 
     producer, producer_bytes = pinned(report["producer"], parent, "map geometry producer", maximum=4 << 20)
-    if producer != (matrix.ROOT / soak.PRODUCER).resolve():
+    producer_name = next((name for name in soak.PRODUCERS if producer == (matrix.ROOT / name).resolve()), None)
+    if producer_name is None:
         raise ValueError("fixed hidden session producer required")
     step = report["step"]
     if type(step) is not dict or set(step) != soak.STEP_KEYS:
@@ -59,7 +60,8 @@ def replay(report, report_path, context, read, retained):
     marker = meta["probe_contract"]["acceptance_marker"]
     if not evidence._text(marker):
         raise ValueError("canonical loaded-image marker missing from reconstructed recipe")
-    status = soak._step(step, schedule, parent, identity, pinned, matrix.sha(producer_bytes), marker, matrix.ROOT)
+    status = soak._step(step, schedule, parent, identity, pinned, matrix.sha(producer_bytes), marker, matrix.ROOT,
+                        producer_name)
     if not (status["completed"] and status["clean"] and status["render"]):
         raise ValueError("geometry requires a completed, clean, capture-bound idle route: " + ", ".join(status["notes"]))
     session_path, raw = pinned(step["session_report"], parent, "geometry session", maximum=soak.MAX_SESSION_BYTES)
@@ -123,8 +125,9 @@ def main(argv=None):
     duration = session["duration_sec"]
     step = dict(tier={120: "short2", 600: "short10"}[duration], route="map-idle", duration_sec=duration,
                 session_report=receipt.file_ref(session_path), cdb_log=receipt.file_ref(session_path.with_name("cdb.log")))
+    producer = next(name for name, schema in soak.PRODUCERS.items() if schema == session.get("schema"))
     report = dict(schema=release.LANE_SCHEMA, lane="geometry", identity=coverage["identity"], evidence_class=EVIDENCE_CLASS,
-                  producer=receipt.file_ref(matrix.ROOT / soak.PRODUCER), step=step,
+                  producer=receipt.file_ref(matrix.ROOT / producer), step=step,
                   frame_resource=receipt.file_ref(matrix._plain_path(args.frame_resource)), stable_stage_should_change=False)
     output.mkdir(parents=True, exist_ok=True)
     lanes["geometry"] = receipt._write_new(output / "geometry.json", report)
