@@ -103,6 +103,27 @@ class MatrixReleaseTests(unittest.TestCase):
                 wrong = dict(identity, stage=latest_repair_stage("framed"))
                 self.assertEqual(matrix.candidate_artifact_limit(wrong, "metadata"), matrix.MAX_JSON_BYTES)
 
+    def test_explicit_tactical_battle_replays_only_its_own_selection(self):
+        from src.display_plan import BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION, battle_stage
+        fixture = self.fixture("framed", "1920x1080", stage=battle_stage("framed", "1920x1080"))
+        result = fixture.evaluate()
+        self.assertTrue(result["candidate_authentication_passed"], result["failures"])
+        self.assertEqual(result["candidate_context"]["recipe_selection_scope"], "launcher_explicit_battle_recipe")
+        self.assertTrue(result["lanes"]["resolution_coverage"]["passed"])
+        self.assertFalse(result["lanes"]["long_map_idle"]["passed"])
+        self.assertFalse(result["promotion_ready"])
+        identity = result["candidate_context"]["identity"]
+        self.assertEqual((identity["stage"], identity["recipe_revision"]),
+                         (battle_stage("framed", "1920x1080"), BATTLE_FRAMED_1080_REVISION))
+        self.assertTrue(matrix._battle_identity(identity))
+        self.assertEqual(matrix.candidate_artifact_limit(identity, "metadata"), matrix.MULTIRES_METADATA_BYTES)
+        self.assertEqual(matrix.candidate_artifact_limit(identity, "probe"), matrix.MULTIRES_PROBE_BYTES)
+        # The 1280x720 tactical option is a launcher selection, not an admitted release identity.
+        wrong = dict(identity, resolution="1280x720", stage=battle_stage("framed", "1280x720"),
+                     recipe_revision=BATTLE_FRAMED_REVISION)
+        self.assertFalse(matrix._battle_identity(wrong))
+        self.assertEqual(matrix.candidate_artifact_limit(wrong, "metadata"), matrix.MAX_JSON_BYTES)
+
     def assert_blocked(self, report):
         for name in ("passed", "evidence_ready", "eligible_for_stable_promotion", "promotion_approved", "promotion_ready",
                      "runtime_evidence_verified", "whole_hd_acceptance_evaluated", "full_game_complete", "stable_stage_should_change"):

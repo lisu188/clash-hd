@@ -92,8 +92,10 @@ def _coverage_checks(context: dict, manifest: dict) -> dict:
     profile, resolution = identity["profile"], identity["resolution"]
     config = manifest["profiles"][profile]
     features = {"minimap_viewport": profile != "classic"}
-    explicit_repair = context["recipe_selection_scope"] == "launcher_explicit_repair_recipe"
-    requested_stage = identity["stage"] if explicit_repair and matrix._latest_repair_identity(identity) else None
+    scope = context["recipe_selection_scope"]
+    explicit = ((scope == "launcher_explicit_repair_recipe" and matrix._latest_repair_identity(identity))
+                or (scope == "launcher_explicit_battle_recipe" and matrix._battle_identity(identity)))
+    requested_stage = identity["stage"] if explicit else None
     try:
         selected = presets.resolve_plan(renderer=profile, resolution=resolution, stage=requested_stage, manifest=manifest)
     except ValueError:
@@ -143,11 +145,12 @@ def _hidden_lane(name: str, lanes: Any, report: dict, report_path: Path, context
         raise ValueError(f"{kind} replay requires freshly authenticated candidate bytes")
     identity = context["identity"]
     # The identity was just authenticated from candidate bytes; this gate only scopes which
-    # recipe families the hidden producer serves: the hd_multires_v1 successors and their
-    # explicit latest repairs.
-    if not (identity.get("recipe_revision") == matrix.MULTIRES_REVISION or matrix._latest_repair_identity(identity)):
-        raise ValueError(f"the hidden {kind} producer supports only hd_multires_v1 successor cells "
-                         "and their latest launcher repairs")
+    # recipe families the hidden producer serves: the hd_multires_v1 successors, their
+    # explicit latest repairs and the admitted explicit tactical-battle stages.
+    if not (identity.get("recipe_revision") == matrix.MULTIRES_REVISION or matrix._latest_repair_identity(identity)
+            or matrix._battle_identity(identity)):
+        raise ValueError(f"the hidden {kind} producer supports only hd_multires_v1 successor cells, "
+                         "their latest launcher repairs and admitted tactical-battle stages")
     producer_bound = 4 * 1024 * 1024
     producer_path, producer_raw = _reference_bytes(report.get("producer"), report_path.parent,
                                                    f"{kind} producer source", maximum=producer_bound)
