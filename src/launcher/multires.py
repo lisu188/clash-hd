@@ -8,9 +8,9 @@ from types import SimpleNamespace
 import sys
 
 import core
-from src.display_plan import (HD_MULTIRES_RESOLUTIONS, BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
-    BATTLE_INPUT_REVISION, BATTLE_RECIPES, RECIPE_REVISION, battle_resolution, is_multires_selection,
-    latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
+from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
+    BATTLE_INPUT_REVISION, BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution,
+    is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
            "establish rendering, controls, save/load, endurance or release acceptance.")
@@ -33,7 +33,10 @@ def profile_layout(profile, stage=None):
     size = battle_resolution(profile, stage)
     if size:
         revision = BATTLE_RECIPES[profile, size][1]
-        return str(Path("battle") / revision), stage, f"Experimental {size} tactical battle with native units and edge controls."
+        description = f"Experimental {size} tactical battle with native units and edge controls."
+        if revision == BATTLE_COMPLETE_1080_REVISION:
+            description += " The school can retain map pixels around its panel."
+        return str(Path("battle") / revision), stage, description
     revision = multires_revision(profile, stage)
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 
@@ -53,7 +56,8 @@ def _builder(profile, stage=None):
     if size:
         expected = BATTLE_RECIPES[profile, size][1]
         module = {BATTLE_INPUT_REVISION: "battle_hd_edge_input", BATTLE_FRAMED_REVISION: "battle_hd_framed",
-                  BATTLE_FRAMED_1080_REVISION: "battle_hd_1080"}[expected]
+                  BATTLE_FRAMED_1080_REVISION: "battle_hd_1080",
+                  BATTLE_COMPLETE_1080_REVISION: "battle_hd_complete_v2"}[expected]
         component = importlib.import_module("src.patcher." + module)
         if component.REVISION != expected or component.STAGE != stage or component.RESOLUTIONS != (size,):
             raise core.LauncherError("Experimental battle recipe identity differs.")

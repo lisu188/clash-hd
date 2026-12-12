@@ -1,5 +1,39 @@
 # Framed castle, building and battle screen validation
 
+## Complete HD 1920×1080 facility captures, December 2026
+
+The [source and capture receipts](../../reports/hd-complete-castle-facilities-1080-20261204.json)
+describe first-present observations on the minimap-bounds validation candidate
+`48e2aa4635896b87f3b66101213cc67c0e971a46dbb8136a7411d04104b64216`.
+The hidden route loads slot 0 and opens castle 0. Each facility uses its native
+dispatch case, existing availability flags and a debugger-forced flipping gate.
+
+All five software mirrors retained every one of the 307,200 centered native
+pixels and zero-filled all four margins. All four edges of each native canvas
+matched the original background. The hospital, school, workshop and smith
+each displayed the 96×51 back arrow at (39, 426) with all 4,896 source indices
+intact. For school, workshop, smith and peasants, the debugger also recorded
+the native background loader and blitter entering and returning on the owner
+thread. The receipt includes the earlier school and smith attempts that stopped
+before the first present.
+
+The actual hidden DirectDraw primary retained the prior map outside the centered
+canvas in both workshop and smith. The top, bottom, left and right margins
+contained 575,742, 571,604, 307,173 and 307,200 differing indices respectively,
+including the map actions at bottom right. Peasants also retained old map pixels
+on all four sides. All ten of its buttons matched their source sprites at the
+unshifted desktop coordinates, while their centered positions contained the
+empty background. These primary observations came from two identical paused
+pixel reads with verified DirectDraw dimensions, palette and current full lock.
+
+The [artwork comparison](../../tools/castle_facility_artwork.py) reads the
+background and sprite set from the user-supplied `maximum.res`. Supplying the
+original executable also checks each button's own descriptor coordinates and
+sprite states. These software-surface observations cover rendering at the first
+present. Natural clicks and visible-wrapper composition require separate evidence.
+
+## September 2026 framed-candidate inventory
+
 Inventory and current evidence recorded 2026-09-06 for the user's request to
 check the castle, battle and every building inside the castle screens. The
 1024x768 overview and hospital now have bounded runtime captures with visual

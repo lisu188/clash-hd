@@ -57,7 +57,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     stage_group = parser.add_mutually_exclusive_group()
     stage_group.add_argument("--stage", default=None)
     stage_group.add_argument("--battle-hd", action="store_true",
-                             help="use the expanded tactical battle at 1280x720, or Framed 1920x1080")
+                             help="use the expanded tactical battle for a supported profile and resolution")
     stage_group.add_argument("--hd-repairs", action="store_true",
                              help="use the latest experimental minimap and profile-specific castle repairs on HD presets")
     parser.add_argument("--clash-dir", type=Path, default=None)
@@ -77,9 +77,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="write source preflight and every HD successor plan without opening the GUI or game")
     args = parser.parse_args(argv)
     if args.battle_hd:
-        args.resolution = args.resolution or "1280x720"
+        args.resolution = args.resolution or next((size for profile, size in BATTLE_RECIPES if profile == args.profile), None)
         if (args.profile, args.resolution) not in BATTLE_RECIPES:
-            parser.error("--battle-hd supports Classic or Framed at 1280x720 and Framed at 1920x1080")
+            choices = ", ".join(f"{profile} {size}" for profile, size in BATTLE_RECIPES)
+            parser.error(f"--battle-hd supports {choices}")
         args.stage = battle_stage(args.profile, args.resolution)
     if args.hd_repairs:
         args.stage = latest_repair_stage(args.profile)
@@ -228,6 +229,7 @@ def package_selftest(report_path: Path) -> int:
               "experimental_battle": battle_checks["classic", "1280x720"],
               "experimental_framed_battle": battle_checks["framed", "1280x720"],
               "experimental_framed_battle_1080": battle_checks["framed", "1920x1080"],
+              "experimental_completehd_battle_1080": battle_checks["completehd", "1920x1080"],
               "settings_roundtrips": settings_checks, "settings_scope": "temporary_files_only",
               "game_runtime_executed": False, "input_executed": False, "runtime_acceptance": False}
     with report_path.open("x", encoding="utf-8", newline="\n") as stream:

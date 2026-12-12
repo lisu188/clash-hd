@@ -71,6 +71,18 @@ The map had its four borders, centered footer and all six action buttons.
 The debugger triggered the route. Physical selection and command clicks
 still need a player session. [1080p battle measurements](../../reports/battle-framed-1080-20261204.json)
 
+**Complete HD** also offers **Expanded tactical battle** at **1920×1080**.
+The option combines the repaired Complete HD adventure map with the native
+tactical field and command positions. The hidden battle primary showed a
+clear margin beyond the 16-column arena. Retreat restored all four map
+edges, the footer and all six map buttons on the first frame. On this
+version the school can retain adventure-map pixels around its centered panel.
+[Complete HD battle and school measurements](../../reports/battle-completehd-1080-native-present-20261204.json)
+
+```powershell
+ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --prepare
+```
+
 ## Complete-HD Validation Profile
 
 For any of the eight HD presets above 800×600, select **Use experimental HD
