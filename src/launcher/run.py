@@ -32,7 +32,7 @@ import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
 from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FACILITIES_REVISION,
-    BATTLE_COMPLETE_MOUSE_REVISION, PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
+    BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_COMPLETE_PANEL_REVISION, PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, latest_repair_stage, multires_repair_stage,
     previous_complete_battle_stage)
@@ -249,6 +249,7 @@ def package_selftest(report_path: Path) -> int:
               "previous_completehd_battle_1080": previous_battles[BATTLE_COMPLETE_1080_REVISION],
               "previous_completehd_facilities_battle_1080": previous_battles[BATTLE_COMPLETE_FACILITIES_REVISION],
               "previous_completehd_mouse_battle_1080": previous_battles[BATTLE_COMPLETE_MOUSE_REVISION],
+              "previous_completehd_castle_panel_battle_1080": previous_battles[BATTLE_COMPLETE_PANEL_REVISION],
               "settings_roundtrips": settings_checks, "settings_scope": "temporary_files_only",
               "game_runtime_executed": False, "input_executed": False, "runtime_acceptance": False}
     with report_path.open("x", encoding="utf-8", newline="\n") as stream:
