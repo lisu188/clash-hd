@@ -40,6 +40,33 @@ def poison_public_aliases():
 
 
 class IssuerSourceTests(unittest.TestCase):
+    def test_compiled_code_bound_to_exact_bytes_and_filename(self):
+        source = b"items = []"
+        code = issuer._shared_code(source, "first.py")
+        self.assertIsNotNone(code)
+        self.assertIs(code, issuer._shared_code(source, "first.py"))
+        other = issuer._shared_code(source, "second.py")
+        self.assertEqual(other.co_filename, "second.py")
+        updated = issuer._shared_code(b"items = [5]", "first.py")
+        namespace = {}
+        exec(updated, namespace)
+        self.assertEqual(namespace["items"], [5])
+
+    def test_cached_code_preserves_private_namespaces_and_absolute_imports(self):
+        modules = dict.fromkeys(issuer.MODULE_ORDER, b"items = []")
+        first, last = issuer.MODULE_ORDER[0], issuer.MODULE_ORDER[-1]
+        modules[last] = b"from src.patcher import framed_viewport"
+        with issuer._private_modules(modules) as outer:
+            outer[first].items.append(1)
+            self.assertIs(outer[last].framed_viewport, outer[first])
+            hits = issuer._shared_code.cache_info().hits
+            with issuer._private_modules(modules) as inner:
+                self.assertGreater(issuer._shared_code.cache_info().hits, hits)
+                self.assertNotEqual(inner[first].__name__, outer[first].__name__)
+                self.assertIs(inner[last].framed_viewport, inner[first])
+                self.assertEqual(inner[first].items, [])
+            self.assertEqual(outer[first].items, [1])
+
     def test_public_issuer_alias_present_before_first_candidate_import_is_ignored(self):
         code = """
 import sys, types
