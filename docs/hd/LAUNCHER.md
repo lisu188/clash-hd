@@ -101,8 +101,13 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-Select **Complete HD**, **1920×1080** and **Expanded tactical battle**, then
-choose **Play** for the experimental build `117b7e08`. When you select an
+Select **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**.
+Choose **Play** for the experimental build `117b7e08`. The launcher remembers
+your checkbox for the saved size of each supported profile. Changing the
+resolution clears the checkbox. On the command line, specify `--battle-hd`
+to request this option.
+
+When you select an
 army, the bottom panel shows its name and action points. The dark segment
 shows remaining points and the red segment shows points spent. The panel
 uses the original textured background. [Original and HD comparison](../../reports/completehd-army-footer-20261212.json)
