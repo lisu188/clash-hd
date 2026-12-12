@@ -2,9 +2,26 @@
 
 This file intentionally contains only source-level project state.
 
+## Centered Complete HD at 1920×1080 on 2026-12-12
+
+The **Expanded tactical battle** option builds `87106382`. It centers the
+in-game Save and Load scrolls, pre-battle choice, turn notice, retreat
+confirmation and result at (960, 540). The tactical board uses the center
+of the playable area at (896, 540). Its position depends on the live grid
+dimensions. The map menu stays at the top and the minimap stays at the
+upper right. Press **M** on the map to show or hide the minimap.
+
+A muted Wine/Xvfb playtest exercised the centered controls, castle return,
+a 16×7 battle and both pre- and post-battle reloads. A second session
+checked minimap movement and the M shortcut. The packaged launcher prepared
+the same binary, probe, wrapper and configuration. This evidence covers
+virtual input on one validation stage. Physical Windows input, other board
+sizes in the running game and stable promotion remain separate.
+[Centering and minimap checks](../../reports/completehd-centered-1080-20261212.json)
+
 ## Complete HD 1920×1080 playtest on 2026-12-12
 
-The **Expanded tactical battle** option now builds `0a61fbbd`. On a private
+The **Expanded tactical battle** option previously built `0a61fbbd`. On a private
 Wine/Xvfb display with the installed GOG wrapper and audio disabled, virtual
 clicks opened the centered Load list, entered Wolveshir and returned via the
 displayed Back button. The castle animations stayed inside the centered scene.
