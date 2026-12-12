@@ -1,0 +1,70 @@
+{
+  "schema": "clash_hd_tactical_mouse_native_comparison_v1",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "candidate_sha256": "7b2cd0993cafb949d20e13af1e7df16a5d37f598d48fd5aa195dea9902aa0903",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-validation",
+  "probe_sha256": "a2b7a13ddf0677ca243ce2e51b0b6a5150d0c17c1e6bb98d0de4d13a89cc621a",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "environment": "Wine 9 x86, task-owned 32-bit prefix on isolated Xvfb",
+  "hardware_input_exercised": false,
+  "foreground_windows_observation": false,
+  "raw_game_material_included": false,
+  "stable_promotion": false,
+  "observations": [
+    {
+      "session": "wine-xvfb-17500919a7af",
+      "raw_report_sha256": "0f8cfeb9a6390c3abe61ed2f51c19083f7b06eaf836c3df65cf79b5882517cda",
+      "controlled_device_release": false,
+      "mouse_create_and_acquire": "S_OK",
+      "keyboard_create_and_acquire": "S_OK",
+      "get_device_state_hresult": "00000000",
+      "packet_after_native_read": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "packet_after_hook": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "packet_at_game_consumer": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "server_closed": true
+    },
+    {
+      "session": "wine-xvfb-b14700b4075c",
+      "raw_report_sha256": "cb666e03c9ec2166f25fce74fba4ebf2f2c12fcbca42094a152ecd83ddab2bba",
+      "controlled_device_release": true,
+      "mouse_create_and_acquire": "S_OK",
+      "keyboard_create_and_acquire": "S_OK",
+      "get_device_state_hresult": "8007000c",
+      "packet_after_native_read": [
+        5505025,
+        5524696,
+        5304836,
+        6
+      ],
+      "packet_after_hook": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "packet_at_game_consumer": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "server_closed": true
+    }
+  ]
+}

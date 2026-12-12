@@ -31,7 +31,8 @@ import multires
 import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
-from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
+from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FACILITIES_REVISION,
+    BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, latest_repair_stage, multires_repair_stage,
     previous_complete_battle_stage)
 
@@ -186,6 +187,8 @@ def package_selftest(report_path: Path) -> int:
     battle_checks = {(profile, size): check_battle(profile, size, battle_stage(profile, size), revision)
                      for (profile, size), (_, revision) in BATTLE_RECIPES.items()}
     previous_battle = check_battle("completehd", "1920x1080", previous_complete_battle_stage(), BATTLE_COMPLETE_1080_REVISION)
+    previous_facilities = check_battle("completehd", "1920x1080",
+        previous_complete_battle_stage(BATTLE_COMPLETE_FACILITIES_REVISION), BATTLE_COMPLETE_FACILITIES_REVISION)
     cells = []
     repair_cells = []
     latest_cells = []
@@ -220,7 +223,7 @@ def package_selftest(report_path: Path) -> int:
     passed = (all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
               and len(repair_cells) == len(cells) and all(item["passed"] for item in repair_cells)
               and len(latest_cells) == len(cells) and all(item["passed"] for item in latest_cells)
-              and all(check["passed"] for check in battle_checks.values()) and previous_battle["passed"]
+              and all(check["passed"] for check in battle_checks.values()) and previous_battle["passed"] and previous_facilities["passed"]
               and (not frozen or bundle_verified)
               and manifest.get("default_renderer") == "classic" and manifest.get("default") == "800x600"
               and all(row["passed"] for row in settings_checks))
@@ -235,6 +238,7 @@ def package_selftest(report_path: Path) -> int:
               "experimental_framed_battle_1080": battle_checks["framed", "1920x1080"],
               "experimental_completehd_battle_1080": battle_checks["completehd", "1920x1080"],
               "previous_completehd_battle_1080": previous_battle,
+              "previous_completehd_facilities_battle_1080": previous_facilities,
               "settings_roundtrips": settings_checks, "settings_scope": "temporary_files_only",
               "game_runtime_executed": False, "input_executed": False, "runtime_acceptance": False}
     with report_path.open("x", encoding="utf-8", newline="\n") as stream:
