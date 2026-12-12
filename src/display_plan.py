@@ -26,9 +26,11 @@ BATTLE_COMPLETE_LOAD_ROWS_REVISION = "complete_hd_tactical_natural_castle_load_r
 BATTLE_COMPLETE_SAVE_RETURN_REVISION = "complete_hd_tactical_save_return_1080_v1"
 BATTLE_COMPLETE_CENTER_REVISION = "complete_hd_tactical_centered_1080_v1"
 BATTLE_COMPLETE_ARMY_REVISION = "complete_hd_tactical_army_1080_v1"
+BATTLE_COMPLETE_POLISH_REVISION = "complete_hd_tactical_polish_1080_v1"
 _BOUNDED_TACTICAL = "-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll"
 _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-loadrows"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    BATTLE_COMPLETE_ARMY_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-validation",
     BATTLE_COMPLETE_1080_REVISION: "-tactical-1080-nativepresent-validation",
     BATTLE_COMPLETE_FACILITIES_REVISION: "-castle-primary-peasants-list-tactical-nativepresent-validation",
     BATTLE_COMPLETE_MOUSE_REVISION: _BOUNDED_TACTICAL + "-validation",
@@ -43,7 +45,7 @@ BATTLE_RECIPES = {
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
-        _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-validation", BATTLE_COMPLETE_ARMY_REVISION),
+        _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-validation", BATTLE_COMPLETE_POLISH_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
