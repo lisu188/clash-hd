@@ -20,12 +20,18 @@ BATTLE_FRAMED_REVISION = "expanded_battle_framed_map_v1"
 BATTLE_FRAMED_1080_REVISION = "expanded_battle_framed_1080_v1"
 BATTLE_COMPLETE_1080_REVISION = "complete_hd_tactical_native_present_1080_v2"
 BATTLE_COMPLETE_FACILITIES_REVISION = "complete_hd_facilities_list_tactical_1080_v1"
+BATTLE_COMPLETE_MOUSE_REVISION = "complete_hd_tactical_present_bounds_mouse_1080_v1"
+PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    BATTLE_COMPLETE_1080_REVISION: "-tactical-1080-nativepresent-validation",
+    BATTLE_COMPLETE_FACILITIES_REVISION: "-castle-primary-peasants-list-tactical-nativepresent-validation",
+}
 # The suffix and revision identify the exact tactical constructor for each cell.
 BATTLE_RECIPES = {
     ("classic", "1280x720"): ("-edgecontrols-nativeinput-validation", BATTLE_INPUT_REVISION),
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
-    ("completehd", "1920x1080"): ("-castle-primary-peasants-list-tactical-nativepresent-validation", BATTLE_COMPLETE_FACILITIES_REVISION),
+    ("completehd", "1920x1080"): ("-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-validation",
+                                BATTLE_COMPLETE_MOUSE_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
@@ -123,8 +129,8 @@ def battle_stage(renderer="classic", resolution="1280x720") -> str:
     return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + recipe[0]
 
 
-def previous_complete_battle_stage() -> str:
-    return latest_repair_stage("completehd").removesuffix("-validation") + "-tactical-1080-nativepresent-validation"
+def previous_complete_battle_stage(revision=BATTLE_COMPLETE_1080_REVISION) -> str:
+    return latest_repair_stage("completehd").removesuffix("-validation") + PREVIOUS_COMPLETE_BATTLE_SUFFIXES[revision]
 
 
 def battle_revision(renderer, resolution, stage):
@@ -133,8 +139,9 @@ def battle_revision(renderer, resolution, stage):
         return None
     if stage == battle_stage(renderer, resolution):
         return recipe[1]
-    if renderer == "completehd" and resolution == "1920x1080" and stage == previous_complete_battle_stage():
-        return BATTLE_COMPLETE_1080_REVISION
+    if renderer == "completehd" and resolution == "1920x1080":
+        return next((revision for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES
+                     if stage == previous_complete_battle_stage(revision)), None)
     return None
 
 

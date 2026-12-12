@@ -131,10 +131,11 @@ class PackageSelftestTests(unittest.TestCase):
             recorded = json.loads(report.read_text())
             self.assertTrue(recorded["passed"])
             for selection in ("experimental_battle", "experimental_framed_battle", "experimental_framed_battle_1080",
-                              "experimental_completehd_battle_1080", "previous_completehd_battle_1080"):
+                              "experimental_completehd_battle_1080", "previous_completehd_battle_1080",
+                              "previous_completehd_facilities_battle_1080"):
                 self.assertTrue(recorded[selection]["passed"], selection)
-            self.assertNotEqual(recorded["experimental_completehd_battle_1080"]["stage"],
-                                recorded["previous_completehd_battle_1080"]["stage"])
+            self.assertEqual(len({recorded[key]["stage"] for key in ("experimental_completehd_battle_1080",
+                "previous_completehd_battle_1080", "previous_completehd_facilities_battle_1080")}), 3)
             self.assertEqual(len(recorded["cells"]), 32)
             self.assertEqual(len({row["cell_id"] for row in recorded["cells"]}), 32)
             self.assertEqual(len(recorded["settings_roundtrips"]), 32)

@@ -71,6 +71,20 @@ castle controls and list. A controlled Peasants-to-map return on its castle
 predecessor encountered a native blit error, which is under investigation.
 [Portable launcher verification](../../reports/hd-complete-castle-tactical-launcher-20261204.json)
 
+The next Complete HD 1080p tactical launcher prepares `7b2cd099`. A hidden
+native battle using both original AIs ended after three turns. The defender
+was eliminated, the game returned all six map buttons and the original
+next-player routine advanced from player zero to one. In a separate run,
+retreat followed by Peasants, increment and Back returned to the map after
+four redraws. Its DirectDraw primary displayed two of six action buttons.
+The backing-surface check on the map-only bounds candidate `88f661ea`
+found all six buttons after castle return. The input check on `7b2cd099` observed a successful DirectInput read
+and a failed read that discarded four stale words on an isolated Wine display.
+[Tactical package](../../reports/hd-complete-tactical-mouse-launcher-20261204.json),
+[AI battle](../../reports/battle-completehd-mouse-ai-victory-20261204.json),
+[castle return](../../reports/battle-completehd-mouse-castle-map-20261204.json) and
+[mouse reads](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json).
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A

@@ -86,6 +86,16 @@ ending in `-minimap-bounds-tactical-1080-nativepresent-validation`. Its
 school screen retained adventure-map pixels around the centered panel.
 [Earlier school measurements](../../reports/battle-completehd-1080-native-present-20261204.json)
 
+The current 1080p tactical selection prepares candidate `7b2cd099`. The
+game discards a failed DirectInput mouse read before copying its packet into
+the input state. A hidden battle with the original AI returned to the map
+with all six buttons after victory. A separate retreat followed by a castle
+visit and Back returned to the map, but only two of six action buttons
+appeared after four redraws. The preceding `1a163630` build remains available
+at the exact stage ending in `-castle-primary-peasants-list-tactical-nativepresent-validation`.
+[DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
+and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
+
 ```powershell
 ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --prepare
 ```
