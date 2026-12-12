@@ -12,10 +12,12 @@ from src.patcher import battle_hd_complete_save_return as repair
 
 
 class SaveReturnTests(unittest.TestCase):
-    def test_scoped_tail_and_position_independent_code(self):
-        tail, dispatch = repair.coordinate_edits()
-        self.assertEqual(tail[:3], (0x409CF4, bytes.fromhex("e907ea0000"), bytes.fromhex("e987402200")))
-        self.assertEqual(dispatch[:3], (0x62DD80, bytes(15), bytes.fromhex("e87ba9deff9c60e8154c0000619dc3")))
+    def test_scoped_call_and_position_independent_code(self):
+        call, dispatch = repair.coordinate_edits()
+        self.assertEqual(call[:3], (0x40EC5C, bytes.fromhex("e8df5dffff"), bytes.fromhex("e81ff12100")))
+        self.assertEqual(dispatch[:2], (0x62DD80, bytes(66)))
+        self.assertEqual(repair.pe._sha(dispatch[2]),
+                         "3b58620a777a4d52a4e3ff4f4148213a294bdafea0029aff25eeaf03a3435fb6")
         self.assertLessEqual(repair.castle.CODE + len(repair.castle.emit()), dispatch[0])
         self.assertLessEqual(dispatch[0] + len(dispatch[2]), repair.castle.RX_END)
         self.assertTrue(repair.STAGE.endswith("-savereturn-validation"))
@@ -27,13 +29,21 @@ class SaveReturnTests(unittest.TestCase):
             inherited.assert_not_called()
 
     @unittest.skipUnless(find_spec("unicorn"), "optional Unicorn x86 CPU required")
-    def test_save_action_at_both_load_addresses(self):
+    def test_top_menu_return_at_both_load_addresses(self):
         for delta in (0, 0x12000000):
-            for dialog_result in (6, 0xFFFFFFFF):
-                with self.subTest(delta=hex(delta), dialog_result=dialog_result):
-                    self._run_action(delta, dialog_result)
+            for callback, pending, repaint in (
+                (repair.SAVE_ACTION, 0xFFFFFFFF, True),
+                (repair.SAVE_ACTION, 6, True),
+                (repair.LOAD_ACTION, 0xFFFFFFFF, True),
+                (repair.LOAD_ACTION, 0, False),
+                (repair.LOAD_ACTION, 6, False),
+                (0x409CC0, 0xFFFFFFFF, False),
+                (None, 0xFFFFFFFF, False),
+            ):
+                with self.subTest(delta=hex(delta), callback=callback, pending=pending):
+                    self._run_return(delta, callback, pending, repaint)
 
-    def _run_action(self, delta, dialog_result):
+    def _run_return(self, delta, callback, pending, repaint):
         import unicorn as uc
         from unicorn import x86_const as x
 
@@ -41,47 +51,64 @@ class SaveReturnTests(unittest.TestCase):
         cpu.mem_map(0x400000 + delta, 0x250000)
         cpu.mem_map(0x800000, 0x2000)
         stack = 0x801000
-        stop = 0x410000 + delta
-        cpu.mem_write(stack, struct.pack("<I", stop))
+        def put(address, value):
+            cpu.mem_write(address, struct.pack("<I", value))
+
+        def get(address):
+            return struct.unpack("<I", cpu.mem_read(address, 4))[0]
+
+        stop = repair.RESOURCE_CALL + 5 + delta
+        primary = 0x51D4C0 + delta
+        owner = 0x40AD40 + delta
+        hook = 0x5199D8 + delta
+        put(stack + 8, callback + delta if callback else 0)
+        put(repair.PENDING_SLOT + delta, pending)
+        put(primary + 0xCC, 1)
+        put(hook, 0x4617A0 + delta)
         cpu.reg_write(x.UC_X86_REG_ESP, stack)
-        cpu.mem_write(repair.SAVE_ACTION + delta, bytes.fromhex("b801000000e866b00300e8a19e0100b801000000"))
+        # Execute the caller's real owner restoration immediately before the
+        # redirected call, with the original relocated address operands.
+        restore = b"\xb8" + struct.pack("<I", primary) + b"\x89\x0d" + struct.pack("<I", hook)
+        cpu.mem_write(0x40EC51 + delta, restore)
         for va, _, replacement, _ in repair.coordinate_edits():
             cpu.mem_write(va + delta, replacement)
-        dialog, refresh = 0x444D50, 0x423B90
-        expected = [dialog, refresh, repair.REDRAW, repair.panel.RECOMPOSE]
-        for target in expected:
-            cpu.mem_write(target + delta, b"\xc3")
+        # Retail Render_SetResourceHandle exchanges EDX with the handle at
+        # EAX+0xcc and returns the previous value in EAX and EDX.
+        native_restore = bytes.fromhex("5189d18b90cc0000008988cc00000089d059c3")
+        cpu.mem_write(repair.castle.RESTORE_RESOURCE + delta, native_restore)
+        cpu.mem_write(repair.panel.RECOMPOSE + delta, b"\xc3")
         registers = (x.UC_X86_REG_EAX, x.UC_X86_REG_EBX, x.UC_X86_REG_ECX, x.UC_X86_REG_EDX,
                      x.UC_X86_REG_ESI, x.UC_X86_REG_EDI, x.UC_X86_REG_EBP)
+        initial = [123, 42, owner, 77, 9, 10, 11]
+        for reg, value in zip(registers, initial):
+            cpu.reg_write(reg, value)
+        cpu.reg_write(x.UC_X86_REG_EFLAGS, 0x247)
         observed = []
 
         def watch(machine, pc, size, state):
             target = pc - delta
-            if target not in expected:
-                return
-            observed.append(target)
-            if target == dialog:
-                self.assertEqual(machine.reg_read(x.UC_X86_REG_EAX), 1)
-                machine.reg_write(x.UC_X86_REG_EAX, dialog_result)
-            elif target == refresh:
-                self.assertEqual(machine.reg_read(x.UC_X86_REG_EAX), dialog_result)
-            elif target == repair.REDRAW:
-                self.assertEqual(machine.reg_read(x.UC_X86_REG_EAX), 1)
-                for index, reg in enumerate(registers):
-                    machine.reg_write(reg, 100 + index)
-                machine.reg_write(x.UC_X86_REG_EFLAGS, 0x247)
-            else:
+            if target == repair.castle.RESTORE_RESOURCE:
+                self.assertEqual(get(hook), owner)
+                self.assertEqual(get(primary + 0xCC), 1)
+                observed.append("restore")
+            elif target == repair.panel.RECOMPOSE:
+                self.assertEqual(get(primary + 0xCC), 77)
+                self.assertEqual(get(hook), owner)
+                observed.append("recompose")
                 for reg in registers:
                     machine.reg_write(reg, 0xBAD)
                 machine.reg_write(x.UC_X86_REG_EFLAGS, 0x202)
 
         cpu.hook_add(uc.UC_HOOK_CODE, watch)
-        cpu.emu_start(repair.SAVE_ACTION + delta, stop, count=40)
-        self.assertEqual(observed, expected)
-        self.assertEqual(cpu.reg_read(x.UC_X86_REG_ESP), stack + 4)
+        cpu.emu_start(0x40EC51 + delta, stop, count=50)
+        self.assertEqual(observed, ["restore", "recompose"] if repaint else ["restore"])
+        self.assertEqual(get(primary + 0xCC), 77)
+        self.assertEqual(get(repair.PENDING_SLOT + delta), pending)
+        self.assertEqual(get(stack + 8), callback + delta if callback else 0)
+        self.assertEqual(cpu.reg_read(x.UC_X86_REG_ESP), stack)
         self.assertEqual(cpu.reg_read(x.UC_X86_REG_EIP), stop)
         self.assertEqual(cpu.reg_read(x.UC_X86_REG_EFLAGS), 0x247)
-        self.assertEqual([cpu.reg_read(reg) for reg in registers], list(range(100, 107)))
+        self.assertEqual([cpu.reg_read(reg) for reg in registers], [1, 42, owner, 1, 9, 10, 11])
 
 
 if __name__ == "__main__":

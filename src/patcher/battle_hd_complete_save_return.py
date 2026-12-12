@@ -6,6 +6,7 @@ from pathlib import Path
 from . import battle_hd_complete_castle_overlays as previous
 from . import battle_hd_complete_castle_panel as panel
 from . import battle_hd_complete_natural_exit as castle
+from .partial_tile_clip import _Assembler
 
 pe = previous.pe
 BASE_SHA256 = previous.BASE_SHA256
@@ -15,12 +16,13 @@ STAGE = previous.STAGE.removesuffix("-validation") + "-savereturn-validation"
 REVISION = "complete_hd_tactical_save_return_1080_v1"
 SOURCE = "src/patcher/battle_hd_complete_save_return.py"
 GROUP = "complete-hd-save-map-return"
-RATIONALE = "Recompose the frame and adventure commands after the in-game Save action finishes its viewport redraw."
-CANDIDATE_SHA256 = "8ac61a8186693d1e72d05898c9826d83c9b1c092ea2e0531375ec0ea0515fb44"
-PROBE_SHA256 = "a6d780566f5b1e0fdbf088673d3c517e9b32e3dfdfb9dc0d8c90e284112435e9"
+RATIONALE = "Recompose the frame and commands once the top menu restores the map after Save or a canceled Load."
+CANDIDATE_SHA256 = "0a61fbbd0a03ba8e6a976c95955a2bf0d3a43937b5db9fdaa5a54e76bc733a5a"
+PROBE_SHA256 = "e22f560c3c93966272b0b6e2da350206d60229852da55ec0bd457b5d7566eddd"
 SAVE_ACTION = 0x409CE0
-REDRAW_TAIL = 0x409CF4
-REDRAW = 0x418700
+LOAD_ACTION = 0x409D00
+PENDING_SLOT = 0x511B64
+RESOURCE_CALL = 0x40EC5C
 DISPATCH = 0x62DD80
 
 
@@ -28,19 +30,50 @@ def source_hashes():
     return previous.source_hashes() | {SOURCE: pe._sha(Path(__file__).read_bytes())}
 
 
-def _branch(op, site, target):
-    return bytes([op]) + struct.pack("<i", target - site - 5)
+def _call(site, target):
+    return b"\xe8" + struct.pack("<i", target - site - 5)
+
+
+def emit():
+    # Save and Load run under Render_DefaultRH. Only the enclosing top menu
+    # restores the map render hook and then the original resource handle.
+    asm = _Assembler(DISPATCH)
+    asm.code.extend(_call(DISPATCH, castle.RESTORE_RESOURCE))
+    asm.emit("9c60e800000000")
+    anchor = DISPATCH + len(asm.code)
+    asm.emit("5f")  # Relocated EIP in EDI.
+
+    def relative(address):
+        asm.code.extend(struct.pack("<i", address - anchor))
+
+    # Caller [ESP+8] holds the callback. Account for the return PC, flags
+    # and eight saved registers. Do not disturb a pending successful load.
+    asm.emit("8b5424308d87")
+    relative(SAVE_ACTION)
+    asm.emit("39c2")
+    asm.branch("0f84", "repaint")
+    asm.emit("8d87")
+    relative(LOAD_ACTION)
+    asm.emit("39c2")
+    asm.branch("0f85", "done")
+    asm.emit("83bf")
+    relative(PENDING_SLOT)
+    asm.emit("ff")
+    asm.branch("0f85", "done")
+    asm.label("repaint")
+    # This routine admits only a live ordinary map with valid command artwork.
+    asm.code.extend(_call(DISPATCH + len(asm.code), panel.RECOMPOSE))
+    asm.label("done")
+    asm.emit("619dc3")
+    return asm.finish()
 
 
 def coordinate_edits():
-    # This is a tail jump. Return the native redraw result to the original
-    # caller after the existing guarded map compositor has finished.
-    code = (_branch(0xE8, DISPATCH, REDRAW) + bytes.fromhex("9c60")
-            + _branch(0xE8, DISPATCH + 7, panel.RECOMPOSE) + bytes.fromhex("619dc3"))
+    code = emit()
     return (
-        (REDRAW_TAIL, _branch(0xE9, REDRAW_TAIL, REDRAW), _branch(0xE9, REDRAW_TAIL, DISPATCH),
-         "Route only the Save action's final viewport redraw through the guarded map return."),
-        (DISPATCH, bytes(len(code)), code, "Preserve the original redraw flags, registers and caller stack."),
+        (RESOURCE_CALL, _call(RESOURCE_CALL, castle.RESTORE_RESOURCE), _call(RESOURCE_CALL, DISPATCH),
+         "Restore the original resource before presenting the ordinary map frame and commands."),
+        (DISPATCH, bytes(len(code)), code, "Filter Save and canceled Load while preserving native registers and flags."),
     )
 
 
@@ -61,10 +94,18 @@ def _install(original, parent, meta):
                 and view.image_base + slots[0].rva + slots[0].raw_size == castle.RX_END
                 and castle.CODE + len(castle.emit()) <= DISPATCH
                 and DISPATCH + len(edits[1][2]) <= castle.RX_END, "Save dispatch padding ownership differs")
-    handler = bytes.fromhex("b801000000e866b00300e8a19e0100b801000000e907ea0000")
-    at = view.file_offset(SAVE_ACTION - view.image_base, len(handler))
-    pe._require(original[at:at + len(handler)] == parent[at:at + len(handler)] == handler,
-                "native Save action no longer selects Save, refreshes the stack and redraws the viewport")
+    for va, expected in (
+        (0x40EC33, "837c2408007404ff542408"),
+        (0x40EC51, "b8c0d45100890dd8995100e8df5dffff"),
+        (SAVE_ACTION, "b801000000e866b00300e8a19e0100b801000000e907ea0000"),
+        (LOAD_ACTION, "31c0e849b00300a3641b510083f8ff740b"),
+        (0x51207A, "e09c4000"),
+        (0x5120A2, "009d4000"),
+    ):
+        native = bytes.fromhex(expected)
+        at = view.file_offset(va - view.image_base, len(native))
+        pe._require(original[at:at + len(native)] == parent[at:at + len(native)] == native,
+                    f"native top-menu action or restored owner differs at {va:#x}")
     target = view.file_offset(panel.RECOMPOSE - view.image_base, 227)
     pe._identity(parent[target:target + 227], panel.RECOMPOSE_SHA256, "guarded map presentation")
     _, relocations = pe._old_relocations(parent, view)
@@ -100,8 +141,8 @@ def issue(original, parent, ancestry, parent_probe):
         candidate_sha256=CANDIDATE_SHA256, candidate_bytes=len(image), source_hashes=sources,
         predecessor_candidate_sha256=previous.CANDIDATE_SHA256, predecessor_probe_sha256=previous.PROBE_SHA256,
         patch_records=records, stage_edits=[dict(edit.metadata(), stage=STAGE, group=GROUP) for edit in edits],
-        save_return=dict(action=SAVE_ACTION, redraw_tail=REDRAW_TAIL, redraw=REDRAW, dispatch=DISPATCH,
-                         recompose=panel.RECOMPOSE),
+        save_return=dict(save=SAVE_ACTION, load=LOAD_ACTION, pending_slot=PENDING_SLOT, dispatch=DISPATCH,
+                         resource_call=RESOURCE_CALL, restore=castle.RESTORE_RESOURCE, recompose=panel.RECOMPOSE),
     )
     reads = generic._inherited_reads(view, ancestry["probe_contract"])
     probe, contract = generic.parent.render_probe(image, meta, reads)
