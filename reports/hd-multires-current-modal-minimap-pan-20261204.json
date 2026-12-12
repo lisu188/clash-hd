@@ -1,0 +1,567 @@
+{
+  "schema": "hd_multires_current_modal_minimap_pan_20261204_v1",
+  "candidate_identity": {
+    "cell_id": "modalwidgets/1920x1080",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-repairs-v2-validation",
+    "recipe_revision": "hd_multires_modal_widgets_repairs_v2",
+    "candidate_sha256": "ad84cf91eb375b6e67ad516b3ef891c9e7a35e491c79c93fe253be2e1e95e8b3",
+    "probe_sha256": "e502f5862430e37e666eba6569b175ae8866bd4f72b6de22acfab547a04a7e5c",
+    "source_closure_sha256": "193c7a7ee295f4dc6b4463c2b09424f94dbb183a8a373abf45cbf863bb97b8ec"
+  },
+  "source_hashes": {
+    "tools/matrix_pan_geometry.py": "65b91147c06e072cf708014460f6d8612f6d9df0e8706ad29a1629fd9a1a3eb6",
+    "tools/matrix_map_geometry.py": "d62ca37929341f1ea1551b27fb5849d26cc0225c8d1b382bba72a2bbe758c12f",
+    "tools/matrix_release_evidence.py": "914789b3d8b5bc88bf32929b6db42ca2bc9488d4a7715ceee4faf1b22c2a194b",
+    "tools/resolution_release_matrix.py": "58d141de38bb9b72c515378a9fd6b112645958281c51e9030c6f82b3ad022a8b",
+    "tools/hd_multires_current_recipe.py": "d90eebbc6f4f9a48a705985c3585da3fb6ab95b9b2912abacfba8f788f60436f",
+    "tools/hd_multires_qualification.py": "792326ba94f79afb3af1ef5cf354a74423fe610daac5deacc989ebebb7d57ceb",
+    "tools/matrix_soak_lanes.py": "710ccbb7ce3461730fb4b55e7b60e1ed505fb65c8ebd19af0333ff85d20e508e",
+    "tools/hidden_soak_log_observations.py": "c7e7658878d787966a4be04e756ed78bcb7038c800c0ce21b3eca1828c8da3ea",
+    "tools/hd_soak_report.py": "1ad99982339e90bb0c118f12395fdafad6b2212e00ba0f10f5e8487344c25322",
+    "tools/hd_multires_hidden_session.py": "2755e5a27d0afc55d9b32e8390c981c01d00c52eeab063e364f2e4931c796d3a",
+    "tools/hd_multires_map_art.py": "9811b3fb405b7a6bfd8f2f20b958db07b051483984bbddf9b66fc0c2c7b89491",
+    "tools/minimap_viewport_audit.py": "5f55458fd4255315f3d2203d97ba53b7038e3c70335773352a3069b6dc9a0c26",
+    "tools/frame_surface_audit.py": "1a9d0684cef0bb19a7b0ecd5ecb02c41ef0280033f2307f99d524a521611bfd3",
+    "tools/hd_multires_route_extras.py": "e84d79c36ea5f209b5f5074a4413d6e0dfd46e908f3e16cbdd705a7804c8022e",
+    "tools/hidden_soak_probe_composition.py": "cfb11972060b0ffd68d8bb5bfe0237a28280acbf12dbb21ae7f8209ecc0e23d5",
+    "src/patcher/framed_viewport.py": "1d5bc64777cf01c68f587bc3fee2dc7d5024696bd6b1712dab4e6e78f78c4c42"
+  },
+  "source_pins_sha256": "b0597af56d754cc49ad9138013f1ede21c89a05ac14e450443f43676b9c132ed",
+  "session": "session-20261204-131806-45a4ffed",
+  "ordinary_map_duration_sec": 1800,
+  "previous_idle_geometry_sha256": "98aade2a3f7c4d36f4b344ec39f3b307cc339745787f99a327df3955d20a9199",
+  "previous_public_geometry_report_sha256": "8c3600c1ada8a280677e26492fbccf2ff7ec2392c5d280447baca8c67ec97e17",
+  "pan_geometry_sha256": "4702aa6baf237bdd4b9eff7e75e4f0b27a12eca5d8b9be3673169e0e7dc3d8bd",
+  "release_cell_sha256": "9093f29a955ed649e7dc4c9bcebc0095f2be8085f1158b9730bcbbd026457e50",
+  "release_evaluation_sha256": "d4559908c93aa6d18a65a24b28a0e17bf1baba970e412466abaca6445d649e7b",
+  "candidate_authentication_passed": true,
+  "source_consistency_passed": true,
+  "geometry_checks": {
+    "loaded_candidate_contract": true,
+    "frame_and_footer": true,
+    "partial_tiles": false,
+    "minimap_viewport": true,
+    "army_panel": false,
+    "modal_canvas": false,
+    "centered_native_screens": false,
+    "map_return": false
+  },
+  "geometry_lane_passed": false,
+  "moving_viewport": {
+    "passed": true,
+    "failures": [],
+    "map_tiles": [
+      100,
+      100
+    ],
+    "pan_events": 179,
+    "frames": [
+      {
+        "frame": "map-frame-0000.indexed8",
+        "indexed_sha256": "7d625947b250401eea9c749223ec9df0e8a0bf31d9562567c02a042898b984d7",
+        "scroll": [
+          10,
+          17
+        ],
+        "rect": [
+          1700,
+          56,
+          1759,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.0
+      },
+      {
+        "frame": "map-frame-0001.indexed8",
+        "indexed_sha256": "14ccce2bf8867478107d70f58ea9d96253d30225c45792ab61de340556e19fc8",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.013
+      },
+      {
+        "frame": "map-frame-0002.indexed8",
+        "indexed_sha256": "e0dcb10ef8b897745e8ded2112c94add3ffce94483b25167bfd8d6308c8f999d",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.134
+      },
+      {
+        "frame": "map-frame-0003.indexed8",
+        "indexed_sha256": "75e62f116cafb8c449b468b75ceaada9c531e020a8eef49ee1aa146e003fb749",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.21
+      },
+      {
+        "frame": "map-frame-0004.indexed8",
+        "indexed_sha256": "d090f35529b4be74662552abd81f4c4239eec10f648b4ca9ccc29ef712d61d11",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.331
+      },
+      {
+        "frame": "map-frame-0005.indexed8",
+        "indexed_sha256": "4a4d95ffc4387c83857820a66bc76a17844dbea55a61cce5037821308c40c1b5",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.375
+      },
+      {
+        "frame": "map-frame-0006.indexed8",
+        "indexed_sha256": "5b5cd73753f63d18d6604764917749ff8670b3762108acddddd95642dfe9ec2b",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.497
+      },
+      {
+        "frame": "map-frame-0007.indexed8",
+        "indexed_sha256": "62ef919fdede72a0337c1f75fe651f9c100d9030254775b2ab79ba9e7ac4f36e",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.65
+      },
+      {
+        "frame": "map-frame-0008.indexed8",
+        "indexed_sha256": "5b5cd73753f63d18d6604764917749ff8670b3762108acddddd95642dfe9ec2b",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.819
+      },
+      {
+        "frame": "map-frame-0009.indexed8",
+        "indexed_sha256": "023c9b8209970351650ed90be8068f291ccaa8a3c6d98cf2dbefda74b8ecbcdc",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.863
+      },
+      {
+        "frame": "map-frame-0010.indexed8",
+        "indexed_sha256": "72d71b0d101d2504ae0111145bb6838a3113769fb730663435e2fa2f19dcce1f",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.969
+      },
+      {
+        "frame": "map-frame-0011.indexed8",
+        "indexed_sha256": "9b71244c741f369170b6df0cccc56e74b872187bd2c4edbd6127034a6b55edaf",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 1.138
+      },
+      {
+        "frame": "map-frame-0012.indexed8",
+        "indexed_sha256": "e1cd79f67c5693fc59a4f92402be43a2af6e2299406fe63359126f7a394ba4cd",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 1.354
+      },
+      {
+        "frame": "map-frame-0013.indexed8",
+        "indexed_sha256": "1436b5e666ee99291e05ba82398aec80d762cd12bc46201d0e524e78caf420c9",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 1.491
+      },
+      {
+        "frame": "map-frame-0014.indexed8",
+        "indexed_sha256": "e0dcb10ef8b897745e8ded2112c94add3ffce94483b25167bfd8d6308c8f999d",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 1.598
+      },
+      {
+        "frame": "map-frame-0015.indexed8",
+        "indexed_sha256": "149531235501e6b74b83c076332d6e83f49d9b137f00e0820a3029a36c1ec6b1",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 1.719
+      },
+      {
+        "frame": "map-frame-0016.indexed8",
+        "indexed_sha256": "32fc0cf5c396ab6b1e0f1935db7304c3464bd979b247cb8d1c832a7bab7955ff",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 1.81
+      },
+      {
+        "frame": "map-frame-0017.indexed8",
+        "indexed_sha256": "75e62f116cafb8c449b468b75ceaada9c531e020a8eef49ee1aa146e003fb749",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 2.057
+      },
+      {
+        "frame": "map-frame-0018.indexed8",
+        "indexed_sha256": "32fc0cf5c396ab6b1e0f1935db7304c3464bd979b247cb8d1c832a7bab7955ff",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 2.179
+      },
+      {
+        "frame": "map-frame-0019.indexed8",
+        "indexed_sha256": "75e62f116cafb8c449b468b75ceaada9c531e020a8eef49ee1aa146e003fb749",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 2.269
+      },
+      {
+        "frame": "map-frame-0020.indexed8",
+        "indexed_sha256": "e1cd79f67c5693fc59a4f92402be43a2af6e2299406fe63359126f7a394ba4cd",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 2.298
+      },
+      {
+        "frame": "map-frame-0021.indexed8",
+        "indexed_sha256": "82d924849cf8592bbb0ddb97f81efcbc0215214e057aa6073f7d875f94875ce0",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 2.435
+      },
+      {
+        "frame": "map-frame-0022.indexed8",
+        "indexed_sha256": "b25554311cdd0836f372fd019fe3650ad18986cb0900aa2141b4ccf22b873b9e",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 2.526
+      },
+      {
+        "frame": "map-frame-0023.indexed8",
+        "indexed_sha256": "f23cffb71628abd281e25e4480e95b4648068f63308a061c7c7c92a5b3a6f5bb",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 2.742
+      },
+      {
+        "frame": "map-frame-0024.indexed8",
+        "indexed_sha256": "e1cd79f67c5693fc59a4f92402be43a2af6e2299406fe63359126f7a394ba4cd",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 2.816
+      },
+      {
+        "frame": "map-frame-0025.indexed8",
+        "indexed_sha256": "14ccce2bf8867478107d70f58ea9d96253d30225c45792ab61de340556e19fc8",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 3.048
+      },
+      {
+        "frame": "map-frame-0026.indexed8",
+        "indexed_sha256": "1b61fbe521754822883f2f8b0f8d122cde7f0f18bd3c419378a603367611a1e7",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 3.17
+      },
+      {
+        "frame": "map-frame-0027.indexed8",
+        "indexed_sha256": "149531235501e6b74b83c076332d6e83f49d9b137f00e0820a3029a36c1ec6b1",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 3.37
+      },
+      {
+        "frame": "map-frame-0028.indexed8",
+        "indexed_sha256": "72f31defb996bff25e81bffb3cafc34f1197dc9ba483df564d9e35eddabbab46",
+        "scroll": [
+          10,
+          18
+        ],
+        "rect": [
+          1700,
+          58,
+          1759,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 3.398
+      },
+      {
+        "frame": "map-frame-0029.indexed8",
+        "indexed_sha256": "c0059d94adb2d08dac01a05f791351b99d90a30ecf7b65cdd4b9fbc3081ac56e",
+        "scroll": [
+          11,
+          17
+        ],
+        "rect": [
+          1702,
+          56,
+          1761,
+          90
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 3.536
+      },
+      {
+        "frame": "map-frame-0030.indexed8",
+        "indexed_sha256": "025f2fd04865cd12af3514f99e7d5c2be0543c7e46071b8f12629fb205ac5fba",
+        "scroll": [
+          11,
+          18
+        ],
+        "rect": [
+          1702,
+          58,
+          1761,
+          92
+        ],
+        "perimeter_pixels": 186,
+        "seconds_since_native_position": 0.0
+      }
+    ],
+    "changed_pixels_checked": 10684,
+    "stale_old_pixels": 0,
+    "preexisting_new_pixels": 0,
+    "session_sha256": "65dd0a56407dabafe0104296a97bb586686eb12b6c55684d9f4183abc697529f",
+    "log_sha256": "643ce9dce541f26b1b2596f560259539987f2c21fc2129451ae207a2b3d99754",
+    "session_commands_sha256": "3b41c9a678633d9f99fc1cc6fb5993a9352c43fbecab1402715a3ffee9467435"
+  },
+  "scope": "The non-presenting hidden capture records native forced arrow panning. A separate original-backed reconstruction checks the complete launched image, canonical probe, actual issued session commands and native playgame world dimensions. The two route endpoints align game ticks with the host frame clock; each frame must match only the active outline among the four positions. All perimeter pixels unique to the previous or following outline are checked through every transition.",
+  "manual_input_verified": false,
+  "visible_composition_verified": false,
+  "stable_promotion_approved": false
+}
