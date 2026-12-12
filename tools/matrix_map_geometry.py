@@ -34,7 +34,8 @@ def replay(report, report_path, context, read, retained):
     if set(report) != KEYS or report["evidence_class"] != EVIDENCE_CLASS or report["stable_stage_should_change"] is not False:
         raise ValueError("geometry requires its fixed evidence envelope and protected stable stage")
     identity = context["identity"]
-    if not (matrix._multires_identity(identity) or matrix._latest_repair_identity(identity)):
+    if not (matrix._multires_identity(identity) or matrix._latest_repair_identity(identity)
+            or matrix._battle_identity(identity)):
         raise ValueError("map geometry requires a supported HD map candidate")
     parent = report_path.parent
 
