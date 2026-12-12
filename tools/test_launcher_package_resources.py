@@ -130,12 +130,17 @@ class PackageSelftestTests(unittest.TestCase):
                 self.assertEqual(run.main(["--package-selftest", str(report)]), 0)
             recorded = json.loads(report.read_text())
             self.assertTrue(recorded["passed"])
+            self.assertEqual({row["profile"] for row in recorded["native_800x600"]},
+                             {"classic", "framed", "completehd", "modalwidgets"})
+            self.assertTrue(all(row["passed"] and row["resolution"] == "800x600"
+                                for row in recorded["native_800x600"]))
             for selection in ("experimental_battle", "experimental_framed_battle", "experimental_framed_battle_1080",
                               "experimental_completehd_battle_1080", "previous_completehd_battle_1080",
-                              "previous_completehd_facilities_battle_1080"):
+                              "previous_completehd_facilities_battle_1080", "previous_completehd_mouse_battle_1080"):
                 self.assertTrue(recorded[selection]["passed"], selection)
             self.assertEqual(len({recorded[key]["stage"] for key in ("experimental_completehd_battle_1080",
-                "previous_completehd_battle_1080", "previous_completehd_facilities_battle_1080")}), 3)
+                "previous_completehd_battle_1080", "previous_completehd_facilities_battle_1080",
+                "previous_completehd_mouse_battle_1080")}), 4)
             self.assertEqual(len(recorded["cells"]), 32)
             self.assertEqual(len({row["cell_id"] for row in recorded["cells"]}), 32)
             self.assertEqual(len(recorded["settings_roundtrips"]), 32)

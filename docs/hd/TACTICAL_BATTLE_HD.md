@@ -316,3 +316,30 @@ were pixel-identical. The original next-player function advanced player
 zero to player one on day one. The harness placed the armies adjacent in
 memory, asked the game to begin the fight and called next-player on return.
 The game's AI controlled every tactical turn and determined the outcome.
+
+### Returning from Peasants after a tactical battle
+
+The 1920×1080 Complete HD mouse-repaired candidate `7b2cd099` kept all six
+native command sprites on the adventure-map backing surface after Peasants,
+but four were missing on the DirectDraw primary. Its
+[castle-return measurements](../../reports/battle-completehd-mouse-castle-map-20261204.json)
+preserve the failed primary comparison.
+
+The separate `complete_hd_tactical_castle_panel_1080_v1` validation stage
+(`31e2078d`) calls the existing adventure-map compositor when the game
+releases the castle canvas. The compositor checks the map owner, rebuilds
+the current command sprites and publishes the action rectangle. The original
+four-band presenter runs afterward. The five-byte call and ten-byte
+relative dispatcher use the previous stage's existing executable section.
+
+The hidden run followed a tactical retreat through the results screen, map
+and Peasants. The first facility primary matched the entire centered retail
+screen and its cursor. The original callbacks incremented the first quantity
+from zero to one and returned to the overview. The probe selected the native
+overview exit. All six action cells reached the primary during the castle
+return and stayed correct after four and five ordinary map redraws. Both
+samples retained the original frame edges and footer. Their 51 changing
+indices belong to consecutive frames 4 and 5 of the original castle flag
+sprite at (344,284). The raw captures and live palette came from the private
+software display path. [Facility measurements](../../reports/battle-completehd-castle-panel-peasants-20261204.json)
+and [map return measurements](../../reports/battle-completehd-castle-panel-map-20261204.json).
