@@ -95,6 +95,16 @@ two sampled map frames were identical. Both runs used isolated saves.
 [Castle return](../../reports/battle-completehd-castle-panel-map-20261204.json)
 and [AI victory](../../reports/battle-completehd-castle-panel-ai-20261204.json).
 
+On the Complete HD map-only repair, returning from Peasants restored all six
+command buttons on the actual DirectDraw primary at 1280×720 and 3840×2160.
+The native increment and Back callbacks ran before the controlled return to
+the overview and map. After four redraws, the four border bands, footer and
+minimap outline matched in both sizes, including the native cursor and its
+saved background at the left edge. The earlier capture of each facility's
+first presentation belongs to the corresponding predecessor. See the [720p
+return](../../reports/hd-complete-castle-hud-720-native-20261204.json) and
+[4K return](../../reports/hd-complete-castle-hud-4k-native-20261204.json).
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A
