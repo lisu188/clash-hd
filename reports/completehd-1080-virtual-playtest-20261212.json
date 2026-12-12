@@ -1,0 +1,133 @@
+{
+  "schema": "completehd_virtual_playtest_v1",
+  "date": "2026-12-12",
+  "source_commit": "1e902fa6f1762f712278e4720e327beab2e0e3c8",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-validation",
+  "recipe": "complete_hd_tactical_save_return_1080_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "candidate_sha256": "0a61fbbd0a03ba8e6a976c95955a2bf0d3a43937b5db9fdaa5a54e76bc733a5a",
+  "probe_sha256": "e22f560c3c93966272b0b6e2da350206d60229852da55ec0bd457b5d7566eddd",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "config_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+  "launcher_sha256": "ce4a94645b837368ba0e9fe953dbb101929d9328eab230d4899267ec4ff7bee3",
+  "package_selftest_sha256": "a3a310e197082681c4d8d22887d81eae08ef1d755d663b274ebdfb2e66261e94",
+  "deployment_manifest_sha256": "c3ac17d36799c7a43d6df69745afb6602d51131d9b9e217de973151b42b91368",
+  "session": {
+    "launch": "Wine 9 on private Xvfb with installed GOG DirectDraw wrapper",
+    "input": "XTest mouse and keyboard",
+    "capture": "game window only",
+    "audio": "disabled in isolated Wine prefix",
+    "isolated_saves": true,
+    "timeline_sha256": "4899a33cd5424dcc4a2a3089b4c34a66be21a8f6e9c48654b2a7cfbd1eab72fe",
+    "input_log_sha256": "46d708d641ee705fdf567770e194f43cb7377acd63417815332ab500fe197df2",
+    "result_sha256": "c28328f122572c850cfa1f7c9888b121f300ce2bf9c42aca9cd35a2edcc82aae",
+    "frames": 60,
+    "tear_suspects": 0,
+    "excluded_black_transition": [
+      "load-choice"
+    ],
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "castle": {
+    "centered_panel": "640x480 at (640,300)",
+    "back_click": [
+      705,
+      755
+    ],
+    "clear_margin_pixels_per_frame": 1766400,
+    "frames": 3,
+    "changed_pixels_in_animation_regions": [
+      222,
+      736
+    ],
+    "changes_outside_six_animation_regions": 0
+  },
+  "battle": {
+    "army_click": [
+      320,
+      240
+    ],
+    "attack_click": [
+      448,
+      368
+    ],
+    "tactical_field": "native 16x7",
+    "command": "Next",
+    "indicator": [
+      26,
+      20
+    ],
+    "exit": "confirmed retreat",
+    "consecutive_identical_result_frames": 2
+  },
+  "map": {
+    "paired_captures": [
+      "start-map",
+      "map-castle",
+      "map-battle",
+      "save-six",
+      "six-load",
+      "alternate-eight",
+      "restored-six",
+      "save-seven",
+      "load-cancel"
+    ],
+    "exact_native_button_matches_per_frame": 6,
+    "exact_structural_edges_per_frame": 4,
+    "excluded_dynamic_footer": "324x15 at (795,1065)",
+    "restored_empty_footer_mismatches": 0
+  },
+  "reload": {
+    "sequence": "Save 6, load 6, load original 8, reload 6, save 7, cancel Load",
+    "units_before_and_after": [
+      6,
+      4
+    ],
+    "compared_army_pixels": 8192,
+    "changed_on_original_load": 1412,
+    "mismatches_after_restore": 0,
+    "dat_bytes_each": 586414,
+    "dat_raw_sha256": [
+      "1d99a19bc50bce293f2204b41ef0eaa0a66a062f875eafdafefdb6bfa3b4201a",
+      "df36f8d4df5760a40b480384b2a9701b77624dba97d3422dc71b91e72d3d5ab3"
+    ],
+    "dat_changed_bytes": 1726,
+    "changed_by_role": {
+      "terrain_frame_595_602": 81,
+      "terrain_next_frame_tick": 158,
+      "army_fact_handle": 1135,
+      "dragon_idle_phase_low_three_bits": 44,
+      "dragon_last_idle_tick": 88,
+      "building_fact_handle": 220
+    },
+    "unexpected_bytes": 0,
+    "canonical_dat_sha256": "72b378b370caad4679ee9a52e605652427918771c154f09c0d50e7531183d8b4",
+    "fac_bytes_each": 9942,
+    "fac_byte_identical": true,
+    "fac_sha256": "1a310ec3b9b7311f08fa951b20eccd452541d4de33716e6b3370e04e7c707242",
+    "comparator_sha256": "9ea03f1869db85e6d40e286cd9d1cfe816aa90a69b32f846269196a2ea84cdcf"
+  },
+  "capture_sha256": {
+    "eight-selected": "059a1b9056d5e084a3aef26558d687b09ec7cc186b947ce80f4ea5607db4c231",
+    "wolveshir-b": "8a871100d8241dac3fd79174482c19648d62bbbb89cfbe06c37af81f060c6863",
+    "click-back": "9481bd8c811d8d53e4eecbed07c84bb51543eb549233d8fe1892ee22c37a8574",
+    "next-after": "8fcfe01aa845b6b086621faef96db7155c513e759526e8ab9929fc8a40c5e62c",
+    "retreat-result-b": "409e7eb017abf86d81fe0dac2c4706964619a81849284fc027c689ef3c47f616",
+    "start-map-b": "e2a80f6a3f0fa2bb9d9730bf3c647a1d8acd602ad59187ceb6cbf593a4ebc654",
+    "map-castle-b": "6ecf1c30ba72d355ceec5cf3debdeff68448db44b56904376db694dc93d06ba8",
+    "map-battle-b": "d706e87ad29ff065b2b6b7f31dfabbe877afad7a4c3f90732e7552c980c668ab",
+    "save-six-b": "21c948cdfd0a00b031f0d46d8dd77d4f771d2c612b855f1479dbfbb5632a2fd6",
+    "six-load-b": "90b20e74a34dbbf055d53accac1c6ede11c8d2bf8f2383afaf261b7ae0378af1",
+    "alternate-eight-b": "b6c657aa8cfa82453c4c4ec8c2f8b0c47ae79336dbc928e8db0f3e269ce546e4",
+    "restored-six-b": "2a67060850e98ce1de1bca04ae675ce67c865bf520ffd2da2b58a53da9fa9fea",
+    "save-seven-b": "3b3a0c321e53c55683fa5106d6e2c9972f4f30a9a23691cad7663406abad5f49",
+    "load-cancel-b": "ae60519363ba0d8828bfc4d606d8dc8c167046cf3eacffdb7bb35512e55235e9"
+  },
+  "validation_only": true,
+  "physical_windows_input_verified": false,
+  "stable_promotion": false
+}
