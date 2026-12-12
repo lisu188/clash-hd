@@ -2,6 +2,24 @@
 
 This file intentionally contains only source-level project state.
 
+## Complete HD 1920×1080 playtest on 2026-12-12
+
+The **Expanded tactical battle** option now builds `0a61fbbd`. On a private
+Wine/Xvfb display with the installed GOG wrapper and audio disabled, virtual
+clicks opened the centered Load list, entered Wolveshir and returned via the
+displayed Back button. The castle animations stayed inside the centered scene.
+An army attacked, advanced through a tactical command and retreated. All six
+map buttons and four borders matched after the castle, retreat, both saves,
+reload and canceling Load. The border check excludes the changing tooltip.
+
+Loading the original slot put six units back at the starting position.
+Reloading the post-battle save restored four at the new position. All 8,192
+checked pixels matched. The next save preserved the game state. Only runtime
+handles and animation fields differed in the DAT files. The FAC files matched
+byte for byte. This automated playtest covers one experimental selection.
+Physical Windows input and stable promotion remain separate.
+[Playtest and launcher hashes](../../reports/completehd-1080-virtual-playtest-20261212.json)
+
 ## Selected HD runtime checks on 2026-12-04
 
 On the Classic 1920×1080 candidate, the presenting diagnostic proxy showed
@@ -85,7 +103,7 @@ and a failed read that discarded four stale words on an isolated Wine display.
 [castle return](../../reports/battle-completehd-mouse-castle-map-20261204.json) and
 [mouse reads](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json).
 
-Complete HD's 1920×1080 tactical selection now builds `31e2078d`. In a
+An earlier Complete HD 1920×1080 tactical build was `31e2078d`. In a
 hidden native run, retreat and a visit to Peasants returned all six
 buttons to the DirectDraw primary. Both sampled frames matched the four
 border bands and footer. The 51 differing map pixels belonged to two
