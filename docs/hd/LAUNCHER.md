@@ -102,7 +102,24 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
 Select **Complete HD**, **1920×1080** and **Expanded tactical battle**, then
-choose **Play** for the experimental build `0a61fbbd`. It centers the startup
+choose **Play** for the experimental build `543240de`. When you select an
+army, the bottom panel shows its name and action points. The dark segment
+shows remaining points and the red segment shows points spent. The panel
+uses the original textured background. [Original and HD comparison](../../reports/completehd-army-footer-20261212.json)
+
+Save, Load and
+battle dialogs are centered in the window. The battlefield is centered
+between the left frame and the right sidebar. The map menu opens at the top
+center. Press **M** to show or hide the minimap in the upper-right corner.
+A click inside the minimap moves the camera. The globe button controls map
+mode. [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
+
+The earlier build `87106382` remains selectable by the exact stage ending
+in `-savereturn-centered-validation`. It can show a black caption background
+and draw the AP meter over the terrain.
+
+Build `0a61fbbd` remains selectable by its exact stage ending
+in `-castleoverlays-savereturn-validation`. It centers the startup
 save rows and castle animations, aligns the castle Back button with its click
 area and redraws the map when Save or a canceled Load closes. The standalone
 launcher prepared the same executable, wrapper and configuration used for the

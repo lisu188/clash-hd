@@ -61,6 +61,10 @@ jobs:
           python -B tools/test_battle_hd_complete_natural_exit.py -v
           python -B tools/test_battle_hd_complete_castle_overlays.py -v
           python -B tools/test_battle_hd_complete_save_return.py -v
+          python -B tools/test_complete_center_slots.py -v
+          python -B tools/test_complete_center_field.py -v
+          python -B tools/test_battle_hd_complete_center.py -v
+          python -B tools/test_battle_hd_complete_army.py -v
           python -B tools/test_battle_hd_edge_input.py BattleSelection.test_selected_stage_and_isolated_directory
       - name: Verify the shared launcher and selected qualification report
         run: |

@@ -2,9 +2,40 @@
 
 This file intentionally contains only source-level project state.
 
+## Complete HD army footer at 1920×1080 on 2026-12-12
+
+**Expanded tactical battle** now builds `543240de`. The original game saves
+a textured background before drawing a caption. HD captured a blank primary
+surface instead. The four map callers now read the validated frame in
+memory. The army AP meter and its cursor bounds move with the caption.
+
+Two muted original 640×480 sessions and one muted HD session used the same
+isolated saves. All 4,860 footer pixels matched in 17 comparisons, including
+full and partial AP, terrain, and returns from Wolveshir and an army battle.
+The standalone launcher reproduced the candidate and probe. Building attacks,
+low morale and physical Windows input remain unverified. The stable stage
+is unchanged. [Comparison results](../../reports/completehd-army-footer-20261212.json)
+
+## Centered Complete HD at 1920×1080 on 2026-12-12
+
+The **Expanded tactical battle** option previously built `87106382`. It centers the
+in-game Save and Load scrolls, pre-battle choice, turn notice, retreat
+confirmation and result at (960, 540). The tactical board uses the center
+of the playable area at (896, 540). Its position depends on the live grid
+dimensions. The map menu stays at the top and the minimap stays at the
+upper right. Press **M** on the map to show or hide the minimap.
+
+A muted Wine/Xvfb playtest exercised the centered controls, castle return,
+a 16×7 battle and both pre- and post-battle reloads. A second session
+checked minimap movement and the M shortcut. The packaged launcher prepared
+the same binary, probe, wrapper and configuration. This evidence covers
+virtual input on one validation stage. Physical Windows input, other board
+sizes in the running game and stable promotion remain separate.
+[Centering and minimap checks](../../reports/completehd-centered-1080-20261212.json)
+
 ## Complete HD 1920×1080 playtest on 2026-12-12
 
-The **Expanded tactical battle** option now builds `0a61fbbd`. On a private
+The **Expanded tactical battle** option previously built `0a61fbbd`. On a private
 Wine/Xvfb display with the installed GOG wrapper and audio disabled, virtual
 clicks opened the centered Load list, entered Wolveshir and returned via the
 displayed Back button. The castle animations stayed inside the centered scene.
