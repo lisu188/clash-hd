@@ -1,0 +1,115 @@
+{
+  "schema": "clash_hd_army_footer_v1",
+  "date": "2026-12-12",
+  "source_commit": "8c77872263d1064b707646fdfc7d6188af651bcc",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-validation",
+  "recipe": "complete_hd_tactical_army_1080_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "871063821445a129482023288ac0239bf516cb987487898a300d3b122afac4b0",
+  "candidate_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+  "probe_sha256": "ca0dc00e00cbf228a163c8d77ec79df9f679bfcde3c1b443577f231ec169acaa",
+  "checked_edits": 8,
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "config_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+  "launcher_sha256": "36901f83068a564f7a303b35a63695174c61b7713fa1a29bcbca40f894a7d09c",
+  "selftest_sha256": "d2ec1b9c5f9cca769c7318db4fb3114dd766d9fd9186204ed90e145325fa6440",
+  "deployment_manifest_sha256": "2928328b9ee1b32ebed0207e06ae248228f660afd02ab88a7f247232b9853033",
+  "comparison_sha256": "de263b42aea2d008d8b0cf585416ea533c5359b2425313e5e56eefdf538a7161",
+  "method": "Wine 9 on private Xvfb with installed GOG wrapper, XTest input, isolated saves, disabled audio and game-window PNGs",
+  "sessions": [
+    {
+      "role": "original_full_ap",
+      "frame_count": 23,
+      "tear_suspects": 0,
+      "result_sha256": "90dbe2fee7ede87b8bc4eb09e8d9a38ce1616d95fc2a9911ad50e5d012d3cbdb",
+      "input_sha256": "debfd0e8be79405dbdf557fc55eaeaad5383836c2e94aaf8f461088de8b28450"
+    },
+    {
+      "role": "original_partial_ap",
+      "frame_count": 11,
+      "tear_suspects": 0,
+      "result_sha256": "b2cd58829b7474521d82fec3af5e613ac39524a0fc3fbe3158b17ea62d03f9f4",
+      "input_sha256": "4f8e2d0ca7143f2d68e1dedd68f1ea0d7acbbafcda868d4bc64d049a9c31d77b"
+    },
+    {
+      "role": "completehd",
+      "frame_count": 55,
+      "tear_suspects": 0,
+      "result_sha256": "7541656719ec4a9f0ae0370485cc9a4ef83845dfd31c6994c8b2238e12fd2852",
+      "input_sha256": "a7a5584dcaee0fc063c092bdbc3f68fdc329418a8b3c4dcc160f8fce8b31dd5e"
+    }
+  ],
+  "native_footer_xywh": [
+    155,
+    465,
+    324,
+    15
+  ],
+  "hd_footer_xywh": [
+    798,
+    1065,
+    324,
+    15
+  ],
+  "native_meter_xywh": [
+    363,
+    468,
+    100,
+    9
+  ],
+  "hd_meter_xywh": [
+    1006,
+    1068,
+    100,
+    9
+  ],
+  "predecessor_full_ap_footer_mismatches": 3722,
+  "matched_caption_frames": 17,
+  "pixels_per_footer": 4860,
+  "footer_mismatches": 0,
+  "action_points": [
+    {
+      "slot": 8,
+      "minimum_ap": 20,
+      "base_ap": 20,
+      "fatigue": 0,
+      "dark_columns": 100,
+      "red_columns": 0,
+      "footer_rgb_sha256": "fde55103f1c017c8d552972dc052730037f035613ce49db50ce39da3f0a42ac3"
+    },
+    {
+      "slot": 7,
+      "minimum_ap": 15,
+      "base_ap": 20,
+      "fatigue": 0,
+      "dark_columns": 75,
+      "red_columns": 25,
+      "footer_rgb_sha256": "71e145567aa0828ae58661ffee30454b1de7c1828ba51cd6af94ef3ccf5bd1bf"
+    }
+  ],
+  "matched_states": [
+    "Light infantry",
+    "Heavy infantry",
+    "Mountains",
+    "Plain",
+    "Unexplored terrain",
+    "selection after castle return",
+    "selection after battle return",
+    "selection with minimap"
+  ],
+  "checks": {
+    "map_edges": 4,
+    "action_cells": 6,
+    "selected_original_action_pixels": 12288,
+    "matching_card_pixels_per_same_save": 24576,
+    "stale_meter_pixels": 0
+  },
+  "limits": "Card comparisons use the same saves and the shared visible 384 by 64 pixels. New battle casualties can change the displayed counts. The fresh battle return compares the footer and commands only. Building attacks and low morale were not exercised in the game.",
+  "processes_closed": true,
+  "original_unchanged": true,
+  "live_saves_unchanged": true,
+  "manual_input_proof": false,
+  "promotion_ready": false
+}
