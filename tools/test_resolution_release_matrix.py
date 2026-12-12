@@ -25,14 +25,14 @@ def write(path: Path, value) -> dict:
 
 
 class SyntheticBundle:
-    def __init__(self, root: Path, manifest: dict, profile="completehd", resolution="1920x1080", *, successor=None, legacy=False):
+    def __init__(self, root: Path, manifest: dict, profile="completehd", resolution="1920x1080", *, successor=None, legacy=False, stage=None):
         self.root, self.manifest = root, manifest
         self.repo, self.external = root / "repo", root / "external"
         self.id = f"{profile}/{resolution}"
         from src.launcher import presets
         if successor is None:
             self.display = presets.resolve_plan(renderer=profile, resolution=resolution, manifest=manifest,
-                stage=manifest["profiles"][profile]["stage"] if legacy else None)
+                stage=manifest["profiles"][profile]["stage"] if legacy else stage)
         else:
             selected = matrix.VALIDATION_RECIPES[successor]
             self.display = SimpleNamespace(stage=selected["stage"], recipe_revision=successor)

@@ -92,13 +92,16 @@ def _coverage_checks(context: dict, manifest: dict) -> dict:
     profile, resolution = identity["profile"], identity["resolution"]
     config = manifest["profiles"][profile]
     features = {"minimap_viewport": profile != "classic"}
+    explicit_repair = context["recipe_selection_scope"] == "launcher_explicit_repair_recipe"
+    requested_stage = identity["stage"] if explicit_repair and matrix._latest_repair_identity(identity) else None
     try:
-        selected = presets.resolve_plan(renderer=profile, resolution=resolution, manifest=manifest)
+        selected = presets.resolve_plan(renderer=profile, resolution=resolution, stage=requested_stage, manifest=manifest)
     except ValueError:
         selected = None
     advertised = resolution in config["resolutions"]
     selection_matches = (
-        advertised and selected is not None and context["recipe_selection_scope"] == "launcher_resolved_recipe"
+        advertised and selected is not None
+        and (context["recipe_selection_scope"] == "launcher_resolved_recipe" or requested_stage is not None)
         and selected.stage == identity["stage"] and selected.recipe_revision == identity["recipe_revision"]
         and _same(config["features"], features) and _same(identity["features"], features)
         and type(selected.minimap_viewport) is bool and selected.minimap_viewport == features["minimap_viewport"]
@@ -139,8 +142,12 @@ def _hidden_lane(name: str, lanes: Any, report: dict, report_path: Path, context
     if not context:
         raise ValueError(f"{kind} replay requires freshly authenticated candidate bytes")
     identity = context["identity"]
-    if identity.get("recipe_revision") != matrix.MULTIRES_REVISION:
-        raise ValueError(f"the hidden {kind} producer supports only hd_multires_v1 successor cells")
+    # The identity was just authenticated from candidate bytes; this gate only scopes which
+    # recipe families the hidden producer serves: the hd_multires_v1 successors and their
+    # explicit latest repairs.
+    if not (identity.get("recipe_revision") == matrix.MULTIRES_REVISION or matrix._latest_repair_identity(identity)):
+        raise ValueError(f"the hidden {kind} producer supports only hd_multires_v1 successor cells "
+                         "and their latest launcher repairs")
     producer_bound = 4 * 1024 * 1024
     producer_path, producer_raw = _reference_bytes(report.get("producer"), report_path.parent,
                                                    f"{kind} producer source", maximum=producer_bound)

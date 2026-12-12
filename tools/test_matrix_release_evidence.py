@@ -27,9 +27,9 @@ PRODUCER_BYTES = (REAL_ROOT / release.PRODUCER).read_bytes()
 
 
 class Fixture(SyntheticBundle):
-    def __init__(self, root: Path, profile="classic", resolution="800x600", *, successor=None, catalog=None):
+    def __init__(self, root: Path, profile="classic", resolution="800x600", *, successor=None, catalog=None, stage=None):
         manifest = json.loads(CATALOG_BYTES if catalog is None else catalog)
-        super().__init__(root, manifest, profile, resolution, successor=successor)
+        super().__init__(root, manifest, profile, resolution, successor=successor, stage=stage)
         self.catalog_ref = write(self.repo / "src/launcher/resolutions.json", CATALOG_BYTES if catalog is None else catalog)
         self.producer_ref = write(self.repo / release.PRODUCER, PRODUCER_BYTES)
         self.index = {"schema": release.RELEASE_SCHEMA, "cell_id": self.id, "candidate": copy.deepcopy(self.spec),
@@ -86,6 +86,22 @@ class MatrixReleaseTests(unittest.TestCase):
     def fixture(self, *args, **kwargs):
         self.count += 1
         return Fixture(self.directory / f"case-{self.count}", *args, **kwargs)
+
+    def test_explicit_hd_repair_replays_only_its_own_selection(self):
+        from src.display_plan import latest_repair_stage
+        for profile in ("completehd", "modalwidgets"):
+            with self.subTest(profile=profile):
+                fixture = self.fixture(profile, "1920x1080", stage=latest_repair_stage(profile))
+                result = fixture.evaluate()
+                self.assertTrue(result["candidate_authentication_passed"], result["failures"])
+                self.assertTrue(result["lanes"]["resolution_coverage"]["passed"])
+                self.assertFalse(result["lanes"]["long_map_idle"]["passed"])
+                self.assertFalse(result["promotion_ready"])
+                identity = result["candidate_context"]["identity"]
+                self.assertEqual(identity["stage"], latest_repair_stage(profile))
+                self.assertEqual(matrix.candidate_artifact_limit(identity, "metadata"), matrix.REPAIR_METADATA_BYTES)
+                wrong = dict(identity, stage=latest_repair_stage("framed"))
+                self.assertEqual(matrix.candidate_artifact_limit(wrong, "metadata"), matrix.MAX_JSON_BYTES)
 
     def assert_blocked(self, report):
         for name in ("passed", "evidence_ready", "eligible_for_stable_promotion", "promotion_approved", "promotion_ready",

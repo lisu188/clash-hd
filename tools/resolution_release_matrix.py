@@ -39,6 +39,8 @@ MULTIRES_REVISION = "hd_multires_v1"
 MULTIRES_PRESETS = ("1024x768", "1280x720", "1280x960", "1366x768",
                     "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 MULTIRES_METADATA_BYTES = 16 * 1024 * 1024
+# Repaired map metadata retains the patch records for its predecessors.
+REPAIR_METADATA_BYTES = 128 * 1024 * 1024
 # The frozen Complete-HD-family recipes record every patch byte in their
 # sidecars; at native 800x600 the metadata is 3-4 MiB and the probe 3-7 MiB,
 # above the generic JSON bound. Each bound belongs to its recipe's own profile.
@@ -188,11 +190,18 @@ def _multires_identity(identity: dict) -> bool:
             and identity.get("stage") == evidence.STABLE_STAGE + f"-{profile}-hd-multires-validation")
 
 
+def _latest_repair_identity(identity: dict) -> bool:
+    from hd_multires_current_recipe import is_latest_identity
+    return is_latest_identity(identity.get("profile"), identity.get("resolution"),
+                              identity.get("stage"), identity.get("recipe_revision"))
+
+
 def candidate_artifact_limit(identity: dict, name: str, *, json_default=None, binary_default=None) -> int:
     """Large sidecars belong only to the multiresolution successor or a frozen recipe's own profile."""
-    if _multires_identity(identity):
+    repair = _latest_repair_identity(identity)
+    if _multires_identity(identity) or repair:
         if name == "metadata":
-            return MULTIRES_METADATA_BYTES
+            return REPAIR_METADATA_BYTES if repair else MULTIRES_METADATA_BYTES
         if name == "probe":
             return MULTIRES_PROBE_BYTES
     revision, profile = identity.get("recipe_revision"), identity.get("profile")
@@ -251,6 +260,20 @@ def _rebuild(profile: str, resolution: str, original: bytes, display, repo_root:
     if repo_root.resolve() != ROOT.resolve():
         raise ValueError("production reconstruction requires the fixed repository ROOT")
     revision = display.recipe_revision
+    identity = {"profile": profile, "resolution": resolution, "stage": display.stage, "recipe_revision": revision}
+    if _latest_repair_identity(identity):
+        import hd_multires_current_recipe as current
+        if Path(current.__file__).resolve() != (ROOT / "tools/hd_multires_current_recipe.py").resolve():
+            raise ValueError("HD repair verifier belongs to another checkout")
+        image, metadata, probe = current.rebuild(original, resolution, profile=profile)
+        if (any(metadata[key] != value for key, value in identity.items())
+                or metadata["launcher_registered"] is not True
+                or metadata["candidate_sha256"] != sha(image) or metadata["probe_sha256"] != sha(probe.encode("ascii"))):
+            raise ValueError("launcher repair reconstruction differs from its fixed identity")
+        pins = metadata["source_hashes"]
+        if not pins or _source_hashes(pins, repo_root) != pins:
+            raise ValueError("launcher repair sources differ from the reconstructed closure")
+        return {"image": image, "metadata": metadata, "probe": probe, "projection": False, "source_hashes": pins}
     validation = VALIDATION_RECIPES.get(revision)
     if validation is not None:
         if (validation["profile"] != profile or resolution not in PRESETS
@@ -457,13 +480,20 @@ def authenticate_candidate(cell_id: str, spec: Any, base: Path, manifest: dict,
         reference = spec[name]
         # A frozen recipe's own bound applies only where the launcher selects that recipe.
         legacy_bound = None if selected_hd or selected is None else LEGACY_SIDECAR_BYTES.get(selected.recipe_revision)
-        maximum = MULTIRES_METADATA_BYTES if selected_hd and name == "metadata" else None
+        maximum = REPAIR_METADATA_BYTES if selected_hd and name == "metadata" else None
         if name == "metadata" and legacy_bound is not None:
             maximum = legacy_bound
-        if name == "probe" and selected_hd and values["metadata"].get("recipe_revision") == MULTIRES_REVISION:
+        if name == "probe" and selected_hd and (
+                _multires_identity(values["metadata"]) or _latest_repair_identity(values["metadata"])):
             maximum = MULTIRES_PROBE_BYTES
         path, value = read_reference(reference, base, object_required=name == "metadata", maximum=maximum)
-        if name == "metadata" and value.get("recipe_revision") != MULTIRES_REVISION:
+        if name == "metadata" and _latest_repair_identity(value):
+            if not selected_hd or value["profile"] != profile or value["resolution"] != resolution:
+                raise ValueError("HD repair belongs to a different launcher selection")
+        elif name == "metadata" and value.get("recipe_revision") == MULTIRES_REVISION:
+            if path.stat().st_size > MULTIRES_METADATA_BYTES:
+                raise ValueError("standard HD metadata exceeds its unchanged JSON bound")
+        elif name == "metadata" and value.get("recipe_revision") != MULTIRES_REVISION:
             own = legacy_bound if value.get("recipe_revision") == getattr(selected, "recipe_revision", None) else None
             if path.stat().st_size > (own or MAX_JSON_BYTES):
                 raise ValueError("legacy candidate metadata exceeds its "
@@ -500,7 +530,12 @@ def authenticate_candidate(cell_id: str, spec: Any, base: Path, manifest: dict,
     else:
         if not advertised:
             raise ValueError("candidate preset is not advertised by the actual launcher profile")
-        if revision in PROFILE_RECIPES[profile] and revision != MULTIRES_REVISION and selected is not None and selected.recipe_revision != revision:
+        if _latest_repair_identity(metadata):
+            display = presets.resolve_plan(renderer=profile, resolution=resolution, stage=metadata["stage"], manifest=manifest)
+            if display.recipe_revision != revision or display.stage != metadata["stage"]:
+                raise ValueError("explicit launcher repair selection differs")
+            selection_scope = "launcher_explicit_repair_recipe"
+        elif revision in PROFILE_RECIPES[profile] and revision != MULTIRES_REVISION and selected is not None and selected.recipe_revision != revision:
             try:
                 display = presets.resolve_plan(renderer=profile, resolution=resolution,
                     stage=metadata.get("stage"), manifest=manifest)
@@ -545,8 +580,8 @@ def authenticate_candidate(cell_id: str, spec: Any, base: Path, manifest: dict,
         raise ValueError("candidate sources changed during authentication")
     for name, reference in refs.items():
         maximum = None
-        if revision == MULTIRES_REVISION:
-            maximum = MULTIRES_METADATA_BYTES if name == "metadata" else MULTIRES_PROBE_BYTES if name == "probe" else None
+        if name in ("metadata", "probe"):
+            maximum = candidate_artifact_limit(metadata, name, json_default=MAX_ARTIFACT_BYTES)
         read_reference(reference, base, maximum=maximum)
     identity = {"profile": profile, "stage": display.stage, "resolution": resolution,
                 "recipe_revision": display.recipe_revision, "base_sha256": sha(original),
