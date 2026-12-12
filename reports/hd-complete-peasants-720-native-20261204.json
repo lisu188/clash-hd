@@ -1,0 +1,869 @@
+{
+  "schema": "hd_guarded_peasants_scaled_primary_and_map_v1",
+  "scope": "Headless injected native castle dispatch and in-game memory input samples; hidden indexed primary and map backing.",
+  "producer_sha256": "54e55f09a02bb3ec6ffdf7c2b960afb663bff44909a60aa09d2cbea0b6d3396e",
+  "reference_composer_sha256": "a11cefecab71cee19d13d9809ffc29686e7b22631c62e7f72bddd5f317398de6",
+  "retained_retail_sources": [
+    {
+      "stage": "unchanged-retail-reference",
+      "resolution": "640x480",
+      "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "probe_sha256": "f05a74582643b3b33ab7dcfe1a5ac1adfc21df459dc1e18a4f4078e940459cfe",
+      "run": "before-cursor-367f4c677bca",
+      "local_root": "C:\\ClashTests\\hd-retail-castle-peasants-20261204-394d",
+      "receipt_sha256": "9991836940778e31b646823d20d8e4e9c82b051672777a11971d51a22bd8f8a9",
+      "capture_source_sha256": "2d30bafefc180d6416e17f2c1d826a37a7450a3f0264d41660f6621d216b69f4",
+      "commands_sha256": "f80baf3ee13d4410a8d82bf03bba9baab481ee9602af10dbfe9e02c4aa108427",
+      "palette_sha256": "5c0ca4c006ca68b19a1517aa564bede43f571150acd10aacecae58b39bcb006a",
+      "primary_index_sha256": "81f33be2432ad7e9c18d2768bd63110fd71f9fb93a5525b6cc78a1a94cd8440a",
+      "primary_png_sha256": "7f856b5b1c62c530382a2c9f87403cf8ce4ff4e6e8887c3b36e67b80f7ad25ee",
+      "native_index_sha256": "a07d41646d7503dfd357edcf8d9c067f22dfd24b20885ef04ea35722728eef25",
+      "cleanup_verified": true
+    },
+    {
+      "stage": "unchanged-retail-reference",
+      "resolution": "640x480",
+      "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "probe_sha256": "f05a74582643b3b33ab7dcfe1a5ac1adfc21df459dc1e18a4f4078e940459cfe",
+      "run": "peasants-598d08d6c482",
+      "local_root": "C:\\ClashTests\\hd-retail-castle-peasants-20261204-394d",
+      "receipt_sha256": "48b446d907be2a514103d5bc0744d27415933eedf21cc7dde0c877793e0d5ab0",
+      "capture_source_sha256": "b80caabfc7e2eb44d65a3a3e24d6fb4477cbbb43d2bb85b373e389a38a867122",
+      "commands_sha256": "000e4543a9bb6bfed5b0bb8ab504af1a6804ed1869f3cbdb7f27767706ca57a7",
+      "palette_sha256": "5c0ca4c006ca68b19a1517aa564bede43f571150acd10aacecae58b39bcb006a",
+      "primary_index_sha256": "4f007b9fc88417d5cfa88f7e5eae1a1d44b827819cfed2a95430614aed838734",
+      "primary_png_sha256": "2b2e1d0ac6ee95c104d583c68b76c05ae3ebe21b07897f5971f514d5aeca3941",
+      "native_index_sha256": "a07d41646d7503dfd357edcf8d9c067f22dfd24b20885ef04ea35722728eef25",
+      "cleanup_verified": true
+    }
+  ],
+  "matrix_lf_sha256": "ed1fbc7041b09ad879bf2d161f5d24dceb75e2d19c9ccf4b76234943fe726d7a",
+  "local_root": "C:\\ClashTests\\hd-1080-castle-peasants-successor-20261204-394d",
+  "first_present": {
+    "run": "1280x720-peasants-first-5c0115b2242c",
+    "candidate_sha256": "eed6698434bb52ccf90693854049f6818f7377e725858cd74bcadca8ccb19aff",
+    "probe_sha256": "5543b08ff9473f0d5f8f4d774350e6e3fa8ace1c1b63a6fd2f95547debc673c1",
+    "resolution": "1280x720",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-validation",
+    "capture_source_sha256": "2f53376149d75c094125f534facaf3d54bce12f9f04dec5d1d35d84f0b899558",
+    "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+    "command_sha256": "191de1e21160bfb60e169e7ecf554cb94b51fce67a0c64e1bf93a2cc67b86fec",
+    "receipt_sha256": "17a9d387d6fd16ddb0769b796492ec54e03c7c7c32bfb81587072528bdde5831",
+    "palette_sha256": "5c0ca4c006ca68b19a1517aa564bede43f571150acd10aacecae58b39bcb006a",
+    "primary_index_sha256": "613e7b32445ea1c270a9357cb2933b1b42f62e3624947deb179223252287b37d",
+    "primary_png_sha256": "7e2b48c267aa1ee5bae0413059109186e22445e21fb5e478563abe3bb4402422",
+    "primary_header_and_lock_verified": true,
+    "primary_paired": true,
+    "cleanup_verified": true,
+    "load_markers": 1,
+    "loaded_save_marker": "HDSESSION_LOADSAVE selected_arg=0 selected_global=0 accept=1 choice=5 gd=04060030",
+    "playgame_entries": 1,
+    "pixels": {
+      "center_rect": [
+        320,
+        120,
+        960,
+        600
+      ],
+      "cursor_origin": [
+        320,
+        166
+      ],
+      "retail_cursor_origin": [
+        320,
+        166
+      ],
+      "cursor_opaque_indices": 265,
+      "cursor_samples_inside_center": 265,
+      "original_before_vs_after": {
+        "pixels": 307200,
+        "different_indices": 265,
+        "difference_rect": [
+          320,
+          166,
+          349,
+          193
+        ]
+      },
+      "whole": {
+        "pixels": 921600,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "center_vs_original_before_cursor": {
+        "pixels": 307200,
+        "different_indices": 263,
+        "difference_rect": [
+          0,
+          46,
+          29,
+          73
+        ]
+      },
+      "center_with_observed_cursor": {
+        "pixels": 307200,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "edges_with_observed_cursor": {
+        "top": {
+          "pixels": 640,
+          "different_indices": 0,
+          "difference_rect": null
+        },
+        "bottom": {
+          "pixels": 640,
+          "different_indices": 0,
+          "difference_rect": null
+        },
+        "left": {
+          "pixels": 480,
+          "different_indices": 0,
+          "difference_rect": null
+        },
+        "right": {
+          "pixels": 480,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      },
+      "margins_with_observed_cursor": {
+        "top": {
+          "pixels": 153600,
+          "different_indices": 0,
+          "difference_rect": null
+        },
+        "bottom": {
+          "pixels": 153600,
+          "different_indices": 0,
+          "difference_rect": null
+        },
+        "left": {
+          "pixels": 153600,
+          "different_indices": 0,
+          "difference_rect": null
+        },
+        "right": {
+          "pixels": 153600,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      },
+      "passed": true,
+      "cursor_position_observation": "Bounding box of the first native primary minus the centered pre-cursor retail image, confirmed by every opaque retail cursor color and all remaining physical pixels."
+    },
+    "button_sprites": [
+      {
+        "origin": [
+          494,
+          293
+        ],
+        "closest": {
+          "index": 6,
+          "mismatches": 0,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          494,
+          326
+        ],
+        "closest": {
+          "index": 8,
+          "mismatches": 0,
+          "opaque_indices": 891
+        }
+      },
+      {
+        "origin": [
+          779,
+          390
+        ],
+        "closest": {
+          "index": 10,
+          "mismatches": 0,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          779,
+          443
+        ],
+        "closest": {
+          "index": 12,
+          "mismatches": 0,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          833,
+          451
+        ],
+        "closest": {
+          "index": 18,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          833,
+          485
+        ],
+        "closest": {
+          "index": 20,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          833,
+          367
+        ],
+        "closest": {
+          "index": 14,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          833,
+          401
+        ],
+        "closest": {
+          "index": 16,
+          "mismatches": 0,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          362,
+          546
+        ],
+        "closest": {
+          "index": 22,
+          "mismatches": 0,
+          "opaque_indices": 4650
+        }
+      },
+      {
+        "origin": [
+          825,
+          546
+        ],
+        "closest": {
+          "index": 24,
+          "mismatches": 0,
+          "opaque_indices": 4650
+        }
+      }
+    ],
+    "centered_native_descriptor_origins": [
+      [
+        494,
+        293
+      ],
+      [
+        494,
+        326
+      ],
+      [
+        779,
+        390
+      ],
+      [
+        779,
+        443
+      ],
+      [
+        833,
+        451
+      ],
+      [
+        833,
+        485
+      ],
+      [
+        833,
+        367
+      ],
+      [
+        833,
+        401
+      ],
+      [
+        362,
+        546
+      ],
+      [
+        825,
+        546
+      ]
+    ],
+    "quantities": [
+      {
+        "native_bounds": [
+          267,
+          343,
+          90
+        ],
+        "alignment": 2,
+        "format_va": "004ef170",
+        "quantity": [
+          50
+        ],
+        "glyph_region_vs_retail": {
+          "pixels": 1848,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      },
+      {
+        "native_bounds": [
+          444,
+          503,
+          198
+        ],
+        "alignment": 3,
+        "format_va": "004ef173",
+        "quantity": [
+          0
+        ],
+        "glyph_region_vs_retail": {
+          "pixels": 1440,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      },
+      {
+        "native_bounds": [
+          208,
+          260,
+          198
+        ],
+        "alignment": 3,
+        "format_va": "004ef0ee",
+        "quantity": [
+          0,
+          0
+        ],
+        "glyph_region_vs_retail": {
+          "pixels": 1272,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      },
+      {
+        "native_bounds": [
+          0,
+          370,
+          20
+        ],
+        "alignment": 2,
+        "format_va": "004ef0eb",
+        "quantity": [
+          100
+        ],
+        "glyph_region_vs_retail": {
+          "pixels": 8904,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      },
+      {
+        "native_bounds": [
+          548,
+          601,
+          360
+        ],
+        "alignment": 3,
+        "format_va": "004ef0f4",
+        "quantity": [
+          0
+        ],
+        "glyph_region_vs_retail": {
+          "pixels": 1296,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      },
+      {
+        "native_bounds": [
+          548,
+          601,
+          272
+        ],
+        "alignment": 3,
+        "format_va": "004ef0f7",
+        "quantity": [
+          0
+        ],
+        "glyph_region_vs_retail": {
+          "pixels": 1296,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      },
+      {
+        "native_bounds": [
+          545,
+          602,
+          30
+        ],
+        "alignment": 3,
+        "format_va": "004ef0e8",
+        "quantity": [
+          250
+        ],
+        "glyph_region_vs_retail": {
+          "pixels": 1392,
+          "different_indices": 0,
+          "difference_rect": null
+        }
+      }
+    ],
+    "list_origin": [
+      504,
+      399
+    ],
+    "list_vs_retail": {
+      "pixels": 24297,
+      "different_indices": 0,
+      "difference_rect": null
+    },
+    "passed": true
+  },
+  "manual_input": false,
+  "visible_visual": false,
+  "promotion_ready": false,
+  "map_return": {
+    "run": "1280x720-peasants-return-8310efdd0948",
+    "candidate_sha256": "eed6698434bb52ccf90693854049f6818f7377e725858cd74bcadca8ccb19aff",
+    "probe_sha256": "5543b08ff9473f0d5f8f4d774350e6e3fa8ace1c1b63a6fd2f95547debc673c1",
+    "resolution": "1280x720",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-validation",
+    "capture_source_sha256": "0f400900ce6dd5d67e2bc701e393c378e832f61fb015493343ed27510b10fe66",
+    "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+    "command_sha256": "585c8bcc20b9f3b3e0616016f8146e5f754658ad5124d7a51d6379b965006390",
+    "receipt_sha256": "effa953a0028250577c644549c729603ce69bdcbdea76603321c1ce04cce455b",
+    "palette_sha256": "7dccc08143e0e93e70430429014198db29b578a83b9b21150f81215d4d4092c2",
+    "primary_index_sha256": "4d34f5af6bf8e0c329119daa85e2f888cfa2fc7010a32c801d8d3ad84400c716",
+    "primary_png_sha256": "0a89db6de7df274522b58bfd89cfa7943646337454f91946dbaec74ad0c1b16c",
+    "primary_header_and_lock_verified": true,
+    "primary_paired": true,
+    "cleanup_verified": true,
+    "load_markers": 2,
+    "loaded_save_marker": "HDSESSION_LOADSAVE selected_arg=0 selected_global=0 accept=1 choice=5 gd=04060030",
+    "playgame_entries": 1,
+    "cursor": {
+      "origin": [
+        4,
+        570
+      ],
+      "size": [
+        29,
+        27
+      ],
+      "opaque_samples": 265,
+      "opaque_color_mismatches": 0,
+      "transparent_samples": 518,
+      "transparent_background_mismatches": 474,
+      "backing_frame_matches_original_source": true,
+      "structural_frame_after_verified_opaque_cursor": false,
+      "band_mismatches_after_verified_opaque_cursor": {
+        "top": 0,
+        "bottom": 0,
+        "left": 474,
+        "right": 0
+      },
+      "pointer_source": "five native map presentation operands before four post-return redraws; matching live cursor colors checked in the subsequently retained primary",
+      "transparent_left_samples": 493,
+      "original_unshifted_backing_origin": [
+        4,
+        450
+      ],
+      "transparent_left_mismatches_vs_unshifted_backing": 0
+    },
+    "backing": {
+      "bands": [
+        {
+          "name": "top",
+          "rectangle_inclusive": [
+            0,
+            0,
+            1279,
+            15
+          ],
+          "checked_pixels": 20480,
+          "exact_matches": 20480,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "bottom",
+          "rectangle_inclusive": [
+            0,
+            704,
+            1279,
+            719
+          ],
+          "checked_pixels": 15620,
+          "exact_matches": 15620,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "left",
+          "rectangle_inclusive": [
+            0,
+            16,
+            31,
+            703
+          ],
+          "checked_pixels": 22016,
+          "exact_matches": 22016,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "right",
+          "rectangle_inclusive": [
+            1248,
+            16,
+            1279,
+            703
+          ],
+          "checked_pixels": 22016,
+          "exact_matches": 22016,
+          "mismatches": 0,
+          "first_mismatches": []
+        }
+      ],
+      "footer": {
+        "sprite": 5,
+        "origin": [
+          475,
+          705
+        ],
+        "size": [
+          324,
+          15
+        ],
+        "checked_pixels": 4860,
+        "exact_matches": 4860,
+        "exact": true,
+        "status": "exact_background"
+      },
+      "cells": [
+        {
+          "cell": 0,
+          "origin": [
+            1056,
+            640
+          ],
+          "mismatch": 0,
+          "sprite": 0
+        },
+        {
+          "cell": 1,
+          "origin": [
+            1120,
+            640
+          ],
+          "mismatch": 0,
+          "sprite": 2
+        },
+        {
+          "cell": 2,
+          "origin": [
+            1184,
+            640
+          ],
+          "mismatch": 0,
+          "sprite": 4
+        },
+        {
+          "cell": 3,
+          "origin": [
+            1056,
+            672
+          ],
+          "mismatch": 0,
+          "sprite": 6
+        },
+        {
+          "cell": 4,
+          "origin": [
+            1120,
+            672
+          ],
+          "mismatch": 0,
+          "sprite": 8
+        },
+        {
+          "cell": 5,
+          "origin": [
+            1184,
+            672
+          ],
+          "mismatch": 0,
+          "sprite": 10
+        }
+      ],
+      "minimap": {
+        "rect": [
+          1060,
+          56,
+          1099,
+          79
+        ],
+        "pixels": 124,
+        "mismatches": 0,
+        "distinguishable_edges": true,
+        "matched": true
+      },
+      "all_four_bands": true,
+      "all_six_cells": true,
+      "passed": true
+    },
+    "primary": {
+      "bands": [
+        {
+          "name": "top",
+          "rectangle_inclusive": [
+            0,
+            0,
+            1279,
+            15
+          ],
+          "checked_pixels": 20480,
+          "exact_matches": 20480,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "bottom",
+          "rectangle_inclusive": [
+            0,
+            704,
+            1279,
+            719
+          ],
+          "checked_pixels": 15620,
+          "exact_matches": 15620,
+          "mismatches": 0,
+          "first_mismatches": []
+        },
+        {
+          "name": "left",
+          "rectangle_inclusive": [
+            0,
+            16,
+            31,
+            703
+          ],
+          "checked_pixels": 22016,
+          "exact_matches": 21279,
+          "mismatches": 737,
+          "first_mismatches": [
+            [
+              4,
+              570
+            ],
+            [
+              5,
+              570
+            ],
+            [
+              6,
+              570
+            ],
+            [
+              7,
+              570
+            ],
+            [
+              8,
+              570
+            ],
+            [
+              9,
+              570
+            ],
+            [
+              10,
+              570
+            ],
+            [
+              11,
+              570
+            ]
+          ]
+        },
+        {
+          "name": "right",
+          "rectangle_inclusive": [
+            1248,
+            16,
+            1279,
+            703
+          ],
+          "checked_pixels": 22016,
+          "exact_matches": 22016,
+          "mismatches": 0,
+          "first_mismatches": []
+        }
+      ],
+      "footer": {
+        "sprite": 5,
+        "origin": [
+          475,
+          705
+        ],
+        "size": [
+          324,
+          15
+        ],
+        "checked_pixels": 4860,
+        "exact_matches": 4860,
+        "exact": true,
+        "status": "exact_background"
+      },
+      "cells": [
+        {
+          "cell": 0,
+          "origin": [
+            1056,
+            640
+          ],
+          "mismatch": 0,
+          "sprite": 0
+        },
+        {
+          "cell": 1,
+          "origin": [
+            1120,
+            640
+          ],
+          "mismatch": 1933,
+          "sprite": 2
+        },
+        {
+          "cell": 2,
+          "origin": [
+            1184,
+            640
+          ],
+          "mismatch": 1891,
+          "sprite": 5
+        },
+        {
+          "cell": 3,
+          "origin": [
+            1056,
+            672
+          ],
+          "mismatch": 0,
+          "sprite": 6
+        },
+        {
+          "cell": 4,
+          "origin": [
+            1120,
+            672
+          ],
+          "mismatch": 2048,
+          "sprite": 8
+        },
+        {
+          "cell": 5,
+          "origin": [
+            1184,
+            672
+          ],
+          "mismatch": 2048,
+          "sprite": 10
+        }
+      ],
+      "minimap": {
+        "rect": [
+          1060,
+          56,
+          1099,
+          79
+        ],
+        "pixels": 124,
+        "mismatches": 0,
+        "distinguishable_edges": true,
+        "matched": true
+      },
+      "all_four_bands": false,
+      "all_six_cells": false,
+      "passed": false
+    },
+    "world": [
+      100,
+      100
+    ],
+    "scroll": [
+      10,
+      17
+    ],
+    "source_frame_member_sha256": "8501cbae69c35aa5a804823227bbd56fb21e84b4f1e5c0f15e4419f522c4053d",
+    "source_button_member_sha256": "511dd0aa848a8a7582139f7df9bd39ee87580c503dd9f731f3c4206f5206e620",
+    "map_png_sha256": "f4ba28f816af3dc116387c133872bf4e277cc802f305b793e75a8db45a011283",
+    "map_index_sha256": "c35b84dbf4bba4ecfbb9f590c3d72be7aacd699cf9d06f6728538af82283a6eb",
+    "native_hits": [
+      "HDINT_INCREMENT descriptor=00514840 x=494 y=293 before=0",
+      "HDINT_INCREMENT_RETURN value=1",
+      "HDINT_BACK descriptor=005149e8 x=362 y=546"
+    ],
+    "native_repeat_before_button_up": "HDINT_RELEASE_AT_REPEAT input=0 raw=78 value=1",
+    "owner_release": {
+      "phase": 0,
+      "physical": 0,
+      "native": 0,
+      "saved_render": 0,
+      "root_esp": 0,
+      "owner_tid": 0,
+      "enter_status": 1,
+      "mirror_status": 1,
+      "leave_status": 1,
+      "fault": 0,
+      "allocations": 1,
+      "frees": 1,
+      "mirrors": 5,
+      "pending_header": 0,
+      "pending_pixels": 0,
+      "native_pixels": 0,
+      "physical_pixels": 0
+    },
+    "native_return_milestones": [
+      "HDINT_FORCE_INCREMENT_SAMPLE",
+      "HDINT_FORCE_BACK_SAMPLE",
+      "HDINT_CONTROLS_RELEASED",
+      "HDINT_NATIVE_RETURN",
+      "HDCAS_FORCE_OVERVIEW_EXIT_RESULT",
+      "HDCAS_RESTORED",
+      "HDCAS_INSTALLED_FRAME_ENTER",
+      "HDCAS_INSTALLED_FRAME_PRESENT"
+    ],
+    "post_return_draws": 4,
+    "native_fallback_copies": [
+      "HDINT_GUARDED_COPY site=004188eb source=0a0efef8 size=1280x720 primary=1280x720 draw=0040ad40 mouse=4,570 rect=32,16,1247,570 destination=32,16",
+      "HDINT_GUARDED_COPY site=00418914 source=0a0efef8 size=1280x720 primary=1280x720 draw=0040ad40 mouse=4,570 rect=32,570,32,463 destination=32,570",
+      "HDINT_GUARDED_COPY site=00418952 source=0a0efef8 size=1280x720 primary=1280x720 draw=0040ad40 mouse=4,570 rect=32,570,33,463 destination=32,570",
+      "HDINT_GUARDED_COPY site=0041898d source=0a0efef8 size=1280x720 primary=1280x720 draw=0040ad40 mouse=4,570 rect=33,570,1247,463 destination=33,570",
+      "HDINT_GUARDED_COPY site=00418a73 source=0a0efef8 size=1280x720 primary=1280x720 draw=0040ad40 mouse=4,570 rect=32,463,1247,655 destination=32,463"
+    ],
+    "primary_with_original_cursor_passed": false,
+    "passed": false
+  },
+  "pixels_passed": false
+}
