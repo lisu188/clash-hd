@@ -1,0 +1,161 @@
+{
+  "schema": "clash_hd_centered_playtest_v1",
+  "date": "2026-12-12",
+  "source_commit": "d6ed92d1aefa32d3560f0ec63cf7e9b3e57f9b29",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-validation",
+  "recipe": "complete_hd_tactical_centered_1080_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "0a61fbbd0a03ba8e6a976c95955a2bf0d3a43937b5db9fdaa5a54e76bc733a5a",
+  "candidate_sha256": "871063821445a129482023288ac0239bf516cb987487898a300d3b122afac4b0",
+  "candidate_bytes": 2093056,
+  "probe_sha256": "11a60a68915f677fecc98d598fbacdf76369db7828920bf88322d35577de31ba",
+  "checked_edits": 73,
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "config_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+  "launcher_sha256": "b2f461cad306f6c80bee228c4706dcd3fdf161b9b2285e2afd3df6a4990d83ae",
+  "selftest_sha256": "790707a364309c9158c53d358c40bac7b75c6f8ded40aade48e8faac326f7294",
+  "deployment_manifest_sha256": "b364e128798ee60c37fffdb4e26cd5aa48b2f78da92b3dfaa531db7d3cfb5329",
+  "method": "Wine 9 on private Xvfb with installed GOG wrapper, XTest input, isolated saves, disabled audio and game-window PNGs",
+  "sessions": [
+    {
+      "scenario": "dialogs and field",
+      "frames": 72,
+      "tear_suspects": 0,
+      "result_sha256": "3269267bddb379030429704585736e2848494de4c52368e72ba3faaf5a177faa",
+      "input_sha256": "7016edc61d14d27431334e10166efcb3b2cfdb59b3fb87a65ea9271f1dc5b152",
+      "pixel_report_sha256": "b680fe816a6be9ebe4c54d239cfd1f3133b8e1a8f200a129750ba76000eb897a"
+    },
+    {
+      "scenario": "minimap",
+      "frames": 36,
+      "tear_suspects": 0,
+      "result_sha256": "b6091048effaf1f63f34c4df65734022c3474b8d52e718038aa7858bfa3b6ecc",
+      "input_sha256": "6341d1a238237543d5d2f9ecca50691746f6203020984c76ff56c2d6593a9aad",
+      "pixel_report_sha256": "e686bfbd567a99e281a3b776d12301e3402fefecb8e3df222d1ad1b0c814d57c"
+    }
+  ],
+  "dialog_center": [
+    960,
+    540
+  ],
+  "field": {
+    "grid": [
+      16,
+      7
+    ],
+    "origin": [
+      384,
+      316
+    ],
+    "center": [
+      896,
+      540
+    ],
+    "commands": [
+      "Next",
+      "Retreat"
+    ],
+    "identical_result_frames": 2
+  },
+  "map": {
+    "checked_return_frames": 18,
+    "edges_matching": 4,
+    "action_cells_matching": 6,
+    "excluded_dynamic_footer_xywh": [
+      798,
+      1065,
+      324,
+      15
+    ],
+    "empty_footer_mismatches_after_cancel": 0,
+    "top_tabs_x_inclusive": [
+      676,
+      1242
+    ]
+  },
+  "reload": {
+    "slots": [
+      6,
+      7
+    ],
+    "army_pixels_per_reload": 8192,
+    "mismatches": [
+      0,
+      0
+    ],
+    "retry": "One menu attempt missed. The repeat showed each selected row and restored both distinct positions."
+  },
+  "minimap": {
+    "world": [
+      100,
+      100
+    ],
+    "xywh": [
+      1674,
+      16,
+      214,
+      214
+    ],
+    "toggle": "M",
+    "pixels_identical_after_toggle": 45796,
+    "outline_ltrb_inclusive_and_white_pixel_count": [
+      [
+        1702,
+        56,
+        1761,
+        90,
+        186
+      ],
+      [
+        1790,
+        130,
+        1849,
+        164,
+        186
+      ],
+      [
+        1822,
+        190,
+        1881,
+        223,
+        184
+      ],
+      [
+        1686,
+        30,
+        1745,
+        64,
+        186
+      ],
+      [
+        1686,
+        30,
+        1745,
+        64,
+        186
+      ],
+      [
+        1802,
+        78,
+        1861,
+        112,
+        186
+      ],
+      [
+        1758,
+        90,
+        1817,
+        124,
+        186
+      ]
+    ],
+    "notes": "Pointer-clear samples. The last row of terrain clips the viewport height. Short key taps did not reliably toggle in Wine. The held shortcut did."
+  },
+  "processes_closed": true,
+  "original_unchanged": true,
+  "live_saves_unchanged": true,
+  "manual_input_proof": false,
+  "promotion_ready": false
+}
