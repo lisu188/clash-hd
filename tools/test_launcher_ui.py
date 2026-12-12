@@ -5,6 +5,7 @@ from pathlib import Path
 import os
 import sys
 import tempfile
+import threading
 import tkinter as tk
 from types import SimpleNamespace
 import unittest
@@ -27,12 +28,14 @@ class LauncherInteractionTests(unittest.TestCase):
         self.app = object.__new__(gui.LauncherApp)
         self.app._plan_valid = True
         self.app._busy = False
+        self.app._close_requested = False
         self.app.environment = SimpleNamespace(ready_to_patch=True, wrapper_dll=SimpleNamespace(passed=True),
                                                running_processes=SimpleNamespace(passed=True))
         self.app.play_button = Mock()
         self.app.prepare_button = Mock()
         self.app.status_label = Mock()
         self.app.log = Mock()
+        self.app._with_progress = lambda operation: operation(self.app.log)
         self.app.refresh_environment = Mock()
         self.app.refresh_display_plan = Mock()
         self.app.manifest = presets.load_manifest()
@@ -122,6 +125,24 @@ class LauncherInteractionTests(unittest.TestCase):
         self.app._play_sequence.assert_called_once()
         self.assertFalse(self.app._busy)
         self.launch.assert_not_called()
+
+    def test_confirmed_play_launches_the_exact_plan_after_verification(self):
+        self.app.environment.base_exe = SimpleNamespace(passed=True)
+        self.app.experimental_warned = True
+        self.app.profile_var = SimpleNamespace(get=lambda: 'framed')
+        self.app._selected_option = Mock(return_value=SimpleNamespace(is_experimental=True))
+        self.app._save_settings = Mock()
+        plan = self.app._selected_plan.return_value
+        plan.scaling_mode, plan.candidate_exe = 'integer', Path('owned/candidate.exe')
+        sequence = Mock()
+        sequence.attach_mock(self.backend.verify_launch, 'verify')
+        sequence.attach_mock(self.launch, 'launch')
+        self.app.on_play()
+        self.assertEqual([item[0] for item in sequence.mock_calls if item[0] in ('verify', 'launch')],
+                         ['verify', 'launch'])
+        self.backend.verify_launch.assert_called_once_with(plan)
+        self.launch.assert_called_once_with(plan, confirmed=True)
+        self.app._save_settings.assert_called_once()
 
     def test_apply_folders_preserves_saved_classic_resolution(self):
         self.use_folder_planner()
@@ -227,6 +248,52 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertLessEqual(self.root.winfo_width(), 735)
         self.assertLessEqual(self.root.winfo_height(), 655)
         self.assertEqual(self.app.resolution_buttons, [])
+
+    def test_preparation_keeps_tk_dispatching_and_logs_on_the_ui_thread(self):
+        release = threading.Event()
+        gui_thread = threading.get_ident()
+        def verify(progress):
+            progress('Checking candidate bytes')
+            self.assertTrue(release.wait(10))
+            return threading.get_ident()
+
+        observed = []
+        with patch.object(self.app, 'log', side_effect=lambda line: observed.append((line, threading.get_ident()))):
+            self.root.after(25, release.set)
+            worker = self.app._with_progress(verify)
+        self.assertNotEqual(worker, gui_thread)
+        self.assertEqual(observed, [('Checking candidate bytes', gui_thread)])
+        self.assertFalse(self.root.tk.getboolean(self.root.tk.call('tk', 'busy', 'status', self.root)))
+
+    def test_close_during_play_finishes_deployment_without_starting_game(self):
+        release = threading.Event()
+        started = threading.Event()
+        plan = SimpleNamespace(renderer='classic', resolution='800x600', stage='test', scaling_mode='integer')
+        backend = Mock()
+        def prepare(*args, **kwargs):
+            started.set()
+            self.assertTrue(release.wait(10))
+            return {'prepared': True}
+        backend.ensure_candidate.side_effect = prepare
+        backend.deploy_runtime_files.return_value = {'wrapper': 'copied'}
+        self.app.environment = SimpleNamespace(base_exe=SimpleNamespace(passed=True),
+                                               running_processes=SimpleNamespace(passed=True))
+        def close_when_started():
+            if not started.is_set():
+                self.root.after(20, close_when_started)
+                return
+            self.app.on_close()
+            release.set()
+        with patch.object(self.app, 'refresh_environment'), patch.object(self.app, '_backend', return_value=backend), \
+                patch.object(self.app, '_selected_plan', return_value=plan), patch.object(core, 'launch_game') as launch, \
+                patch.object(settings, 'release_lock') as unlock:
+            self.root.after(0, close_when_started)
+            self.app.on_play()
+        self.root = None  # The close handler already destroyed it.
+        backend.deploy_runtime_files.assert_called_once()
+        launch.assert_not_called()
+        unlock.assert_called_once()
+        self.assertFalse(self.app._busy)
 
     def test_missing_game_disables_create_and_play_without_claiming_readiness(self):
         self.assertIn('disabled', self.app.play_button.state())
