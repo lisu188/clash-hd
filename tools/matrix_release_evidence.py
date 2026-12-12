@@ -178,8 +178,6 @@ def _lane(name: str, ref: Any, base: Path, context: dict, manifest: dict,
           launcher_ref: dict, retained_refs: list[tuple[dict, Path]]) -> dict:
     failures, report, measured, report_path = [], {}, {}, None
     implemented = name in IMPLEMENTED_LANES
-    if not implemented:
-        failures.append(f"matrix-context source-artifact verifier is not implemented for {name}")
     try:
         report_path, _, report = _json_reference(ref, base, f"{name} lane")
         retained_refs.append((ref, base))
@@ -187,7 +185,16 @@ def _lane(name: str, ref: Any, base: Path, context: dict, manifest: dict,
             failures.append("lane schema/name does not identify the selected matrix-cell requirement")
         if not context or not _same(report.get("identity"), context["identity"]):
             failures.append("lane identity differs from the freshly authenticated matrix cell")
-        if name in soak_lanes.LANES or name in continuity_lanes.LANES:
+        if name == "geometry" and report.get("evidence_class") == "hidden_cdb_geometry" and "step" in report:
+            import matrix_map_geometry as geometry
+            if not context or not _same(report.get("identity"), context["identity"]):
+                raise ValueError("partial geometry requires an exact reconstructed candidate identity")
+            measured = geometry.replay(report, report_path, context, _reference_bytes, retained_refs)
+            for check in evidence.LANES["geometry"][1]:
+                row = measured.get(check, {})
+                if row.get("passed") is not True:
+                    failures.extend(f"{check}: {reason}" for reason in row.get("failures", ["unverified"]))
+        elif name in soak_lanes.LANES or name in continuity_lanes.LANES:
             measured = _hidden_lane(name, soak_lanes if name in soak_lanes.LANES else continuity_lanes,
                                     report, report_path, context, retained_refs, failures)
         elif implemented:
@@ -221,6 +228,10 @@ def _lane(name: str, ref: Any, base: Path, context: dict, manifest: dict,
             failures.extend(f"source-artifact check failed: {key}" for key, value in measured.items() if not value["passed"])
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError, OverflowError, RecursionError) as exc:
         failures.append(f"{type(exc).__name__}: {exc}")
+    if not implemented:
+        failures.insert(0, "Only the loaded-image and frame/footer parts of geometry have a verifier."
+                        if name == "geometry" and measured else
+                        f"matrix-context source-artifact verifier is not implemented for {name}")
     return {"lane": name, "implemented": implemented, "passed": not failures,
             "report_path": str(report_path) if report_path else None,
             "report_sha256": ref.get("sha256") if type(ref) is dict else None,
