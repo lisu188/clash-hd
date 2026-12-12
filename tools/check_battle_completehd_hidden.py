@@ -10,10 +10,12 @@ import check_battle_1080_hidden as battle
 import framed_modal_canvas_probe as modal
 from src.patcher import battle_hd_complete as recipe
 from src.patcher import battle_hd_complete_v2 as native_present
+from src.patcher import battle_hd_complete_facilities as combined
+from src.patcher import battle_hd_complete_facilities_list as combined_list
 from src.patcher.framed_modal_canvas import STATE
 
 
-def commands(run, image, meta, probe):
+def commands(run, image, meta, probe, facility="school"):
     route = battle.commands(run, "", meta)
     pe = recipe.pe
     view = pe.inspect_pe(image)
@@ -30,18 +32,18 @@ def commands(run, image, meta, probe):
     stop = f".writemem {(run/'map-return.indexed8').as_posix()} poi(poi(005202e0)+4) L?1fa400; q"
     pe._require(route.count(stop) == 1, "missing natural battle return")
     route = route.replace(stop, stop.removesuffix("q") + "r @$t19=3; r @$t15=7")
-    school = modal.ROUTES["school"]
+    destination = modal.ROUTES[facility]
     for va, expected in {
         0x40B0C8: "b8d84c540089ea",
         0x42239A: "e801eb030089f231c9b8d84c5400",
         modal.LOOP: modal.COMMON[modal.LOOP],
         modal.GATE: modal.COMMON[modal.GATE],
         modal.CALLBACK: modal.COMMON[modal.CALLBACK],
-        school.entry_va: school.entry_bytes,
-        school.branch_va: "b9" + struct.pack("<I", school.entry_va).hex(),
-        school.present_call_va: "e8"
-        + struct.pack("<i", modal.PRESENT - school.stop_va).hex()
-        + school.return_bytes,
+        destination.entry_va: destination.entry_bytes,
+        destination.branch_va: "b9" + struct.pack("<I", destination.entry_va).hex(),
+        destination.present_call_va: "e8"
+        + struct.pack("<i", modal.PRESENT - destination.stop_va).hex()
+        + destination.return_bytes,
     }.items():
         raw = bytes.fromhex(expected)
         at = view.file_offset(va - view.image_base, len(raw))
@@ -50,7 +52,7 @@ def commands(run, image, meta, probe):
         r'bp 0040b0c8 ".if ((@$t19 == 3) & (@$t15 == 7)) { .if ((poi(005202e4) == 0) | (poi(005202e0) == 0) | (poi(00532048) != 0) | (poi(005199d8) != 0040ad40)) { .echo COMPLETE_BATTLE_REJECT_MAP; q }; r @$t1=poi(005202e4)+7c6ea; .if ((by(@$t1+2)>4) | (by(@$t1)>=poi(poi(005202e4)+222e0)) | (by(@$t1+1)>=poi(poi(005202e4)+222e4))) { .echo COMPLETE_BATTLE_REJECT_OWNER; q }; r @$t16=@$tid; r @$t17=@esp-4; r @$t15=8; .echo COMPLETE_BATTLE_CASTLE_CALL; r esp=@$t17; ed @esp 0040b0c8; r eax=0; r eip=00422180 }; gc"',
         r'bp 0042239f ".if ((@$t16 == @$tid) & (@esp == (@$t17-0n56)) & (poi(@$t17) == 0040b0c8) & (poi(00526a64)==@$t1)) { .echo COMPLETE_BATTLE_CASTLE_OVERVIEW; r @$t0=4; r @$t4=@$t17; r @$t2=@$tid; gc } .else { .echo COMPLETE_BATTLE_REJECT_OVERVIEW; q }"',
     ]
-    _, legacy = modal._legacy_commands(school, 1920, 1080, 0, "existing_flags")
+    _, legacy = modal._legacy_commands(destination, 1920, 1080, 0, "existing_flags")
     for index in range(84, 89):
         va, body = legacy[index]
         lines.append(f'bp {va:08x} "{body}"')
@@ -62,7 +64,7 @@ def commands(run, image, meta, probe):
     guard = [
         f"(@$t0==9)",
         "(@$tid==@$t16)",
-        f"(@esp==(@$t6-0n{school.local_stack_bytes}))",
+        f"(@esp==(@$t6-0n{destination.local_stack_bytes}))",
         "(poi(@$t6)==0042262e)",
         f"({field('phase')}==1)",
         f"({field('owner_tid')}==@$tid)",
@@ -80,7 +82,7 @@ def commands(run, image, meta, probe):
         guard.extend(
             (f"(wo({surf})==0n{w})", f"(wo({surf}+2)==0n{h})", f"(poi({surf}+4)=={pixels})", f"({pixels}!=0)")
         )
-        copies.append(f".writemem {(run/('school-'+name+'.indexed8')).as_posix()} {pixels} L?{w*h:x}")
+        copies.append(f".writemem {(run/(facility+'-'+name+'.indexed8')).as_posix()} {pixels} L?{w*h:x}")
     guard.extend(
         (
             "(wo(0051d4c0)==0n1920)",
@@ -90,10 +92,12 @@ def commands(run, image, meta, probe):
             "(poi(poi(0051d57c)+5c)!=0)",
         )
     )
-    copies.append(f".writemem {(run/'school-primary.indexed8').as_posix()} poi(poi(0051d57c)+5c) L?1fa400")
+    copies.append(
+        f".writemem {(run/(facility+'-primary.indexed8')).as_posix()} poi(poi(0051d57c)+5c) L?1fa400"
+    )
     action = "; ".join(copies)
     lines.append(
-        f'bp {school.stop_va:08x} ".if ({" & ".join(guard)}) {{ .echo COMPLETE_BATTLE_SCHOOL_PRESENT; {action}; q }} .else {{ .echo COMPLETE_BATTLE_REJECT_SCHOOL; q }}"'
+        f'bp {destination.stop_va:08x} ".if ({" & ".join(guard)}) {{ .echo COMPLETE_BATTLE_{facility.upper()}_PRESENT; {action}; q }} .else {{ .echo COMPLETE_BATTLE_REJECT_{facility.upper()}; q }}"'
     )
     pe._require(route.endswith("\ng\n"), "missing final execution boundary")
     chunks = meta["probe_contract"]["required_chunks"]
@@ -103,6 +107,25 @@ def commands(run, image, meta, probe):
 
 FULL_PROBE_SHA256 = "2840127b9d6c9b5e04fd8b2350c36bbe2d4d1b2b7666069b86f498e0396b5ef5"
 NATIVE_PRESENT_PROBE = "040de0c7d0fc7b6fa0859a64d6d3b8538ec37be6d2bb73d96c26db008a11607b"
+
+
+COMBINED_PROBE = "60c523c45531c39a6a7e5d8e303d5794b8cc41d7293695f19e7d2b685b478d1c"
+
+
+ISSUED_COMBINATIONS = {
+    "08483c614bb81d2fe8af54ec120d57efab0e2a430d6def331125accdf35e2dee": (
+        combined,
+        recipe.install.FACILITY_PARENT_SHA256,
+        COMBINED_PROBE,
+        18182,
+    ),
+    "33d8363bf9110f9d093fd5720c7a05edb3c19ece10855835c097463284ba5859": (
+        combined_list,
+        combined_list.PARENT_SHA256,
+        "96fb5640608ea22570b1c97c43ced329628cf3d1f27c460acdcc1c53dc17cada",
+        18939,
+    ),
+}
 
 
 def retained_build(original, directory, battle_image):
@@ -145,7 +168,10 @@ def main():
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--verified-parent-directory", type=Path)
     parser.add_argument("--verified-battle-image", type=Path)
-    parser.add_argument("--native-present", action="store_true")
+    versions = parser.add_mutually_exclusive_group()
+    versions.add_argument("--native-present", action="store_true")
+    versions.add_argument("--combined-issued-directory", type=Path)
+    parser.add_argument("--facility", choices=("school", "peasants"), default="school")
     args = parser.parse_args()
     host = battle.route.host
     run = host._external(args.output)
@@ -156,20 +182,55 @@ def main():
         "unsupported output or nonpresenting proxy",
     )
     original = (host.GAME / "clash95.exe").read_bytes()
-    if args.verified_parent_directory or args.verified_battle_image:
+    if args.combined_issued_directory:
         pe._require(
-            args.verified_parent_directory and args.verified_battle_image, "both issued parents required"
+            not args.verified_parent_directory and not args.verified_battle_image,
+            "combined issue and other parent options cannot be used together",
         )
-        image, meta, probe = retained_build(
-            original, args.verified_parent_directory, args.verified_battle_image
+        folder = host._external(args.combined_issued_directory)
+        image = (folder / "candidate.exe").read_bytes()
+        probe = (folder / "probe.cdb").read_bytes().decode("ascii")
+        metadata = (folder / "candidate.json").read_bytes()
+        admission = ISSUED_COMBINATIONS.get(pe._sha(metadata))
+        pe._require(admission is not None, "unknown issued Complete HD tactical and facilities metadata")
+        stage_owner, facility_parent, expected_probe, required_chunks = admission
+        meta = json.loads(metadata)
+        pe._identity(original, stage_owner.BASE_SHA256, "retail executable")
+        pe._identity(image, stage_owner.CANDIDATE_SHA256, "issued tactical and facilities candidate")
+        pe._identity(probe.encode(), expected_probe, "combined full initial-image probe")
+        view = pe.inspect_pe(image)
+        addresses = {s.name.rstrip(b"\0"): view.image_base + s.rva for s in view.sections}
+        pe._require(
+            meta["stage"] == stage_owner.STAGE
+            and meta["recipe_revision"] == stage_owner.REVISION
+            and meta["resolution"] == stage_owner.RESOLUTION
+            and meta["candidate_sha256"] == stage_owner.CANDIDATE_SHA256
+            and meta["original_sha256"] == stage_owner.BASE_SHA256
+            and meta["probe_sha256"] == expected_probe
+            and meta["predecessor_candidate_sha256"] == facility_parent
+            and meta["battle_donor_sha256"] == recipe.framed.CANDIDATE_SHA256
+            and meta["allocation"]["code_va"] == addresses[b".hdbtl"]
+            and meta["allocation"]["state_va"] == addresses[b".hdbstat"]
+            and meta["modal_state_va"] == addresses[b".hdstate"]
+            and meta["probe_contract"]["required_chunks"] == required_chunks
+            and probe.count(meta["probe_contract"]["acceptance_marker"]) == 1,
+            "combined candidate metadata differs from authenticated images",
         )
     else:
-        image, meta, probe = recipe.build_candidate(original, "1920x1080")
-    pe._identity(probe.encode(), FULL_PROBE_SHA256, "frozen source-issued probe")
-    stage_owner = native_present if args.native_present else recipe
-    if args.native_present:
-        image, meta, probe = native_present.reissue(original, image, meta)
-        pe._identity(probe.encode(), NATIVE_PRESENT_PROBE, "physical tactical probe")
+        if args.verified_parent_directory or args.verified_battle_image:
+            pe._require(
+                args.verified_parent_directory and args.verified_battle_image, "both issued parents required"
+            )
+            image, meta, probe = retained_build(
+                original, args.verified_parent_directory, args.verified_battle_image
+            )
+        else:
+            image, meta, probe = recipe.build_candidate(original, "1920x1080")
+        pe._identity(probe.encode(), FULL_PROBE_SHA256, "frozen source-issued probe")
+        stage_owner = native_present if args.native_present else recipe
+        if args.native_present:
+            image, meta, probe = native_present.reissue(original, image, meta)
+            pe._identity(probe.encode(), NATIVE_PRESENT_PROBE, "physical tactical probe")
     host.stage_assets(args.assets, host.asset_inventory(), create=False)
     pe._require(
         battle.route.sha(args.assets / "save/0.dat") == battle.route.SAVE_SHA, "unsupported isolated slot"
@@ -178,7 +239,7 @@ def main():
     exe = run / "clash95-battle.exe"
     host._new(exe, image)
     host._new(run / "ddraw.dll", args.proxy.read_bytes())
-    host._new(run / "session.cdb", commands(run, image, meta, probe).encode("ascii"))
+    host._new(run / "session.cdb", commands(run, image, meta, probe, args.facility).encode("ascii"))
     env = dict(os.environ, CLASH_PROXY_PRESENT="0", _NT_SYMBOL_PATH=".", _NT_ALT_SYMBOL_PATH="")
     original_saves = host._live_save_hashes()
     with (run / "stdout.txt").open("xb") as stream:
@@ -190,11 +251,12 @@ def main():
         ) as job:
             job.wait(900)
     log = host._read_log(run / "battle.log")
-    stems = (*battle.STEMS, "school-native", "school-physical", "school-primary")
+    facility_stems = tuple(args.facility + "-" + layer for layer in ("native", "physical", "primary"))
+    stems = (*battle.STEMS, *facility_stems)
     captures = {}
     for name in stems:
         path = run / (name + ".indexed8")
-        size = 640 * 480 if name == "school-native" else 1920 * 1080
+        size = 640 * 480 if name == facility_stems[0] else 1920 * 1080
         if path.is_file() and path.stat().st_size == size:
             captures[name] = battle.route.sha(path)
     markers = (
@@ -211,7 +273,7 @@ def main():
         "BATTLE_HD_LIFECYCLE_MAP_REDRAW_RETURNED",
         "COMPLETE_BATTLE_CASTLE_CALL",
         "COMPLETE_BATTLE_CASTLE_OVERVIEW",
-        "COMPLETE_BATTLE_SCHOOL_PRESENT",
+        f"COMPLETE_BATTLE_{args.facility.upper()}_PRESENT",
     )
     log_lines = log.splitlines()
     seen = [
@@ -234,7 +296,7 @@ def main():
         )
     )
     battle.write_previews(run, {k: v for k, v in captures.items() if k in battle.STEMS})
-    for stem in ("school-native", "school-physical", "school-primary"):
+    for stem in facility_stems:
         if stem not in captures:
             continue
         from PIL import Image
@@ -243,13 +305,14 @@ def main():
         pe._require(len(palette) == 1024, "live palette size differs")
         pic = Image.frombytes(
             "P",
-            (640, 480) if stem == "school-native" else (1920, 1080),
+            (640, 480) if stem == facility_stems[0] else (1920, 1080),
             (run / (stem + ".indexed8")).read_bytes(),
         )
         pic.putpalette(b"".join(palette[i : i + 3] for i in range(0, 1024, 4)))
         with (run / (stem + ".png")).open("xb") as stream:
             pic.save(stream, format="PNG")
     result = dict(
+        facility=args.facility,
         stage=stage_owner.STAGE,
         recipe_revision=stage_owner.REVISION,
         resolution=recipe.RESOLUTION,

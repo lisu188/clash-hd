@@ -1,0 +1,768 @@
+{
+  "schema": "hd_castle_primary_peasants_list_1080_reference_v1",
+  "producer_sha256": "0a88a3dd0c3514ae55bc7c830cce7d495f4ecb55134898bc60ccbd0bd61a3cb9",
+  "method": "Verified same-slot hidden native first presents, paired live indexed DirectDraw pixels and attached palettes.",
+  "reference_before_cursor": {
+    "stage": "unchanged-retail-reference",
+    "resolution": "640x480",
+    "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "probe_sha256": "f05a74582643b3b33ab7dcfe1a5ac1adfc21df459dc1e18a4f4078e940459cfe",
+    "run": "before-cursor-367f4c677bca",
+    "local_root": "C:\\ClashTests\\hd-retail-castle-peasants-20261204-394d",
+    "receipt_sha256": "9991836940778e31b646823d20d8e4e9c82b051672777a11971d51a22bd8f8a9",
+    "capture_source_sha256": "2d30bafefc180d6416e17f2c1d826a37a7450a3f0264d41660f6621d216b69f4",
+    "commands_sha256": "f80baf3ee13d4410a8d82bf03bba9baab481ee9602af10dbfe9e02c4aa108427",
+    "palette_sha256": "5c0ca4c006ca68b19a1517aa564bede43f571150acd10aacecae58b39bcb006a",
+    "primary_index_sha256": "81f33be2432ad7e9c18d2768bd63110fd71f9fb93a5525b6cc78a1a94cd8440a",
+    "primary_png_sha256": "7f856b5b1c62c530382a2c9f87403cf8ce4ff4e6e8887c3b36e67b80f7ad25ee",
+    "native_index_sha256": "a07d41646d7503dfd357edcf8d9c067f22dfd24b20885ef04ea35722728eef25",
+    "cleanup_verified": true
+  },
+  "reference_after_cursor": {
+    "stage": "unchanged-retail-reference",
+    "resolution": "640x480",
+    "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "probe_sha256": "f05a74582643b3b33ab7dcfe1a5ac1adfc21df459dc1e18a4f4078e940459cfe",
+    "run": "peasants-598d08d6c482",
+    "local_root": "C:\\ClashTests\\hd-retail-castle-peasants-20261204-394d",
+    "receipt_sha256": "48b446d907be2a514103d5bc0744d27415933eedf21cc7dde0c877793e0d5ab0",
+    "capture_source_sha256": "b80caabfc7e2eb44d65a3a3e24d6fb4477cbbb43d2bb85b373e389a38a867122",
+    "commands_sha256": "000e4543a9bb6bfed5b0bb8ab504af1a6804ed1869f3cbdb7f27767706ca57a7",
+    "palette_sha256": "5c0ca4c006ca68b19a1517aa564bede43f571150acd10aacecae58b39bcb006a",
+    "primary_index_sha256": "4f007b9fc88417d5cfa88f7e5eae1a1d44b827819cfed2a95430614aed838734",
+    "primary_png_sha256": "2b2e1d0ac6ee95c104d583c68b76c05ae3ebe21b07897f5971f514d5aeca3941",
+    "native_index_sha256": "a07d41646d7503dfd357edcf8d9c067f22dfd24b20885ef04ea35722728eef25",
+    "cleanup_verified": true
+  },
+  "peasants": {
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-validation",
+    "resolution": "1920x1080",
+    "candidate_sha256": "936269f1940a29b7e4ed911c0e07c19ef5fbb70ff1e4f610a7690450f66e3abe",
+    "probe_sha256": "df7ffed8587aa99cb1eea4ab9c3db3c8ca7fb98ecead2d7dde45483fb1e072a2",
+    "run": "peasants-list-29059b9b6ca9",
+    "local_root": "C:\\ClashTests\\hd-1080-castle-peasants-successor-20261204-394d",
+    "receipt_sha256": "58d2010e5d191afd73d23f416eb9086c5aa9655f3f77a8753f70811a3f84f063",
+    "capture_source_sha256": "e9c4a08d5cb22fa14e25528ff93855014d31289630156f8e5e2789b305f9f711",
+    "commands_sha256": "fa23e23d11434afe7ec63fe21d61a42ce8bcb2d88331167e19bfbbec7ec1d7a3",
+    "palette_sha256": "5c0ca4c006ca68b19a1517aa564bede43f571150acd10aacecae58b39bcb006a",
+    "primary_index_sha256": "747093154d9ad678e4ca20c29d1c48cc3193c2e09f2fe282acceb344bc6494cc",
+    "primary_png_sha256": "aa1b9318726c9cb65f043f1fdb693426e84b8e99c66bbb1b631e1705bee7bc2b",
+    "native_index_sha256": "a07d41646d7503dfd357edcf8d9c067f22dfd24b20885ef04ea35722728eef25",
+    "cleanup_verified": true
+  },
+  "workshop": {
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-validation",
+    "resolution": "1920x1080",
+    "candidate_sha256": "123afadfc361af41c670545677a953180091da1d658c4d7b30328245f5180110",
+    "probe_sha256": "3406840373efb1f462f2bdc0f0154e019e5d09999522e29317e3a2dfeb799df2",
+    "run": "workshop-02afa1232fd3",
+    "local_root": "C:\\ClashTests\\hd-1080-castle-primary-successor-20261204-394d",
+    "receipt_sha256": "e66082474935ca3fe3987eb8953a1e7afeeafb0f8f8d18b346ada5f7784703fe",
+    "capture_source_sha256": "0b999f5dca0b055c32b3f5c23deb43ea0511429d3f0ba9a984623c2f0d8d0697",
+    "commands_sha256": "4a6a27b852a014af6180a238fa3af7a797c2bc8ef84c9f13ed4fb8f251612649",
+    "palette_sha256": "c20a684217f247df98879062c2e6e38e0624781cd49df01eef8249796b592856",
+    "primary_index_sha256": "affe9932f491a7900d5b1a0362c9af8fe432d3683477c8871ee53f084d1dbbfb",
+    "primary_png_sha256": "0c65e84e7fc75553a8050c077a9fdecc7924673013fd50b56b960dc0f56eaa2d",
+    "native_index_sha256": "1395782974a6f3e540ce1d62bc1e4225c4daf7ac2c9eb4d2fd44923fd20f7219",
+    "cleanup_verified": true
+  },
+  "reference_phases": {
+    "before": "0x0042b35e native cursor hidden, immediately before native first present",
+    "after": "0x0042b363 immediately after native first present",
+    "post_minus_pre": {
+      "total_different_indices": 265,
+      "source_cursor_opaque_indices": 265,
+      "differing_indices_inside_source_cursor": 265,
+      "outside_source_cursor": 0,
+      "difference_rect": [
+        320,
+        166,
+        349,
+        193
+      ]
+    }
+  },
+  "source_cursor": {
+    "module": "GFX/MOUSE.S32",
+    "sha256": "62ca6363e0dd8bb1395afaa7287649be95da1ad006b1abc1dd3f1fb994749f68",
+    "sprite": 2,
+    "physical_origin": [
+      320,
+      166
+    ],
+    "dimensions": [
+      29,
+      27
+    ],
+    "opaque_indices": 265
+  },
+  "peasants_comparison": {
+    "center": {
+      "pixels": 307200,
+      "different_indices": 0,
+      "difference_rect": null
+    },
+    "center_edges": {
+      "top": {
+        "pixels": 640,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "bottom": {
+        "pixels": 640,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "left": {
+        "pixels": 480,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "right": {
+        "pixels": 480,
+        "different_indices": 0,
+        "difference_rect": null
+      }
+    },
+    "raw_margins": {
+      "top": {
+        "pixels": 576000,
+        "different_indices": 265,
+        "difference_rect": [
+          320,
+          166,
+          349,
+          193
+        ]
+      },
+      "bottom": {
+        "pixels": 576000,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "left": {
+        "pixels": 307200,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "right": {
+        "pixels": 307200,
+        "different_indices": 0,
+        "difference_rect": null
+      }
+    },
+    "whole_primary_vs_retail_and_cursor": {
+      "pixels": 2073600,
+      "different_indices": 0,
+      "difference_rect": null
+    },
+    "original_controls": [
+      {
+        "origin": [
+          174,
+          173
+        ],
+        "closest": {
+          "index": 6,
+          "mismatches": 0,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          174,
+          206
+        ],
+        "closest": {
+          "index": 8,
+          "mismatches": 0,
+          "opaque_indices": 891
+        }
+      },
+      {
+        "origin": [
+          459,
+          270
+        ],
+        "closest": {
+          "index": 10,
+          "mismatches": 0,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          459,
+          323
+        ],
+        "closest": {
+          "index": 12,
+          "mismatches": 0,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          513,
+          331
+        ],
+        "closest": {
+          "index": 18,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          365
+        ],
+        "closest": {
+          "index": 20,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          247
+        ],
+        "closest": {
+          "index": 14,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          281
+        ],
+        "closest": {
+          "index": 16,
+          "mismatches": 0,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          42,
+          426
+        ],
+        "closest": {
+          "index": 22,
+          "mismatches": 0,
+          "opaque_indices": 4650
+        }
+      },
+      {
+        "origin": [
+          505,
+          426
+        ],
+        "closest": {
+          "index": 24,
+          "mismatches": 0,
+          "opaque_indices": 4650
+        }
+      }
+    ],
+    "centered_controls": [
+      {
+        "origin": [
+          814,
+          473
+        ],
+        "closest": {
+          "index": 6,
+          "mismatches": 0,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          814,
+          506
+        ],
+        "closest": {
+          "index": 8,
+          "mismatches": 0,
+          "opaque_indices": 891
+        }
+      },
+      {
+        "origin": [
+          1099,
+          570
+        ],
+        "closest": {
+          "index": 10,
+          "mismatches": 0,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          1099,
+          623
+        ],
+        "closest": {
+          "index": 12,
+          "mismatches": 0,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          1153,
+          631
+        ],
+        "closest": {
+          "index": 18,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          1153,
+          665
+        ],
+        "closest": {
+          "index": 20,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          1153,
+          547
+        ],
+        "closest": {
+          "index": 14,
+          "mismatches": 0,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          1153,
+          581
+        ],
+        "closest": {
+          "index": 16,
+          "mismatches": 0,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          682,
+          726
+        ],
+        "closest": {
+          "index": 22,
+          "mismatches": 0,
+          "opaque_indices": 4650
+        }
+      },
+      {
+        "origin": [
+          1145,
+          726
+        ],
+        "closest": {
+          "index": 24,
+          "mismatches": 0,
+          "opaque_indices": 4650
+        }
+      }
+    ],
+    "unshifted_controls": [
+      {
+        "origin": [
+          174,
+          173
+        ],
+        "closest": {
+          "index": 6,
+          "mismatches": 837,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          174,
+          206
+        ],
+        "closest": {
+          "index": 8,
+          "mismatches": 891,
+          "opaque_indices": 891
+        }
+      },
+      {
+        "origin": [
+          459,
+          270
+        ],
+        "closest": {
+          "index": 10,
+          "mismatches": 1500,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          459,
+          323
+        ],
+        "closest": {
+          "index": 12,
+          "mismatches": 1500,
+          "opaque_indices": 1500
+        }
+      },
+      {
+        "origin": [
+          513,
+          331
+        ],
+        "closest": {
+          "index": 18,
+          "mismatches": 864,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          365
+        ],
+        "closest": {
+          "index": 20,
+          "mismatches": 864,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          247
+        ],
+        "closest": {
+          "index": 14,
+          "mismatches": 864,
+          "opaque_indices": 864
+        }
+      },
+      {
+        "origin": [
+          513,
+          281
+        ],
+        "closest": {
+          "index": 16,
+          "mismatches": 837,
+          "opaque_indices": 837
+        }
+      },
+      {
+        "origin": [
+          42,
+          426
+        ],
+        "closest": {
+          "index": 22,
+          "mismatches": 4650,
+          "opaque_indices": 4650
+        }
+      },
+      {
+        "origin": [
+          505,
+          426
+        ],
+        "closest": {
+          "index": 24,
+          "mismatches": 4650,
+          "opaque_indices": 4650
+        }
+      }
+    ],
+    "live_descriptor_origins": [
+      [
+        814,
+        473
+      ],
+      [
+        814,
+        506
+      ],
+      [
+        1099,
+        570
+      ],
+      [
+        1099,
+        623
+      ],
+      [
+        1153,
+        631
+      ],
+      [
+        1153,
+        665
+      ],
+      [
+        1153,
+        547
+      ],
+      [
+        1153,
+        581
+      ],
+      [
+        682,
+        726
+      ],
+      [
+        1145,
+        726
+      ]
+    ],
+    "quantities": [
+      {
+        "native_bounds": [
+          267,
+          343,
+          90
+        ],
+        "alignment": 2,
+        "format_va": "004ef170",
+        "quantity": [
+          50
+        ],
+        "original_region": [
+          267,
+          90,
+          344,
+          114
+        ],
+        "pixels": 1848,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      {
+        "native_bounds": [
+          444,
+          503,
+          198
+        ],
+        "alignment": 3,
+        "format_va": "004ef173",
+        "quantity": [
+          0
+        ],
+        "original_region": [
+          444,
+          198,
+          504,
+          222
+        ],
+        "pixels": 1440,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      {
+        "native_bounds": [
+          208,
+          260,
+          198
+        ],
+        "alignment": 3,
+        "format_va": "004ef0ee",
+        "quantity": [
+          0,
+          0
+        ],
+        "original_region": [
+          208,
+          198,
+          261,
+          222
+        ],
+        "pixels": 1272,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      {
+        "native_bounds": [
+          0,
+          370,
+          20
+        ],
+        "alignment": 2,
+        "format_va": "004ef0eb",
+        "quantity": [
+          100
+        ],
+        "original_region": [
+          0,
+          20,
+          371,
+          44
+        ],
+        "pixels": 8904,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      {
+        "native_bounds": [
+          548,
+          601,
+          360
+        ],
+        "alignment": 3,
+        "format_va": "004ef0f4",
+        "quantity": [
+          0
+        ],
+        "original_region": [
+          548,
+          360,
+          602,
+          384
+        ],
+        "pixels": 1296,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      {
+        "native_bounds": [
+          548,
+          601,
+          272
+        ],
+        "alignment": 3,
+        "format_va": "004ef0f7",
+        "quantity": [
+          0
+        ],
+        "original_region": [
+          548,
+          272,
+          602,
+          296
+        ],
+        "pixels": 1296,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      {
+        "native_bounds": [
+          545,
+          602,
+          30
+        ],
+        "alignment": 3,
+        "format_va": "004ef0e8",
+        "quantity": [
+          250
+        ],
+        "original_region": [
+          545,
+          30,
+          603,
+          54
+        ],
+        "pixels": 1392,
+        "different_indices": 0,
+        "difference_rect": null
+      }
+    ],
+    "destination_list": {
+      "origin": [
+        824,
+        579
+      ],
+      "comparison": {
+        "pixels": 24297,
+        "different_indices": 0,
+        "difference_rect": null
+      }
+    }
+  },
+  "workshop_comparison": {
+    "center_vs_native": {
+      "pixels": 307200,
+      "different_indices": 0,
+      "difference_rect": null
+    },
+    "raw_margins": {
+      "top": {
+        "pixels": 576000,
+        "different_indices": 265,
+        "difference_rect": [
+          320,
+          166,
+          349,
+          193
+        ]
+      },
+      "bottom": {
+        "pixels": 576000,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "left": {
+        "pixels": 307200,
+        "different_indices": 0,
+        "difference_rect": null
+      },
+      "right": {
+        "pixels": 307200,
+        "different_indices": 0,
+        "difference_rect": null
+      }
+    },
+    "primary_vs_mirror": {
+      "total_different_indices": 265,
+      "source_cursor_opaque_indices": 265,
+      "differing_indices_inside_source_cursor": 265,
+      "outside_source_cursor": 0,
+      "difference_rect": [
+        320,
+        166,
+        349,
+        193
+      ]
+    },
+    "descriptor_controls": [
+      {
+        "origin": [
+          39,
+          426
+        ],
+        "closest": {
+          "index": 1,
+          "mismatches": 0,
+          "opaque_indices": 4896
+        }
+      }
+    ],
+    "original_art_edge_mismatches": {
+      "top": 0,
+      "bottom": 0,
+      "left": 0,
+      "right": 0
+    }
+  },
+  "manual_input_proof": false,
+  "endurance": false,
+  "promotion_ready": false,
+  "pixels_passed": true
+}

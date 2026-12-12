@@ -32,6 +32,32 @@ original executable also checks each button's own descriptor coordinates and
 sprite states. These software-surface observations cover rendering at the first
 present. Natural clicks and visible-wrapper composition require separate evidence.
 
+The castle-primary validation successor `123afadf` cleared the stale map on
+the workshop's actual primary. Its centered 640×480 canvas, all four edges
+and every back-arrow source index matched. The remaining 265 indices in the
+upper margin trace the native hand cursor exactly. This comparison uses two
+independently sampled phases of the original game on the same slot and castle.
+
+The next Peasants candidate, `60373387`, centers all ten button sprites and
+seven quantity fields. The original game's five-row destination list exposed a
+separate failure. The first 1080p primary still had 24,297 displaced noncursor
+indices in the margins, and 1,257 indices differed inside the centered canvas.
+The [before/after-cursor receipt](../../reports/hd-complete-castle-primary-peasants-1080-20261204.json)
+keeps the four edges, individual controls, numeric glyph regions, and the full
+2,073,600-index comparison together.
+
+The [Peasants list successor](../../src/patcher/hd_multires_complete_peasants_list.py)
+keeps the original destination-list origin aligned for drawing and hit testing.
+Each row restores its background from the original 640×480 source. The
+1920×1080 candidate `936269f1` matched all 307,200 centered indices, including
+the 267×91 destination-list region, all ten controls, seven numeric fields and
+all four edges. Its complete primary matched all 2,073,600 expected indices
+after applying the original cursor at the observed physical position. The
+[full-screen comparison](../../reports/hd-complete-peasants-list-1080-20261204.json)
+binds both original phases, the specific candidate, the palette and both
+paired primary samples. The ordinary-map action bar was absent throughout
+the cleared lower margin.
+
 ## September 2026 framed-candidate inventory
 
 Inventory and current evidence recorded 2026-09-06 for the user's request to

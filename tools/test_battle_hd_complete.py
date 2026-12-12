@@ -8,9 +8,56 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.patcher import battle_hd_complete as recipe
+from src.patcher import battle_hd_complete_facilities as combined
+from src.patcher import battle_hd_complete_facilities_list as combined_list
+from src.patcher import battle_hd_complete_v2 as native_present
 
 
 class CompleteBattle(unittest.TestCase):
+    def test_list_stage_requires_the_distinct_corrected_facilities(self):
+        self.assertEqual(combined_list.RESOLUTIONS, combined.RESOLUTIONS)
+        self.assertTrue(
+            combined_list.STAGE.startswith(combined_list.facilities.STAGE.removesuffix("-validation"))
+        )
+        self.assertNotEqual(combined_list.STAGE, combined.STAGE)
+        self.assertNotEqual(combined_list.PARENT_SHA256, recipe.install.FACILITY_PARENT_SHA256)
+        self.assertNotEqual(combined_list.CANDIDATE_SHA256, combined.CANDIDATE_SHA256)
+        self.assertEqual(combined_list.facilities.controls, combined.facilities)
+        self.assertEqual(combined_list.previous, combined)
+        with self.assertRaises(ValueError):
+            combined_list.issue(b"", b"", b"unrecognized parent", {})
+
+    @unittest.skipUnless(
+        os.environ.get("CLASH_HD_BATTLE_FACILITIES_ORIGINAL"), "explicit local original required"
+    )
+    def test_original_to_list_corrected_tactical(self):
+        original = Path(os.environ["CLASH_HD_BATTLE_FACILITIES_ORIGINAL"]).read_bytes()
+        image, meta, probe = combined_list.build_candidate(original, "1920x1080")
+        self.assertEqual(recipe.pe._sha(image), combined_list.CANDIDATE_SHA256)
+        self.assertEqual(
+            recipe.pe._sha(probe.encode()), "96fb5640608ea22570b1c97c43ced329628cf3d1f27c460acdcc1c53dc17cada"
+        )
+        self.assertEqual(meta["predecessor_candidate_sha256"], combined_list.PARENT_SHA256)
+        self.assertEqual(len(set(meta["facility_hook_vas"])), 22)
+        self.assertEqual(len(meta["allocation"]["retained_parent_sections"]), 5)
+        self.assertIn(combined_list.SOURCE, meta["source_hashes"])
+        self.assertIn(combined_list.facilities.SOURCE, meta["source_hashes"])
+        self.assertFalse(meta["manual_input_proof"] or meta["promotion_ready"])
+
+    def test_facilities_candidate_keeps_the_three_native_tactical_routes(self):
+        self.assertEqual(combined.RESOLUTIONS, ("1920x1080",))
+        self.assertTrue(combined.STAGE.startswith(combined.facilities.STAGE.removesuffix("-validation")))
+        self.assertEqual(len({recipe.STAGE, native_present.STAGE, combined.STAGE}), 3)
+        self.assertEqual(
+            len({recipe.CANDIDATE_SHA256, native_present.CANDIDATE_SHA256, combined.CANDIDATE_SHA256}), 3
+        )
+        self.assertEqual(
+            {site: target for site, _, _, target, _ in combined.physical.SITES},
+            {0x42F2F5: 0x460EA0, 0x42E4ED: 0x42CB50, 0x42E501: 0x419DC0},
+        )
+        with self.assertRaises(ValueError):
+            combined.build_candidate(b"unknown input", "1920x1080")
+
     def test_isolated_stage_and_relocation_manifests(self):
         self.assertNotEqual(recipe.STAGE, recipe.bounds.stage("completehd"))
         self.assertNotEqual(recipe.STAGE, recipe.framed.STAGE)

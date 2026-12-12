@@ -20,6 +20,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.patcher.framed_viewport import FramedViewport
 from src.patcher.complete_hd_candidate import STAGE as COMPLETE_HD_STAGE
 from src.patcher.battle_hd_framed import STAGE as BATTLE_FRAMED_STAGE
+from src.patcher.hd_multires_mouse_poll import STAGE as MOUSE_POLL_STAGE
+from src.patcher.hd_multires_complete_primary import STAGE as CASTLE_PRIMARY_STAGE
+from src.patcher.hd_multires_complete_peasants import STAGE as PEASANTS_STAGE
+from src.patcher.hd_multires_complete_peasants_list import STAGE as PEASANTS_LIST_STAGE
 from src.patcher import hd_multires_candidate as multires
 from src.display_plan import latest_repair_stage, multires_repair_stage
 
@@ -39,7 +43,8 @@ def framed_stage(stage: str | None) -> bool:
     """Select only the exact producer stage; never guess a similar suffix."""
     if stage is not None and not isinstance(stage, str):
         raise ValueError("stage must be a string")
-    if stage in (FRAMED_STAGE, COMPLETE_HD_STAGE, BATTLE_FRAMED_STAGE) or any(
+    if stage in (FRAMED_STAGE, COMPLETE_HD_STAGE, BATTLE_FRAMED_STAGE, MOUSE_POLL_STAGE,
+                 CASTLE_PRIMARY_STAGE, PEASANTS_STAGE, PEASANTS_LIST_STAGE) or any(
             stage in (multires.stage(profile), multires_repair_stage(profile), latest_repair_stage(profile))
             for profile in ("framed", "completehd", "modalwidgets")):
         return True

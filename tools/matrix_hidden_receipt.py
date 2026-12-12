@@ -4,8 +4,9 @@
 Offline only: this reads retained session reports, CDB logs, frames and saves,
 writes new files under one external output root and launches nothing.
 
-For each hd_multires_v1 successor cell it freshly authenticates the cell's
-candidate bundle from a matrix index directory. Each lane with a matrix-context
+An index directory supplies the historical hd_multires_v1 cells. A latest-map
+qualification bundle instead supplies the launcher's exact deployed file
+references for the same profile and resolution. Each lane with a matrix-context
 hidden replay (tools/matrix_soak_lanes.py, tools/matrix_continuity_lanes.py)
 takes every farm list written for that cell and lane, newest session first. A
 list is pinned as a matrix_cell_lane_evidence_v1 report and replayed; the first
@@ -226,17 +227,47 @@ def candidate_refs(index_root: Path, cell_id: str, original: Path) -> dict:
     return refs
 
 
+def current_bundle_refs(root: Path, cell_id: str, original: Path) -> tuple[dict, dict]:
+    """Resolve the four declared files without copying or replacing the launcher's artifacts."""
+    import hd_multires_qualification as qualification
+    path = matrix._plain_path(Path(root) / cell_id / "bundle.json")
+    raw = qualification.read_file(path, matrix.MAX_JSON_BYTES)
+    bundle = evidence.parse_evidence_json(raw, "current launcher bundle")
+    if (type(bundle) is not dict or set(bundle) != {"schema", "cell_id", "artifacts"}
+            or bundle["schema"] != qualification.CURRENT_SCHEMA or bundle["cell_id"] != cell_id
+            or type(bundle["artifacts"]) is not dict or set(bundle["artifacts"]) != set(qualification.ARTIFACT_NAMES)):
+        raise ValueError("exact current launcher candidate bundle, cell and four artifact references required")
+    refs = {}
+    for name, ref in bundle["artifacts"].items():
+        if (type(ref) is not dict or set(ref) != {"path", "sha256"} or type(ref["path"]) is not str
+                or not ref["path"] or type(ref["sha256"]) is not str or not evidence.SHA_RE.fullmatch(ref["sha256"])):
+            raise ValueError("current launcher artifact requires a path and SHA-256")
+        refs[name] = {"path": str(qualification.plain_path(path.parent / ref["path"])), "sha256": ref["sha256"].lower()}
+    supplied_original = qualification.plain_path(original)
+    if (Path(refs["base_executable"]["path"]) != supplied_original
+            or refs["base_executable"]["sha256"] != sha_file(supplied_original)):
+        raise ValueError("current launcher bundle must reference the selected original executable")
+    return refs, {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
 def assemble_cell(cell_id: str, index_root: Path, farm_roots: list[Path], out_root: Path,
-                  original: Path = ORIGINAL) -> dict:
+                  original: Path = ORIGINAL, *, bundle_mode: bool = False) -> dict:
     """Write one cell's lane reports, manifest and independent evaluation; return its summary."""
     folder = out_root / cell_id
     folder.mkdir(parents=True, exist_ok=False)
-    candidate = candidate_refs(index_root, cell_id, original)
+    if bundle_mode:
+        candidate, bundle_ref = current_bundle_refs(index_root, cell_id, original)
+    else:
+        candidate, bundle_ref = candidate_refs(index_root, cell_id, original), None
     launcher_path = matrix.ROOT / "src/launcher/resolutions.json"
     launcher = file_ref(launcher_path)
     manifest, _ = matrix._inventory(matrix.ROOT)
     context = matrix.authenticate_candidate(cell_id, candidate, folder, manifest, repo_root=matrix.ROOT)
     identity = context["identity"] = release.cell_identity(context, cell_id, manifest, launcher["sha256"])
+    if bundle_mode:
+        from hd_multires_current_recipe import is_latest_identity
+        if not is_latest_identity(identity["profile"], identity["resolution"], identity["stage"], identity["recipe_revision"]):
+            raise ValueError("current launcher bundle does not contain its exact latest map recipe")
     metadata_bound = matrix.candidate_artifact_limit(identity, "metadata", json_default=release.MAX_JSON_BYTES,
                                                      binary_default=release.MAX_CANDIDATE_BYTES)
     _, metadata_raw = release._reference_bytes(context["artifact_refs"]["metadata"], Path("."),
@@ -286,7 +317,11 @@ def assemble_cell(cell_id: str, index_root: Path, farm_roots: list[Path], out_ro
         "launcher_manifest": launcher, "lanes": lane_refs})
     evaluation = release.evaluate_release_manifest(Path(manifest_ref["path"]))
     evaluation_ref = _write_new(folder / "release-evaluation.json", evaluation, default=str)
-    return summarize_cell(cell_id, identity, evaluation, chosen_lists, lane_refs, manifest_ref, evaluation_ref)
+    result = summarize_cell(cell_id, identity, evaluation, chosen_lists, lane_refs, manifest_ref, evaluation_ref)
+    if bundle_ref is not None:
+        release._reference_bytes(bundle_ref, folder, "current launcher bundle", maximum=matrix.MAX_JSON_BYTES)
+        result["launcher_bundle"] = bundle_ref
+    return result
 
 
 def summarize_cell(cell_id: str, identity: dict, evaluation: dict, chosen_lists: dict, lane_refs: dict,
@@ -313,12 +348,12 @@ def summarize(cells: dict[str, dict], requested_count: int) -> dict:
 
 
 def build_receipt(index_root: Path, farm_roots: list[Path], out_root: Path, cells: Iterable[str],
-                  original: Path = ORIGINAL, source_commit: str | None = None) -> dict:
+                  original: Path = ORIGINAL, source_commit: str | None = None, *, bundle_mode: bool = False) -> dict:
     requested = tuple(dict.fromkeys(cells))
     results, errors = {}, {}
     for cell_id in requested:
         try:
-            results[cell_id] = assemble_cell(cell_id, index_root, farm_roots, out_root, original)
+            results[cell_id] = assemble_cell(cell_id, index_root, farm_roots, out_root, original, bundle_mode=bundle_mode)
         except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError) as exc:
             errors[cell_id] = f"{type(exc).__name__}: {str(exc)[:MAX_NOTE_CHARS]}"
         print(f"{cell_id}: " + (", ".join(f"{lane}={'pass' if entry['passed'] else 'FAIL'}"
@@ -328,7 +363,7 @@ def build_receipt(index_root: Path, farm_roots: list[Path], out_root: Path, cell
             "source_commit": source_commit, "builder": file_ref(Path(__file__).resolve()),
             "evaluator": file_ref(matrix.ROOT / release.PRODUCER),
             "producer": file_ref(matrix.ROOT / soak_lanes.PRODUCER),
-            "original_sha256": sha_file(original), "index_root": str(index_root),
+            "original_sha256": sha_file(original), ("bundle_root" if bundle_mode else "index_root"): str(index_root),
             "farm_roots": [str(root) for root in farm_roots], "output_root": str(out_root),
             "evidence_limits": EVIDENCE_LIMITS, "runtime_launched": False,
             "implemented_lanes": list(IMPLEMENTED_LANES),
@@ -339,8 +374,11 @@ def build_receipt(index_root: Path, farm_roots: list[Path], out_root: Path, cell
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--index-root", type=Path, required=True,
+    roots = parser.add_mutually_exclusive_group(required=True)
+    roots.add_argument("--index-root", type=Path,
                         help="matrix index directory holding <profile>/<WxH>/candidate.{exe,json,cdb}")
+    roots.add_argument("--bundle-root", type=Path,
+                       help="explicit latest launcher map recipe bundles under <profile>/<WxH>/bundle.json")
     parser.add_argument("--farm-root", type=Path, action="append", required=True,
                         help="farm directory with a lists/ folder; repeat for every farm")
     parser.add_argument("--output-root", type=Path, required=True, help="new directory under C:/ClashTests")
@@ -351,10 +389,11 @@ def main(argv: list[str] | None = None) -> int:
     cells = tuple(args.cell) if args.cell else successor_cells()
     unknown = sorted(set(cells) - set(successor_cells()))
     if unknown:
-        parser.error(f"not hd_multires_v1 successor cells: {', '.join(unknown)}")
+        parser.error(f"unknown successor cells: {', '.join(unknown)}")
     out_root = output_root(args.output_root)
     out_root.mkdir(parents=True, exist_ok=True)
-    receipt = build_receipt(args.index_root, args.farm_root, out_root, cells, args.original, args.source_commit)
+    receipt = build_receipt(args.bundle_root or args.index_root, args.farm_root, out_root, cells,
+                            args.original, args.source_commit, bundle_mode=args.bundle_root is not None)
     _write_new(out_root / "receipt.json", receipt)
     counts = receipt["cell_counts"]
     print(f"Cells assembled: {counts['assembled']}/{counts['requested']} ({counts['errors']} errors)")

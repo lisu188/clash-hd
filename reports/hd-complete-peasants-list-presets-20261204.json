@@ -1,0 +1,231 @@
+{
+  "schema": "hd_complete_peasants_list_all_presets_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-validation",
+  "source_hashes": {
+    "src/patcher/classic_all_presets_candidate.py": "29a4e16cbe649d1801317f61b0a85d968a0a8e6f37032dfe4552203f64110f26",
+    "src/patcher/complete_hd_all_presets_candidate.py": "856de49937c5d66b83a3dc7d5d22c94503fd2890147781580635eeabb7a91043",
+    "src/patcher/complete_hd_candidate.py": "e406149480e9cdf1ba0314f5e9ae735d7b587f61772afac4b0b9e7ce9fd3bd06",
+    "src/patcher/four_sided_frame.py": "433fd27fb8afda4a12f5539604f722f18bf8d37885125e30ee9cfb948926c2a9",
+    "src/patcher/framed_all_presets_candidate.py": "19aff1e4ed6ab34fe2ab209921ae1f5e950805a7b553965df0faa805939451a2",
+    "src/patcher/framed_army_composition.py": "7639e0b96bfc96d0f9c39b6c17126b376cc40e7ab37407b2a86d72bc626c511c",
+    "src/patcher/framed_army_draw.py": "6b936157da3aa652a74887b9470318a0df745c7694bda4d7ee79004a23a191e9",
+    "src/patcher/framed_army_input.py": "01a3dcc5bb584d53efd809c8fbe2303807b2bdf0e22d095bc3c3155e6c651efb",
+    "src/patcher/framed_army_viewport.py": "6f091c2655ee47392541b6d15db24346e3c26dc43158942426bc939a1e158224",
+    "src/patcher/framed_bounded_input.py": "8117232bb875b1a0f9fb179b7a77ec7325e633ce283574b7f9b8cc3d37589258",
+    "src/patcher/framed_bounded_paint.py": "981d946007b0438051dba033dce9e8e442cb7863ee49c547fbaad1e35d66cf1f",
+    "src/patcher/framed_camera.py": "f8caea185f3714a6924a4e4cb40aa049866fc7864afa41a66da1b56a93059ef8",
+    "src/patcher/framed_full_paint.py": "d496fe9eca8ebe02c34f5680aee4fe2683b4b3849d65fe5f4e5f17b4e118c91a",
+    "src/patcher/framed_input.py": "a2557f1ca7caf23a957a21bf747ac23d875b27e7706de26d463b98ae221ce810",
+    "src/patcher/framed_minimap.py": "90a345f1080f0b69107f99d1ec1687d1a28faab2e72e5daae6bee467fa31a6d7",
+    "src/patcher/framed_modal_canvas.py": "567b025520184a99f1f4f44b23a879ef9c729dcf2917dfa03a277c018cb20054",
+    "src/patcher/framed_modal_primary.py": "89020d158d7764a1a10d7ce082cd807b522637b84c0dbb01767e424b4b7f9f59",
+    "src/patcher/framed_modal_primary_text.py": "8c280d5019261c286078cefcd714d3c47ad27f36640c08521a9d9f45e95bb73c",
+    "src/patcher/framed_modal_slots.py": "9f1f840f798efda8b24683b9b2dbae78370c746bf2402ba50be113074fb6d468",
+    "src/patcher/framed_modal_widget_bounds.py": "1c248c1009f9db443ab056f57ab5bcf245bb8588598943ee751d0d13d94913cc",
+    "src/patcher/framed_presentation.py": "70619f5c25faac66a668c19f989e55a8d4e4662c24c78286e16c233cc564ab6d",
+    "src/patcher/framed_recipe.py": "559b571ce1dd83421f79a58e110cd5b6317807cd68087d7ea77f14c4f4a071b4",
+    "src/patcher/framed_viewport.py": "1d5bc64777cf01c68f587bc3fee2dc7d5024696bd6b1712dab4e6e78f78c4c42",
+    "src/patcher/hd_multires_bounded.py": "7f0ac359ca0f59c7f62dd1e11999c68f5c45f8505903be7ca44147b6b99d3341",
+    "src/patcher/hd_multires_candidate.py": "668217da5c64bbecb1ae622c6d91b0de5adff20ce339d5170d2e8aed7b2542f2",
+    "src/patcher/hd_multires_classic_bounded.py": "a6b44e1f09288a31beea095e067bad6920da184f04e9fb0f69bb27d8efa22d51",
+    "src/patcher/hd_multires_complete_peasants.py": "5704353995bc68530681141fa7213a14aa8bb5450611a5426d335b0bad3bd12c",
+    "src/patcher/hd_multires_complete_peasants_list.py": "9d48466a3a2cb803e5089aebdd1a29c2c19a48842e007c4dd197d80ddd904e17",
+    "src/patcher/hd_multires_complete_primary.py": "942fe3bcd1068e628f4cebe3a5218ebfd441aa15b4f7cdcf78fadbdb7fc662a0",
+    "src/patcher/hd_multires_complete_slots.py": "ec1c2eaaf7e398d6c7bf200f60cc637d7590f7b24869c7688b2b4f59ec0e6c0d",
+    "src/patcher/hd_multires_issuer.py": "2c812c644977936da0cc87b72914689349d25f9c8f9b35ae3520f212c8506e50",
+    "src/patcher/hd_multires_minimap_bounds.py": "9caa7879f0a8a7bcf38302cb03b99361a5c2c12ae79c42711b7dcede5d9b37db",
+    "src/patcher/hd_multires_minimap_relocation.py": "406bc97fd12350cef99996189c2d4aac13127276f9c11f11bf742e3657eff3c0",
+    "src/patcher/hd_multires_repairs.py": "183126a820d029dfac02472ff22f6d60aba289d3453d2ff62deeb4865e9be9fb",
+    "src/patcher/hd_multires_return_frame.py": "aae667ddd8c0c8d1136cb8f5f5cbb04afef88269653d4ecc1a11f37a5ee539ed",
+    "src/patcher/initial_map_paint.py": "79e6d6d180a115b2b59e98600038fa3a31707a373c0095489bb706182078ba91",
+    "src/patcher/modal_widgets_all_presets_candidate.py": "9c7abbcbb137b75ece5d45d2b13496f04a72b90bf13654af1c3c11f1015cf2fe",
+    "src/patcher/owned_modal_all_presets_emit.py": "6089243ccd79a8b312ca39dcdbdfaa2aad631637898cf8063b393db119a05f3c",
+    "src/patcher/partial_tile_clip.py": "92421c123a75bef119bfa93b438f813ec18dcb073699327cf15b7a1b884bcfad",
+    "src/patcher/partial_tile_hooks.py": "71ce9390a3018c80811a1e57b36dc47b59928cb3d9deec364e9b195f94465419",
+    "src/patcher/patch_clash95_hd.py": "38021e9a4d21bc9a8bf0c2f9b66379595509446b5177d6f91bab6f677b5e8106",
+    "src/patcher/pe_army_extension.py": "d82ce5c3fb2b0927c6ab541705eb20c4cc7d7d92c889f253f059321c8ec056fb",
+    "src/patcher/pe_extension.py": "4d66e7fa3bf17c6260fffaefc8d4e4e8da0ba76ceea7746858c52299f74d7c27",
+    "src/patcher/pe_modal_extension.py": "26dca892c289760924031dc9a752de1eecd7ecdeb6ac18f2a6949c1a3b6f233f",
+    "src/patcher/pe_modal_primary_extension.py": "7583b3ad908259213e084b1aa1ac387b600c399cd7c0c4d0f683b24da7e25e46",
+    "src/patcher/pe_modal_primary_text_extension.py": "178d6849acf65056d6be6fffca927d4c06f19e36eaca2b399dc844fc95356231",
+    "src/patcher/pe_modal_slots_extension.py": "ead0d31f14126610bef5e8f720e07bfe30805ebef33c7ab2a8565bc7b70253a1",
+    "tools/build_framed_army_candidate.py": "ec5989d86d8252c43b7a73c8b2bfd612e5050434adcbeecf58dbe47bf96d1114",
+    "tools/build_framed_candidate.py": "fbe2f2c571154312329ab23603d8de45fb8ec5fafcdfd10bad4049876dfb14bc",
+    "tools/build_framed_modal_candidate.py": "ec7c933fd9112b556636510f0b762076fc5f8c4c2e86bbc704b70f26cddf98d1",
+    "tools/build_framed_modal_primary_candidate.py": "38649d57feba9fb12694a80015284cdc6be9164b8f67f3f26fc4b99ae55eb272",
+    "tools/build_framed_modal_primary_text_candidate.py": "c71ed8c370a3a577d1709ddf8a22d97275c64f16bb7c43688fcd7376982bca9a",
+    "tools/build_framed_modal_slots_candidate.py": "dd7c856cb8f5c7481c7d65f743d86dd141ded8d661f60478fa0b8de2e1c47c73",
+    "tools/build_framed_modal_widgets_candidate.py": "2ff2b1923f4220de862e9dac46f5238db3954122c5e451e8e2a15408fd041ba6",
+    "tools/build_partial_tile_candidate.py": "363eaabfca63e435448355c406e6390e05b4151ffb928114221032c30b2cd255",
+    "tools/partial_tile_trace_probe.py": "a20512fa49cc86db67a486f9202d4efa3f9f3745005d11220bf6097661a44729"
+  },
+  "producer_sha256": "1b682bb8d2541cc51413c09c39cb6875c79124406ef01a10ef7ed45b404079ae",
+  "cpu_fixture_sha256": "37180511121c43495ca3aac5c77963969a0fbe3ab1abe8745bd4ab71ff099a16",
+  "inherited_matrix_sha256": "7e63092f5c6a690f96f407714d092d624403aa2bf5de7994d2337cafb2a16bc0",
+  "cells": [
+    {
+      "resolution": "1024x768",
+      "parent_sha256": "0cc84d553456e3f15312880a28025fe7610184fbe426a59de2ec7a3f9f13575b",
+      "candidate_sha256": "1e723a61286c4fb2a06de801a642e2874f5dd6688565c798994fbf4d063a712c",
+      "probe_sha256": "01e4d49757c7ca0905a6b8ad9434f4edb59a0a734179510e58db33766488073e",
+      "code_sha256": "7fe0fed8fcbf46c5c8f6045afd613b9c70a2e8d415e66f50ecc515db84bca22f",
+      "highlow_fields_added": 15,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        }
+      ]
+    },
+    {
+      "resolution": "1280x720",
+      "parent_sha256": "9ea2dabd378c681048022e5a9b7458d46054155facef53e734bde2e195342a8a",
+      "candidate_sha256": "14208048f643d40c3fab93d3a3b93161f690d879358d80e95f3d504f442911da",
+      "probe_sha256": "1a9d05ae039fcce75aa02837676c598c73d4830b1ec8c4b266639112b1a09f76",
+      "code_sha256": "8a0f554376a728011198cc02a137de3f8deecc97e51758ecf178ec9313e41d8a",
+      "highlow_fields_added": 15,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        }
+      ]
+    },
+    {
+      "resolution": "1280x960",
+      "parent_sha256": "7ae6151e1fb380da271f2c715a10b6ca7b5b091e7dd375f0901bc6bcb67240c5",
+      "candidate_sha256": "af157fbca56fb3a0cffa7f9f522b25cce2a81cd93e3342dbb79bfbaac0f8c38b",
+      "probe_sha256": "99273e8dbb5b440628fb82797fb3b306f64f0f4afe4d39147a6ab5c56e792f8c",
+      "code_sha256": "9119d0da3ae109ede148529ba7e22ed1e784058354352990fc566f6e20551db3",
+      "highlow_fields_added": 15,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        }
+      ]
+    },
+    {
+      "resolution": "1366x768",
+      "parent_sha256": "e6f8002a11c0ce9be225db764336039afd6ce619e4f068eda7e83d995ad5fc39",
+      "candidate_sha256": "2e26e629fa82a79eecb243bbdddb9dde074e41cb3745a0252cf217dbeda17a8f",
+      "probe_sha256": "375b713d66596b63e2de2e538a592047a735f97f0e69841d1801384af0bafc53",
+      "code_sha256": "adc0eccc7b409fcd079596a01a9043ff49c85df99d43e1de70c85186bd95c91c",
+      "highlow_fields_added": 15,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        }
+      ]
+    },
+    {
+      "resolution": "1920x1080",
+      "parent_sha256": "603733877f6f92d6fbdf82b71db00f711789b783137422705c22af84e0b0cac6",
+      "candidate_sha256": "936269f1940a29b7e4ed911c0e07c19ef5fbb70ff1e4f610a7690450f66e3abe",
+      "probe_sha256": "df7ffed8587aa99cb1eea4ab9c3db3c8ca7fb98ecead2d7dde45483fb1e072a2",
+      "code_sha256": "cd793973e7b77f92059d5a397707b7c2f5014786c58d52423f8be34b0ecdcbb2",
+      "highlow_fields_added": 15,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        }
+      ]
+    },
+    {
+      "resolution": "2560x1440",
+      "parent_sha256": "cbe6d9acd16713ff7046d3bf05727985c9228aa73dfa13a83de2bbc989466608",
+      "candidate_sha256": "695dd9829b917a236644211394a98eeeda7b2f6056a003427568829e2c59a6ea",
+      "probe_sha256": "c7c0ee1823a7ea3174f9a5c1eb1a1d53f8b442d342cfbee9fadf3cea53a26055",
+      "code_sha256": "03a9ef1a2d9fd38a9578cf582527524e1bdd87bdb90a6c8ae85de70fb2bb93dd",
+      "highlow_fields_added": 15,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        }
+      ]
+    },
+    {
+      "resolution": "3440x1440",
+      "parent_sha256": "750ecad7bac422abda9fbf923dba84b2e717dfe82448be4484a2c63b91c7d1de",
+      "candidate_sha256": "f8a9a2f838faa548bcd51cd939eb8d34772c3ee1428bff475655b6c377e99133",
+      "probe_sha256": "1434556af6e0e35dcf22786d092b00cb785d91ba4b7b29120cb84ae4a311c4af",
+      "code_sha256": "53a817fbb4d50614937470cb81ff4105061bb638cc3378905568bd5cae133050",
+      "highlow_fields_added": 15,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        }
+      ]
+    },
+    {
+      "resolution": "3840x2160",
+      "parent_sha256": "93daf4aff81ac8c18d9bc074b5af667a6408f4793e7e0b6d0445b7c499e0d4a6",
+      "candidate_sha256": "02613c1ed2192437863542e2d782a544b5f69914e9aabe762308aa77f774a30c",
+      "probe_sha256": "fcda22f3c782babc7c6df0ce3619f9f553e5df816dcff6e6b3ca90cf7120bc39",
+      "code_sha256": "828e5a2b58a93f50df416a84b0aebc45f3d6e53880f6e137244ad6a0deffba0d",
+      "highlow_fields_added": 15,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 3
+        }
+      ]
+    }
+  ],
+  "native_process_launched": false,
+  "manual_input": false,
+  "promotion_ready": false
+}

@@ -1,0 +1,254 @@
+{
+  "schema": "hd_complete_castle_primary_peasants_all_presets_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "primary_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-validation",
+  "peasants_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-validation",
+  "cells": [
+    {
+      "resolution": "1024x768",
+      "bounds_candidate_sha256": "f2fe1a0eea1b072af93f011c8cf19c83428f95f7cc43245f08046a0d130b10aa",
+      "primary_candidate_sha256": "76cdaa8714f0e77255919c2f08d0ad91e546b84faad5965b7443eddc84bb2ada",
+      "primary_probe_sha256": "e9c7367d37e4b596e878659bffe2d57874c3b7c251c3fb7f76cf03db0fa71b20",
+      "peasants_candidate_sha256": "0cc84d553456e3f15312880a28025fe7610184fbe426a59de2ec7a3f9f13575b",
+      "peasants_probe_sha256": "942e3f931646cfe882093fac831a3f494163dee805881f24ce5f8a584aea7b60",
+      "section_count": 12,
+      "primary_highlows": 47,
+      "peasants_highlows": 97,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        }
+      ]
+    },
+    {
+      "resolution": "1280x720",
+      "bounds_candidate_sha256": "10857a800dcb5d6458ef3329a0a451298a2c14d4c7e33cb0866427ea07cecccb",
+      "primary_candidate_sha256": "5c1b0a46dfc80227bde5c4cbd1ab8cce38ad0f82f15096f4b7392eeb4bb24181",
+      "primary_probe_sha256": "2a73dd12a357c3494f37a28b8e7dadb0abe522f9f52c79a03e794ed5f267ee7e",
+      "peasants_candidate_sha256": "9ea2dabd378c681048022e5a9b7458d46054155facef53e734bde2e195342a8a",
+      "peasants_probe_sha256": "94e8019d3422bf9f7b83d21071af4d5e89cf01fb1319f12fed30314e3bcca2bb",
+      "section_count": 12,
+      "primary_highlows": 47,
+      "peasants_highlows": 97,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        }
+      ]
+    },
+    {
+      "resolution": "1280x960",
+      "bounds_candidate_sha256": "a36f608940a97b952755f93ea14d46e774db8c76a164463618054f215769fb00",
+      "primary_candidate_sha256": "226e54707279f622bcc870770c6d3842efa4745ea3e5003c9635801e631b9110",
+      "primary_probe_sha256": "5d5dd79b0f13c47156c95d37547bf30601dd0d90e25002c7aeb2d568608fe2a0",
+      "peasants_candidate_sha256": "7ae6151e1fb380da271f2c715a10b6ca7b5b091e7dd375f0901bc6bcb67240c5",
+      "peasants_probe_sha256": "503682f9c8ea7d3bb583db66264858261cb19eb03bdb9d69adb4e7a22ef6165e",
+      "section_count": 12,
+      "primary_highlows": 47,
+      "peasants_highlows": 97,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        }
+      ]
+    },
+    {
+      "resolution": "1366x768",
+      "bounds_candidate_sha256": "12bc6b75cdb45d3d8d094248fb516c0db7428f9ea89c52144f0c1d5c4cb46407",
+      "primary_candidate_sha256": "76e0e74ec1aa48213a94b4ce134e1fa4b29bbdfd8136d5e7e0b759fbbc76f8ba",
+      "primary_probe_sha256": "f47c1a46e8af0e757542f7c53fa630baa44751734cecec76c0249302f7851115",
+      "peasants_candidate_sha256": "e6f8002a11c0ce9be225db764336039afd6ce619e4f068eda7e83d995ad5fc39",
+      "peasants_probe_sha256": "349d2122ccce1e1c92a516fda0271e9bb0d168f5d33a78134477599310ce6f29",
+      "section_count": 12,
+      "primary_highlows": 47,
+      "peasants_highlows": 97,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        }
+      ]
+    },
+    {
+      "resolution": "1920x1080",
+      "bounds_candidate_sha256": "48e2aa4635896b87f3b66101213cc67c0e971a46dbb8136a7411d04104b64216",
+      "primary_candidate_sha256": "123afadfc361af41c670545677a953180091da1d658c4d7b30328245f5180110",
+      "primary_probe_sha256": "3406840373efb1f462f2bdc0f0154e019e5d09999522e29317e3a2dfeb799df2",
+      "peasants_candidate_sha256": "603733877f6f92d6fbdf82b71db00f711789b783137422705c22af84e0b0cac6",
+      "peasants_probe_sha256": "86f3ff727aae3131320e7c09bc00bacf65a4e9b8a5c007d7a30a80a9984c9001",
+      "section_count": 12,
+      "primary_highlows": 47,
+      "peasants_highlows": 97,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        }
+      ]
+    },
+    {
+      "resolution": "2560x1440",
+      "bounds_candidate_sha256": "11fbd2a272fdf6fe8f84cae9fff08fde8e9b7913bcec4e98f6af48891c3fde0c",
+      "primary_candidate_sha256": "107fd5fee540fb4917b7a1279c5fd254392a6338e9b2b9bd31e9ab8d118b008c",
+      "primary_probe_sha256": "9de55f23e459f59a8c23e3335bc43db2564cba58d8391d6bbc7f2be9b6e847d7",
+      "peasants_candidate_sha256": "cbe6d9acd16713ff7046d3bf05727985c9228aa73dfa13a83de2bbc989466608",
+      "peasants_probe_sha256": "16942101e9631316fba5a3208ccc228d89b8b50ccb38af114160f894f70b2bd8",
+      "section_count": 12,
+      "primary_highlows": 47,
+      "peasants_highlows": 97,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        }
+      ]
+    },
+    {
+      "resolution": "3440x1440",
+      "bounds_candidate_sha256": "6536084a3a1403a85784f85b0ec4f060f1847facbc792578c9e6be5c39d349dc",
+      "primary_candidate_sha256": "fed5651e4843caab540df0e8efc5e21aaeb5e60f64f991f751c43047aae13f49",
+      "primary_probe_sha256": "651ab02ab744812f72af4b6b8f09d81556ba9b9940a2c8e07cc9d713c235011f",
+      "peasants_candidate_sha256": "750ecad7bac422abda9fbf923dba84b2e717dfe82448be4484a2c63b91c7d1de",
+      "peasants_probe_sha256": "a50e24d1503ad9ac7d94ce9412273cbf5adcc264ac7b7affe77a374b935f0a0b",
+      "section_count": 12,
+      "primary_highlows": 47,
+      "peasants_highlows": 97,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        }
+      ]
+    },
+    {
+      "resolution": "3840x2160",
+      "bounds_candidate_sha256": "fbff8683f24c760de9c72009ee23ab7ae1e31658abb1eab5e750072193ce1a42",
+      "primary_candidate_sha256": "94e564226f5dd97ca9f64a8c4121a2c6b69d39411127c64b9deefc0a482a4a1b",
+      "primary_probe_sha256": "1cb172539181accf52ffaf459531978adeb37a81218148e3ffde969115d2d27e",
+      "peasants_candidate_sha256": "93daf4aff81ac8c18d9bc074b5af667a6408f4793e7e0b6d0445b7c499e0d4a6",
+      "peasants_probe_sha256": "f9ec3edd466316904542de6acd1fc25c3dc2cbabf32c21a13724ac52f5344d93",
+      "section_count": 12,
+      "primary_highlows": 47,
+      "peasants_highlows": 97,
+      "cases": [
+        {
+          "load_delta": 0,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        },
+        {
+          "load_delta": 196608,
+          "original_register_and_argument_cases_passed": true,
+          "checked_native_hooks": 19
+        }
+      ]
+    }
+  ],
+  "source_hashes": {
+    "src/patcher/classic_all_presets_candidate.py": "29a4e16cbe649d1801317f61b0a85d968a0a8e6f37032dfe4552203f64110f26",
+    "src/patcher/complete_hd_all_presets_candidate.py": "856de49937c5d66b83a3dc7d5d22c94503fd2890147781580635eeabb7a91043",
+    "src/patcher/complete_hd_candidate.py": "e406149480e9cdf1ba0314f5e9ae735d7b587f61772afac4b0b9e7ce9fd3bd06",
+    "src/patcher/four_sided_frame.py": "433fd27fb8afda4a12f5539604f722f18bf8d37885125e30ee9cfb948926c2a9",
+    "src/patcher/framed_all_presets_candidate.py": "19aff1e4ed6ab34fe2ab209921ae1f5e950805a7b553965df0faa805939451a2",
+    "src/patcher/framed_army_composition.py": "7639e0b96bfc96d0f9c39b6c17126b376cc40e7ab37407b2a86d72bc626c511c",
+    "src/patcher/framed_army_draw.py": "6b936157da3aa652a74887b9470318a0df745c7694bda4d7ee79004a23a191e9",
+    "src/patcher/framed_army_input.py": "01a3dcc5bb584d53efd809c8fbe2303807b2bdf0e22d095bc3c3155e6c651efb",
+    "src/patcher/framed_army_viewport.py": "6f091c2655ee47392541b6d15db24346e3c26dc43158942426bc939a1e158224",
+    "src/patcher/framed_bounded_input.py": "8117232bb875b1a0f9fb179b7a77ec7325e633ce283574b7f9b8cc3d37589258",
+    "src/patcher/framed_bounded_paint.py": "981d946007b0438051dba033dce9e8e442cb7863ee49c547fbaad1e35d66cf1f",
+    "src/patcher/framed_camera.py": "f8caea185f3714a6924a4e4cb40aa049866fc7864afa41a66da1b56a93059ef8",
+    "src/patcher/framed_full_paint.py": "d496fe9eca8ebe02c34f5680aee4fe2683b4b3849d65fe5f4e5f17b4e118c91a",
+    "src/patcher/framed_input.py": "a2557f1ca7caf23a957a21bf747ac23d875b27e7706de26d463b98ae221ce810",
+    "src/patcher/framed_minimap.py": "90a345f1080f0b69107f99d1ec1687d1a28faab2e72e5daae6bee467fa31a6d7",
+    "src/patcher/framed_modal_canvas.py": "567b025520184a99f1f4f44b23a879ef9c729dcf2917dfa03a277c018cb20054",
+    "src/patcher/framed_modal_primary.py": "89020d158d7764a1a10d7ce082cd807b522637b84c0dbb01767e424b4b7f9f59",
+    "src/patcher/framed_modal_primary_text.py": "8c280d5019261c286078cefcd714d3c47ad27f36640c08521a9d9f45e95bb73c",
+    "src/patcher/framed_modal_slots.py": "9f1f840f798efda8b24683b9b2dbae78370c746bf2402ba50be113074fb6d468",
+    "src/patcher/framed_modal_widget_bounds.py": "1c248c1009f9db443ab056f57ab5bcf245bb8588598943ee751d0d13d94913cc",
+    "src/patcher/framed_presentation.py": "70619f5c25faac66a668c19f989e55a8d4e4662c24c78286e16c233cc564ab6d",
+    "src/patcher/framed_recipe.py": "559b571ce1dd83421f79a58e110cd5b6317807cd68087d7ea77f14c4f4a071b4",
+    "src/patcher/framed_viewport.py": "1d5bc64777cf01c68f587bc3fee2dc7d5024696bd6b1712dab4e6e78f78c4c42",
+    "src/patcher/hd_multires_bounded.py": "7f0ac359ca0f59c7f62dd1e11999c68f5c45f8505903be7ca44147b6b99d3341",
+    "src/patcher/hd_multires_candidate.py": "668217da5c64bbecb1ae622c6d91b0de5adff20ce339d5170d2e8aed7b2542f2",
+    "src/patcher/hd_multires_classic_bounded.py": "a6b44e1f09288a31beea095e067bad6920da184f04e9fb0f69bb27d8efa22d51",
+    "src/patcher/hd_multires_complete_peasants.py": "5704353995bc68530681141fa7213a14aa8bb5450611a5426d335b0bad3bd12c",
+    "src/patcher/hd_multires_complete_primary.py": "942fe3bcd1068e628f4cebe3a5218ebfd441aa15b4f7cdcf78fadbdb7fc662a0",
+    "src/patcher/hd_multires_complete_slots.py": "ec1c2eaaf7e398d6c7bf200f60cc637d7590f7b24869c7688b2b4f59ec0e6c0d",
+    "src/patcher/hd_multires_issuer.py": "2c812c644977936da0cc87b72914689349d25f9c8f9b35ae3520f212c8506e50",
+    "src/patcher/hd_multires_minimap_bounds.py": "9caa7879f0a8a7bcf38302cb03b99361a5c2c12ae79c42711b7dcede5d9b37db",
+    "src/patcher/hd_multires_minimap_relocation.py": "406bc97fd12350cef99996189c2d4aac13127276f9c11f11bf742e3657eff3c0",
+    "src/patcher/hd_multires_repairs.py": "183126a820d029dfac02472ff22f6d60aba289d3453d2ff62deeb4865e9be9fb",
+    "src/patcher/hd_multires_return_frame.py": "aae667ddd8c0c8d1136cb8f5f5cbb04afef88269653d4ecc1a11f37a5ee539ed",
+    "src/patcher/initial_map_paint.py": "79e6d6d180a115b2b59e98600038fa3a31707a373c0095489bb706182078ba91",
+    "src/patcher/modal_widgets_all_presets_candidate.py": "9c7abbcbb137b75ece5d45d2b13496f04a72b90bf13654af1c3c11f1015cf2fe",
+    "src/patcher/owned_modal_all_presets_emit.py": "6089243ccd79a8b312ca39dcdbdfaa2aad631637898cf8063b393db119a05f3c",
+    "src/patcher/partial_tile_clip.py": "92421c123a75bef119bfa93b438f813ec18dcb073699327cf15b7a1b884bcfad",
+    "src/patcher/partial_tile_hooks.py": "71ce9390a3018c80811a1e57b36dc47b59928cb3d9deec364e9b195f94465419",
+    "src/patcher/patch_clash95_hd.py": "38021e9a4d21bc9a8bf0c2f9b66379595509446b5177d6f91bab6f677b5e8106",
+    "src/patcher/pe_army_extension.py": "d82ce5c3fb2b0927c6ab541705eb20c4cc7d7d92c889f253f059321c8ec056fb",
+    "src/patcher/pe_extension.py": "4d66e7fa3bf17c6260fffaefc8d4e4e8da0ba76ceea7746858c52299f74d7c27",
+    "src/patcher/pe_modal_extension.py": "26dca892c289760924031dc9a752de1eecd7ecdeb6ac18f2a6949c1a3b6f233f",
+    "src/patcher/pe_modal_primary_extension.py": "7583b3ad908259213e084b1aa1ac387b600c399cd7c0c4d0f683b24da7e25e46",
+    "src/patcher/pe_modal_primary_text_extension.py": "178d6849acf65056d6be6fffca927d4c06f19e36eaca2b399dc844fc95356231",
+    "src/patcher/pe_modal_slots_extension.py": "ead0d31f14126610bef5e8f720e07bfe30805ebef33c7ab2a8565bc7b70253a1",
+    "tools/build_framed_army_candidate.py": "ec5989d86d8252c43b7a73c8b2bfd612e5050434adcbeecf58dbe47bf96d1114",
+    "tools/build_framed_candidate.py": "fbe2f2c571154312329ab23603d8de45fb8ec5fafcdfd10bad4049876dfb14bc",
+    "tools/build_framed_modal_candidate.py": "ec7c933fd9112b556636510f0b762076fc5f8c4c2e86bbc704b70f26cddf98d1",
+    "tools/build_framed_modal_primary_candidate.py": "38649d57feba9fb12694a80015284cdc6be9164b8f67f3f26fc4b99ae55eb272",
+    "tools/build_framed_modal_primary_text_candidate.py": "c71ed8c370a3a577d1709ddf8a22d97275c64f16bb7c43688fcd7376982bca9a",
+    "tools/build_framed_modal_slots_candidate.py": "dd7c856cb8f5c7481c7d65f743d86dd141ded8d661f60478fa0b8de2e1c47c73",
+    "tools/build_framed_modal_widgets_candidate.py": "2ff2b1923f4220de862e9dac46f5238db3954122c5e451e8e2a15408fd041ba6",
+    "tools/build_partial_tile_candidate.py": "363eaabfca63e435448355c406e6390e05b4151ffb928114221032c30b2cd255",
+    "tools/partial_tile_trace_probe.py": "a20512fa49cc86db67a486f9202d4efa3f9f3745005d11220bf6097661a44729"
+  },
+  "matrix_producer_sha256": "87ad9b992e0b46e4b0a4d30dbefb135ad24ef6674cd4463d8aa974b9b5588b3b",
+  "cpu_fixture_sha256": "844299c4e39f41dd02ecc9b265918f7c00eb745b2bc5781ce652b1ac29d1d82b",
+  "native_process_launched": false,
+  "manual_input": false,
+  "promotion_ready": false
+}
