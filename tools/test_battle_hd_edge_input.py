@@ -16,7 +16,8 @@ from src.patcher import battle_hd_framed as framed_battle
 from src.patcher import battle_hd_complete_facilities_list as facilities, battle_hd_complete_v2
 from src.patcher import battle_hd_complete_mouse as mouse_tactical
 from src.patcher import battle_hd_complete_castle_panel as previous_panel
-from src.patcher import battle_hd_complete_castle_load_rows as current_tactical
+from src.patcher import battle_hd_complete_castle_load_rows as previous_rows
+from src.patcher import battle_hd_complete_save_return as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -76,6 +77,8 @@ class BattleSelection(unittest.TestCase):
                          current_tactical.build_candidate)
         self.assertEqual(run.multires._builder("completehd", panel.stage).build_candidate,
                          previous_panel.build_candidate)
+        self.assertEqual(run.multires._builder("completehd", previous_rows.STAGE).build_candidate,
+                         previous_rows.build_candidate)
         self.assertTrue(run.core.display_for_plan(complete).bounded_world_renderer)
         for invalid in (["--resolution","1920x1080"], ["--profile","completehd","--resolution","1280x720"],
                         ["--profile","modalwidgets"], ["--hd-repairs"]):
