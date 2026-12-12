@@ -102,13 +102,19 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
 Select **Complete HD**, **1920×1080** and **Expanded tactical battle**, then
-choose **Play** for the experimental build `543240de`. When you select an
+choose **Play** for the experimental build `117b7e08`. When you select an
 army, the bottom panel shows its name and action points. The dark segment
 shows remaining points and the red segment shows points spent. The panel
 uses the original textured background. [Original and HD comparison](../../reports/completehd-army-footer-20261212.json)
 
-Save, Load and
-battle dialogs are centered in the window. The battlefield is centered
+Options, the confirmation prompt and castle panels open in the center.
+Use the visible buttons in Barracks and Recruit. Right-click a castle
+resource or the Peasants population for help. On a computer turn the
+player's six commands give way to the current faction banner. The HD
+presenter combines tile updates during pathfinding to reduce the time
+spent copying the map. [Controls and turn checks](../../reports/completehd-overlays-1080-20261212.json)
+
+Save, Load and battle dialogs are centered in the window. The battlefield is centered
 between the left frame and the right sidebar. The map menu opens at the top
 center. Press **M** to show or hide the minimap in the upper-right corner.
 A click inside the minimap moves the camera. The globe button controls map
