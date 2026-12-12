@@ -49,6 +49,8 @@ jobs:
         run: python -B tools/test_matrix_release_evidence.py
       - name: Replay map geometry from synthetic candidate and frame artifacts
         run: python -B tools/test_matrix_map_geometry.py
+      - name: Replay moving minimap geometry from camera and frame artifacts
+        run: python -B tools/test_matrix_pan_geometry.py
       - name: Replay synthetic hidden soak lanes from retained artifacts without runtime
         run: python -B tools/test_matrix_soak_lanes.py
       - name: Replay synthetic hidden save/load round trips from retained artifacts without runtime
