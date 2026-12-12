@@ -2,9 +2,30 @@
 
 This file intentionally contains only source-level project state.
 
+## Complete HD turn announcements and map return at 1920×1080 on 2026-12-12
+
+Select **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**
+for validation build `8577d1b6`. The launcher remembers an explicit choice
+for the saved resolution of each supported profile.
+
+The player announcement now copies the original 640×480 picture into the
+center of the HD surface and centers its caption. Earlier builds placed
+three copies across the first 160 rows and left old map pixels below them.
+The first repair, `c085af4c`, still left fragments under the mouse pointer
+after Save and Cancel. The current build restores the pointer after both
+map redraws. Successful Load retains its original path.
+
+A muted Wine/Xvfb test loaded slot 0, reached days 2, 3 and 4 and reloaded
+the day 3 save. The day 4 picture matched all 307,200 pixels of the same
+picture in the original game. All four edges and six commands matched on
+12 map captures. The measured cursor region was clear after Save, Load
+and both cancellations. The test did not touch live saves. Check long AI
+turns on slot 8 and short input on Windows separately. The stable stage
+is unchanged. [Turn and menu checks](../../reports/completehd-turn-slots-1080-20261212.json)
+
 ## Complete HD castle controls and computer turns at 1920×1080 on 2026-12-12
 
-**Expanded tactical battle** selects the validation build `117b7e08`.
+**Expanded tactical battle** previously selected validation build `117b7e08`.
 Options, confirmations, Court, Barracks, Recruit and castle menus use
 the centered artwork and matching click targets. The map redraw after
 Options restores its frame, all six command buttons and the pixels beneath
@@ -20,7 +41,7 @@ These are samples from one save. They do not predict every turn duration.
 On the same run, a castle attack resolved with Auto. The next army battle
 opened the centered unit details and returned to the computer turn after
 retreat. Wildlands continued moving after four attacks. The bounded
-session ended on day 1. Check the return of player control on day 2.
+session ended on day 1. The day 2 return on slot 8 remains open.
 The packaged launcher reproduced the executable and probe.
 Keep the original game and raw sessions local. The stable stage is unchanged.
 [Verification results](../../reports/completehd-overlays-1080-20261212.json)
