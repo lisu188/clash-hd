@@ -614,11 +614,12 @@ class LauncherApp:
         self.status_label.configure(text=f"Preparing {PROFILE_NAMES[plan.renderer]} at {plan.resolution}…")
 
         def prepare(progress):
-            candidate = backend.ensure_candidate(plan, progress=progress)
-            deployment = backend.deploy_runtime_files(plan, candidate, progress=progress)
-            if for_play and deployment["wrapper"] == "copied" and backend is not core:
-                progress("Verifying the prepared game before launch…")
-                backend.verify_launch(plan)
+            with completehd.preparation(plan):
+                candidate = backend.ensure_candidate(plan, progress=progress)
+                deployment = backend.deploy_runtime_files(plan, candidate, progress=progress)
+                if for_play and deployment["wrapper"] == "copied" and backend is not core:
+                    progress("Verifying the prepared game before launch…")
+                    backend.verify_launch(plan)
             return deployment
 
         return self._with_progress(prepare)
