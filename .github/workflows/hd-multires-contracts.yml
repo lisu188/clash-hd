@@ -67,6 +67,8 @@ jobs:
           python -B tools/test_battle_hd_complete_army.py -v
           python -B tools/test_battle_hd_complete_polish.py -v
           python -B tools/test_battle_hd_complete_cursor.py -v
+          python -B tools/test_battle_hd_complete_ai_present.py -v
+          python -B tools/test_complete_center_ai_present.py -v
           python -B tools/test_complete_center_context.py -v
           python -B tools/test_complete_center_cursor_restore.py -v
           python -B tools/test_complete_center_options.py -v
