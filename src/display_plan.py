@@ -19,12 +19,13 @@ BATTLE_INPUT_REVISION = "expanded_battle_edge_native_input_v1"
 BATTLE_FRAMED_REVISION = "expanded_battle_framed_map_v1"
 BATTLE_FRAMED_1080_REVISION = "expanded_battle_framed_1080_v1"
 BATTLE_COMPLETE_1080_REVISION = "complete_hd_tactical_native_present_1080_v2"
+BATTLE_COMPLETE_FACILITIES_REVISION = "complete_hd_facilities_list_tactical_1080_v1"
 # The suffix and revision identify the exact tactical constructor for each cell.
 BATTLE_RECIPES = {
     ("classic", "1280x720"): ("-edgecontrols-nativeinput-validation", BATTLE_INPUT_REVISION),
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
-    ("completehd", "1920x1080"): ("-tactical-1080-nativepresent-validation", BATTLE_COMPLETE_1080_REVISION),
+    ("completehd", "1920x1080"): ("-castle-primary-peasants-list-tactical-nativepresent-validation", BATTLE_COMPLETE_FACILITIES_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
@@ -122,8 +123,23 @@ def battle_stage(renderer="classic", resolution="1280x720") -> str:
     return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + recipe[0]
 
 
+def previous_complete_battle_stage() -> str:
+    return latest_repair_stage("completehd").removesuffix("-validation") + "-tactical-1080-nativepresent-validation"
+
+
+def battle_revision(renderer, resolution, stage):
+    recipe = BATTLE_RECIPES.get((renderer, resolution))
+    if stage is None or recipe is None:
+        return None
+    if stage == battle_stage(renderer, resolution):
+        return recipe[1]
+    if renderer == "completehd" and resolution == "1920x1080" and stage == previous_complete_battle_stage():
+        return BATTLE_COMPLETE_1080_REVISION
+    return None
+
+
 def is_battle_selection(renderer, resolution, stage):
-    return stage is not None and (renderer, resolution) in BATTLE_RECIPES and stage == battle_stage(renderer, resolution)
+    return battle_revision(renderer, resolution, stage) is not None
 
 
 def battle_resolution(renderer, stage):
@@ -261,7 +277,7 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
             selected_stage = stage or multires_stage(renderer)
             selected_revision = multires_revision(renderer, selected_stage)
             if battle:
-                selected_revision = BATTLE_RECIPES[renderer, resolution][1]
+                selected_revision = battle_revision(renderer, resolution, selected_stage)
         return DisplayPlan(renderer, resolution, selected_stage, selected_revision, width, height,
                            scaling_mode, minimap, (profile.off_x, profile.off_y), terrain, full, coverage, partial,
                            bands, cells, minimap_anchor, len(encoded), _digest(encoded),

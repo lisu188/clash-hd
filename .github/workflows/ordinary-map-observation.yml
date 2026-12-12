@@ -61,6 +61,7 @@ jobs:
           python -B tools/test_ordinary_map_activation_trace.py -v
           python -B tools/test_resolution_activation_diagnostics.py -v
           python -B tools/test_ordinary_map_native_poll_cpu.py --require-machine-tools -v
+          python -B tools/test_hd_multires_mouse_poll.py -v
           python -B tools/test_owned_hidden_process.py -v
           python -B tools/test_owned_hidden_process_engine.py
           python -B tools/test_hidden_soak_process_lease.py
