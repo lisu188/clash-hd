@@ -137,11 +137,12 @@ class PackageSelftestTests(unittest.TestCase):
             for selection in ("experimental_battle", "experimental_framed_battle", "experimental_framed_battle_1080",
                               "experimental_completehd_battle_1080", "previous_completehd_battle_1080",
                               "previous_completehd_facilities_battle_1080", "previous_completehd_mouse_battle_1080",
-                              "previous_completehd_castle_panel_battle_1080"):
+                              "previous_completehd_castle_panel_battle_1080", "previous_completehd_load_rows_battle_1080"):
                 self.assertTrue(recorded[selection]["passed"], selection)
             self.assertEqual(len({recorded[key]["stage"] for key in ("experimental_completehd_battle_1080",
                 "previous_completehd_battle_1080", "previous_completehd_facilities_battle_1080",
-                "previous_completehd_mouse_battle_1080", "previous_completehd_castle_panel_battle_1080")}), 5)
+                "previous_completehd_mouse_battle_1080", "previous_completehd_castle_panel_battle_1080",
+                "previous_completehd_load_rows_battle_1080")}), 6)
             self.assertEqual(len(recorded["cells"]), 32)
             self.assertEqual(len({row["cell_id"] for row in recorded["cells"]}), 32)
             self.assertEqual(len(recorded["settings_roundtrips"]), 32)

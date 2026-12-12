@@ -57,6 +57,8 @@ SOURCE_FILES = (
     "src/patcher/battle_hd_complete_natural_exit.py",
     "src/patcher/battle_hd_complete_startup_slots.py",
     "src/patcher/battle_hd_complete_castle_load_rows.py",
+    "src/patcher/battle_hd_complete_castle_overlays.py",
+    "src/patcher/battle_hd_complete_save_return.py",
     "src/patcher/ordinary_castle_entry_matrix.py",
     "src/patcher/framed_battle_viewport.py",
     "src/patcher/battle_hd_hud.py",

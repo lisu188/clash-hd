@@ -10,7 +10,7 @@ import sys
 import core
 from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FACILITIES_REVISION,
     BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_COMPLETE_PANEL_REVISION, BATTLE_COMPLETE_LOAD_ROWS_REVISION,
-    BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
+    BATTLE_COMPLETE_SAVE_RETURN_REVISION, BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
@@ -44,6 +44,8 @@ def profile_layout(profile, stage=None):
             description += " Four command buttons can disappear after leaving the castle."
         if revision == BATTLE_COMPLETE_PANEL_REVISION:
             description += " The startup Load rows and castle return may display incorrectly."
+        if revision == BATTLE_COMPLETE_LOAD_ROWS_REVISION:
+            description += " Castle Back uses its old coordinates and saving can interrupt the map frame."
         return str(Path("battle") / revision), stage, description
     revision = multires_revision(profile, stage)
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
@@ -73,7 +75,8 @@ def _builder(profile, stage=None):
                   BATTLE_COMPLETE_FACILITIES_REVISION: "battle_hd_complete_facilities_list",
                   BATTLE_COMPLETE_MOUSE_REVISION: "battle_hd_complete_mouse",
                   BATTLE_COMPLETE_PANEL_REVISION: "battle_hd_complete_castle_panel",
-                  BATTLE_COMPLETE_LOAD_ROWS_REVISION: "battle_hd_complete_castle_load_rows"}[expected]
+                  BATTLE_COMPLETE_LOAD_ROWS_REVISION: "battle_hd_complete_castle_load_rows",
+                  BATTLE_COMPLETE_SAVE_RETURN_REVISION: "battle_hd_complete_save_return"}[expected]
         component = importlib.import_module("src.patcher." + module)
         resolutions = (component.RESOLUTION,) if expected == BATTLE_COMPLETE_LOAD_ROWS_REVISION else component.RESOLUTIONS
         if component.REVISION != expected or component.STAGE != stage or resolutions != (size,):

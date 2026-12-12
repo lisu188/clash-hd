@@ -23,12 +23,15 @@ BATTLE_COMPLETE_FACILITIES_REVISION = "complete_hd_facilities_list_tactical_1080
 BATTLE_COMPLETE_MOUSE_REVISION = "complete_hd_tactical_present_bounds_mouse_1080_v1"
 BATTLE_COMPLETE_PANEL_REVISION = "complete_hd_tactical_castle_panel_1080_v1"
 BATTLE_COMPLETE_LOAD_ROWS_REVISION = "complete_hd_tactical_natural_castle_load_rows_1080_v1"
+BATTLE_COMPLETE_SAVE_RETURN_REVISION = "complete_hd_tactical_save_return_1080_v1"
 _BOUNDED_TACTICAL = "-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll"
+_NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-loadrows"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
     BATTLE_COMPLETE_1080_REVISION: "-tactical-1080-nativepresent-validation",
     BATTLE_COMPLETE_FACILITIES_REVISION: "-castle-primary-peasants-list-tactical-nativepresent-validation",
     BATTLE_COMPLETE_MOUSE_REVISION: _BOUNDED_TACTICAL + "-validation",
     BATTLE_COMPLETE_PANEL_REVISION: _BOUNDED_TACTICAL + "-castlepanel-validation",
+    BATTLE_COMPLETE_LOAD_ROWS_REVISION: _NATURAL_CASTLE + "-validation",
 }
 # The suffix and revision identify the exact tactical constructor for each cell.
 BATTLE_RECIPES = {
@@ -36,7 +39,7 @@ BATTLE_RECIPES = {
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
-        _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-loadrows-validation", BATTLE_COMPLETE_LOAD_ROWS_REVISION),
+        _NATURAL_CASTLE + "-castleoverlays-savereturn-validation", BATTLE_COMPLETE_SAVE_RETURN_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")

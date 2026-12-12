@@ -101,7 +101,15 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The current 1920×1080 tactical selection prepares `31e2078d`. After retreat,
+Select **Complete HD**, **1920×1080** and **Expanded tactical battle**, then
+choose **Play** for the experimental build `0a61fbbd`. It centers the startup
+save rows and castle animations, aligns the castle Back button with its click
+area and redraws the map when Save or a canceled Load closes. The standalone
+launcher prepared the same executable, wrapper and configuration used for the
+[muted virtual playtest](../../reports/completehd-1080-virtual-playtest-20261212.json).
+The test disabled audio only in its private Wine environment.
+
+The earlier 1920×1080 tactical build `31e2078d` used a hidden test. After retreat,
 entering Peasants, pressing increment and returning to the map, the game
 publishes all six command buttons to the DirectDraw primary. Both sampled
 map presentations matched all six button sprites, four frame edges and the
