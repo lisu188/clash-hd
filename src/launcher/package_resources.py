@@ -52,6 +52,7 @@ SOURCE_FILES = (
     "src/patcher/battle_hd_complete_facilities_list.py",
     "src/patcher/battle_hd_complete_present_bounds.py",
     "src/patcher/battle_hd_complete_mouse.py",
+    "src/patcher/battle_hd_complete_castle_panel.py",
     "src/patcher/framed_battle_viewport.py",
     "src/patcher/battle_hd_hud.py",
     "src/patcher/battle_hd_layout.py",

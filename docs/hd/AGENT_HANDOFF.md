@@ -85,6 +85,16 @@ and a failed read that discarded four stale words on an isolated Wine display.
 [castle return](../../reports/battle-completehd-mouse-castle-map-20261204.json) and
 [mouse reads](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json).
 
+Complete HD's 1920×1080 tactical selection now builds `31e2078d`. In a
+hidden native run, retreat and a visit to Peasants returned all six
+buttons to the DirectDraw primary. Both sampled frames matched the four
+border bands and footer. The 51 differing map pixels belonged to two
+successive native flag frames. In another run the original AI eliminated
+the defender in six turns. The game advanced to the next player and the
+two sampled map frames were identical. Both runs used isolated saves.
+[Castle return](../../reports/battle-completehd-castle-panel-map-20261204.json)
+and [AI victory](../../reports/battle-completehd-castle-panel-ai-20261204.json).
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A
