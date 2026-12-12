@@ -1178,3 +1178,7 @@
 /tools/check_battle_map_baseline_hidden.py text eol=lf
 /tools/check_battle_edge_input_hidden.py text eol=lf
 /tools/audit_battle_edge_controls_pixels.py text eol=lf
+/src/patcher/battle_hd_complete*.py text eol=lf
+/tools/castle_facility_artwork.py text eol=lf
+/tools/audit_battle_completehd.py text eol=lf
+/tools/check_battle_completehd*.py text eol=lf
