@@ -13,6 +13,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_SAVE_RETURN_REVISION, BATTLE_COMPLETE_CENTER_REVISION, BATTLE_COMPLETE_ARMY_REVISION,
     BATTLE_COMPLETE_POLISH_REVISION,
     BATTLE_COMPLETE_CURSOR_REVISION,
+    BATTLE_COMPLETE_AI_PRESENT_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
@@ -55,6 +56,8 @@ def profile_layout(profile, stage=None):
             description += " Some castle controls and Options still use their earlier positions."
         if revision == BATTLE_COMPLETE_POLISH_REVISION:
             description += " A cursor fragment can remain after closing Options."
+        if revision == BATTLE_COMPLETE_CURSOR_REVISION:
+            description += " Some AI turns can take several minutes while animating the map."
         if revision == BATTLE_COMPLETE_CENTER_REVISION:
             description += " The footer text can lose its background and the army meter can appear on the map."
         return str(Path("battle") / revision), stage, description
@@ -91,7 +94,8 @@ def _builder(profile, stage=None):
                   BATTLE_COMPLETE_CENTER_REVISION: "battle_hd_complete_center",
                   BATTLE_COMPLETE_ARMY_REVISION: "battle_hd_complete_army",
                   BATTLE_COMPLETE_POLISH_REVISION: "battle_hd_complete_polish",
-                  BATTLE_COMPLETE_CURSOR_REVISION: "battle_hd_complete_cursor"}[expected]
+                  BATTLE_COMPLETE_CURSOR_REVISION: "battle_hd_complete_cursor",
+                  BATTLE_COMPLETE_AI_PRESENT_REVISION: "battle_hd_complete_ai_present"}[expected]
         component = importlib.import_module("src.patcher." + module)
         resolutions = (component.RESOLUTION,) if expected == BATTLE_COMPLETE_LOAD_ROWS_REVISION else component.RESOLUTIONS
         if component.REVISION != expected or component.STAGE != stage or resolutions != (size,):

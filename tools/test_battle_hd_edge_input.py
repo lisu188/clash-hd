@@ -21,7 +21,8 @@ from src.patcher import battle_hd_complete_save_return as previous_save
 from src.patcher import battle_hd_complete_center as previous_center
 from src.patcher import battle_hd_complete_army as previous_army
 from src.patcher import battle_hd_complete_polish as previous_polish
-from src.patcher import battle_hd_complete_cursor as current_tactical
+from src.patcher import battle_hd_complete_cursor as previous_cursor
+from src.patcher import battle_hd_complete_ai_present as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -42,6 +43,8 @@ class BattleSelection(unittest.TestCase):
                 army = run.build_plan(run.parse_args(["--stage", previous_army.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 polished = run.build_plan(run.parse_args(["--stage", previous_polish.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                cursor = run.build_plan(run.parse_args(["--stage", previous_cursor.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 centered = run.build_plan(run.parse_args(["--stage", previous_center.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -87,6 +90,13 @@ class BattleSelection(unittest.TestCase):
                          previous_polish.build_candidate)
         self.assertIn("cursor fragment", run.multires.profile_layout("completehd", polished.stage)[2])
         self.assertNotIn("cursor fragment", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertEqual(cursor.candidate_dir.relative_to(cursor.candidates_root).parts,
+                         ("battle", previous_cursor.REVISION, "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(cursor).recipe_revision, previous_cursor.REVISION)
+        self.assertEqual(run.multires._builder("completehd", cursor.stage).build_candidate,
+                         previous_cursor.build_candidate)
+        self.assertIn("Some AI turns", run.multires.profile_layout("completehd", cursor.stage)[2])
+        self.assertNotIn("Some AI turns", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertEqual(centered.candidate_dir.relative_to(centered.candidates_root).parts,
                          ("battle", previous_center.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(centered).recipe_revision, previous_center.REVISION)
