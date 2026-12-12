@@ -1,0 +1,71 @@
+{
+  "schema": "clash_hd_wildlands_day2_1080_v1",
+  "date": "2026-12-12",
+  "resolution": "1920x1080",
+  "profile": "completehd",
+  "option": "--battle-hd",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "source_commit": "9ef15e15e5fa6fc581a753ef5046d2f846540585",
+  "candidate_sha256": "8577d1b6e322c733ed1b14cdf8f8e2e04701dbab410528c9e01100c941c7708e",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "config_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+  "result_sha256": "4947459692ffaaba1e89e657a228dcd9a108a5f6523b955230492150df216acd",
+  "input_sha256": "30c4637e83de0a9226c4409bde88252cea5b4437b6778a623915358315fbc6af",
+  "comparison_sha256": "e3783c688004fabb6601a3a9fb02fce09bbb9f018cf205692b715f73ad68f6ab",
+  "method": "Wine 9, private Xvfb, installed GOG wrapper, disabled audio, XTest input, isolated slot 8, game-window captures, read-only day and player samples.",
+  "turn": {
+    "start_day_player": [
+      1,
+      0
+    ],
+    "computer_day_player": [
+      1,
+      4
+    ],
+    "computer_samples": 18,
+    "auto_decisions": 3,
+    "returned_day_player": [
+      2,
+      0
+    ],
+    "last_observed_wildlands_seconds": 1053.8,
+    "first_observed_player_announcement_seconds": 1072.5,
+    "timing": "Seconds from the logged completion of End Turn input. Includes decision delays and other work on the host. This is a sampling interval for one run."
+  },
+  "visual": {
+    "captures": 111,
+    "tear_flags": 0,
+    "computer_banner_and_four_edges": 71,
+    "map_background_with_four_edges_and_six_commands": 29,
+    "player_turn_announcement": {
+      "stable_pair": true,
+      "xywh": [
+        640,
+        300,
+        640,
+        480
+      ],
+      "uniform_margin_rgb": [
+        1,
+        1,
+        1
+      ]
+    },
+    "scopes": "The AI banner replaces player commands. Open top menus cover the normal upper edge. Controls behind a dialog do not establish modal input."
+  },
+  "short_virtual_clicks": {
+    "hold_ms": 140,
+    "observed": [
+      "Dismiss day 2 announcement",
+      "Select slot 0 in the in-game Load menu",
+      "Load slot 0 and observe day 1",
+      "Select a single unit",
+      "Select a four-unit army"
+    ]
+  },
+  "limits": "The long turn completed slowly. Short virtual clicks do not establish startup Load reliability or physical Windows input. Follow-up right-button attempts did not demonstrate a unit details popup. No campaign or endurance claim.",
+  "prefix_closed": true,
+  "original_and_saves_unchanged": true,
+  "stable_promotion": false
+}

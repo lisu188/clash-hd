@@ -2,6 +2,20 @@
 
 This file intentionally contains only source-level project state.
 
+## Complete HD long computer turn at 1920x1080 on 2026-12-12
+
+On isolated slot 8, `8577d1b6` returned control to Red on day 2 after
+three Auto decisions. The last Wildlands banner appeared in the sample
+at 1,053.8 seconds and the centered turn announcement at 1,072.5 seconds
+after End Turn. The wait included decision time and concurrent tests.
+Turn speed still needs work. The previous run on `117b7e08` stopped earlier.
+
+In this muted virtual session, 140 ms clicks dismissed the announcement,
+selected and loaded slot 0 from the map, then selected a unit and a group.
+Check startup Load and ordinary Windows input separately. Right-click
+attempts did not confirm a unit details panel.
+[Wildlands and short clicks](../../reports/completehd-wildlands-1080-20261212.json)
+
 ## Complete HD turn announcements and map return at 1920×1080 on 2026-12-12
 
 Select **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**
@@ -19,8 +33,7 @@ A muted Wine/Xvfb test loaded slot 0, reached days 2, 3 and 4 and reloaded
 the day 3 save. The day 4 picture matched all 307,200 pixels of the same
 picture in the original game. All four edges and six commands matched on
 12 map captures. The measured cursor region was clear after Save, Load
-and both cancellations. The test did not touch live saves. Check long AI
-turns on slot 8 and short input on Windows separately. The stable stage
+and both cancellations. The test did not touch live saves. The stable stage
 is unchanged. [Turn and menu checks](../../reports/completehd-turn-slots-1080-20261212.json)
 
 ## Complete HD castle controls and computer turns at 1920×1080 on 2026-12-12
@@ -41,7 +54,7 @@ These are samples from one save. They do not predict every turn duration.
 On the same run, a castle attack resolved with Auto. The next army battle
 opened the centered unit details and returned to the computer turn after
 retreat. Wildlands continued moving after four attacks. The bounded
-session ended on day 1. The day 2 return on slot 8 remains open.
+session ended on day 1. The later slot 8 test above reached day 2.
 The packaged launcher reproduced the executable and probe.
 Keep the original game and raw sessions local. The stable stage is unchanged.
 [Verification results](../../reports/completehd-overlays-1080-20261212.json)
