@@ -95,6 +95,16 @@ two sampled map frames were identical. Both runs used isolated saves.
 [Castle return](../../reports/battle-completehd-castle-panel-map-20261204.json)
 and [AI victory](../../reports/battle-completehd-castle-panel-ai-20261204.json).
 
+On the Complete HD map-only repair, returning from Peasants restored all six
+command buttons on the actual DirectDraw primary at 1280×720 and 3840×2160.
+The native increment and Back callbacks ran before the controlled return to
+the overview and map. After four redraws, the four border bands, footer and
+minimap outline matched in both sizes, including the native cursor and its
+saved background at the left edge. The earlier capture of each facility's
+first presentation belongs to the corresponding predecessor. See the [720p
+return](../../reports/hd-complete-castle-hud-720-native-20261204.json) and
+[4K return](../../reports/hd-complete-castle-hud-4k-native-20261204.json).
+
 ## Hidden-soak integrity checkpoint - 2026-10-08
 
 The historical short ladder's saved 5/5 flags are not current acceptance. A
@@ -397,19 +407,21 @@ start-up and proxy-build timeouts. Probe counters can repeat or skip; keep
 every extra idempotent per state. See
 [the launcher notes](MULTIRES_LAUNCHER.md#slotted-steps-and-ended-debug-string-lines-pan-steady).
 
-The `geometry` lane (`hidden_cdb_geometry`) is the last runtime lane that a
-hidden desktop can produce, and neither context has a verifier for it yet
-(`LANE_VERIFIERS` holds only `resolution_coverage` and `panel_command`).
+The matrix geometry checker now replays the loaded-image contract and the
+frame and footer measurements. It authenticated 32 standard HD candidates
+and the current Modal Widgets 1920×1080 candidate (`ad84cf91`). All 24
+applicable standard sessions and the current session matched the four frame
+bands and footer. The current candidate also passed its five-session short
+endurance ladder. [Geometry measurements](../../reports/hd-multires-matrix-geometry-20261204.json)
+and [current endurance measurements](../../reports/hd-multires-current-modal-ladder-20261204.json).
 The [December map-art replay](../../reports/hd-multires-map-art-20261204.json)
 checks exact frame bands, footer and six buttons in all 24 four-sided profile
 captures. The predicted minimap perimeter also matches the indexed pixels
 at every recorded scroll. All eight Classic captures lack matching button
 pixels at the two tested anchors. These observations cover one retained
 map frame per cell. The remaining geometry work includes:
-- `loaded_candidate_contract`: the canonical loaded-image marker, which every
-  successor session already requires.
-- `frame_and_footer`, `partial_tiles` and `minimap_viewport`: measurements on
-  retained full-canvas map frames against the cell's recipe. The arrow
+- `partial_tiles` and `minimap_viewport` need candidate-bound comparisons on
+  retained full-canvas map frames. The arrow
   handler's clamps are resolution-patched; on Modal Widgets 3840x2160 they
   are width less 59 and height less 33.
 - `army_panel`, `modal_canvas`, `centered_native_screens` and `map_return`:
