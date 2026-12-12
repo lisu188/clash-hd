@@ -18,7 +18,8 @@ from src.patcher import battle_hd_complete_mouse as mouse_tactical
 from src.patcher import battle_hd_complete_castle_panel as previous_panel
 from src.patcher import battle_hd_complete_castle_load_rows as previous_rows
 from src.patcher import battle_hd_complete_save_return as previous_save
-from src.patcher import battle_hd_complete_center as current_tactical
+from src.patcher import battle_hd_complete_center as previous_center
+from src.patcher import battle_hd_complete_army as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -36,6 +37,8 @@ class BattleSelection(unittest.TestCase):
                 hd = run.build_plan(run.parse_args(["--battle-hd", "--profile", "framed",
                                                     "--resolution", "1920x1080", "--dry-run"]))
                 complete = run.build_plan(run.parse_args(["--battle-hd", "--profile", "completehd", "--dry-run"]))
+                centered = run.build_plan(run.parse_args(["--stage", previous_center.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 panel = run.build_plan(run.parse_args(["--stage", previous_panel.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 legacy = run.build_plan(run.parse_args(["--stage", battle_hd_complete_v2.STAGE,
@@ -63,6 +66,14 @@ class BattleSelection(unittest.TestCase):
                          ("completehd", "1920x1080", current_tactical.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", current_tactical.REVISION, "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(complete).recipe_revision, current_tactical.REVISION)
+        self.assertEqual(centered.candidate_dir.relative_to(centered.candidates_root).parts,
+                         ("battle", previous_center.REVISION, "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(centered).recipe_revision, previous_center.REVISION)
+        self.assertEqual(run.multires._builder("completehd", centered.stage).build_candidate,
+                         previous_center.build_candidate)
+        self.assertIn("army meter", run.multires.profile_layout("completehd", centered.stage)[2])
+        self.assertNotIn("army meter", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertEqual(previous.candidate_dir.relative_to(previous.candidates_root).parts,
                          ("battle", facilities.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(previous).recipe_revision, facilities.REVISION)
