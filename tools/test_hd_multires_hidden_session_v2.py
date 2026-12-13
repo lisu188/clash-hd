@@ -108,5 +108,65 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(soak.SESSION_SCHEMA_V2, v2.SCHEMA)
 
 
+
+CENTRED = {"origin": [640, 300], "native_row_top": 155, "row_pitch": 22, "rows": 10, "native_source_preserved": True}
+
+
+class CentredLoadTests(unittest.TestCase):
+    def compose(self, metadata, **kwargs):
+        template = (ROOT / v1.SOAK_TEMPLATE).read_bytes()
+        return v2.map_command_script(b"CANONICAL_PROBE_BYTES\r\n", {"resolution": "1920x1080"},
+                                     dict(metadata, probe_contract={"required_chunks": 47}),
+                                     route="map-idle", duration=120, soak_template=template, **kwargs)
+
+    def test_a_native_list_keeps_the_v1_commands_byte_for_byte(self):
+        template = (ROOT / v1.SOAK_TEMPLATE).read_bytes()
+        native = v1.map_command_script(b"CANONICAL_PROBE_BYTES\r\n", {"resolution": "1920x1080"},
+                                       {"probe_contract": {"required_chunks": 47}}, route="map-idle", duration=120,
+                                       soak_template=template)
+        self.assertEqual(self.compose({}), native)
+        self.assertEqual(v2.forced_load_point({}, "1920x1080", 0),
+                         dict(load_slot=0, point=[320, 166], native_point=[320, 166], startup_slot_origin=None))
+
+    def test_a_centred_list_moves_exactly_the_two_load_writes_and_nothing_else(self):
+        native, centred = self.compose({}), self.compose({"startup_slot_list": CENTRED})
+        old = b"ed 00544cfc 00005000; ed 00544d00 00002980;"
+        new = f"ed 00544cfc {960 << 6:08x}; ed 00544d00 {466 << 6:08x};".encode()
+        self.assertEqual(native.count(old), 2)
+        self.assertEqual((centred.count(old), centred.count(new)), (0, 2))
+        self.assertEqual(centred, native.replace(old, new))
+        # The main-menu point is already shifted by v1 and stays where it is.
+        main = f"ed 00544cfc {(220 + 640) << 6:08x}; ed 00544d00 {(158 + 300) << 6:08x};".encode()
+        self.assertEqual(centred.count(main), native.count(main))
+        self.assertGreater(native.count(main), 0)
+        self.assertEqual(v2.forced_load_point({"startup_slot_list": CENTRED}, "1920x1080", 3)["point"], [960, 532])
+
+    def test_an_undeclared_or_inconsistent_list_fails_closed(self):
+        for change in ({"origin": [640, 299]}, {"origin": [0, 0]}, {"row_pitch": 21}, {"rows": 9},
+                       {"native_row_top": 142}, {"native_source_preserved": False}, {"extra": 1}):
+            with self.subTest(change=change):
+                with self.assertRaisesRegex(ValueError, "startup slot list"):
+                    self.compose({"startup_slot_list": dict(CENTRED, **change)})
+        with self.assertRaisesRegex(ValueError, "startup slot list"):
+            v2.forced_load_point({"startup_slot_list": CENTRED}, "2560x1440", 0)
+        for slot in (-1, 10, True, "0"):
+            with self.assertRaisesRegex(ValueError, "ten native rows"):
+                v2.forced_load_point({}, "1920x1080", slot)
+        with patch.object(v1, "map_command_script", return_value=b"no load writes"):
+            with self.assertRaisesRegex(ValueError, "two expected native writes"):
+                self.compose({"startup_slot_list": CENTRED})
+
+    def test_the_plan_records_the_point_it_forces(self):
+        report = {"schema": v1.SCHEMA, "pending": [], "route": "map-idle",
+                  "producer_source_hashes": {v1.PRODUCER_SOURCES[0]: "0" * 64}}
+        context = {"identity": {"resolution": "1920x1080"}}
+        with patch.object(v1, "plan", return_value=(report, context, "loaded", {"startup_slot_list": CENTRED}, [])):
+            preflight = v2.plan(Path("bundle.json"), "map-idle", 120)[0]
+        self.assertEqual(preflight["forced_load_point"]["point"], [960, 466])
+        self.assertEqual(preflight["forced_load_point"]["startup_slot_origin"], [640, 300])
+        with patch.object(v1, "plan", return_value=(dict(report, route="menu-idle"), context, "loaded", {}, [])):
+            self.assertNotIn("forced_load_point", v2.plan(Path("bundle.json"), "menu-idle", 120)[0])
+
+
 if __name__ == "__main__":
     unittest.main()

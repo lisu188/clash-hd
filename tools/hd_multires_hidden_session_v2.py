@@ -7,9 +7,11 @@ telemetry on the same thread that reads, writes and fsyncs every 60-second frame
 debugger log. A single stall there (5-17 s, often at a frame write with realtime scanning on)
 opened a gap above the replay's 5 s bound and failed whole two-hour lanes.
 
-v2 reuses every v1 route, command script, extra, parser, staging and cleanup unchanged, and only
-moves sampling to one dedicated thread at raised priority on the fixed 1 s grid, together with
-the surface-descriptor (map) or menu-control checks that v1 made at each sample. Frame I/O and
+v2 reuses every v1 route, command script, extra, parser, staging and cleanup unchanged except
+in two places. It moves sampling to one dedicated thread at raised priority on the fixed 1 s
+grid, together with the surface-descriptor (map) or menu-control checks that v1 made at each
+sample. And on a candidate that centres its startup Load list (metadata startup_slot_list), the
+forced Load point moves onto that list; the preflight records the point it forces. Frame I/O and
 log tailing stay on the main thread. Sessions record schema hd_multires_hidden_session_v2, the
 sampler mode, and pin both producer files. Like v1 this is hidden_cdb_host diagnostic evidence:
 never input, visible composition or promotion proof.
@@ -103,10 +105,56 @@ class _Sampler:
             raise RuntimeError("Telemetry sampler thread did not stop.")
 
 
+# v1 forces the startup Load row at native coordinates: its list at 0x448A68 used to test
+# unshifted points. Candidates that centre that list (Complete HD load rows and later) shift
+# its row hit test by the canvas origin and declare it as metadata["startup_slot_list"]; v2
+# moves the same forced point onto that list. Nothing else in the route changes.
+STARTUP_SLOT_KEYS = {"origin", "native_row_top", "row_pitch", "rows", "native_source_preserved"}
+
+
+def forced_load_point(metadata: dict, resolution: str, load_slot: int) -> dict:
+    """The forced startup Load point for one slot, native or on the declared centred list."""
+    if type(load_slot) is not int or not 0 <= load_slot < 10:
+        raise ValueError("The forced Load slot must be one of the ten native rows.")
+    native = [320, 166 + 22 * load_slot]
+    slots = metadata.get("startup_slot_list")
+    if slots is None:
+        return dict(load_slot=load_slot, point=native, native_point=native, startup_slot_origin=None)
+    width, height = (int(value) for value in resolution.split("x"))
+    origin = [(width - 640) // 2, (height - 480) // 2]
+    if (type(slots) is not dict or set(slots) != STARTUP_SLOT_KEYS or slots["origin"] != origin
+            or slots["native_row_top"] != 155 or slots["row_pitch"] != 22 or slots["rows"] != 10
+            or slots["native_source_preserved"] is not True):
+        raise ValueError("The candidate's startup slot list is not the native list centred on the canvas.")
+    return dict(load_slot=load_slot, point=[native[0] + origin[0], native[1] + origin[1]],
+                native_point=native, startup_slot_origin=origin)
+
+
+def map_command_script(probe: bytes, identity: dict, metadata: dict, *, route, duration, soak_template,
+                       extra=None, extra_template=None) -> bytes:
+    """v1's forced map route with the startup Load point placed on the candidate's own list."""
+    commands = v1.map_command_script(probe, identity, metadata, route=route, duration=duration,
+                                     soak_template=soak_template, extra=extra, extra_template=extra_template)
+    load = forced_load_point(metadata, identity["resolution"], extra["load_slot"] if extra else v1.MAP_LOAD_SLOT)
+    if load["startup_slot_origin"] is None:
+        return commands
+    native_x, native_y = v1.soak_composition.load_mouse_raw(load["load_slot"])
+    native = f"ed 00544cfc {native_x}; ed 00544d00 {native_y};".encode("ascii")
+    # Exactly the startup menu hook (0x419B80) and the Load list (0x448A68) write this point.
+    if commands.count(native) != 2:
+        raise ValueError("The forced Load point is not the two expected native writes.")
+    x, y = load["point"]
+    return commands.replace(native, f"ed 00544cfc {x << 6:08x}; ed 00544d00 {y << 6:08x};".encode("ascii"))
+
+
 def plan(*args, **kwargs):
     report, context, loaded, metadata, rows = v1.plan(*args, **kwargs)
     producers = {name: v1._sha(v1.qualification.read_file(ROOT / name, 4 * 1024 * 1024)) for name in PRODUCER_SOURCES}
     report = dict(report, schema=SCHEMA, producer_source_hashes=producers, telemetry_sampler=SAMPLER)
+    if report.get("route") in ("map-idle", "map-pan"):
+        extra = report.get("route_extra")
+        report["forced_load_point"] = forced_load_point(metadata, context["identity"]["resolution"],
+                                                        extra["load_slot"] if extra else v1.MAP_LOAD_SLOT)
     return report, context, loaded, metadata, rows
 
 
@@ -267,7 +315,10 @@ def execute(preflight, context, loaded, metadata, rows, *, output_root, asset_ro
         extra_template = v1._extra_template(extra)
         if extra and v1._sha(extra_template) != preflight["producer_source_hashes"][extra["template"]]:
             raise ValueError("Route extra template changed after preflight.")
-        v1._new(commands, v1.map_command_script(loaded["probe"][1], context["identity"], metadata,
+        if preflight.get("forced_load_point") != forced_load_point(metadata, context["identity"]["resolution"],
+                                                                   extra["load_slot"] if extra else v1.MAP_LOAD_SLOT):
+            raise ValueError("The forced Load point differs from the preflight.")
+        v1._new(commands, map_command_script(loaded["probe"][1], context["identity"], metadata,
             route=preflight["route"], duration=preflight["duration_sec"], soak_template=soak_template,
             extra=extra, extra_template=extra_template))
         if extra:
