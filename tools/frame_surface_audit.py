@@ -123,7 +123,23 @@ def footer_origin(layout: FramedViewport) -> tuple[int, int]:
     return 155 + (layout.width - 640) // 2, layout.height - 15
 
 
-def expected_frame_pixels(frame: NativeFrame, layout: FramedViewport, *, include_footer: bool = True) -> dict:
+def declared_footer_origin(layout: FramedViewport, footer_xy) -> tuple[int, int]:
+    """The native footer rule, or one declared 324x15 footer origin on the bottom band.
+
+    A recipe may place sprite 5 elsewhere on its bottom band (Complete HD 1080p centres it).
+    The declaration only moves the footer footprint: every other border pixel keeps its native
+    source, and the footer must still be the exact native sprite.
+    """
+    if footer_xy is None:
+        return footer_origin(layout)
+    if (type(footer_xy) is not tuple or len(footer_xy) != 2 or any(type(v) is not int for v in footer_xy)
+            or not 0 <= footer_xy[0] <= layout.width - 324 or footer_xy[1] != layout.height - 15):
+        raise ValueError("declared footer must be one 324x15 origin on the bottom band")
+    return footer_xy
+
+
+def expected_frame_pixels(frame: NativeFrame, layout: FramedViewport, *, include_footer: bool = True,
+                          footer_xy: tuple[int, int] | None = None) -> dict:
     """Return expected opaque border pixels, never a rendered image/file."""
     if (len(frame.base_pixels) != 640 * 480 or
             (frame.footer.width, frame.footer.height) != (324, 15) or
@@ -140,26 +156,28 @@ def expected_frame_pixels(frame: NativeFrame, layout: FramedViewport, *, include
                     raise ValueError("missing or invalid base frame pixel")
                 result[x, y] = value
     if include_footer:
-        ax, ay = footer_origin(layout)
+        ax, ay = declared_footer_origin(layout, footer_xy)
         for y in range(frame.footer.height):
             for x in range(frame.footer.width):
                 result[ax + x, ay + y] = frame.footer.pixels[y * frame.footer.width + x]
     return result
 
 
-def audit_surface(raw: bytes, layout: FramedViewport, frame: NativeFrame) -> dict:
+def audit_surface(raw: bytes, layout: FramedViewport, frame: NativeFrame, *,
+                  footer_xy: tuple[int, int] | None = None) -> dict:
     """Require every structural pixel; disclose footer/text uncertainty separately.
 
     An active tooltip may replace background pixels with glyphs. No arbitrary
     exclusion mask or guessed text is accepted. Footer mismatch is unverified
     tooltip composition, not sufficient evidence of defective background art.
     Whole-frame exact acceptance requires matching footer too; the distinct
-    structural result excludes only that fixed, source-derived footer footprint.
+    structural result excludes only that fixed, source-derived footer footprint,
+    at footer_xy when the candidate declares its own footer origin.
     """
     if len(raw) != layout.width * layout.height:
         raise ValueError("raw surface size differs from geometry")
-    expected = expected_frame_pixels(frame, layout)
-    ax, ay = footer_origin(layout)
+    expected = expected_frame_pixels(frame, layout, footer_xy=footer_xy)
+    ax, ay = declared_footer_origin(layout, footer_xy)
     fx1, fy1 = ax + 324, ay + 15
     bands, structural_bad = [], 0
     for name, rect in zip(("top", "bottom", "left", "right"), layout.frame_bands):
