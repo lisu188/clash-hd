@@ -1203,3 +1203,7 @@
 /tools/test_world200_bank_lifecycle.py text eol=lf
 /tools/world200_native_lifecycle_cpu.py text eol=lf
 /tools/test_world200_native_lifecycle_cpu.py text eol=lf
+/src/world200/native_storage.py text eol=lf
+/tools/test_world200_native_storage.py text eol=lf
+/tools/world200_native_storage_cpu.py text eol=lf
+/tools/test_world200_native_storage_cpu.py text eol=lf

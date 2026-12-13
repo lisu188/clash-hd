@@ -35,6 +35,7 @@ def main() -> int:
         ("world200 storage and geometry", [py, "-B", "tools/test_world200_model.py"]),
         ("world200 authored x86 bank", [py, "-B", "tools/test_world200_native_bank.py"]),
         ("world200 authored x86 bank lifecycle", [py, "-B", "tools/test_world200_bank_lifecycle.py"]),
+        ("world200 Windows storage ownership", [py, "-B", "tools/test_world200_native_storage.py"]),
         ("world200 route segments", [py, "-B", "tools/test_world200_pathfinding.py"]),
         ("world200 seeded scenarios", [py, "-B", "tools/test_world200_generator.py"]),
         ("world200 HD save container", [py, "-B", "tools/test_world200_persistence.py"]),
@@ -42,6 +43,7 @@ def main() -> int:
         ("world200 consumer review fixtures", [py, "-B", "tools/test_world200_consumer_audit.py"]),
         ("world200 native consumer CPU authentication", [py, "-B", "tools/test_world200_native_consumers_cpu.py"]),
         ("world200 native lifecycle CPU authentication", [py, "-B", "tools/test_world200_native_lifecycle_cpu.py"]),
+        ("world200 native storage CPU authentication", [py, "-B", "tools/test_world200_native_storage_cpu.py"]),
         ("world200 scenario publication", [py, "-B", "tools/test_world200_scenario.py"]),
         ("git diff check", ["git", "diff", "--check"]),
     ]

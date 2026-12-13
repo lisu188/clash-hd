@@ -4,6 +4,25 @@ This file intentionally contains only source-level project state.
 
 ## World200 source components on 2026-12-13
 
+The caller-driven Windows storage owner now composes the existing bank and
+lifecycle code with the original `GetCurrentThreadId`, `VirtualAlloc` and
+`VirtualFree` imports. Its 64-byte record tracks an allocation receipt separately
+from the child controller. Four entries initialize, acquire, resolve and release
+storage; cleanup remains possible after the live native-owner global changes.
+Release consumes the active receipt before the OS call, retains pending ownership
+until success, and enters terminal quarantine on failure without implicit retry.
+An independent regression caught and fixed loss of that receipt when failed
+release coincided with descriptor corruption.
+
+Twenty-two storage tests and six import/authentication tests pass. The complete
+World200 source suite has 141 passing tests across 13 suites, with all 21 cloud
+checks passing. Four original-backed cases execute the real reset after the old
+bank is released, then rebind the same addresses at generation 2 and reject the
+old handle. The three Windows API services are explicitly modeled; actual Windows
+allocation, installed hooks and complete native lifetime coverage remain open.
+The frozen parent and existing primitives are unchanged. See the
+[storage checkpoint](../../reports/world200-native-storage-20261213.json).
+
 The storage-lifecycle successor provides six authored x86 operations for a
 caller-owned 32-byte controller and 705,016-byte expanded bank. Seventeen CPU
 and source tests pass, covering owner/generation rejection, mutation ordering,

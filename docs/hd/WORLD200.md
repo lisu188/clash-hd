@@ -35,6 +35,13 @@ and 12 garrison units per building. The parent recipe is
   on detach. It preserves generation across address reuse and rejects wraparound.
   Allocation, deallocation, caller quiescence and native hook installation are
   still the adapter's responsibility. `READY` establishes storage binding only.
+- `src/world200/native_storage.py`: an uninstalled x86 storage owner that calls
+  the original Windows allocation, release and thread-identity imports. A
+  separate 64-byte owner record embeds the unchanged lifecycle controller and
+  retains allocation receipts. Acquisition initializes the complete bank;
+  release revokes and detaches before calling the matching OS deallocator.
+  Failed release retains a pending receipt and blocks reuse. The caller still
+  owns the wrapper, native-owner lifetime and transition ordering.
 - `src/world200/pathfinding.py`: bounded wide-cost search supplied with a
   caller-owned movement-edge callback, plus 404-byte native path segments.
   Segments contain at most 100 waypoints and avoid the native FFFE/FFFF cost
@@ -197,6 +204,72 @@ validated free hook. The
 [lifecycle checkpoint](../../reports/world200-bank-lifecycle-20261213.json)
 records the current source identities and evidence limits.
 
+### Windows-owned allocation and release
+
+The storage adapter uses three existing imports from `KERNEL32.dll`, bound by
+the exact original image and the import DLL, symbol and IAT RVA:
+
+| Import | Preferred IAT VA | Call contract |
+| --- | --- | --- |
+| `GetCurrentThreadId` | `004EA4E8` | Establish and check the serialized owner thread. |
+| `VirtualAlloc` | `004EA5DC` | `NULL, 705016, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE`. |
+| `VirtualFree` | `004EA5E0` | The exact returned allocation base, zero size, `MEM_RELEASE`. |
+
+The bank's logical size remains 705,016 bytes. Windows rounds its reservation
+to pages. Allocation failure returns NULL; release has a separate BOOL result.
+The exact base and zero-size release contract is specified by Microsoft's
+[VirtualAlloc](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc)
+and [VirtualFree](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree)
+documentation. The bank never belongs to the native CRT heap and must not be
+passed to the game's allocator/free routines.
+
+The owner record keeps an allocation receipt separate from the embedded
+32-byte lifecycle descriptor. A valid-looking descriptor alone cannot authorize
+deallocation. Four callable entries own this boundary:
+
+| Entry | Behavior |
+| --- | --- |
+| `initialize` | Accepts fresh zero-filled wrapper storage and binds its owner thread. |
+| `acquire` | Checks the current native owner, allocates, prepares, initializes and publishes empty bank storage; returns its generation. |
+| `resolve` | Checks wrapper state, owner, generation, receipt and current `gameData` identity before returning the bank. |
+| `release` | Checks the recorded handle and receipt, revokes, detaches and calls `VirtualFree`; reports success only after successful OS release. |
+
+NULL allocation leaves generation unchanged. An owner change during allocation
+prevents publication and triggers cleanup of the valid new receipt. Release can
+retire the recorded old owner after the live `gameData` global changes; cleanup
+does not depend on that global still naming the old owner. Generation survives
+normal release, so reusing the same owner and bank addresses does not revive an
+old handle.
+
+Before a release call, the active receipt is consumed and the detached pointer
+is retained as pending ownership. Successful release clears it. A failed
+release returns failure, retains the pending pointer and faults the wrapper;
+later acquisition and implicit release retries are blocked. No bank access is
+allowed after the release call. Invalid numeric allocation results are rejected
+without treating unrelated storage as owned memory.
+
+The wrapper must be its sole state writer. All calls are serialized, and the
+owner thread must outlive the wrapper: a thread ID is not a permanent lifetime
+identity. The busy flag rejects reentry; it does not make concurrent consumers
+safe. Caller-owned wrapper/native allocations must be live and mapped, consumers
+must be quiescent during release, and old raw pointers must no longer be used.
+Numeric bounds and known-overlap checks do not prove arbitrary memory provenance
+or protect against a replaced OS import. The runtime import bindings and Windows
+API contract are trusted prerequisites.
+
+The opt-in original-backed storage fixture authenticates the imports and
+executes the authored storage/lifecycle/bank code around the real native reset:
+
+```powershell
+python -B tools/world200_native_storage_cpu.py --original C:\Clash\clash95.exe
+```
+
+Its Windows API boundary is explicitly modeled. Original reset instructions
+execute in the CPU emulator; the fixture does not establish actual Windows
+allocation behavior, installed hooks or complete native reset/load coverage.
+The [storage checkpoint](../../reports/world200-native-storage-20261213.json)
+records the source identity, completed checks and remaining integration work.
+
 ### Original inventory and integration order
 
 `tools/audit_world200_native.py` accepts only the supported original SHA-256
@@ -316,13 +389,13 @@ review.**
 The [source and static-audit record](../../reports/world200-source-audit-20261213.json)
 separates the implemented components from the incomplete native integration.
 
-The eleven `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
+The thirteen `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
 cloud` without Capstone or original game inputs. They cover 100 fixed seeds,
 row/column transposition, 99/100 and 127/128 boundaries, final tile 199,
 indexes beyond 32,767, a long winding route, native path packing, continuation,
 save corruption/truncation/failed replacement, and generated-input publication.
 The symlink test skips explicitly when Windows disallows unprivileged symlinks.
-The authored x86 bank and lifecycle tests require Unicorn; they run in the hosted HD CPU lane
+The authored x86 bank, lifecycle and storage-owner tests require Unicorn; they run in the hosted HD CPU lane
 and explicitly skip when that optional package is unavailable locally.
 The consumer-review and CPU-authentication rejection suites also run in the
 Linux and Windows HD source workflow, including the 17 lifecycle tests and four
@@ -330,6 +403,11 @@ native-lifecycle authentication/dependency tests. They use synthetic inputs only
 CI does not read or download the original. The live parent-closure pin is
 checked by the optional audit, rather than imposed on unrelated source changes
 by the synthetic suite.
+
+The storage-owner and native-storage authentication suites also run in that
+matrix. Their public OS-call fixtures enforce argument/stack contracts and
+failure/reentry behavior without an original game image. The original-backed
+storage/reset command remains a separate local check with modeled OS services.
 
 Outstanding native acceptance includes initial visibility, ordinary movement
 and AI beyond tile 99, far-edge buildings and combat, minimap input, castle and
