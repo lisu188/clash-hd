@@ -21,6 +21,13 @@ and 12 garrison units per building. The parent recipe is
   560,000, 80,000, 40,000 and 25,000 bytes respectively. Complete HD geometry
   provides a one-pixel-per-tile minimap in a 214x214 footprint. Its rectangles
   are half-open; native inclusive drawing primitives require conversion.
+- `src/world200/native_bank.py`: position-independent x86 initialization and
+  checked address routines for a caller-owned 705,016-byte bank. CPU fixtures
+  execute the emitted code at two code bases, check full-buffer initialization,
+  asymmetric coordinates, all five visibility slots, register/stack/flag
+  preservation, invalid inputs and surrounding canaries. These primitives are
+  not installed hooks. Their caller must prove allocation ownership and handle
+  session reset/admission before any engine consumer can use them.
 - `src/world200/pathfinding.py`: bounded wide-cost search supplied with a
   caller-owned movement-edge callback, plus 404-byte native path segments.
   Segments contain at most 100 waypoints and avoid the native FFFE/FFFF cost
@@ -76,6 +83,24 @@ does not contain starting entities. Its native 200-stride envelope is 280,001
 bytes, but the original loader imports only the first 100x100 cells.
 
 ## Native audit and remaining integration
+
+`tools/world200_native_init_cpu.py --original C:\Clash\clash95.exe` executes
+the authenticated original `Game_Init`, array-constructor loop and army
+constructor in an x86 emulator. Its dependencies are pinned in
+`tools/requirements-world200-cpu.txt`. At both preferred and relocated image
+bases, allocator success executes 500 actual constructors and allocator failure
+executes none. Only the allocator return is modeled. The fixture checks all
+500 path-count writes, stack/register behavior and unchanged unrelated bytes.
+It does not prove allocation/free behavior, full native initialization or an
+installed expanded-world bank. The complete local result is
+`C:\ClashTests\world200-20261213\native-init-cpu.json`.
+
+An appended allocation alone would leave new data stale: the native map reset
+and load routes touch only the old state image. Ownership, pre-reset admission
+revocation and post-reset initialization are mandatory before native hooks.
+The tile renderer also reconstructs coordinates from the terrain pointer
+relative to `gameData`; redirecting direct reads alone would leave that path
+using the wrong base and its old 100-cell divisor.
 
 `tools/audit_world200_native.py` accepts only the supported original SHA-256
 `500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae`.
