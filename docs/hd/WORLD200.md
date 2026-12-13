@@ -4,7 +4,7 @@
 
 **The larger world cannot run in Clash95 yet.** The source components below
 are implemented and covered by synthetic tests. There is no world200 patch
-candidate, native initializer, launcher selection, or runtime acceptance.
+candidate, native scenario initializer, launcher selection, or runtime acceptance.
 The existing native 100-tile guards and protected stable stage remain intact.
 
 The agreed first playable release is Complete HD 1920x1080, a generated
@@ -28,6 +28,13 @@ and 12 garrison units per building. The parent recipe is
   preservation, invalid inputs and surrounding canaries. These primitives are
   not installed hooks. Their caller must prove allocation ownership and handle
   session reset/admission before any engine consumer can use them.
+- `src/world200/bank_lifecycle.py`: position-independent x86 binding operations
+  for a caller-owned 32-byte controller and the separate bank. The controller
+  authenticates native-owner and generation handles, revokes bindings before
+  invalidating bank headers, and transfers the recorded pointer at most once
+  on detach. It preserves generation across address reuse and rejects wraparound.
+  Allocation, deallocation, caller quiescence and native hook installation are
+  still the adapter's responsibility. `READY` establishes storage binding only.
 - `src/world200/pathfinding.py`: bounded wide-cost search supplied with a
   caller-owned movement-edge callback, plus 404-byte native path segments.
   Segments contain at most 100 waypoints and avoid the native FFFE/FFFF cost
@@ -121,8 +128,10 @@ bytes, but the original loader imports only the first 100x100 cells.
 the authenticated original `Game_Init`, array-constructor loop and army
 constructor in an x86 emulator. Its dependencies are pinned in
 `tools/requirements-world200-cpu.txt`. At both preferred and relocated image
-bases, allocator success executes 500 actual constructors and allocator failure
-executes none. Only the allocator return is modeled. The fixture checks all
+bases, a modeled successful allocation executes 500 actual constructors and a
+modeled NULL allocator return executes none. The latter does not execute the
+real allocation wrapper's failure path, which invokes a fatal-error handler.
+Only the allocator return is modeled. The fixture checks all
 500 path-count writes, stack/register behavior and unchanged unrelated bytes.
 It does not prove allocation/free behavior, full native initialization or an
 installed expanded-world bank. The complete local result is
@@ -134,6 +143,61 @@ revocation and post-reset initialization are mandatory before native hooks.
 The tile renderer also reconstructs coordinates from the terrain pointer
 relative to `gameData`; redirecting direct reads alone would leave that path
 using the wrong base and its old 100-cell divisor.
+
+### Expanded-bank lifecycle and native reset
+
+The authored lifecycle controller exposes six operations. Every entry preserves
+registers other than its EAX result, the caller stack and EFLAGS. Controller,
+native owner and bank ranges must be aligned, non-overflowing and disjoint.
+Numeric checks do not prove that the caller owns live, mapped allocations.
+
+| Operation | Required state and effect |
+| --- | --- |
+| `initialize` | Accepts a fresh, zero-filled 32-byte controller only; it cannot reset a used generation. |
+| `prepare` | Requires `EMPTY`, invalidates bank magic, increments generation, then publishes `PREPARING`. |
+| `publish` | Requires the current owner/generation and all four initialized bank-header words; publishes `READY`. |
+| `resolve` | Requires `READY`, the current handle and a valid bank header; returns the bank pointer. |
+| `revoke` | Publishes `REVOKED` before clearing bank magic; accepts preparing, ready or already revoked bindings. |
+| `detach` | Requires `REVOKED`; clears the binding and publishes `EMPTY`, retaining generation. Returns the pointer only once and never accesses bank memory. |
+
+The controller must outlive every handle. Its address, the native owner and a
+nonzero generation identify a binding. Generation exhaustion rejects a new
+binding instead of wrapping. All operations run on one serialized owner thread;
+consumers must be quiescent before mutation. A pointer already returned by
+`resolve` cannot be revoked retrospectively. Direct bank-address routines do
+not authenticate generation, so future native consumers must use the binding
+contract and cannot retain cell pointers across resets or callbacks.
+
+The original-backed lifecycle fixture executes the authenticated native reset
+request and its actual memset closure, surrounded by explicitly sequenced
+controller operations:
+
+```powershell
+python -B tools/world200_native_lifecycle_cpu.py --original C:\Clash\clash95.exe
+```
+
+All four cases passed at preferred and relocated image bases with the incoming
+direction flag clear and set. Each case executed 256,603 original instructions
+and 146,601 native writes, covering all 586,398 native-state bytes exactly once.
+The reset never accessed the controller or expanded bank. The fixture verified
+revocation before reset, single detach, complete bank reinitialization, and
+generation 1 rejection after the same owner and bank addresses were rebound as
+generation 2. Full payload, redzone, caller-frame and unchanged-image checks
+passed, along with authored register/flag preservation and the native reset's
+separate output contract. The CPU fixture supplies the ordering; no hook
+or native allocator/free call is installed or executed by this test.
+
+Native lifecycle review also identified four separate integration constraints:
+the allocation wrapper's fatal failure path, a terrain importer without a full
+reset, independent player-visibility initialization, and native loading that
+reads into live state without checking the read result. A successful native
+load return cannot establish transactional replacement. Native gameData
+deallocation and complete alias/caller coverage remain unproven; there is no
+validated free hook. The
+[lifecycle checkpoint](../../reports/world200-bank-lifecycle-20261213.json)
+records the current source identities and evidence limits.
+
+### Original inventory and integration order
 
 `tools/audit_world200_native.py` accepts only the supported original SHA-256
 `500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae`.
@@ -182,7 +246,7 @@ consumer audit cannot be replaced by literal substitution or a report flag.
 
 ## Reviewed native and HD consumers
 
-The optional consumer review adds **31 authenticated native spans** and
+The optional consumer review adds **35 authenticated native spans** and
 **12 Complete HD source obligations** to the literal inventory:
 
 ```powershell
@@ -210,6 +274,9 @@ stale until it is reviewed again. The original inventory command is unchanged.
 | HD admission | Ordinary input, the private selected-army input copy, the army owner gate, army drawing, partial painting and minimap outline have separate limits. The bounded installer replaces some earlier gates; source membership alone does not identify the installed owner. |
 | Native path segments | The 404-byte buffer and 100-waypoint limit are fixed record capacities and must remain intact. Bridge-corner terrain lookups need adaptation separately from the search. |
 | Reset and persistence | Native reset and file I/O cover the fixed 586398-byte state. Expanded storage must be revoked, initialized or transactionally replaced with the native records. |
+| Allocation failure | The native wrapper calls a fatal-error handler on NULL; its behavior is not a recoverable allocation API. Heap ownership and thread lifecycle require separate integration. |
+| Other mutation routes | Terrain import at `0044AA70` omits the full reset, and player initialization at `0044AD60` clears embedded fog independently. Both need their own caller and lifetime review. |
+| Load reconstruction | The native loader at `00444490` mutates live state without checking the read result. Returning one cannot authorize an expanded-bank publication. |
 
 The catalog deliberately excludes the Classic-only terrain emitter from the
 selected Complete HD obligations. Pure geometry oracles, overwritten gates,
@@ -234,8 +301,11 @@ setup; no native function call is substituted. The renderer case is a
 mid-function slice, not a full draw. Neither fixture tests an expanded adapter.
 
 The [consumer-review checkpoint](../../reports/world200-consumer-audit-20261213.json)
-records the source identity and results. The complete literal inventory still
-contains 3,291 review sites: 82 lie inside catalog spans and 3,209 lie outside.
+retains the earlier 31-span source identity and results. The
+[lifecycle checkpoint](../../reports/world200-bank-lifecycle-20261213.json)
+extends the catalog to 35 spans and 1,045 decoded instructions. The complete
+literal inventory still contains 3,291 review sites: 131 lie inside the current
+catalog spans and 3,160 lie outside.
 These are navigation counts, not counts of accepted or rejected world accesses.
 Native alias/caller coverage, actual emitted successor instructions and runtime
 integration remain incomplete. **No larger-world candidate is admitted by this
@@ -246,16 +316,17 @@ review.**
 The [source and static-audit record](../../reports/world200-source-audit-20261213.json)
 separates the implemented components from the incomplete native integration.
 
-The nine `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
+The eleven `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
 cloud` without Capstone or original game inputs. They cover 100 fixed seeds,
 row/column transposition, 99/100 and 127/128 boundaries, final tile 199,
 indexes beyond 32,767, a long winding route, native path packing, continuation,
 save corruption/truncation/failed replacement, and generated-input publication.
 The symlink test skips explicitly when Windows disallows unprivileged symlinks.
-The authored x86 bank tests require Unicorn; they run in the hosted HD CPU lane
+The authored x86 bank and lifecycle tests require Unicorn; they run in the hosted HD CPU lane
 and explicitly skip when that optional package is unavailable locally.
 The consumer-review and CPU-authentication rejection suites also run in the
-Linux and Windows HD source workflow. They use synthetic inputs only; public
+Linux and Windows HD source workflow, including the 17 lifecycle tests and four
+native-lifecycle authentication/dependency tests. They use synthetic inputs only; public
 CI does not read or download the original. The live parent-closure pin is
 checked by the optional audit, rather than imposed on unrelated source changes
 by the synthetic suite.
