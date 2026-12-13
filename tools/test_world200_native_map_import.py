@@ -53,14 +53,21 @@ class NativeMapImportCpuTests(unittest.TestCase):
                     unicorn.UC_PROT_READ | unicorn.UC_PROT_EXEC)
         cpu.mem_write(code_base, code.code)
         bank_map = bank_base & -PAGE
-        bank_size = ((bank_base - bank_map + bank.BANK_BYTES + PAGE - 1) // PAGE) * PAGE
-        cpu.mem_map(bank_map, bank_size, unicorn.UC_PROT_READ | unicorn.UC_PROT_WRITE)
-        cpu.mem_write(bank_base, b"\xA5" * bank.BANK_BYTES)
-        source_overlaps_bank = source_base < bank_base + bank.BANK_BYTES and bank_base < source_base + len(raw)
-        if not source_overlaps_bank:
-            source_map = source_base & -PAGE
-            source_size = ((source_base - source_map + len(raw) + PAGE - 1) // PAGE) * PAGE
+        bank_end = bank_base + bank.BANK_BYTES
+        source_map = source_base & -PAGE
+        source_end = source_base + len(raw)
+        source_overlaps_bank = source_base < bank_end and bank_base < source_end
+        if source_overlaps_bank:
+            union_start = min(bank_map, source_map)
+            union_end = max(bank_end, source_end)
+            union_size = ((union_end - union_start + PAGE - 1) // PAGE) * PAGE
+            cpu.mem_map(union_start, union_size, unicorn.UC_PROT_READ | unicorn.UC_PROT_WRITE)
+        else:
+            bank_size = ((bank_end - bank_map + PAGE - 1) // PAGE) * PAGE
+            source_size = ((source_end - source_map + PAGE - 1) // PAGE) * PAGE
+            cpu.mem_map(bank_map, bank_size, unicorn.UC_PROT_READ | unicorn.UC_PROT_WRITE)
             cpu.mem_map(source_map, source_size, unicorn.UC_PROT_READ | unicorn.UC_PROT_WRITE)
+        cpu.mem_write(bank_base, b"\xA5" * bank.BANK_BYTES)
         cpu.mem_write(source_base, raw)
         initial_bank = bytes(cpu.mem_read(bank_base, bank.BANK_BYTES))
         cpu.mem_map(STACK_BASE, STACK_SIZE, unicorn.UC_PROT_READ | unicorn.UC_PROT_WRITE)
