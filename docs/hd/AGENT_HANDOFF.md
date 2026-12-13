@@ -4,6 +4,17 @@ This file intentionally contains only source-level project state.
 
 ## World200 source components on 2026-12-13
 
+The consumer-review successor authenticates 31 selected native spans and
+12 Complete HD source obligations against the original and the 94-file
+`543240de` parent closure. Original-backed CPU fixtures passed 244 renderer
+inverse-coordinate and fog-getter cases at two image bases. Native fog is
+X-major and must transpose into the expanded Y-major bank; the 100-waypoint
+path capacity and fixed player/entity records must remain unchanged. The
+literal worklist still contains 3,209 sites outside the selected spans;
+these are review candidates, not proven remaining world consumers. Full
+alias/caller coverage and emitted successor integration are pending. See the
+[consumer-review checkpoint](../../reports/world200-consumer-audit-20261213.json).
+
 Seeded 200x200 scenario inputs, checked expanded buffers, a wide-cost route
 reference with native-sized segments, and a transactional HD save container
 are implemented as source-only components. The cloud check includes their

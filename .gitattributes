@@ -638,3 +638,10 @@
 /tools/hd_peasants_primary_reference.py text eol=lf
 /tools/audit_battle_completehd.py text eol=lf
 /tools/check_battle_completehd*.py text eol=lf
+/src/patcher/battle_hd_core.py text eol=lf
+/src/patcher/battle_hd_layout.py text eol=lf
+/src/patcher/battle_hd_section.py text eol=lf
+/src/world200/consumer_audit.py text eol=lf
+/tools/world200_native_consumers_cpu.py text eol=lf
+/tools/test_world200_consumer_audit.py text eol=lf
+/tools/test_world200_native_consumers_cpu.py text eol=lf
