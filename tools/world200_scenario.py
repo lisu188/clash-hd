@@ -20,10 +20,15 @@ from src.world200.generator import GeneratedWorld, generate_fac, generate_world
 def scenario_files(world: GeneratedWorld) -> dict[str, bytes]:
     map_data, facts = world.to_map_bytes(), generate_fac(world)
     manifest = {
-        "schema": "clash95_world200_scenario_v1",
+        "schema": "clash95_world200_scenario_v2",
         "seed": world.seed, "generator_revision": world.generator_revision,
         "width": world.width, "height": world.height, "theme": world.theme,
         "coordinate_order": "row,column",
+        "public_axes": {"row": "y", "column": "x"},
+        "public_layer_order": "row-major",
+        "native_map_order": "x-major",
+        "native_map_stride_cells": 200,
+        "native_fac_coordinate_order": "x,y",
         "players": [asdict(player) for player in world.players],
         "buildings": [asdict(building) for building in world.buildings],
         "armies": [asdict(army) for army in world.armies],

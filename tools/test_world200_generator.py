@@ -9,6 +9,7 @@ from pathlib import Path
 import struct
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.world200.generator import (GENERATOR_REVISION, generate_fac, generate_world,
@@ -43,6 +44,14 @@ class GeneratorTests(unittest.TestCase):
         roster = [(5,), (1, 9, 1, 15), (17, 9), (16, 16, 1, 1, 1, 1, 1, 1)]
         self.assertEqual([a.units for a in world.armies[:4]], roster)
         self.assertEqual([a.units for a in world.armies[4:]], roster)
+        castle = world.buildings[0]
+        # Native X is the first coordinate: cavalry starts two screen rows
+        # below its castle, not two columns to the right.
+        positions = [(castle.row + 2, castle.column), (castle.row + 2, castle.column + 1),
+                     (castle.row + 3, castle.column + 1), (castle.row - 1, castle.column + 2)]
+        self.assertEqual([(a.row, a.column) for a in world.armies[:4]], positions)
+        self.assertEqual([(a.row, a.column) for a in world.armies[4:]],
+                         [(199 - row, 199 - column) for row, column in positions])
         self.assertLessEqual(len(world.armies), 500)
         self.assertLessEqual(len(world.buildings), 100)
         self.assertTrue(all(len(a.units) <= 10 for a in world.armies))
@@ -82,7 +91,7 @@ class GeneratorTests(unittest.TestCase):
                     self.assertIn((198 - row, 198 - column), world.castle_sites)
                     footprint = tuple(values[(row + dy) * 200 + column + dx]
                                       for dy, dx in ((0, 0), (0, 1), (1, 0), (1, 1)))
-                    self.assertIn(footprint, ((707, 709, 708, 710), (711, 713, 712, 714)))
+                    self.assertIn(footprint, ((707, 708, 709, 710), (711, 712, 713, 714)))
 
                 # Independent index-based traversal, excluding only castle
                 # footprints. No generator validator result supplies this pass.
@@ -116,14 +125,45 @@ class GeneratorTests(unittest.TestCase):
         world = self.world
         raw = world.to_map_bytes()
         self.assertEqual(len(raw), 280001)
-        self.assertEqual(raw[:80000], world.terrain)
+        self.assertNotEqual(raw[:80000], world.terrain, "this asymmetric world needs a real storage transpose")
         self.assertEqual(raw[80000:160000], b"\xff" * 80000)
         self.assertEqual(raw[160000:240000], b"\xff" * 80000)
         self.assertEqual(raw[240000:280000], bytes(40000))
         self.assertEqual(raw[280000:], b"\x00")
         for row, column in ((0, 0), (0, 199), (99, 100), (100, 99), (127, 128), (199, 199)):
             expected = struct.unpack_from("<H", world.terrain, 400 * row + 2 * column)[0]
-            self.assertEqual(struct.unpack_from("<H", raw, 400 * row + 2 * column)[0], expected)
+            self.assertEqual(struct.unpack_from("<H", raw, 400 * column + 2 * row)[0], expected)
+        for row, column in world.castle_sites:
+            anchor = struct.unpack_from("<H", world.terrain, 400 * row + 2 * column)[0]
+            # Inspect screen-right and screen-down in native x-major storage.
+            offset = 400 * column + 2 * row
+            self.assertEqual(struct.unpack_from("<H", raw, offset)[0], anchor)
+            self.assertEqual(struct.unpack_from("<H", raw, offset + 400)[0], anchor + 1)
+            self.assertEqual(struct.unpack_from("<H", raw, offset + 2)[0], anchor + 2)
+            self.assertEqual(struct.unpack_from("<H", raw, offset + 402)[0], anchor + 3)
+
+    def test_all_export_layers_translate_asymmetric_synthetic_payload(self):
+        terrain = bytearray(self.world.terrain)
+        overlay = bytearray(self.world.overlay)
+        roads = bytearray(self.world.roads)
+        traps = bytearray(self.world.traps)
+        # Public cells (row=7,column=128) and (row=128,column=7) have
+        # different values in every layer; the non-diagonal offsets are literal.
+        for layer, first, second in ((terrain, 4, 0), (overlay, 728, 739), (roads, 866, 949)):
+            struct.pack_into("<H", layer, 3056, first)
+            struct.pack_into("<H", layer, 51214, second)
+        traps[1528], traps[25607] = 1, 2
+        source = replace(self.world, terrain=bytes(terrain), overlay=bytes(overlay),
+                         roads=bytes(roads), traps=bytes(traps))
+        # This isolated format-adapter fixture deliberately bypasses the
+        # generator's empty-overlay/road/trap policy to observe those transposes.
+        # It is neither a generated-scenario acceptance nor a runtime fixture.
+        with patch("src.world200.generator.validate_world", return_value={}):
+            raw = source.to_map_bytes()
+        for offset, expected in ((51214, 4), (3056, 0), (131214, 728),
+                                 (83056, 739), (211214, 866), (163056, 949)):
+            self.assertEqual(struct.unpack_from("<H", raw, offset)[0], expected)
+        self.assertEqual((raw[265607], raw[241528]), (1, 2))
 
     def test_expanded_buffers_encode_known_fields_and_all_entity_footprints(self):
         world = self.world
@@ -153,9 +193,13 @@ class GeneratorTests(unittest.TestCase):
                                     "(gameinfo gracz 0 komputer 0 inteligencja 1 chrzesc 1)",
                                     "(gameinfo gracz 1 komputer 1 inteligencja 1 chrzesc 1)"])
         self.assertEqual(lines[4:6], ["(zbudowano zamek 0)", "(zbudowano zamek 1)"])
-        self.assertEqual(set(lines[6:]), {f"(zamek_place {row} {column})" for row, column in world.castle_sites})
+        self.assertEqual(set(lines[6:]), {f"(zamek_place {column} {row})" for row, column in world.castle_sites})
         self.assertEqual(len(lines), 18)
         self.assertTrue(any(row >= 100 or column >= 100 for row, column in world.castle_sites))
+        row, column = next(site for site in world.castle_sites
+                           if site[0] != site[1] and (site[1], site[0]) not in world.castle_sites)
+        self.assertIn(f"(zamek_place {column} {row})", lines)
+        self.assertNotIn(f"(zamek_place {row} {column})", lines)
         validate_fac(world, raw)
         for bad in (raw.replace(b"komputer 1", b"komputer 0"), raw + b"(misja -1)\n", raw[:-1], bytearray(raw)):
             with self.assertRaises(ValueError):
@@ -200,7 +244,8 @@ class GeneratorTests(unittest.TestCase):
             with self.subTest(castle=changed), self.assertRaises(ValueError):
                 validate_world(replace(world, buildings=(changed, world.buildings[1])))
         for changed in (replace(world.armies[0], id=500), replace(world.armies[0], owner=2),
-                        replace(world.armies[0], units=(34,)), replace(world.armies[0], column=world.buildings[0].column)):
+                        replace(world.armies[0], units=(34,)),
+                        replace(world.armies[0], row=world.buildings[0].row, column=world.buildings[0].column)):
             with self.subTest(army=changed), self.assertRaises(ValueError):
                 validate_world(replace(world, armies=(changed, *world.armies[1:])))
         with self.assertRaises(ValueError):

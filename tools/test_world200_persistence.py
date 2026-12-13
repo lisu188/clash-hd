@@ -39,7 +39,7 @@ def synthetic_snapshot():
     occupancy = bytearray(b"\xff\xff" * 40000)
     for army, (x, y) in enumerate(((199, 199), (128, 127))):
         at = saves.ARMY_BASE + army * saves.ARMY_STRIDE
-        struct.pack_into("<hhB", native, at, y, x, army)
+        struct.pack_into("<hhB", native, at, x, y, army)
         struct.pack_into("<hB", native, at + 6, 0, army)
         native[at + 15] = 100
         struct.pack_into("<H", occupancy, 2 * (y * 200 + x), army)
@@ -134,7 +134,7 @@ class ContainerTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 saves.decode_save(revise_header(self.encoded, change))
         payload = bytearray(self.encoded[:-32])
-        struct.pack_into("<I", payload, 8, 2)
+        struct.pack_into("<I", payload, 8, saves.VERSION + 1)
         with self.assertRaises(ValueError):
             saves.decode_save(bytes(payload) + hashlib.sha256(payload).digest())
 
@@ -165,6 +165,57 @@ class ContainerTests(unittest.TestCase):
                 saves.encode_save(replace(self.snapshot, routes=(route,)))
         with self.assertRaises(ValueError):
             saves.encode_save(replace(self.snapshot, routes=self.snapshot.routes * 2))
+
+    def test_controller_roles_reject_matching_fac_and_resealed_containers(self):
+        header_length = saves.PREFIX.unpack_from(self.encoded)[2]
+        payload_start = saves.PREFIX.size + header_length
+        header = json.loads(self.encoded[saves.PREFIX.size:payload_start])
+        sections = {row["name"]: row for row in header["sections"]}
+        for human_mode, ai_mode in ((0, 0), (1, 1), (0, 1)):
+            with self.subTest(modes=(human_mode, ai_mode)):
+                native = bytearray(self.snapshot.native_state)
+                struct.pack_into("<i", native, saves.PLAYER_BASE + 27, human_mode)
+                struct.pack_into("<i", native, saves.PLAYER_BASE + saves.PLAYER_STRIDE + 27, ai_mode)
+                fac = self.snapshot.fac.replace(b"gracz 0 komputer 0", f"gracz 0 komputer {1 - human_mode}".encode("ascii"))
+                fac = fac.replace(b"gracz 1 komputer 1", f"gracz 1 komputer {1 - ai_mode}".encode("ascii"))
+                changed = replace(self.snapshot, native_state=bytes(native), fac=fac)
+                with self.assertRaisesRegex(ValueError, "player zero human and player one AI"):
+                    saves.encode_save(changed)
+                # Matching FAC and a recalculated checksum cannot make an
+                # unsupported controller assignment loadable either.
+                payload = bytearray(self.encoded[:-32])
+                for name, value in (("native_state", native), ("fac", fac)):
+                    section = sections[name]
+                    self.assertEqual(len(value), section["size"])
+                    start = payload_start + section["offset"]
+                    payload[start:start + section["size"]] = value
+                sealed = bytes(payload) + hashlib.sha256(payload).digest()
+                with self.assertRaisesRegex(ValueError, "player zero human and player one AI"):
+                    saves.decode_save(sealed)
+
+    def test_either_defeated_participant_retains_its_controller_role(self):
+        for defeated in (0, 1):
+            with self.subTest(defeated=defeated):
+                native = bytearray(self.snapshot.native_state)
+                player = saves.PLAYER_BASE + defeated * saves.PLAYER_STRIDE
+                struct.pack_into("<i", native, player, 0)
+                army = saves.ARMY_BASE + defeated * saves.ARMY_STRIDE
+                column, row = struct.unpack_from("<hh", native, army)
+                struct.pack_into("<h", native, army + 6, -1)
+                struct.pack_into("<ii", native, 147139, 1 - defeated, 1 - defeated)
+                occupancy = bytearray(self.snapshot.world.occupancy)
+                struct.pack_into("<H", occupancy, 2 * (row * 200 + column), 0xFFFF)
+                value = replace(self.snapshot, native_state=bytes(native),
+                                world=replace(self.snapshot.world, occupancy=bytes(occupancy)),
+                                routes=tuple(route for route in self.snapshot.routes if route["army_id"] != defeated))
+                self.assertEqual(saves.decode_save(saves.encode_save(value)), value)
+                # Historical FAC and an inactive player record must still
+                # describe the same original human or AI participant.
+                struct.pack_into("<i", native, player + 27, defeated)
+                old = f"gracz {defeated} komputer {defeated}".encode("ascii")
+                new = f"gracz {defeated} komputer {1 - defeated}".encode("ascii")
+                with self.assertRaisesRegex(ValueError, "player zero human and player one AI"):
+                    saves.encode_save(replace(value, native_state=bytes(native), fac=value.fac.replace(old, new)))
 
     def test_fac_framing_and_known_references(self):
         for extra in (b"\0", b"(", b")", b'("unterminated)', b"outside",
@@ -241,7 +292,7 @@ class ContainerTests(unittest.TestCase):
     def test_native_type_three_building_has_single_tile_footprint(self):
         native = bytearray(self.snapshot.native_state)
         at = saves.BUILDING_BASE
-        native[at:at + 5] = bytes((0, 199, 0, 0, 3))
+        native[at:at + 5] = bytes((199, 0, 0, 0, 3))
         struct.pack_into("<h", native, at + 16, 0)
         for unit in range(12):
             struct.pack_into("<h", native, at + 18 + 31 * unit, -1)
@@ -264,6 +315,36 @@ class ContainerTests(unittest.TestCase):
         missing = replace(hidden.world, occupancy=bytes(occupancy))
         with self.assertRaises(ValueError):
             saves.encode_save(replace(hidden, world=missing))
+
+    def test_native_xy_records_require_matching_row_major_occupancy(self):
+        # The second army is screen X=128,Y=127. Reversing its two native
+        # WORDs must fail even though each coordinate is individually valid.
+        at = saves.ARMY_BASE + saves.ARMY_STRIDE
+        self.assertEqual(struct.unpack_from("<hh", self.snapshot.native_state, at), (128, 127))
+        native = bytearray(self.snapshot.native_state)
+        struct.pack_into("<hh", native, at, 127, 128)
+        with self.assertRaisesRegex(ValueError, "occupancy"):
+            saves.encode_save(replace(self.snapshot, native_state=bytes(native)))
+        native = bytearray(self.snapshot.native_state)
+        at = saves.BUILDING_BASE
+        native[at:at + 5] = bytes((3, 11, 0, 0, 3))
+        struct.pack_into("<h", native, at + 16, 0)
+        for unit in range(12):
+            struct.pack_into("<h", native, at + 18 + 31 * unit, -1)
+        occupancy = bytearray(self.snapshot.world.occupancy)
+        struct.pack_into("<H", occupancy, 2 * (11 * 200 + 3), 0x8000)
+        value = replace(self.snapshot, native_state=bytes(native),
+                        world=replace(self.snapshot.world, occupancy=bytes(occupancy)))
+        self.assertEqual(saves.decode_save(saves.encode_save(value)), value)
+        native[at], native[at + 1] = native[at + 1], native[at]
+        with self.assertRaisesRegex(ValueError, "occupancy"):
+            saves.encode_save(replace(value, native_state=bytes(native)))
+
+    def test_old_transposed_container_version_is_not_silently_loaded(self):
+        payload = bytearray(self.encoded[:-32])
+        struct.pack_into("<I", payload, 8, 1)
+        with self.assertRaises(ValueError):
+            saves.decode_save(bytes(payload) + hashlib.sha256(payload).digest())
 
     def test_wrong_extension_never_writes(self):
         with tempfile.TemporaryDirectory() as directory:
