@@ -60,6 +60,7 @@ SOURCE_FILES = (
     "src/patcher/battle_hd_complete_castle_overlays.py",
     "src/patcher/battle_hd_complete_save_return.py",
     "src/patcher/battle_hd_complete_center.py",
+    "src/patcher/battle_hd_complete_army.py",
     "src/patcher/complete_center_field.py",
     "src/patcher/complete_center_footer.py",
     "src/patcher/complete_center_lead.py",
