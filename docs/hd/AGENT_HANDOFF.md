@@ -83,6 +83,23 @@ The packaged launcher reproduced the executable and probe.
 Keep the original game and raw sessions local. The stable stage is unchanged.
 [Verification results](../../reports/completehd-overlays-1080-20261212.json)
 
+## World200 source components on 2026-12-13
+
+Seeded 200x200 scenario inputs, checked expanded buffers, a wide-cost route
+reference with native-sized segments, and a transactional HD save container
+are implemented as source-only components. The cloud check includes their
+synthetic suites. An original-backed native inventory verifies ten concrete
+capacity witnesses. Authored x86 bank primitives pass CPU fixtures, and the
+original initializer/constructor closure passes success/failure checks at two
+image bases with only the allocator modeled. Revision 2 explicitly translates
+native X-major maps and X/Y entity/path records into the public row-major
+buffers; the earlier seed-13 example is historical. Native consumer coverage
+and reset/lifetime integration remain incomplete. **There is
+no larger-world candidate, launcher option or runtime acceptance yet.** Keep
+the native 100-tile guards intact until native storage, all consumers and
+initialization/save/load adapters are implemented and verified.
+See [World200 implementation and native frontier](WORLD200.md).
+
 ## Complete HD army footer at 1920×1080 on 2026-12-12
 
 **Expanded tactical battle** previously built `543240de`. The original game saves
