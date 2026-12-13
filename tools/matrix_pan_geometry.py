@@ -143,15 +143,16 @@ def _pan_check(step, identity, context, parent, seed, pinned):
     sources = session["producer_source_hashes"]
     if producer == soak.PRODUCER_V2:
         import hd_multires_hidden_session_v2 as session_v2
-        inventory = session_v2.PRODUCER_SOURCES
+        inventory, composer = session_v2.PRODUCER_SOURCES, session_v2
     else:
-        inventory = session_tool.PRODUCER_SOURCES
+        inventory, composer = session_tool.PRODUCER_SOURCES, session_tool
     if set(sources) != set(inventory):
         raise ValueError("pan producer source inventory is incomplete")
     for name in inventory:
         pinned({"path": name, "sha256": sources[name]}, matrix.ROOT, "pan producer source", maximum=4 << 20)
     extra = session.get("route_extra")
-    commands = session_tool.map_command_script(probe, identity, meta, route="map-pan", duration=duration,
+    # Each producer composes its own commands: v2 places the forced Load point on a centred list.
+    commands = composer.map_command_script(probe, identity, meta, route="map-pan", duration=duration,
         soak_template=(matrix.ROOT / session_tool.SOAK_TEMPLATE).read_bytes(), extra=extra,
         extra_template=session_tool._extra_template(extra))
     path, issued = pinned(session["launch_artifacts"]["session_commands"], run, "pan commands", maximum=64 << 20)
