@@ -25,7 +25,8 @@ from src.patcher import battle_hd_complete_cursor as previous_cursor
 from src.patcher import battle_hd_complete_ai_present as previous_ai
 from src.patcher import battle_hd_complete_turn as previous_turn
 from src.patcher import battle_hd_complete_slot_cursor as previous_slot_cursor
-from src.patcher import battle_hd_complete_camera as current_tactical
+from src.patcher import battle_hd_complete_camera as previous_camera
+from src.patcher import battle_hd_complete_map_pointer as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -46,6 +47,8 @@ class BattleSelection(unittest.TestCase):
                 army = run.build_plan(run.parse_args(["--stage", previous_army.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 polished = run.build_plan(run.parse_args(["--stage", previous_polish.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                camera = run.build_plan(run.parse_args(["--stage", previous_camera.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 slot_cursor = run.build_plan(run.parse_args(["--stage", previous_slot_cursor.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -99,6 +102,13 @@ class BattleSelection(unittest.TestCase):
                          previous_polish.build_candidate)
         self.assertIn("cursor fragment", run.multires.profile_layout("completehd", polished.stage)[2])
         self.assertNotIn("cursor fragment", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertEqual(camera.candidate_dir.relative_to(camera.candidates_root).parts,
+                         ("battle", previous_camera.REVISION, "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(camera).recipe_revision, previous_camera.REVISION)
+        self.assertEqual(run.multires._builder("completehd", camera.stage).build_candidate,
+                         previous_camera.build_candidate)
+        self.assertIn("pointer can jump", run.multires.profile_layout("completehd", camera.stage)[2])
+        self.assertNotIn("pointer can jump", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertEqual(slot_cursor.candidate_dir.relative_to(slot_cursor.candidates_root).parts,
                          ("battle", previous_slot_cursor.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(slot_cursor).recipe_revision, previous_slot_cursor.REVISION)
