@@ -106,7 +106,11 @@ def find_path(layout: WorldLayout, start: Coordinate, goal: Coordinate, edge_cos
 
 @dataclass(frozen=True)
 class NativeSegment:
-    """404-byte native stack: count followed by reverse-ordered row/column/cost."""
+    """404-byte native stack: count followed by reverse-ordered X/Y/cost.
+
+    X is screen-horizontal, matching native army WORD +0; Y matches WORD +2.
+    This tuple order is independent of the expanded bank's row-major layout.
+    """
     data: bytes
     end: Coordinate
     continues: bool
@@ -141,7 +145,7 @@ def native_segment(path: Path) -> NativeSegment:
     if path.steps and not selected:
         raise ValueError("first movement edge cannot fit a native route segment")
     packed = struct.pack("<I", len(selected))
-    packed += b"".join(struct.pack("<BBH", step.y, step.x, step.cost) for step in reversed(selected))
+    packed += b"".join(struct.pack("<BBH", step.x, step.y, step.cost) for step in reversed(selected))
     packed += bytes(4 * (NATIVE_PATH_STEPS - len(selected)))
     end = (selected[-1].x, selected[-1].y) if selected else path.start
     return NativeSegment(packed, end, len(selected) != len(path.steps))

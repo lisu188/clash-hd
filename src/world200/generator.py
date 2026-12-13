@@ -6,8 +6,10 @@ Its native-format map envelope is larger than the original loader's usable
 required before any generated scenario can be called playable.
 
 Coordinates here are explicit (row, column). The expanded-buffer model uses
-(x=column, y=row). Only plain/desert land and castle foundations are admitted;
-no artwork, stock map, recovered function body or runtime state is distributed.
+(x=column, y=row), with row-major arrays. Native map files and FAC coordinates
+instead use x first; export translates these boundaries explicitly. Only
+plain/desert land and castle foundations are admitted; no artwork, stock map,
+recovered function body or runtime state is distributed.
 """
 from __future__ import annotations
 
@@ -17,21 +19,23 @@ import struct
 
 from .model import WorldBuffers, WorldLayout, integer
 
-GENERATOR_REVISION = "world200_generator_v1"
+GENERATOR_REVISION = "world200_generator_v2"
 WORLD_SIZE = 200
 MAP_ENVELOPE_BYTES = 280001
 CASTLE_SITE_PAIRS = 6
 EMPTY = 0xFFFF
 
-# Native foundation anchors are 707/711. The four tiles have column-major
-# artwork order, while our arrays use row-major cells. Rotating a *site* must
-# move its top-left anchor and restamp this orientation, not rotate its artwork.
-FOUNDATIONS = {0: ((707, 709), (708, 710)), 4: ((711, 713), (712, 714))}
+# Native foundation anchors are 707/711. This is their screen row-major
+# orientation. Native x-major storage orders the same first pattern as
+# 707,709,708,710. Rotate a site's footprint, then restamp upright artwork.
+FOUNDATIONS = {0: ((707, 708), (709, 710)), 4: ((711, 712), (713, 714))}
 _ROTATED_TILE = {707: 710, 708: 709, 709: 708, 710: 707,
                  711: 714, 712: 713, 713: 712, 714: 711}
 _ADMITTED_TILES = frozenset((0, 4, *range(707, 715)))
-_FIELD_PACKAGE = ((0, 2, (5,)), (1, 2, (1, 9, 1, 15)),
-                  (1, 3, (17, 9)), (2, -1, (16, 16, 1, 1, 1, 1, 1, 1)))
+# (delta_y, delta_x, units), translated from the native first-X/second-Y
+# human start placement. Recovered variable names called native X a "row".
+_FIELD_PACKAGE = ((2, 0, (5,)), (2, 1, (1, 9, 1, 15)),
+                  (3, 1, (17, 9)), (-1, 2, (16, 16, 1, 1, 1, 1, 1, 1)))
 
 
 @dataclass(frozen=True)
@@ -95,10 +99,12 @@ class GeneratedWorld:
 
         Original Map_LoadFromFile reads three 80,000-byte WORD layers, a
         40,000-byte trap layer and a theme byte, but imports only 100x100.
-        Player starts and entity records are intentionally separate from it.
+        These native layers address cell (x,y) at x*200+y, so all four public
+        row-major arrays are transposed. Starting entities remain separate.
         """
         validate_world(self)
-        return self.terrain + self.overlay + self.roads + self.traps + bytes((self.theme,))
+        return (b"".join(_native_map_layer(layer, 2) for layer in (self.terrain, self.overlay, self.roads))
+                + _native_map_layer(self.traps, 1) + bytes((self.theme,)))
 
     def to_world_buffers(self) -> WorldBuffers:
         """Convert known fields into expanded buffers; this is not native state.
@@ -106,6 +112,8 @@ class GeneratedWorld:
         The 14-byte record has three WORD IDs and two resettable DWORD timers.
         Fog remains zero: the future native initializer must perform real unit
         and castle visibility updates before these inputs can become a session.
+        Occupancy is the expected final placement. Native construction must
+        begin with empty occupancy, create objects, and compare its result.
         """
         validate_world(self)
         layout = WorldLayout(self.width, self.height)
@@ -136,6 +144,17 @@ class _Random:
 
 def _words(raw: bytes) -> tuple[int, ...]:
     return struct.unpack("<40000H", raw)
+
+
+def _native_map_layer(raw: bytes, cell_bytes: int) -> bytes:
+    """Translate public y-major cells to the native file's x-major cells."""
+    native = bytearray(len(raw))
+    for column in range(WORLD_SIZE):
+        for row in range(WORLD_SIZE):
+            source = (row * WORLD_SIZE + column) * cell_bytes
+            target = (column * WORLD_SIZE + row) * cell_bytes
+            native[target:target + cell_bytes] = raw[source:source + cell_bytes]
+    return bytes(native)
 
 
 def _mirror(row: int, column: int, extent: int = 1) -> tuple[int, int]:
@@ -238,8 +257,8 @@ def validate_world(world: GeneratedWorld) -> dict:
         value = getattr(world, name)
         require(type(value) is bytes and len(value) == length, f"{name} layer has invalid storage")
     require(world.overlay == b"\xff\xff" * 40000 and world.roads == b"\xff\xff" * 40000,
-            "v1 requires empty overlay and road layers")
-    require(world.traps == bytes(40000), "v1 requires an empty trap layer")
+            "generator requires empty overlay and road layers")
+    require(world.traps == bytes(40000), "generator requires an empty trap layer")
     tiles = _words(world.terrain)
     require(set(tiles) <= _ADMITTED_TILES, "terrain contains an unadmitted native tile ID")
     require(any(tile == 4 for tile in tiles), "seeded desert variation is missing")
@@ -352,7 +371,8 @@ def generate_fac(world: GeneratedWorld) -> bytes:
     lines.extend(f"(gameinfo gracz {player.id} komputer {int(not player.human)} inteligencja {player.intelligence} chrzesc {player.religion})"
                  for player in world.players if player.active)
     lines.extend(f"(zbudowano zamek {building.id})" for building in world.buildings)
-    lines.extend(f"(zamek_place {row} {column})" for row, column in world.castle_sites)
+    # Native Rules_LogCastleSiteFact takes X then Y, unlike the public tuple.
+    lines.extend(f"(zamek_place {column} {row})" for row, column in world.castle_sites)
     return ("\n".join(lines) + "\n").encode("ascii")
 
 

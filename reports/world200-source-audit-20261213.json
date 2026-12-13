@@ -9,10 +9,13 @@
     "resolution": "1920x1080",
     "human_players": 1,
     "ai_players": 1,
-    "parent_candidate_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065"
+    "parent_candidate_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+    "generator_revision": "world200_generator_v2",
+    "save_container_version": 2
   },
   "implemented_components": [
     "checked expanded storage and scale-one minimap geometry",
+    "authored x86 bank initialization and address primitives, uninstalled",
     "wide-cost path reference and native-sized continuation segments",
     "seeded symmetric scenario inputs with equal starting assets",
     "versioned HD-only save container with atomic file replacement",
@@ -64,17 +67,17 @@
       "passed": 6
     },
     "pathfinding": {
-      "run": 9,
-      "passed": 9
+      "run": 10,
+      "passed": 10
     },
     "generator": {
-      "run": 11,
-      "passed": 11,
+      "run": 12,
+      "passed": 12,
       "fixed_seeds": 100
     },
     "persistence": {
-      "run": 19,
-      "passed": 18,
+      "run": 23,
+      "passed": 22,
       "skipped": 1
     },
     "native_audit": {
@@ -82,20 +85,38 @@
       "passed": 9
     },
     "scenario_publication": {
-      "run": 5,
-      "passed": 5
+      "run": 6,
+      "passed": 6
     },
-    "skip_reason": "Windows host does not permit unprivileged symlink creation."
+    "skip_reason": "Windows host does not permit unprivileged symlink creation.",
+    "native_bank": {
+      "run": 4,
+      "passed": 4,
+      "engine": "unicorn-2.1.4",
+      "scope": "authored code only; no installed native hooks"
+    },
+    "total": {
+      "run": 70,
+      "passed": 69,
+      "skipped": 1
+    }
   },
   "cloud_check": {
     "command": "python -B tools/cloud_check.py --mode cloud",
     "passed": true,
-    "scope": "source and synthetic fixtures only"
+    "scope": "source and synthetic fixtures only",
+    "environment": {
+      "unicorn": "2.1.4",
+      "PYTHONDONTWRITEBYTECODE": "1"
+    }
   },
   "generated_example": {
     "seed": 13,
-    "directory": "C:\\ClashTests\\world200-20261213\\seed13",
-    "kind": "scenario inputs, not a save or runnable game"
+    "directory": "C:\\ClashTests\\world200-20261213\\seed13-v2",
+    "kind": "scenario inputs, not a save or runnable game",
+    "generator_revision": "world200_generator_v2",
+    "manifest_sha256": "c864e1b0c35c9ce26a062ec992f5992845fa7bed4a125e98fd3c7a75133fc0f1",
+    "retained_historical_v1_directory": "C:\\ClashTests\\world200-20261213\\seed13"
   },
   "remaining": [
     "native expanded storage lifecycle and complete consumer audit",
@@ -109,5 +130,90 @@
   "game_runtime_executed": false,
   "native_playable": false,
   "visible_manual_proof": false,
-  "promotion_ready": false
+  "promotion_ready": false,
+  "coordinate_contract": {
+    "public": "x=screen column,y=screen row; expanded buffers row-major",
+    "native_map_file": "x-major, index=x*200+y",
+    "native_army": "signed word X at +0, signed word Y at +2",
+    "native_building": "byte X at +0, byte Y at +1",
+    "native_path": "reverse-ordered byte X, byte Y, word cumulative cost",
+    "format_correction": "generator revision 2 and save version 2; v1 saves are rejected"
+  },
+  "native_axis_review": [
+    {
+      "name": "renderer_axes",
+      "start_va": "0041873C",
+      "end_va_exclusive": "0041877F",
+      "original_span_sha256": "aa83424c3c294f6037a95eebc75f25245b6edadc2cb47259aba8b83b035fe135",
+      "claim": "Native terrain stride 1400 follows screen X; stride 14 follows screen Y.",
+      "evidence": "original-authenticated static instructions"
+    },
+    {
+      "name": "path_tuple_construction",
+      "start_va": "00414D32",
+      "end_va_exclusive": "00414DAA",
+      "original_span_sha256": "0c9e046e1099750303661271f10f17120fffa40b0ba23d0f5c26d89ed98ea722",
+      "claim": "Target X becomes tuple byte 0, target Y byte 1, cumulative cost the word at byte 2.",
+      "evidence": "original-authenticated static instructions"
+    },
+    {
+      "name": "path_tuple_consumption",
+      "start_va": "00454B24",
+      "end_va_exclusive": "00454B49",
+      "original_span_sha256": "4c405d9a7ad72ad244ab4b8520a354ad852acaab3b6715f30344f4b70325a460",
+      "claim": "The last stored tuple is consumed; bytes 0 and 1 are compared with army X and Y.",
+      "evidence": "original-authenticated static instructions"
+    },
+    {
+      "name": "army_to_path_tuple",
+      "start_va": "00414434",
+      "end_va_exclusive": "00414452",
+      "original_span_sha256": "af29f159060f7e8da28d62a5e2d50fe1fb661b10dcac43ea9dc14f8abd9b87c1",
+      "claim": "Army coordinate words +0 and +2 become path bytes 0 and 1.",
+      "evidence": "original-authenticated static instructions"
+    },
+    {
+      "name": "building_coordinate_bytes",
+      "start_va": "00417777",
+      "end_va_exclusive": "004177A1",
+      "original_span_sha256": "32e28a1e0783c2a69b9a6bb42332113fb58aab0c00c72ab2ba13df5eaa4021bd",
+      "claim": "Building byte +0 is X; byte +1 is Y.",
+      "evidence": "original-authenticated static instructions"
+    },
+    {
+      "name": "map_loader_file_strides",
+      "start_va": "0044AF20",
+      "end_va_exclusive": "0044AF5E",
+      "original_span_sha256": "c0ed521160ae6da452448aca360b147454950641d9fa5e3bc0b460bf42d4c0be",
+      "claim": "Loader source uses 200-stride X-major cells, with Y contiguous.",
+      "evidence": "original-authenticated static instructions"
+    },
+    {
+      "name": "renderer_pointer_to_coordinates",
+      "start_va": "00416865",
+      "end_va_exclusive": "0041689A",
+      "original_span_sha256": "a33c29bf3c64c78d05b196d0cf86341d32c24616a068ca38ff5a92117f50b966",
+      "claim": "Tile rendering derives coordinates from terrain pointer minus gameData divided by 14 and 100.",
+      "evidence": "original-authenticated static instructions"
+    }
+  ],
+  "native_init_cpu": {
+    "local_report": "C:\\ClashTests\\world200-20261213\\native-init-cpu.json",
+    "local_report_sha256": "1ca582c7f6cc0585a2ba72207d5e072c2e49c716ec9cf9e73cc67de6fbfb9c3a",
+    "producer_sha256": "d4dc4c5cea900e0124d75386698da480bc65e1e21e68f1e7b1fc934df48e96da",
+    "passed_cases": 4,
+    "image_bases": [
+      "00400000",
+      "02400000"
+    ],
+    "allocation_success_native_constructors": 500,
+    "allocation_failure_native_constructors": 0,
+    "success_native_instructions": 5533,
+    "failure_native_instructions": 10,
+    "modeled_component": "Mem_Alloc return only; native allocator not executed",
+    "native_constructor_loop_executed": true,
+    "native_record_constructor_executed": true,
+    "expanded_world_bank_installed": false,
+    "complete_lifetime_verified": false
+  }
 }

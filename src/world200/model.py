@@ -1,8 +1,10 @@
 """Checked storage and geometry for the experimental 200-tile world.
 
-Public coordinates are (x=column, y=row). Native recovered names sometimes
-call rows 'width'; callers must translate at the native boundary. Offsets in
-this module address separate expanded buffers, never the native gameData image.
+Public coordinates are (x=screen column, y=screen row), stored row-major.
+Native entity records also store X then Y, but native terrain/map files use
+X-major indexing and native visibility packs Y bits. Recovered variable names
+are not an axis specification. Every adapter must convert its storage layout
+explicitly. These offsets address separate buffers, never native gameData.
 """
 from __future__ import annotations
 

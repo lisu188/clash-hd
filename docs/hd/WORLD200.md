@@ -52,6 +52,7 @@ and 12 garrison units per building. The parent recipe is
   or terrain; native retraction is deferred and fact duplication is configurable.
   Hidden armies still occupy their tiles, type-three buildings occupy one tile,
   and defeated participants can leave traps and empty type-zero buildings.
+  Player zero remains human and player one remains AI, including after defeat.
   The game adapter must
   reconstruct process-local handles and timers. File replacement is staged and
   flushed; ordinary `.dat` paths are rejected. The intended launcher save root
@@ -59,6 +60,38 @@ and 12 garrison units per building. The parent recipe is
 
 The HD container is a source contract, not an installed save/load feature.
 No generated native-state image is manufactured from guessed defaults.
+
+## Coordinate and format revision 2
+
+Original-backed renderer, path producer/consumer and map-loader instructions
+establish that native first coordinates are horizontal **X**, despite some
+recovered names calling them rows. Native terrain addresses X first with Y
+contiguous. The expanded source buffers use conventional row-major storage.
+
+| Boundary | Explicit contract |
+| --- | --- |
+| Public coordinates | X = screen column, Y = screen row |
+| Expanded terrain/occupancy/traps | Cell index `Y * 200 + X` |
+| Expanded visibility | `player * 5000 + Y * 25 + X / 8`, bit `X % 8` |
+| Native map-file layers | Cell index `X * 200 + Y` |
+| Native army record | X WORD at `+0`, Y WORD at `+2` |
+| Native building record | X BYTE at `+0`, Y BYTE at `+1` |
+| Native waypoint | X BYTE, Y BYTE, cost WORD; last stored tuple is next |
+| Generator manifest | `row = Y`, `column = X`; FAC sites emit X then Y |
+
+`world200_generator_v2` transposes the map export, emits X/Y site facts, and
+stamps screen-oriented castle foundations. Save container version 2 corrects
+native entity/occupancy validation and rejects the earlier version rather than
+silently reinterpreting it. Asymmetric fixtures exercise these boundaries;
+square dimensions and mirrored starts alone do not detect a transposition.
+The original instruction spans and hashes are retained in the source audit
+record. Neither version has native runtime acceptance.
+
+The current seed-13 example is `C:\ClashTests\world200-20261213\seed13-v2`.
+The earlier `seed13` directory remains historical evidence and uses the old
+coordinate representation. A generated occupancy buffer describes the expected
+final entity placement. The future initializer must start with empty occupancy,
+construct entities through adapted native routines, then compare the result.
 
 ## Inspect or generate scenario inputs
 
@@ -152,12 +185,14 @@ consumer audit cannot be replaced by literal substitution or a report flag.
 The [source and static-audit record](../../reports/world200-source-audit-20261213.json)
 separates the implemented components from the incomplete native integration.
 
-The six `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
+The seven `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
 cloud` without Capstone or original game inputs. They cover 100 fixed seeds,
 row/column transposition, 99/100 and 127/128 boundaries, final tile 199,
 indexes beyond 32,767, a long winding route, native path packing, continuation,
 save corruption/truncation/failed replacement, and generated-input publication.
 The symlink test skips explicitly when Windows disallows unprivileged symlinks.
+The authored x86 bank tests require Unicorn; they run in the hosted HD CPU lane
+and explicitly skip when that optional package is unavailable locally.
 
 Outstanding native acceptance includes initial visibility, ordinary movement
 and AI beyond tile 99, far-edge buildings and combat, minimap input, castle and

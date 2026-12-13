@@ -23,10 +23,10 @@ import tempfile
 from types import MappingProxyType
 
 from .model import NATIVE_STATE_BYTES, WorldBuffers, WorldLayout
+from .generator import GENERATOR_REVISION
 
 MAGIC = b"CLHD200\0"
-VERSION = 1
-GENERATOR_REVISION = "world200_generator_v1"
+VERSION = 2
 MAX_FILE_BYTES = 8 * 1024 * 1024
 MAX_HEADER_BYTES = 128 * 1024
 MAX_FAC_BYTES = 4 * 1024 * 1024
@@ -58,7 +58,7 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
     layout = world.layout
     i32 = lambda p: struct.unpack_from("<i", native, p)[0]
     i16 = lambda p: struct.unpack_from("<h", native, p)[0]
-    _require((i32(140000), i32(140004)) == (layout.height, layout.width), "native dimensions differ")
+    _require((i32(140000), i32(140004)) == (layout.width, layout.height), "native dimensions differ")
     _require(i32(140017) == -1, "only free-game native state is supported")
     _require(0 <= i32(140008) < layout.width and 0 <= i32(140012) < layout.height,
              "native camera is outside expanded world")
@@ -70,6 +70,8 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
         if slot in (0, 1):
             mode, intelligence, religion = i32(p + 27), i32(p + 31), i32(p + 39)
             _require(mode in (0, 1) and intelligence in range(3) and religion in (0, 1), "invalid player fields")
+            # Defeat changes activity, not the fixed human/AI participant roles.
+            _require(mode == 1 - slot, "world200 requires player zero human and player one AI")
             participants[slot] = (mode, intelligence, religion)
         if active:
             _require(slot in participants, "world200 supports player slots 0 and 1")
@@ -108,15 +110,17 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
         active = any(i16(p + 6 + 31 * n) != -1 for n in range(10))
         if not active:
             continue
-        y, x, owner = i16(p), i16(p + 2), native[p + 4]
+        # Native entity coordinates are screen X then Y. The expanded bank
+        # is row-major Y*width+X; native terrain/map files are X-major instead.
+        x, y, owner = i16(p), i16(p + 2), native[p + 4]
         _require(owner in players, "army owner is inactive")
         units(p + 6, 10, owner)
         _require(0 <= x < layout.width and 0 <= y < layout.height, "army is outside expanded world")
         count = i32(p + 316)
         _require(0 <= count <= 100, "queued native path exceeds 100 waypoints")
         for n in range(count):
-            row, col, _ = struct.unpack_from("<BBH", native, p + 320 + n * 4)
-            _require(row < layout.height and col < layout.width, "native waypoint is outside world")
+            col, row, _ = struct.unpack_from("<BBH", native, p + 320 + n * 4)
+            _require(col < layout.width and row < layout.height, "native waypoint is outside world")
         _require(native[p + 720] in (0, 1), "invalid hidden-army flag")
         # Native Unit_Hide changes visibility, not spatial occupancy. Hidden
         # enemy stacks are still found through the occupancy map by movement.
@@ -134,7 +138,7 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
         # participant. Ownership must remain bounded without inventing cleanup.
         _require(owner in participants, "building owner is outside supported participants")
         units(p + 18, 12, owner)
-        footprint(native[p + 1], native[p], 2 if kind in (1, 2) else 1, slot | 0x8000)
+        footprint(native[p], native[p + 1], 2 if kind in (1, 2) else 1, slot | 0x8000)
         buildings[slot] = owner
     actual = struct.unpack("<" + str(layout.cell_count) + "H", world.occupancy)
     _require(all(a == b for a, b in zip(expected, actual)), "expanded occupancy differs from active entity footprints")
@@ -144,8 +148,8 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
     for terrain, overlay, road, _, _ in struct.iter_unpack("<HHHII", world.terrain):
         _require(terrain < 1024 and (overlay == 65535 or overlay < 1024)
                  and (road == 65535 or road < 1024), "terrain sprite reference exceeds recovered table")
-    port_row, port_column = i32(586374), i32(586378)
-    _require(port_row == -1 or (0 <= port_row < layout.height and 0 <= port_column < layout.width),
+    port_x, port_y = i32(586374), i32(586378)
+    _require(port_x == -1 or (0 <= port_x < layout.width and 0 <= port_y < layout.height),
              "port reference is outside expanded world")
     return players, participants, armies, buildings
 
@@ -207,7 +211,7 @@ def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants:
             seen_players.add(slot)
         elif name in ("zamek_place", "swiatynia", "skarb", "pulapka"):
             _require(len(form) == 3, "malformed FAC site reference")
-            number(form[1], layout.height); number(form[2], layout.width)
+            number(form[1], layout.width); number(form[2], layout.height)
         elif name == "zamek":
             _require(len(form) == 4 and form[1:3] == ["w", "budowie"], "malformed FAC construction reference")
             number(form[3], 100)
@@ -258,7 +262,7 @@ def validate_snapshot(snapshot: SaveSnapshot) -> None:
     _require(type(snapshot.label) is bytes and len(snapshot.label) == 16, "label must contain exactly 16 bytes")
     _require(isinstance(snapshot.world, WorldBuffers), "expected WorldBuffers")
     world = snapshot.world
-    _require((world.layout.width, world.layout.height) == (200, 200), "save v1 requires a 200x200 world")
+    _require((world.layout.width, world.layout.height) == (200, 200), "save v2 requires a 200x200 world")
     WorldBuffers(world.layout, world.terrain, world.occupancy, world.traps, world.visibility)
     _uint(snapshot.seed, 0xFFFFFFFF, "seed")
     _require(snapshot.generator_revision == GENERATOR_REVISION, "unsupported generator revision")

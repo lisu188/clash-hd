@@ -17,6 +17,25 @@ def cardinal_cost(a, b):
 
 
 class SearchTests(unittest.TestCase):
+    def test_native_consumer_pops_horizontal_x_then_vertical_y(self):
+        # Original consumer 00454B24 decrements count, reads its DWORD at
+        # +4+4*count, then subtracts army WORD +0 from BL and WORD +2 from BH.
+        # Use a non-diagonal route so transposition cannot pass by symmetry.
+        path = RoutePath((127, 99), (129, 100),
+                         (Waypoint(128, 99, 3), Waypoint(128, 100, 5), Waypoint(129, 100, 8)), 4)
+        data = native_segment(path).data
+        remaining, = struct.unpack_from("<I", data)
+        x, y = 127, 99
+        observed = []
+        while remaining:
+            remaining -= 1
+            native_word, = struct.unpack_from("<I", data, 4 + 4 * remaining)
+            next_x, next_y = native_word & 255, (native_word >> 8) & 255
+            observed.append((next_x - x, next_y - y, native_word >> 16))
+            x, y = next_x, next_y
+        self.assertEqual(observed, [(1, 0, 3), (0, 1, 5), (1, 0, 8)])
+        self.assertEqual((x, y), (129, 100))
+
     def test_route_crosses_old_grid_and_signed_coordinate_boundaries(self):
         path = find_path(WorldLayout(), (0, 199), (199, 199), cardinal_cost)
         self.assertEqual(path.total_cost, 199)
@@ -26,8 +45,8 @@ class SearchTests(unittest.TestCase):
         count, = struct.unpack_from("<I", segment.data)
         native_next = struct.unpack_from("<BBH", segment.data, 4 * count)
         native_last = struct.unpack_from("<BBH", segment.data, 4)
-        self.assertEqual(native_next, (199, 1, 1))
-        self.assertEqual(native_last, (199, 100, 100))
+        self.assertEqual(native_next, (1, 199, 1))
+        self.assertEqual(native_last, (100, 199, 100))
 
     def test_wide_cost_search_and_segments_never_use_native_sentinels(self):
         def cost(a, b):
@@ -36,7 +55,7 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(path.total_cost, 199000)
         segment = native_segment(path)
         self.assertEqual(segment.end, (65, 0))
-        self.assertEqual(struct.unpack_from("<BBH", segment.data, 4), (0, 65, 65000))
+        self.assertEqual(struct.unpack_from("<BBH", segment.data, 4), (65, 0, 65000))
         self.assertTrue(segment.continues)
 
     def test_route_takes_cheaper_detour_and_honors_blocked_diagonal(self):
