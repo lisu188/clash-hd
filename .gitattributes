@@ -645,3 +645,7 @@
 /tools/world200_native_consumers_cpu.py text eol=lf
 /tools/test_world200_consumer_audit.py text eol=lf
 /tools/test_world200_native_consumers_cpu.py text eol=lf
+/src/world200/bank_lifecycle.py text eol=lf
+/tools/test_world200_bank_lifecycle.py text eol=lf
+/tools/world200_native_lifecycle_cpu.py text eol=lf
+/tools/test_world200_native_lifecycle_cpu.py text eol=lf
