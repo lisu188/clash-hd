@@ -29,6 +29,17 @@ def _check(passed, reason, **measurements):
     return {"passed": passed, "failures": [] if passed else [reason], **measurements}
 
 
+def declared_footer(meta: dict, width: int, height: int):
+    """The authenticated candidate's own map footer (metadata map_footer_xywh), or None for the native rule."""
+    declared = meta.get("map_footer_xywh")
+    if declared is None:
+        return None
+    if (type(declared) is not list or len(declared) != 4 or any(type(v) is not int for v in declared)
+            or declared[2:] != [324, 15] or declared[1] != height - 15 or not 0 <= declared[0] <= width - 324):
+        raise ValueError("declared map footer must be one native 324x15 footer on the bottom band")
+    return declared[0], declared[1]
+
+
 def replay(report, report_path, context, read, retained):
     """Recompute two of eight checks from one exact, independently authenticated map-idle run."""
     if set(report) != KEYS or report["evidence_class"] != EVIDENCE_CLASS or report["stable_stage_should_change"] is not False:
@@ -95,9 +106,13 @@ def replay(report, report_path, context, read, retained):
         checks["frame_and_footer"] = _check(False, "Classic has no four-sided frame oracle in this verifier.")
     else:
         _, artwork = pinned(report["frame_resource"], parent, "native frame artwork", maximum=8 << 20)
-        measured = frame.audit_surface(pixels, frame.FramedViewport(width, height), frame.load_native_frame(artwork))
+        footer = declared_footer(meta, width, height)
+        measured = frame.audit_surface(pixels, frame.FramedViewport(width, height), frame.load_native_frame(artwork),
+                                       footer_xy=footer)
         checks["frame_and_footer"] = _check(measured["passed"], "Frame bands or footer differ from the original artwork.",
             frame_sha256=captured["sha256"], resource_sha256=frame.RESOURCE_SHA256,
+            footer_origin=measured["footer"]["origin"],
+            footer_origin_source="candidate_declared" if footer else "native_rule",
             bands={b["name"]: {"pixels": b["checked_pixels"], "mismatches": b["mismatches"]} for b in measured["bands"]},
             footer_pixels=measured["footer"]["checked_pixels"], footer_matches=measured["footer"]["exact_matches"])
     checks.update({name: _check(False, reason) for name, reason in PENDING.items()})
