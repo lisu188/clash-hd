@@ -128,11 +128,11 @@ def emit(*, base_va: int) -> MapImportCode:
     a.emit("8b44241c 05")
     a.u32(bank.BANK_BYTES)
     a.emit("8b542414 39d0")
-    a.branch("0f83", "import_disjoint")
+    a.branch("0f86", "import_disjoint")
     a.emit("8b442414 05")
     a.u32(MAP_BYTES)
     a.emit("8b54241c 39d0")
-    a.branch("0f83", "import_disjoint")
+    a.branch("0f86", "import_disjoint")
     a.branch("e9", "import_fail")
     a.label("import_disjoint")
 
