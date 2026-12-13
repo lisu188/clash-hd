@@ -216,6 +216,22 @@ NATIVE_CONSUMERS = (
                    'edc4abf27d876b9df9e87d70a27f906333643682e7bfbf6878ecab4147dd55b1',
                    "Allocates 404 bytes for a native path segment and compares its waypoint count against 100. This 100 is a segment capacity, not a world-axis limit.",
                    "Keep the native 404-byte segment contract and 100-waypoint limit; continue long routes through the separate World200 continuation adapter instead of replacing this constant."),
+    NativeConsumer("allocation_wrapper_failure", ("lifetime",), 0x461C00, 0x461C6F,
+                   "0c6970c804420d173f373df153f265e17c6e57e3073241b4d89030b1add64f38",
+                   "Calls the underlying allocator at 0x473FF0; a null result invokes the native fatal-error handler at 0x401D90 and a CRT exit fallback.",
+                   "Do not treat this wrapper as a recoverable nullable allocation API. Bind a suitable allocator and its real heap/thread lifecycle before adding native bank allocation."),
+    NativeConsumer("map_layers_without_full_reset", ("terrain", "lifetime"), 0x44AA70, 0x44AD59,
+                   "124606f2cafdbe65170a1d1a26b474f60c534492905cfb999fb54825ca1a4a67",
+                   "Imports terrain layers and updates world dimensions without the full gameData clearing operation used by the other map importer.",
+                   "Establish indirect callers and revoke or rebuild expanded storage on this mutation path as well as the full-reset importer."),
+    NativeConsumer("player_visibility_initialization", ("visibility", "lifetime"), 0x44AD60, 0x44AE05,
+                   "208ffbc2692d5a0aab1200b847f0621eb1f46bef36cf4aad579c824caddb8024",
+                   "Initializes a fixed player record and clears its embedded 1300-byte visibility plane independently of whole-map reset.",
+                   "Review every caller and clear the corresponding expanded visibility plane while retaining the fixed 1423-byte player-record layout."),
+    NativeConsumer("native_load_reconstruction", ("persistence", "lifetime"), 0x444490, 0x4446A0,
+                   "6c342511bbfafdd0e88d75ba1782622932cd898ec37a1dbf808689cc232c3bd3",
+                   "Returns on open failure, but after a successful open reads directly into live gameData without checking the read result, reconstructs state and returns one.",
+                   "Stage and validate an HD snapshot before destructive replacement; native return value one cannot authorize transactional load success or expanded-bank publication."),
 )
 
 
