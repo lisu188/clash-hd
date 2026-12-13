@@ -2,6 +2,30 @@
 
 This file intentionally contains only source-level project state.
 
+## Centered map and army input at 1920×1080 on 2026-12-13
+
+Choose **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**
+for validation build `b57ce3cc`. It restores the center tile of the original
+9×7 view at tile (14, 8) within 29×16 full tiles. This puts the focus at
+(960, 560). Map boundaries can prevent centering. Only the player camera
+record gets the inverse adjustment on Save and End Turn. The game has no
+marker to distinguish older HD coordinates from original ones.
+
+The camera-only build `d0f466f2` exposed a second issue. Selecting an army
+could move the sword to (609, 450) and a one-tile move could shift the view.
+The successor retains the HD pointer bounds on the ordinary map and uses the
+expanded view for movement checks. The animated computer banner stays at
+the bottom right. The stable stage and other resolutions are unchanged.
+
+A muted Wine/Xvfb replay selected a four-unit army and moved it southeast
+without moving the camera. The slot 8 replay returned to the saved focus
+after three Auto decisions. Saving to an isolated slot, panning with the
+minimap and reloading also restored that focus. These runs used virtual
+input. On a 50×50 map at its south limit, the last full tile row leaves a
+24-pixel strip above the frame. It fills when the camera moves inland.
+Normal Windows input and a full campaign still need verification.
+[Camera and movement checks](../../reports/completehd-camera-1080-20261213.json)
+
 ## Complete HD long computer turn at 1920x1080 on 2026-12-12
 
 On isolated slot 8, `8577d1b6` returned control to Red on day 2 after
@@ -18,8 +42,8 @@ attempts did not confirm a unit details panel.
 
 ## Complete HD turn announcements and map return at 1920×1080 on 2026-12-12
 
-Select **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**
-for validation build `8577d1b6`. The launcher remembers an explicit choice
+The earlier **Expanded tactical battle + centered controls** option
+selected build `8577d1b6`. The launcher remembers an explicit choice
 for the saved resolution of each supported profile.
 
 The player announcement now copies the original 640×480 picture into the
