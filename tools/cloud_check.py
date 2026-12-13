@@ -32,6 +32,13 @@ def main() -> int:
         ("patch definition guard", [py, "tools/test_patch_definition_guard.py"]),
         ("resolution manifest guard", [py, "tools/test_resolution_manifest_guard.py"]),
         ("stable stage guard", [py, "tools/test_stable_stage_guard.py"]),
+        ("world200 storage and geometry", [py, "-B", "tools/test_world200_model.py"]),
+        ("world200 authored x86 bank", [py, "-B", "tools/test_world200_native_bank.py"]),
+        ("world200 route segments", [py, "-B", "tools/test_world200_pathfinding.py"]),
+        ("world200 seeded scenarios", [py, "-B", "tools/test_world200_generator.py"]),
+        ("world200 HD save container", [py, "-B", "tools/test_world200_persistence.py"]),
+        ("world200 native inventory fixtures", [py, "-B", "tools/test_world200_native_audit.py"]),
+        ("world200 scenario publication", [py, "-B", "tools/test_world200_scenario.py"]),
         ("git diff check", ["git", "diff", "--check"]),
     ]
 
