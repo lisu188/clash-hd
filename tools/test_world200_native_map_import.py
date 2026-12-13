@@ -42,7 +42,7 @@ def expected_bank(raw: bytes) -> bytes:
 @unittest.skipUnless(find_spec("unicorn"), "requires unicorn==2.1.4")
 class NativeMapImportCpuTests(unittest.TestCase):
     def execute(self, raw: bytes, *, code_base: int, source_base: int = MAP_BASE,
-                bank_base: int = BANK_BASE, length: int | None = None):
+                bank_base: int = BANK_BASE, length: int | None = None, flags: int = 0x602):
         import unicorn
         from unicorn import x86_const
 
@@ -82,7 +82,6 @@ class NativeMapImportCpuTests(unittest.TestCase):
                ("EAX", "ECX", "EDX", "EBX", "EBP", "ESI", "EDI", "ESP", "EIP", "EFLAGS")}
         for name, value in registers.items():
             cpu.reg_write(ids[name], value)
-        flags = 0x602
         cpu.reg_write(ids["EFLAGS"], flags)
         cpu.reg_write(ids["ESP"], STACK_TOP - 4)
         cpu.mem_write(STACK_TOP - 4, struct.pack("<I", STOP))
@@ -112,6 +111,20 @@ class NativeMapImportCpuTests(unittest.TestCase):
                                      world.terrain[index * 14:(index + 1) * 14])
                     self.assertEqual(cpu.mem_read(BANK_BASE + bank.TRAPS + index, 1),
                                      world.traps[index:index + 1])
+
+    def test_import_preserves_direction_flag_and_accepts_source_after_bank(self):
+        raw = make_map()
+        source_base = BANK_BASE + bank.BANK_BYTES + 0x10000
+        cpu, actual, original, flags, _ = self.execute(
+            raw, code_base=CODE_BASES[1], source_base=source_base, flags=0x602 | 0x400
+        )
+        self.assertEqual(actual["EAX"], 24)
+        self.assertEqual(actual["EFLAGS"], flags)
+        self.assertEqual(actual["ESP"], STACK_TOP)
+        for name, value in original.items():
+            if name != "EAX":
+                self.assertEqual(actual[name], value, name)
+        self.assertEqual(bytes(cpu.mem_read(BANK_BASE, bank.BANK_BYTES)), expected_bank(raw))
 
     def test_bad_length_and_bad_traps_reject_without_mutating_bank(self):
         valid = make_map()
