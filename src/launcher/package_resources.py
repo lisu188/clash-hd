@@ -69,6 +69,8 @@ SOURCE_FILES = (
     "src/patcher/complete_center_turn.py",
     "src/patcher/battle_hd_complete_slot_cursor.py",
     "src/patcher/complete_center_save_cursor.py",
+    "src/patcher/battle_hd_complete_camera.py",
+    "src/patcher/complete_center_camera.py",
     "src/patcher/complete_center_context.py",
     "src/patcher/complete_center_cursor_restore.py",
     "src/patcher/complete_center_options.py",
