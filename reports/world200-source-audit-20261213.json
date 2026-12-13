@@ -1,0 +1,113 @@
+{
+  "schema": "clash95_world200_source_checkpoint_v1",
+  "date": "2026-12-13",
+  "implementation_status": "source_components_only",
+  "target": {
+    "world_width": 200,
+    "world_height": 200,
+    "profile": "completehd",
+    "resolution": "1920x1080",
+    "human_players": 1,
+    "ai_players": 1,
+    "parent_candidate_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065"
+  },
+  "implemented_components": [
+    "checked expanded storage and scale-one minimap geometry",
+    "wide-cost path reference and native-sized continuation segments",
+    "seeded symmetric scenario inputs with equal starting assets",
+    "versioned HD-only save container with atomic file replacement",
+    "original-authenticated native constraint inventory"
+  ],
+  "native_inventory": {
+    "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "decoder": "capstone-5.0.6-x86-32",
+    "decoded_instruction_records": 301265,
+    "undecodable_bytes": 22,
+    "verified_constraint_witnesses": 10,
+    "absolute_game_data_reference_instructions": 1891,
+    "occupancy_offset_matches": 202,
+    "terrain_stride_matches": 50,
+    "consumer_coverage": "incomplete",
+    "match_interpretation": "Review candidates only; not semantic consumer counts or safe patch locations.",
+    "local_report": "C:\\ClashTests\\world200-20261213\\native-inventory.json",
+    "local_report_sha256": "7a49d918942fcc4c86536647f5a74771f88a5c70e49bf423bd9cd19343be47f9"
+  },
+  "persistence_static_review": [
+    {
+      "claim": "Hidden army occupancy is retained",
+      "start_va": "00443EB0",
+      "end_va_exclusive": "00444150",
+      "original_span_sha256": "6d158ab369c44f404390056104c11d51b379af4f8c79f1333f7d3c2aa99da05a"
+    },
+    {
+      "claim": "Scheme facts carry owner at event time and building slot",
+      "start_va": "0041D930",
+      "end_va_exclusive": "0041D980",
+      "original_span_sha256": "ba06a551b1c6a05d52f99cb93fc8d63f5e97b25bfe5124a24895beb44f4e2342"
+    },
+    {
+      "claim": "Destruction retracts the live object fact and logs a destruction event",
+      "start_va": "004553A0",
+      "end_va_exclusive": "00455410",
+      "original_span_sha256": "58eb8c37789196bf9e0fae579c91489bf9768e74c86b5344cebc00f90f4eb3fe"
+    },
+    {
+      "claim": "Native fact deduplication can be disabled",
+      "start_va": "0048AC20",
+      "end_va_exclusive": "0048AC90",
+      "original_span_sha256": "dc623bc9986e721e6406bdc916360de384768f70d086ad1269633bd5c78b820a"
+    }
+  ],
+  "focused_tests": {
+    "model": {
+      "run": 6,
+      "passed": 6
+    },
+    "pathfinding": {
+      "run": 9,
+      "passed": 9
+    },
+    "generator": {
+      "run": 11,
+      "passed": 11,
+      "fixed_seeds": 100
+    },
+    "persistence": {
+      "run": 19,
+      "passed": 18,
+      "skipped": 1
+    },
+    "native_audit": {
+      "run": 9,
+      "passed": 9
+    },
+    "scenario_publication": {
+      "run": 5,
+      "passed": 5
+    },
+    "skip_reason": "Windows host does not permit unprivileged symlink creation."
+  },
+  "cloud_check": {
+    "command": "python -B tools/cloud_check.py --mode cloud",
+    "passed": true,
+    "scope": "source and synthetic fixtures only"
+  },
+  "generated_example": {
+    "seed": 13,
+    "directory": "C:\\ClashTests\\world200-20261213\\seed13",
+    "kind": "scenario inputs, not a save or runnable game"
+  },
+  "remaining": [
+    "native expanded storage lifecycle and complete consumer audit",
+    "native scenario initialization and rules-handle reconstruction",
+    "native movement, AI, minimap and input integration",
+    "native transactional save/load adapter",
+    "launcher selection and packaged candidate/probe/source closure",
+    "hidden runtime acceptance, full skirmish and endurance evidence"
+  ],
+  "candidate_built": false,
+  "game_runtime_executed": false,
+  "native_playable": false,
+  "visible_manual_proof": false,
+  "promotion_ready": false
+}

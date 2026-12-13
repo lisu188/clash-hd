@@ -2,6 +2,18 @@
 
 This file intentionally contains only source-level project state.
 
+## World200 source components on 2026-12-13
+
+Seeded 200x200 scenario inputs, checked expanded buffers, a wide-cost route
+reference with native-sized segments, and a transactional HD save container
+are implemented as source-only components. The cloud check includes their
+synthetic suites. An original-backed native inventory verifies ten concrete
+capacity witnesses, but its consumer coverage remains incomplete. **There is
+no larger-world candidate, launcher option or runtime acceptance yet.** Keep
+the native 100-tile guards intact until native storage, all consumers and
+initialization/save/load adapters are implemented and verified.
+See [World200 implementation and native frontier](WORLD200.md).
+
 ## Complete HD army footer at 1920×1080 on 2026-12-12
 
 **Expanded tactical battle** now builds `543240de`. The original game saves
