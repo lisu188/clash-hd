@@ -1,0 +1,106 @@
+{
+  "schema": "clash95_world200_consumer_checkpoint_v1",
+  "date": "2026-12-13",
+  "base_commit": "2e46ace32c8387876b3d543910f16a32749f2206",
+  "implementation_status": "authenticated_consumer_review_and_native_cpu_fixtures",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "source_sha256": {
+    "src/world200/consumer_audit.py": "70248bfda825aef04f77986a1a3e75b2963e7e8fe64e1cb887de464f87bac207",
+    "tools/audit_world200_native.py": "b3da2b7127449383c45aa1b37a977dc3ddade1f82c84df8431f8024943c4030e",
+    "tools/world200_native_consumers_cpu.py": "701ced6e90d865e917f0721edb7b127cff4c54900c1e0a04606a447e5465eae3",
+    "tools/world200_native_init_cpu.py": "d4dc4c5cea900e0124d75386698da480bc65e1e21e68f1e7b1fc934df48e96da",
+    "tools/test_world200_consumer_audit.py": "4a32fe7aecb469dbd1dbe601416ddcb31adc2531104b4f570bd3709fcf77b1d6",
+    "tools/test_world200_native_consumers_cpu.py": "3e71eae51361ff7a08d89c58effd1a7d9a1585ebe87fc8e8e9f3a0074e135509"
+  },
+  "parent": {
+    "candidate_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+    "source_count": 94,
+    "source_closure_sha256": "1aba1a8a15f56c076f5e1e8caddbea3b0232cf846a55e67b7c4575b73cae7961",
+    "reviewed_source_consumers": 12,
+    "emitted_candidate_audited": false
+  },
+  "native_review": {
+    "authenticated_spans": 31,
+    "decoded_instructions_in_spans": 586,
+    "literal_review_sites": 3291,
+    "sites_inside_catalog_spans": 82,
+    "sites_outside_catalog_spans": 3209,
+    "interpretation": "Span membership is navigation context, not proof that a literal is a world access or an accepted patch site.",
+    "coverage": "incomplete",
+    "adapted_consumers": 0
+  },
+  "original_backed_cpu": {
+    "status": "pass",
+    "tools": {
+      "capstone": "5.0.6",
+      "unicorn": "2.1.4"
+    },
+    "cases": 244,
+    "consumer_case_counts": {
+      "renderer_pointer_inverse": 20,
+      "visibility_getter": 224
+    },
+    "image_bases": [
+      4194304,
+      37748736
+    ],
+    "modeled_setup": [
+      "Native game-data allocation, 100 by 100 dimensions and global pointer.",
+      "Visibility bytes including opposing transposed-coordinate decoys.",
+      "Caller registers, stack frame, return sentinel and renderer frame value."
+    ],
+    "native_function_calls_modeled": false,
+    "native_renderer_slice_only": true,
+    "native_visibility_getter_return_verified": true,
+    "game_runtime_executed": false
+  },
+  "source_only_tests": {
+    "consumer_review": {
+      "run": 19,
+      "passed": 19
+    },
+    "native_consumer_cpu_authentication": {
+      "run": 3,
+      "passed": 3
+    },
+    "all_world200_suites": {
+      "run": 92,
+      "passed": 92,
+      "skipped": 0
+    },
+    "cloud_check": {
+      "command": "python -B tools/cloud_check.py --mode cloud",
+      "checks": 17,
+      "passed": true
+    },
+    "public_boundary_passed": true,
+    "git_diff_check_passed": true,
+    "public_ci": "Synthetic consumer review and CPU-authentication suites are invoked in the existing Linux and Windows HD source matrix; original-backed execution stays local and opt-in."
+  },
+  "findings": [
+    "Native terrain pointer recovery divides an X-major cell index by 100; it must change together with direct terrain accesses.",
+    "Native fog is player-strided X-major columns and Y bits; the expanded bank uses Y-major rows and X bits.",
+    "Native occupancy, trap and bridge-neighbor consumers include synthesized strides that literal scanning cannot close.",
+    "A native scale-one minimap pixel path exists, but creation, content, cursor conversion and HD outline admission remain separate obligations.",
+    "Ordinary input and private army input have separate installed gates; selected-army ownership/draw and minimap have additional limits.",
+    "The 404-byte path segment, 100 waypoints, fixed entity/player records and 29x16 viewport remain unchanged."
+  ],
+  "local_evidence": {
+    "/workspace/scratch/774331819c39/world200-evidence/consumer-review-verified.json": "f30fd228392a54e8d60e66d3846194c46c7d376c30b95ac4bea3d1eaf16dd985",
+    "/workspace/scratch/774331819c39/world200-native-consumers-cpu.json": "3ec6686656276bf0d5695d87217c661735c73cc8b46feeae0467cdffd91d8529",
+    "/workspace/scratch/774331819c39/world200-evidence/cloud-check.log": "20f6c0b61e1c967d55d6ae9195a24968fc103dac6659c5881095c432062fbd90",
+    "/workspace/scratch/774331819c39/consumer-cpu-review-run.json": "3ec6686656276bf0d5695d87217c661735c73cc8b46feeae0467cdffd91d8529"
+  },
+  "remaining": [
+    "Complete native aliases, indirect callers, object/AI, neighbor and lifetime consumer review.",
+    "Audit exact emitted successor instructions and installed span ownership.",
+    "Implement expanded storage ownership and native initializer/adapters before opening 200-tile admission.",
+    "Complete movement, AI, minimap, transactional save/load, full skirmish and endurance acceptance."
+  ],
+  "candidate_built": false,
+  "game_runtime_executed": false,
+  "native_playable": false,
+  "expanded_world_safe": false,
+  "visible_manual_proof": false,
+  "promotion_ready": false
+}

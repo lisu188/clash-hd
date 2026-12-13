@@ -180,12 +180,73 @@ and belong to a distinct validation-stage successor. Original-backed CPU
 fixtures must distinguish executed native code from modeled callbacks. A full
 consumer audit cannot be replaced by literal substitution or a report flag.
 
+## Reviewed native and HD consumers
+
+The optional consumer review adds **31 authenticated native spans** and
+**12 Complete HD source obligations** to the literal inventory:
+
+```powershell
+python -B tools/audit_world200_native.py --original C:\Clash\clash95.exe --consumer-contracts
+```
+
+Use the existing `--include-sites --output <new-external-path.json>` options
+to retain the full local worklist. Each native entry verifies its original
+bytes by SHA-256, file-backed executable range and complete decoding. It
+records the observed constraint and the change required before expansion.
+The selected parent remains `543240de...`; all 94 source files in its declared
+closure are authenticated before and after the review. Named source functions
+also receive hashes of their complete physical lines, including decorators and
+original line endings. Hashes bind the reviewed material, not its completeness.
+Changing the parent or any bound source makes this optional review fail as
+stale until it is reviewed again. The original inventory command is unchanged.
+
+| Consumer | Verified constraint and integration consequence |
+| --- | --- |
+| Terrain import | All three WORD layers use native X-major file coordinates and fixed 100-cell destination columns. Each must translate to the expanded Y-major buffers. |
+| Tile renderer | It recovers coordinates from `(tile_pointer-gameData)/14`, then divides by 100. Direct pointer redirection alone cannot preserve coordinates. |
+| Occupancy and traps | Rendering, minimap and trap routines use native X-major indexing, including strides synthesized through shifts and additions. Trap query with player `-1` returns the complete mask; trap clear removes the whole byte. |
+| Visibility | Native fog is at `gameData+140081+player*1423+X*13+Y//8`, bit `Y%8`. The expanded bank uses `player*5000+Y*25+X//8`, bit `X%8`. Reads, writes, reveal-all and neighbor classification need coordinated translation; player-record stride stays 1423. |
+| Minimap | Native pixel painting contains a scale-one branch, but creation selects two or four and the HD outline rejects one. Backing, content, fog, cursor conversion and dirty updates remain separate obligations. |
+| HD admission | Ordinary input, the private selected-army input copy, the army owner gate, army drawing, partial painting and minimap outline have separate limits. The bounded installer replaces some earlier gates; source membership alone does not identify the installed owner. |
+| Native path segments | The 404-byte buffer and 100-waypoint limit are fixed record capacities and must remain intact. Bridge-corner terrain lookups need adaptation separately from the search. |
+| Reset and persistence | Native reset and file I/O cover the fixed 586398-byte state. Expanded storage must be revoked, initialized or transactionally replaced with the native records. |
+
+The catalog deliberately excludes the Classic-only terrain emitter from the
+selected Complete HD obligations. Pure geometry oracles, overwritten gates,
+the 100-pixel AP meter and tactical-field experiments are not additional active
+adventure-array consumers. Complete HD still uses a 29-by-16 full-tile viewport;
+those screen dimensions must not be changed to 200.
+
+Original-backed CPU checks execute the renderer inverse slice and the complete
+fog getter at both preferred and relocated image bases:
+
+```powershell
+python -B tools/world200_native_consumers_cpu.py --original C:\Clash\clash95.exe
+```
+
+All **244 cases** passed: 20 renderer cases and 224 visibility cases. They
+cover asymmetric coordinates, all five player slots, set and clear fog bits,
+opposite-valued transposed decoys, and negative/100/200 coordinates rejected
+against modeled native 100-by-100 dimensions. Exact instruction execution,
+read/write traces, register outputs, caller stack and image/heap canaries are
+checked. Allocation, globals, visibility bytes and caller frames are fixture
+setup; no native function call is substituted. The renderer case is a
+mid-function slice, not a full draw. Neither fixture tests an expanded adapter.
+
+The [consumer-review checkpoint](../../reports/world200-consumer-audit-20261213.json)
+records the source identity and results. The complete literal inventory still
+contains 3,291 review sites: 82 lie inside catalog spans and 3,209 lie outside.
+These are navigation counts, not counts of accepted or rejected world accesses.
+Native alias/caller coverage, actual emitted successor instructions and runtime
+integration remain incomplete. **No larger-world candidate is admitted by this
+review.**
+
 ## Verification
 
 The [source and static-audit record](../../reports/world200-source-audit-20261213.json)
 separates the implemented components from the incomplete native integration.
 
-The seven `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
+The nine `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
 cloud` without Capstone or original game inputs. They cover 100 fixed seeds,
 row/column transposition, 99/100 and 127/128 boundaries, final tile 199,
 indexes beyond 32,767, a long winding route, native path packing, continuation,
@@ -193,6 +254,11 @@ save corruption/truncation/failed replacement, and generated-input publication.
 The symlink test skips explicitly when Windows disallows unprivileged symlinks.
 The authored x86 bank tests require Unicorn; they run in the hosted HD CPU lane
 and explicitly skip when that optional package is unavailable locally.
+The consumer-review and CPU-authentication rejection suites also run in the
+Linux and Windows HD source workflow. They use synthetic inputs only; public
+CI does not read or download the original. The live parent-closure pin is
+checked by the optional audit, rather than imposed on unrelated source changes
+by the synthetic suite.
 
 Outstanding native acceptance includes initial visibility, ordinary movement
 and AI beyond tile 99, far-edge buildings and combat, minimap input, castle and

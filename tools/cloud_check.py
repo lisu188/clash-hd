@@ -38,6 +38,8 @@ def main() -> int:
         ("world200 seeded scenarios", [py, "-B", "tools/test_world200_generator.py"]),
         ("world200 HD save container", [py, "-B", "tools/test_world200_persistence.py"]),
         ("world200 native inventory fixtures", [py, "-B", "tools/test_world200_native_audit.py"]),
+        ("world200 consumer review fixtures", [py, "-B", "tools/test_world200_consumer_audit.py"]),
+        ("world200 native consumer CPU authentication", [py, "-B", "tools/test_world200_native_consumers_cpu.py"]),
         ("world200 scenario publication", [py, "-B", "tools/test_world200_scenario.py"]),
         ("git diff check", ["git", "diff", "--check"]),
     ]
