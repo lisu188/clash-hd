@@ -155,10 +155,13 @@ Release to hide the label. Left-click a button to choose how to fight.
 The previous stage ending in `-mapfocus-grouppreview-validation` remains
 selectable by its exact name.
 
-Prepare and Play each build the multiresolution candidate once per action.
-The launcher checks the original, source files and prepared files again
-before use. If a previous launcher created different metadata, choose a
-new candidates folder to keep both versions.
+The first **Create HD exe** or **Play** can take a few minutes. The
+launcher builds the selected candidate once during that action. On
+later runs, the default 1080p build can reconstruct the game directly
+from its verified patch records. It checks the original, source files,
+executable, metadata and debugger script before reuse. Missing files
+or an unrecognized metadata hash trigger a full build and comparison.
+Choose a new candidates folder to keep a different build intact.
 [Local preparation timings](../../reports/completehd-launcher-time-1080-20261212.json)
 
 When you select an army, the bottom panel shows its name and action points.
