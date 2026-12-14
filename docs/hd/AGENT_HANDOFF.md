@@ -66,6 +66,25 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Southern map edge at 1920×1080 on 2026-12-14
+
+Complete HD with the expanded tactical option now selects validation
+build `325fb0e7`. A 29×16 view leaves 24 pixels past the final world row
+at maximum south scroll. The game still clears out-of-world cells first.
+After the existing map composition guard succeeds, the new adapter uses
+a strip from the loaded right frame to finish that area before army and
+command composition. It leaves navigation and hit testing unchanged.
+
+A muted virtual replay on a 50×50 map confirmed that the trim disappears
+one row inland and returns at the boundary. On a 100×100 map the selected
+army and minimap survived the return. The strip is decorative. The earlier
+`b57ce3cc` stage remains available by its exact stage string.
+
+The same replay found two remaining placement issues. Right-clicking a
+portrait or a building displays details near the top left. Clicking a
+minimap tile places it at the camera origin. See the
+[southern edge checks](../../reports/completehd-south-1080-20261214.json).
+
 ## Centered map and army input at 1920×1080 on 2026-12-13
 
 Choose **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**
