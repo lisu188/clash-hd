@@ -155,7 +155,8 @@ def _hidden_lane(name: str, lanes: Any, report: dict, report_path: Path, context
     producer_path, producer_raw = _reference_bytes(report.get("producer"), report_path.parent,
                                                    f"{kind} producer source", maximum=producer_bound)
     retained_refs.append((report["producer"], report_path.parent, producer_bound))
-    if producer_path != (matrix.ROOT / lanes.PRODUCER).resolve():
+    producer = next((name for name in lanes.PRODUCERS if producer_path == (matrix.ROOT / name).resolve()), None)
+    if producer is None:
         failures.append(f"{kind} lane requires the fixed hidden session producer")
     metadata_bound = matrix.candidate_artifact_limit(identity, "metadata", json_default=MAX_JSON_BYTES,
                                                      binary_default=MAX_CANDIDATE_BYTES)
@@ -165,7 +166,7 @@ def _hidden_lane(name: str, lanes: Any, report: dict, report_path: Path, context
     if not evidence._text(marker):
         raise ValueError("candidate metadata lacks its canonical image acceptance marker")
     measured, notes = lanes.replay(name, report, report_path, identity, _reference_bytes,
-                                   producer_raw, marker, matrix.ROOT)
+                                   producer_raw, marker, matrix.ROOT, producer or lanes.PRODUCER)
     failures.extend(notes)
     for step in report["steps"] if type(report.get("steps")) is list else []:
         for key, bound in lanes.STEP_BOUNDS.items():

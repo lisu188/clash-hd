@@ -63,6 +63,32 @@ class MapGeometryTests(unittest.TestCase):
         self.assertEqual(checks["frame_and_footer"]["footer_matches"], 4860)
         self.assertTrue(all(b["pixels"] and b["mismatches"] == 0 for b in checks["frame_and_footer"]["bands"].values()))
 
+    def test_a_candidate_declared_footer_is_graded_at_its_own_origin(self):
+        layout = geometry.frame.FramedViewport(1024, 768)
+        self.assertEqual(geometry.frame.footer_origin(layout), (347, 753))
+        pixels = bytearray(self.canvas)
+        for (x, y), value in geometry.frame.expected_frame_pixels(self.art, layout, footer_xy=(350, 753)).items():
+            pixels[y * 1024 + x] = value
+        self.set_pixels(bytes(pixels))
+        self.assertFalse(self.replay()["frame_and_footer"]["passed"], "the native rule must not accept a moved footer")
+        root = self.report_path.parent
+
+        def declare(value, name):
+            meta = {"probe_contract": {"acceptance_marker": runs.MARKER}, "map_footer_xywh": value}
+            self.context["artifact_refs"]["metadata"] = runs.write(root / name, json.dumps(meta).encode())
+
+        declare([350, 753, 324, 15], "meta-declared")
+        row = self.replay()["frame_and_footer"]
+        self.assertTrue(row["passed"])
+        self.assertEqual((row["footer_origin"], row["footer_origin_source"], row["footer_matches"]),
+                         ([350, 753], "candidate_declared", 4860))
+        for index, bad in enumerate(([350, 752, 324, 15], [350, 753, 320, 15], [701, 753, 324, 15], [350, 753],
+                                     "350,753", [350.0, 753, 324, 15])):
+            with self.subTest(bad=bad):
+                declare(bad, f"meta-bad-{index}")
+                with self.assertRaisesRegex(ValueError, "declared map footer"):
+                    self.replay()
+
     def test_rehashed_corrupt_pixel_is_measured_independently_of_the_session(self):
         pixels = bytearray(self.canvas)
         pixels[0] ^= 1
