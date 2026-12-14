@@ -27,7 +27,8 @@ from src.patcher import battle_hd_complete_turn as previous_turn
 from src.patcher import battle_hd_complete_slot_cursor as previous_slot_cursor
 from src.patcher import battle_hd_complete_camera as previous_camera
 from src.patcher import battle_hd_complete_map_pointer as previous_pointer
-from src.patcher import battle_hd_complete_south as current_tactical
+from src.patcher import battle_hd_complete_south as previous_south
+from src.patcher import battle_hd_complete_focus as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -48,6 +49,8 @@ class BattleSelection(unittest.TestCase):
                 army = run.build_plan(run.parse_args(["--stage", previous_army.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 polished = run.build_plan(run.parse_args(["--stage", previous_polish.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                south = run.build_plan(run.parse_args(["--stage", previous_south.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 pointer = run.build_plan(run.parse_args(["--stage", previous_pointer.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -105,6 +108,13 @@ class BattleSelection(unittest.TestCase):
                          previous_polish.build_candidate)
         self.assertIn("cursor fragment", run.multires.profile_layout("completehd", polished.stage)[2])
         self.assertNotIn("cursor fragment", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertEqual(south.candidate_dir.relative_to(south.candidates_root).parts,
+                         ("battle", previous_south.REVISION, "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(south).recipe_revision, previous_south.REVISION)
+        self.assertEqual(run.multires._builder("completehd", south.stage).build_candidate,
+                         previous_south.build_candidate)
+        self.assertIn("Minimap clicks", run.multires.profile_layout("completehd", south.stage)[2])
+        self.assertNotIn("Minimap clicks", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertEqual(pointer.candidate_dir.relative_to(pointer.candidates_root).parts,
                          ("battle", previous_pointer.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(pointer).recipe_revision, previous_pointer.REVISION)

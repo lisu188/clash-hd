@@ -66,6 +66,21 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## One bottom frame and click placement at 1920×1080 on 2026-12-14
+
+The 1080p launcher now prepares experimental build `8e9f9f0f`. At the last
+world row the 24 pixels outside the map fade into fog. The bottom frame,
+army, commands and status text keep their native artwork. The minimap
+places a clicked tile at (14, 8) within the 29×16 view when bounds allow.
+Map portrait and building details follow the right click. The same
+placement code covers the tactical unit and wall callers.
+
+The muted virtual replay verified both minimap scales, four portrait
+panels, a castle panel and the southern edge. Holding right-click over an
+unselected group still omits its temporary portrait row and changes the
+frame until release. Treat that path separately from a selected portrait.
+The protected patcher stage remains unchanged.
+
 ## Unified launcher on 2026-12-14
 
 Starting the launcher without a profile picks **1920×1080** on first use,
@@ -77,7 +92,8 @@ GUI defaults do not change the patcher default or qualify an experimental stage.
 
 ## Southern map edge at 1920×1080 on 2026-12-14
 
-The 1080p launcher selection uses experimental build `325fb0e7`. A 29×16 view leaves 24 pixels past the final world row
+The earlier experimental build `325fb0e7` tried a second wooden band.
+A 29×16 view leaves 24 pixels past the final world row
 at maximum south scroll. The game still clears out-of-world cells first.
 After the existing map composition guard succeeds, the new adapter uses
 a strip from the loaded right frame to finish that area before army and
@@ -88,9 +104,8 @@ one row inland and returns at the boundary. On a 100×100 map the selected
 army and minimap survived the return. The strip is decorative. The earlier
 `b57ce3cc` stage remains available by its exact stage string.
 
-The same replay found two remaining placement issues. Right-clicking a
-portrait or a building displays details near the top left. Clicking a
-minimap tile places it at the camera origin. See the
+That replay showed portrait and building details near the top left.
+Minimap clicks placed the target at the camera origin. See the
 [southern edge checks](../../reports/completehd-south-1080-20261214.json).
 
 ## Centered map and army input at 1920×1080 on 2026-12-13
