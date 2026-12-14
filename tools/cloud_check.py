@@ -36,6 +36,7 @@ def main() -> int:
         ("world200 authored x86 bank", [py, "-B", "tools/test_world200_native_bank.py"]),
         ("world200 authored x86 bank lifecycle", [py, "-B", "tools/test_world200_bank_lifecycle.py"]),
         ("world200 Windows storage ownership", [py, "-B", "tools/test_world200_native_storage.py"]),
+        ("world200 native map import", [py, "-B", "tools/test_world200_native_map_import.py"]),
         ("world200 route segments", [py, "-B", "tools/test_world200_pathfinding.py"]),
         ("world200 seeded scenarios", [py, "-B", "tools/test_world200_generator.py"]),
         ("world200 HD save container", [py, "-B", "tools/test_world200_persistence.py"]),
