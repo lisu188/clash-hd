@@ -29,12 +29,24 @@ def _check(passed, reason, **measurements):
     return {"passed": passed, "failures": [] if passed else [reason], **measurements}
 
 
+def declared_footer(meta: dict, width: int, height: int):
+    """The authenticated candidate's own map footer (metadata map_footer_xywh), or None for the native rule."""
+    declared = meta.get("map_footer_xywh")
+    if declared is None:
+        return None
+    if (type(declared) is not list or len(declared) != 4 or any(type(v) is not int for v in declared)
+            or declared[2:] != [324, 15] or declared[1] != height - 15 or not 0 <= declared[0] <= width - 324):
+        raise ValueError("declared map footer must be one native 324x15 footer on the bottom band")
+    return declared[0], declared[1]
+
+
 def replay(report, report_path, context, read, retained):
     """Recompute two of eight checks from one exact, independently authenticated map-idle run."""
     if set(report) != KEYS or report["evidence_class"] != EVIDENCE_CLASS or report["stable_stage_should_change"] is not False:
         raise ValueError("geometry requires its fixed evidence envelope and protected stable stage")
     identity = context["identity"]
-    if not (matrix._multires_identity(identity) or matrix._latest_repair_identity(identity)):
+    if not (matrix._multires_identity(identity) or matrix._latest_repair_identity(identity)
+            or matrix._battle_identity(identity)):
         raise ValueError("map geometry requires a supported HD map candidate")
     parent = report_path.parent
 
@@ -44,7 +56,8 @@ def replay(report, report_path, context, read, retained):
         return path, data
 
     producer, producer_bytes = pinned(report["producer"], parent, "map geometry producer", maximum=4 << 20)
-    if producer != (matrix.ROOT / soak.PRODUCER).resolve():
+    producer_name = next((name for name in soak.PRODUCERS if producer == (matrix.ROOT / name).resolve()), None)
+    if producer_name is None:
         raise ValueError("fixed hidden session producer required")
     step = report["step"]
     if type(step) is not dict or set(step) != soak.STEP_KEYS:
@@ -58,7 +71,8 @@ def replay(report, report_path, context, read, retained):
     marker = meta["probe_contract"]["acceptance_marker"]
     if not evidence._text(marker):
         raise ValueError("canonical loaded-image marker missing from reconstructed recipe")
-    status = soak._step(step, schedule, parent, identity, pinned, matrix.sha(producer_bytes), marker, matrix.ROOT)
+    status = soak._step(step, schedule, parent, identity, pinned, matrix.sha(producer_bytes), marker, matrix.ROOT,
+                        producer_name)
     if not (status["completed"] and status["clean"] and status["render"]):
         raise ValueError("geometry requires a completed, clean, capture-bound idle route: " + ", ".join(status["notes"]))
     session_path, raw = pinned(step["session_report"], parent, "geometry session", maximum=soak.MAX_SESSION_BYTES)
@@ -92,9 +106,13 @@ def replay(report, report_path, context, read, retained):
         checks["frame_and_footer"] = _check(False, "Classic has no four-sided frame oracle in this verifier.")
     else:
         _, artwork = pinned(report["frame_resource"], parent, "native frame artwork", maximum=8 << 20)
-        measured = frame.audit_surface(pixels, frame.FramedViewport(width, height), frame.load_native_frame(artwork))
+        footer = declared_footer(meta, width, height)
+        measured = frame.audit_surface(pixels, frame.FramedViewport(width, height), frame.load_native_frame(artwork),
+                                       footer_xy=footer)
         checks["frame_and_footer"] = _check(measured["passed"], "Frame bands or footer differ from the original artwork.",
             frame_sha256=captured["sha256"], resource_sha256=frame.RESOURCE_SHA256,
+            footer_origin=measured["footer"]["origin"],
+            footer_origin_source="candidate_declared" if footer else "native_rule",
             bands={b["name"]: {"pixels": b["checked_pixels"], "mismatches": b["mismatches"]} for b in measured["bands"]},
             footer_pixels=measured["footer"]["checked_pixels"], footer_matches=measured["footer"]["exact_matches"])
     checks.update({name: _check(False, reason) for name, reason in PENDING.items()})
@@ -122,8 +140,9 @@ def main(argv=None):
     duration = session["duration_sec"]
     step = dict(tier={120: "short2", 600: "short10"}[duration], route="map-idle", duration_sec=duration,
                 session_report=receipt.file_ref(session_path), cdb_log=receipt.file_ref(session_path.with_name("cdb.log")))
+    producer = next(name for name, schema in soak.PRODUCERS.items() if schema == session.get("schema"))
     report = dict(schema=release.LANE_SCHEMA, lane="geometry", identity=coverage["identity"], evidence_class=EVIDENCE_CLASS,
-                  producer=receipt.file_ref(matrix.ROOT / soak.PRODUCER), step=step,
+                  producer=receipt.file_ref(matrix.ROOT / producer), step=step,
                   frame_resource=receipt.file_ref(matrix._plain_path(args.frame_resource)), stable_stage_should_change=False)
     output.mkdir(parents=True, exist_ok=True)
     lanes["geometry"] = receipt._write_new(output / "geometry.json", report)

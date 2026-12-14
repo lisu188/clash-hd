@@ -115,6 +115,56 @@ class MultiresLauncherTests(unittest.TestCase):
         self.assertEqual({(p, r) for _, p, r in self.builder_calls},
                          {(p, r) for p in BACKENDS for r in display_plan.HD_MULTIRES_RESOLUTIONS})
 
+    def test_prepare_and_play_reconstruct_once_then_release_the_bundle(self):
+        for profile, backend in BACKENDS.items():
+            with self.subTest(profile=profile):
+                plan = self.plan(profile)
+                before = len(self.builder_calls)
+                with completehd.preparation(plan):
+                    result = backend.ensure_candidate(plan)
+                    backend.deploy_runtime_files(plan, result)
+                    backend.verify_launch(plan)
+                    self.assertEqual(len(self.builder_calls), before + 1)
+                backend.verify_launch(plan)
+                self.assertEqual(len(self.builder_calls), before + 2)
+
+    def test_reuse_rechecks_base_sources_files_and_returned_record(self):
+        plan = self.plan("completehd")
+        with completehd.preparation(plan):
+            result = completehd.ensure_candidate(plan)
+            with patch.dict(result["source_sha256"], {"extraneous": "a" * 64}):
+                with self.assertRaises(core.LauncherError):
+                    completehd.deploy_runtime_files(plan, result)
+            with patch.dict(self.pins, {"changed.py": "b" * 64}):
+                with self.assertRaises(core.LauncherError):
+                    completehd.deploy_runtime_files(plan, result)
+            plan.base_exe.write_bytes(b"modified")
+            with self.assertRaises(core.LauncherError):
+                completehd.deploy_runtime_files(plan, result)
+            plan.base_exe.write_bytes(self.original)
+            completehd.deploy_runtime_files(plan, result)
+            plan.candidate_exe.write_bytes(b"changed")
+            manifest = core.read_candidate_manifest(plan)
+            manifest["artifact_sha256"][plan.candidate_exe.name] = core.sha256_bytes(b"changed")
+            plan.manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaises(core.LauncherError):
+                completehd.verify_launch(plan)
+            self.assertEqual(len(self.builder_calls), 1)
+
+    def test_preparation_does_not_leak_across_plans_or_errors(self):
+        plan, other = self.plan("completehd"), self.plan("framed")
+        with self.assertRaisesRegex(RuntimeError, "aborted"):
+            with completehd.preparation(plan):
+                completehd.ensure_candidate(plan)
+                framed.ensure_candidate(other)
+                with completehd.preparation(other):
+                    framed.ensure_candidate(other)
+                completehd.ensure_candidate(plan)
+                self.assertEqual(len(self.builder_calls), 3)
+                raise RuntimeError("aborted")
+        completehd.ensure_candidate(plan)
+        self.assertEqual(len(self.builder_calls), 4)
+
     def test_rehashed_tampering_and_cross_cell_metadata_cannot_replace_reconstruction(self):
         plan = self.plan("framed")
         record = framed.ensure_candidate(plan)

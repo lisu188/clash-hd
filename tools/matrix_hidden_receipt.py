@@ -229,12 +229,19 @@ def candidate_refs(index_root: Path, cell_id: str, original: Path) -> dict:
 
 def current_bundle_refs(root: Path, cell_id: str, original: Path) -> tuple[dict, dict]:
     """Resolve the four declared files without copying or replacing the launcher's artifacts."""
+    refs, declaration, _ = bundle_refs(root, cell_id, original)
+    return refs, declaration
+
+
+def bundle_refs(root: Path, cell_id: str, original: Path) -> tuple[dict, dict, str]:
+    """Like current_bundle_refs, for a latest-map or an admitted tactical-battle bundle; also return its schema."""
     import hd_multires_qualification as qualification
     path = matrix._plain_path(Path(root) / cell_id / "bundle.json")
     raw = qualification.read_file(path, matrix.MAX_JSON_BYTES)
     bundle = evidence.parse_evidence_json(raw, "current launcher bundle")
     if (type(bundle) is not dict or set(bundle) != {"schema", "cell_id", "artifacts"}
-            or bundle["schema"] != qualification.CURRENT_SCHEMA or bundle["cell_id"] != cell_id
+            or bundle["schema"] not in (qualification.CURRENT_SCHEMA, qualification.BATTLE_SCHEMA)
+            or bundle["cell_id"] != cell_id
             or type(bundle["artifacts"]) is not dict or set(bundle["artifacts"]) != set(qualification.ARTIFACT_NAMES)):
         raise ValueError("exact current launcher candidate bundle, cell and four artifact references required")
     refs = {}
@@ -247,7 +254,7 @@ def current_bundle_refs(root: Path, cell_id: str, original: Path) -> tuple[dict,
     if (Path(refs["base_executable"]["path"]) != supplied_original
             or refs["base_executable"]["sha256"] != sha_file(supplied_original)):
         raise ValueError("current launcher bundle must reference the selected original executable")
-    return refs, {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest()}
+    return refs, {"path": str(path), "sha256": hashlib.sha256(raw).hexdigest()}, bundle["schema"]
 
 
 def assemble_cell(cell_id: str, index_root: Path, farm_roots: list[Path], out_root: Path,
@@ -255,8 +262,9 @@ def assemble_cell(cell_id: str, index_root: Path, farm_roots: list[Path], out_ro
     """Write one cell's lane reports, manifest and independent evaluation; return its summary."""
     folder = out_root / cell_id
     folder.mkdir(parents=True, exist_ok=False)
+    schema = None
     if bundle_mode:
-        candidate, bundle_ref = current_bundle_refs(index_root, cell_id, original)
+        candidate, bundle_ref, schema = bundle_refs(index_root, cell_id, original)
     else:
         candidate, bundle_ref = candidate_refs(index_root, cell_id, original), None
     launcher_path = matrix.ROOT / "src/launcher/resolutions.json"
@@ -265,19 +273,39 @@ def assemble_cell(cell_id: str, index_root: Path, farm_roots: list[Path], out_ro
     context = matrix.authenticate_candidate(cell_id, candidate, folder, manifest, repo_root=matrix.ROOT)
     identity = context["identity"] = release.cell_identity(context, cell_id, manifest, launcher["sha256"])
     if bundle_mode:
-        from hd_multires_current_recipe import is_latest_identity
-        if not is_latest_identity(identity["profile"], identity["resolution"], identity["stage"], identity["recipe_revision"]):
-            raise ValueError("current launcher bundle does not contain its exact latest map recipe")
+        import hd_multires_qualification as qualification
+        if schema == qualification.BATTLE_SCHEMA:
+            from hd_multires_battle_recipe import is_battle_identity
+            if not is_battle_identity(identity["profile"], identity["resolution"], identity["stage"],
+                                      identity["recipe_revision"]):
+                raise ValueError("tactical-battle bundle does not contain its exact admitted battle recipe")
+        else:
+            from hd_multires_current_recipe import is_latest_identity
+            if not is_latest_identity(identity["profile"], identity["resolution"], identity["stage"],
+                                      identity["recipe_revision"]):
+                raise ValueError("current launcher bundle does not contain its exact latest map recipe")
     metadata_bound = matrix.candidate_artifact_limit(identity, "metadata", json_default=release.MAX_JSON_BYTES,
                                                      binary_default=release.MAX_CANDIDATE_BYTES)
     _, metadata_raw = release._reference_bytes(context["artifact_refs"]["metadata"], Path("."),
                                                "candidate metadata", maximum=metadata_bound)
     marker = evidence.parse_evidence_json(metadata_raw, "candidate metadata")["probe_contract"]["acceptance_marker"]
-    producer_path = (matrix.ROOT / soak_lanes.PRODUCER).resolve()
-    producer_raw = producer_path.read_bytes()
-    if len(producer_raw) > MAX_PRODUCER_BYTES:
-        raise ValueError("hidden session producer exceeds its bound")
-    producer = {"path": str(producer_path), "sha256": hashlib.sha256(producer_raw).hexdigest()}
+    producers = {}
+    for name in soak_lanes.PRODUCERS:
+        producer_path = (matrix.ROOT / name).resolve()
+        producer_raw = producer_path.read_bytes()
+        if len(producer_raw) > MAX_PRODUCER_BYTES:
+            raise ValueError("hidden session producer exceeds its bound")
+        producers[name] = ({"path": str(producer_path), "sha256": hashlib.sha256(producer_raw).hexdigest()}, producer_raw)
+
+    def producer_for(steps: list) -> str:
+        """The one producer every run of a list names through its session schema (v1 when mixed or unknown)."""
+        schemas = set()
+        for step in steps:
+            path = Path(step["session_report"]["path"])
+            session = evidence.parse_evidence_json(matrix._bounded_bytes(path, str(path), soak_lanes.MAX_SESSION_BYTES),
+                                                   "farm session report")
+            schemas.add(session.get("schema") if type(session) is dict else None)
+        return next((name for name, schema in soak_lanes.PRODUCERS.items() if schemas == {schema}), soak_lanes.PRODUCER)
 
     reports, chosen_lists = {}, {}
     for lane in HIDDEN_LANES:
@@ -285,17 +313,19 @@ def assemble_cell(cell_id: str, index_root: Path, farm_roots: list[Path], out_ro
         report_path = folder / f"lane-{lane}.json"
 
         def grade(steps: list, lane: str = lane, lanes: Any = lanes, report_path: Path = report_path):
-            draft = lane_report(lane, identity, producer, steps, {}, [])
+            name = producer_for(steps)
+            ref, raw = producers[name]
+            draft = lane_report(lane, identity, ref, steps, {}, [])
             return lanes.replay(lane, draft, report_path, identity, release._reference_bytes,
-                                producer_raw, marker, matrix.ROOT)
+                                raw, marker, matrix.ROOT, name)
 
         candidates = farm_lists(farm_roots, cell_id, lane)
         selection, tried = choose(lane, candidates, lane_steps, grade)
         if selection is None:
             reports[lane] = placeholder(lane, identity)
         else:
-            reports[lane] = lane_report(lane, identity, producer, selection["steps"], selection["checks"],
-                                        _bounded(selection["notes"]))
+            reports[lane] = lane_report(lane, identity, producers[producer_for(selection["steps"])][0],
+                                        selection["steps"], selection["checks"], _bounded(selection["notes"]))
         chosen_lists[lane] = {"list": selection["list"] if selection else None,
                               "sessions": selection["sessions"] if selection else [],
                               "lists_given": len(candidates), "tried": tried}
@@ -363,6 +393,7 @@ def build_receipt(index_root: Path, farm_roots: list[Path], out_root: Path, cell
             "source_commit": source_commit, "builder": file_ref(Path(__file__).resolve()),
             "evaluator": file_ref(matrix.ROOT / release.PRODUCER),
             "producer": file_ref(matrix.ROOT / soak_lanes.PRODUCER),
+            "producers": {name: file_ref(matrix.ROOT / name) for name in soak_lanes.PRODUCERS},
             "original_sha256": sha_file(original), ("bundle_root" if bundle_mode else "index_root"): str(index_root),
             "farm_roots": [str(root) for root in farm_roots], "output_root": str(out_root),
             "evidence_limits": EVIDENCE_LIMITS, "runtime_launched": False,

@@ -1,13 +1,14 @@
 """Private source issuer for the versioned HD launcher constructors.
 
 Public module aliases do not select code. Each call rereads exact source,
-compiles a fresh isolated namespace, and rechecks every source before returning.
+executes in a fresh isolated namespace, and rechecks every source before returning.
 The frozen constructors retain their own deeper source/byte authentication.
 """
 from __future__ import annotations
 
 import ast
 from contextlib import contextmanager
+from functools import lru_cache
 import hashlib
 import importlib
 from pathlib import Path
@@ -81,11 +82,25 @@ class _PrivateImports(ast.NodeTransformer):
     def __init__(self, prefix):
         self.prefix = prefix
 
+    @staticmethod
+    def needs_prefix(node):
+        return (isinstance(node, ast.ImportFrom) and not node.level and node.module
+                and (node.module in ("src", "tools") or node.module.startswith(("src.", "tools."))))
+
     def visit_ImportFrom(self, node):
-        if not node.level and node.module and (node.module in ("src", "tools")
-                or node.module.startswith(("src.", "tools."))):
+        if self.needs_prefix(node):
             node.module = self.prefix + "." + node.module
         return node
+
+
+@lru_cache(maxsize=32)
+def _shared_code(source, filename):
+    # The private factory owns this cache. Never retain modules or globals.
+    # Absolute project imports embed the per-call package name after rewriting.
+    tree = ast.parse(source, filename)
+    if any(_PrivateImports.needs_prefix(node) for node in ast.walk(tree)):
+        return None
+    return compile(tree, filename, "exec")
 
 
 @contextmanager
@@ -120,8 +135,11 @@ def _private_modules(sources):
 
         for name in MODULE_ORDER:
             module = modules[name]
-            tree = _PrivateImports(prefix).visit(ast.parse(sources[name], module.__file__))
-            exec(compile(tree, module.__file__, "exec"), module.__dict__)
+            code = _shared_code(sources[name], module.__file__)
+            if code is None:
+                tree = _PrivateImports(prefix).visit(ast.parse(sources[name], module.__file__))
+                code = compile(tree, module.__file__, "exec")
+            exec(code, module.__dict__)
             _require(Path(module.__file__).resolve() == ROOT / name,
                      "private issuer module source identity changed")
             if "importlib" in module.__dict__:

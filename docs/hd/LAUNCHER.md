@@ -101,18 +101,39 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-Select **Complete HD**, **1920×1080** and **Expanded tactical battle**, then
-choose **Play** for the experimental build `543240de`. When you select an
-army, the bottom panel shows its name and action points. The dark segment
-shows remaining points and the red segment shows points spent. The panel
-uses the original textured background. [Original and HD comparison](../../reports/completehd-army-footer-20261212.json)
+Select **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**.
+Choose **Play** for the experimental build `8577d1b6`. The launcher remembers
+your checkbox for the saved size of each supported profile. Changing the
+resolution clears the checkbox. On the command line, specify `--battle-hd`
+to request this option.
 
-Save, Load and
-battle dialogs are centered in the window. The battlefield is centered
+Prepare and Play each build the multiresolution candidate once per action.
+The launcher checks the original, source files and prepared files again
+before use. If a previous launcher created different metadata, choose a
+new candidates folder to keep both versions.
+[Local preparation timings](../../reports/completehd-launcher-time-1080-20261212.json)
+
+When you select an army, the bottom panel shows its name and action points.
+The dark segment shows remaining points and the red segment shows points spent.
+The panel uses the original textured background. [Original and HD comparison](../../reports/completehd-army-footer-20261212.json)
+
+Options, the confirmation prompt and castle panels open in the center.
+Use the visible buttons in Barracks and Recruit. Right-click a castle
+resource or the Peasants population for help. On a computer turn the
+player's six commands give way to the current faction banner. The HD
+presenter combines tile updates during pathfinding to reduce the time
+spent copying the map. [Controls and turn checks](../../reports/completehd-overlays-1080-20261212.json)
+
+Save, Load and battle dialogs are centered in the window. The battlefield is centered
 between the left frame and the right sidebar. The map menu opens at the top
 center. Press **M** to show or hide the minimap in the upper-right corner.
 A click inside the minimap moves the camera. The globe button controls map
 mode. [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
+
+At the start of your turn, the game centers one of seven original pictures
+and the player name. Click to return to the map. Closing Save or canceling
+a slot menu restores the area beneath the pointer.
+[Turn and save checks](../../reports/completehd-turn-slots-1080-20261212.json)
 
 The earlier build `87106382` remains selectable by the exact stage ending
 in `-savereturn-centered-validation`. It can show a black caption background
