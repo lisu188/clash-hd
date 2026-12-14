@@ -54,7 +54,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--client-size", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"), help="hypothetical client pixels for inspection only")
     parser.set_defaults(profile_explicit=False)
     parser.add_argument("--profile", choices=("classic", "framed", "completehd", "modalwidgets"),
-                        default="classic", action=_ProfileSelection)
+                        default="classic", action=_ProfileSelection,
+                        help="select a legacy profile explicitly instead of automatic HD")
     parser.add_argument("--prepare", action="store_true", help="build and deploy without starting the game")
     parser.add_argument("--resolution", default=None)
     parser.add_argument("--scaling", default=None)
@@ -80,6 +81,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--package-selftest", type=Path, metavar="REPORT_JSON",
                         help="write source preflight and every HD successor plan without opening the GUI or game")
     args = parser.parse_args(argv)
+    # Explicit profile and stage flags still reproduce earlier builds.
+    # A normal launch follows the same automatic resolution policy as Tk.
+    args.automatic = not (args.profile_explicit or args.stage is not None or args.battle_hd or args.hd_repairs)
+    if args.automatic:
+        if args.resolution is None and (args.dry_run or args.prepare or args.launch or args.describe_plan):
+            args.resolution = presets.hd_resolution(settings_mod.load_settings())
+        args.profile, args.stage = presets.hd_recipe(args.resolution or presets.HD_DEFAULT)
     if args.battle_hd:
         args.resolution = args.resolution or next((size for profile, size in BATTLE_RECIPES if profile == args.profile), None)
         if (args.profile, args.resolution) not in BATTLE_RECIPES:
@@ -127,6 +135,21 @@ def _source_preflight(profile, stage):
 def inspect_display(args: argparse.Namespace) -> int:
     manifest = presets.load_manifest()
     if args.list_resolutions:
+        if args.automatic:
+            rows, checks, preflights = [], {}, {}
+            for option in presets.hd_options(manifest):
+                profile, stage = presets.hd_recipe(option.key)
+                row = presets.resolution_info(option.key, renderer=profile, stage=stage,
+                    scaling_mode=args.scaling or ini_mod.DEFAULT_SCALING_MODE, manifest=manifest)
+                rows.append(row)
+                if profile != "classic":
+                    if (profile, stage) not in preflights:
+                        preflights[profile, stage] = _source_preflight(profile, stage)
+                    checks[option.key] = preflights[profile, stage]
+            payload = {"schema": 1, "profile": "hd", "default": presets.HD_DEFAULT,
+                       "resolutions": rows, "source_checks": checks, "game_runtime_executed": False}
+            print(json.dumps(payload, indent=2))
+            return 0 if all(row["recipe_eligible"] for row in rows) and all(c["passed"] for c in checks.values()) else 1
         resolutions = [presets.resolution_info(option.key, renderer=args.profile, stage=args.stage,
                         scaling_mode=args.scaling or ini_mod.DEFAULT_SCALING_MODE, manifest=manifest)
                        for option in presets.load_options(manifest, args.profile)]
@@ -212,6 +235,14 @@ def package_selftest(report_path: Path) -> int:
                 rows.append({"cell_id": profile + "/" + resolution, "stage": candidate.stage,
                              "revision": candidate.recipe_revision,
                              "passed": checks[profile]["passed"] and candidate.stage == stage and stage != display.stage})
+    automatic = []
+    for option in presets.hd_options(manifest):
+        profile, stage = presets.hd_recipe(option.key)
+        display = presets.resolve_plan(renderer=profile, resolution=option.key, stage=stage, manifest=manifest)
+        automatic.append(dict(resolution=option.key, renderer=profile, stage=display.stage,
+                              revision=display.recipe_revision, status=presets.resolution_info(
+                                  option.key, renderer=profile, stage=stage, manifest=manifest)["status"]))
+    default_profile, default_stage = presets.hd_recipe(presets.HD_DEFAULT)
     frozen = bool(getattr(sys, "frozen", False))
     bundle_verified = bootstrap.bundled_sources_verified() if frozen else False
     settings_checks = []
@@ -235,10 +266,13 @@ def package_selftest(report_path: Path) -> int:
               and all(check["passed"] for check in previous_battles.values())
               and all(row["passed"] for row in native_checks) and (not frozen or bundle_verified)
               and manifest.get("default_renderer") == "classic" and manifest.get("default") == "800x600"
+              and (default_profile, presets.HD_DEFAULT, default_stage) ==
+                  ("completehd", "1920x1080", battle_stage("completehd", "1920x1080"))
               and all(row["passed"] for row in settings_checks))
     report = {"schema": "clash_hd_launcher_package_selftest_v1", "passed": passed,
               "standalone_executable": frozen, "bundled_sources_verified": bundle_verified,
-              "default_profile": manifest.get("default_renderer"), "default_resolution": manifest.get("default"),
+              "default_profile": default_profile, "default_resolution": presets.HD_DEFAULT, "default_stage": default_stage,
+              "automatic_recipes": automatic, "classic_default_resolution": manifest["default"],
               "source_preflight": sources, "cells": cells,
               "native_800x600": native_checks,
               "repair_source_preflight": repair_sources, "experimental_repair_cells": repair_cells,
@@ -333,11 +367,9 @@ def _main(args: argparse.Namespace) -> int:
         print(f"Tk is not available in this Python: {exc}")
         print("Install a python.org Python 3.10+ build with Tk support.")
         return 1
-    if args.battle_hd:
-        return gui.start_gui(initial_profile=args.profile, initial_battle=True, initial_resolution=args.resolution)
-    if args.hd_repairs:
-        return gui.start_gui(initial_profile=args.profile if args.profile_explicit else None, initial_repairs=True)
-    return gui.start_gui(initial_profile=args.profile if args.profile_explicit else None)
+    if args.automatic:
+        return gui.start_gui(initial_resolution=args.resolution)
+    return gui.start_gui(initial_profile=args.profile, initial_stage=args.stage, initial_resolution=args.resolution)
 
 
 def main(argv: list[str] | None = None) -> int:

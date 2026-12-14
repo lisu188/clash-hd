@@ -130,6 +130,15 @@ class PackageSelftestTests(unittest.TestCase):
                 self.assertEqual(run.main(["--package-selftest", str(report)]), 0)
             recorded = json.loads(report.read_text())
             self.assertTrue(recorded["passed"])
+            self.assertEqual(recorded["default_profile"], "completehd")
+            self.assertEqual(recorded["default_resolution"], "1920x1080")
+            self.assertEqual(recorded["default_stage"], run.battle_stage("completehd", "1920x1080"))
+            self.assertEqual(recorded["classic_default_resolution"], "800x600")
+            automatic = {row["resolution"]: row for row in recorded["automatic_recipes"]}
+            self.assertEqual(set(automatic), {"800x600", "802x602", *run.HD_MULTIRES_RESOLUTIONS})
+            self.assertEqual(automatic["800x600"]["status"], "stable")
+            self.assertEqual(automatic["1920x1080"]["stage"], recorded["default_stage"])
+            self.assertTrue(all(automatic[key]["status"] == "experimental" for key in run.HD_MULTIRES_RESOLUTIONS))
             self.assertEqual({row["profile"] for row in recorded["native_800x600"]},
                              {"classic", "framed", "completehd", "modalwidgets"})
             self.assertTrue(all(row["passed"] and row["resolution"] == "800x600"

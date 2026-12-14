@@ -178,10 +178,7 @@ class LauncherInteractionTests(unittest.TestCase):
     def use_folder_planner(self):
         del self.app._selected_plan
         self.app.profile_var = SimpleNamespace(get=lambda: 'framed')
-        self.app.repairs_var = SimpleNamespace(get=lambda: False)
-        self.app.repairs_toggle = Mock()
-        self.app.battle_var = SimpleNamespace(get=lambda: False)
-        self.app.battle_toggle = Mock()
+        self.app.automatic, self.app.explicit_stage = False, None
 
     def test_empty_folder_and_cancelled_browse_are_no_ops(self):
         self.app.game_dir_var = SimpleNamespace(get=lambda: '')
@@ -243,11 +240,14 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertEqual(tuple(self.app.notebook.tab(tab, 'text') for tab in self.app.notebook.tabs()), gui.TAB_NAMES)
         self.assertEqual(self.app.prepare_button.cget('text'), 'Create HD exe')
         self.assertEqual(self.app.play_button.cget('text'), 'Play')
-        self.assertEqual(self.app.executable_combo.get(), 'clash95.exe')
+        self.assertIn('1920 × 1080', self.app.selection_heading.cget('text'))
+        self.assertEqual(self.app.resolution_combo.get(), '1920x1080')
+        self.assertEqual(self.app._selected_plan().stage, presets.battle_stage('completehd', '1920x1080'))
         self.assertEqual(self.app.notebook.select(), str(self.app.tabs['Main settings']))
         self.assertLessEqual(self.root.winfo_width(), 735)
-        self.assertLessEqual(self.root.winfo_height(), 655)
-        self.assertEqual(self.app.resolution_buttons, [])
+        self.assertLessEqual(self.root.winfo_height(), 595)
+        for attribute in ('renderer_combo', 'battle_toggle', 'repairs_toggle', 'executable_combo'):
+            self.assertFalse(hasattr(self.app, attribute))
 
     def test_preparation_keeps_tk_dispatching_and_logs_on_the_ui_thread(self):
         release = threading.Event()
@@ -286,6 +286,7 @@ class LauncherWidgetTests(unittest.TestCase):
             release.set()
         with patch.object(self.app, 'refresh_environment'), patch.object(self.app, '_backend', return_value=backend), \
                 patch.object(self.app, '_selected_plan', return_value=plan), patch.object(core, 'launch_game') as launch, \
+                patch.object(gui.messagebox, 'askokcancel', return_value=True), \
                 patch.object(settings, 'release_lock') as unlock:
             self.root.after(0, close_when_started)
             self.app.on_play()
@@ -302,33 +303,31 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertFalse(self.app.environment.base_exe.passed)
         self.assertFalse((self.directory / 'candidates').exists())
 
-    def test_dropdown_profile_changes_labels_geometry_and_components(self):
-        self.app.renderer_combo.current(1)
-        self.app.renderer_combo.event_generate('<<ComboboxSelected>>')
+    def test_size_alone_changes_labels_geometry_and_components(self):
+        self.assertIn('Expanded tactical battles', self.app.component_list.cget('text'))
         self.app.resolution_var.set('1366x768')
         self.root.update()
-        self.assertEqual(self.app.profile_var.get(), 'framed')
+        self.assertEqual(self.app.profile_var.get(), 'modalwidgets')
         self.assertIn('Experimental', self.app.profile_badge.cget('text'))
         self.assertIn('1302 x 736', self.app.viewport_label.cget('text'))
         self.assertIn('21 x 12', self.app.viewport_label.cget('text'))
-        self.assertIn('Clipped edge tiles', self.app.component_list.get(0, 'end'))
-        self.assertEqual(settings.load_settings()['last_resolution'], '800x600')
-        self.assertFalse((self.directory / 'candidates').exists())
+        self.assertIn('Barracks', self.app.component_list.cget('text'))
+        self.assertNotIn('Expanded tactical battles', self.app.component_list.cget('text'))
+        self.app.resolution_var.set('1280x720')
+        self.assertEqual(self.app.profile_var.get(), 'framed')
+        self.assertIn('Expanded tactical battles', self.app.component_list.cget('text'))
+        self.assertNotIn('Centered battle controls', self.app.component_list.cget('text'))
 
-    def test_classic_800_status_is_not_transferred_to_framed(self):
-        self.assertIn('Stable', self.app.profile_badge.cget('text'))
-        self.app.profile_var.set('framed')
-        self.app.on_profile_change()
+    def test_native_stable_status_does_not_transfer_to_hd(self):
         self.assertIn('Experimental', self.app.profile_badge.cget('text'))
-        self.assertIn('Framed + minimap', self.app.renderer_choice.get())
-        self.app.profile_var.set('classic')
-        self.app.on_profile_change()
+        self.app.resolution_var.set('800x600')
         self.assertIn('Stable', self.app.profile_badge.cget('text'))
-        self.assertIn('Classic adventure-map layout', self.app.component_list.get(0, 'end'))
+        self.assertIn('Classic adventure map', self.app.component_list.cget('text'))
+        self.app.resolution_var.set('1920x1080')
+        self.assertIn('Experimental', self.app.profile_badge.cget('text'))
+        self.assertIn('Centered battle controls', self.app.component_list.cget('text'))
 
     def test_custom_resolution_fields_validate_and_hide_again(self):
-        self.app.profile_var.set('framed')
-        self.app.on_profile_change()
         self.app.resolution_var.set('custom')
         self.app.custom_width_var.set('802')
         self.app.custom_height_var.set('602')
@@ -341,6 +340,11 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertFalse(self.app._plan_valid)
         self.assertIn('disabled', self.app.play_button.state())
         self.assertIn('even', self.app.validation_label.cget('text'))
+        for invalid in ('9' * 5000, '²'):
+            self.app.custom_width_var.set(invalid)
+            self.assertFalse(self.app._plan_valid)
+            self.assertIn('disabled', self.app.prepare_button.state())
+            self.assertFalse(self.app.component_list.cget('text'))
         self.app.resolution_var.set('1280x720')
         self.root.update()
         self.assertFalse(self.app.custom_row.winfo_ismapped())
@@ -356,8 +360,6 @@ class LauncherWidgetTests(unittest.TestCase):
     def test_minimum_size_and_high_dpi_keep_controls_inside_tabs(self):
         for dpi in (96, 144, 192):
             self.create_app(dpi)
-            self.app.profile_var.set('framed')
-            self.app.on_profile_change()
             self.app.resolution_var.set('custom')
             self.app.custom_width_var.set('1366')
             self.app.custom_height_var.set('768')
@@ -395,12 +397,16 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertNotIn('HEROES', ' '.join(titles))
         self.assertFalse(any(self.app.banner.type(item) == 'image' for item in self.app.banner.find_all()))
 
-    def test_frozen_launcher_exposes_only_classic_renderer(self):
+    def test_frozen_launcher_requires_verified_hd_sources(self):
         self.root.destroy()
         self.root = None
         with patch.object(sys, 'frozen', True, create=True):
-            self.create_app()
-        self.assertEqual(tuple(self.app.renderer_combo.cget('values')), ('Classic',))
+            with patch.object(gui.bootstrap, 'bundled_sources_verified', return_value=False):
+                with self.assertRaisesRegex(core.LauncherError, 'verified bundled sources'):
+                    self.create_app()
+            with patch.object(gui.bootstrap, 'require_bundled_sources', return_value=ROOT):
+                self.create_app()
+                self.assertEqual(self.app._selected_plan().stage, presets.battle_stage('completehd', '1920x1080'))
 
 
 if __name__ == '__main__':

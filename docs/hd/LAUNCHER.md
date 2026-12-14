@@ -5,6 +5,33 @@ and starts it after an explicit Play action. [Development and verification](DEVE
 covers Python discovery and source-only checks; the [documentation index](README.md)
 links the implementation and evidence guides.
 
+## One HD setup
+
+Open **ClashHDLauncher.exe** and press **Play**. The first launch selects
+**1920×1080** with the framed adventure map, minimap, centered menus and
+castle screens, army controls and expanded tactical battles. The launcher
+asks before starting an experimental build. **Create HD exe** only prepares
+a copy. The original executable stays intact.
+
+Changing **Resolution** updates the included features. The launcher remembers
+this size separately from older profile settings. A previous Classic selection
+cannot disable HD on the first run. Existing game paths and valid scaling
+preferences carry over.
+
+| Resolution | Automatic selection |
+| --- | --- |
+| 1920×1080 | Complete HD with the latest expanded battles and centered controls |
+| 1280×720 | Framed map with expanded battles |
+| 1024×768, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Modal Widgets with the latest minimap and castle repairs |
+| 802×602 | Native Modal Widgets with partial edge tiles |
+| 800×600 | Stable Classic layout |
+| Other supported custom sizes | Experimental Framed layout |
+
+Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
+use the same resolution and builder as the window. An explicit `--resolution`
+overrides the saved size for the command. Use `--list-resolutions` to see
+the concrete renderer and status at each size. Only Classic 800×600 is stable.
+
 ## Start The Launcher
 
 Use Python with Tkinter (CI uses Python 3.12), a complete game installation and
@@ -23,14 +50,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\launcher\run_l
 
 | Operation | Behavior |
 | --- | --- |
-| `--list-resolutions` | Lists profile-scoped eligibility and status without game files or writes |
+| `--list-resolutions` | Lists automatic selections and status without game files or writes |
 | `--describe-plan --resolution 1920x1080` | Inspects geometry without game files or writes |
 | `--dry-run` | Reports the local environment and candidate plan without writes; missing game/source prerequisites can return failure |
 | `--prepare` / GUI **Create HD exe** | Builds/deploys a candidate without starting the game |
 | GUI **Play** / `--launch --yes-launch` | Explicitly starts a visible game process |
 | `--gui-selftest` | Checks that a hidden Tk window receives progress from its worker thread |
 
-During preparation, the launcher shows the selected profile and resolution.
+During preparation, the launcher shows the selected resolution.
 Closing the window cancels a pending Play action. The launcher finishes any
 ongoing file operation before releasing its instance lock.
 
@@ -39,20 +66,22 @@ CLI launch does not make the game headless. `--prepare` cannot be combined with
 wrapper and reports `runtime_deployed=false`; Play requires the wrapper.
 The [UI guide](LAUNCHER_UI.md) explains controls, path settings and diagnostics.
 
-## Renderer profiles
+## Reproducing individual builds from the command line
 
 The [resolution registry](../../src/launcher/resolutions.json) and source
-backends own recipe eligibility. Profile selection alone does not change the
-saved Classic defaults or grant runtime acceptance.
+builders still determine the available builds. Use `--profile`, `--stage`,
+`--hd-repairs` or `--battle-hd` for an explicit selection. These switches
+retain the previous command-line behavior and do not change the automatic
+HD preference.
 
 | Profile | Scope and status | Recipe guide |
 | --- | --- | --- |
-| `classic` | Default; 800x600 is the sole stable entry. Other sizes remain experimental. Source-tree presets at least 1144 pixels wide use the separate wide-menu recipe. | [Wide Classic menus](CLASSIC_MENU_LAUNCHER.md) |
+| `classic` | 800x600 is the sole stable entry. Other sizes remain experimental. Source-tree presets at least 1144 pixels wide use the separate wide-menu recipe. | [Wide Classic menus](CLASSIC_MENU_LAUNCHER.md) |
 | `framed` | Four-sided adventure frame and minimap correction; all sizes experimental. | [Framed launcher](FRAMED_LAUNCHER.md) |
 | `completehd` | Integrated framed adventure map, minimap, owned native modal canvas and army panel; all sizes experimental. | [Complete candidate](COMPLETE_HD_CANDIDATE.md) |
 | `modalwidgets` | Adds primary composition, barracks quantity text and context-bound widget comparisons to the Complete HD foundation; all sizes experimental. | [Modal-widget launcher](MODAL_WIDGET_LAUNCHER.md) |
 
-Each profile offers nine presets, from 800×600 to 3840×2160. Complete HD and
+The profiles cover ten distinct preset sizes. Complete HD and
 Modal Widgets center the native menu, castle and battle screens. At 1280×720,
 Classic and Framed also offer an **Expanded tactical battle** option with
 native battle controls. Select `--battle-hd` for Classic or
@@ -60,9 +89,7 @@ native battle controls. Select `--battle-hd` for Classic or
 selections build into separate candidate folders. Run
 `--profile <name> --list-resolutions` for the selected recipe's eligibility.
 
-Framed also offers expanded tactical battles at 1920×1080. Select
-**Framed**, **1920×1080** and **Expanded tactical battle**, or prepare it
-from the command line:
+To prepare the separate Framed 1920×1080 tactical build, run
 
 ```powershell
 ClashHDLauncher.exe --profile framed --resolution 1920x1080 --battle-hd --prepare
@@ -101,11 +128,8 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-Select **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**.
-Choose **Play** for the experimental build `325fb0e7`. The launcher remembers
-your checkbox for the saved size of each supported profile. Changing the
-resolution clears the checkbox. On the command line, specify `--battle-hd`
-to request this option.
+The default 1920×1080 selection prepares experimental build `325fb0e7`.
+The explicit command below prepares the same build.
 
 Opening a map or returning to your turn puts the original camera's center
 tile near the middle of the expanded view. The camera stops at the map
@@ -174,8 +198,8 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 ## Complete-HD Validation Profile
 
-For any of the eight HD presets above 800×600, select **Use experimental HD
-repairs** to build the latest repair candidate for the selected profile.
+Use `--profile <name> --hd-repairs` with one of the eight HD presets to inspect
+or prepare the latest repair candidate for a particular profile.
 All four profiles correct the minimap drawing routine when Windows loads the
 game at a different base address. They also skip redraws wholly below its
 backing. Complete HD copies updated barracks portraits from the centered
@@ -186,8 +210,7 @@ The launcher puts each version in its own directory. For Classic, Framed and
 Complete HD the latest repair revision is `hd_multires_minimap_bounds_v1`.
 Modal Widgets uses `hd_multires_modal_widgets_repairs_v2` to combine both
 repairs. To reproduce the earlier `hd_multires_repairs_v1` revision, pass
-its full `-hd-multires-repairs-validation` stage using `--stage`. The
-default selection remains Classic 800×600.
+its full `-hd-multires-repairs-validation` stage using `--stage`.
 
 ```powershell
 python -B src/launcher/run.py --profile completehd --resolution 1920x1080 --hd-repairs --prepare
@@ -231,6 +254,8 @@ Default output directories are separate:
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
+| Default 1080p and expanded battles | `battle\<revision>\<WxH>\` |
+| HD repairs | `multires\<revision>\<profile>\<WxH>\` |
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
@@ -304,7 +329,7 @@ After installing PyInstaller in the selected Python environment, add `-Execute`
 to build locally. Outputs default to `C:\ClashTests\launcher\build`; the helper
 refuses a repository output directory. Do not commit the generated executable.
 The standalone package includes verified source resources for all four profiles.
-At 800×600 the launcher selects each profile's native recipe. Its package
+At 800×600 the automatic selection uses Classic. Explicit profiles use their own native recipes. Its package
 self-test checks those four recipes separately from the eight larger presets.
 Use `--profile framed --resolution 800x600 --prepare`, for example, to build
 the native Framed candidate from the installed game.

@@ -25,7 +25,7 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
-from src.display_plan import BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS, battle_stage, is_battle_selection, latest_repair_stage
+from src.display_plan import is_battle_selection
 
 
 STATUS_BADGES = {
@@ -34,9 +34,8 @@ STATUS_BADGES = {
     "experimental": ("Experimental", "#9a6700"),
 }
 EXPERIMENTAL_WARNING = (
-    "Experimental resolutions may crash or render incorrectly. The candidate "
-    "is isolated under C:\\ClashTests\\launcher and your original game files "
-    "are untouched. Continue?"
+    "This HD build is experimental. You may see display issues or crashes. "
+    "The launcher creates a separate copy and keeps your original game files intact. Continue?"
 )
 WRAPPER_HELP = (
     "No DirectDraw wrapper (ddraw.dll) was found in the game directory.\n\n"
@@ -53,18 +52,23 @@ TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
 
 
 class LauncherApp:
-    def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_repairs: bool = False,
-                 initial_battle: bool = False, initial_resolution: str | None = None) -> None:
+    def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_stage: str | None = None,
+                 initial_resolution: str | None = None) -> None:
         self.settings = settings_mod.load_settings()
-        initial_profile = initial_profile or self.settings["last_profile"]
-        if initial_profile not in PROFILE_NAMES:
-            raise core.LauncherError("Unknown launcher profile.")
-        if initial_profile != "classic" and getattr(sys, "frozen", False) and not bootstrap.bundled_sources_verified():
-            raise core.LauncherError("Experimental renderer profiles require verified bundled sources.")
-        self.root = root
         self.manifest = presets.load_manifest()
-        self.options = presets.load_options(self.manifest, initial_profile)
-        self._active_profile = None
+        self.automatic = initial_profile is None
+        self.explicit_stage = initial_stage
+        if self.automatic:
+            size = initial_resolution or presets.hd_resolution(self.settings, self.manifest)
+            initial_profile, _ = presets.hd_recipe(size)
+        else:
+            if initial_profile not in PROFILE_NAMES:
+                raise core.LauncherError("Unknown launcher profile.")
+            size = initial_resolution or settings_mod.resolution_for_profile(self.settings, initial_profile)
+        if (self.automatic or initial_profile != "classic") and getattr(sys, "frozen", False) and not bootstrap.bundled_sources_verified():
+            raise core.LauncherError("HD requires verified bundled sources.")
+        self.root = root
+        self.options = presets.hd_options(self.manifest) if self.automatic else presets.load_options(self.manifest, initial_profile)
         self.environment: core.EnvironmentReport | None = None
         self.experimental_warned = False
 
@@ -74,28 +78,33 @@ class LauncherApp:
         self.ui_scale = float(root.tk.call("tk", "scaling")) / (96 / 72)
         root.title("Clash HD Launcher")
         self._configure_style()
-        root.geometry(f"{self._px(730)}x{self._px(650)}")
-        root.minsize(self._px(710), self._px(650))
+        root.geometry(f"{self._px(730)}x{self._px(590)}")
+        root.minsize(self._px(710), self._px(590))
         if self.settings.get("window_geometry"):
             try:
                 root.geometry(self.settings["window_geometry"])
             except tk.TclError:
                 pass
 
-        saved_resolution = settings_mod.resolution_for_profile(self.settings, initial_profile)
-        if saved_resolution not in {option.key for option in self.options}:
-            saved_resolution = presets.default_key(self.manifest)
+        keys = tuple(option.key for option in self.options)
+        allow_custom = self.manifest["custom_allowed"] and (self.automatic or initial_profile in ("classic", "framed"))
+        custom = size not in keys
+        if custom and not allow_custom:
+            if initial_resolution is not None:
+                raise core.LauncherError("The requested resolution is unavailable for this build.")
+            size = presets.default_key(self.manifest, initial_profile)
+            custom = False
         self.profile_var = tk.StringVar(value=initial_profile)
-        self.resolution_var = tk.StringVar(value=(initial_resolution or "1280x720") if initial_battle else saved_resolution)
-        self.repairs_var = tk.BooleanVar(value=initial_repairs)
-        self._selection = (initial_profile, self.resolution_var.get())
-        self.battle_var = tk.BooleanVar(value=self._battle_enabled(*self._selection, explicit=initial_battle))
+        self.resolution_var = tk.StringVar(value="custom" if custom else size)
         self._build_widgets()
-        for variable in (self.resolution_var, self.custom_width_var, self.custom_height_var):
-            variable.trace_add("write", self._on_size_change)
-        for variable in (self.scaling_var, self.repairs_var, self.battle_var):
+        self.resolution_combo.configure(values=keys + (("custom",) if allow_custom else ()))
+        if custom:
+            width, _, height = size.partition("x")
+            self.custom_width_var.set(width)
+            self.custom_height_var.set(height)
+        for variable in (self.resolution_var, self.custom_width_var, self.custom_height_var, self.scaling_var):
             variable.trace_add("write", self.refresh_display_plan)
-        self.on_profile_change()
+        self.refresh_display_plan()
         self.refresh_environment()
 
     def _px(self, value: int) -> int:
@@ -164,9 +173,8 @@ class LauncherApp:
         actions = ttk.Frame(self.shell)
         actions.grid(row=1, column=0, sticky="ew", pady=(0, pad))
         actions.columnconfigure(0, weight=1)
-        self.executable_combo = ttk.Combobox(actions, values=(core.BASE_EXE_NAME,), state="readonly", width=18)
-        self.executable_combo.set(core.BASE_EXE_NAME)
-        self.executable_combo.grid(row=0, column=0, sticky="ew", padx=(0, pad))
+        self.selection_heading = ttk.Label(actions, style="Heading.TLabel")
+        self.selection_heading.grid(row=0, column=0, sticky="w", padx=(self._px(5), pad))
         self.folder_button = ttk.Button(actions, text="Open folder", command=self.on_open_folder, width=14)
         self.folder_button.grid(row=0, column=1, padx=(0, pad))
         self.prepare_button = ttk.Button(actions, text="Create HD exe", command=self.on_prepare, width=16)
@@ -193,76 +201,59 @@ class LauncherApp:
         self.status_label = ttk.Label(footer, text="Checking installation...", wraplength=self._px(540))
         self.status_label.grid(row=0, column=0, sticky="w")
         ttk.Button(footer, text="Exit", command=self.on_close, width=14).grid(row=0, column=1, sticky="e")
-        self.resolution_buttons = []
 
     def _build_main_tab(self) -> None:
-        tab, gap = self.tabs["Main settings"], self._px(8)
+        tab, gap = self.tabs["Main settings"], self._px(10)
         tab.columnconfigure(0, weight=1, uniform="main")
         tab.columnconfigure(1, weight=1, uniform="main")
+        tab.rowconfigure(0, weight=1)
         tab.rowconfigure(1, weight=1)
-        language = ttk.LabelFrame(tab, text="Launcher", padding=gap)
-        language.grid(row=0, column=0, sticky="ew", padx=(0, gap), pady=(0, gap))
-        language.columnconfigure(1, weight=1)
-        ttk.Label(language, text="Language:", width=12).grid(row=0, column=0, sticky="w")
-        ttk.Label(language, text="English").grid(row=0, column=1, sticky="w")
-        status = ttk.LabelFrame(tab, text="Profile status", padding=gap)
-        status.grid(row=0, column=1, sticky="nsew", pady=(0, gap))
-        self.profile_badge = ttk.Label(status, style="Heading.TLabel")
-        self.profile_badge.pack(anchor="w")
 
-        graphics = ttk.LabelFrame(tab, text="Graphics", padding=gap)
-        graphics.grid(row=1, column=0, sticky="nsew", padx=(0, gap))
+        graphics = ttk.LabelFrame(tab, text="Display", padding=gap)
+        graphics.grid(row=0, column=0, sticky="nsew", padx=(0, gap))
         graphics.columnconfigure(1, weight=1)
-        self.renderer_choice = tk.StringVar(value=PROFILE_NAMES[self.profile_var.get()])
-        names = (tuple(PROFILE_NAMES.values()) if not getattr(sys, "frozen", False)
-                 or bootstrap.bundled_sources_verified() else (PROFILE_NAMES["classic"],))
-        self.renderer_combo = ttk.Combobox(graphics, textvariable=self.renderer_choice, values=names, state="readonly", width=21)
-        self.renderer_combo.bind("<<ComboboxSelected>>", self._choose_renderer)
-        self.resolution_combo = ttk.Combobox(graphics, textvariable=self.resolution_var, state="readonly", width=21)
-        self.scaling_var = tk.StringVar(value=self.settings.get("scaling_mode", ini_mod.DEFAULT_SCALING_MODE))
-        self.scaling_combo = ttk.Combobox(graphics, textvariable=self.scaling_var,
-                                        values=tuple(sorted(ini_mod.VERIFIED_SCALING_MODES)), state="readonly", width=21)
-        for row, label, widget in ((0, "Renderer:", self.renderer_combo), (1, "Source size:", self.resolution_combo),
-                                   (3, "Scaling:", self.scaling_combo)):
-            ttk.Label(graphics, text=label, width=12).grid(row=row, column=0, sticky="w", pady=self._px(3))
-            widget.grid(row=row, column=1, sticky="ew", pady=self._px(3))
+        self.resolution_combo = ttk.Combobox(graphics, textvariable=self.resolution_var, state="readonly", width=18)
+        ttk.Label(graphics, text="Resolution", width=12).grid(row=0, column=0, sticky="w")
+        self.resolution_combo.grid(row=0, column=1, sticky="ew", pady=self._px(3))
+        scaling = self.settings.get("scaling_mode")
+        if scaling not in ini_mod.VERIFIED_SCALING_MODES:
+            scaling = ini_mod.DEFAULT_SCALING_MODE
+        self.scaling_var = tk.StringVar(value=scaling)
+        ttk.Label(graphics, text="Scaling", width=12).grid(row=2, column=0, sticky="w")
+        if len(ini_mod.VERIFIED_SCALING_MODES) == 1:
+            ttk.Label(graphics, text=scaling.capitalize()).grid(row=2, column=1, sticky="w", pady=self._px(3))
+        else:
+            self.scaling_combo = ttk.Combobox(graphics, textvariable=self.scaling_var,
+                                             values=tuple(sorted(ini_mod.VERIFIED_SCALING_MODES)), state="readonly", width=18)
+            self.scaling_combo.grid(row=2, column=1, sticky="ew", pady=self._px(3))
         self.custom_row = ttk.Frame(graphics)
-        self.custom_row.grid(row=2, column=0, columnspan=2, sticky="w")
-        ttk.Label(self.custom_row, text="Custom size:", width=12).pack(side="left")
+        self.custom_row.grid(row=1, column=0, columnspan=2, sticky="w")
+        ttk.Label(self.custom_row, text="Custom size", width=12).pack(side="left")
         self.custom_width_var = tk.StringVar()
         self.custom_height_var = tk.StringVar()
         ttk.Entry(self.custom_row, textvariable=self.custom_width_var, width=7).pack(side="left")
-        ttk.Label(self.custom_row, text=" x ").pack(side="left")
+        ttk.Label(self.custom_row, text=" × ").pack(side="left")
         ttk.Entry(self.custom_row, textvariable=self.custom_height_var, width=7).pack(side="left")
         self.custom_row.grid_remove()
-        ttk.Label(graphics, text="Mode:", width=12).grid(row=4, column=0, sticky="w", pady=self._px(3))
-        ttk.Label(graphics, text="Windowed / DirectDraw wrapper").grid(row=4, column=1, sticky="w", pady=self._px(3))
-        self.repairs_toggle = ttk.Checkbutton(graphics, variable=self.repairs_var, text="Use experimental HD repairs",
-                                             command=lambda: self.battle_var.set(False))
-        self.repairs_toggle.grid(row=5, column=0, columnspan=2, sticky="w", pady=self._px(3))
-        self.battle_toggle = ttk.Checkbutton(graphics, variable=self.battle_var,
-                                             text="Expanded tactical battle",
-                                             command=lambda: self.repairs_var.set(False))
-        self.battle_toggle.grid(row=6, column=0, columnspan=2, sticky="w", pady=self._px(3))
+        self.display_hint = ttk.Label(graphics, wraplength=self._px(292))
+        self.display_hint.grid(row=3, column=0, columnspan=2, sticky="w", pady=(gap, 0))
 
-        components = ttk.LabelFrame(tab, text="Profile components", padding=gap)
-        components.grid(row=1, column=1, sticky="nsew")
-        components.columnconfigure(0, weight=1)
-        components.rowconfigure(0, weight=1)
-        self.component_list = tk.Listbox(components, height=6, borderwidth=1, relief="sunken", highlightthickness=0,
-                                        activestyle="none", exportselection=False, font="TkDefaultFont", takefocus=0)
-        self.component_list.grid(row=0, column=0, sticky="nsew")
-        ttk.Label(components, text="Included by the selected recipe; not plugins.", wraplength=self._px(295)).grid(
-            row=1, column=0, sticky="w", pady=(gap, 0))
-        view = ttk.LabelFrame(tab, text="Next-launch viewport", padding=gap)
-        view.grid(row=2, column=0, sticky="nsew", padx=(0, gap), pady=(gap, 0))
+        components = ttk.LabelFrame(tab, text="Included features", padding=gap)
+        components.grid(row=0, column=1, sticky="nsew")
+        self.component_list = ttk.Label(components, wraplength=self._px(295), justify="left")
+        self.component_list.pack(anchor="w")
+
+        view = ttk.LabelFrame(tab, text="Adventure map", padding=gap)
+        view.grid(row=1, column=0, sticky="nsew", padx=(0, gap), pady=(gap, 0))
         self.viewport_label = ttk.Label(view, wraplength=self._px(295))
         self.viewport_label.pack(anchor="w")
-        validation = ttk.LabelFrame(tab, text="Validation", padding=gap)
-        validation.grid(row=2, column=1, sticky="nsew", pady=(gap, 0))
+        validation = ttk.LabelFrame(tab, text="Build status", padding=gap)
+        validation.grid(row=1, column=1, sticky="nsew", pady=(gap, 0))
+        self.profile_badge = ttk.Label(validation, style="Heading.TLabel")
+        self.profile_badge.pack(anchor="w")
         self.validation_label = ttk.Label(validation, wraplength=self._px(295))
-        self.validation_label.pack(anchor="w")
-        ttk.Button(validation, text="View diagnostics", command=lambda: self.notebook.select(self.tabs["Diagnostics"])).pack(anchor="w", pady=(gap, 0))
+        self.validation_label.pack(anchor="w", pady=self._px(3))
+        ttk.Button(validation, text="View diagnostics", command=lambda: self.notebook.select(self.tabs["Diagnostics"])).pack(anchor="w")
 
     def _build_settings_tab(self) -> None:
         tab, gap = self.tabs["Launcher settings"], self._px(8)
@@ -280,11 +271,11 @@ class LauncherApp:
         self.apply_button.grid(row=2, column=2, sticky="e")
         ttk.Label(tab, text="The original clash95.exe is never overwritten. Generated candidates must live outside the game folder and the repository.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
-        ttk.Label(tab, text="Renderer selection is session-only. Framed sessions do not replace your saved Classic resolution.",
+        ttk.Label(tab, text="The launcher remembers your resolution and scaling. Each build has its own output folder.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
         cleanup = ttk.LabelFrame(tab, text="Selected candidate", padding=gap)
         cleanup.pack(fill="x", pady=gap)
-        ttk.Label(cleanup, text="Clean removes only the selected profile/resolution directory.", wraplength=self._px(650)).pack(anchor="w")
+        ttk.Label(cleanup, text="Clean removes the generated files for the current build and resolution.", wraplength=self._px(650)).pack(anchor="w")
         self.clean_button = ttk.Button(cleanup, text="Clean candidate...", command=self.on_clean)
         self.clean_button.pack(anchor="w", pady=(gap, 0))
 
@@ -299,7 +290,7 @@ class LauncherApp:
         ttk.Label(tab, text="Game files and a compatible DirectDraw wrapper are required locally. The launcher never ships or downloads them.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
         ttk.Separator(tab).pack(fill="x", pady=gap)
-        ttk.Label(tab, text="Interface layout inspired by the Heroes III HD Mod launcher. Clash HD is a separate project; no Heroes artwork is bundled.",
+        ttk.Label(tab, text="The independent Clash HD project takes layout inspiration from the Heroes III HD Mod launcher. No Heroes artwork is bundled.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
 
     def _build_diagnostics_tab(self) -> None:
@@ -324,10 +315,6 @@ class LauncherApp:
         self.log_text.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         self.log_text.pack(fill="both", expand=True)
-
-    def _choose_renderer(self, _event=None) -> None:
-        self.profile_var.set(next(key for key, name in PROFILE_NAMES.items() if name == self.renderer_choice.get()))
-        self.on_profile_change()
 
     def _browse_folder(self, variable) -> None:
         folder = filedialog.askdirectory(parent=self.root, initialdir=variable.get(), mustexist=True)
@@ -409,7 +396,7 @@ class LauncherApp:
             elif not self.environment.wrapper_dll.passed:
                 status = "DirectDraw wrapper missing. Create HD exe is still available."
             else:
-                status = "Installation checks passed. No game has been launched by this check."
+                status = "Installation checks passed."
             self.status_label.configure(text=status)
             self._set_action_state()
 
@@ -419,7 +406,7 @@ class LauncherApp:
             return selected
         width_text = self.custom_width_var.get().strip()
         height_text = self.custom_height_var.get().strip()
-        if not width_text.isdigit() or not height_text.isdigit():
+        if not all(value.isascii() and value.isdigit() and len(value) <= 4 for value in (width_text, height_text)):
             raise core.LauncherError(
                 "Custom resolution needs numeric width and height."
             )
@@ -432,63 +419,55 @@ class LauncherApp:
     def _backend(self):
         return {"classic": classic, "framed": framed, "completehd": completehd, "modalwidgets": modalwidgets}[self.profile_var.get()]
 
-    def _battle_enabled(self, profile, resolution, *, explicit=False):
-        return ((profile, resolution) in BATTLE_RECIPES and not self.repairs_var.get()
-                and (explicit or self.settings["battle_resolutions"].get(profile) == resolution))
-
-    def _on_size_change(self, *_args):
-        # Profile switches also restore the size. Only a switch may restore
-        # an opt-in. Changing size within a profile always needs a new choice.
-        profile = self.profile_var.get()
-        try:
-            resolution = self._current_resolution_key()
-        except core.LauncherError:
-            resolution = None
-        if self._selection != (profile, resolution):
-            previous, _ = self._selection
-            self._selection = (profile, resolution)
-            self.battle_var.set(previous != profile and self._battle_enabled(profile, resolution))
+    def _show_features(self, plan, display, info):
+        renderer = plan.renderer
+        battle = is_battle_selection(renderer, plan.resolution, plan.stage)
+        if renderer == "classic":
+            features = ["Classic adventure map", "Centered main menu", "Right-aligned minimap"]
         else:
-            self.refresh_display_plan()
+            features = ["Framed adventure map", "Minimap viewport outline"]
+        if renderer in ("completehd", "modalwidgets"):
+            features.extend(["Army portraits and unit controls", "Centered menu and castle screens"])
+        if battle:
+            features.append("Expanded tactical battles")
+            if renderer == "completehd":
+                features.append("Centered battle controls")
+        elif renderer in ("completehd", "modalwidgets"):
+            features.append("Centered battle screen")
+        if renderer == "modalwidgets":
+            features.append("Barracks and dialog adjustments")
 
-    def _remember_selection(self, profile, resolution):
-        battle = getattr(self, "battle_var", None)
-        settings_mod.remember_selection(self.settings, profile, resolution, battle=battle is not None and battle.get())
-
-    def on_profile_change(self) -> None:
-        selected = self.profile_var.get()
-        previous = getattr(self, "_active_profile", None)
-        if previous is not None and previous != selected:
-            try:
-                self._remember_selection(previous, self._current_resolution_key())
-            except core.LauncherError:
-                pass
-            self.resolution_var.set(settings_mod.resolution_for_profile(self.settings, selected))
-        self._active_profile = selected
-        experimental = self.profile_var.get() != "classic"
-        self.experimental_warned = False
-        self.profile_label.configure(text=self._backend().WARNING if experimental else "Existing resolution evidence and stable defaults are unchanged.")
-        for button, option in self.resolution_buttons:
-            badge = "Experimental" if experimental else STATUS_BADGES[option.status][0]
-            button.configure(text=f"{option.key}  [{badge}]")
-        if hasattr(self, "renderer_choice"):
-            self.renderer_choice.set(PROFILE_NAMES[self.profile_var.get()])
-            self.options = presets.load_options(self.manifest, self.profile_var.get())
-            options = tuple(option.key for option in self.options)
-            self.resolution_combo.configure(values=options + (() if self.profile_var.get() in ("completehd", "modalwidgets") else ("custom",)))
-            if self.profile_var.get() in ("completehd", "modalwidgets") and self.resolution_var.get() not in options:
-                self.resolution_var.set("800x600")
-            components = (("Four-sided adventure frame", "Clipped edge tiles", "Minimap viewport correction", "Native fallback on other screens")
-                          if experimental else ("Classic adventure-map layout", "Centered main menu", "Right-anchored minimap", "Existing stable patch recipe"))
-            if self.profile_var.get() in ("completehd", "modalwidgets"):
-                components = ("Four-sided adventure frame", "Clipped edge tiles and minimap correction", "Native modal canvas and army panel", "Centered native menu, castle and battle")
-            if self.profile_var.get() == "modalwidgets":
-                components = ("Complete HD adventure frame and minimap", "Native modal composition and army panel",
-                              "Centered barracks quantity text", "Context-dependent native modal widget bounds")
-            self.component_list.delete(0, "end")
-            for component in components:
-                self.component_list.insert("end", component)
-        self.refresh_display_plan()
+        self.component_list.configure(text="\n".join("•   " + feature for feature in features))
+        title = "Clash HD" if self.automatic else PROFILE_NAMES[renderer].removesuffix(" (experimental)")
+        self.selection_heading.configure(text=f"{title}   ·   {plan.resolution.replace('x', ' × ')}")
+        badge, color = STATUS_BADGES[info["status"]]
+        self.profile_badge.configure(text=badge, foreground=color)
+        if self.automatic:
+            hint = "HD features adjust automatically to your resolution."
+            if plan.resolution == presets.HD_DEFAULT:
+                hint = "The map opens centered on your saved position, within the map edges."
+            elif renderer == "classic":
+                hint = "800 × 600 uses the original stable layout."
+            elif renderer == "framed" and not battle:
+                hint = "Custom sizes use a framed map and the original battle screen."
+        else:
+            hint = "This session uses your command-line selection."
+        self.display_hint.configure(text=hint)
+        self.profile_label.configure(text=f"{title} at {plan.resolution.replace('x', ' × ')}   ·   {badge}")
+        left, top, right, bottom = display.terrain
+        self.viewport_label.configure(text=f"{right-left+1} x {bottom-top+1} pixels\n"
+            f"{display.full_tiles[0]} x {display.full_tiles[1]} full tiles\n"
+            f"{display.coverage_tiles[0]} x {display.coverage_tiles[1]} including edges")
+        if display.bounded_world_renderer:
+            note = "Smaller maps fit within the frame."
+        else:
+            note = f"Minimum map size is {display.full_tiles[0]} × {display.full_tiles[1]} tiles."
+        if info["status"] == "experimental":
+            note += " Some screens and controls are still being tested."
+        self.validation_label.configure(text=note)
+        if not display.map_geometry_available:
+            self.viewport_label.configure(text="Map dimensions unavailable for this build.")
+            self.validation_label.configure(text="Only the build selection has been checked.")
 
     def refresh_display_plan(self, *_args) -> None:
         if not hasattr(self, "display_label"):
@@ -500,49 +479,37 @@ class LauncherApp:
             else:
                 self.custom_row.grid_remove()
         try:
-            renderer = self.profile_var.get()
-            for button, option in self.resolution_buttons:
-                info = presets.resolution_info(option.key, renderer=renderer, manifest=self.manifest)
-                badge = STATUS_BADGES[info["status"]][0] if info["recipe_eligible"] else "Unavailable"
-                button.configure(text=f"{option.key}  [{badge}]", state="normal" if info["recipe_eligible"] else "disabled")
             plan = self._selected_plan()
+            renderer = plan.renderer
             display = core.display_for_plan(plan)
             info = presets.resolution_info(plan.resolution, renderer=renderer, stage=plan.stage, manifest=self.manifest)
             left, top, right, bottom = display.terrain
-            detail = (f"Terrain {right-left+1}x{bottom-top+1} pixels; full tiles "
-                      f"{display.full_tiles[0]}x{display.full_tiles[1]}; coverage "
+            detail = (f"Terrain {right-left+1}x{bottom-top+1} pixels. Full tiles "
+                      f"{display.full_tiles[0]}x{display.full_tiles[1]}. Tile coverage "
                       f"{display.coverage_tiles[0]}x{display.coverage_tiles[1]}. "
                       f"Current full renderer needs a world of at least {display.full_tiles[0]}x{display.full_tiles[1]} tiles.")
             if getattr(display, "bounded_world_renderer", False):
-                detail = (f"Terrain {right-left+1}x{bottom-top+1} pixels; coverage "
+                detail = (f"Terrain {right-left+1}x{bottom-top+1} pixels. Tile coverage "
                           f"{display.coverage_tiles[0]}x{display.coverage_tiles[1]} tiles. "
                           "This experimental recipe supports maps smaller than the selected view.")
             if not display.map_geometry_available:
                 detail = "Diagnostic stage: expanded map geometry is not established by this patch selection."
             if is_battle_selection(renderer, plan.resolution, plan.stage):
                 columns = 20 if plan.resolution == "1920x1080" else 17
-                detail = f"Native combat with up to {columns} columns, seven rows, and edge-anchored commands."
+                detail = f"Battles show up to {columns} columns and seven rows."
             self.display_label.configure(text=f"Next launch: {renderer} {plan.resolution} [{info['status']}]. " + detail)
             self._plan_valid = True
             if hasattr(self, "viewport_label"):
-                self.viewport_label.configure(text=f"Terrain: {right-left+1} x {bottom-top+1} pixels\n"
-                    f"Full tiles: {display.full_tiles[0]} x {display.full_tiles[1]}\n"
-                    f"Coverage: {display.coverage_tiles[0]} x {display.coverage_tiles[1]} (with edges)")
-                badge, color = STATUS_BADGES[info["status"]]
-                self.profile_badge.configure(text=f"{PROFILE_NAMES[renderer]}  /  {badge}", foreground=color)
-                world_detail = ("Small maps supported by this experimental recipe.\n"
-                                if getattr(display, "bounded_world_renderer", False)
-                                else f"Minimum map: {display.full_tiles[0]} x {display.full_tiles[1]} tiles.\n")
-                self.validation_label.configure(text=world_detail
-                    + ("Runtime and input checks are still pending." if info["status"] == "experimental" else "Existing Classic evidence; not rechecked."))
-                if not display.map_geometry_available:
-                    self.viewport_label.configure(text="Diagnostic recipe: no expanded-map contract.")
-                    self.validation_label.configure(text="Only source recipe selection has been checked.")
+                self._show_features(plan, display, info)
             self._set_action_state()
         except (core.LauncherError, presets.ManifestError, core.DisplayPlanError) as exc:
             self._plan_valid = False
             self.display_label.configure(text=f"Next launch unavailable: {exc}")
             if hasattr(self, "viewport_label"):
+                self.selection_heading.configure(text="Check the selected size")
+                self.component_list.configure(text="")
+                self.profile_label.configure(text="Choose a valid resolution to see the included features.")
+                self.display_hint.configure(text="Select a preset or enter a valid custom size.")
                 self.viewport_label.configure(text="No valid viewport selected.")
                 self.profile_badge.configure(text="Unavailable", foreground="#cf222e")
                 self.validation_label.configure(text=str(exc))
@@ -550,18 +517,11 @@ class LauncherApp:
 
     def _selected_plan(self, *, clash_dir=None, candidates_root=None) -> core.CandidatePlan:
         resolution = self._current_resolution_key()
-        eligible = resolution in HD_MULTIRES_RESOLUTIONS
-        use_repairs = eligible and self.repairs_var.get()
-        battle_eligible = (self.profile_var.get(), resolution) in BATTLE_RECIPES
-        use_battle = battle_eligible and self.battle_var.get()
-        self.repairs_toggle.configure(state="normal" if eligible and not use_battle else "disabled")
-        label = "Expanded tactical battle"
-        if battle_eligible and self.profile_var.get() == "completehd":
-            label += " + centered controls"
-        self.battle_toggle.configure(text=label, state="normal" if battle_eligible and not use_repairs else "disabled")
-        stage = latest_repair_stage(self.profile_var.get()) if use_repairs else None
-        if use_battle:
-            stage = battle_stage(self.profile_var.get(), resolution)
+        if self.automatic:
+            renderer, stage = presets.hd_recipe(resolution)
+            self.profile_var.set(renderer)
+        else:
+            stage = self.explicit_stage
         return self._backend().plan_candidate(
             resolution=resolution,
             stage=stage,
@@ -611,7 +571,7 @@ class LauncherApp:
 
     def _prepare_deployment(self, plan, *, for_play):
         backend = self._backend()
-        self.status_label.configure(text=f"Preparing {PROFILE_NAMES[plan.renderer]} at {plan.resolution}…")
+        self.status_label.configure(text=f"Preparing Clash HD at {plan.resolution}…")
 
         def prepare(progress):
             with completehd.preparation(plan):
@@ -692,8 +652,10 @@ class LauncherApp:
         option = self._selected_option()
         is_experimental = self.profile_var.get() != "classic" or option is None or option.is_experimental
         if is_experimental and not self.experimental_warned:
-            warning = self._backend().WARNING + " Continue?" if self.profile_var.get() != "classic" else EXPERIMENTAL_WARNING
-            if not messagebox.askokcancel("Experimental profile or resolution", warning):
+            warning = EXPERIMENTAL_WARNING
+            if not self.automatic and self.profile_var.get() != "classic":
+                warning = self._backend().WARNING + " Continue?"
+            if not messagebox.askokcancel("Experimental build", warning):
                 self.log("Cancelled experimental launch.")
                 return
             self.experimental_warned = True
@@ -748,12 +710,17 @@ class LauncherApp:
         self.log(f"Removed {len(removed)} candidate file(s).")
 
     def _save_settings(self) -> None:
-        profile = self.profile_var.get()
         try:
             resolution = self._current_resolution_key()
         except core.LauncherError:
-            resolution = presets.default_key(self.manifest, profile)
-        self._remember_selection(profile, resolution)
+            resolution = None
+        if resolution is not None:
+            if self.automatic:
+                self.settings["hd_resolution"] = resolution
+            else:
+                profile = self.profile_var.get()
+                settings_mod.remember_selection(self.settings, profile, resolution,
+                    battle=is_battle_selection(profile, resolution, self.explicit_stage))
         self.settings["scaling_mode"] = self.scaling_var.get()
         try:
             self.settings["window_geometry"] = self.root.geometry()
@@ -772,15 +739,15 @@ class LauncherApp:
         self.root.destroy()
 
 
-def start_gui(initial_profile: str | None = None, *, initial_repairs: bool = False, initial_battle: bool = False,
+def start_gui(initial_profile: str | None = None, *, initial_stage: str | None = None,
               initial_resolution: str | None = None) -> int:
     if not settings_mod.acquire_lock(pid_alive=core.pid_alive):
         print("Another Clash95 HD launcher instance is already running.")
         return 1
     try:
         root = tk.Tk()
-        app = LauncherApp(root, initial_profile=initial_profile, initial_repairs=initial_repairs,
-                          initial_battle=initial_battle, initial_resolution=initial_resolution)
+        app = LauncherApp(root, initial_profile=initial_profile, initial_stage=initial_stage,
+                          initial_resolution=initial_resolution)
         root.protocol("WM_DELETE_WINDOW", app.on_close)
         root.mainloop()
     finally:
