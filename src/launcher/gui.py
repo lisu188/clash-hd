@@ -88,10 +88,12 @@ class LauncherApp:
         self.profile_var = tk.StringVar(value=initial_profile)
         self.resolution_var = tk.StringVar(value=(initial_resolution or "1280x720") if initial_battle else saved_resolution)
         self.repairs_var = tk.BooleanVar(value=initial_repairs)
-        self.battle_var = tk.BooleanVar(value=initial_battle)
+        self._selection = (initial_profile, self.resolution_var.get())
+        self.battle_var = tk.BooleanVar(value=self._battle_enabled(*self._selection, explicit=initial_battle))
         self._build_widgets()
-        for variable in (self.resolution_var, self.custom_width_var, self.custom_height_var, self.scaling_var,
-                         self.repairs_var, self.battle_var):
+        for variable in (self.resolution_var, self.custom_width_var, self.custom_height_var):
+            variable.trace_add("write", self._on_size_change)
+        for variable in (self.scaling_var, self.repairs_var, self.battle_var):
             variable.trace_add("write", self.refresh_display_plan)
         self.on_profile_change()
         self.refresh_environment()
@@ -430,12 +432,35 @@ class LauncherApp:
     def _backend(self):
         return {"classic": classic, "framed": framed, "completehd": completehd, "modalwidgets": modalwidgets}[self.profile_var.get()]
 
+    def _battle_enabled(self, profile, resolution, *, explicit=False):
+        return ((profile, resolution) in BATTLE_RECIPES and not self.repairs_var.get()
+                and (explicit or self.settings["battle_resolutions"].get(profile) == resolution))
+
+    def _on_size_change(self, *_args):
+        # Profile switches also restore the size. Only a switch may restore
+        # an opt-in. Changing size within a profile always needs a new choice.
+        profile = self.profile_var.get()
+        try:
+            resolution = self._current_resolution_key()
+        except core.LauncherError:
+            resolution = None
+        if self._selection != (profile, resolution):
+            previous, _ = self._selection
+            self._selection = (profile, resolution)
+            self.battle_var.set(previous != profile and self._battle_enabled(profile, resolution))
+        else:
+            self.refresh_display_plan()
+
+    def _remember_selection(self, profile, resolution):
+        battle = getattr(self, "battle_var", None)
+        settings_mod.remember_selection(self.settings, profile, resolution, battle=battle is not None and battle.get())
+
     def on_profile_change(self) -> None:
         selected = self.profile_var.get()
         previous = getattr(self, "_active_profile", None)
         if previous is not None and previous != selected:
             try:
-                settings_mod.remember_selection(self.settings, previous, self._current_resolution_key())
+                self._remember_selection(previous, self._current_resolution_key())
             except core.LauncherError:
                 pass
             self.resolution_var.set(settings_mod.resolution_for_profile(self.settings, selected))
@@ -530,7 +555,10 @@ class LauncherApp:
         battle_eligible = (self.profile_var.get(), resolution) in BATTLE_RECIPES
         use_battle = battle_eligible and self.battle_var.get()
         self.repairs_toggle.configure(state="normal" if eligible and not use_battle else "disabled")
-        self.battle_toggle.configure(state="normal" if battle_eligible and not use_repairs else "disabled")
+        label = "Expanded tactical battle"
+        if battle_eligible and self.profile_var.get() == "completehd":
+            label += " + centered controls"
+        self.battle_toggle.configure(text=label, state="normal" if battle_eligible and not use_repairs else "disabled")
         stage = latest_repair_stage(self.profile_var.get()) if use_repairs else None
         if use_battle:
             stage = battle_stage(self.profile_var.get(), resolution)
@@ -724,7 +752,7 @@ class LauncherApp:
             resolution = self._current_resolution_key()
         except core.LauncherError:
             resolution = presets.default_key(self.manifest, profile)
-        settings_mod.remember_selection(self.settings, profile, resolution)
+        self._remember_selection(profile, resolution)
         self.settings["scaling_mode"] = self.scaling_var.get()
         try:
             self.settings["window_geometry"] = self.root.geometry()

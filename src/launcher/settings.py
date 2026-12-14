@@ -22,6 +22,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "last_profile": "classic",
     "last_resolution": "800x600",
     "profile_resolutions": {profile: "800x600" for profile in PROFILES},
+    "battle_resolutions": {},
     "scaling_mode": "integer",
     "clash_dir": "C:\\Clash",
     "candidates_root": "C:\\ClashTests\\launcher",
@@ -30,7 +31,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
 
 
 def defaults() -> dict[str, Any]:
-    return {**DEFAULT_SETTINGS, "profile_resolutions": dict(DEFAULT_SETTINGS["profile_resolutions"])}
+    return {key: value.copy() if isinstance(value, dict) else value for key, value in DEFAULT_SETTINGS.items()}
 
 
 def resolution_for_profile(data: dict[str, Any], profile: str) -> str:
@@ -42,7 +43,13 @@ def resolution_for_profile(data: dict[str, Any], profile: str) -> str:
     return data.get("profile_resolutions", {}).get(profile, "800x600")
 
 
-def remember_selection(data: dict[str, Any], profile: str, resolution: str) -> None:
+def _battle_supported(profile: str, resolution: str) -> bool:
+    # Settings are also imported before the launcher bootstraps the source tree.
+    from src.display_plan import BATTLE_RECIPES
+    return (profile, resolution) in BATTLE_RECIPES
+
+
+def remember_selection(data: dict[str, Any], profile: str, resolution: str, *, battle: bool = False) -> None:
     if profile not in PROFILES or type(resolution) is not str or not resolution:
         raise ValueError("A known profile and resolution are required.")
     data["last_profile"] = profile
@@ -50,6 +57,12 @@ def remember_selection(data: dict[str, Any], profile: str, resolution: str) -> N
                                    **data.get("profile_resolutions", {}), profile: resolution}
     if profile == "classic":
         data["last_resolution"] = resolution
+    # Remember a checkbox for one size per profile, never a stage or executable.
+    battles = dict(data.get("battle_resolutions", {}))
+    battles.pop(profile, None)
+    if battle is True and _battle_supported(profile, resolution):
+        battles[profile] = resolution
+    data["battle_resolutions"] = battles
 
 
 def settings_dir() -> Path:
@@ -77,7 +90,7 @@ def load_settings(path: Path | None = None) -> dict[str, Any]:
     if not isinstance(raw, dict) or raw.get("schema") != SETTINGS_SCHEMA:
         return data
     for key in DEFAULT_SETTINGS:
-        if key != "profile_resolutions" and key in raw and type(raw[key]) is type(DEFAULT_SETTINGS[key]):
+        if not isinstance(DEFAULT_SETTINGS[key], dict) and key in raw and type(raw[key]) is type(DEFAULT_SETTINGS[key]):
             data[key] = raw[key]
     if data["last_profile"] not in PROFILES:
         data["last_profile"] = "classic"
@@ -86,6 +99,11 @@ def load_settings(path: Path | None = None) -> dict[str, Any]:
         data["profile_resolutions"].update({profile: stored[profile] for profile in PROFILES
             if type(stored.get(profile)) is str and stored[profile]})
     data["profile_resolutions"]["classic"] = data["last_resolution"]
+    battles = raw.get("battle_resolutions")
+    if type(battles) is dict and raw.get("last_profile") in PROFILES and type(raw["schema"]) is int:
+        for profile, resolution in data["profile_resolutions"].items():
+            if battles.get(profile) == resolution and _battle_supported(profile, resolution):
+                data["battle_resolutions"][profile] = resolution
     return data
 
 
