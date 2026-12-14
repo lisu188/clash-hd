@@ -276,13 +276,11 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         app = object.__new__(self.gui.LauncherApp)
         app.profile_var = SimpleNamespace(get=lambda: "framed")
         app.resolution_var = SimpleNamespace(get=lambda: "1366x768")
-        app.repairs_var, app.repairs_toggle = SimpleNamespace(get=lambda: False), Mock()
-        app.battle_var, app.battle_toggle = SimpleNamespace(get=lambda: False), Mock()
+        app.automatic, app.explicit_stage = False, None
         app.scaling_var = SimpleNamespace(get=lambda: "integer")
         app.manifest = self.manifest
         app.settings = {"clash_dir": str(self.root / "game"), "candidates_root": str(self.root / "candidates")}
         app.display_label, app.play_button = Mock(), Mock()
-        app.resolution_buttons = [(Mock(), presets.load_options(self.manifest)[0])]
         import completehd
         # Framed 1366x768 now previews its bounded successor; admit this
         # temporary candidates root for it as the bundle tests do.
@@ -297,7 +295,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         self.assertIn("coverage 21x12", text)
         self.assertEqual(app._selected_plan().clash_dir, self.root / "game")
         normal_plan = app._selected_plan()
-        app.repairs_var = SimpleNamespace(get=lambda: True)
+        app.explicit_stage = presets.latest_repair_stage("framed")
         repair_plan = app._selected_plan()
         self.assertTrue(repair_plan.stage.endswith("-hd-multires-repairs-minimap-bounds-validation"))
         old_stage = normal_plan.stage.removesuffix("-validation") + "-repairs-validation"

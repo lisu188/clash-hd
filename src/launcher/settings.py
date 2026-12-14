@@ -19,6 +19,7 @@ SETTINGS_SCHEMA = 1
 PROFILES = ("classic", "framed", "completehd", "modalwidgets")
 DEFAULT_SETTINGS: dict[str, Any] = {
     "schema": SETTINGS_SCHEMA,
+    "hd_resolution": "",
     "last_profile": "classic",
     "last_resolution": "800x600",
     "profile_resolutions": {profile: "800x600" for profile in PROFILES},

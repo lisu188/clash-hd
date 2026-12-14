@@ -1,7 +1,7 @@
 # Compact HD Mod-style launcher
 
 The launcher uses the Heroes III HD Mod launcher's compact desktop layout as
-its visual reference: a gold-on-teal banner, an executable/action row, a tabbed
+its visual reference: a gold-on-teal banner, a resolution and action row, a tabbed
 settings area, paired graphics/component panels, and an Exit footer. The
 banner is original vector-drawn Clash branding; no Heroes logos, artwork or
 font files are included. The reference is the author's launcher screenshot:
@@ -9,26 +9,21 @@ https://sites.google.com/site/heroes3hd/eng/graphics
 
 The existing Tk/ttk implementation remains in `src/launcher/gui.py`. Windows
 keeps its native widget theme; Linux uses ttk's built-in clam theme. The
-initial client size is approximately 730x650 at 96 DPI. Layout dimensions and
+initial client size is approximately 730x590 at 96 DPI. Layout dimensions and
 the banner scale with Tk's DPI setting. The window remains resizable and
 previously saved window geometry is honored.
 
 ## Main settings
 
-The renderer and source size are dropdowns instead of a vertical list of
-resolution radio buttons. Custom dimensions appear only when `custom` is
-selected. The source size still changes the internal map viewport; scaling
-still uses the existing verified integer wrapper option. The mode label
-reflects the existing windowed DirectDraw wrapper configuration, not a newly
-implemented graphics backend.
+**Resolution** is the only selection needed. It starts at **1920×1080**.
+Choose **custom** to enter a supported size. Integer scaling is the only
+verified wrapper setting, so the launcher displays it as a label.
 
-The profile badge, read-only component list, viewport dimensions and validation
-summary update from the current profile and shared display plan. All Framed
-resolutions remain experimental; the Classic 800x600 status remains unchanged.
-The component list describes the selected recipe and is not a plugin manager.
-Language is informational English text, not a nonfunctional language selector.
-No fullscreen, filter, system-cursor, auto-update, donation or multiplayer
-controls are added merely to resemble the reference.
+The [automatic selection](LAUNCHER.md#one-hd-setup) supplies the map
+dimensions, included features and build status. Changing sizes switches all
+of them together. Classic 800×600 keeps its stable badge. The HD builds
+remain experimental. Explicit command-line profiles use the same window
+with their own builder and saved resolution.
 
 `Create HD exe` calls the existing candidate builder/deployment backend without
 starting the game. It checks the original and output directory, blocks while
@@ -50,7 +45,7 @@ through existing candidate-path validation before persisting them. Explicit
 folder updates preserve the saved Classic resolution, including from a Framed
 session. Cleanup still requires confirmation and uses the existing backend.
 
-Information holds the full profile warning and explanation of preparation,
+Information shows the selected resolution, status and an explanation of preparation,
 local game requirements and evidence boundaries. Diagnostics holds all four
 installation checks, the full display plan summary, and the activity log.
 The footer gives one short installation status instead of placing long error
