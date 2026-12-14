@@ -20,7 +20,7 @@ TARGETS = {
     "map_reset_request": 0x44AE90,
 }
 CALL_RE = re.compile(
-    r"^\\s*([0-9a-fA-F]+):\\s*((?:[0-9a-fA-F]{2}\\s+)+)call\\s+0x([0-9a-fA-F]+)(?:\\s+<[^>]+>)?\\s*$"
+    r"^\s*([0-9a-fA-F]+):\s*((?:[0-9a-fA-F]{2}\s+)+)call\s+0x([0-9a-fA-F]+)(?:\s+<[^>]+>)?\s*$"
 )
 
 
@@ -104,18 +104,18 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         report = audit(args.original, args.objdump)
-        rendered = json.dumps(report, indent=2) + "\\n"
+        rendered = json.dumps(report, indent=2) + "\n"
         if args.output is not None:
             output = args.output.resolve()
             if output.exists():
                 raise ValueError("output already exists")
             output.parent.mkdir(parents=True, exist_ok=True)
-            with output.open("x", encoding="utf-8", newline="\\n") as handle:
+            with output.open("x", encoding="utf-8", newline="\n") as handle:
                 handle.write(rendered)
         print(rendered, end="")
         return 0
     except (OSError, ValueError, subprocess.SubprocessError) as error:
-        parser.exit(2, f"transition caller audit failed: {error}\\n")
+        parser.exit(2, f"transition caller audit failed: {error}\n")
 
 
 if __name__ == "__main__":
