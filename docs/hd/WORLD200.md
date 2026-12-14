@@ -1,0 +1,418 @@
+# Generated 200x200 adventure worlds
+
+## Current status
+
+**The larger world cannot run in Clash95 yet.** The source components below
+are implemented and covered by synthetic tests. There is no world200 patch
+candidate, native scenario initializer, launcher selection, or runtime acceptance.
+The existing native 100-tile guards and protected stable stage remain intact.
+
+The agreed first playable release is Complete HD 1920x1080, a generated
+200x200 world, one human versus one AI, connected land, balanced starts,
+native conquest victory, and HD-only saves. Existing campaigns are not
+resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
+and 12 garrison units per building. The parent recipe is
+`src/patcher/battle_hd_complete_army.py` (`543240de...`).
+
+## Implemented source components
+
+- `src/world200/model.py`: explicit column/row coordinates and separate terrain,
+  occupancy, trap and five-player visibility buffers. At 200x200 these occupy
+  560,000, 80,000, 40,000 and 25,000 bytes respectively. Complete HD geometry
+  provides a one-pixel-per-tile minimap in a 214x214 footprint. Its rectangles
+  are half-open; native inclusive drawing primitives require conversion.
+- `src/world200/native_bank.py`: position-independent x86 initialization and
+  checked address routines for a caller-owned 705,016-byte bank. CPU fixtures
+  execute the emitted code at two code bases, check full-buffer initialization,
+  asymmetric coordinates, all five visibility slots, register/stack/flag
+  preservation, invalid inputs and surrounding canaries. These primitives are
+  not installed hooks. Their caller must prove allocation ownership and handle
+  session reset/admission before any engine consumer can use them.
+- `src/world200/bank_lifecycle.py`: position-independent x86 binding operations
+  for a caller-owned 32-byte controller and the separate bank. The controller
+  authenticates native-owner and generation handles, revokes bindings before
+  invalidating bank headers, and transfers the recorded pointer at most once
+  on detach. It preserves generation across address reuse and rejects wraparound.
+  Allocation, deallocation, caller quiescence and native hook installation are
+  still the adapter's responsibility. `READY` establishes storage binding only.
+- `src/world200/native_storage.py`: an uninstalled x86 storage owner that calls
+  the original Windows allocation, release and thread-identity imports. A
+  separate 64-byte owner record embeds the unchanged lifecycle controller and
+  retains allocation receipts. Acquisition initializes the complete bank;
+  release revokes and detaches before calling the matching OS deallocator.
+  Failed release retains a pending receipt and blocks reuse. The caller still
+  owns the wrapper, native-owner lifetime and transition ordering.
+- `src/world200/pathfinding.py`: bounded wide-cost search supplied with a
+  caller-owned movement-edge callback, plus 404-byte native path segments.
+  Segments contain at most 100 waypoints and avoid the native FFFE/FFFF cost
+  sentinels. Persistent destinations identify both army slot and incarnation;
+  replacement, stop, destruction, ownership change and split/merge require
+  lifecycle integration. This Python reference does not execute native movement
+  rules, bridge handling, AI decisions or turn progression.
+- `src/world200/generator.py`: versioned deterministic seeds, mirrored plain
+  and desert terrain, twelve oriented castle foundations, two equal starting
+  castles and eight field armies. Both competitors receive the native human
+  starting package, including 250 gold and 100 peasants. Castle-site tile IDs
+  are minimal metadata; no stock maps or artwork are bundled. Structural
+  connectivity is not native movement-cost proof. Initial visibility, unit
+  statistics, object handles and live rules must be established by the future
+  native initializer.
+- `src/world200/persistence.py`: a bounded, versioned `.chdsav` container holding
+  the 16-byte label, fixed native records, expanded arrays, FAC, seed and route
+  continuation. Exact section lengths, checksum and known entity/FAC references
+  are checked before a snapshot is returned. Unknown native fields and FAC
+  rules are preserved without semantic validation. Historical construction,
+  completion, scheme and site facts are not rewritten to match current owners
+  or terrain; native retraction is deferred and fact duplication is configurable.
+  Hidden armies still occupy their tiles, type-three buildings occupy one tile,
+  and defeated participants can leave traps and empty type-zero buildings.
+  Player zero remains human and player one remains AI, including after defeat.
+  The game adapter must
+  reconstruct process-local handles and timers. File replacement is staged and
+  flushed; ordinary `.dat` paths are rejected. The intended launcher save root
+  is `%LOCALAPPDATA%\ClashHD\saves\world200\`, not the original save folder.
+
+The HD container is a source contract, not an installed save/load feature.
+No generated native-state image is manufactured from guessed defaults.
+
+## Coordinate and format revision 2
+
+Original-backed renderer, path producer/consumer and map-loader instructions
+establish that native first coordinates are horizontal **X**, despite some
+recovered names calling them rows. Native terrain addresses X first with Y
+contiguous. The expanded source buffers use conventional row-major storage.
+
+| Boundary | Explicit contract |
+| --- | --- |
+| Public coordinates | X = screen column, Y = screen row |
+| Expanded terrain/occupancy/traps | Cell index `Y * 200 + X` |
+| Expanded visibility | `player * 5000 + Y * 25 + X / 8`, bit `X % 8` |
+| Native map-file layers | Cell index `X * 200 + Y` |
+| Native army record | X WORD at `+0`, Y WORD at `+2` |
+| Native building record | X BYTE at `+0`, Y BYTE at `+1` |
+| Native waypoint | X BYTE, Y BYTE, cost WORD; last stored tuple is next |
+| Generator manifest | `row = Y`, `column = X`; FAC sites emit X then Y |
+
+`world200_generator_v2` transposes the map export, emits X/Y site facts, and
+stamps screen-oriented castle foundations. Save container version 2 corrects
+native entity/occupancy validation and rejects the earlier version rather than
+silently reinterpreting it. Asymmetric fixtures exercise these boundaries;
+square dimensions and mirrored starts alone do not detect a transposition.
+The original instruction spans and hashes are retained in the source audit
+record. Neither version has native runtime acceptance.
+
+The current seed-13 example is `C:\ClashTests\world200-20261213\seed13-v2`.
+The earlier `seed13` directory remains historical evidence and uses the old
+coordinate representation. A generated occupancy buffer describes the expected
+final entity placement. The future initializer must start with empty occupancy,
+construct entities through adapted native routines, then compare the result.
+
+## Inspect or generate scenario inputs
+
+No game installation is needed for this command:
+
+```powershell
+python -B tools/world200_scenario.py --seed 13
+```
+
+An explicit new external directory can retain independently generated inputs:
+
+```powershell
+python -B tools/world200_scenario.py --seed 13 --output-dir C:\ClashTests\world200-seed13
+```
+
+The parent directory must exist. The tool preserves existing destinations,
+rejects checkout outputs and link/reparse parents, and observes the disk
+reserve. It produces `world.map`, `scenario.fac` and `scenario.json`; the JSON
+binds both inputs by hash and carries player, army and building specifications.
+These are **scenario inputs, not a save or runnable game**. The map file alone
+does not contain starting entities. Its native 200-stride envelope is 280,001
+bytes, but the original loader imports only the first 100x100 cells.
+
+## Native audit and remaining integration
+
+`tools/world200_native_init_cpu.py --original C:\Clash\clash95.exe` executes
+the authenticated original `Game_Init`, array-constructor loop and army
+constructor in an x86 emulator. Its dependencies are pinned in
+`tools/requirements-world200-cpu.txt`. At both preferred and relocated image
+bases, a modeled successful allocation executes 500 actual constructors and a
+modeled NULL allocator return executes none. The latter does not execute the
+real allocation wrapper's failure path, which invokes a fatal-error handler.
+Only the allocator return is modeled. The fixture checks all
+500 path-count writes, stack/register behavior and unchanged unrelated bytes.
+It does not prove allocation/free behavior, full native initialization or an
+installed expanded-world bank. The complete local result is
+`C:\ClashTests\world200-20261213\native-init-cpu.json`.
+
+An appended allocation alone would leave new data stale: the native map reset
+and load routes touch only the old state image. Ownership, pre-reset admission
+revocation and post-reset initialization are mandatory before native hooks.
+The tile renderer also reconstructs coordinates from the terrain pointer
+relative to `gameData`; redirecting direct reads alone would leave that path
+using the wrong base and its old 100-cell divisor.
+
+### Expanded-bank lifecycle and native reset
+
+The authored lifecycle controller exposes six operations. Every entry preserves
+registers other than its EAX result, the caller stack and EFLAGS. Controller,
+native owner and bank ranges must be aligned, non-overflowing and disjoint.
+Numeric checks do not prove that the caller owns live, mapped allocations.
+
+| Operation | Required state and effect |
+| --- | --- |
+| `initialize` | Accepts a fresh, zero-filled 32-byte controller only; it cannot reset a used generation. |
+| `prepare` | Requires `EMPTY`, invalidates bank magic, increments generation, then publishes `PREPARING`. |
+| `publish` | Requires the current owner/generation and all four initialized bank-header words; publishes `READY`. |
+| `resolve` | Requires `READY`, the current handle and a valid bank header; returns the bank pointer. |
+| `revoke` | Publishes `REVOKED` before clearing bank magic; accepts preparing, ready or already revoked bindings. |
+| `detach` | Requires `REVOKED`; clears the binding and publishes `EMPTY`, retaining generation. Returns the pointer only once and never accesses bank memory. |
+
+The controller must outlive every handle. Its address, the native owner and a
+nonzero generation identify a binding. Generation exhaustion rejects a new
+binding instead of wrapping. All operations run on one serialized owner thread;
+consumers must be quiescent before mutation. A pointer already returned by
+`resolve` cannot be revoked retrospectively. Direct bank-address routines do
+not authenticate generation, so future native consumers must use the binding
+contract and cannot retain cell pointers across resets or callbacks.
+
+The original-backed lifecycle fixture executes the authenticated native reset
+request and its actual memset closure, surrounded by explicitly sequenced
+controller operations:
+
+```powershell
+python -B tools/world200_native_lifecycle_cpu.py --original C:\Clash\clash95.exe
+```
+
+All four cases passed at preferred and relocated image bases with the incoming
+direction flag clear and set. Each case executed 256,603 original instructions
+and 146,601 native writes, covering all 586,398 native-state bytes exactly once.
+The reset never accessed the controller or expanded bank. The fixture verified
+revocation before reset, single detach, complete bank reinitialization, and
+generation 1 rejection after the same owner and bank addresses were rebound as
+generation 2. Full payload, redzone, caller-frame and unchanged-image checks
+passed, along with authored register/flag preservation and the native reset's
+separate output contract. The CPU fixture supplies the ordering; no hook
+or native allocator/free call is installed or executed by this test.
+
+Native lifecycle review also identified four separate integration constraints:
+the allocation wrapper's fatal failure path, a terrain importer without a full
+reset, independent player-visibility initialization, and native loading that
+reads into live state without checking the read result. A successful native
+load return cannot establish transactional replacement. Native gameData
+deallocation and complete alias/caller coverage remain unproven; there is no
+validated free hook. The
+[lifecycle checkpoint](../../reports/world200-bank-lifecycle-20261213.json)
+records the current source identities and evidence limits.
+
+### Windows-owned allocation and release
+
+The storage adapter uses three existing imports from `KERNEL32.dll`, bound by
+the exact original image and the import DLL, symbol and IAT RVA:
+
+| Import | Preferred IAT VA | Call contract |
+| --- | --- | --- |
+| `GetCurrentThreadId` | `004EA4E8` | Establish and check the serialized owner thread. |
+| `VirtualAlloc` | `004EA5DC` | `NULL, 705016, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE`. |
+| `VirtualFree` | `004EA5E0` | The exact returned allocation base, zero size, `MEM_RELEASE`. |
+
+The bank's logical size remains 705,016 bytes. Windows rounds its reservation
+to pages. Allocation failure returns NULL; release has a separate BOOL result.
+The exact base and zero-size release contract is specified by Microsoft's
+[VirtualAlloc](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc)
+and [VirtualFree](https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree)
+documentation. The bank never belongs to the native CRT heap and must not be
+passed to the game's allocator/free routines.
+
+The owner record keeps an allocation receipt separate from the embedded
+32-byte lifecycle descriptor. A valid-looking descriptor alone cannot authorize
+deallocation. Four callable entries own this boundary:
+
+| Entry | Behavior |
+| --- | --- |
+| `initialize` | Accepts fresh zero-filled wrapper storage and binds its owner thread. |
+| `acquire` | Checks the current native owner, allocates, prepares, initializes and publishes empty bank storage; returns its generation. |
+| `resolve` | Checks wrapper state, owner, generation, receipt and current `gameData` identity before returning the bank. |
+| `release` | Checks the recorded handle and receipt, revokes, detaches and calls `VirtualFree`; reports success only after successful OS release. |
+
+NULL allocation leaves generation unchanged. An owner change during allocation
+prevents publication and triggers cleanup of the valid new receipt. Release can
+retire the recorded old owner after the live `gameData` global changes; cleanup
+does not depend on that global still naming the old owner. Generation survives
+normal release, so reusing the same owner and bank addresses does not revive an
+old handle.
+
+Before a release call, the active receipt is consumed and the detached pointer
+is retained as pending ownership. Successful release clears it. A failed
+release returns failure, retains the pending pointer and faults the wrapper;
+later acquisition and implicit release retries are blocked. No bank access is
+allowed after the release call. Invalid numeric allocation results are rejected
+without treating unrelated storage as owned memory.
+
+The wrapper must be its sole state writer. All calls are serialized, and the
+owner thread must outlive the wrapper: a thread ID is not a permanent lifetime
+identity. The busy flag rejects reentry; it does not make concurrent consumers
+safe. Caller-owned wrapper/native allocations must be live and mapped, consumers
+must be quiescent during release, and old raw pointers must no longer be used.
+Numeric bounds and known-overlap checks do not prove arbitrary memory provenance
+or protect against a replaced OS import. The runtime import bindings and Windows
+API contract are trusted prerequisites.
+
+The opt-in original-backed storage fixture authenticates the imports and
+executes the authored storage/lifecycle/bank code around the real native reset:
+
+```powershell
+python -B tools/world200_native_storage_cpu.py --original C:\Clash\clash95.exe
+```
+
+Its Windows API boundary is explicitly modeled. Original reset instructions
+execute in the CPU emulator; the fixture does not establish actual Windows
+allocation behavior, installed hooks or complete native reset/load coverage.
+The [storage checkpoint](../../reports/world200-native-storage-20261213.json)
+records the source identity, completed checks and remaining integration work.
+
+### Original inventory and integration order
+
+`tools/audit_world200_native.py` accepts only the supported original SHA-256
+`500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae`.
+Its optional decoder is pinned in `tools/requirements-world200-audit.txt`;
+install that dependency in an isolated environment, not a shared interpreter.
+The inventory reads the original without writing or starting it:
+
+```powershell
+python -B tools/audit_world200_native.py --original C:\Clash\clash95.exe
+```
+
+Use `--include-sites --output <new-external-path.json>` for the detailed local
+review worklist. Keep detailed reverse-engineering output outside source control.
+
+The 2026-12-13 original-backed inventory verified ten instruction witnesses
+and six explicit entry intervals. It observed 1,891 absolute references to the
+gameData global, 202 occupancy-offset matches and 50 terrain-stride matches.
+These are review candidates, not a count of semantically proven map consumers.
+Linear decoding encountered 22 undecodable bytes and does not resolve indirect
+access, synthesized strides or reachable instruction boundaries. No native
+consumer is accepted by the inventory.
+
+There is no single shared native map accessor. Expanding one dimension check
+or import loop would leave direct accesses addressing other game records.
+Native integration must cover these dependencies before a launcher option:
+
+1. Storage ownership, initialization and cleanup beginning at `004011A0`;
+   retain existing fixed-record offsets and own expanded arrays separately.
+2. The complete `0044AE90` import/reset route, then every native and emitted HD
+   terrain, occupancy, trap, visibility, selection and neighbor consumer.
+3. `004147A0` path search, wrappers, bridge-corner formatting, army lifecycle
+   and AI callers; translate the reference search/continuation contract into
+   actual x86 integration with original-byte checks and CPU fixtures.
+4. Minimap creation/content/fog/outline/dirty updates and clicks beginning at
+   `0040D330`; install the scale-one contract consistently.
+5. Save/load at `004443E0` and `00444490`, rules/handle reconstruction, isolated
+   save routing, and transactional live-state replacement.
+6. Only then add the planned `--world-mode large200`, seed/resume controls and
+   GUI selection, package the exact candidate/probe/source closure, and execute
+   hidden runtime acceptance. Keep `--map-size` inspection-only.
+
+Each native edit must verify input SHA and old bytes, record VA/RVA/file offset,
+and belong to a distinct validation-stage successor. Original-backed CPU
+fixtures must distinguish executed native code from modeled callbacks. A full
+consumer audit cannot be replaced by literal substitution or a report flag.
+
+## Reviewed native and HD consumers
+
+The optional consumer review adds **35 authenticated native spans** and
+**12 Complete HD source obligations** to the literal inventory:
+
+```powershell
+python -B tools/audit_world200_native.py --original C:\Clash\clash95.exe --consumer-contracts
+```
+
+Use the existing `--include-sites --output <new-external-path.json>` options
+to retain the full local worklist. Each native entry verifies its original
+bytes by SHA-256, file-backed executable range and complete decoding. It
+records the observed constraint and the change required before expansion.
+The selected parent remains `543240de...`; all 94 source files in its declared
+closure are authenticated before and after the review. Named source functions
+also receive hashes of their complete physical lines, including decorators and
+original line endings. Hashes bind the reviewed material, not its completeness.
+Changing the parent or any bound source makes this optional review fail as
+stale until it is reviewed again. The original inventory command is unchanged.
+
+| Consumer | Verified constraint and integration consequence |
+| --- | --- |
+| Terrain import | All three WORD layers use native X-major file coordinates and fixed 100-cell destination columns. Each must translate to the expanded Y-major buffers. |
+| Tile renderer | It recovers coordinates from `(tile_pointer-gameData)/14`, then divides by 100. Direct pointer redirection alone cannot preserve coordinates. |
+| Occupancy and traps | Rendering, minimap and trap routines use native X-major indexing, including strides synthesized through shifts and additions. Trap query with player `-1` returns the complete mask; trap clear removes the whole byte. |
+| Visibility | Native fog is at `gameData+140081+player*1423+X*13+Y//8`, bit `Y%8`. The expanded bank uses `player*5000+Y*25+X//8`, bit `X%8`. Reads, writes, reveal-all and neighbor classification need coordinated translation; player-record stride stays 1423. |
+| Minimap | Native pixel painting contains a scale-one branch, but creation selects two or four and the HD outline rejects one. Backing, content, fog, cursor conversion and dirty updates remain separate obligations. |
+| HD admission | Ordinary input, the private selected-army input copy, the army owner gate, army drawing, partial painting and minimap outline have separate limits. The bounded installer replaces some earlier gates; source membership alone does not identify the installed owner. |
+| Native path segments | The 404-byte buffer and 100-waypoint limit are fixed record capacities and must remain intact. Bridge-corner terrain lookups need adaptation separately from the search. |
+| Reset and persistence | Native reset and file I/O cover the fixed 586398-byte state. Expanded storage must be revoked, initialized or transactionally replaced with the native records. |
+| Allocation failure | The native wrapper calls a fatal-error handler on NULL; its behavior is not a recoverable allocation API. Heap ownership and thread lifecycle require separate integration. |
+| Other mutation routes | Terrain import at `0044AA70` omits the full reset, and player initialization at `0044AD60` clears embedded fog independently. Both need their own caller and lifetime review. |
+| Load reconstruction | The native loader at `00444490` mutates live state without checking the read result. Returning one cannot authorize an expanded-bank publication. |
+
+The catalog deliberately excludes the Classic-only terrain emitter from the
+selected Complete HD obligations. Pure geometry oracles, overwritten gates,
+the 100-pixel AP meter and tactical-field experiments are not additional active
+adventure-array consumers. Complete HD still uses a 29-by-16 full-tile viewport;
+those screen dimensions must not be changed to 200.
+
+Original-backed CPU checks execute the renderer inverse slice and the complete
+fog getter at both preferred and relocated image bases:
+
+```powershell
+python -B tools/world200_native_consumers_cpu.py --original C:\Clash\clash95.exe
+```
+
+All **244 cases** passed: 20 renderer cases and 224 visibility cases. They
+cover asymmetric coordinates, all five player slots, set and clear fog bits,
+opposite-valued transposed decoys, and negative/100/200 coordinates rejected
+against modeled native 100-by-100 dimensions. Exact instruction execution,
+read/write traces, register outputs, caller stack and image/heap canaries are
+checked. Allocation, globals, visibility bytes and caller frames are fixture
+setup; no native function call is substituted. The renderer case is a
+mid-function slice, not a full draw. Neither fixture tests an expanded adapter.
+
+The [consumer-review checkpoint](../../reports/world200-consumer-audit-20261213.json)
+retains the earlier 31-span source identity and results. The
+[lifecycle checkpoint](../../reports/world200-bank-lifecycle-20261213.json)
+extends the catalog to 35 spans and 1,045 decoded instructions. The complete
+literal inventory still contains 3,291 review sites: 131 lie inside the current
+catalog spans and 3,160 lie outside.
+These are navigation counts, not counts of accepted or rejected world accesses.
+Native alias/caller coverage, actual emitted successor instructions and runtime
+integration remain incomplete. **No larger-world candidate is admitted by this
+review.**
+
+## Verification
+
+The [source and static-audit record](../../reports/world200-source-audit-20261213.json)
+separates the implemented components from the incomplete native integration.
+
+The thirteen `tools/test_world200_*.py` suites run in `tools/cloud_check.py --mode
+cloud` without Capstone or original game inputs. They cover 100 fixed seeds,
+row/column transposition, 99/100 and 127/128 boundaries, final tile 199,
+indexes beyond 32,767, a long winding route, native path packing, continuation,
+save corruption/truncation/failed replacement, and generated-input publication.
+The symlink test skips explicitly when Windows disallows unprivileged symlinks.
+The authored x86 bank, lifecycle and storage-owner tests require Unicorn; they run in the hosted HD CPU lane
+and explicitly skip when that optional package is unavailable locally.
+The consumer-review and CPU-authentication rejection suites also run in the
+Linux and Windows HD source workflow, including the 17 lifecycle tests and four
+native-lifecycle authentication/dependency tests. They use synthetic inputs only; public
+CI does not read or download the original. The live parent-closure pin is
+checked by the optional audit, rather than imposed on unrelated source changes
+by the synthetic suite.
+
+The storage-owner and native-storage authentication suites also run in that
+matrix. Their public OS-call fixtures enforce argument/stack contracts and
+failure/reentry behavior without an original game image. The original-backed
+storage/reset command remains a separate local check with modeled OS services.
+
+Outstanding native acceptance includes initial visibility, ordinary movement
+and AI beyond tile 99, far-edge buildings and combat, minimap input, castle and
+battle returns, save/reload mid-route, one full skirmish through victory and a
+separate 50-turn AI stress scenario. Inspect all four frame edges and six map
+action cells. Hidden results do not establish physical input or visible
+composition; visible sessions and stable promotion retain their own approval
+and evidence requirements.

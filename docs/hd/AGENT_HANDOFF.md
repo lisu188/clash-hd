@@ -2,6 +2,70 @@
 
 This file intentionally contains only source-level project state.
 
+## World200 source components on 2026-12-13
+
+The caller-driven Windows storage owner now composes the existing bank and
+lifecycle code with the original `GetCurrentThreadId`, `VirtualAlloc` and
+`VirtualFree` imports. Its 64-byte record tracks an allocation receipt separately
+from the child controller. Four entries initialize, acquire, resolve and release
+storage; cleanup remains possible after the live native-owner global changes.
+Release consumes the active receipt before the OS call, retains pending ownership
+until success, and enters terminal quarantine on failure without implicit retry.
+An independent regression caught and fixed loss of that receipt when failed
+release coincided with descriptor corruption.
+
+Twenty-two storage tests and six import/authentication tests pass. The complete
+World200 source suite has 141 passing tests across 13 suites, with all 21 cloud
+checks passing. Four original-backed cases execute the real reset after the old
+bank is released, then rebind the same addresses at generation 2 and reject the
+old handle. The three Windows API services are explicitly modeled; actual Windows
+allocation, installed hooks and complete native lifetime coverage remain open.
+The frozen parent and existing primitives are unchanged. See the
+[storage checkpoint](../../reports/world200-native-storage-20261213.json).
+
+The storage-lifecycle successor provides six authored x86 operations for a
+caller-owned 32-byte controller and 705,016-byte expanded bank. Seventeen CPU
+and source tests pass, covering owner/generation rejection, mutation ordering,
+same-address reuse, generation exhaustion and at-most-once pointer transfer.
+Four original-backed cases execute the real native reset/memset closure at two
+image bases with DF clear/set. Each clears all 586,398 native bytes exactly
+once while touching neither controller nor bank; explicit fixture sequencing
+verifies revocation, detach and complete reinitialization before generation 2.
+No native hook, allocator/free integration or scenario admission is installed.
+Consumers must be quiescent; returned raw pointers cannot be revoked. See the
+[lifecycle checkpoint](../../reports/world200-bank-lifecycle-20261213.json).
+
+The current consumer review authenticates 35 selected native spans and
+12 Complete HD source obligations against the original and the 94-file
+`543240de` parent closure. Original-backed CPU fixtures passed 244 renderer
+inverse-coordinate and fog-getter cases at two image bases. Native fog is
+X-major and must transpose into the expanded Y-major bank; the 100-waypoint
+path capacity and fixed player/entity records must remain unchanged. The
+literal worklist still contains 3,160 sites outside the selected spans;
+these are review candidates, not proven remaining world consumers. Full
+alias/caller coverage and emitted successor integration are pending. See the
+[consumer-review checkpoint](../../reports/world200-consumer-audit-20261213.json)
+for the earlier 31-span snapshot. The additional lifecycle spans establish
+fatal allocation-wrapper failure, a terrain import without full reset,
+independent player-fog initialization and unchecked live-state loading. Full
+caller coverage and native gameData deallocation remain unproven.
+
+Seeded 200x200 scenario inputs, checked expanded buffers, a wide-cost route
+reference with native-sized segments, and a transactional HD save container
+are implemented as source-only components. The cloud check includes their
+synthetic suites. An original-backed native inventory verifies ten concrete
+capacity witnesses. Authored x86 bank primitives pass CPU fixtures, and the
+original initializer/constructor closure passes success/modeled-NULL checks at
+two image bases with only the allocator return modeled; that fixture does not
+execute the wrapper's fatal failure path. Revision 2 explicitly translates
+native X-major maps and X/Y entity/path records into the public row-major
+buffers; the earlier seed-13 example is historical. Native consumer coverage
+and reset/lifetime integration remain incomplete. **There is
+no larger-world candidate, launcher option or runtime acceptance yet.** Keep
+the native 100-tile guards intact until native storage, all consumers and
+initialization/save/load adapters are implemented and verified.
+See [World200 implementation and native frontier](WORLD200.md).
+
 ## Complete HD turn announcements and map return at 1920×1080 on 2026-12-12
 
 Select **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**
