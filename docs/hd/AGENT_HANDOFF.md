@@ -66,21 +66,38 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
-## One bottom frame and click placement at 1920×1080 on 2026-12-14
+## Right-click inspection at 1920×1080 on 2026-12-14
 
-The 1080p launcher now prepares experimental build `8e9f9f0f`. At the last
-world row the 24 pixels outside the map fade into fog. The bottom frame,
-army, commands and status text keep their native artwork. The minimap
-places a clicked tile at (14, 8) within the 29×16 view when bounds allow.
-Map portrait and building details follow the right click. The same
-placement code covers the tactical unit and wall callers.
+The 1080p launcher prepares experimental build `b0d7be61`. Hold the right
+button over an army to see its occupied portraits by the pointer. The
+game still chooses which strengths to show. The regular selection stays
+on the bottom left. The native button poll continues while the preview
+is held, then the original release path restores the previous selection
+and redraws the map. The protected patcher stage remains unchanged.
 
-The [muted virtual replay](../../reports/completehd-focus-1080-20261214.json)
-verified both minimap scales, four portrait
-panels, a castle panel and the southern edge. Holding right-click over an
-unselected group still omits its temporary portrait row and changes the
-frame until release. Treat that path separately from a selected portrait.
-The protected patcher stage remains unchanged.
+Seven muted virtual holds covered friendly and foreign groups, with and
+without a selection, and placement near the bottom and right edges.
+All seven had identical consecutive held frames and intact action buttons.
+
+On the [same build](../../reports/completehd-armies-1080-20261214.json),
+a move exposed 12 more tiles. After saving and reloading, five views
+covered all 173 explored tiles and agreed with the minimap. No previously
+explored tile was lost. This does not establish enemy visibility or fog
+edge artwork. For a first-player 100×100 save with no selected group,
+an open minimap and a pointer parked off the HUD, pass the **live** camera
+origin and pointer coordinates to the local audit. For example, run
+`python -B tools/completehd_fog_audit.py SAVE FRAME --camera 51 24 --pointer 920 580`.
+Use the camera for that frame, since panning changes the origin.
+
+The [prior `8e9f9f0f` replay](../../reports/completehd-focus-1080-20261214.json)
+verified both minimap scales, four portrait panels, a castle panel and the
+southern edge. Its group previews still damaged the frame during a hold.
+
+This build retains the previous stage’s centered minimap target, portrait
+and building tips, and one bottom frame. The final 24 pixels beyond the
+last terrain row fade into fog. The minimap targets (14, 8) within the
+29×16 view when bounds allow. The placement helper is shared with the
+tactical unit and wall callers.
 
 ## Unified launcher on 2026-12-14
 
