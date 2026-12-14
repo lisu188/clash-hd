@@ -162,7 +162,8 @@ from its verified patch records. It checks the original, source files,
 executable, metadata and debugger script before reuse. Missing files
 or an unrecognized metadata hash trigger a full build and comparison.
 Choose a new candidates folder to keep a different build intact.
-[Local preparation timings](../../reports/completehd-launcher-time-1080-20261212.json)
+[First and repeat preparations](../../reports/completehd-launcher-repeat-1080-20261214.json)
+· [Earlier timings](../../reports/completehd-launcher-time-1080-20261212.json)
 
 When you select an army, the bottom panel shows its name and action points.
 The dark segment shows remaining points and the red segment shows points spent.

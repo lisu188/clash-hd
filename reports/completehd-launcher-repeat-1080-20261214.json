@@ -1,0 +1,35 @@
+{
+  "schema": "clash_hd_launcher_repeat_preparation_v1",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "revision": "complete_hd_tactical_lead_info_1080_v2",
+  "scaling": "integer",
+  "implementation_commit": "57a76d422f94a1c6219a227d45cff66625f2a74c",
+  "method": "Standalone Windows --prepare with isolated settings. No profile, stage or resolution overrides. One fresh directory followed by two separate invocations against that directory. Other local tests were active.",
+  "timing_scope": "All samples include startup and exit. The first includes post-run checks on the executable, probe, wrapper, configuration and original. Repeat timings stop before external checks.",
+  "initial_seconds": 157.6507867,
+  "repeat_seconds": [
+    8.7533948,
+    8.6131927
+  ],
+  "record_sha256": "a1c44cfa9e31c8f13a29da2c60992ef8c9c4edc008214d30f3a11c3388f712dd",
+  "launcher_sha256": "ec828c5106d2c93eb6c7e24070caf4bfb79237ecd626fcf32852c65885e6736e",
+  "selftest_sha256": "745402e1842b02e70a52e196a64d48dd5502628db2b903196c4c59e5fb7f53c4",
+  "deployment_manifest_sha256": "cde7ffc5a2d652c9948027fefe49dc131f0112746daad840ef3d2aa95893daef",
+  "verified_sha256": {
+    "clash95_hd_1920x1080.exe": "d4aa163d75388ae5f1027cc151fea7505f5a3b3915f071bc00c960b63c51c28d",
+    "clash95_hd_1920x1080.cdb": "2cb2e00f48ec79c1ba2dc1468b6344687db68aa078ed797d2c8c1db086080923",
+    "ddraw.dll": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+    "dxcfg.ini": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+    "clash95_hd_1920x1080.candidate.json": "79c112f190ddeeace87e8add4412008b5a692882e44f43e1c40e045630ed3f42"
+  },
+  "records": 14396,
+  "unchanged_write_times": [
+    "executable",
+    "candidate metadata",
+    "probe"
+  ],
+  "game_runtime_executed": false,
+  "manual_input_proof": false,
+  "promotion_ready": false
+}
