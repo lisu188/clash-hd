@@ -1,0 +1,53 @@
+{
+  "schema": "clash95_world200_map_import_checkpoint_v1",
+  "date": "2026-12-13",
+  "implementation_status": "source_only_native_map_importer_uninstalled",
+  "map_envelope": {
+    "bytes": 280001,
+    "word_layers": [
+      {"name": "terrain", "source_offset": 0, "bytes": 80000, "destination_field_offset": 0},
+      {"name": "overlay", "source_offset": 80000, "bytes": 80000, "destination_field_offset": 2},
+      {"name": "roads", "source_offset": 160000, "bytes": 80000, "destination_field_offset": 4}
+    ],
+    "traps": {"source_offset": 240000, "bytes": 40000, "mask": 31},
+    "theme_offset": 280000,
+    "native_index": "x * 200 + y",
+    "expanded_index": "y * 200 + x"
+  },
+  "destination": {
+    "bank_bytes": 705016,
+    "terrain_record_bytes": 14,
+    "timer_fields_initialized_to_zero": true,
+    "occupancy_initialized_empty": true,
+    "visibility_initialized_hidden": true,
+    "entities_or_rules_manufactured": false
+  },
+  "emitter": {
+    "architecture": "x86-32",
+    "preflight_before_mutation": [
+      "exact map envelope length",
+      "non-null and non-overflowing source range",
+      "aligned and non-overflowing bank range",
+      "source and destination non-overlap",
+      "all trap masks fit five player bits"
+    ],
+    "caller_registers_flags_stack_preserved": true,
+    "return": "EAX = theme + 1 on success, zero on rejection",
+    "native_hook_installed": false,
+    "candidate_built": false,
+    "runtime_executed": false
+  },
+  "verification": {
+    "reference_tests_added": true,
+    "emitted_cpu_tests_added": true,
+    "relocated_code_bases": [268435456, 301989888],
+    "hosted_ci": "pending"
+  },
+  "remaining": [
+    "authenticate and install the map import hook in a validation-stage candidate",
+    "prove all import/reset callers revoke and reinitialize the expanded bank",
+    "initialize native entities, initial visibility and rules state",
+    "verify minimap, renderer, movement, AI and persistence consumers",
+    "perform hidden runtime acceptance on the exact candidate"
+  ]
+}
