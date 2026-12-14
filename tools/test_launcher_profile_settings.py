@@ -100,126 +100,156 @@ class ProfileSettingsTests(unittest.TestCase):
                     path.write_text(json.dumps({**data, **change}))
                     self.assertEqual(settings.load_settings(path)["battle_resolutions"], {})
 
-    def test_explicit_cli_profile_overrides_saved_gui_choice_and_headless_default_stays_classic(self):
-        self.assertEqual(run.parse_args([]).profile, "classic")
-        self.assertFalse(run.parse_args([]).profile_explicit)
-        args = run.parse_args(["--profile", "framed"])
-        self.assertTrue(args.profile_explicit)
-        self.assertEqual(args.profile, "framed")
-        with patch.dict(os.environ, {"LOCALAPPDATA": tempfile.gettempdir()}), patch.object(
-                run.settings_mod, "load_settings", return_value={**settings.defaults(), "last_profile": "modalwidgets"}), patch(
-                "gui.start_gui", return_value=0) as start:
-            run._main(run.parse_args([]))
-            start.assert_called_once_with(initial_profile=None)
+    def test_automatic_launch_is_hd_by_default_and_explicit_profiles_are_reproducible(self):
+        default = run.parse_args([])
+        self.assertTrue(default.automatic)
+        self.assertFalse(default.profile_explicit)
+        self.assertEqual(default.profile, "completehd")
+        self.assertEqual(default.stage, run.battle_stage("completehd", "1920x1080"))
+        with patch.object(run.settings_mod, "load_settings", return_value={**settings.defaults(),
+                "last_profile": "modalwidgets"}), patch("gui.start_gui", return_value=0) as start:
+            run._main(default)
+            start.assert_called_once_with(initial_resolution=None)
             start.reset_mock()
+            args = run.parse_args(["--profile", "framed"])
+            self.assertTrue(args.profile_explicit)
+            self.assertFalse(args.automatic)
             run._main(args)
-            start.assert_called_once_with(initial_profile="framed")
+            start.assert_called_once_with(initial_profile="framed", initial_stage=None, initial_resolution=None)
+            start.reset_mock()
+            run._main(run.parse_args(["--profile", "completehd", "--battle-hd"]))
+            start.assert_called_once_with(initial_profile="completehd", initial_resolution="1920x1080",
+                                          initial_stage=default.stage)
+        self.assertEqual(run.parse_args(["--profile", "classic"]).profile, "classic")
+        self.assertFalse(run.parse_args(["--stage", "explicit"]).automatic)
+        self.assertFalse(run.parse_args(["--hd-repairs"]).automatic)
+
+    def test_all_automatic_commands_share_the_same_selection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data = dict(settings.defaults(), candidates_root=str(Path(directory) / "candidates"),
+                        clash_dir=str(Path(directory) / "game"))
+            with patch.object(settings, "load_settings", return_value=data), patch.object(
+                    run.completehd, "CANDIDATE_ROOT", Path(directory) / "candidates"):
+                for size in ("1920x1080", "800x600", "1280x720", "1366x768", "802x602"):
+                    data["hd_resolution"] = "" if size == "1920x1080" else size
+                    for flag in ("--dry-run", "--prepare", "--launch", "--describe-plan"):
+                        with self.subTest(resolution=size, flag=flag):
+                            args = run.parse_args([flag])
+                            plan = run.build_plan(args)
+                            self.assertTrue(args.automatic)
+                            self.assertEqual(plan.resolution, size)
+                            self.assertEqual(plan.renderer, run.presets.hd_recipe(size)[0])
+                            other = run.build_plan(run.parse_args([flag, "--resolution", "1920x1080"]))
+                            self.assertEqual(other.stage, run.battle_stage("completehd", "1920x1080"))
+            self.assertFalse((Path(directory) / "candidates").exists())
+
+    def test_damaged_saved_resolution_restores_hd_without_rewriting_other_settings(self):
+        for size in (None, {}, "invalid", "800X600", "803x602", "9000x8000", False, 1):
+            with self.subTest(size=size):
+                saved = dict(settings.defaults(), hd_resolution=size, last_resolution="1024x768")
+                self.assertEqual(run.presets.hd_resolution(saved), "1920x1080")
+                self.assertEqual(saved["last_resolution"], "1024x768")
 
 
 class HiddenWidgetRoundtripTests(unittest.TestCase):
-    def test_tactical_checkbox_restart_switch_size_and_opt_out(self):
+    def setUp(self):
         import tkinter as tk
         import gui
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"LOCALAPPDATA": directory}), patch.object(
-                gui.LauncherApp, "refresh_environment"), patch.object(gui.core, "launch_game") as launch, patch.object(
-                    run.completehd, "CANDIDATE_ROOT", Path(directory) / "candidates"):
-            settings.save_settings(dict(settings.defaults(), candidates_root=str(Path(directory) / "candidates"),
-                                        clash_dir=str(Path(directory) / "game")))
-            try:
-                root = tk.Tk()
-            except tk.TclError as error:
-                self.skipTest("Hidden Tk widget lane unavailable: " + str(error))
-            root.withdraw()
-            try:
-                size = "1920x1080"
-                stage = run.battle_stage("completehd", size)
-                app = gui.LauncherApp(root, initial_profile="completehd")
+        self.gui = gui
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.directory = Path(temp.name)
+        self.out = self.directory / "candidates"
+        for guard in (patch.dict(os.environ, {"LOCALAPPDATA": temp.name}),
+                      patch.object(gui.LauncherApp, "refresh_environment"),
+                      patch.object(run.completehd, "CANDIDATE_ROOT", self.out)):
+            guard.start()
+            self.addCleanup(guard.stop)
+        launch = patch.object(gui.core, "launch_game")
+        self.launch = launch.start()
+        self.addCleanup(launch.stop)
+        self.data = dict(settings.defaults(), candidates_root=str(self.out), clash_dir=str(self.directory / "game"))
+        settings.save_settings(self.data)
+        try:
+            self.root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest("Hidden Tk widget lane unavailable: " + str(error))
+        self.root.withdraw()
+        self.addCleanup(self.root.destroy)
+
+    def tearDown(self):
+        self.assertFalse(self.out.exists())
+        self.launch.assert_not_called()
+
+    def test_one_selector_picks_one_build_and_remembers_the_new_size(self):
+        app = self.gui.LauncherApp(self.root)
+        self.assertEqual(app.resolution_var.get(), "1920x1080")
+        stage = run.battle_stage("completehd", "1920x1080")
+        self.assertEqual(app._selected_plan().stage, stage)
+        self.assertIn("Centered battle controls", app.component_list.cget("text"))
+        self.assertEqual(set(app.resolution_combo.cget("values")),
+                         {"800x600", "802x602", *run.HD_MULTIRES_RESOLUTIONS, "custom"})
+        for size in ("800x600", "802x602", *run.HD_MULTIRES_RESOLUTIONS):
+            with self.subTest(size=size):
                 app.resolution_var.set(size)
-                self.assertFalse(app.battle_var.get())
-                self.assertIn("centered controls", app.battle_toggle.cget("text"))
-                app.battle_toggle.invoke()
-                self.assertEqual(app._selected_plan().stage, stage)
-                app._save_settings()
+                self.assertTrue(app._plan_valid)
+                plan = app._selected_plan()
+                self.assertEqual(plan.resolution, size)
+                if size == "800x600":
+                    self.assertEqual(plan.renderer, "classic")
+                    self.assertEqual(plan.stage, run.core.patch_clash95_hd.DEFAULT_STAGE)
+                elif size == "802x602":
+                    self.assertEqual(plan.renderer, "modalwidgets")
+                    self.assertEqual(plan.stage, run.completehd.WIDGET_STAGE)
+                elif size == "1920x1080":
+                    self.assertEqual(plan.stage, stage)
+                elif size == "1280x720":
+                    self.assertEqual(plan.stage, run.battle_stage("framed", size))
+                else:
+                    self.assertEqual(plan.renderer, "modalwidgets")
+                    self.assertEqual(plan.stage, run.latest_repair_stage("modalwidgets"))
+        app.resolution_var.set("1280x720")
+        app._save_settings()
+        reopened = self.gui.LauncherApp(self.root)
+        self.assertEqual(reopened.resolution_var.get(), "1280x720")
+        self.assertEqual(reopened._selected_plan().stage, run.battle_stage("framed", "1280x720"))
+        reopened.resolution_var.set("1920x1080")
+        self.assertEqual(reopened._selected_plan().stage, stage)
+        reopened.resolution_var.set("custom")
+        reopened.custom_width_var.set("804")
+        reopened.custom_height_var.set("602")
+        reopened._save_settings()
+        custom = self.gui.LauncherApp(self.root)
+        self.assertEqual(custom._selected_plan().resolution, "804x602")
+        self.assertEqual(custom._selected_plan().renderer, "framed")
+        custom.custom_width_var.set("803")
+        self.assertFalse(custom._plan_valid)
+        custom._save_settings()
+        self.assertEqual(settings.load_settings()["hd_resolution"], "804x602")
 
-                repairs = gui.LauncherApp(root, initial_repairs=True)
-                self.assertFalse(repairs.battle_var.get())
-                self.assertEqual(repairs._selected_plan().stage, run.latest_repair_stage("completehd"))
-                app = gui.LauncherApp(root)
-                self.assertTrue(app.battle_var.get())
-                self.assertFalse(app.repairs_var.get())
-                self.assertEqual(app._selected_plan().stage, stage)
-                self.assertIn("disabled", app.repairs_toggle.state())
-
-                app.profile_var.set("framed")
-                app.on_profile_change()
-                app.resolution_var.set(size)
-                self.assertFalse(app.battle_var.get())
-                app.battle_toggle.invoke()
-                app.resolution_var.set("1280x720")
-                self.assertFalse(app.battle_var.get())
-                app.profile_var.set("completehd")
-                app.on_profile_change()
-                self.assertTrue(app.battle_var.get())
-                self.assertEqual(app._selected_plan().stage, stage)
-                app.battle_toggle.invoke()
-                app._save_settings()
-                reopened = gui.LauncherApp(root)
-                self.assertFalse(reopened.battle_var.get())
-                self.assertNotEqual(reopened._selected_plan().stage, stage)
-
-                explicit = gui.LauncherApp(root, initial_battle=True, initial_resolution=size)
-                self.assertTrue(explicit.battle_var.get())
-                explicit.resolution_var.set("1280x720")
-                self.assertFalse(explicit.battle_var.get())
-                self.assertIn("disabled", explicit.battle_toggle.state())
-                self.assertNotEqual(explicit._selected_plan().stage, stage)
-
-                invalid = settings.load_settings()
-                invalid["profile_resolutions"]["completehd"] = "invalid"
-                invalid["battle_resolutions"]["completehd"] = size
-                settings.save_settings(invalid)
-                fallback = gui.LauncherApp(root)
-                self.assertEqual(fallback.resolution_var.get(), "800x600")
-                self.assertFalse(fallback.battle_var.get())
-                self.assertNotEqual(fallback._selected_plan().stage, stage)
-                self.assertFalse((Path(directory) / "candidates").exists())
-                launch.assert_not_called()
-            finally:
-                root.destroy()
-
-    def test_switch_and_reopen_restores_each_profile_without_starting_game(self):
-        import tkinter as tk
-        import gui
-        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"LOCALAPPDATA": directory}), patch.object(
-                gui.LauncherApp, "refresh_environment"), patch.object(gui.core, "launch_game") as launch:
-            try:
-                root = tk.Tk()
-            except tk.TclError as error:
-                self.skipTest("Hidden Tk widget lane unavailable: " + str(error))
-            root.withdraw()
-            try:
-                app = gui.LauncherApp(root)
-                self.assertEqual(app.profile_var.get(), "classic")
-                self.assertEqual(app.resolution_var.get(), "800x600")
-                selected = dict(zip(settings.PROFILES, ("1024x768", "1920x1080", "2560x1440", "3840x2160")))
-                for profile, resolution in selected.items():
-                    app.profile_var.set(profile)
-                    app.on_profile_change()
-                    app.resolution_var.set(resolution)
-                app._save_settings()
-                reopened = gui.LauncherApp(root)
-                self.assertEqual(reopened.profile_var.get(), "modalwidgets")
-                self.assertEqual(reopened.resolution_var.get(), "3840x2160")
-                for profile, resolution in selected.items():
-                    reopened.profile_var.set(profile)
-                    reopened.on_profile_change()
-                    self.assertEqual(reopened.resolution_var.get(), resolution)
-                explicit = gui.LauncherApp(root, initial_profile="framed")
-                self.assertEqual(explicit.profile_var.get(), "framed")
-                self.assertEqual(explicit.resolution_var.get(), "1920x1080")
-                launch.assert_not_called()
-            finally:
-                root.destroy()
+    def test_old_profile_preferences_are_preserved_but_cannot_turn_off_hd(self):
+        selected = dict(zip(settings.PROFILES, ("1024x768", "1280x720", "2560x1440", "3840x2160")))
+        for profile, resolution in selected.items():
+            settings.remember_selection(self.data, profile, resolution, battle=profile == "framed")
+        settings.save_settings(self.data)
+        app = self.gui.LauncherApp(self.root)
+        self.assertEqual(app._selected_plan().stage, run.battle_stage("completehd", "1920x1080"))
+        app._save_settings()
+        loaded = settings.load_settings()
+        for key in ("profile_resolutions", "battle_resolutions", "last_profile", "last_resolution",
+                    "scaling_mode", "candidates_root", "clash_dir"):
+            self.assertEqual(loaded[key], self.data[key])
+        for profile, resolution in selected.items():
+            explicit = self.gui.LauncherApp(self.root, initial_profile=profile)
+            self.assertFalse(explicit.automatic)
+            self.assertEqual(explicit._selected_plan().resolution, resolution)
+            self.assertIsNone(run.battle_resolution(profile, explicit._selected_plan().stage))
+        special = self.gui.LauncherApp(self.root, initial_profile="completehd",
+            initial_stage=run.latest_repair_stage("completehd"), initial_resolution="1920x1080")
+        self.assertEqual(special._selected_plan().stage, run.latest_repair_stage("completehd"))
+        special._save_settings()
+        self.assertEqual(settings.load_settings()["hd_resolution"], "1920x1080")
+        self.assertEqual(self.gui.LauncherApp(self.root)._selected_plan().stage, app._selected_plan().stage)
 
 
 if __name__ == "__main__":

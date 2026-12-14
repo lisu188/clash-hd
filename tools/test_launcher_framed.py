@@ -256,8 +256,9 @@ class FramedLauncherTests(unittest.TestCase):
 
 
 class EntryPointTests(unittest.TestCase):
-    def test_classic_is_default_and_modes_are_exclusive(self):
-        self.assertEqual(run.parse_args([]).profile, "classic")
+    def test_hd_is_default_and_modes_are_exclusive(self):
+        self.assertEqual(run.parse_args([]).profile, "completehd")
+        self.assertEqual(run.parse_args(["--profile", "classic"]).profile, "classic")
         for flags in (("--prepare", "--launch"), ("--prepare", "--dry-run"), ("--profile", "unknown")):
             with self.subTest(flags=flags), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 run.parse_args(list(flags))
@@ -275,29 +276,29 @@ class EntryPointTests(unittest.TestCase):
                 framed.plan_candidate()
             importer.assert_not_called()
 
-    def test_gui_profile_badges_and_backend_change_without_launch(self):
+    def test_gui_explicit_profile_badges_and_backend_match_without_launch(self):
         import gui
         app = object.__new__(gui.LauncherApp)
-        app.profile_var = SimpleNamespace(get=lambda: "framed")
+        app.automatic = False
         app.profile_label = Mock()
-        app.settings = gui.settings_mod.defaults()
-        app.resolution_var = SimpleNamespace(get=lambda: "800x600", set=lambda value: None)
-        button = Mock()
-        app.resolution_buttons = [(button, SimpleNamespace(key="800x600", status="stable"))]
-        app.experimental_warned = True
-        app.on_profile_change()
-        self.assertFalse(app.experimental_warned)
-        self.assertIs(app._backend(), framed)
-        button.configure.assert_called_with(text="800x600  [Experimental]")
-        app.profile_var = SimpleNamespace(get=lambda: "classic")
-        app.on_profile_change()
-        self.assertIs(app._backend(), classic)
-        button.configure.assert_called_with(text="800x600  [Stable]")
+        app.profile_badge = Mock()
+        app.component_list = Mock()
+        app.selection_heading = Mock()
+        app.viewport_label = Mock()
+        app.validation_label = Mock()
+        app.display_hint = Mock()
+        for profile, module, label in (("framed", framed, "Experimental"), ("classic", classic, "Stable")):
+            app.profile_var = SimpleNamespace(get=lambda: profile)
+            self.assertIs(app._backend(), module)
+            display = gui.presets.resolve_plan(renderer=profile, resolution="800x600")
+            app._show_features(display, display, gui.presets.resolution_info("800x600", renderer=profile))
+            self.assertEqual(app.profile_badge.configure.call_args.kwargs["text"], label)
 
     def test_framed_gui_does_not_overwrite_classic_settings(self):
         import gui
         app = object.__new__(gui.LauncherApp)
         app.profile_var = SimpleNamespace(get=lambda: "framed")
+        app.automatic, app.explicit_stage = False, None
         app.settings = gui.settings_mod.defaults()
         app.settings["last_resolution"] = "1024x768"
         app._current_resolution_key = lambda: "1920x1080"
@@ -314,6 +315,7 @@ class EntryPointTests(unittest.TestCase):
         import gui
         app = object.__new__(gui.LauncherApp)
         app.profile_var = SimpleNamespace(get=lambda: "framed")
+        app.automatic = False
         app.experimental_warned = False
         app.environment = SimpleNamespace(base_exe=SimpleNamespace(passed=True), running_processes=SimpleNamespace(passed=True))
         app.refresh_environment = Mock()

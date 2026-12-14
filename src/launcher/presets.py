@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from src.display_plan import (DEFAULT_BOUNDS, RECIPE_REVISION, HD_MULTIRES_REVISION,
-    HD_MULTIRES_RESOLUTIONS, DisplayPlan, DisplayPlanError, multires_stage,
+    HD_MULTIRES_RESOLUTIONS, DisplayPlan, DisplayPlanError, battle_stage, latest_repair_stage, multires_stage,
     parse_dimensions, resolve_display_plan)
 
 
@@ -258,6 +258,48 @@ def resolution_info(resolution: str, *, renderer: str = "classic", stage: str | 
         result.update(status=entry["status"], evidence_references=copy.deepcopy(entry.get("evidence")))
     result.update(recipe_eligible=True, display_plan=plan.to_dict())
     return result
+
+
+# This is a launcher preference. The frozen Classic manifest still defines
+# its own stable default and supplies the list of supported resolutions.
+HD_DEFAULT = "1920x1080"
+
+
+def hd_options(manifest: dict[str, Any]) -> list[ResolutionOption]:
+    """List each named size once, including the native-widget 802x602 preset."""
+    choices = {renderer: load_options(manifest, renderer) for renderer in manifest["profiles"]}
+    return sorted((option for renderer, options in choices.items() for option in options
+                   if hd_recipe(option.key)[0] == renderer), key=lambda option: (option.width, option.height))
+
+
+def hd_recipe(resolution: str) -> tuple[str, str | None]:
+    """Select one compatible build for a size. Never layer independent binary recipes."""
+    if resolution == HD_DEFAULT:
+        return "completehd", battle_stage("completehd", resolution)
+    if resolution == "1280x720":
+        return "framed", battle_stage("framed", resolution)
+    if resolution in HD_MULTIRES_RESOLUTIONS:
+        return "modalwidgets", latest_repair_stage("modalwidgets")
+    if resolution == "802x602":
+        return "modalwidgets", None
+    if resolution == "800x600":
+        return "classic", None
+    return "framed", None  # The framed backend admits custom sizes.
+
+
+def hd_resolution(saved: dict[str, Any], manifest: dict[str, Any] | None = None) -> str:
+    """Older per-profile settings are independent of the unified launcher's size."""
+    value = saved.get("hd_resolution")
+    if not value:
+        return HD_DEFAULT
+    try:
+        width, height = parse_resolution_key(value)
+    except ManifestError:
+        return HD_DEFAULT
+    manifest = manifest if manifest is not None else load_manifest()
+    if value not in manifest["resolutions"] and validate_custom_resolution(width, height, manifest):
+        return HD_DEFAULT
+    return value
 
 
 def patcher_supports_resolutions(patcher: Any) -> bool:

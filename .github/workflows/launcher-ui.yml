@@ -74,7 +74,7 @@ jobs:
           sys.path.insert(0, str(Path.cwd() / 'src/launcher'))
           import bootstrap
           bootstrap.ensure_repo_paths()
-          import core
+          import completehd
           import gui
           import settings
           output = Path(os.environ['SCREENSHOT_ROOT'])
@@ -84,14 +84,20 @@ jobs:
               folder = Path(temp)
               os.environ['LOCALAPPDATA'] = str(folder / 'settings')
               settings.save_settings(dict(settings.DEFAULT_SETTINGS, clash_dir=str(folder / 'game-not-installed'), candidates_root=str(folder / 'candidates')))
+              completehd.CANDIDATE_ROOT = folder / 'candidates'
               root = tk.Tk()
               try:
                   root.tk.call('tk', 'scaling', 96 / 72)
                   app = gui.LauncherApp(root)
-                  for renderer, resolution, tab in [('classic', '800x600', 'Main settings'), ('framed', '1280x720', 'Main settings'), ('framed', '1366x768', 'Main settings'), ('framed', '1280x720', 'Diagnostics')]:
-                      app.profile_var.set(renderer)
-                      app.on_profile_change()
+                  assert app.resolution_var.get() == '1920x1080'
+                  cases = [('1920x1080', tab) for tab in gui.TAB_NAMES]
+                  cases += [(size, 'Main settings') for size in ('800x600', '802x602', '1280x720', '1366x768')]
+                  for resolution, tab in cases:
                       app.resolution_var.set(resolution)
+                      assert app._plan_valid
+                      plan = app._selected_plan()
+                      assert plan.resolution == resolution
+                      renderer = plan.renderer
                       app.notebook.select(app.tabs[tab])
                       root.update()
                       time.sleep(0.1)
@@ -103,7 +109,7 @@ jobs:
                       assert first.tobytes() == second.tobytes(), 'Unstable launcher capture'
                       name = f"launcher-{renderer}-{resolution}-{tab.lower().replace(' ', '-')}.png"
                       first.save(output / name)
-                      records.append({'file': name, 'renderer': renderer, 'resolution': resolution, 'tab': tab, 'size': [w, h], 'stable_pair': True, 'sha256': hashlib.sha256((output / name).read_bytes()).hexdigest()})
+                      records.append({'file': name, 'renderer': renderer, 'resolution': resolution, 'stage': plan.stage, 'tab': tab, 'size': [w, h], 'stable_pair': True, 'sha256': hashlib.sha256((output / name).read_bytes()).hexdigest()})
               finally:
                   root.destroy()
               assert not (folder / 'candidates').exists()
