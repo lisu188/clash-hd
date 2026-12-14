@@ -1,0 +1,95 @@
+{
+  "date": "2026-12-14",
+  "profile": "completehd",
+  "option": "--battle-hd",
+  "resolution": "1920x1080",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "config_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+  "method": "Installed wrapper in Wine on private Xvfb with audio disabled, isolated saves, virtual XTest input, game-window captures and read-only camera sampling.",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-validation",
+  "revision": "complete_hd_tactical_south_frame_1080_v1",
+  "candidate_sha256": "325fb0e7e1efd09c2d9c7d36c4db0705a6144b8d3aa68e19d369028a2de462d5",
+  "probe_sha256": "d4c9422b02cefb9d9313938be83987f7fdf5abcbe6b994917cb8f411350915a4",
+  "predecessor_sha256": "b57ce3ccbe8dcad65d2adf35a1ee924f00a4c9a0c83b6615a167f95931f26e1e",
+  "source_files": 118,
+  "patch_records_replayed": 14382,
+  "session": {
+    "result_sha256": "88736614f4f3d48ec4b7bcdc2b70337a6bf52d73d08f1864fd33d7206c064af2",
+    "input_log_sha256": "eb599667bc1722b1b8c5ce08a8cf666a6d16b354055e2f78c3a401bf815ed3dd",
+    "pngs": 80,
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "frame_sha256": {
+    "edge-map-a": "00d84ad6428c0a8f772aacfeb9ca2fc1459e5859ceb53e443b624b377104a421",
+    "edge-map-b": "246802a61eda4cdc307008f8a30755853a87423d33db70c8732b271d2e27d6f2",
+    "inland-single-b": "b566c41981f29fa84b7d2e3d6a67dd600f2bc4834d60603487f8785e78895819",
+    "south-return-b": "9f34fb4c039d8e2d338dffb5261978511444fb55ec65c007041cd5825ac3f3f8",
+    "controls-restored": "025d018761624a27f3f70d334569ab9c7f7c654a89a59cac5d4a096d1c188f83",
+    "mini-toggle-b": "9af0b06bebd68b70b8a610d175848193b2e3ca3cd4b1af80aa7446460e9bdd73",
+    "army-south-a": "df7d91c3feb83a556459112ee8c57fccf11b194d77c8bc3b5bed023c6c062849",
+    "army-south-b": "df7d91c3feb83a556459112ee8c57fccf11b194d77c8bc3b5bed023c6c062849",
+    "army-still-b": "df7d91c3feb83a556459112ee8c57fccf11b194d77c8bc3b5bed023c6c062849",
+    "army-restored": "df7d91c3feb83a556459112ee8c57fccf11b194d77c8bc3b5bed023c6c062849",
+    "army-minimap-focus-b": "c7e773cc20f17ec2ae7394a313aba0274f104b835a5b1a4aef84315417f95ffd",
+    "castle-details-b": "f2968406059768f867b36a5d2148afb10e70467607d00342051e0b4b7becaaf8",
+    "second-card-b": "421d5be88cedcdf823c65fa866666bf51d3586c1abf467a23c756fca5540db9a"
+  },
+  "schema": "clash_hd_southern_edge_1080_v1",
+  "reference": {
+    "resolution": "640x480",
+    "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "result_sha256": "e834a396145223d0875dfa00ac7bd8c31cd9c1e30482676029a21356d537f8a5",
+    "south_sha256": "34eb2ee232ba5e78bd0ae3114fcc455739c6c926eee6343fb0c5ba76eab4e0da"
+  },
+  "checks": {
+    "source_only_cloud": true,
+    "focused_tests": 81,
+    "includes_optional_original_backed": true,
+    "stage_edits": 2,
+    "tear_flags": 0,
+    "exact_four_bands_and_six_cells": 70,
+    "other_frames": "Four startup frames, one open menu and five frames with the pointer over a border or button are excluded from the exact match count."
+  },
+  "world_50": {
+    "south": [
+      21,
+      34
+    ],
+    "inland": [
+      21,
+      33
+    ],
+    "returned": [
+      21,
+      34
+    ],
+    "trim_rect_exclusive": [
+      32,
+      1040,
+      1696,
+      1064
+    ],
+    "matched_trim_pixels": 39936,
+    "black_pixels": 0,
+    "inland_equals_exposed_row_pixels": 39452,
+    "inland_compared_pixels": 39936,
+    "inland_differences": "484 pixels in the animated water region.",
+    "restored_trim_delta": 0
+  },
+  "world_100": {
+    "south": [
+      49,
+      84
+    ],
+    "portraits": 4,
+    "first_uncovered_x": 419,
+    "exposed_trim_mismatch": 0,
+    "consecutive_south_frame_delta": 0,
+    "after_click_and_move_away_delta": 0,
+    "after_portrait_inspection_and_move_away_delta": 0
+  },
+  "limits": "The footer retained the previous terrain label while the pointer was over the trim. Map inspection panels still opened at (100,100). Minimap clicks set the camera origin. No physical Windows input, campaign, endurance or stable promotion claim."
+}
