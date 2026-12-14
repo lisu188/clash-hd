@@ -78,7 +78,9 @@ and redraws the map. The protected patcher stage remains unchanged.
 Seven muted virtual holds covered friendly and foreign groups, with and
 without a selection, and placement near the bottom and right edges.
 All seven had identical consecutive held frames and intact action buttons.
-The prior `8e9f9f0f` stage still has a temporary group rendering defect.
+The [prior `8e9f9f0f` replay](../../reports/completehd-focus-1080-20261214.json)
+verified both minimap scales, four portrait panels, a castle panel and the
+southern edge. Its group previews still damaged the frame during a hold.
 
 This build retains the previous stage’s centered minimap target, portrait
 and building tips, and one bottom frame. The final 24 pixels beyond the

@@ -228,6 +228,19 @@ class RetentionTests(unittest.TestCase):
         self.prepare()
         self.assertGreater(self.store.retained, start + 2 + 2 * len(b'MZ artificial fixture'))
 
+    def test_small_world_block_reads_the_loaded_image_without_prior_registers(self):
+        image, script, _, _, offset, marker = small.fixture()
+        section = small.tool.pe.inspect_pe(image).sections[0]
+        rva = section.rva + offset - section.raw_offset
+        self.assertEqual(int.from_bytes(image[offset:offset + 4], 'little'), 0xf00dcafe)
+        block = small.fixed_block_probe(script, marker)
+        self.assertEqual(block, (
+            f'.if ((dwo(dwo(@$peb+0n8)+0x{rva:x}) & 0x00000000`ffffffff) == 0x00000000`f00dcafe) '
+            f'{{ .echo CSW_BLOCK_OK; .echo {marker} }} .else {{ .echo CSW_INCOMPLETE }}\r\n'))
+        for missing in ('r @$t19=dwo(@$peb+0n8)', '0x00000000`f00dcafe'):
+            with self.subTest(missing=missing), self.assertRaises(AssertionError):
+                small.fixed_block_probe(script.replace(missing, ''), marker)
+
     def test_deadlines_security_comparators_and_case_set_are_unchanged(self):
         source = Path(engine.__file__).read_text(encoding='utf-8')
         self.assertIn('timeout=35', source)
