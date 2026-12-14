@@ -78,6 +78,8 @@ SOURCE_FILES = (
     "src/patcher/battle_hd_complete_focus.py",
     "src/patcher/complete_center_map_focus.py",
     "src/patcher/complete_single_footer.py",
+    "src/patcher/battle_hd_complete_group_preview.py",
+    "src/patcher/complete_center_group_preview.py",
     "src/patcher/complete_center_context.py",
     "src/patcher/complete_center_cursor_restore.py",
     "src/patcher/complete_center_options.py",
