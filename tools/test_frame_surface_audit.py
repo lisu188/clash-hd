@@ -96,6 +96,31 @@ class FramePixelTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             audit.audit_surface(bytes(raw),layout,self.frame,ignore_footer=True)
 
+    def test_a_declared_footer_moves_only_the_footer_footprint(self):
+        layout=FramedViewport(1920,1080);native=audit.footer_origin(layout);declared=(798,1065)
+        self.assertEqual(native,(795,1065))
+        raw=bytearray([1])*(1920*1080)
+        for (x,y),value in audit.expected_frame_pixels(self.frame,layout,footer_xy=declared).items():
+            raw[y*1920+x]=value
+        result=audit.audit_surface(bytes(raw),layout,self.frame,footer_xy=declared)
+        self.assertTrue(result['passed'])
+        self.assertEqual((result['footer']['origin'],result['footer']['exact_matches']),([798,1065],4860))
+        # Under the native rule the same surface fails: the footer sits three columns right.
+        expected=audit.expected_frame_pixels(self.frame,layout)
+        overlap=sum(raw[y*1920+x]!=expected[x,y] for y in range(1065,1080) for x in range(1119,1122))
+        native_result=audit.audit_surface(bytes(raw),layout,self.frame)
+        self.assertFalse(native_result['passed'])
+        self.assertEqual({b['name']:b['mismatches'] for b in native_result['bands']}['bottom'],overlap)
+        self.assertGreater(overlap,0)
+        # The columns the footer left keep their native border source.
+        raw[1070*1920+796]^=1
+        failed=audit.audit_surface(bytes(raw),layout,self.frame,footer_xy=declared)
+        self.assertFalse(failed['structural_border_exact'])
+        for bad in ((798,1064),(1597,1065),(-1,1065),(798.0,1065),[798,1065],(798,1065,0)):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    audit.audit_surface(bytes(raw),layout,self.frame,footer_xy=bad)
+
     def test_full_frame_cannot_pass_with_only_top_left_and_action_bar(self):
         layout=FramedViewport(1024,768);raw=surface(self.frame,layout)
         for y in range(16,752):raw[y*1024+992:(y+1)*1024]=bytes(32)

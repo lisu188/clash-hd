@@ -1,0 +1,205 @@
+{
+  "schema": "clash_hd_player_turn_slots_1080_v1",
+  "date": "2026-12-12",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "selection": "Expanded tactical battle",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "config_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+  "method": "Wine 9, private Xvfb, installed GOG wrapper, XTest input, isolated saves, disabled audio, game-window PNGs and read-only turn samples",
+  "builds": {
+    "c085af4c": {
+      "source_commit": "d2cf5b754bf19ed246024a07475ddc124aca8331",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-validation",
+      "recipe": "complete_hd_tactical_turn_1080_v1",
+      "candidate_sha256": "c085af4c201fefc461ad348fe616af1a17acedb3fb9273e67abd8e4139faa5c2",
+      "probe_sha256": "6930ec61b950798dca242503cb450e6b349a311da3c3971e45c3753ccd8a7d55",
+      "checked_edits": 5,
+      "standalone_preparation_matches": true,
+      "launcher_sha256": "df66d00c15685ae4cd5b1c75c072506bc08809ecb9da90a38058de495fd5717b",
+      "selftest_sha256": "31ea1cbcdde246f954e33872aed50293059f4225adb577c675890e2535f0fb0d",
+      "deployment_manifest_sha256": "37ddd103ec581ec95a2d1d3a99dd982705ad2ae345c5cb90fb31d7fa64859f6a"
+    },
+    "8577d1b6": {
+      "source_commit": "9ef15e15e5fa6fc581a753ef5046d2f846540585",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-validation",
+      "recipe": "complete_hd_tactical_slot_cursor_1080_v1",
+      "candidate_sha256": "8577d1b6e322c733ed1b14cdf8f8e2e04701dbab410528c9e01100c941c7708e",
+      "probe_sha256": "5665f3eab221e7928fb1b858b3fe2506237bc0f8df5a70ea23a62555ffec6d9a",
+      "checked_edits": 3,
+      "standalone_preparation_matches": true,
+      "launcher_sha256": "3bd338bcbb837d675308a39c022a8d734835515e00566f93f1b6497f8aa84e50",
+      "selftest_sha256": "89ba28ecd11a3b8ad07f04ba4150c8eee31cdd702a102a507c0929ed4eb80026",
+      "deployment_manifest_sha256": "05e6931acd1d9e419b0a24f0e251f77e6b46d51f7c50aca1c943c4827b094f31"
+    }
+  },
+  "sessions": [
+    {
+      "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "frame_count": 20,
+      "prefix_closed": true,
+      "original_and_live_saves_unchanged": true,
+      "result_sha256": "2aa412b2533b3e9956abc5134e625a61210d9c704f91d61c4c4432ad86944da5",
+      "input_sha256": "234107bb4642aacc1024c3a1c42c9392511958cfce167ad19541a352daf66ec2"
+    },
+    {
+      "candidate_sha256": "117b7e08f70cb4d956c971f64b99a9652ea12b9e56ef395e63457f00ca75fbd2",
+      "frame_count": 22,
+      "prefix_closed": true,
+      "original_and_live_saves_unchanged": true,
+      "result_sha256": "2f18b4a729cc1e77e1615d1fff0675fa1ee468fda21c20c2f745ee4d0f13cd55",
+      "input_sha256": "37427e5dcbf2b90a1bbbf1783b3a0854e8603fd861caa55d4a55dd18662d7b16"
+    },
+    {
+      "candidate_sha256": "c085af4c201fefc461ad348fe616af1a17acedb3fb9273e67abd8e4139faa5c2",
+      "frame_count": 58,
+      "prefix_closed": true,
+      "original_and_live_saves_unchanged": true,
+      "result_sha256": "4a57c0b4e0fb0e3ccc80b4e3f9dfceab4579b84b75150ddb8f9fe610a9e539bb",
+      "input_sha256": "9272b0b2cd2f2aed6b5737ebdbb61d90a28946959d76e1d642262cfa82cc74d1"
+    },
+    {
+      "candidate_sha256": "8577d1b6e322c733ed1b14cdf8f8e2e04701dbab410528c9e01100c941c7708e",
+      "frame_count": 60,
+      "prefix_closed": true,
+      "original_and_live_saves_unchanged": true,
+      "result_sha256": "925069af23c7ba371d658ba0e71bd8ba9a624aa37d54d339e55c87b5d08a2f6e",
+      "input_sha256": "65a0d8f51b4cf31eb66f93e6a0cf46b99741d9a58b5caecd7c914c3f266fa7cf"
+    }
+  ],
+  "comparison_sha256": {
+    "CompleteHD-slots-8577d1b6": "0bc9d06d2b6e875d90240b68908b687c6c5939a26cbc466d28d53ab7b8a7bc83",
+    "CompleteHD-turn-c085af4c": "9c3b82ed6c2b5fcee6475b840987dea60f1ecdd12cbcb6bb35348891899184ab",
+    "CompleteHD-turn-8577d1b6": "920ef2f89b4b99720a6c590879a593cf2b4ab1786b8fc7a64a0e698dc5af9c6a"
+  },
+  "turn_art": {
+    "native_xywh": [
+      0,
+      0,
+      640,
+      480
+    ],
+    "hd_xywh": [
+      640,
+      300,
+      640,
+      480
+    ],
+    "prior_117b7e08": "307200 packed pixels filled just 160 rows of a 1920-wide surface. The rest retained the map under the turn palette.",
+    "cpu_tests": "All three localized text branches, relocated code, index zero margins and native-size fallback.",
+    "c085af4c": [
+      {
+        "day": 2,
+        "picture": 6,
+        "matching_art_pixels_outside_text_band": 275200,
+        "matched_bright_caption_pixels": 2333,
+        "additional_bright_pixels_in_band": 0,
+        "outside_matte_differences": 0,
+        "stable_pair": true
+      },
+      {
+        "day": 3,
+        "picture": 3,
+        "matching_art_pixels_outside_text_band": 275200,
+        "matched_bright_caption_pixels": 2333,
+        "additional_bright_pixels_in_band": 136,
+        "outside_matte_differences": 0,
+        "stable_pair": true
+      }
+    ],
+    "8577d1b6": [
+      {
+        "day": 2,
+        "picture": 4,
+        "matching_art_pixels_outside_text_band": 275200,
+        "matched_bright_caption_pixels": 2333,
+        "additional_bright_pixels_in_band": 136,
+        "outside_matte_differences": 0,
+        "stable_pair": true
+      },
+      {
+        "day": 3,
+        "picture": 5,
+        "matching_art_pixels_outside_text_band": 275200,
+        "matched_bright_caption_pixels": 2333,
+        "additional_bright_pixels_in_band": 0,
+        "outside_matte_differences": 0,
+        "stable_pair": true
+      }
+    ],
+    "day_4_8577d1b6_same_picture_as_retail_day_2": {
+      "compared_pixels": 307200,
+      "different_pixels": 0,
+      "nonblack_margin_pixels": 0
+    }
+  },
+  "slot_cursor": {
+    "rectangle_ltrb": [
+      850,
+      625,
+      1025,
+      734
+    ],
+    "method": "Count nonblack pixels in the previously empty map region after moving the cursor away. Both frames in each pair agreed. The map can animate elsewhere.",
+    "c085af4c": {
+      "player": 0,
+      "days_through_reload": [
+        1,
+        2,
+        3,
+        4,
+        3
+      ],
+      "changed_private_slots": [
+        6
+      ],
+      "nonblack_pixels": {
+        "map3": 0,
+        "map4": 0,
+        "save-clear": 580,
+        "load-clear": 0,
+        "cancel-load": 436,
+        "cancel-save": 436
+      },
+      "checked_map_frames": 12,
+      "matching_edges": 4,
+      "matching_commands": 6
+    },
+    "8577d1b6": {
+      "player": 0,
+      "days_through_reload": [
+        1,
+        2,
+        3,
+        4,
+        3
+      ],
+      "changed_private_slots": [
+        6
+      ],
+      "nonblack_pixels": {
+        "map3": 0,
+        "map4": 0,
+        "save-clear": 0,
+        "load-clear": 0,
+        "cancel-load": 0,
+        "cancel-save": 0
+      },
+      "checked_map_frames": 12,
+      "matching_edges": 4,
+      "matching_commands": 6
+    }
+  },
+  "other_checks_8577d1b6": {
+    "minimap_taps_ms": [
+      140,
+      140
+    ],
+    "minimap_restored_pixels": 45796,
+    "full_ap_infantry_footer_matching_pixels": 4860
+  },
+  "manual_windows_input": false,
+  "stable_promotion": false,
+  "limits": "The day 1 through day 4 run used slot 0. The earlier long slot 8 AI turn remains separate. Startup Load required a retry on c085af4c. On 8577d1b6 the test used longer presses. Only one language was exercised in the game. Physical input, every board size and campaign completion remain unverified."
+}

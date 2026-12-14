@@ -53,6 +53,12 @@ PAN_EXTRA = PAN_EXTRAS[2]
 EVIDENCE_CLASS = "approved_hidden_cdb_host_soak"
 PRODUCER = "tools/hd_multires_hidden_session.py"
 SESSION_SCHEMA = "hd_multires_hidden_session_v1"
+# The versioned successor runs the frozen v1 routes with telemetry sampled on its own thread.
+# v1 stays byte-for-byte frozen, so its evidence stays valid; each run names its producer.
+PRODUCER_V2 = "tools/hd_multires_hidden_session_v2.py"
+SESSION_SCHEMA_V2 = "hd_multires_hidden_session_v2"
+V2_SAMPLER = "dedicated_thread_fixed_1s_grid"
+PRODUCERS = {PRODUCER: SESSION_SCHEMA, PRODUCER_V2: SESSION_SCHEMA_V2}
 LANE_KEYS = frozenset({"schema", "lane", "identity", "evidence_class", "producer", "steps", "checks",
                        "passed", "failures", "stable_stage_should_change"})
 STEP_KEYS = frozenset({"tier", "route", "duration_sec", "session_report", "cdb_log"})
@@ -207,8 +213,23 @@ def _extra_files(files: Any, spec: dict) -> bool:
                                                  for name in names))
 
 
+def producer_bound(session: dict, producer: str, producer_sha: str, repo_root: Path) -> bool:
+    """The run names exactly the pinned producer; a v2 run also pins the frozen v1 module it runs on."""
+    hashes = session.get("producer_source_hashes")
+    if producer not in PRODUCERS or type(hashes) is not dict:
+        return False
+    if session.get("schema") != PRODUCERS[producer] or hashes.get(producer) != producer_sha:
+        return False
+    if producer == PRODUCER_V2:
+        frozen = repo_root / PRODUCER
+        if not frozen.is_file() or frozen.stat().st_size > 4 * 1024 * 1024:
+            return False
+        return hashes.get(PRODUCER) == _sha(frozen.read_bytes()) and session.get("telemetry_sampler") == V2_SAMPLER
+    return True
+
+
 def _step(row: Any, expected: tuple, base: Path, identity: dict, read: Reader, producer_sha: str,
-          marker: str, repo_root: Path) -> dict:
+          marker: str, repo_root: Path, producer: str = PRODUCER) -> dict:
     tier, route, seconds = expected
     label = f"{tier} {route}"
     notes: list[str] = []
@@ -251,7 +272,7 @@ def _step(row: Any, expected: tuple, base: Path, identity: dict, read: Reader, p
     retained = session.get("retained_log")
     hashes = session.get("producer_source_hashes")
     completed = (
-        session.get("schema") == SESSION_SCHEMA and session.get("executed") is True
+        producer_bound(session, producer, producer_sha, repo_root) and session.get("executed") is True
         and session.get("route") == route and session.get("duration_sec") == seconds
         and session.get("environment") == "hidden_cdb_host"
         and session.get("input_responsiveness") == "not_applicable_hidden"
@@ -262,7 +283,7 @@ def _step(row: Any, expected: tuple, base: Path, identity: dict, read: Reader, p
         # A continuity extra's forced calls are never soak rows.
         and evidence._same_raw_json(session.get("route_extra"), spec)
         and evidence._same_raw_json(retained, {"path": "cdb.log", "sha256": _sha(log_raw), "bytes": len(log_raw)})
-        and type(hashes) is dict and hashes.get(PRODUCER) == producer_sha)
+        and type(hashes) is dict)
     if not completed:
         notes.append(f"{label}: session is not a passing hidden run of the pinned producer with its retained log")
     lines = [line.strip() for line in log_raw.decode("latin-1").split("\n")]
@@ -332,7 +353,7 @@ def _step(row: Any, expected: tuple, base: Path, identity: dict, read: Reader, p
 
 
 def replay(lane: str, report: dict, report_path: Path, identity: dict, read: Reader,
-           producer_raw: bytes, marker: str, repo_root: Path) -> tuple[dict, list[str]]:
+           producer_raw: bytes, marker: str, repo_root: Path, producer: str = PRODUCER) -> tuple[dict, list[str]]:
     """Recompute a soak lane's required checks from its pinned retained runs."""
     schedule = SCHEDULE[lane]
     steps = report.get("steps")
@@ -340,7 +361,8 @@ def replay(lane: str, report: dict, report_path: Path, identity: dict, read: Rea
         rows = []
         failures = [f"{lane} requires exactly its {len(schedule)} fixed schedule rows"]
     else:
-        rows = [_step(row, expected, report_path.parent, identity, read, _sha(producer_raw), marker, repo_root)
+        rows = [_step(row, expected, report_path.parent, identity, read, _sha(producer_raw), marker, repo_root,
+                      producer)
                 for row, expected in zip(steps, schedule)]
         failures = [note for row in rows for note in row["notes"]]
     sequential = len(rows) == len(schedule) and all(

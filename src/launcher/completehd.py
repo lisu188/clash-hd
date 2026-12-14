@@ -1,6 +1,8 @@
 """Source-only launcher adapter for the shared, unpromoted complete-HD builder."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import replace
 import importlib
 import json
@@ -171,12 +173,36 @@ def _json_bytes(value: dict[str, Any]) -> bytes:
     return (json.dumps(value, indent=2) + "\n").encode("utf-8")
 
 
+_preparation = ContextVar("hd_preparation", default=None)
+
+
+@contextmanager
+def preparation(plan: core.CandidatePlan):
+    """Share one deterministic reconstruction only within this Prepare or Play."""
+    token = _preparation.set((plan, None))
+    try:
+        yield
+    finally:
+        _preparation.reset(token)
+
+
 def _expected(plan: core.CandidatePlan) -> tuple[dict[Path, bytes], dict[str, Any]]:
     _assert_plan(plan)
     original = _original(plan)
     adapter = _builder_for_plan(plan)
-    image, metadata, probe = adapter.build_candidate(original, plan.resolution)
     display = core.display_for_plan(plan)
+    current = _preparation.get()
+    scoped = current is not None and current[0] == plan and multires.is_plan(plan)
+    serialized = None
+    if scoped and current[1] is not None:
+        # Keep the original bytes and serialized metadata private. The mutable
+        # record returned to the caller must never become the expected result.
+        base, image, serialized, probe, selected = current[1]
+        if original != base or selected != _json_bytes(display.to_dict()):
+            raise core.LauncherError("HD original or display changed during preparation.")
+        metadata = json.loads(serialized)
+    else:
+        image, metadata, probe = adapter.build_candidate(original, plan.resolution)
     if (not isinstance(metadata, dict) or metadata.get("stage") != plan.stage
             or metadata.get("recipe_revision") != display.recipe_revision
             or metadata.get("resolution") != plan.resolution
@@ -189,7 +215,9 @@ def _expected(plan: core.CandidatePlan) -> tuple[dict[Path, bytes], dict[str, An
             or any(metadata.get(key) is not False for key in ("runtime_verified", "manual_input_proof", "promotion_ready"))):
         raise core.LauncherError("HD multiresolution source, capability or acceptance identity differs.")
     paths = _paths(plan)
-    artifacts = dict(zip(paths[:3], (image, _json_bytes(metadata), probe.encode("utf-8"))))
+    if serialized is None:
+        serialized = _json_bytes(metadata)
+    artifacts = dict(zip(paths[:3], (image, serialized, probe.encode("utf-8"))))
     record = {"base_sha256": core.sha256_bytes(original), "output_sha256": core.sha256_bytes(image),
               "display_plan": display.to_dict(), "build_id": display.build_identity(core.sha256_bytes(original), metadata["source_hashes"]),
               "patch_count": len(metadata["patch_records"] if "patch_records" in metadata else metadata["edits"]), "profile": plan.renderer, "minimap_viewport": display.minimap_viewport,
@@ -197,6 +225,9 @@ def _expected(plan: core.CandidatePlan) -> tuple[dict[Path, bytes], dict[str, An
               "candidate_manifest": {"path": str(paths[1].resolve()), "sha256": core.sha256_bytes(artifacts[paths[1]])},
               "artifact_sha256": {path.name: core.sha256_bytes(data) for path, data in artifacts.items()},
               "game_runtime_executed": False, "manual_input_proof": False, "promotion_ready": False}
+    if scoped and current[1] is None:
+        bundle = (original, bytes(image), serialized, probe, _json_bytes(display.to_dict()))
+        _preparation.set((plan, bundle))
     return artifacts, record
 
 
