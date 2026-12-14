@@ -128,7 +128,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `8e9f9f0f`.
+The default 1920×1080 selection prepares experimental build `b0d7be61`.
 The explicit command below prepares the same build.
 
 Opening a map or returning to your turn puts the original camera's center
@@ -141,11 +141,13 @@ across reloads.
 [Camera and turn checks](../../reports/completehd-camera-1080-20261213.json)
 
 At the southern edge, terrain fades into the fog just above the single
-bottom frame. Moving inland restores the terrain in that space. Right-click
-a building or a selected army's portrait to inspect it beside the pointer.
-The panel opens on the other side when it needs space and stays clear of
-the bottom controls. The earlier stage ending in `-pointer-south-validation`
-remains selectable by its exact name.
+bottom frame. Moving inland restores the terrain in that space. Hold the right
+mouse button over an army on the map to see its portraits beside the
+pointer. Release to dismiss the preview. Left-click still selects an
+army and puts its portraits at the bottom left. Right-click a portrait
+or building for details. Each panel flips inward when it needs space
+and stays clear of the command buttons. The earlier stage ending in
+`-pointer-south-mapfocus-validation` remains selectable by its exact name.
 
 Prepare and Play each build the multiresolution candidate once per action.
 The launcher checks the original, source files and prepared files again
