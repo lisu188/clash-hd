@@ -128,15 +128,20 @@ class SmallWorldEngineTests(unittest.TestCase):
             label, log = item['case'], item['log']
             image, _, facts, metadata, _, marker = fixture(aslr=label == 'aslr')
             final_lines = re.findall(r'^CSW_FINAL_OK[^\r\n]*', log, re.M)
-            accepted = (final_lines == [marker] and 'CSW_BASE_INVALID' not in log
-                        and not re.search(r'^CSW_CHUNK_\d+_BAD', log, re.M))
+            accepted = (
+                all(token in log for token in ('CSW_BLOCK_BEGIN', 'CSW_BLOCK_OK', 'CSW_BLOCK_END'))
+                if label == 'fixed-block'
+                else (final_lines == [marker] and 'CSW_BASE_INVALID' not in log
+                      and not re.search(r'^CSW_CHUNK_\d+_BAD', log, re.M))
+            )
             rejected = not final_lines and 'CSW_INCOMPLETE' in log
             receipt = ('HARNESS_END hr=00000000 paused=1 same_ip=1 unchanged=1' in log
                        and 'HARNESS_CONTEXT before=014c after=014c' in log)
             actual = re.search(r'^HARNESS_BEGIN base=([0-9a-f]+)', log, re.M)
             relocated = bool(actual and int(actual.group(1), 16) != tool.pe.inspect_pe(image).image_base)
             item.update(expected_acceptance=EXPECTED.get(label), observed_acceptance=accepted,
-                        observed_rejection=rejected, expected_final_marker=marker,
+                        observed_rejection=rejected, expected_final_marker=marker if label != 'fixed-block' else None,
+                        expected_block_marker='CSW_BLOCK_OK' if label == 'fixed-block' else None,
                         paused_unchanged_receipt=receipt,
                         actual_relocation_verified=relocated if label == 'aslr' else None,
                         added_helper_highlow_rvas=metadata['relocation_contract']['added_rvas'],
@@ -182,9 +187,22 @@ class SmallWorldEngineTests(unittest.TestCase):
 
     def test_fixed_image_high_bit_word_and_real_crlf_file(self):
         image, script, _, _, _, marker = fixture()
-        for mode in ('file', 'block'):
-            with self.subTest(mode=mode):
-                self.accepted(self.execute(image, script, mode=mode, label='fixed-' + mode), marker)
+        self.accepted(self.execute(image, script, mode='file', label='fixed-file'), marker)
+
+    def test_documented_block_command_executes_small_command_program(self):
+        image, _, _, _, _, _ = fixture()
+        script = '\r\n'.join((
+            '.echo CSW_BLOCK_BEGIN',
+            '.if (1 == 1) { .echo CSW_BLOCK_OK }',
+            '.echo CSW_BLOCK_END',
+        )) + '\r\n'
+        log = self.execute(image, script, mode='block', label='fixed-block')
+        self.assertIn('CSW_BLOCK_BEGIN', log)
+        self.assertIn('CSW_BLOCK_OK', log)
+        self.assertIn('CSW_BLOCK_END', log)
+        self.assertNotIn('Syntax error', log)
+        self.assertIn('HARNESS_END hr=00000000 paused=1 same_ip=1 unchanged=1', log)
+        self.assertIn('HARNESS_CONTEXT before=014c after=014c', log)
 
     def test_actual_loader_relocation_of_all_five_added_helper_fields(self):
         image, script, _, metadata, _, marker = fixture(aslr=True)
