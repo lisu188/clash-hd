@@ -111,6 +111,18 @@ def fixture(*, aslr=False):
     return image, script, facts, metadata, highbit_offset, marker
 
 
+def fixed_block_probe(script, marker):
+    """Run one real high-bit comparison in a fresh x86 debugger session."""
+    # The full file initializes $t19 from the PEB. A separate $$>< invocation
+    # has no prior register state. Inline that read to keep one block command.
+    base = 'dwo(@$peb+0n8)'
+    word = re.search(r'\(\(dwo\(@\$t19\+0x[0-9a-f]+\) & 0x00000000`ffffffff\) == 0x00000000`f00dcafe\)', script)
+    if f'r @$t19={base}' not in script or not word:
+        raise AssertionError('missing image base or high-bit check in full probe')
+    check = word.group(0).replace('@$t19', base)
+    return f'.if {check} {{ .echo CSW_BLOCK_OK; .echo {marker} }} .else {{ .echo CSW_INCOMPLETE }}\r\n'
+
+
 @unittest.skipUnless(os.name == 'nt' and os.environ.get('CLASH_DEBUGGER_INTEGRATION') == '1',
                      'opt-in isolated Windows debugger-engine lane required')
 class SmallWorldEngineTests(unittest.TestCase):
@@ -135,19 +147,22 @@ class SmallWorldEngineTests(unittest.TestCase):
                        and 'HARNESS_CONTEXT before=014c after=014c' in log)
             actual = re.search(r'^HARNESS_BEGIN base=([0-9a-f]+)', log, re.M)
             relocated = bool(actual and int(actual.group(1), 16) != tool.pe.inspect_pe(image).image_base)
+            block = label == 'fixed-block'
+            block_ok = log.splitlines().count('CSW_BLOCK_OK') == 1
             item.update(expected_acceptance=EXPECTED.get(label), observed_acceptance=accepted,
                         observed_rejection=rejected, expected_final_marker=marker,
-                        expected_block_marker='CSW_BLOCK_OK' if label == 'fixed-block' else None,
-                        observed_block_program='CSW_BLOCK_OK' in log if label == 'fixed-block' else None,
+                        expected_block_marker='CSW_BLOCK_OK' if block else None,
+                        observed_block_program=block_ok if block else None,
                         paused_unchanged_receipt=receipt,
                         actual_relocation_verified=relocated if label == 'aslr' else None,
                         added_helper_highlow_rvas=metadata['relocation_contract']['added_rvas'],
-                        probe_required_chunks=facts['required_chunks'] if label != 'fixed-block' else 1,
-                        block_program_commands=1 if label == 'fixed-block' else None,
+                        probe_required_chunks=facts['required_chunks'] if not block else 1,
+                        block_program_commands=1 if block else None,
                         passed=(label in EXPECTED and item.get('status') == 'completed'
                                 and item.get('raw_retention_complete') is True
                                 and engine.phase_receipt(log) and item['returncode'] == 0 and receipt
                                 and 'Syntax error' not in log and (label != 'aslr' or relocated)
+                                and (not block or (block_ok and 'CSW_INCOMPLETE' not in log))
                                 and (accepted if EXPECTED.get(label) else rejected)))
             cases.append(item)
         completed = (engine.terminal_cases(cases, EXPECTED)
@@ -186,14 +201,10 @@ class SmallWorldEngineTests(unittest.TestCase):
     def test_fixed_image_high_bit_word_and_real_crlf_file(self):
         image, script, _, _, _, marker = fixture()
         self.accepted(self.execute(image, script, mode='file', label='fixed-file'), marker)
-        highbit = re.search(r'\(\(dwo\(@\$t19\+0x[0-9a-f]+\) & 0x00000000`ffffffff\) == 0x00000000`f00dcafe\)', script)
-        self.assertIsNotNone(highbit, 'high-bit word check missing from full probe')
-        block_script = '\r\n'.join((
-            f'.if {highbit.group(0)} {{ .echo CSW_BLOCK_OK; .echo {marker} }} .else {{ .echo CSW_INCOMPLETE }}',
-        )) + '\r\n'
+        block_script = fixed_block_probe(script, marker)
         log = self.execute(image, block_script, mode='block', label='fixed-block')
         self.accepted(log, marker)
-        self.assertIn('CSW_BLOCK_OK', log)
+        self.assertEqual(log.splitlines().count('CSW_BLOCK_OK'), 1, log)
         self.assertNotIn('CSW_INCOMPLETE', log)
 
     def test_actual_loader_relocation_of_all_five_added_helper_fields(self):
