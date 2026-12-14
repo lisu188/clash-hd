@@ -128,7 +128,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `325fb0e7`.
+The default 1920×1080 selection prepares experimental build `8e9f9f0f`.
 The explicit command below prepares the same build.
 
 Opening a map or returning to your turn puts the original camera's center
@@ -140,10 +140,12 @@ once when you first open it here. New saves preserve the current view
 across reloads.
 [Camera and turn checks](../../reports/completehd-camera-1080-20261213.json)
 
-At the southern edge, a band of native frame artwork marks the end of the
-map. Moving inland restores the terrain in that space. The earlier stage
-ending in `-camera-pointer-validation` remains selectable by its exact name.
-[Southern edge checks](../../reports/completehd-south-1080-20261214.json)
+At the southern edge, terrain fades into the fog just above the single
+bottom frame. Moving inland restores the terrain in that space. Right-click
+a building or a selected army's portrait to inspect it beside the pointer.
+The panel opens on the other side when it needs space and stays clear of
+the bottom controls. The earlier stage ending in `-pointer-south-validation`
+remains selectable by its exact name.
 
 Prepare and Play each build the multiresolution candidate once per action.
 The launcher checks the original, source files and prepared files again
@@ -165,8 +167,9 @@ spent copying the map. [Controls and turn checks](../../reports/completehd-overl
 Save, Load and battle dialogs are centered in the window. The battlefield is centered
 between the left frame and the right sidebar. The map menu opens at the top
 center. Press **M** to show or hide the minimap in the upper-right corner.
-A click inside the minimap moves the camera. The globe button controls map
-mode. [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
+Click the minimap to center that location in the expanded view. Near the
+edge, the camera stops at the last full row or column. The globe button
+controls map mode. [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
 
 At the start of your turn, the game centers one of seven original pictures
 and the player name. Click to return to the map. Closing Save or canceling
