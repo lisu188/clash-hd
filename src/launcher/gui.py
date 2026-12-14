@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 from queue import Empty, SimpleQueue
 import sys
+from time import monotonic
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, ttk
 
@@ -200,7 +201,14 @@ class LauncherApp:
         footer.columnconfigure(0, weight=1)
         self.status_label = ttk.Label(footer, text="Checking installation...", wraplength=self._px(540))
         self.status_label.grid(row=0, column=0, sticky="w")
-        ttk.Button(footer, text="Exit", command=self.on_close, width=14).grid(row=0, column=1, sticky="e")
+        self.activity = ttk.Frame(footer)
+        self.activity.grid(row=0, column=1, padx=pad)
+        self.activity_bar = ttk.Progressbar(self.activity, mode="indeterminate", length=self._px(100))
+        self.activity_bar.grid(row=0, column=0, padx=(0, pad))
+        self.elapsed_label = ttk.Label(self.activity, width=14)
+        self.elapsed_label.grid(row=0, column=1)
+        self.activity.grid_remove()
+        ttk.Button(footer, text="Exit", command=self.on_close, width=14).grid(row=0, column=2, sticky="e")
 
     def _build_main_tab(self) -> None:
         tab, gap = self.tabs["Main settings"], self._px(10)
@@ -545,6 +553,10 @@ class LauncherApp:
         finished = tk.BooleanVar(master=self.root)
         self.root.tk.call("tk", "busy", "hold", self.root)
         try:
+            started = monotonic()
+            self.elapsed_label.configure(text="Elapsed 0:00")
+            self.activity.grid()
+            self.activity_bar.start()
             with ThreadPoolExecutor(max_workers=1) as pool:
                 work = pool.submit(operation, messages.put)
 
@@ -561,12 +573,16 @@ class LauncherApp:
                     if complete:
                         finished.set(True)
                     else:
+                        minutes, seconds = divmod(int(monotonic() - started), 60)
+                        self.elapsed_label.configure(text=f"Elapsed {minutes}:{seconds:02d}")
                         self.root.after(80, poll)
 
                 self.root.after(0, poll)
                 self.root.wait_variable(finished)
                 return work.result()
         finally:
+            self.activity_bar.stop()
+            self.activity.grid_remove()
             self.root.tk.call("tk", "busy", "forget", self.root)
 
     def _prepare_deployment(self, plan, *, for_play):
@@ -618,6 +634,7 @@ class LauncherApp:
         except (core.LauncherError, presets.ManifestError, OSError) as exc:
             self.log(f"ERROR: {exc}")
             if not self._close_requested:
+                self.status_label.configure(text="Preparation failed. See Diagnostics.")
                 messagebox.showerror("Clash HD Launcher", str(exc))
         finally:
             self._finish_action()
@@ -634,6 +651,7 @@ class LauncherApp:
         except (core.LauncherError, presets.ManifestError, OSError) as exc:
             self.log(f"ERROR: {exc}")
             if not self._close_requested:
+                self.status_label.configure(text="Could not start Clash HD. See Diagnostics.")
                 messagebox.showerror("Clash95 HD Launcher", str(exc))
         finally:
             self._finish_action()
@@ -676,11 +694,13 @@ class LauncherApp:
         if self._close_requested:
             return
         if deploy["wrapper"] != "copied":
+            self.status_label.configure(text="DirectDraw wrapper missing. See Diagnostics.")
             messagebox.showwarning("DirectDraw wrapper missing", WRAPPER_HELP)
             self.log("Launch blocked: wrapper ddraw.dll missing in C:\\Clash.")
             return
 
         process = core.launch_game(plan, confirmed=True)
+        self.status_label.configure(text=f"Started Clash HD at {plan.resolution}.")
         self.log(f"Launched PID {process.pid}: {plan.candidate_exe}")
         self._save_settings()
 

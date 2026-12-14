@@ -82,6 +82,20 @@ changed no pixels. Castle Treasury and Peasants Population help kept
 their previous appearance. The earlier label in `3f5572c2` could
 obscure the inspected portrait and its strength.
 
+The [full replay](../../reports/completehd-roster-1080-20261215.json)
+covers four prompts, a tactical battle, retreat and the next player turn.
+Ten occupied portrait holds and four blank or decision targets restored
+the original frame on release. The diagnostic on Windows covered the
+loaded image before game entry. All gameplay here used private Xvfb.
+
+On day two and after reload, the stored (61, 28) position mapped to
+(51, 23). Fourteen views covered all 160 explored cells. An aligned
+576×384 crop of the original 640×480 game and HD had identical black
+masks, including the eastern edge of the fog. Five 140 ms presses in
+the original returned from unexplored terrain. Five 140 ms attempts
+in this HD run left the camera in fog until a longer press. Treat
+minimap input as open on this build. No physical input claim is made.
+
 ### Repeat preparation
 
 The launcher can replay `d4aa163d` from the original and the 14,396
