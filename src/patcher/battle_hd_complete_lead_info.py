@@ -11,11 +11,11 @@ BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION = parent.RESOLUTION
 RESOLUTIONS = parent.RESOLUTIONS
 STAGE = parent.STAGE.removesuffix("-validation") + "-leadinfo-validation"
-REVISION = "complete_hd_tactical_lead_info_1080_v1"
+REVISION = "complete_hd_tactical_lead_info_1080_v2"
 GROUP = "complete-hd-lead-info"
-RATIONALE = "Show the localized unit name at the right click in either battle roster without revealing hidden strength."
-CANDIDATE_SHA256 = "3f5572c2a7fc94159b5a208d5b16ce755a393e35d18b9819c0759a4dd8c8a35a"
-PROBE_SHA256 = "bc9012c65b543ed1317d83529bb3f293690f8467a0ad168ad2e0451d532d114c"
+RATIONALE = "Frame the localized name below the inspected portrait without revealing hidden strength."
+CANDIDATE_SHA256 = "d4aa163d75388ae5f1027cc151fea7505f5a3b3915f071bc00c960b63c51c28d"
+PROBE_SHA256 = "2cb2e00f48ec79c1ba2dc1468b6344687db68aa078ed797d2c8c1db086080923"
 COMPONENTS = (complete_center_lead_info,)
 
 
@@ -65,7 +65,7 @@ def issue(original, image, ancestry, parent_probe):
     for row in records:
         row.update(candidate_stage=STAGE, group=GROUP, rationale=RATIONALE)
     meta = dict(
-        ancestry, stage=STAGE, recipe_revision=REVISION, schema="clash95_tactical_lead_info_v1",
+        ancestry, stage=STAGE, recipe_revision=REVISION, schema="clash95_tactical_lead_info_v2",
         candidate_sha256=CANDIDATE_SHA256, candidate_bytes=len(final), source_hashes=sources,
         predecessor_candidate_sha256=parent.CANDIDATE_SHA256, predecessor_probe_sha256=parent.PROBE_SHA256,
         patch_records=records, stage_edits=[dict(edit.metadata(), stage=STAGE, group=GROUP) for edit in edits],

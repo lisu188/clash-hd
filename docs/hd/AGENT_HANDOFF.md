@@ -68,14 +68,19 @@ See [World200 implementation and native frontier](WORLD200.md).
 
 ## Battle roster inspection at 1920×1080 on 2026-12-14
 
-The automatic 1080p selection prepares validation build `3f5572c2`.
-Hold the right button on an occupied portrait in the Lead troops / Auto
-prompt to see the localized unit name. The game still chooses which
-strengths to show. The private muted replay verified five holds across
-two prompts. Release restored every pixel. Empty cells and right-clicks
-on either decision button did nothing. The native label can cover the
-portrait and strength. Auto and Lead troops each took their expected
-route on left-click. The protected stage remains unchanged.
+The automatic 1080p selection prepares validation build `d4aa163d`.
+Hold the right button over a portrait in either army at the Lead troops
+or Auto prompt. The dark label opens below the portrait, leaving its
+strength readable. The game still chooses which strengths to show.
+Only this caller changes the native help panel. The protected stage
+remains unchanged.
+
+A private muted replay verified the first and second rows on the
+Wildlands side and the front row on the Red side. Release restored
+every pixel. Empty cells and right-clicks on either decision button
+changed no pixels. Castle Treasury and Peasants Population help kept
+their previous appearance. The earlier label in `3f5572c2` could
+obscure the inspected portrait and its strength.
 
 ## Right-click inspection at 1920×1080 on 2026-12-14
 

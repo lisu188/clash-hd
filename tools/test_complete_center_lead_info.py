@@ -18,7 +18,7 @@ class RecipeTests(unittest.TestCase):
     def test_isolated_stage_and_authentication(self):
         self.assertEqual(recipe.RESOLUTIONS, ("1920x1080",))
         self.assertEqual(recipe.STAGE, parent.STAGE.removesuffix("-validation") + "-leadinfo-validation")
-        self.assertEqual(recipe.REVISION, "complete_hd_tactical_lead_info_1080_v1")
+        self.assertEqual(recipe.REVISION, "complete_hd_tactical_lead_info_1080_v2")
         self.assertIn("src/patcher/complete_center_lead_info.py", recipe.source_hashes())
         with patch.object(parent, "build_candidate") as build, self.assertRaises(ValueError):
             recipe.build_candidate(b"unknown", "1920x1080")
@@ -29,10 +29,12 @@ class RecipeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "authenticated army preview"):
                 recipe.issue(b"", b"", {}, "")
 
-    def test_one_call_and_unused_padding_only(self):
+    def test_dialog_poll_scoped_help_sites_and_unused_padding_only(self):
         edits = {va: (old, new) for va, old, new, purpose in recipe.coordinate_edits()}
-        self.assertEqual(set(edits), {0x41CE6B, 0x630700})
+        self.assertEqual(set(edits), {0x41CE6B, 0x6306D0, 0x44E4D2, 0x44E5DC})
         self.assertEqual(edits[panel.SITE][0], bytes.fromhex("e860370400"))
+        self.assertEqual(edits[panel.ALLOCATE][0], bytes.fromhex("b8bc000000"))
+        self.assertEqual(edits[panel.TEXT][0], bytes.fromhex("e86fd8fbff"))
         self.assertFalse(any(edits[panel.CODE][0]))
         self.assertLessEqual(panel.CODE + len(edits[panel.CODE][1]), panel.LIMIT)
         for va, _, code, _ in barracks.coordinate_edits():
@@ -118,6 +120,85 @@ class RosterTests(unittest.TestCase):
         if entries:
             self.assertEqual(entries, [(left, top, left + 32, top + 63, *names, 0xFFFFFFFF)])
         return bool(entries)
+
+    def label(self, delta=0, *, other=False, span=(178, 31), size=None, pixels=0x880000):
+        """Replay the two shared native call frames, including a different caller."""
+        import unicorn as uc
+        from unicorn import x86_const as x
+
+        cpu = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_32)
+        cpu.mem_map(0x400000 + delta, 0x240000)
+        cpu.mem_map(0x800000, 0x100000)
+        sp, surface = 0x808000, 0x804000
+        entry = sp + 0x64
+        for va, _, code, _ in recipe.coordinate_edits():
+            cpu.mem_write(va + delta, code)
+        code = next(code for va, _, code, _ in recipe.coordinate_edits() if va == panel.CODE)
+        calls = [panel.CODE + i + 5 for i in range(len(code) - 4)
+                 if code[i] == 0xE8 and panel.CODE + i + 5 + struct.unpack_from("<i", code, i+1)[0] == panel.HELP]
+        self.assertEqual(len(calls), 1)
+        caller = calls[0] + delta + int(other)
+
+        def put(at, value):
+            cpu.mem_write(at, struct.pack("<I", value))
+
+        def get(at):
+            return struct.unpack("<I", cpu.mem_read(at, 4))[0]
+
+        put(sp + 0x60, caller)
+        put(sp + 0x2C, entry)
+        start = (1064, 511, 1064 + span[0], 511 + span[1])
+        offsets = (0x18, 0x34, 0x3C, 0x38)
+        for offset, value in zip(offsets, start):
+            put(sp + offset, value)
+        cpu.mem_write(entry, struct.pack("<4h4I", 1050, 479, 1082, 542, 1, 2, 3, 0xFFFFFFFF))
+        regs = [x.UC_X86_REG_EAX, x.UC_X86_REG_EBX, x.UC_X86_REG_ECX, x.UC_X86_REG_EDX,
+                x.UC_X86_REG_ESI, x.UC_X86_REG_EDI, x.UC_X86_REG_EBP, x.UC_X86_REG_ESP,
+                x.UC_X86_REG_EFLAGS]
+        initial = [9, 8, 7, 6, 5, surface, entry, sp, 0x243]
+        for reg, value in zip(regs, initial):
+            cpu.reg_write(reg, value)
+        cpu.emu_start(panel.ALLOCATE + delta, panel.ALLOCATE + 5 + delta, count=200)
+        self.assertEqual(cpu.reg_read(x.UC_X86_REG_EIP), panel.ALLOCATE + 5 + delta)
+        self.assertEqual([cpu.reg_read(reg) for reg in regs], [0xBC] + initial[1:])
+        bounds = tuple(get(sp + off) for off in offsets)
+        accepted = not other and 0 <= span[0] <= 512 and 0 <= span[1] <= 64
+        self.assertEqual(bounds, (1080, 551, 1096 + span[0], 563 + span[1]) if accepted else start)
+        self.assertEqual(get(entry + 20), 0xFFFF if accepted else 0xFFFFFFFF)
+
+        w, h = size or (bounds[2]-bounds[0]+1, bounds[3]-bounds[1]+1)
+        cpu.mem_write(surface, struct.pack("<HHI", w, h, pixels))
+        guard = 0x87FFF0
+        data = b"\x7e" * (w*h + 32)
+        cpu.mem_write(guard, data)
+        cpu.mem_write(sp-12, struct.pack("<3I", 0, 0, 2))
+        cpu.reg_write(x.UC_X86_REG_ESP, sp-12)
+        cpu.emu_start(panel.TEXT + delta, panel.DRAW_TEXT + delta, count=200000)
+        self.assertEqual(cpu.reg_read(x.UC_X86_REG_EIP), panel.DRAW_TEXT + delta)
+        self.assertEqual([cpu.reg_read(reg) for reg in regs], [0xBC] + initial[1:7] + [sp-16, 0x243])
+        self.assertEqual(get(sp-16), panel.TEXT + 5 + delta)
+        self.assertEqual(get(sp-4), 2)
+        painted = accepted and 17 <= w <= 529 and 13 <= h <= 77 and pixels == 0x880000
+        self.assertEqual((get(sp-12), get(sp-8)), (8, 6) if painted else (0, 0))
+        if painted:
+            rows = [bytes(w), bytes([0]) + bytes([48])*(w-2) + bytes([0])]
+            middle = bytes([0, 48]) + bytes([31])*(w-4) + bytes([48, 0])
+            data = data[:16] + b"".join(rows + [middle]*(h-4) + rows[::-1]) + data[-16:]
+        self.assertEqual(bytes(cpu.mem_read(guard, len(data))), data)
+
+    def test_scoped_name_plate_and_native_fallback(self):
+        for delta in (0, 0x2000000):
+            self.label(delta)
+            self.label(delta, other=True)
+            self.label(delta, span=(512, 64))
+        self.label(span=(513, 32))
+        self.label(span=(178, 65))
+
+    def test_unusable_scratch_surface_never_receives_a_frame(self):
+        for size in ((16, 30), (530, 30), (250, 12), (250, 78)):
+            self.label(size=size)
+        self.label(pixels=0)
+        self.label(pixels=0xFFFFFF00)
 
     def test_both_rosters_all_slots_languages_and_loaded_bases(self):
         for delta in (0, 0x2000000):
