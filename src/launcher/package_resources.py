@@ -73,6 +73,8 @@ SOURCE_FILES = (
     "src/patcher/complete_center_camera.py",
     "src/patcher/battle_hd_complete_map_pointer.py",
     "src/patcher/complete_center_map_pointer.py",
+    "src/patcher/battle_hd_complete_south.py",
+    "src/patcher/complete_center_south.py",
     "src/patcher/complete_center_context.py",
     "src/patcher/complete_center_cursor_restore.py",
     "src/patcher/complete_center_options.py",
