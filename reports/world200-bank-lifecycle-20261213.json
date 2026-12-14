@@ -1,0 +1,331 @@
+{
+  "schema": "clash95_world200_bank_lifecycle_checkpoint_v1",
+  "date": "2026-12-13",
+  "base_commit": "3da736f7555acddff8b4c93cb53824ddd8545d55",
+  "implementation_status": "authored_storage_binding_and_original_reset_fixture",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "source_sha256": {
+    "src/world200/bank_lifecycle.py": "f427e4dcb85cce84db0d1ce23b07242d4c3e45f098de6074f79178e316ebd7e7",
+    "src/world200/consumer_audit.py": "3546e3c05e644ff4da1f62a04b584dfd9a0edaa244628c09794b73f813fa4145",
+    "src/world200/native_bank.py": "a56f64137b384e9234dd7978453397843a2ce2d3ca00d8327a3fb2f30911a29d",
+    "src/patcher/partial_tile_clip.py": "92421c123a75bef119bfa93b438f813ec18dcb073699327cf15b7a1b884bcfad",
+    "src/patcher/pe_extension.py": "4d66e7fa3bf17c6260fffaefc8d4e4e8da0ba76ceea7746858c52299f74d7c27",
+    "tools/test_world200_bank_lifecycle.py": "3545e6add82d2059185e5e483c22dbb90f4a93f0a7d9e6628e781a63153726d2",
+    "tools/world200_native_lifecycle_cpu.py": "1bee418e256a89b4581903fdf92c49fb9a069a9c2083046477895322e2d0ab82",
+    "tools/test_world200_native_lifecycle_cpu.py": "a29f564f9bd8cebafda5e095c6bd3685fc00270474a4b8b5f64340c9247c0144",
+    "tools/world200_native_init_cpu.py": "d4dc4c5cea900e0124d75386698da480bc65e1e21e68f1e7b1fc934df48e96da",
+    "tools/audit_world200_native.py": "b3da2b7127449383c45aa1b37a977dc3ddade1f82c84df8431f8024943c4030e",
+    "tools/cloud_check.py": "f5ff4d15e4c5b4e0e9ee7d1171d4ba7f2ef1f94ce529b4fe3b0e8499a868c9e3",
+    ".github/workflows/hd-multires-contracts.yml": "73c062590650245a3c1718a5122873b71d045559612ab2002ee084d4b942e5e4",
+    ".gitattributes": "c94192c4157424645a407e6a9944784855e28f99afe68aafdf424e5476d805d9"
+  },
+  "parent": {
+    "candidate_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+    "source_count": 94,
+    "source_closure_sha256": "1aba1a8a15f56c076f5e1e8caddbea3b0232cf846a55e67b7c4575b73cae7961",
+    "emitted_candidate_audited": false,
+    "reviewed_source_consumers": 12
+  },
+  "authored_lifecycle": {
+    "controller_bytes": 32,
+    "bank_bytes": 705016,
+    "native_state_bytes": 586398,
+    "emitted_bytes": 1870,
+    "decoded_instructions": 404,
+    "code_sha256": "84d0f82ed875fc79c254cde71ede2d8621ab447a76bb78aba9f132f8ca706050",
+    "entry_offsets": {
+      "initialize": 0,
+      "prepare": 182,
+      "publish": 528,
+      "resolve": 890,
+      "revoke": 1241,
+      "detach": 1557
+    },
+    "external_calls": 0,
+    "global_references": 0,
+    "abi": "EAX is the result; other registers, EFLAGS and caller stack are preserved.",
+    "handle_identity": [
+      "controller address",
+      "native owner address",
+      "nonzero generation"
+    ],
+    "states": [
+      "EMPTY",
+      "PREPARING",
+      "READY",
+      "REVOKED"
+    ],
+    "generation_survives_detach": true,
+    "generation_wrap_rejected": true,
+    "prepare_invalidates_bank_before_state_publication": true,
+    "revoke_publishes_state_before_bank_invalidation": true,
+    "detach_accesses_bank_memory": false,
+    "detach_transfers_pointer_at_most_once": true,
+    "allocation_or_deallocation_implemented": false,
+    "caller_obligations": [
+      "Own live mapped writable allocations and keep the controller alive until all handles are retired.",
+      "Serialize operations on one owner thread and quiesce consumers before mutation.",
+      "Do not reset, free or invoke a reentrant callback between resolve and final pointer use.",
+      "Use generation-authenticated bindings in future native adapters; raw bank accessors do not check generation.",
+      "Treat READY as storage binding only, not scenario or native-consumer admission."
+    ]
+  },
+  "original_backed_cpu": {
+    "status": "pass",
+    "tools": {
+      "capstone": "5.0.6",
+      "unicorn": "2.1.4"
+    },
+    "cases": 4,
+    "native_spans": [
+      {
+        "name": "map_import_reset_request",
+        "va": 4501149,
+        "rva": 306845,
+        "file_offset": 303773,
+        "size": 29,
+        "sha256": "c4693b2149ee94104f5f39661731a452026ce62ead59cc1911405be6f31375f8",
+        "owned_highlow_rvas": [
+          306858,
+          306865
+        ]
+      },
+      {
+        "name": "native_memset_wrapper",
+        "va": 4669400,
+        "rva": 475096,
+        "file_offset": 472024,
+        "size": 24,
+        "sha256": "72d0f071ad4527d35d1d3a72d27ba6c438a17144868c4d381f451485bbcbb3ec",
+        "owned_highlow_rvas": []
+      },
+      {
+        "name": "native_memset_impl",
+        "va": 4750576,
+        "rva": 556272,
+        "file_offset": 553200,
+        "size": 49,
+        "sha256": "8bd4126f640ec6f565a8e4069e0dbd027d32ee12da3ec9d6ff52ce2151aa7365",
+        "owned_highlow_rvas": []
+      },
+      {
+        "name": "native_memset_aligned_dwords",
+        "va": 4750631,
+        "rva": 556327,
+        "file_offset": 553255,
+        "size": 108,
+        "sha256": "3c03f427d6c627dab0595d319b3ca81fc73e01c5838787422314b02b94658876",
+        "owned_highlow_rvas": []
+      }
+    ],
+    "case_measurements": [
+      {
+        "image_base": 4194304,
+        "relocated": false,
+        "incoming_direction_flag": false,
+        "native_payload_write_operations": 146601,
+        "native_payload_bytes_written_once": 586398,
+        "native_data_reads": 18326,
+        "native_bank_or_controller_accesses": 0,
+        "instruction_counts": {
+          "lifecycle": 666,
+          "bank_initialize": 712570,
+          "native_reset": 256603
+        }
+      },
+      {
+        "image_base": 4194304,
+        "relocated": false,
+        "incoming_direction_flag": true,
+        "native_payload_write_operations": 146601,
+        "native_payload_bytes_written_once": 586398,
+        "native_data_reads": 18326,
+        "native_bank_or_controller_accesses": 0,
+        "instruction_counts": {
+          "lifecycle": 666,
+          "bank_initialize": 712570,
+          "native_reset": 256603
+        }
+      },
+      {
+        "image_base": 37748736,
+        "relocated": true,
+        "incoming_direction_flag": false,
+        "native_payload_write_operations": 146601,
+        "native_payload_bytes_written_once": 586398,
+        "native_data_reads": 18326,
+        "native_bank_or_controller_accesses": 0,
+        "instruction_counts": {
+          "lifecycle": 666,
+          "bank_initialize": 712570,
+          "native_reset": 256603
+        }
+      },
+      {
+        "image_base": 37748736,
+        "relocated": true,
+        "incoming_direction_flag": true,
+        "native_payload_write_operations": 146601,
+        "native_payload_bytes_written_once": 586398,
+        "native_data_reads": 18326,
+        "native_bank_or_controller_accesses": 0,
+        "instruction_counts": {
+          "lifecycle": 666,
+          "bank_initialize": 712570,
+          "native_reset": 256603
+        }
+      }
+    ],
+    "verified_sequence": [
+      "prepare generation 1",
+      "execute real bank initializer",
+      "publish generation 1",
+      "populate prior-session payload",
+      "revoke before native mutation",
+      "execute original reset and memset closure",
+      "reject revoked handle",
+      "detach pointer once",
+      "prepare same addresses as generation 2",
+      "execute real bank initializer again",
+      "publish generation 2",
+      "reject generation 1 and resolve generation 2"
+    ],
+    "native_reset_modeled": false,
+    "native_allocator_executed": false,
+    "native_free_executed": false,
+    "native_destructive_load_executed": false,
+    "fixture_sequencing_only": true,
+    "modeled_setup": [
+      "Mapped native-state, expanded-bank and controller allocations with redzones.",
+      "Native gameData global, caller frames and initial register values.",
+      "Prior-session payloads and explicit host sequencing of lifecycle entry points."
+    ],
+    "payload_canaries_and_unchanged_image_verified": true,
+    "authored_registers_flags_and_stack_verified": true,
+    "native_register_outputs_stack_and_direction_flag_verified": true,
+    "independent_reproduction_identical": true
+  },
+  "native_review": {
+    "authenticated_spans": 35,
+    "decoded_instructions_in_spans": 1045,
+    "literal_review_sites": 3291,
+    "sites_inside_catalog_spans": 131,
+    "sites_outside_catalog_spans": 3160,
+    "interpretation": "Span membership is navigation context, not proof that a literal is a world access or an accepted patch site.",
+    "coverage": "incomplete",
+    "adapted_consumers": 0,
+    "additional_lifecycle_spans": [
+      {
+        "name": "allocation_wrapper_failure",
+        "start_va": 4594688,
+        "end_va_exclusive": 4594799,
+        "rva": 400384,
+        "file_offset": 397312,
+        "size": 111,
+        "original_span_sha256": "0c6970c804420d173f373df153f265e17c6e57e3073241b4d89030b1add64f38",
+        "decoded_instructions": 45,
+        "behavior": "Calls the underlying allocator at 0x473FF0; a null result invokes the native fatal-error handler at 0x401D90 and a CRT exit fallback.",
+        "expansion_obligation": "Do not treat this wrapper as a recoverable nullable allocation API. Bind a suitable allocator and its real heap/thread lifecycle before adding native bank allocation."
+      },
+      {
+        "name": "map_layers_without_full_reset",
+        "start_va": 4500080,
+        "end_va_exclusive": 4500825,
+        "rva": 305776,
+        "file_offset": 302704,
+        "size": 745,
+        "original_span_sha256": "124606f2cafdbe65170a1d1a26b474f60c534492905cfb999fb54825ca1a4a67",
+        "decoded_instructions": 206,
+        "behavior": "Imports terrain layers and updates world dimensions without the full gameData clearing operation used by the other map importer.",
+        "expansion_obligation": "Establish indirect callers and revoke or rebuild expanded storage on this mutation path as well as the full-reset importer."
+      },
+      {
+        "name": "player_visibility_initialization",
+        "start_va": 4500832,
+        "end_va_exclusive": 4500997,
+        "rva": 306528,
+        "file_offset": 303456,
+        "size": 165,
+        "original_span_sha256": "208ffbc2692d5a0aab1200b847f0621eb1f46bef36cf4aad579c824caddb8024",
+        "decoded_instructions": 49,
+        "behavior": "Initializes a fixed player record and clears its embedded 1300-byte visibility plane independently of whole-map reset.",
+        "expansion_obligation": "Review every caller and clear the corresponding expanded visibility plane while retaining the fixed 1423-byte player-record layout."
+      },
+      {
+        "name": "native_load_reconstruction",
+        "start_va": 4474000,
+        "end_va_exclusive": 4474528,
+        "rva": 279696,
+        "file_offset": 276624,
+        "size": 528,
+        "original_span_sha256": "6c342511bbfafdd0e88d75ba1782622932cd898ec37a1dbf808689cc232c3bd3",
+        "decoded_instructions": 159,
+        "behavior": "Returns on open failure, but after a successful open reads directly into live gameData without checking the read result, reconstructs state and returns one.",
+        "expansion_obligation": "Stage and validate an HD snapshot before destructive replacement; native return value one cannot authorize transactional load success or expanded-bank publication."
+      }
+    ],
+    "game_data_deallocation_proven": false,
+    "prior_checkpoint": "reports/world200-consumer-audit-20261213.json"
+  },
+  "source_only_tests": {
+    "authored_lifecycle": {
+      "run": 17,
+      "passed": 17,
+      "skipped": 0
+    },
+    "native_lifecycle_authentication": {
+      "run": 4,
+      "passed": 4,
+      "skipped": 0
+    },
+    "all_world200_suites": {
+      "suites": 11,
+      "run": 113,
+      "passed": 113,
+      "skipped": 0
+    },
+    "cloud_check": {
+      "command": "python -B tools/cloud_check.py --mode cloud",
+      "checks": 19,
+      "passed": true
+    },
+    "public_ci": "Both new suites run in the existing Linux and Windows HD source matrix with pinned Unicorn; original-backed execution stays local and opt-in.",
+    "public_boundary_passed": true,
+    "git_diff_check_passed": true
+  },
+  "local_evidence": {
+    "/workspace/scratch/774331819c39/world200-native-lifecycle-cpu.json": "16294bee059838516d58d182070ae9418fac53b1d1386199514f7bfbb6a52f41",
+    "/workspace/scratch/774331819c39/world200-evidence/consumer-lifecycle-review.json": "32d58737206f3bdc97ddf821351d4b8561a024fc306d13581e25dfb8b7960e7d",
+    "/workspace/scratch/774331819c39/world200-evidence/cloud-lifecycle-check.log": "45d01d05f5ef70ff2ec34916c4ce819a98f1bcee168911727114acca6983f2df",
+    "/workspace/scratch/774331819c39/world200-evidence/native-lifecycle-verified.json": "16294bee059838516d58d182070ae9418fac53b1d1386199514f7bfbb6a52f41"
+  },
+  "limitations": [
+    "The original reset call and complete selected memset closure execute; the enclosing map loader and scenario initialization do not.",
+    "Lifecycle calls are explicitly sequenced by the fixture and are not installed native hooks.",
+    "Prepare/detach bind and transfer caller-owned storage; they neither allocate nor free it.",
+    "Allocation failure, actual allocator/free behavior, destructive save loading and complete lifetime integration remain unverified.",
+    "READY identifies initialized storage, not adapted native consumers or playable World200 state.",
+    "Generation checks reject an old handle after same-address reuse; raw pointers previously returned to consumers still require caller quiescence.",
+    "The older Game_Init CPU fixture models a NULL allocator return. It does not execute the native wrapper fatal-failure path.",
+    "Static review of the allocator wrapper and other mutation paths is not executed native allocation/failure/load acceptance.",
+    "No native gameData deallocation or full lifetime/caller closure is established; no guessed free hook is installed.",
+    "The earlier 31-span checkpoint remains historical; the current catalog has 35 spans and incomplete semantic coverage."
+  ],
+  "remaining": [
+    "Establish live allocation ownership, recoverable failure policy, native-owner lifetime and cleanup.",
+    "Close aliases and callers for full reset, no-reset import, player fog initialization and destructive loading.",
+    "Install reviewed lifecycle hooks and adapt all native and emitted HD consumers before 200-tile admission.",
+    "Complete scenario initialization, movement, AI, minimap, transactional save/load, full skirmish and endurance acceptance."
+  ],
+  "installed_hooks": false,
+  "candidate_built": false,
+  "game_runtime_executed": false,
+  "native_playable": false,
+  "expanded_world_safe": false,
+  "visible_manual_proof": false,
+  "promotion_ready": false,
+  "independent_review": {
+    "lifecycle_module_and_tests": "No blocking findings; 17 tests independently passed.",
+    "native_cpu_fixture_and_authentication": "No blocking findings; original span and relocation metadata reauthenticated and four rejection tests independently passed."
+  }
+}
