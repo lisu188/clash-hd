@@ -129,6 +129,46 @@ These are **scenario inputs, not a save or runnable game**. The map file alone
 does not contain starting entities. Its native 200-stride envelope is 280,001
 bytes, but the original loader imports only the first 100x100 cells.
 
+### Native map import adapter
+
+`src/world200/native_map_import.py` adds a source-only reference converter and
+an emitted x86-32 import routine for the complete 280,001-byte native envelope:
+
+| Native input | Bytes | Expanded destination |
+| --- | ---: | --- |
+| Terrain WORD layer | 80,000 | Terrain record WORD at +0 |
+| Overlay WORD layer | 80,000 | Terrain record WORD at +2 |
+| Road WORD layer | 80,000 | Terrain record WORD at +4 |
+| Trap byte layer | 40,000 | Expanded trap byte |
+| Theme | 1 | Returned as EAX = theme + 1 |
+
+All native layers use X-major cell index `X * 200 + Y`; the expanded arrays
+use row-major index `Y * 200 + X`. The importer walks one expanded Y row at a
+time and transposes every layer. The two DWORD terrain timers remain zero.
+Bank initialization leaves occupancy empty (`FFFF`) and all five visibility
+planes hidden; this routine deliberately does not manufacture entities, fog,
+rules facts or process-local handles.
+
+Before changing the destination, the emitted routine checks the exact input
+length, non-null and non-overflowing ranges, bank alignment, source/destination
+non-overlap and every trap mask's five-player bit bound. Only after that
+preflight does it initialize the complete bank and copy the four data layers.
+It preserves the caller's registers, EFLAGS and stack. EAX returns zero on
+rejection and theme + 1 on success.
+
+The public CPU fixture executes the emitted x86 at two code bases and compares
+the entire expanded bank against the independent Python reference:
+
+```powershell
+python -B tools/test_world200_native_map_import.py -v
+```
+
+This is still an uninstalled helper. Its caller must provide mapped,
+immutable-for-the-call input, exclusively owned writable bank storage, and
+quiescent consumers. It does not patch `Map_LoadFromFile`, change the native
+100-cell importer, publish a playable session or establish native entity/fog
+initialization. Those remain separate integration work.
+
 ## Native audit and remaining integration
 
 `tools/world200_native_init_cpu.py --original C:\Clash\clash95.exe` executes
