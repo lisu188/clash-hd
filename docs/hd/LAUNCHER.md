@@ -128,7 +128,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `3f5572c2`.
+The default 1920×1080 selection prepares experimental build `d4aa163d`.
 The explicit command below prepares the same build.
 
 Opening a map or returning to your turn puts the original camera's center
@@ -149,8 +149,9 @@ or building for details. Each panel flips inward when it needs space
 and stays clear of the command buttons.
 
 At the **Lead troops** or **Auto** prompt, hold the right mouse button
-over either army’s occupied portrait to read the unit name. Release to
-return to the decision. Left-click a button to choose how to fight.
+over a portrait in either army. A dark label below the portrait shows
+the name and leaves its strength visible if the game displays it.
+Release to hide the label. Left-click a button to choose how to fight.
 The previous stage ending in `-mapfocus-grouppreview-validation` remains
 selectable by its exact name.
 
