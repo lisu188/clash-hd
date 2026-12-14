@@ -307,21 +307,22 @@ def _main(args: argparse.Namespace) -> int:
             )
             return 2
         plan = build_plan(args)
-        result = backend.ensure_candidate(plan, progress=print)
-        deploy = backend.deploy_runtime_files(plan, result, progress=print)
-        if args.prepare:
-            print(json.dumps({"prepared": True, "runtime_deployed": deploy["wrapper"] == "copied",
-                              "profile": args.profile, "plan": plan.to_dict(), "candidate": result,
-                              "game_runtime_executed": False}, indent=2))
-            return 0
-        if deploy["wrapper"] != "copied":
-            print(
-                f"Launch blocked: {core.WRAPPER_DLL_NAME} missing in "
-                f"{plan.clash_dir}. The launcher never ships DLLs."
-            )
-            return 1
-        if backend is not core:
-            backend.verify_launch(plan)
+        with completehd.preparation(plan):
+            result = backend.ensure_candidate(plan, progress=print)
+            deploy = backend.deploy_runtime_files(plan, result, progress=print)
+            if args.prepare:
+                print(json.dumps({"prepared": True, "runtime_deployed": deploy["wrapper"] == "copied",
+                                  "profile": args.profile, "plan": plan.to_dict(), "candidate": result,
+                                  "game_runtime_executed": False}, indent=2))
+                return 0
+            if deploy["wrapper"] != "copied":
+                print(
+                    f"Launch blocked: {core.WRAPPER_DLL_NAME} missing in "
+                    f"{plan.clash_dir}. The launcher never ships DLLs."
+                )
+                return 1
+            if backend is not core:
+                backend.verify_launch(plan)
         process = core.launch_game(plan, confirmed=True)
         print(f"Launched PID {process.pid}: {plan.candidate_exe}")
         return 0

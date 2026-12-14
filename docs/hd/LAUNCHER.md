@@ -107,6 +107,12 @@ your checkbox for the saved size of each supported profile. Changing the
 resolution clears the checkbox. On the command line, specify `--battle-hd`
 to request this option.
 
+Prepare and Play each build the multiresolution candidate once per action.
+The launcher checks the original, source files and prepared files again
+before use. If a previous launcher created different metadata, choose a
+new candidates folder to keep both versions.
+[Local preparation timings](../../reports/completehd-launcher-time-1080-20261212.json)
+
 When you select an army, the bottom panel shows its name and action points.
 The dark segment shows remaining points and the red segment shows points spent.
 The panel uses the original textured background. [Original and HD comparison](../../reports/completehd-army-footer-20261212.json)

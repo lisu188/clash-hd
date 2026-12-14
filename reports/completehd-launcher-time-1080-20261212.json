@@ -1,0 +1,40 @@
+{
+  "schema": "clash_hd_launcher_preparation_comparison_v1",
+  "date": "2026-12-12",
+  "resolution": "1920x1080",
+  "profile": "completehd",
+  "option": "--battle-hd",
+  "scaling": "integer",
+  "command": "--prepare",
+  "method": "One local Windows wall-clock sample per standalone executable. Each used a fresh candidates directory, the same original game, installed wrapper and standalone source self-test. Other local tests were running. Times include process startup and exit.",
+  "runs": [
+    {
+      "commit": "dcdce48ad3849742c203d7aff431c28ff4ae640a",
+      "compiled_source_reuse": true,
+      "one_build_per_action": false,
+      "prepare_seconds": 410.8106361,
+      "launcher_sha256": "c3c0eb711085ed68d0fbccc18533b6226082eac682211db50d1bfcdae10651a0",
+      "selftest_sha256": "e78a7c625198ee53d3915c1f6f7952f55e90522b001cbf2b00237c17be13d12c",
+      "deployment_manifest_sha256": "e258f5ccbd7910e24579ea6acd2a34c3de9b6602d3a42c548b69a407c650a8e4"
+    },
+    {
+      "commit": "a3241ddb2905bfc233a6113a81e54526ffe84474",
+      "compiled_source_reuse": true,
+      "one_build_per_action": true,
+      "prepare_seconds": 169.6731926,
+      "launcher_sha256": "f89421a626642ed389cff53c095ebc83cc0c6077cbff528891da0ef1fc69b5a7",
+      "selftest_sha256": "e78a7c625198ee53d3915c1f6f7952f55e90522b001cbf2b00237c17be13d12c",
+      "deployment_manifest_sha256": "8386ad624deb334b1c5f57183ecd059716c3df9a932575e4cdb73fb6dd5f9907"
+    }
+  ],
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "artifacts": {
+    "clash95_hd_1920x1080.exe": "8577d1b6e322c733ed1b14cdf8f8e2e04701dbab410528c9e01100c941c7708e",
+    "clash95_hd_1920x1080.candidate.json": "66b1b7e75bf0778e9f32c2030391b91c48d65e33f0373f12c2624964634ae4d2",
+    "clash95_hd_1920x1080.cdb": "5665f3eab221e7928fb1b858b3fe2506237bc0f8df5a70ea23a62555ffec6d9a",
+    "ddraw.dll": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+    "dxcfg.ini": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb"
+  },
+  "limits": "This comparison measures Prepare only. A separate verification reconstructs the candidate again. Changing issuer source changes metadata, so earlier preparations can require a new output directory. Neither package ran a game during this check.",
+  "stable_promotion": false
+}
