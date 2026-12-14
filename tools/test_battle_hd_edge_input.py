@@ -28,7 +28,8 @@ from src.patcher import battle_hd_complete_slot_cursor as previous_slot_cursor
 from src.patcher import battle_hd_complete_camera as previous_camera
 from src.patcher import battle_hd_complete_map_pointer as previous_pointer
 from src.patcher import battle_hd_complete_south as previous_south
-from src.patcher import battle_hd_complete_focus as current_tactical
+from src.patcher import battle_hd_complete_focus as previous_focus
+from src.patcher import battle_hd_complete_group_preview as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -49,6 +50,8 @@ class BattleSelection(unittest.TestCase):
                 army = run.build_plan(run.parse_args(["--stage", previous_army.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 polished = run.build_plan(run.parse_args(["--stage", previous_polish.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                focus = run.build_plan(run.parse_args(["--stage", previous_focus.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 south = run.build_plan(run.parse_args(["--stage", previous_south.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -108,6 +111,13 @@ class BattleSelection(unittest.TestCase):
                          previous_polish.build_candidate)
         self.assertIn("cursor fragment", run.multires.profile_layout("completehd", polished.stage)[2])
         self.assertNotIn("cursor fragment", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertEqual(focus.candidate_dir.relative_to(focus.candidates_root).parts,
+                         ("battle", previous_focus.REVISION, "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(focus).recipe_revision, previous_focus.REVISION)
+        self.assertEqual(run.multires._builder("completehd", focus.stage).build_candidate,
+                         previous_focus.build_candidate)
+        self.assertIn("Temporary group", run.multires.profile_layout("completehd", focus.stage)[2])
+        self.assertNotIn("Temporary group", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertEqual(south.candidate_dir.relative_to(south.candidates_root).parts,
                          ("battle", previous_south.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(south).recipe_revision, previous_south.REVISION)
