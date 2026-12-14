@@ -1,0 +1,117 @@
+{
+  "schema": "clash_hd_1080_focus_virtual_evidence_v1",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-validation",
+  "revision": "complete_hd_tactical_map_focus_1080_v1",
+  "candidate_sha256": "8e9f9f0fadeb2ba25a10b2d6c7c833a3f1bbf3a0c5c3a3169a0629a7ef2e6d2f",
+  "probe_sha256": "11f26f5a446ed5227ed8a9a3667bec851bde8833642d633c07df6d5e32b9cf5d",
+  "predecessor_sha256": "325fb0e7e1efd09c2d9c7d36c4db0705a6144b8d3aa68e19d369028a2de462d5",
+  "patch_records_replayed": 14391,
+  "source_files": 121,
+  "method": "Wine on private Xvfb with audio disabled, isolated saves, virtual XTest input, window captures and read-only camera samples.",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "session": {
+    "result_sha256": "cc6fd644ff535ff243f257ebb2217f5ef22fc81e8087318244dd6c2f37316f06",
+    "input_log_sha256": "5f2a23fcb3aa4064592a9f2776a1625f05acfb1a36e7c03f17d5b604908fc702",
+    "pngs": 127,
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "capture_checks": {
+    "tear_suspects": 0,
+    "matching_ordinary_map_frames": 80,
+    "comparison": "Four edges outside the variable status text plus six command cells. Dialogs, AI turns and pointer overlaps need separate inspection."
+  },
+  "map_frames_sha256": {
+    "edge-map-b": "bc067a2006c8d27db12f533fad6d2158a7f5871fa21cb0530da15ca97bb174fb",
+    "castle-details-a": "ddb5afa834e101dbab832be1d8e982a0105161f15a54d8326083b8dc9d315a39",
+    "castle-details-b": "ddb5afa834e101dbab832be1d8e982a0105161f15a54d8326083b8dc9d315a39",
+    "castle-after": "8a43f6401561bc968b3a6b9edd1d7837948172817cf05832ce2abb6b1986415c",
+    "fifty-center-b": "a15c93dea99030403c393739c7cc81eca6756bf182b7bace42216ae1df6e6553",
+    "fifty-northwest-b": "7c371f9724520035cc1be9d0982f21fe0f01a684afd82b37c6517d07f326f2d3",
+    "fifty-southeast-b": "2eedcc7394a9b70889261ec37ecd6c8bfcc50e0c619e36c976be1edaf7ed10df",
+    "fifty-repeat-b": "55a3bf63227fae924f0c632bb209aa96b3deec6a6003e162656523616174711b",
+    "one-inland-b": "87b45c4685b3c30d0e90e25fca187817bb5a4f672f8573a8ca83ac70c209b2d9",
+    "army-selected-b": "7c0de3dabd3a122d458f9390d726c8909b0d9fd6e0c94881de57244864f2322f",
+    "first-card-b": "e448dae7c6dbd21613410d6b98bef3a8788e358d992312f815b9870b1d3d9496",
+    "second-card-b": "cd97d2223a4a741e1a19066119bfa718f52cf17c1386980d3693a2f1bdc66aab",
+    "third-card-b": "999d6e886b60b23d7dfd3203f8bac24ed48d51dc9b0ffe7c555d6d76e3dd936d",
+    "fourth-card-b": "90a3889d4771af239f3c9e454d6ba3554dad6703735930e98eef091b85c907be",
+    "army-south-b": "0d820d55ff618e7509d4748fec1e12f11cab91773f445d6a742b9b98db8fcd7b",
+    "army-still-b": "0d820d55ff618e7509d4748fec1e12f11cab91773f445d6a742b9b98db8fcd7b",
+    "army-restored": "0d820d55ff618e7509d4748fec1e12f11cab91773f445d6a742b9b98db8fcd7b",
+    "army-minimap-focus-b": "8b28100de907f275fd9609f01ac6eb45c86138f7981ce69092086740ddec2d65",
+    "user-scene-b": "09170abfa653c567f977decc1f7515efa1309c1751e69f6328fb20fa80be5626",
+    "day-two-center-b": "7dc1988fdec03c60581f84b0a25c920070d8ae22f7c3f17beafeeeac98f271b6"
+  },
+  "cameras": {
+    "army-minimap-focus": [
+      51,
+      24
+    ],
+    "army-restored": [
+      35,
+      84
+    ],
+    "army-south": [
+      35,
+      84
+    ],
+    "fifty-center": [
+      10,
+      17
+    ],
+    "fifty-northwest": [
+      0,
+      0
+    ],
+    "fifty-repeat": [
+      21,
+      34
+    ],
+    "fifty-southeast": [
+      21,
+      34
+    ],
+    "inland-single": [
+      21,
+      34
+    ],
+    "one-inland": [
+      21,
+      33
+    ],
+    "user": [
+      51,
+      23
+    ]
+  },
+  "details": {
+    "castle_origin": [
+      1584,
+      701
+    ],
+    "portrait_origins": [
+      [
+        80,
+        884
+      ],
+      [
+        116,
+        884
+      ],
+      [
+        156,
+        884
+      ],
+      [
+        196,
+        884
+      ]
+    ],
+    "southern_edge": "One wood frame. The final 24 pixels outside the world use the fog transition.",
+    "day_two_player_return": true
+  },
+  "limits": "Unselected group previews still changed the frame in this build. No physical input, tactical tooltip runtime, campaign coverage or stable promotion claim."
+}
