@@ -139,13 +139,16 @@ class SmallWorldEngineTests(unittest.TestCase):
                        and 'HARNESS_CONTEXT before=014c after=014c' in log)
             actual = re.search(r'^HARNESS_BEGIN base=([0-9a-f]+)', log, re.M)
             relocated = bool(actual and int(actual.group(1), 16) != tool.pe.inspect_pe(image).image_base)
-            item.update(expected_acceptance=EXPECTED.get(label), observed_acceptance=accepted,
+            item.update(expected_acceptance=EXPECTED.get(label) if label != 'fixed-block' else None,
+                        observed_acceptance=accepted if label != 'fixed-block' else None,
                         observed_rejection=rejected, expected_final_marker=marker if label != 'fixed-block' else None,
                         expected_block_marker='CSW_BLOCK_OK' if label == 'fixed-block' else None,
+                        observed_block_program=accepted if label == 'fixed-block' else None,
                         paused_unchanged_receipt=receipt,
                         actual_relocation_verified=relocated if label == 'aslr' else None,
                         added_helper_highlow_rvas=metadata['relocation_contract']['added_rvas'],
-                        probe_required_chunks=facts['required_chunks'],
+                        probe_required_chunks=facts['required_chunks'] if label != 'fixed-block' else None,
+                        block_program_commands=3 if label == 'fixed-block' else None,
                         passed=(label in EXPECTED and item.get('status') == 'completed'
                                 and item.get('raw_retention_complete') is True
                                 and engine.phase_receipt(log) and item['returncode'] == 0 and receipt
