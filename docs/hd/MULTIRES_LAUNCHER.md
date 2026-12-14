@@ -7,7 +7,7 @@ Modal Widgets. Its `hd_multires_v1` successors cover every preset above native
 combinations. The first batch was 1920x1080, 2560x1440 and 3840x2160; the
 second added the other five presets. The 800x600 cells keep their own recipes.
 Every new combination remains **experimental**. Classic 800x600 remains the
-stable default.
+stable reference. The launcher opens in HD at 1920×1080 by default.
 
 Below the 1144-pixel wide-menu width, the Classic predecessor has no RX
 extension section. Classic 1024x768 therefore adds its own `.hdcode` section
@@ -15,23 +15,20 @@ for the bounded map code instead of extending an existing tail.
 
 ## Using the launcher
 
-Open `ClashHDLauncher.exe`, select the installed game, renderer and resolution,
-then choose **Create HD exe**. **Play** starts the prepared copy. Preparation
+Open `ClashHDLauncher.exe` and choose **Create HD exe** to prepare the current
+resolution. The first run selects 1920×1080 with expanded tactical battles. **Play** starts the prepared copy. Preparation
 does not start the game or overwrite the original executable. The standalone
 launcher needs neither Python nor a repository checkout; it contains no game,
 wrapper DLL, game assets or saves.
 
 The supported original SHA-256 remains
 `500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae`.
-Generated candidates are isolated under
-`C:/ClashTests/launcher/multires/hd_multires_v1/<profile>/<resolution>/`.
-The GUI remembers its selected profile and each profile's resolution separately.
-**Use experimental HD repairs** selects the latest guarded minimap and castle
-repairs for that profile. Its output uses a separate directory for each recipe
-revision. The [launcher guide](LAUNCHER.md#complete-hd-validation-profile)
-lists the revisions and the command-line options.
-The historical Classic setting and the Classic default for headless commands
-are preserved. An explicit `--profile` overrides the remembered GUI profile.
+The launcher remembers one HD resolution. All ten named sizes are available,
+plus supported custom sizes. The [launcher guide](LAUNCHER.md#one-hd-setup)
+lists the build for each size. Expanded battles use a separate
+`battle/<revision>/<resolution>/` directory under the selected output root.
+The four underlying profiles remain available through explicit command-line
+options. Their original preferences are preserved independently.
 
 The existing source CLI uses the same recipe registry:
 
@@ -585,8 +582,9 @@ ClashHDLauncher.exe --package-selftest C:/ClashTests/package-selftest.json
 
 The headless self-test checks 32 standard HD selections, the 32 earlier repair
 selections, the 32 latest repair selections, the Classic and Framed 1280×720
-tactical options, and the Framed 1920×1080 tactical option. It verifies the bundled sources, the Classic 800×600 default and 32
-settings round trips in temporary files. The build
+tactical options, and the Framed and Complete HD 1920×1080 tactical options.
+It verifies the bundled sources, the 1920×1080 automatic selection, the
+Classic 800×600 reference and 32 settings round trips in temporary files. The build
 checks its inputs before and after compilation. Any packaged-source change
 requires a new executable and clean-folder verification.
 

@@ -66,10 +66,18 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Unified launcher on 2026-12-14
+
+Starting the launcher without a profile picks **1920×1080** on first use,
+then remembers one HD resolution. The 1080p selection uses the latest
+Complete HD tactical stage. See the [resolution table](LAUNCHER.md#one-hd-setup).
+The old command-line switches still select exact profiles and validation stages.
+Use `--profile classic --resolution 800x600` for the protected reference.
+GUI defaults do not change the patcher default or qualify an experimental stage.
+
 ## Southern map edge at 1920×1080 on 2026-12-14
 
-Complete HD with the expanded tactical option now selects validation
-build `325fb0e7`. A 29×16 view leaves 24 pixels past the final world row
+The 1080p launcher selection uses experimental build `325fb0e7`. A 29×16 view leaves 24 pixels past the final world row
 at maximum south scroll. The game still clears out-of-world cells first.
 After the existing map composition guard succeeds, the new adapter uses
 a strip from the loaded right frame to finish that area before army and
@@ -87,8 +95,7 @@ minimap tile places it at the camera origin. See the
 
 ## Centered map and army input at 1920×1080 on 2026-12-13
 
-Choose **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**
-for validation build `b57ce3cc`. It restores the center tile of the original
+The previous validation build `b57ce3cc` restores the center tile of the original
 9×7 view at tile (14, 8) within 29×16 full tiles. This puts the focus at
 (960, 560). Map boundaries can prevent centering. Only the player camera
 record gets the inverse adjustment on Save and End Turn. The game has no
