@@ -1,0 +1,171 @@
+{
+  "schema": "clash_hd_overlays_and_turn_1080_v1",
+  "date": "2026-12-12",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "selection": "Expanded tactical battle",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "config_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+  "method": "Wine 9, private Xvfb, installed GOG wrapper, XTest input, isolated saves, disabled audio, game-window PNGs and read-only turn samples",
+  "builds": {
+    "d965928b": {
+      "source_commit": "f289868e9ae294f70d4ab407758a979d1b57d7db",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-validation",
+      "recipe": "complete_hd_tactical_polish_1080_v1",
+      "candidate_sha256": "d965928b64b941e8e3e2d8211fd31efd338fd6378a593f4cc14e521b1a37a660",
+      "probe_sha256": "b29087807896d749ec8dcf9675763903381931f035b3d111f730f2566c6cf6e8",
+      "checked_edits": 190,
+      "standalone_virtual_session": true,
+      "launcher_sha256": "07e6402e5802031ae6aef66410d1107950cd8e0b7a70731c5b5400e3bb05ff4e",
+      "selftest_sha256": "b9e6992d432ac2f506ff12f0c49f6a68dab04eb9628aa234a1c14ff3a2aec6c5",
+      "deployment_manifest_sha256": "a5de9ccd9faa44ba1f2a3d8562496cb80dcc204a9cdacb4d279616e8057e41e5"
+    },
+    "aff25317": {
+      "source_commit": "ed8ca2ba332e8404bde43d72a03052294365a418",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-validation",
+      "recipe": "complete_hd_tactical_cursor_1080_v1",
+      "candidate_sha256": "aff253172aa03165ee193bb45b51cf6857a3bc567bfbdff0b926502513dc2e78",
+      "probe_sha256": "07e360ccb805ec6e1ae4155bfdc8470057533390f16a88343ba3593e06513240",
+      "checked_edits": 18,
+      "standalone_virtual_session": false
+    },
+    "117b7e08": {
+      "source_commit": "3f59724b05c4b5e555d860e1d7d4642fc267c4b3",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-validation",
+      "recipe": "complete_hd_tactical_ai_present_1080_v1",
+      "candidate_sha256": "117b7e08f70cb4d956c971f64b99a9652ea12b9e56ef395e63457f00ca75fbd2",
+      "probe_sha256": "ffa9bab97642a1a556ba9d13a11e94c4da923254d212e9763f3341c11652f2f5",
+      "checked_edits": 3,
+      "standalone_virtual_session": true,
+      "launcher_sha256": "a15a82036dfab18cd5ff3d220242873b1197aa2183525b1348b334c01767e932",
+      "selftest_sha256": "75046b1da3028f47c2610d8554350e03e06c01d0a964baa8312bba6468cc2841",
+      "deployment_manifest_sha256": "946936172efadd2c288ceb9a0c9fa40b44869ecf2fe438bd8a41905b68fec41d"
+    }
+  },
+  "sessions": [
+    {
+      "candidate_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+      "frame_count": 89,
+      "prefix_closed": true,
+      "original_and_live_saves_unchanged": true,
+      "result_sha256": "9f8e877c1e87b0de143c84a591f50e3abebc64d0dca29c924da133b2e6a6dea5",
+      "input_sha256": "2a7c3ef4153b0c73ab10071551355ffb865960cf79679e74d71384a23d4c58a6"
+    },
+    {
+      "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "frame_count": 29,
+      "prefix_closed": true,
+      "original_and_live_saves_unchanged": true,
+      "result_sha256": "4ef531217661745dc45f4db6027013bd318df3ca1a55889e948eeb4e2e4cfbb0",
+      "input_sha256": "ebec54eb4b2c1e1dde9989ff2ca300768b75e9cf597dbb38cca559df29194fe6"
+    },
+    {
+      "candidate_sha256": "d965928b64b941e8e3e2d8211fd31efd338fd6378a593f4cc14e521b1a37a660",
+      "frame_count": 73,
+      "prefix_closed": true,
+      "original_and_live_saves_unchanged": true,
+      "result_sha256": "43da4f5172da3f0a783add3de0b8c53e7b71e6c53e375a602c95604403762f62",
+      "input_sha256": "4abca5f5112aa16fdbae260ce3fae428086eb5c38f2aa18d2893d385670f44b3"
+    },
+    {
+      "candidate_sha256": "117b7e08f70cb4d956c971f64b99a9652ea12b9e56ef395e63457f00ca75fbd2",
+      "frame_count": 122,
+      "prefix_closed": true,
+      "original_and_live_saves_unchanged": true,
+      "result_sha256": "0e7eb8c94531f7bc7178f82e3824310c7c77c8ffe394291771e58f60206c5a18",
+      "input_sha256": "5a578a5c92ccedd8f9f8162fc0ac387c2d785f3bb9e0469b36ed9a00035f7ea2"
+    }
+  ],
+  "controls": {
+    "comparisons_543240de_to_d965928b": 26,
+    "comparison_sha256": "5b17c2372168aa0122b5012149d61bdb9eee54b17f7cc15656521e1f414c9ca0",
+    "centered_canvas_xywh": [
+      640,
+      300,
+      640,
+      480
+    ],
+    "observed": [
+      "Options in menu and game",
+      "cancel quit",
+      "Court",
+      "Barracks and Recruit",
+      "Light Infantry selection",
+      "Hospital and Workshop Back",
+      "Build and submenu"
+    ],
+    "tear_review": "Court raised a full-frame heuristic flag. Consecutive captures of that scene were identical in each run."
+  },
+  "latest_checks": {
+    "comparison_sha256": "ba6ac618394ea95a8eff0050a44846b243fe7ae2ea81b751025efeae45ef2095",
+    "comparison_rows": 21,
+    "audited_frames": 38,
+    "audited_tear_suspects": 0,
+    "stale_options_pixels_after_moving_cursor": {
+      "d965928b": 682,
+      "117b7e08": 0
+    },
+    "player_map_after_options_and_castle": {
+      "matching_edges": 4,
+      "matching_commands": 6,
+      "footer_masked": true
+    },
+    "right_click_open_and_release": [
+      "Treasury",
+      "Peasants population"
+    ],
+    "castle_attack_retail_to_hd": {
+      "offset_xy": [
+        640,
+        300
+      ],
+      "matching_regions": [
+        "question",
+        "choices",
+        "left army",
+        "right army"
+      ],
+      "different_pixels": 0
+    },
+    "observed": [
+      "End Turn",
+      "Wildlands banner",
+      "castle Auto",
+      "army Lead",
+      "Heavy Infantry and enemy details",
+      "Next",
+      "retreat confirmation and outcome",
+      "return to AI map",
+      "two more Auto decisions"
+    ]
+  },
+  "slot_8_day_1": {
+    "d965928b": {
+      "league1_unchanged_rule_samples": 21,
+      "observed_span_seconds": 332.941
+    },
+    "117b7e08": {
+      "pre_turn_to_first_wildlands_sample_seconds": 17.067,
+      "last_sample": {
+        "elapsed_seconds": 1161.352,
+        "day": 1,
+        "player": 4
+      }
+    },
+    "day_2_observed": false,
+    "limits": "Samples include pauses at interactive decisions. They measure neither total AI cost nor a typical turn duration."
+  },
+  "cpu_fixture": {
+    "primary_copies_before": 83,
+    "primary_copies_after": 1,
+    "tile_draws_each": 83,
+    "hud_updates_each": 83,
+    "polls_each": 34,
+    "timer_reads_each": 5,
+    "limits": "Emulated pathfinding redraw with stubbed graphics and timing."
+  },
+  "manual_windows_input": false,
+  "stable_promotion": false,
+  "limits": "The intermediate cursor build was verified by byte checks. Its controls were exercised on the subsequent AI build. The virtual session does not qualify every battle size, repeated days, low morale or a full campaign."
+}

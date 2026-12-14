@@ -66,9 +66,32 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Complete HD castle controls and computer turns at 1920×1080 on 2026-12-12
+
+**Expanded tactical battle** selects the validation build `117b7e08`.
+Options, confirmations, Court, Barracks, Recruit and castle menus use
+the centered artwork and matching click targets. The map redraw after
+Options restores its frame, all six command buttons and the pixels beneath
+the pointer. Castle and Peasants help opens by the right-clicked label.
+
+During pathfinding the game can refresh dozens of animated tiles in one
+pass. The HD presenter now copies their combined rectangle once, with the
+original draws, timers, message polls and AI logic intact. A private muted
+test on slot 8 reached Wildlands within 18 seconds of the pre-turn sample.
+The previous overlay build still showed League1 after five minutes.
+These are samples from one save. They do not predict every turn duration.
+
+On the same run, a castle attack resolved with Auto. The next army battle
+opened the centered unit details and returned to the computer turn after
+retreat. Wildlands continued moving after four attacks. The bounded
+session ended on day 1. Check the return of player control on day 2.
+The packaged launcher reproduced the executable and probe.
+Keep the original game and raw sessions local. The stable stage is unchanged.
+[Verification results](../../reports/completehd-overlays-1080-20261212.json)
+
 ## Complete HD army footer at 1920×1080 on 2026-12-12
 
-**Expanded tactical battle** now builds `543240de`. The original game saves
+**Expanded tactical battle** previously built `543240de`. The original game saves
 a textured background before drawing a caption. HD captured a blank primary
 surface instead. The four map callers now read the validated frame in
 memory. The army AP meter and its cursor bounds move with the caption.
@@ -76,8 +99,8 @@ memory. The army AP meter and its cursor bounds move with the caption.
 Two muted original 640×480 sessions and one muted HD session used the same
 isolated saves. All 4,860 footer pixels matched in 17 comparisons, including
 full and partial AP, terrain, and returns from Wolveshir and an army battle.
-The standalone launcher reproduced the candidate and probe. Building attacks,
-low morale and physical Windows input remain unverified. The stable stage
+The standalone launcher reproduced the candidate and probe. These comparisons
+exclude building attacks, low morale and physical Windows input. The stable stage
 is unchanged. [Comparison results](../../reports/completehd-army-footer-20261212.json)
 
 ## Centered Complete HD at 1920×1080 on 2026-12-12
