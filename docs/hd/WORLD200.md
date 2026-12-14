@@ -463,7 +463,7 @@ and evidence requirements.
 The original-bound supplemental inventory can be reproduced with GNU Binutils:
 
 ```powershell
-python -B tools/audit_world200_transition_callers.py --original C:\\Clash\\clash95.exe
+python -B tools/audit_world200_transition_callers.py --original C:\Clash\clash95.exe
 ```
 
 The [retained direct-call report](../../reports/world200-transition-callers-20261214.json)
