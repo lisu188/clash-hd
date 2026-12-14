@@ -75,7 +75,8 @@ places a clicked tile at (14, 8) within the 29×16 view when bounds allow.
 Map portrait and building details follow the right click. The same
 placement code covers the tactical unit and wall callers.
 
-The muted virtual replay verified both minimap scales, four portrait
+The [muted virtual replay](../../reports/completehd-focus-1080-20261214.json)
+verified both minimap scales, four portrait
 panels, a castle panel and the southern edge. Holding right-click over an
 unselected group still omits its temporary portrait row and changes the
 frame until release. Treat that path separately from a selected portrait.
