@@ -78,6 +78,17 @@ and redraws the map. The protected patcher stage remains unchanged.
 Seven muted virtual holds covered friendly and foreign groups, with and
 without a selection, and placement near the bottom and right edges.
 All seven had identical consecutive held frames and intact action buttons.
+
+On the [same build](../../reports/completehd-armies-1080-20261214.json),
+a move exposed 12 more tiles. After saving and reloading, five views
+covered all 173 explored tiles and agreed with the minimap. No previously
+explored tile was lost. This does not establish enemy visibility or fog
+edge artwork. For a first-player 100×100 save with no selected group,
+an open minimap and a pointer parked off the HUD, pass the **live** camera
+origin and pointer coordinates to the local audit. For example, run
+`python -B tools/completehd_fog_audit.py SAVE FRAME --camera 51 24 --pointer 920 580`.
+Use the camera for that frame, since panning changes the origin.
+
 The [prior `8e9f9f0f` replay](../../reports/completehd-focus-1080-20261214.json)
 verified both minimap scales, four portrait panels, a castle panel and the
 southern edge. Its group previews still damaged the frame during a hold.

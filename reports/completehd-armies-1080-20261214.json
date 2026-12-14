@@ -1,0 +1,173 @@
+{
+  "schema": "clash_hd_1080_group_preview_virtual_evidence_v1",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-validation",
+  "revision": "complete_hd_tactical_group_preview_1080_v1",
+  "candidate_sha256": "b0d7be61fb18c1fd9fa7b0527404853ba437bab5d1291ea6bad9be531db8b781",
+  "probe_sha256": "c01891f91c08f281162b9d0e2ff4b148eddaf108eb6ac144fa39403f8fe5cb5c",
+  "predecessor_sha256": "8e9f9f0fadeb2ba25a10b2d6c7c833a3f1bbf3a0c5c3a3169a0629a7ef2e6d2f",
+  "patch_records_replayed": 14393,
+  "source_files": 123,
+  "method": "Wine on private Xvfb with audio disabled, isolated saves, virtual XTest input, window captures and read-only camera samples.",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "session": {
+    "result_sha256": "ebb38a313071884dc83a521d608b37df1a4d65fe1a39fc4e69822db017513bd1",
+    "input_log_sha256": "88130b09fb7064abde6429366e73c12ba2c7221505d2784bba017bd5951b7c46",
+    "pngs": 139,
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "capture_checks": {
+    "tear_suspects": 0,
+    "matching_ordinary_map_frames": 100,
+    "comparison": "Four edges outside the variable status text plus six command cells. Dialogs, AI turns and pointer overlaps need separate inspection."
+  },
+  "map_frames_sha256": {
+    "group-preview-b": "e4cd0721a0fa828f2b5b85a89f746ac16b82b30615391560162bfde85a137b05",
+    "foreign-stack-b": "026d0bdfecd16ac722037de56d67c5a9268ece655a4d9ce345ec24629b795576",
+    "same-stack-b": "1d6f986f70741e825c68e70bb9b8c26c72afebfcc034e81869a503205eae7156",
+    "other-while-selected-b": "a6306370cab1ec9cd91f5d841ffe73dadc9826c839f6c25b2d0a17772716501f",
+    "edge-own-b": "ced9b63c518242df2c503afa2519f93c7bf9e69e110ea8439ca3f038a74aad9b",
+    "edge-other-b": "2007c4205900883352c5c9f91406b459a99fba86b969392e9d8f7cd2931afdb2",
+    "corner-stack-b": "29e44f4eccf5ec7fc575d32c17aa0000fbc25a08bd626e91c2a3b628b629a21b",
+    "army-selected-b": "b167c5f8625a774457ac38062f85af1d79312ef2178203a4f0a4cfe6d1eba206",
+    "first-card-b": "30d7edb22ce256bc885ab2efa6cf37b52f2195a14d47bf9b8241512a23c1ae68",
+    "second-card-b": "fa754db20444b27fd5b9c3b31b5e41a4cea62211d02d06474d5a08e3d94f5e44",
+    "day-one-stack-b": "57778edec619395d00c0db15a695bb112f67a1cdfe859c801ecddb8f74c595ed",
+    "pre-move-b": "9bc01b5748d45f3769d40851eda70d5686520198fa0a547f2cbf8297f7438c9c",
+    "move-ready-b": "1d4562899a3da32067a08ef320050b97b746aea748b391bce5902b1e71180a06",
+    "after-move-back-b": "57d7bc458c7e9e44eb19518637ae1d6a6a7eebe08811f5881efbf8a62c1efb8c",
+    "fog-loaded-b": "7720c2e6c1f8f95a42e3e6c0cb5b029ffcdf2f61b237d6a5622712510e99d2a7",
+    "reload-west-b": "f9f4e8fb0927ef39916a58cdc5399f46218c0f58d47236e8a67242ffed311559",
+    "reload-east-b": "3fc058e5fa7a98df8eea07d254efaef618b9b6d575b4b6c2fd768aabed926d17",
+    "reload-unexplored-b": "731fcb556505f90eb22a5625ceb33160cf435ea78ed052ec5cca19f5fa2677d4",
+    "reload-back-b": "cfbe8e6b3d8fa3f3d1bc4750e98b54128cb75567956260ce984e622ae98bda3a"
+  },
+  "inspection": {
+    "consecutive_identical_holds": [
+      "group-preview-b",
+      "foreign-stack-b",
+      "same-stack-b",
+      "other-while-selected-b",
+      "edge-own-b",
+      "edge-other-b",
+      "corner-stack-b"
+    ],
+    "comparison": "The 153x64 interior of the friendly four-unit row matched the original at 640x480. The bottom two pixels of height were excluded where the original meets its frame.",
+    "original_frame_sha256": "60ac93b9eac11a7aedc4dcab2406a21b46142aff83a8edd823ec8ca006263079",
+    "mismatched_interior_pixels": 0
+  },
+  "exploration": {
+    "player_index": 0,
+    "map_size": [
+      100,
+      100
+    ],
+    "before_move": 161,
+    "after_reload": 173,
+    "lost": 0,
+    "unique_checked_after_reload": 173,
+    "dark_observations": 1837,
+    "boundary_observations_excluded": 140,
+    "changed_private_files": 1,
+    "frames": [
+      {
+        "passed": true,
+        "camera": [
+          51,
+          24
+        ],
+        "explored": 173,
+        "minimap_mismatches": 0,
+        "explored_checked": 75,
+        "dark_checked": 330,
+        "boundary_skipped": 40,
+        "missing": [],
+        "leaks": [],
+        "frame": "fog-loaded-b",
+        "pointer": [
+          965,
+          675
+        ]
+      },
+      {
+        "passed": true,
+        "camera": [
+          33,
+          28
+        ],
+        "explored": 173,
+        "minimap_mismatches": 0,
+        "explored_checked": 49,
+        "dark_checked": 359,
+        "boundary_skipped": 37,
+        "missing": [],
+        "leaks": [],
+        "frame": "reload-west-b",
+        "pointer": [
+          920,
+          580
+        ]
+      },
+      {
+        "passed": true,
+        "camera": [
+          71,
+          8
+        ],
+        "explored": 173,
+        "minimap_mismatches": 0,
+        "explored_checked": 49,
+        "dark_checked": 373,
+        "boundary_skipped": 23,
+        "missing": [],
+        "leaks": [],
+        "frame": "reload-east-b",
+        "pointer": [
+          920,
+          580
+        ]
+      },
+      {
+        "passed": true,
+        "camera": [
+          35,
+          68
+        ],
+        "explored": 173,
+        "minimap_mismatches": 0,
+        "explored_checked": 0,
+        "dark_checked": 445,
+        "boundary_skipped": 0,
+        "missing": [],
+        "leaks": [],
+        "frame": "reload-unexplored-b",
+        "pointer": [
+          920,
+          580
+        ]
+      },
+      {
+        "passed": true,
+        "camera": [
+          51,
+          24
+        ],
+        "explored": 173,
+        "minimap_mismatches": 0,
+        "explored_checked": 75,
+        "dark_checked": 330,
+        "boundary_skipped": 40,
+        "missing": [],
+        "leaks": [],
+        "frame": "reload-back-b",
+        "pointer": [
+          920,
+          580
+        ]
+      }
+    ]
+  },
+  "limits": "Applies to the explored tiles of one saved map with the minimap open. It excludes feathered boundaries, hidden unit visibility and other players. Right-clicking the pre-battle roster produced no label in this build. No physical Windows input or stable promotion claim."
+}
