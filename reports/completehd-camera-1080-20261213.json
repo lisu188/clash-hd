@@ -1,0 +1,130 @@
+{
+  "schema": "clash_hd_map_camera_1080_v1",
+  "date": "2026-12-13",
+  "profile": "completehd",
+  "option": "--battle-hd",
+  "resolution": "1920x1080",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "config_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+  "method": "Wine 9, installed wrapper, private Xvfb, XTest, audio disabled, isolated saves, game-window captures and read-only camera samples.",
+  "camera_predecessor": {
+    "source_commit": "02e56884ed3c7d42562511cfdf846ef367475633",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-validation",
+    "candidate_sha256": "d0f466f26a80695ade4f1f1b391a170bf8dec8be2930071f0c84348b97f6ed26",
+    "probe_sha256": "bd9464e7667e545186f491818de5db5c751a9ba264cf5618e4fe5bf4af69f14a",
+    "result_sha256": "66121e329cf5bd371ee487e74f94197d0aa9a943b19db5dd1fc827f14da9c687",
+    "input_sha256": "962e1ad57aa4b50fdc578742bea2cfdcbd58f9f22fe1ca51498dd683e677753d",
+    "comparison_sha256": "c51aea16a82e1e38bb8ad1a437a51a12e4d4582b177049b2f667c714ab942b67",
+    "frames": 127,
+    "tear_flags": 0,
+    "map_background_four_edges_and_six_commands": 54,
+    "first_day_two_announcement_seconds": 957.5,
+    "after_move_camera": [
+      1,
+      14
+    ],
+    "day_two_terrain": {
+      "pixels": 245760,
+      "matched": 242025,
+      "different": 3735,
+      "percentage": 98.48
+    }
+  },
+  "centered_map": {
+    "source_commit": "c1f47a5703ae212f7125b3f994ab13aaf3a85630",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-validation",
+    "candidate_sha256": "b57ce3ccbe8dcad65d2adf35a1ee924f00a4c9a0c83b6615a167f95931f26e1e",
+    "probe_sha256": "2d91ee1a501c4271c7e86b26fc0466b4804dbf108c7ca5ea05b87f852e3a3b77",
+    "result_sha256": "9b61237bdc9eec18c3dc65da44dc3fae0e8aa279c40305fc141b19fc5cecd549",
+    "input_sha256": "009cdc2b69b36679dfb75683e3129c084683acb56587be46a77a351feabeba55",
+    "comparison_sha256": "666708ec8a989766067c3957f692375db9f1e271596675d3eb356d0318d45359",
+    "frames": 116,
+    "tear_flags": 0,
+    "map_background_four_edges_and_six_commands": 47,
+    "first_day_two_announcement_seconds": 964.8,
+    "after_move_camera": [
+      0,
+      12
+    ],
+    "day_two_terrain": {
+      "pixels": 245760,
+      "matched": 243580,
+      "different": 2180,
+      "percentage": 99.113
+    }
+  },
+  "package": {
+    "launcher_sha256": "3d557c029c3e7909783bb70e737847e410e287c833ea6a00e40e9ae6a4882312",
+    "selftest_sha256": "c60905eca772c23a974ac15089e48690ec772e68b9e8c390ff9c426171b92e58",
+    "preparation_seconds": 165.29,
+    "source_hashes_verified": 116,
+    "prepared_candidate_and_probe_match": true
+  },
+  "camera": {
+    "slot8_native_origin": [
+      61,
+      28
+    ],
+    "slot8_live_origin": [
+      51,
+      23
+    ],
+    "focus_xy": [
+      960,
+      560
+    ],
+    "translated_pixels": [
+      640,
+      320
+    ],
+    "slot0_origin": [
+      0,
+      12
+    ],
+    "slot2_50x50_clamped_origin": [
+      21,
+      34
+    ],
+    "slot2_builds": [
+      "d0f466f2",
+      "b57ce3cc"
+    ],
+    "minimap_pan": [
+      39,
+      34
+    ],
+    "matching_outline_pixels_per_view": 186,
+    "reloaded_from_private_slot6": [
+      51,
+      23
+    ],
+    "day_two_comparison": "Original map (32,16) to (608,464) exclusive, minus 192 by 64 command bar. HD offset (640,320). Includes moving sprites and pointer.",
+    "timing": "From End Turn to the first captured player announcement, including time waiting for three Auto decisions."
+  },
+  "selection": {
+    "group_size": 4,
+    "virtual_click_ms": 140,
+    "sword_pixels": 202,
+    "earlier_clamp": [
+      609,
+      450
+    ],
+    "selected_xy": [
+      1024,
+      687
+    ],
+    "after_one_tile_move_xy": [
+      1088,
+      751
+    ],
+    "movement": "The same short move previously shifted the camera from (0,12) to (1,14).",
+    "computer_banner": "League1, League3 and Wildlands each matched all 12288 original dock pixels in corresponding samples."
+  },
+  "limits": [
+    "The map background check includes dialogs with exposed map controls. Computer banners replace the player commands.",
+    "At the south edge of the 50 by 50 map, 16 full tile rows leave 24 black pixels above the frame to the left of the command bar. Returning inland fills that strip.",
+    "Older HD camera records have no format marker and can shift once when first opened.",
+    "No physical Windows input, campaign signoff, exhaustive animation coverage or stable promotion."
+  ]
+}

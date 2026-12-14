@@ -102,10 +102,19 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
 Select **Complete HD**, **1920×1080** and **Expanded tactical battle + centered controls**.
-Choose **Play** for the experimental build `8577d1b6`. The launcher remembers
+Choose **Play** for the experimental build `b57ce3cc`. The launcher remembers
 your checkbox for the saved size of each supported profile. Changing the
 resolution clears the checkbox. On the command line, specify `--battle-hd`
 to request this option.
+
+Opening a map or returning to your turn puts the original camera's center
+tile near the middle of the expanded view. The camera stops at the map
+edges and keeps the original tile size. You can scroll or use the minimap
+as usual. Choosing a destination inside the visible map keeps the camera
+steady on short moves. The saved position in an older HD save may shift
+once when you first open it here. New saves preserve the current view
+across reloads.
+[Camera and turn checks](../../reports/completehd-camera-1080-20261213.json)
 
 Prepare and Play each build the multiresolution candidate once per action.
 The launcher checks the original, source files and prepared files again
