@@ -456,3 +456,27 @@ separate 50-turn AI stress scenario. Inspect all four frame edges and six map
 action cells. Hidden results do not establish physical input or visible
 composition; visible sessions and stable promotion retain their own approval
 and evidence requirements.
+
+
+## Supplemental direct-call inventory — 14 December 2026
+
+The original-bound supplemental inventory can be reproduced with GNU Binutils:
+
+```powershell
+python -B tools/audit_world200_transition_callers.py --original C:\\Clash\\clash95.exe
+```
+
+The [retained direct-call report](../../reports/world200-transition-callers-20261214.json)
+records 23 direct callers of the full-reset transition at `0044AE90`, six
+callers of player visibility initialization at `0044AD60`, three callers of
+native load reconstruction at `00444490`, and one caller of `Game_Init` at
+`004011A0`. The terrain-only importer at `0044AA70` has no direct CALL
+reference in this disassembly. Its dispatch path therefore remains unresolved;
+zero direct callers is not proof of no callers.
+
+The tool authenticates the original SHA-256 and verifies each reported
+near-CALL relative target against its five instruction bytes. This is a
+supplemental candidate inventory, not a complete call graph: indirect calls,
+jump tables, callbacks and data-driven dispatch are not resolved, and linear
+disassembly can decode embedded data as instructions. Every callsite still
+requires semantic review. No hook is admitted by this report.
