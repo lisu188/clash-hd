@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from importlib.util import find_spec
 import struct
+import sys
 import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.world200 import native_bank as bank
 from src.world200 import native_map_import as importer
