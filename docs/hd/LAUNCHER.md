@@ -133,8 +133,13 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `cb0b96a3`.
+The default 1920×1080 selection prepares experimental build `40283216`.
 The explicit command below prepares the same build.
+
+The bottom frame now shows the original caption background as soon as
+the map opens, even before you point at any terrain. Selecting an army
+still shows its name and remaining action points.
+[First map and turn checks](../../reports/completehd-entry-footer-1080-20261215.json)
 
 When you move an army the game now sends the animated tiles to the
 display together. On the muted virtual test display the same two-tile

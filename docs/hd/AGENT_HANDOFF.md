@@ -66,6 +66,34 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## First 1080p map and consecutive turns on 2026-12-15
+
+The automatic 1080p selection prepares validation build `40283216`.
+The [entry and turn checks](../../reports/completehd-entry-footer-1080-20261215.json)
+cover two paths into the same four-player map. The previous build cleared
+the caption before a terrain label was ready. With no pending briefing,
+the new branch checks the map owner, both surface sizes, their method
+tables and the inclusive bounds before calling the native restore.
+The first and fifth polls each matched the original empty caption across
+all 4,860 pixels. All 4,396 differences from the previous build were
+inside the 314 by 14 interior. The normal hover label still appeared.
+The queued briefing keeps its own restore.
+
+On a muted private Windows desktop the debugger requested End Turn
+three times and acknowledged the three announcements. The original and
+HD builds each ran all nine AI turns. Each day the shared map area,
+commands and minimap outside the camera outlines matched exactly on the
+two back surfaces. The camera remained at (0, 12) and player zero kept
+the same 80 explored cells.
+
+On a separate muted virtual display the installed wrapper reached day
+four through the top menu. Right-clicking cavalry before and after
+selection showed details by the pointer. Both releases cleared them.
+The filesystem guard stopped the run after the move west. All 45 frames
+were retained. These checks cover automated input and private surfaces.
+The new build still needs separate save, battle, endurance and manual
+Windows evidence. The protected stable stage is unchanged.
+
 ## Comparing 1080p turns on 2026-12-15
 
 The [turn comparison](../../reports/completehd-turn-records-1080-20261215.json)
@@ -134,7 +162,7 @@ matched byte for byte. No game code or prior runtime result changed.
 
 ## Army movement at 1920×1080 on 2026-12-15
 
-The automatic 1080p selection prepares validation build `cb0b96a3`.
+Build `cb0b96a3` introduced batched army movement at 1080p.
 Two calls to the animation loop during human movement now use the same
 guarded screen copy as the idle map. The original game still draws the
 tiles, handles input, advances the army and reveals terrain. The extra

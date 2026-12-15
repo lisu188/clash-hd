@@ -20,6 +20,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_MAP_CAPTION_REVISION, BATTLE_COMPLETE_MENU_BACKING_REVISION,
     BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION,
     BATTLE_COMPLETE_WALK_BATCH_REVISION,
+    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
@@ -140,7 +141,8 @@ def _builder(profile, stage=None):
                   BATTLE_COMPLETE_MAP_CAPTION_REVISION: "battle_hd_complete_map_caption",
                   BATTLE_COMPLETE_MENU_BACKING_REVISION: "battle_hd_complete_menu_backing",
                   BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION: "battle_hd_complete_briefing_footer",
-                  BATTLE_COMPLETE_WALK_BATCH_REVISION: "battle_hd_complete_walk_batch"}[expected]
+                  BATTLE_COMPLETE_WALK_BATCH_REVISION: "battle_hd_complete_walk_batch",
+                  BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer"}[expected]
         component = importlib.import_module("src.patcher." + module)
         resolutions = (component.RESOLUTION,) if expected == BATTLE_COMPLETE_LOAD_ROWS_REVISION else component.RESOLUTIONS
         if component.REVISION != expected or component.STAGE != stage or resolutions != (size,):
