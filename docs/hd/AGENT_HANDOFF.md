@@ -1460,7 +1460,12 @@ permission errors may retry only within that request's original absolute
 deadline, with retained-owner and host checks on every iteration. A late valid
 acknowledgment cannot publish a receipt. An acknowledgment read failure during
 an active paused interval immediately revokes its authority; it cannot retry or
-resume from a cached acknowledgment. Portable fixtures cover these paths.
+resume from a cached acknowledgment. An atomic replacement of `request.txt`
+denied with WinError 5 or 32 can retry for up to 250 ms inside the original
+wait. Each retry retains the same request and checks the owner, host and
+control session. Resume publication also requires the same paused
+acknowledgment and an unexpired lease. The client invalidates read authority
+before its first resume attempt. See the [mailbox checks](ORDINARY_MAP_OBSERVATION.md).
 Synthetic CI failures remain historical diagnostics, separate from game input,
 runtime, endurance and promotion evidence.
 
