@@ -250,11 +250,11 @@ class MultiresLauncherTests(unittest.TestCase):
             self.assertIsNone(presets.resolution_info("1920x1080", renderer=profile)["evidence_references"])
 
 
-class PreparedBriefingFooterTests(unittest.TestCase):
+class PreparedWalkBatchTests(unittest.TestCase):
     """The published pin, never a locally recomputed manifest, permits replay."""
 
     def setUp(self):
-        from src.patcher import battle_hd_complete_briefing_footer as recipe
+        from src.patcher import battle_hd_complete_walk_batch as recipe
 
         tmp = tempfile.TemporaryDirectory(prefix="hd-roster-replay-")
         self.addCleanup(tmp.cleanup)
