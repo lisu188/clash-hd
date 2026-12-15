@@ -66,6 +66,30 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Player exploration on map entry at 1920×1080 on 2026-12-15
+
+The [map-entry comparison](../../reports/completehd-entry-fog-1080-20261215.json)
+covers the valley immediately after loading. Both the original and
+`cb0b96a3` retained 160 explored cells for the human player. At
+`0040B680`, the game checks each controller. A zero value calls
+`0040ED70` to reveal all 10,000 cells. This applied to the other four
+players. All 6,500 bytes across the five saved maps matched, including
+the padding bits. Keep enemy detection separate from exploration.
+
+The local CPU test checks the five-player loop at two image bases for
+both builds. It replaces only the redraw call. Run
+`python tools/completehd_fog_entry.py --images ORIGINAL HD` for all 32
+player combinations. Append `--saves INPUT ORIGINAL_RESULT HD_RESULT` to
+compare two immediate saves from the same starting position.
+
+Separate hidden Windows runs forced load and save with audio disabled.
+The HD camera moved from (61, 28) to (51, 23). After alignment, one of
+18 sampled pairs matched all 245,760 shared map pixels. All nine map
+frames matched the four borders, caption background and six commands.
+The DAT files differed at the camera and runtime references. The FAC
+files matched. This evidence does not establish visible Windows play,
+physical input, campaign endurance or promotion.
+
 ## Standalone 1080p preparation on 2026-12-15
 
 The packaged launcher now discovers the shared 84-file source list
