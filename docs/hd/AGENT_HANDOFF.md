@@ -66,9 +66,31 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Army movement at 1920×1080 on 2026-12-15
+
+The automatic 1080p selection prepares validation build `cb0b96a3`.
+Two calls to the animation loop during human movement now use the same
+guarded screen copy as the idle map. The original game still draws the
+tiles, handles input, advances the army and reveals terrain. The extra
+caller checks apply only to this validation stage. Unrecognized calls
+keep the original per-tile behavior.
+
+The [movement checks](../../reports/completehd-walk-batch-1080-20261215.json) timed
+the same two-tile order three times per build on a muted virtual display.
+From the first step to the last reveal, median time fell from 27.01 to
+1.72 seconds. Each run advanced 43 steps and revealed 12 more tiles.
+These timings are specific to this software display.
+
+The strict local save comparison with `398e633f` did not pass. All 128
+unclassified bytes were in the moved army's waypoint storage. Both
+counts were zero. The FAC files matched. After reload the army took a
+new order, moved north and survived a second save and reload. All 173
+explored tiles remained visible across the five first-reload checks.
+Keep the byte discrepancy separate from the gameplay observations.
+
 ## First briefing caption at 1920×1080 on 2026-12-15
 
-The automatic 1080p selection prepares validation build `398e633f`.
+The earlier validation build `398e633f` introduced this behavior.
 The first-day adapter asks the game to restore the saved caption just
 before the queued briefing. It checks the surface and all four bounds.
 Other messages and subsequent hovers keep their existing paths.
