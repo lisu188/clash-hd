@@ -133,8 +133,15 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `398e633f`.
+The default 1920×1080 selection prepares experimental build `cb0b96a3`.
 The explicit command below prepares the same build.
+
+When you move an army the game now sends the animated tiles to the
+display together. On the muted virtual test display the same two-tile
+move took about 1.7 seconds. Your timing will depend on the display and
+wrapper. The earlier stage ending in `-briefingfooter-validation`
+remains available by its full name.
+[Movement and reload checks](../../reports/completehd-walk-batch-1080-20261215.json)
 
 You can open **System** or **Map** at the top and drag away to cancel.
 Closing either menu keeps unexplored terrain dark, including while you
