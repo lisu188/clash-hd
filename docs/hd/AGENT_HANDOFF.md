@@ -66,9 +66,33 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## First-day briefing and map captions at 1920×1080 on 2026-12-15
+
+The automatic 1080p selection now prepares validation build `2e7aec91`.
+A successful minimap move invalidates the last hover coordinate. The
+next terrain hover uses the original delay and visibility rules even
+if the screen position repeats. While over the minimap the previous
+label can remain. The first-day prompt waits until the initial map
+redraw. Its pending request is cleared before display and checked
+against the current game, mission and day.
+
+On a private muted display, two Mission 6 loads from different maps
+matched the original briefing text area and all six buttons. Both
+matched the four frame edges and the same lower 24 rows of terrain
+before and after dismissal. The coordinate labels coincide with 68
+of the 71 high-contrast rows on each briefing. The full-screen tear
+warning remains recorded. The three minimap edge views passed.
+
+The [map and briefing checks](../../reports/completehd-map-caption-1080-20261215.json)
+include both hover directions and twenty short minimap presses.
+After moving and reloading, five views covered all 173 explored
+tiles. Windows checks cover the package and initial loaded image.
+Gameplay used private Xvfb with virtual input. Physical input, Windows
+gameplay and promotion remain separate.
+
 ## Minimap presses at 1920×1080 on 2026-12-15
 
-The automatic 1080p selection prepares validation build `66c48831`.
+The earlier validation build `66c48831` introduced this behavior.
 The human map loop now combines the final primary copies for one
 animation pass. It still draws the original tiles and calls the original
 input polls. The selected army, current player, camera, minimap and
