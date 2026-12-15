@@ -128,7 +128,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `b0d7be61`.
+The default 1920×1080 selection prepares experimental build `d4aa163d`.
 The explicit command below prepares the same build.
 
 Opening a map or returning to your turn puts the original camera's center
@@ -146,8 +146,14 @@ mouse button over an army on the map to see its portraits beside the
 pointer. Release to dismiss the preview. Left-click still selects an
 army and puts its portraits at the bottom left. Right-click a portrait
 or building for details. Each panel flips inward when it needs space
-and stays clear of the command buttons. The earlier stage ending in
-`-pointer-south-mapfocus-validation` remains selectable by its exact name.
+and stays clear of the command buttons.
+
+At the **Lead troops** or **Auto** prompt, hold the right mouse button
+over a portrait in either army. A dark label below the portrait shows
+the name and leaves its strength visible if the game displays it.
+Release to hide the label. Left-click a button to choose how to fight.
+The previous stage ending in `-mapfocus-grouppreview-validation` remains
+selectable by its exact name.
 
 Prepare and Play each build the multiresolution candidate once per action.
 The launcher checks the original, source files and prepared files again
