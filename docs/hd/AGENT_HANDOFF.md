@@ -66,6 +66,34 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Comparing 1080p turns on 2026-12-15
+
+The [turn comparison](../../reports/completehd-turn-records-1080-20261215.json)
+covers two different maps with the original and `cb0b96a3`. Both ran on
+a muted private Windows desktop. The debugger requested one end turn on
+the smaller map. All three native AI turns completed and player zero
+returned on day two. The lower-right banner matched the original, then
+all six commands returned. At all three samples the same 2,324 of
+199,964 aligned map pixels were black. The minimap matched outside the
+two differently sized camera rectangles.
+
+The valley test in this report forced five advances and skipped the AI.
+All 6,500 exploration bytes matched before and after the day change.
+The two final DATs still differ at 13,150 bytes. The strict comparison
+flags 12,462. Of these, 12,272 vary only in bits left in the temporary
+unit records by the native copy at `004115E0`. Another 44 combine those
+bits with a dragon animation phase. Two camera bytes and 144 town and
+player event bytes also differ. Independent random outcomes can change
+gameplay. The FAC files matched. Keep the strict comparison unchanged.
+
+Run `python tools/completehd_turn_records.py --images ORIGINAL HD` with
+local images for the ten synthetic rosters. Append
+`--saves ORIGINAL_BEFORE HD_BEFORE ORIGINAL_AFTER HD_AFTER` for the
+paired valley saves with unchanged rosters and exploration. This checks
+the non-event copy path at two bases with four temporary fill patterns.
+It does not test a whole campaign or establish physical input or release
+acceptance.
+
 ## Player exploration on map entry at 1920×1080 on 2026-12-15
 
 The [map-entry comparison](../../reports/completehd-entry-fog-1080-20261215.json)
