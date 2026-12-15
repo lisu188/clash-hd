@@ -66,6 +66,20 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Standalone 1080p preparation on 2026-12-15
+
+The packaged launcher now discovers the shared 84-file source list
+through its original provider when building `cb0b96a3`. Each subsequent
+request opens and hashes every listed file and checks it against the
+package inventory. The original provider runs again before the build
+can return. The list is local to one construction and discarded on
+errors. Other stages and source launches keep their previous behavior.
+
+The [Windows timing check](../../reports/completehd-first-prepare-1080-20261215.json)
+measured 179.0 and 91.4 seconds for one first preparation per package.
+The candidate, metadata, debugger script, wrapper and configuration
+matched byte for byte. No game code or prior runtime result changed.
+
 ## Army movement at 1920×1080 on 2026-12-15
 
 The automatic 1080p selection prepares validation build `cb0b96a3`.
