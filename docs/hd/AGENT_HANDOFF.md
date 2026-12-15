@@ -101,6 +101,20 @@ aligned map pixels, and all six commands returned. The original finished
 with 355 armies and HD with 356. The two final images differed at 7,491
 map pixels. These runs cannot establish deterministic play or speed.
 
+During one AI turn, the camera showed a second group of castles at the
+lower left. All 42 visible tiles there were already explored. The original
+also showed those castles. The two versions agreed on which pixels were
+black in four comparisons of 245,760 aligned map pixels each.
+
+To check a 640×480 or 1920×1080 frame without a pointer or minimap, run
+`python -B tools/completehd_fog_audit.py SAVE FRAME --camera 36 24 --bare-map`
+with the actual camera for that frame. Use a map without a selected group
+or dialog. The lower-right commands or AI banner are allowed. The command
+checks full tiles and skips the feathered border. It cannot verify enemy
+visibility. Three frames fell between different camera readings. Only
+the later reading in each pair matched the terrain. The readings and
+images were sampled separately.
+
 In a separate test, a fresh HD process loaded private slot six and saved
 into slot seven. The camera stayed at (51, 23). All 6,500 exploration
 bytes and the entire FAC file matched. The DAT files differed at 620

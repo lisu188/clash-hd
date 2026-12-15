@@ -152,6 +152,40 @@
       "differences_per_panel": 265,
       "all_at_original_cursor_and_matched_at_same_screen_position": true
     },
+    "during_ai_and_return": {
+      "method": "Count full tiles per frame outside the three command cells. For three camera changes only the second sample within six seconds matched.",
+      "hd": {
+        "boundary_skipped": 431,
+        "dark_checked": 4343,
+        "distinct_explored_cells": 104,
+        "explored_checked": 758,
+        "leaks": 0,
+        "map_samples": 12,
+        "missing": 0,
+        "camera_changes": [{"frame":4,"before":[71,11],"after":[48,19]}]
+      },
+      "original": {
+        "boundary_skipped": 133,
+        "dark_checked": 200,
+        "distinct_explored_cells": 111,
+        "explored_checked": 507,
+        "leaks": 0,
+        "map_samples": 14,
+        "missing": 0,
+        "camera_changes": [{"frame":7,"before":[65,27],"after":[47,33]},{"frame":8,"before":[61,30],"after":[59,25]}]
+      },
+      "southwest": {
+        "black_mask_differences": 0,
+        "hd_samples": [6,7,8,9],
+        "hd_visible_in_region": 42,
+        "nonblack_per_pair": 91461,
+        "original_sample": 7,
+        "rgb_differences": [225,555,555,555],
+        "saved_region_cells": 49,
+        "terrain_pixels_per_pair": 245760
+      },
+      "scope": "Repeated tile samples. Excludes feathered edges and enemy sight."
+    },
     "return_to_map": {
       "last_two_by_last_two_comparisons": 4,
       "shared_map_pixels": 245760,
