@@ -98,7 +98,8 @@ do not establish their availability or a new acceptance result. Follow its
 topic links rather than repeating status from a prior component run. The
 [documentation index](README.md) provides the full map.
 
-The protected stable stage and Classic/800x600 default remain unchanged.
+The launcher defaults to experimental Complete HD at 1920×1080 on first
+use. Only Classic at 800×600 uses the protected stable stage.
 Complete HD, modal-widget successors and expanded battle retain separate
 validation identities. Source fixes, controlled native calls, hidden surfaces,
 ordinary input, manual proof, endurance and promotion are separate claims.

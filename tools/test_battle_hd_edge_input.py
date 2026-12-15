@@ -33,7 +33,8 @@ from src.patcher import battle_hd_complete_group_preview as previous_preview
 from src.patcher import battle_hd_complete_lead_info as previous_roster
 from src.patcher import battle_hd_complete_map_batch as previous_batch
 from src.patcher import battle_hd_complete_map_caption as previous_caption
-from src.patcher import battle_hd_complete_menu_backing as current_tactical
+from src.patcher import battle_hd_complete_menu_backing as previous_menu
+from src.patcher import battle_hd_complete_briefing_footer as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -54,6 +55,8 @@ class BattleSelection(unittest.TestCase):
                 army = run.build_plan(run.parse_args(["--stage", previous_army.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 polished = run.build_plan(run.parse_args(["--stage", previous_polish.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                menu = run.build_plan(run.parse_args(["--stage", previous_menu.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 caption = run.build_plan(run.parse_args(["--stage", previous_caption.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -123,6 +126,11 @@ class BattleSelection(unittest.TestCase):
                          previous_polish.build_candidate)
         self.assertIn("cursor fragment", run.multires.profile_layout("completehd", polished.stage)[2])
         self.assertNotIn("cursor fragment", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertEqual(menu.candidate_dir.relative_to(menu.candidates_root).parts,
+                         ("battle", previous_menu.REVISION, "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(menu).recipe_revision, previous_menu.REVISION)
+        self.assertEqual(run.multires._builder("completehd", menu.stage).build_candidate,
+                         previous_menu.build_candidate)
         self.assertEqual(caption.candidate_dir.relative_to(caption.candidates_root).parts,
                          ("battle", previous_caption.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(caption).recipe_revision, previous_caption.REVISION)
