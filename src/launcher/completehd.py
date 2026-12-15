@@ -176,15 +176,15 @@ def _json_bytes(value: dict[str, Any]) -> bytes:
 # This pin covers the *raw* candidate JSON including every patch record and
 # source hash. It lives outside the recipe to avoid hashing itself. A future
 # recipe, or another valid serialization, simply takes the full build path.
-_REPLAY_1080 = ("complete_hd_tactical_menu_backing_1080_v1",
-                "6a380453c5b452dd55913b761fca56866007becd28af582ce0b24c855d93eda8")
+_REPLAY_1080 = ("complete_hd_tactical_walk_batch_1080_v1",
+                "a8a38538235289af7a51a7a0c15109abfc0ceb671a64bfb0bed5868c6b6c1b04")
 
 
 def _replay_1080(plan, original, revision):
     """Reconstruct a previously prepared bundle without trusting its manifest."""
     if (plan.renderer, plan.resolution, revision) != (PROFILE, "1920x1080", _REPLAY_1080[0]):
         return None
-    recipe = importlib.import_module("src.patcher.battle_hd_complete_menu_backing")
+    recipe = importlib.import_module("src.patcher.battle_hd_complete_walk_batch")
     if plan.stage != recipe.STAGE or revision != recipe.REVISION:
         return None
     exe, details, script = _paths(plan)[:3]

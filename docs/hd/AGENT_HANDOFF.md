@@ -66,9 +66,51 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Army movement at 1920×1080 on 2026-12-15
+
+The automatic 1080p selection prepares validation build `cb0b96a3`.
+Two calls to the animation loop during human movement now use the same
+guarded screen copy as the idle map. The original game still draws the
+tiles, handles input, advances the army and reveals terrain. The extra
+caller checks apply only to this validation stage. Unrecognized calls
+keep the original per-tile behavior.
+
+The [movement checks](../../reports/completehd-walk-batch-1080-20261215.json) timed
+the same two-tile order three times per build on a muted virtual display.
+From the first step to the last reveal, median time fell from 27.01 to
+1.72 seconds. Each run advanced 43 steps and revealed 12 more tiles.
+These timings are specific to this software display.
+
+The strict local save comparison with `398e633f` did not pass. All 128
+unclassified bytes were in the moved army's waypoint storage. Both
+counts were zero. The FAC files matched. After reload the army took a
+new order, moved north and survived a second save and reload. All 173
+explored tiles remained visible across the five first-reload checks.
+Keep the byte discrepancy separate from the gameplay observations.
+
+## First briefing caption at 1920×1080 on 2026-12-15
+
+The earlier validation build `398e633f` introduced this behavior.
+The first-day adapter asks the game to restore the saved caption just
+before the queued briefing. It checks the surface and all four bounds.
+Other messages and subsequent hovers keep their existing paths.
+
+[Opening caption checks](../../reports/completehd-briefing-footer-1080-20261215.json)
+cover the first campaign and a loaded Mission 6. The first 324×15
+caption matches all 4,860 original pixels. Only 4,392 black pixels
+inside it changed from the previous build. All six commands and the
+parchment interior match the original. Each Mission 6 load produced
+three identical frames. The tear detector still flags that map. The
+71 high-contrast rows on each briefing align with the tile labels
+and frame edges.
+
+Gameplay used a muted virtual display with isolated saves. Windows
+checks cover launcher preparation and the initial debugger image.
+Physical input, Windows gameplay and promotion remain separate.
+
 ## Map menu backing at 1920×1080 on 2026-12-15
 
-The automatic 1080p selection prepares validation build `fc2f248a`.
+The earlier validation build `fc2f248a` introduced this behavior.
 The centered top menu used the live map surface as a backup at X=0.
 It overwrote tiles 644 pixels to the left of the menu. The validation
 recipe shifts both rectangles of three map copies together. Castle
@@ -82,10 +124,8 @@ dark on both later samples, before the minimap toggle. Movement added
 12 explored tiles. Gameplay used a muted virtual display and isolated
 saves. The Windows debugger checked the image before game entry.
 
-The original 640×480 Mission 1 shows the red coordinates too. Its
-caption texture is intact. On the first HD briefing, 4,392 pixels
-in the protected caption interior are black until the first hover.
-Keep physical Windows input, native gameplay and promotion separate.
+The original 640×480 Mission 1 also shows the red coordinates. On
+`fc2f248a`, the caption retained a black gap until the first hover.
 
 ## First-day briefing and map captions at 1920×1080 on 2026-12-15
 

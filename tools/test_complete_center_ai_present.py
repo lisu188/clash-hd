@@ -62,7 +62,8 @@ class BatchTests(unittest.TestCase):
             with self.subTest(rect=bad):
                 self.assertEqual(self.exercise(tiles=(bad, *TILES)), [("present", bad), ("present", UNION)])
 
-    def exercise(self, mode="normal", *, delta=0, shown=1, tiles=TILES, extra=(), player_loop=False):
+    def exercise(self, mode="normal", *, delta=0, shown=1, tiles=TILES, extra=(), player_loop=False,
+                 player_site=0x40B0DB):
         import unicorn as uc
         from unicorn import x86_const as x
 
@@ -113,17 +114,19 @@ class BatchTests(unittest.TestCase):
             cpu.mem_write(site + delta, struct.pack("<Bi", 0xE8, target - site - 5))
 
         if player_loop:
-            # The player calls ANIMATE directly after a pump and a fade step.
-            first_poll = 0x40B0CF
-            end = 0x40B0E0 + delta + (16 if mode == "other_pc" else 0)
+            # Each site has its own preceding poll. Model the intervening
+            # instructions as NOPs and execute the unmodified test call.
+            first_poll = {0x40B0DB: 0x40B0CF, 0x410DF5: 0x410DAE, 0x410C96: 0x410C91}[player_site]
+            end = player_site + 5 + delta + (16 if mode == "other_pc" else 0)
         call(first_poll, pump)
         caller = end - delta - 5
         if caller > first_poll + 5:
             cpu.mem_write(first_poll + 5 + delta, b"\x90" * (caller - first_poll - 5))
         if player_loop:
             self.assertEqual(extra[0][0], 0x40B0DB)
+            self.assertIn(player_site, [edit[0] for edit in extra])
             if mode == "other_pc":
-                call(caller, extra[-1][0])
+                call(caller, 0x631680)
         else:
             call(caller, helper)
         cpu.mem_write(helper + delta, b"\x52\xe9" + struct.pack("<i", ai.AI_CALL - helper - 6))
