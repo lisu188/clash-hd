@@ -1,0 +1,189 @@
+{
+  "schema": "clash_hd_1080_walk_batch_virtual_evidence_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-validation",
+  "revision": "complete_hd_tactical_walk_batch_1080_v1",
+  "resolution": "1920x1080",
+  "candidate_sha256": "cb0b96a3292cfb8ca28e683796e53df45daa31882836c57889fb6f97bd48088d",
+  "probe_sha256": "41755a1b9a97ad7898c9820bd0a3c6c44116581ab9c0211191079085f24dbd11",
+  "predecessor_sha256": "398e633f5f8a97002d096823b3de37e684dd56a3c6d2454ac093abd34722088f",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "patch_records_replayed": 14401,
+  "verified_sources": 132,
+  "windows": {
+    "package_sha256": "9d6d68cff2686c591229ad7aa7bdfc681f91967216b1ed72a1be269b83cead1b",
+    "metadata_sha256": "a8a38538235289af7a51a7a0c15109abfc0ceb671a64bfb0bed5868c6b6c1b04",
+    "preparation_seconds": [
+      179.027,
+      7.965,
+      8.325
+    ],
+    "default_profile": "completehd",
+    "packaged_candidate_matches": true,
+    "hidden_launcher_ui_tests": 28,
+    "startup_image_verified": true,
+    "startup_log_sha256": "c4462314d7ea92b276ba8511f42c9419e276858071e90d9e85dd1a27afd105dd",
+    "verified_cleanup": true,
+    "limit": "Hidden startup checks stop before gameplay."
+  },
+  "session": {
+    "method": "Installed DirectDraw wrapper under Wine on a private Xvfb display",
+    "input": "Virtual mouse and keyboard",
+    "capture": "Game window only",
+    "audio": "Disabled with null fallback",
+    "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+    "configuration_sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb",
+    "predecessor_result_sha256": "05d439524791adab3c4eae29c32c7a21113ac0cdc21c14c204ab3d30014f346e",
+    "candidate_result_sha256": "a49dbcbf1cf0676d9a4709aaa6c51175caca0a49c0e5d691ae2862cd2f00203a",
+    "original_unchanged": true,
+    "live_saves_unchanged": true,
+    "private_files_changed": 3,
+    "prefix_closed": true,
+    "host_exit_code": 1,
+    "stop_acknowledged": true,
+    "limit": "WSL reported file read errors during this session. The outer command exited 1. The test driver acknowledged the requested stop, wrote the final manifest and exited. This run ended during the computer turn."
+  },
+  "motion": {
+    "ordered_click": [
+      960,
+      688
+    ],
+    "from_xy": [
+      66,
+      32
+    ],
+    "to_xy": [
+      65,
+      34
+    ],
+    "live_camera": [
+      51,
+      24
+    ],
+    "method": "Same isolated save and two-tile order. Elapsed from the first observed frame increment to the last reveal. Approximate 20 ms samples. Three trials in one session per build.",
+    "predecessor_ms": [
+      26663,
+      27011,
+      48668
+    ],
+    "candidate_ms": [
+      1721,
+      1704,
+      1722
+    ],
+    "median_ms": [
+      27011,
+      1721
+    ],
+    "frame_increments_per_trial": 43,
+    "explored_sequence": [
+      161,
+      166,
+      173
+    ],
+    "trace_sha256": [
+      "dc27f769c8830e2cea7843b8556977a7fde04176e48fd3dbd364e30726f80e30",
+      "cf0966aa589d92c63c96919f1880531807670a268b2142a4617581fee2bb04fd",
+      "0bb24880f275cdd2f8ae056996004fadce21ea91786910d683467341505b980d",
+      "fa83d4429ab054c3606979127e6dc2118d0cffbd7dbf60e3af0a17e7ebae00fd",
+      "4b587790d84225f2e50ff717a104cbcf484f07ff9df4c0390dac814f085b5a90",
+      "d3cfd2f6b8fc12dc7f8ff51722848f416da0a40c143e66034f914f7a1a04c627"
+    ],
+    "minimap_portraits_and_caption_match_at_destination": true,
+    "limits": "Local software display timings. Capture costs and host load vary. The computer turn still takes several minutes."
+  },
+  "captures": {
+    "total": 369,
+    "four_edges_and_six_commands": 205,
+    "tear_flags": 0,
+    "separate_burst": 47,
+    "distinct_frames": 45,
+    "distinct_movement_region": 38,
+    "movement_rectangle_exclusive": [
+      919,
+      490,
+      1060,
+      726
+    ],
+    "all_burst_frames_passed": true,
+    "burst_result_sha256": "a72bb8b88d02cdd35dde8bc1ff6752e39fea5186673ec42e14387854706a3309",
+    "final_frame_sha256": "43736bfeaa33c0fda45dac9599c1ed4c3c54b6e94d7883f553e96fd8f8435ebb",
+    "limit": "The burst is a separate order. Map commands are inactive during computer turns. Castle, menus and tactical screens have separate layouts."
+  },
+  "visibility": {
+    "explored_before": 161,
+    "explored_after": 173,
+    "unique_explored_checked": 173,
+    "camera_origins": [
+      [
+        51,
+        24
+      ],
+      [
+        33,
+        28
+      ],
+      [
+        71,
+        8
+      ],
+      [
+        35,
+        68
+      ],
+      [
+        51,
+        24
+      ]
+    ],
+    "dark_observations": 1837,
+    "lost": 0,
+    "leaks": 0,
+    "missing": 0,
+    "minimap_mismatches": 0,
+    "limit": "Five views after reload without an army panel. Neighboring fog edges are excluded from dark checks. This covers exploration, not enemy sight."
+  },
+  "saves": {
+    "strict_dat_comparison_passed": false,
+    "fac_identical": true,
+    "unexpected_dat_bytes": 128,
+    "original_comparison_tool_sha256": "9ea03f1869db85e6d40e286cd9d1cfe816aa90a69b32f846269196a2ea84cdcf",
+    "scope": "Compared the first moved save with a previous build on the same route. Every unclassified difference was in the moved army's unused waypoint array at offsets 344 through 515. Both waypoint counts were zero.",
+    "after_new_order": [
+      65,
+      33
+    ],
+    "occupancy_and_position_match": true,
+    "second_reload_same_exploration": true,
+    "second_reload_local_view_passed": true,
+    "second_reload_sha256": "31fb3ddc0864d5220f1d51a987cfd4a5810abb728678647239cfbfabe3bba596"
+  },
+  "other_checks": {
+    "army_preview_repeated_one_tile_north": true,
+    "held_interior_size": [
+      153,
+      64
+    ],
+    "castle_bounds_exclusive": [
+      640,
+      300,
+      1280,
+      780
+    ],
+    "returned_to_map": true,
+    "occupied_roster_holds": 5,
+    "blank_and_button_holds": 3,
+    "changed_pixels_after_release": 0,
+    "auto_then_lead_and_retreat": true,
+    "tactical_regions_matching_predecessor": [
+      "four edge strips",
+      "lower-right commands",
+      "Red turn prompt interior"
+    ],
+    "field_sha256": "4d3c2e772e7a1d37517dfaa9835fcd5f61560474dded4b91bc734c4fff1b08a1",
+    "comparison_field_sha256": "5199da64657ace7c1ba4cb191e4f85f5c3c74dbcd5b2297d62ddb1022539bfcd"
+  },
+  "physical_input_proof": false,
+  "windows_gameplay_verified": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}
