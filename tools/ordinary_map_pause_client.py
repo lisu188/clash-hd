@@ -95,6 +95,7 @@ class PauseClient:
         self.receipts = []
         self.native_failures = ()
         self.ack_wait_failures = ()
+        self.request_wait_failures = ()
 
     def _native_observation(self, operation, observe):
         try:
@@ -143,7 +144,9 @@ class PauseClient:
         return data
 
     def _wait(self, status, lease_id, sequence, timeout_ms):
-        end = self.clock_ms()+timeout_ms
+        return self._wait_until(status, lease_id, sequence, self.clock_ms()+timeout_ms)
+
+    def _wait_until(self, status, lease_id, sequence, end):
         last_read_failure = None
         while self.clock_ms()<end:
             self.live()
@@ -192,7 +195,48 @@ class PauseClient:
         require(self.sequence==0 and self._active is None, 'Readiness is only valid at session start')
         return self._wait('ready','',0,timeout_ms)
 
-    def _request(self, operation, lease_id):
+    def _publish(self, temporary, source, destination, data, end, paused):
+        # A Windows reader can briefly block replacement of request.txt.
+        # Retry only that rename. Neither the sequence nor the deadline may
+        # advance. A live read lease has already been invalidated on resume.
+        previous = destination.lstat() if destination.exists() else None
+        if paused is not None:
+            end = min(end, paused['deadline_tick_ms'])
+        retry_end = min(end, self.clock_ms() + 250)
+        failure = None
+        while True:
+            if failure is not None:
+                self.live()
+                require((self.directory/'session.token').read_bytes() == (self.session_id+'\n').encode('ascii'),
+                        'Control session changed during request publication')
+                require(not temporary.is_symlink() and os.path.samestat(temporary.lstat(),source) and
+                        temporary.stat().st_size == len(data) and temporary.read_bytes() == data,
+                        'Pending control request changed')
+                require(not destination.is_symlink() and
+                        (os.path.samestat(destination.lstat(),previous) if previous is not None else not destination.exists()),
+                        'Request path changed during publication')
+                if paused is not None:
+                    require(self._native_observation('acknowledgment read', self.ack) == paused,
+                            'Paused acknowledgment changed during request publication')
+            if self.clock_ms() >= (retry_end if failure else end):
+                error = failure.original_error if failure else None
+                raise LeaseError('Timed out publishing control request', operation='request publication',
+                                 original_error=error) from error
+            try:
+                os.replace(temporary,destination)
+                return
+            except OSError as error:
+                failure = LeaseError('Request publication failed: '+str(error),
+                                     operation='request publication', original_error=error)
+                self.request_wait_failures += (failure,)
+                if not (isinstance(error, PermissionError) and error.errno == errno.EACCES and
+                        getattr(error, 'winerror', None) in (5, 32)):
+                    raise failure from error
+                remaining = retry_end - self.clock_ms()
+                if remaining > 0:
+                    self.sleep(min(10,remaining)/1000)
+
+    def _request(self, operation, lease_id, end, *, paused=None):
         self.live()
         self.sequence += 1
         data=f'CLASH_LEASE_V1 {self.session_id} {self.sequence} {operation} {lease_id}\n'.encode('ascii')
@@ -200,12 +244,16 @@ class PauseClient:
         destination=self.directory/'request.txt'
         require(not destination.is_symlink(), 'Request path is a link')
         temporary=self.directory/('.request-'+uuid.uuid4().hex+'.tmp')
+        source = None
         try:
             with temporary.open('xb') as stream:
+                source = os.fstat(stream.fileno())
                 stream.write(data); stream.flush(); os.fsync(stream.fileno())
-            os.replace(temporary,destination)
+            self._publish(temporary, source, destination, data, end, paused)
         finally:
-            if temporary.exists(): temporary.unlink()
+            # Never remove a replacement path after a failed attempt.
+            if source is not None and temporary.exists() and os.path.samestat(temporary.lstat(),source):
+                temporary.unlink()
         return self.sequence
 
     def acquire(self, timeout_ms=12000):
@@ -213,8 +261,9 @@ class PauseClient:
         require(self._active is None, 'Nested read leases are forbidden')
         lease_id=uuid.uuid4().hex
         try:
-            sequence=self._request('pause',lease_id)
-            ack=self._wait('paused',lease_id,sequence,timeout_ms)
+            end = self.clock_ms()+timeout_ms
+            sequence=self._request('pause',lease_id,end)
+            ack=self._wait_until('paused',lease_id,sequence,end)
             require(0<ack['deadline_tick_ms']-self.clock_ms()<=20000, 'Read lease expired or exceeds the host bound')
             lease=dict(schema=LEASE_SCHEMA,lease_id=lease_id,paused=True,**self.identity)
             self._active=deepcopy(lease); self._active_sequence=sequence
@@ -225,6 +274,9 @@ class PauseClient:
             raise
 
     def check_lease(self, lease):
+        self._checked_pause(lease)
+
+    def _checked_pause(self, lease):
         self.live()
         require(self._active is not None and lease==self._active, 'Lease is inactive, changed or released')
         # An active read interval has no retry allowance: inability to observe
@@ -234,14 +286,16 @@ class PauseClient:
                 ack['request_seq']==self._active_sequence and ack['lease_id']==lease['lease_id'],
                 'Host no longer holds this paused lease')
         require(self.clock_ms()<ack['deadline_tick_ms'], 'Paused read lease expired')
+        return ack
 
     def release(self, lease, timeout_ms=3000):
         try:
-            self.check_lease(lease)
+            end = self.clock_ms()+timeout_ms
+            paused = self._checked_pause(lease)
             lease_id=lease['lease_id']
             self._active=None; self._active_sequence=None  # Invalidate before any resumption.
-            sequence=self._request('resume',lease_id)
-            return self._wait('resumed',lease_id,sequence,timeout_ms)
+            sequence=self._request('resume',lease_id,end,paused=paused)
+            return self._wait_until('resumed',lease_id,sequence,end)
         except BaseException:
             self._poisoned=True
             raise
