@@ -84,6 +84,8 @@ SOURCE_FILES = (
     "src/patcher/complete_center_lead_info.py",
     "src/patcher/battle_hd_complete_map_batch.py",
     "src/patcher/complete_center_map_batch.py",
+    "src/patcher/battle_hd_complete_map_caption.py",
+    "src/patcher/complete_center_mission.py",
     "src/patcher/complete_center_context.py",
     "src/patcher/complete_center_cursor_restore.py",
     "src/patcher/complete_center_options.py",
