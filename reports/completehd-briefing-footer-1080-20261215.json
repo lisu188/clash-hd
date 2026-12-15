@@ -1,0 +1,250 @@
+{
+  "schema": "clash_hd_1080_briefing_footer_virtual_evidence_v1",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-validation",
+  "revision": "complete_hd_tactical_briefing_footer_1080_v1",
+  "candidate_sha256": "398e633f5f8a97002d096823b3de37e684dd56a3c6d2454ac093abd34722088f",
+  "probe_sha256": "f25e2d2e71edfec9251a50e90a8237a73ee26e744e2b975bbec83862ddd354e1",
+  "predecessor_sha256": "fc2f248ad4b5774f2ae4d2888dd367f5f63b10ca761555908ced659a76f60041",
+  "patch_records_replayed": 14399,
+  "source_files": 131,
+  "method": "Wine with installed wrapper on private Xvfb, disabled audio, private save copies, virtual XTest input, window captures and read-only camera sampling.",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "windows_image": {
+    "pre_entry_byte_gate": true,
+    "retained_log_sha256": "129b2f42238fee1011cfd7406ac463b034b635c6718228ac55abb9df8723c522",
+    "cleanup_verified": true,
+    "input_injected": false
+  },
+  "launcher": {
+    "sha256": "76f454fe2d82a65ddc6acb6a753547c3bbd20240a424e173e84f2cb0a63317b4",
+    "metadata_sha256": "a9bcbe118bcaf04927b87926a340a7fb47a99616408dd5958a2547faea270464",
+    "fresh_seconds": 164.87,
+    "repeat_seconds": [
+      8.33,
+      7.65
+    ],
+    "game_started_by_benchmark": false
+  },
+  "session": {
+    "result_sha256": "b6f26ad333eb3cc79df2e054690b6be24f5e25f514abece0cc7978dc20fe7d11",
+    "input_log_sha256": "ecb98fefde2cc857ed058d32b8bc4fbd9448d838e92e25b664f48531b44188d0",
+    "pngs": 360,
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "capture_checks": {
+    "tear_suspects": 11,
+    "matching_map_edges_and_buttons": 210,
+    "affected_screens": "Tear warnings only on Mission 6 with coordinate labels, including one open menu.",
+    "comparison": "Map edges outside changing text plus six controls."
+  },
+  "first_day": {
+    "mission": 1,
+    "retail_frame_sha256": "480445b59870dd337591ce77bbe161af278649cc417f9dcd6bc5a0258a997f7e",
+    "retail_result_sha256": "651757d27129d38c5650885ffe5c9b11ff324ff65213aff8e4b5014ecfeb84a3",
+    "previous_frame_sha256": "1921fc6c35ae0341b15a557d20ac8abefd0e3c7dbc807758302c1c57de8928d8",
+    "hd_frame_sha256": "0da0f467a02e8575b790d219e40b949888986b12e8d620f31bae0397941e1967",
+    "previous_session_sha256": "a48dc48ba9854684ef81128fe8ed322f9b00375d5843e076d705b59c247d6b5e",
+    "stable_frames_per_build": 3,
+    "original_red_labels_present": true,
+    "matching_command_pixels": 12288,
+    "matched_parchment_interior": [
+      175,
+      82
+    ],
+    "original_footer_exclusive": [
+      155,
+      465,
+      479,
+      480
+    ],
+    "hd_footer_exclusive": [
+      798,
+      1065,
+      1122,
+      1080
+    ],
+    "matched_footer_pixels": 4860,
+    "changed_region_exclusive": [
+      803,
+      1066,
+      1117,
+      1080
+    ],
+    "previous_black_pixels_replaced": 4392,
+    "other_pixels_changed": 0
+  },
+  "mission_six": {
+    "retail_frame_sha256": "3920120f58a70e74ae915eba28b1163f8316ddaa9c8278cde592cc4a29dbe68e",
+    "retail_result_sha256": "eb330f101d131c5be557ce75181581125e8d6d8e36e7eebba1c6ede2d6a7cf16",
+    "matched_windows": [
+      "caption",
+      "command buttons",
+      "parchment interior"
+    ],
+    "stable_frames_per_load": 3,
+    "camera_before_and_after": [
+      57,
+      37
+    ],
+    "intermediate_positions": [
+      [
+        29,
+        0
+      ],
+      [
+        71,
+        84
+      ],
+      [
+        0,
+        84
+      ]
+    ],
+    "samples": [
+      {
+        "frame": "clear-load-b",
+        "sha256": "88848901f1bad90604e0cda02dbb3b450290f2b116545b178b0f052d8e5637ed",
+        "high_rows": 71,
+        "rows_in_tile_number_bands": 68,
+        "remaining_frame_rows": [
+          15,
+          1063,
+          1064
+        ],
+        "full_frame": {
+          "row_mean": 23.509,
+          "column_mean": 22.971,
+          "ratio": 1.023,
+          "excess_percent": 6.111,
+          "suspect": true
+        }
+      },
+      {
+        "frame": "mission-check-open-b",
+        "sha256": "d227b65171916fe4f11febbd7ccae2d6984bfc161972b62770fcf360d72557c4",
+        "high_rows": 71,
+        "rows_in_tile_number_bands": 68,
+        "remaining_frame_rows": [
+          15,
+          1063,
+          1064
+        ],
+        "full_frame": {
+          "row_mean": 23.509,
+          "column_mean": 22.971,
+          "ratio": 1.023,
+          "excess_percent": 6.111,
+          "suspect": true
+        }
+      }
+    ],
+    "limit": "All high rows line up with text or frame edges. Retain the full-frame tear warnings."
+  },
+  "map_menu": {
+    "cancellations": 6,
+    "dark_region_exclusive": [
+      32,
+      16,
+      608,
+      400
+    ],
+    "samples_per_cancel": 4,
+    "misplaced_pixels": 0,
+    "selected_camera_before_after": [
+      51,
+      23
+    ],
+    "castle_dropdown_equal_pair": true,
+    "castle_exit_edges_and_commands": true
+  },
+  "army": {
+    "preview_equal_pairs": 2,
+    "movement_minimap_counts": [
+      161,
+      166,
+      166,
+      173,
+      173
+    ],
+    "limit": "A short minimap press during movement did not pan. Sight expanded in steps before saving. Only the five clear views after reload are compared with the completed move."
+  },
+  "battle": {
+    "held_portraits": 5,
+    "blank_or_button_checks": 3,
+    "changed_pixels_after_release": 0,
+    "auto_then_lead": true,
+    "tactical_prompt_sha256": "5199da64657ace7c1ba4cb191e4f85f5c3c74dbcd5b2297d62ddb1022539bfcd",
+    "previous_tactical_reference_sha256": "d0204e7c87e88fe272f414ef2ef96d63b42a16a00779281584083998c6f1a9b2",
+    "matched_regions": [
+      "four 16 or 32 pixel edge strips",
+      "lower-right battle controls",
+      "Red turn prompt"
+    ],
+    "limit": "Map checks exclude the battle and castle controls."
+  },
+  "map_visibility": {
+    "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "original_result_sha256": "6de39e46d2e0470ae771c710919137acda4ec3717377c912aaeb6127f9af473d",
+    "original_frame_sha256": "9a7b6787bad149a1fd8b76cdb03a8626a4268fc0c64ffe41f36525369cf1ea0f",
+    "day_two_frame_sha256": "d9cf46dca209a0bce62298a4fa0531e6f7d5665fe6b488e0e1544f9f3c6d328f",
+    "original_rect_exclusive": [
+      32,
+      16,
+      608,
+      400
+    ],
+    "hd_rect_exclusive": [
+      928,
+      464,
+      1504,
+      848
+    ],
+    "matched_black_mask_pixels": 221184,
+    "moved_and_reloaded": {
+      "before": 161,
+      "after": 173,
+      "unique_checked": 173,
+      "views": 5,
+      "lost": 0,
+      "missing": 0,
+      "leaked": 0,
+      "minimap_mismatches": 0,
+      "dark_tile_observations": 1837,
+      "private_files_changed": 1,
+      "camera_origins": [
+        [
+          51,
+          24
+        ],
+        [
+          33,
+          28
+        ],
+        [
+          71,
+          8
+        ],
+        [
+          35,
+          68
+        ],
+        [
+          51,
+          24
+        ]
+      ]
+    },
+    "limits": "Only clear map views were compared to the isolated saved exploration flags. Repeated observations can cover the same tile. Neighbors with feathered fog are excluded from the dark checks."
+  },
+  "terrain_caption": {
+    "same_pixel_labels_after_pan_match": true,
+    "observation": "Equal-camera plain and fog captions matched in both directions. The ruin one tile north has a blank caption."
+  },
+  "physical_input_proof": false,
+  "windows_gameplay_verified": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}
