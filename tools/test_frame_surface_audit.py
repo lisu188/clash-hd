@@ -116,10 +116,14 @@ class FramePixelTests(unittest.TestCase):
         raw[1070*1920+796]^=1
         failed=audit.audit_surface(bytes(raw),layout,self.frame,footer_xy=declared)
         self.assertFalse(failed['structural_border_exact'])
-        for bad in ((798,1064),(1597,1065),(-1,1065),(798.0,1065),[798,1065],(798,1065,0)):
+        # (0,..) and (1596,..) fit the width but would replace a corner's own pixels.
+        for bad in ((798,1064),(1597,1065),(-1,1065),(798.0,1065),[798,1065],(798,1065,0),
+                    (0,1065),(31,1065),(1565,1065),(1596,1065)):
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     audit.audit_surface(bytes(raw),layout,self.frame,footer_xy=bad)
+        for edge in ((32,1065),(1564,1065)):
+            self.assertEqual(audit.declared_footer_origin(layout,edge),edge)
 
     def test_full_frame_cannot_pass_with_only_top_left_and_action_bar(self):
         layout=FramedViewport(1024,768);raw=surface(self.frame,layout)
