@@ -58,6 +58,140 @@ class ClientTests(unittest.TestCase):
         self.host=FakeHost(Path(temp.name)/'control')
         self.client=self.host.client()
 
+    @staticmethod
+    def sharing_error(code=5):
+        error = PermissionError(errno.EACCES, 'request replacement denied')
+        error.winerror = code
+        return error
+
+    def test_request_retry_publishes_one_identical_request_and_retains_native_error(self):
+        original = tool.os.replace
+        errors = [self.sharing_error(5), self.sharing_error(32)]
+        seen = []
+        def replace(path, target):
+            seen.append((path, target, path.read_bytes()))
+            if len(seen) <= 2:
+                raise errors[len(seen)-1]
+            return original(path, target)
+        with mock.patch.object(tool.os, 'replace', replace):
+            lease = self.client.acquire(timeout_ms=50)
+        self.assertEqual(len(seen), 3)
+        self.assertEqual(len(set(seen)), 1)
+        self.assertEqual(self.host.seq, 1)
+        self.assertEqual(self.host.tick, 1030)
+        self.assertEqual([r.original_error for r in self.client.request_wait_failures], errors)
+        self.client.release(lease)
+
+    @unittest.skipUnless(tool.os.name == 'nt', 'Windows reader sharing mode')
+    def test_real_request_reader_temporarily_blocks_resume(self):
+        lease = self.client.acquire()
+        target = self.client.directory/'request.txt'
+        with target.open('rb') as reader:
+            def advance(delay):
+                if not reader.closed:
+                    self.assertIsNone(self.client._active)
+                    self.assertEqual(self.host.seq, 1)
+                    self.assertEqual(reader.read(), target.read_bytes())
+                    reader.close()
+                self.host.advance(delay)
+            self.client.sleep = advance
+            self.client.release(lease)
+        failures = self.client.request_wait_failures
+        self.assertTrue(failures)
+        self.assertIn(failures[0].original_error.winerror, (5, 32))
+        self.assertEqual(self.host.seq, 2)
+        self.assertEqual([a['status'] for a in self.client.receipts], ['paused','resumed'])
+        self.assertEqual(list(target.parent.glob('.request-*.tmp')), [])
+
+    def test_permanent_request_denial_respects_short_deadline_and_retains_first_request(self):
+        lease = self.client.acquire()
+        target = self.client.directory/'request.txt'
+        previous = target.read_bytes()
+        denied = self.sharing_error()
+        with mock.patch.object(tool.os, 'replace', side_effect=denied) as replace:
+            with self.assertRaisesRegex(tool.LeaseError, 'Timed out publishing') as caught:
+                self.client.release(lease, timeout_ms=25)
+        self.assertEqual(replace.call_count, 3)
+        self.assertEqual(self.host.tick, 1035)
+        self.assertIs(caught.exception.__cause__, denied)
+        self.assertEqual(caught.exception.operation, 'request publication')
+        self.assertEqual(target.read_bytes(), previous)
+        self.assertFalse(list(target.parent.glob('.request-*.tmp')))
+        self.assertIsNone(self.client._active)
+        with self.assertRaisesRegex(tool.LeaseError, 'cannot be reused'): self.client.acquire()
+
+    def test_request_retry_budget_is_capped_independently_of_default_wait(self):
+        with mock.patch.object(tool.os, 'replace', side_effect=self.sharing_error()) as replace:
+            with self.assertRaisesRegex(tool.LeaseError, 'Timed out publishing'):
+                self.client.acquire()
+        self.assertEqual(self.host.tick, 1250)
+        self.assertEqual(replace.call_count, 25)
+        self.assertEqual(self.host.seq, 0)
+        self.assertFalse((self.client.directory/'request.txt').exists())
+
+    def test_request_retry_does_not_restart_the_acknowledgment_wait(self):
+        original = tool.os.replace
+        def once(path, target):
+            if self.host.tick == 1000:
+                raise self.sharing_error()
+            original(path, target)
+        with mock.patch.object(tool.os, 'replace', once):
+            with self.assertRaisesRegex(tool.LeaseError, 'Timed out waiting'):
+                self.client.acquire(timeout_ms=20)
+        self.assertEqual(self.host.tick, 1020)
+        self.assertEqual(self.host.seq, 1)
+        self.assertEqual(self.client.receipts, [])
+        self.assertIsNone(self.client._active)
+
+    def test_resume_retry_cannot_publish_past_paused_deadline(self):
+        lease = self.client.acquire()
+        end = self.client.receipts[-1]['deadline_tick_ms']
+        self.host.tick = end-5
+        with mock.patch.object(tool.os, 'replace', side_effect=self.sharing_error()) as replace:
+            with self.assertRaisesRegex(tool.LeaseError, 'Timed out publishing'):
+                self.client.release(lease)
+        self.assertEqual(replace.call_count, 1)
+        self.assertEqual(self.host.tick, end)
+        self.assertEqual(self.host.seq, 1)
+        self.assertIsNone(self.client._active)
+
+    def test_other_request_errors_fail_immediately(self):
+        for error in (PermissionError(errno.EACCES, 'no WinError'), self.sharing_error(87),
+                      OSError(errno.ENOSPC, 'full')):
+            peer = self.host.client()
+            with mock.patch.object(tool.os, 'replace', side_effect=error) as replace:
+                with self.assertRaises(tool.LeaseError) as caught: peer.acquire()
+            self.assertIs(caught.exception.__cause__, error)
+            self.assertEqual(replace.call_count, 1)
+            self.assertEqual(self.host.tick, 1000)
+            self.assertTrue(peer._poisoned)
+
+    def test_request_retry_rechecks_host_owner_session_pending_file_and_paused_ack(self):
+        for change, message in (('exit','host exited'), ('owner','identity changed'),
+                                ('token','session changed'), ('data','request changed'),
+                                ('ack','acknowledgment changed'), ('destination','path changed')):
+            with self.subTest(change=change):
+                host = FakeHost(self.host.root.parent/change)
+                peer = host.client()
+                lease = peer.acquire()
+                def interfere(path, target):
+                    if change == 'exit': host.alive = False
+                    if change == 'owner': host.identity['pid'] += 1
+                    if change == 'token': (target.parent/'session.token').write_bytes(b'f'*32+b'\n')
+                    if change == 'data': path.write_bytes(b'!'*path.stat().st_size)
+                    if change == 'ack': host.publish('resumed', False)
+                    if change == 'destination':
+                        target.rename(target.with_name('old-request'))
+                        target.write_bytes((target.parent/'old-request').read_bytes())
+                    raise self.sharing_error()
+                with mock.patch.object(tool.os, 'replace', side_effect=interfere) as replace:
+                    with self.assertRaisesRegex(tool.LeaseError, message): peer.release(lease)
+                self.assertEqual(replace.call_count, 1)
+                self.assertEqual(host.seq, 1)
+                self.assertTrue(peer._poisoned)
+                self.assertIsNone(peer._active)
+                self.assertEqual([r['status'] for r in peer.receipts], ['paused'])
+
     def test_ready_pause_read_and_resume_have_bound_receipts(self):
         self.client.wait_ready()
         with self.client.paused() as lease:
