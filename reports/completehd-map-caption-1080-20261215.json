@@ -1,0 +1,245 @@
+{
+  "schema": "clash_hd_1080_map_caption_virtual_evidence_v1",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-validation",
+  "revision": "complete_hd_tactical_map_caption_1080_v1",
+  "candidate_sha256": "2e7aec91b0b6cb6f9032f4aeb57200ecdd232ca1c18d718cc7ff5c9e25c1c06a",
+  "probe_sha256": "8c7e771e532a2a089fa9e62d7125a85b10620df92b2e05987a534064812da1bd",
+  "predecessor_sha256": "66c48831b7ea8d85f68226c496e51fb7f02db5116bf10230c308177cab7f17e6",
+  "patch_records_replayed": 14399,
+  "source_files": 129,
+  "method": "Wine with installed wrapper on private Xvfb, disabled audio, private save copies, virtual XTest input, window captures and read-only camera sampling.",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "windows_image": {
+    "pre_entry_byte_gate": true,
+    "retained_log_sha256": "7c015d574945687287782478a65fb7272226183057500b5e7a19fa4211b08129",
+    "cleanup_verified": true,
+    "input_injected": false
+  },
+  "launcher": {
+    "sha256": "66e0d965b74b35e95482c1a4a19d1f627e8b962df9a52554db2e6d0dbe8644b0",
+    "metadata_sha256": "61cbcf1798224d410a698dfb6d3ff16011b3a7e9eb499f7efa94e4b16e3afec1",
+    "fresh_seconds": 138.42,
+    "repeat_seconds": [
+      7.92,
+      7.93
+    ],
+    "game_started_by_benchmark": false
+  },
+  "session": {
+    "result_sha256": "d88dc0da145b5a277ad4b0b84661b046d6e3a3ebad9d23ddf10d1b9526142298",
+    "input_log_sha256": "ccb9fdd36e1d23b112da8552ef936956b31feb90727a99b998ddbfe9b6093c60",
+    "pngs": 208,
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "capture_checks": {
+    "tear_suspects": 11,
+    "matching_map_edges_and_buttons": 197,
+    "affected_screens": "Six briefing frames, four after dismissal and one File menu over that same annotated map.",
+    "comparison": "Four border segments outside the changing status text and six map controls. Menus, overlays and pointer intersections need separate inspection."
+  },
+  "minimap_press": {
+    "previous_run_result_sha256": "377a147c4eb058dcd73ae6ab84f123ea7848fd48edaa3a76c9871e684e7935ac",
+    "previous_input_log_sha256": "540acad7d9ad880b54492d5ba6d2a05a3d1789dc9f34a4a66942cf80b7cf07b8",
+    "previous_140ms_sample": {
+      "requested_ms": 140,
+      "attempts": 10,
+      "already_at_target": 0,
+      "different_target": 10,
+      "button_observed": 10,
+      "reached": 10,
+      "max_observed_button_to_motion_ms": 21,
+      "median_timer_changes_per_five_seconds": 245.5,
+      "ordered_trace_digests_sha256": "3ecda81e770b45be04f3dceee46320267f7b4b5aa86ac98b8c4ab42c78d35cd5"
+    },
+    "current_run": [
+      {
+        "requested_ms": 140,
+        "attempts": 10,
+        "already_at_target": 0,
+        "different_target": 10,
+        "button_observed": 10,
+        "reached": 10,
+        "max_observed_button_to_motion_ms": 11,
+        "median_timer_changes_per_five_seconds": 240.0,
+        "ordered_trace_digests_sha256": "9518ef3c163def8212da3f2d8d30e386b07113efef9ffe3c31ea67d55414ae0e"
+      },
+      {
+        "requested_ms": 100,
+        "attempts": 10,
+        "already_at_target": 0,
+        "different_target": 10,
+        "button_observed": 10,
+        "reached": 10,
+        "max_observed_button_to_motion_ms": 11,
+        "median_timer_changes_per_five_seconds": 246.5,
+        "ordered_trace_digests_sha256": "45e499e71f3c16d29a6654a5229f35953fcce5a419af2a26b9030f974261c5cf"
+      }
+    ],
+    "camera_origins": [
+      [
+        35,
+        68
+      ],
+      [
+        51,
+        24
+      ]
+    ],
+    "sampling": "Alternating destinations in a first-player day-two save. Compare exact camera positions only when the target differs. Timing is sampled every 10 ms for up to five seconds. Delays start at the first observed in-game left state. Timer changes are not a frame rate. Host load varied.",
+    "trace_integrity": "SHA-256 of concatenated lowercase hex trace file digests in click order."
+  },
+  "map_visibility": {
+    "day_two_explored": 160,
+    "matching_press_destinations": 20,
+    "dark_tile_observations": 7920,
+    "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "original_result_sha256": "6de39e46d2e0470ae771c710919137acda4ec3717377c912aaeb6127f9af473d",
+    "original_frame_sha256": "9a7b6787bad149a1fd8b76cdb03a8626a4268fc0c64ffe41f36525369cf1ea0f",
+    "original_rect_exclusive": [
+      32,
+      16,
+      608,
+      400
+    ],
+    "hd_rect_exclusive": [
+      928,
+      464,
+      1504,
+      848
+    ],
+    "hd_frame": "day-review-b",
+    "matched_black_mask_pixels": 221184,
+    "eastern_rgb_columns": 266,
+    "move_and_reload": {
+      "before": 161,
+      "after": 173,
+      "explored_lost": 0,
+      "unique_checked": 173,
+      "views": 5,
+      "dark_tile_observations": 1837,
+      "minimap_mismatches": 0,
+      "missing_or_leaked_tiles": 0
+    },
+    "selected_frame_note": "Two extra frames with the army selected each flagged seven cells in row 39 beneath the portrait strip. This audit requires a clear map. All seven cells were black in the unobstructed reload at the same camera.",
+    "limits": "Neighboring tiles can contain feathered fog and are excluded from dark-tile totals. Observations across several frames can repeat the same tile. No enemy sight claim."
+  },
+  "inspection": {
+    "group_holds_with_identical_frames": 7,
+    "portrait_holds": 2,
+    "portrait_change": "Only the 23 pixel wide portrait regions changed between samples. Both cards retained all four edges and six commands."
+  },
+  "terrain_caption": {
+    "tested_points": [
+      [
+        1088,
+        575
+      ],
+      [
+        1092,
+        575
+      ]
+    ],
+    "hold_seconds": 3.75,
+    "previous_same_pixel_stale_directions": 2,
+    "current_same_pixel_stale_directions": 0,
+    "comparison": "The terrain labels at the returned pixel and the nearby point match each other in fog and on the plain. The two labels differ from each other.",
+    "limit": "The last label remains while the pointer is over the minimap. The original delay still applies on the map."
+  },
+  "mission_briefing": {
+    "mission": 6,
+    "loads": 2,
+    "original_result_sha256": "eb330f101d131c5be557ce75181581125e8d6d8e36e7eebba1c6ede2d6a7cf16",
+    "original_frame_sha256": "3920120f58a70e74ae915eba28b1163f8316ddaa9c8278cde592cc4a29dbe68e",
+    "original_rect_exclusive": [
+      235,
+      193,
+      410,
+      275
+    ],
+    "hd_rect_exclusive": [
+      875,
+      493,
+      1050,
+      575
+    ],
+    "prompt_interior_rgb_delta": 0,
+    "matching_command_pixels": 12288,
+    "matching_frame_edges": 4,
+    "matching_consecutive_frames_per_load": 3,
+    "lower_strip_exclusive": [
+      32,
+      1040,
+      1696,
+      1064
+    ],
+    "previous_load_retained_pixels": 39936,
+    "changed_after_valley": 39936,
+    "changed_after_ocean": 35579,
+    "lower_strip_delta_between_loads": 0,
+    "lower_strip_delta_after_dismissal": 0,
+    "display_checks": [
+      {
+        "frame": "clear-load-b",
+        "sha256": "7a5e165ff9b095dc99d4f76dca90a1c4f31d7e0429475dd1a9d632fd107725af",
+        "high_rows": 71,
+        "rows_in_tile_number_bands": 68,
+        "remaining_frame_rows": [
+          15,
+          1063,
+          1064
+        ],
+        "full_frame": {
+          "row_mean": 23.509,
+          "column_mean": 22.971,
+          "ratio": 1.023,
+          "excess_percent": 6.111,
+          "suspect": true
+        }
+      },
+      {
+        "frame": "mission-check-open-b",
+        "sha256": "d227b65171916fe4f11febbd7ccae2d6984bfc161972b62770fcf360d72557c4",
+        "high_rows": 71,
+        "rows_in_tile_number_bands": 68,
+        "remaining_frame_rows": [
+          15,
+          1063,
+          1064
+        ],
+        "full_frame": {
+          "row_mean": 23.509,
+          "column_mean": 22.971,
+          "ratio": 1.023,
+          "excess_percent": 6.111,
+          "suspect": true
+        }
+      }
+    ],
+    "first_camera": [
+      57,
+      37
+    ],
+    "tested_minimap_origins": [
+      [
+        29,
+        0
+      ],
+      [
+        71,
+        84
+      ],
+      [
+        0,
+        84
+      ]
+    ],
+    "limits": "The full-screen tear heuristic still flags the coordinate-labelled briefings. Of 71 high-contrast rows, 68 align with the tile number bands. The remaining three are border transitions. Identical frames do not clear this warning. The three minimap edge views passed."
+  },
+  "physical_input_proof": false,
+  "windows_gameplay_verified": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}
