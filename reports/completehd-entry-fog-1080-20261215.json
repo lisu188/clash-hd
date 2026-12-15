@@ -1,0 +1,233 @@
+{
+  "schema": "clash_hd_1080_entry_fog_check_v1",
+  "revision": "complete_hd_tactical_walk_batch_1080_v1",
+  "resolution": "1920x1080",
+  "source_sha256_lf": {
+    "tools/completehd_fog_entry.py": "64de903a204fa46f517c8704599e7677909e440612f72818bf5f2a5871eb075b",
+    "tools/test_completehd_fog_entry.py": "4d29a1d5b887010c40c0c40911c032cec031b37de7694d00fcf6ee76d0868136",
+    "tools/world200_native_init_cpu.py": "d4dc4c5cea900e0124d75386698da480bc65e1e21e68f1e7b1fc934df48e96da"
+  },
+  "cpu": {
+    "schema": "clash_hd_1080_entry_fog_v1",
+    "images_sha256": [
+      "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "cb0b96a3292cfb8ca28e683796e53df45daa31882836c57889fb6f97bd48088d"
+    ],
+    "image_bases": [
+      4194304,
+      272629760
+    ],
+    "player_masks": 32,
+    "cases": 132,
+    "reveal_calls": 336,
+    "observed": {
+      "dat_sha256": [
+        "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+        "96c09bd0dbdacba4efc902a9fd2c7955e2fac2911418bbf1178c011714f4f85d",
+        "fbd9a7c7e316b4fdb12a4a15585a37eb6148f9bb743c34de44ca102fc61fb29d"
+      ],
+      "controller_flags": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "initial_explored": [
+        160,
+        477,
+        195,
+        356,
+        8257
+      ],
+      "final_explored": [
+        160,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "matching_fog_bytes": 6500
+    },
+    "limits": "Isolated map-entry loop with a modeled redraw. Only controllers and fog are compared between saves."
+  },
+  "replay": "Use tools/completehd_fog_entry.py with --images ORIGINAL HD. The optional --saves INPUT ORIGINAL_RESULT HD_RESULT argument checks all 6,500 fog bytes and the five controller flags.",
+  "local_windows": {
+    "scope": "Private desktop, x86 CDB, no presentation or OS input. Forced acquisition bypass, accelerated startup, audio devices blocked and music and effects disabled. The debugger forced startup load and save calls and neutralized failed mouse reads. These are separate local diagnostics.",
+    "schema": "local-silent-diagnostic-v1 and local-silent-retail-control-v1",
+    "proxy_sha256": "28a0218f6e5cb12bc51e998715a51acb6fa5280618d942abd747450b0eb12907",
+    "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+    "earlier_stop": {
+      "reason": "Debugger repeated the audio check marker. The driver stopped before sampling. The rerun verified the four individual zero values at a one-shot breakpoint and checked them again at route entry and exit.",
+      "receipt_sha256": "62013b322538e279b303bc6bdfe3211b4a71451b8fa8b6d0fac897d84662eda2",
+      "cleanup_verified": true,
+      "live_saves_unchanged": true
+    },
+    "sessions": [
+      {
+        "receipt_sha256": "aa86f00aeb78268ba8d8f12c98d35a72d2f657fd293b20482981bd4449ab46ef",
+        "driver_sha256": "da0d1cb4ad4cf5d2297a32f488101806deb4c30faf7d98a79586c4950ddb86e0",
+        "script_sha256": "81c8924c24e923f0b6c5676a99d241a17e849cbfe668162d95a8b670c4f58926",
+        "log_sha256": "43ca1ed44d890220eb1afb0ddb25e423d1474fbeb31b669a47934f38acf9b0c4",
+        "first_chance_cpp_events": 4,
+        "label": "menu",
+        "resolution": "1920x1080",
+        "candidate": "cb0b96a3",
+        "samples": 121,
+        "host_seconds": 120.157,
+        "frames": 5
+      },
+      {
+        "receipt_sha256": "113d0d57a6b601d02d2e9427a599e9052a03a68c9ae313e39963daf5b9d3b8da",
+        "driver_sha256": "eb7dc2b46792032d3a659cd473522c61b69411d9625dab9640a34a427aa85581",
+        "script_sha256": "b94ab8284d0aed846c5f2db7be4633770ac47e5f188c6f8b6be6bc48565ab450",
+        "log_sha256": "b445c020a6321acae806a084fb30c7862e77ea262af978fd9dc5d6da229c5a3d",
+        "first_chance_cpp_events": 892,
+        "label": "save",
+        "resolution": "640x480",
+        "candidate": "500055d7",
+        "samples": 120,
+        "host_seconds": 119.875,
+        "frames": 3,
+        "scroll": [
+          61,
+          28
+        ],
+        "six_buttons_and_borders": true
+      },
+      {
+        "receipt_sha256": "2898d787cd059a2c7470b34e93d3affed19dcf6315ede9f5bbdb65fab09517bb",
+        "driver_sha256": "5acc22df5284f78bc194bac7a965f691f0a3020fced1365bf82c0979c02468bb",
+        "script_sha256": "de92099ea137269d9b20ef1d8d7ecde6bfc7ee66572f79bdee905750d3c767e2",
+        "log_sha256": "bb62a0f6f860e712ba44526ce1803b2cafac8d166e84192b1823d6f4234dad91",
+        "first_chance_cpp_events": 472,
+        "label": "save",
+        "resolution": "1920x1080",
+        "candidate": "cb0b96a3",
+        "samples": 121,
+        "host_seconds": 119.969,
+        "frames": 3,
+        "scroll": [
+          51,
+          23
+        ],
+        "six_buttons_and_borders": true
+      },
+      {
+        "receipt_sha256": "f9ef0cfd2d66a05094842f3155f410b4f2be7710eab29ca74f9b51b83ecce296",
+        "driver_sha256": "23b41f50f2bb5874f921ccc40f2c7a37bcfa007bf5dd521ad9dfa0fb85cbe628",
+        "script_sha256": "afdcd45162543c0e753603f9597f75fe0e90d7fae93abde1a887854f80b1a292",
+        "log_sha256": "7adfc767fe2ac68f64224f49bdc84004b62d843faf11d206f8eeab3a51f9f043",
+        "first_chance_cpp_events": 472,
+        "label": "reload",
+        "resolution": "1920x1080",
+        "candidate": "cb0b96a3",
+        "samples": 120,
+        "host_seconds": 119.703,
+        "frames": 3,
+        "scroll": [
+          51,
+          23
+        ],
+        "six_buttons_and_borders": true
+      }
+    ],
+    "observations": "All four runs reached their two-minute targets. First-chance C++ exceptions were logged and execution continued. Their origin was not established. No access violation or quit was observed. Cleanup and the live save hashes were verified.",
+    "visual_comparison": {
+      "basis": "Three original map samples against three HD save samples then three HD reload samples. Rows and columns follow capture order. Each run sampled the first frame, one minute and two minutes.",
+      "original_map_xywh": [
+        32,
+        16,
+        576,
+        448
+      ],
+      "hd_map_xywh": [
+        672,
+        336,
+        576,
+        448
+      ],
+      "excluded_original_controls_xywh": [
+        416,
+        400,
+        192,
+        64
+      ],
+      "common_map_pixels": 245760,
+      "different_indices": [
+        [
+          573,
+          971,
+          892,
+          573,
+          897,
+          0
+        ],
+        [
+          570,
+          895,
+          902,
+          570,
+          765,
+          633
+        ],
+        [
+          905,
+          726,
+          744,
+          905,
+          839,
+          885
+        ]
+      ],
+      "same_palette": true,
+      "button_pixels_per_pair": 12288,
+      "matching_pair": "First original and last HD reload. The other pairs include different animation phases.",
+      "matching_pair_sha256": [
+        "229c6a0b7d5a022fa6176f3c613a686c212bf5e7d82aaf232e624ddc157cc256",
+        "676afccc8cbe7e6e3ae13b829aabd03246beb4a1516bb92b02d10860d723f599"
+      ],
+      "matching_pair_raw_sha256": [
+        "1b85765e47d6d87b653771d309d98624c50c487ef3719dd2cb373d2298178b3f",
+        "dea1d8c37eb35f375a2d343e86e217d6d3be39e545d05db85debd5f4a14ea3d7"
+      ],
+      "matching_commands_all_pairs": true,
+      "map_frames_passing_four_edges_six_buttons_and_footer": 9,
+      "menu_frames_identical": 5,
+      "tear_flags": 0,
+      "hd_save_and_reload_first_frames_identical": true
+    },
+    "save_comparison": {
+      "method": "A separate local comparator identifies runtime references and checks FAC bytes. The fog verifier above compares packed maps without ignoring any changed bits.",
+      "comparator_sha256": "9ea03f1869db85e6d40e286cd9d1cfe816aa90a69b32f846269196a2ea84cdcf",
+      "original_vs_hd": {
+        "raw_dat_equal": false,
+        "changed": {
+          "unexpected": 2,
+          "army_fact_handle": 700,
+          "building_fact_handle": 180
+        },
+        "unclassified_offsets": [
+          140024,
+          140028
+        ],
+        "fields_at_offsets": "Camera X and Y. Original (61,28), expanded (51,23).",
+        "fac_equal": true
+      },
+      "hd_vs_reloaded_hd": {
+        "raw_dat_equal": false,
+        "changed": {
+          "army_fact_handle": 350,
+          "building_fact_handle": 90
+        },
+        "unclassified_offsets": [],
+        "fac_equal": true
+      },
+      "hd_resaved_sha256": "3b938897a043f6d2025036eb5a84669e3452345e9e8c090ad64b3eb9f5f65cf4"
+    }
+  },
+  "limits": "Covers this valley on map entry and one resave. Enemy detection, visible Windows composition, physical input and endurance are outside these checks.",
+  "stable_stage_should_change": false,
+  "promotion_ready": false,
+  "manual_input_proof": false
+}
