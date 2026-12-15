@@ -106,6 +106,76 @@ class BundleResourcesTests(unittest.TestCase):
                 resources._plain_file(self.root, unsafe)
 
 
+class Bundled1080Tests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="clash-hd-inventory-")
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.path = "src/patcher/framed_minimap.py"
+        self.file = self.root / self.path
+        self.file.parent.mkdir(parents=True)
+        self.file.write_bytes(b"VALUE = 123\n")
+        self.declared = {self.path: resources.sha256(self.file.read_bytes())}
+
+    def reader(self, provider):
+        return resources._checked_source_list(self.root, self.declared, provider)
+
+    def test_bundled_loader_checks_files_on_every_request_and_reconstructs_at_exit(self):
+        path = self.root / resources._ROWS
+        path.write_text("calls = 0\ndef source_hashes():\n    global calls\n    calls += 1\n"
+                        f"    return {self.declared!r}\n", encoding="utf-8")
+        files = {**self.declared, resources._ROWS: resources.sha256(path.read_bytes())}
+        loader = resources._RawSourceLoader(self.root, resources._ROWS, files)
+        spec = importlib.util.spec_from_file_location("test_ancestor", path, loader=loader)
+        module = importlib.util.module_from_spec(spec)
+        loader.exec_module(module)
+        for before in (0, 3):
+            with patch.object(resources, "_read", wraps=resources._read) as read:
+                with resources.checking_1080_sources():
+                    module.source_hashes().clear()
+                    self.assertEqual(module.source_hashes(), self.declared)
+                    self.assertEqual(module.calls, before + 1)
+                    self.assertEqual(read.call_count, 2)
+                self.assertEqual(module.calls, before + 2)
+            self.assertEqual(module.source_hashes(), self.declared)
+            self.assertEqual(module.calls, before + 3)
+
+    def test_reject_same_length_change_even_when_time_is_restored(self):
+        import os
+        reader = self.reader(self.declared.copy)
+        old = self.file.stat()
+        with self.assertRaisesRegex(ValueError, "source changed"):
+            with resources.checking_1080_sources():
+                reader()
+                self.file.write_bytes(b"VALUE = 124\n")
+                os.utime(self.file, ns=(old.st_atime_ns, old.st_mtime_ns))
+                reader()
+        self.assertIsNone(resources._source_lists.get())
+
+    def test_reject_missing_unlisted_or_rehashed_input(self):
+        for changed in ({}, {"unlisted.py": "0"*64}, {self.path: "1"*64}):
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, "inventory"):
+                with resources.checking_1080_sources():
+                    self.reader(changed.copy)()
+        with self.assertRaises((ValueError, FileNotFoundError)):
+            with resources.checking_1080_sources():
+                reader = self.reader(self.declared.copy)
+                reader()
+                self.file.unlink()
+                reader()
+
+    def test_provider_change_after_last_use_aborts_and_nested_scope_is_separate(self):
+        answers = iter([self.declared, self.declared, self.declared, {}])
+        reader = self.reader(answers.__next__)
+        with self.assertRaisesRegex(ValueError, "list changed"):
+            with resources.checking_1080_sources():
+                reader()
+                with resources.checking_1080_sources():
+                    reader()
+                self.assertEqual(reader(), self.declared)
+        self.assertIsNone(resources._source_lists.get())
+
+
 class ActualSourceClosureTests(unittest.TestCase):
     def test_all_four_constructor_source_closures_fit_the_fixed_package_allowlist(self):
         sys.path[:0] = [str(ROOT), str(ROOT / "tools")]

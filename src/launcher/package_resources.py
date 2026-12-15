@@ -7,6 +7,9 @@ instead of substituting PyInstaller bytecode paths for canonical source paths.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
+from functools import wraps
 import hashlib
 import importlib.abc
 import importlib.machinery
@@ -247,9 +250,59 @@ def verify_resources(root: Path, expected_inventory_sha256: str) -> dict[str, st
     return declared["files"]
 
 
+# In the packaged 1080p recipe, later stages repeatedly ask this one ancestor
+# to discover the same source list. Its private constructor still runs. Scope
+# only the list of inputs to a single build, never the bytes or their validity.
+_ROWS = "src/patcher/battle_hd_complete_castle_load_rows.py"
+_source_lists = ContextVar("launcher_source_lists", default=None)
+
+
+@contextmanager
+def checking_1080_sources():
+    """Rediscover each list through its original provider before returning."""
+    lists = {}
+    token = _source_lists.set(lists)
+    try:
+        yield
+        for resolve, entries in lists.items():
+            if tuple(resolve().items()) != entries:
+                raise ValueError("Bundled 1080p source list changed during construction.")
+    finally:
+        _source_lists.reset(token)
+        lists.clear()
+
+
+def _checked_source_list(root, inventory, resolve):
+    @wraps(resolve)
+    def source_hashes():
+        lists = _source_lists.get()
+        if lists is None:
+            return resolve()
+        if resolve not in lists:
+            sources = resolve()
+            if (type(sources) is not dict or not sources
+                    or any(name not in SOURCE_FILES or inventory.get(name) != digest
+                           for name, digest in sources.items())):
+                raise ValueError("1080p ancestor sources differ from the packaged inventory.")
+            lists[resolve] = tuple(sources.items())
+
+        # Re-open every file on every request. _read also rejects aliases,
+        # reparse points, missing files and oversized or growing inputs.
+        current = {}
+        for name, expected in lists[resolve]:
+            digest = sha256(_read(root, name))
+            if digest != expected:
+                raise ValueError("Bundled 1080p source changed during construction: " + name)
+            current[name] = digest
+        return current
+
+    return source_hashes
+
+
 class _RawSourceLoader(importlib.abc.Loader):
-    def __init__(self, root: Path, relative: str, digest: str):
-        self.root, self.relative, self.digest = root, relative, digest
+    def __init__(self, root: Path, relative: str, files: dict[str, str]):
+        self.root, self.relative, self.digest = root, relative, files[relative]
+        self.inventory = dict(files) if relative == _ROWS else None
 
     def create_module(self, spec):
         return None
@@ -261,6 +314,8 @@ class _RawSourceLoader(importlib.abc.Loader):
         # Do not consume or create pyc files: source bytes and __file__ are part
         # of the candidate constructors' original authentication contract.
         exec(compile(source, str(self.root / self.relative), "exec", dont_inherit=True), module.__dict__)
+        if self.relative == _ROWS:
+            module.source_hashes = _checked_source_list(self.root, self.inventory, module.source_hashes)
 
 
 class _BundledSources(importlib.abc.MetaPathFinder):
@@ -280,7 +335,7 @@ class _BundledSources(importlib.abc.MetaPathFinder):
         if relative is not None:
             package = relative.endswith("/__init__.py")
             return importlib.util.spec_from_file_location(fullname, self.root / relative,
-                loader=_RawSourceLoader(self.root, relative, self.files[relative]),
+                loader=_RawSourceLoader(self.root, relative, self.files),
                 submodule_search_locations=[str((self.root / relative).parent)] if package else None)
         if fullname in ("src", "src.patcher", "tools"):
             spec = importlib.machinery.ModuleSpec(fullname, loader=None, is_package=True)
