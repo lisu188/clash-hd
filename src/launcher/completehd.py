@@ -173,6 +173,47 @@ def _json_bytes(value: dict[str, Any]) -> bytes:
     return (json.dumps(value, indent=2) + "\n").encode("utf-8")
 
 
+# This pin covers the *raw* candidate JSON including every patch record and
+# source hash. It lives outside the recipe to avoid hashing itself. A future
+# recipe, or another valid serialization, simply takes the full build path.
+_REPLAY_1080 = ("complete_hd_tactical_lead_info_1080_v2",
+                "79c112f190ddeeace87e8add4412008b5a692882e44f43e1c40e045630ed3f42")
+
+
+def _replay_1080(plan, original, revision):
+    """Reconstruct a previously prepared bundle without trusting its manifest."""
+    if (plan.renderer, plan.resolution, revision) != (PROFILE, "1920x1080", _REPLAY_1080[0]):
+        return None
+    recipe = importlib.import_module("src.patcher.battle_hd_complete_lead_info")
+    if plan.stage != recipe.STAGE or revision != recipe.REVISION:
+        return None
+    exe, details, script = _paths(plan)[:3]
+    if not all(path.is_file() for path in (exe, details, script)):
+        return None
+
+    # _assert_plan has already checked containment and links. Hash bounded
+    # snapshots before parsing any user-writable metadata or PE headers.
+    def snapshot(path, limit, digest):
+        with path.open("rb") as stream:
+            data = stream.read(limit + 1)
+        return data if len(data) <= limit and core.sha256_bytes(data) == digest else None
+
+    raw = snapshot(details, 16 << 20, _REPLAY_1080[1])
+    if raw is None:
+        return None
+    image = snapshot(exe, 4 << 20, recipe.CANDIDATE_SHA256)
+    probe = snapshot(script, 36 << 20, recipe.PROBE_SHA256)
+    if image is None or probe is None:
+        raise core.LauncherError("Prepared 1080p executable or probe differs. Choose a new candidates root.")
+    metadata = json.loads(raw)
+    replayed = recipe.generic.records.apply_records(
+        original, metadata["patch_records"], expected_base_sha256=recipe.BASE_SHA256,
+        view=recipe.pe.inspect_pe(image))
+    if replayed != image:
+        raise core.LauncherError("Prepared 1080p patch records do not reproduce the executable.")
+    return replayed, metadata, probe.decode("ascii")
+
+
 _preparation = ContextVar("hd_preparation", default=None)
 
 
@@ -202,7 +243,8 @@ def _expected(plan: core.CandidatePlan) -> tuple[dict[Path, bytes], dict[str, An
             raise core.LauncherError("HD original or display changed during preparation.")
         metadata = json.loads(serialized)
     else:
-        image, metadata, probe = adapter.build_candidate(original, plan.resolution)
+        replay = _replay_1080(plan, original, display.recipe_revision)
+        image, metadata, probe = replay if replay is not None else adapter.build_candidate(original, plan.resolution)
     if (not isinstance(metadata, dict) or metadata.get("stage") != plan.stage
             or metadata.get("recipe_revision") != display.recipe_revision
             or metadata.get("resolution") != plan.resolution

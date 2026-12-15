@@ -250,5 +250,126 @@ class MultiresLauncherTests(unittest.TestCase):
             self.assertIsNone(presets.resolution_info("1920x1080", renderer=profile)["evidence_references"])
 
 
+class PreparedRosterTests(unittest.TestCase):
+    """The published pin, never a locally recomputed manifest, permits replay."""
+
+    def setUp(self):
+        from src.patcher import battle_hd_complete_lead_info as recipe
+
+        tmp = tempfile.TemporaryDirectory(prefix="hd-roster-replay-")
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        game, out = root / "install", root / "output"
+        game.mkdir()
+        self.base = b"synthetic retail"
+        self.image = b"Synthetic retail+"
+        self.probe = "synthetic probe\r\n"
+        (game / core.BASE_EXE_NAME).write_bytes(self.base)
+        (game / core.WRAPPER_DLL_NAME).write_bytes(b"synthetic wrapper")
+        view = SimpleNamespace(headers_size=64, image_base=0x400000, sections=())
+        self.pins = {"fixture.py": "a" * 64}
+        digest = core.sha256_bytes
+        self.meta = dict(profile="completehd", stage=recipe.STAGE, resolution="1920x1080",
+                         recipe_revision=recipe.REVISION, candidate_sha256=digest(self.image),
+                         probe_sha256=digest(self.probe.encode()), source_hashes=dict(self.pins),
+                         patch_records=recipe.generic.records.byte_records(self.base, self.image, view),
+                         bounded_small_world_integrated=True, runtime_verified=False,
+                         manual_input_proof=False, promotion_ready=False)
+        self.build = Mock(return_value=(self.image, self.meta, self.probe))
+        self.inspect = Mock(return_value=view)
+        self.revision = recipe.REVISION
+        self.assertEqual(self.revision, completehd._REPLAY_1080[0])
+        for guard in (
+                patch.object(completehd, "CANDIDATE_ROOT", out),
+                patch.multiple(recipe, BASE_SHA256=digest(self.base), build_candidate=self.build,
+                               CANDIDATE_SHA256=digest(self.image), PROBE_SHA256=digest(self.probe.encode()),
+                               source_hashes=lambda: self.pins.copy()),
+                patch.object(recipe.pe, "inspect_pe", self.inspect),
+                patch.object(completehd, "_REPLAY_1080", (self.revision, digest(completehd._json_bytes(self.meta)))),
+                patch.object(core, "launch_game", side_effect=AssertionError("no runtime"))):
+            guard.start()
+            self.addCleanup(guard.stop)
+        self.plan = multires.plan_candidate(profile="completehd", stage=recipe.STAGE, resolution="1920x1080",
+                                            clash_dir=game, candidates_root=out, expected_base_sha=digest(self.base))
+        self.exe, self.details, self.script = completehd._paths(self.plan)[:3]
+        with completehd.preparation(self.plan):
+            self.record = completehd.ensure_candidate(self.plan)
+            completehd.deploy_runtime_files(self.plan, self.record)
+        self.assertEqual(self.build.call_count, 1)
+        self.assertFalse(self.record["reused"])
+        self.assertEqual(self.record["patch_count"], 2)
+
+    def test_repeat_reconstructs_with_the_pinned_records(self):
+        with completehd.preparation(self.plan):
+            repeated = completehd.ensure_candidate(self.plan)
+            self.assertEqual(repeated, dict(self.record, reused=True))
+            completehd.deploy_runtime_files(self.plan, repeated)
+            completehd.verify_launch(self.plan)
+        self.assertEqual(self.build.call_count, 1)
+        self.inspect.assert_called_once_with(self.image)
+        completehd.verify_launch(self.plan)
+        self.assertEqual(self.inspect.call_count, 2)
+
+    def test_other_revisions_and_partial_output_still_use_normal_builder(self):
+        self.assertIsNone(completehd._replay_1080(self.plan, self.base, "different-revision"))
+        for attr, value in (("stage", "other"), ("resolution", "1280x720"), ("renderer", "framed")):
+            plan = replace(self.plan, **{attr: value})
+            self.assertIsNone(completehd._replay_1080(plan, self.base, self.revision))
+        for path in (self.script, self.exe, self.details):
+            before = path.read_bytes()
+            path.unlink()
+            self.assertFalse(completehd.ensure_candidate(self.plan)["reused"])
+            self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(self.build.call_count, 4)
+        self.inspect.assert_not_called()
+
+    def test_rehashed_artifacts_cannot_authorize_reuse(self):
+        clean = self.plan.manifest_path.read_bytes()
+        for path in (self.exe, self.details, self.script):
+            with self.subTest(path=path.name):
+                before = path.read_bytes()
+                bad = b"!" + before[1:]
+                path.write_bytes(bad)
+                manifest = core.read_candidate_manifest(self.plan)
+                manifest["artifact_sha256"][path.name] = core.sha256_bytes(bad)
+                self.plan.manifest_path.write_bytes(completehd._json_bytes(manifest))
+                with self.assertRaises(core.LauncherError):
+                    completehd.verify_launch(self.plan)
+                with self.assertRaises(core.LauncherError):
+                    completehd.ensure_candidate(self.plan)
+                self.assertEqual(path.read_bytes(), bad)
+                path.write_bytes(before)
+                self.plan.manifest_path.write_bytes(clean)
+        self.inspect.assert_not_called()
+
+    def test_unrecognized_metadata_only_permits_a_full_rebuild(self):
+        # Even valid, byte-identical inputs need a trusted metadata pin.
+        with patch.object(completehd, "_REPLAY_1080", (self.revision, "0" * 64)):
+            self.assertTrue(completehd.ensure_candidate(self.plan)["reused"])
+        self.assertEqual(self.build.call_count, 2)
+        self.inspect.assert_not_called()
+
+    def test_replay_checks_old_bytes_and_whole_result(self):
+        for key, value in (("old_hex", "ff"), ("new_hex", "ff"), ("va", -1)):
+            with self.subTest(key=key):
+                altered = copy.deepcopy(self.meta)
+                altered["patch_records"][0][key] = value
+                data = completehd._json_bytes(altered)
+                self.details.write_bytes(data)
+                with patch.object(completehd, "_REPLAY_1080", (self.revision, core.sha256_bytes(data))):
+                    with self.assertRaises(core.LauncherError):
+                        completehd.ensure_candidate(self.plan)
+        self.assertEqual(self.inspect.call_count, 3)
+
+    def test_repeat_still_checks_original_and_live_sources(self):
+        with patch.dict(self.pins, {"fixture.py": "b" * 64}):
+            with self.assertRaisesRegex(core.LauncherError, "source"):
+                completehd.ensure_candidate(self.plan)
+        self.plan.base_exe.write_bytes(b"wrong original")
+        with self.assertRaisesRegex(core.LauncherError, "base executable"):
+            completehd.ensure_candidate(self.plan)
+        self.assertEqual(self.build.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
