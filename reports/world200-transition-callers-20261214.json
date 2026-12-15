@@ -1,0 +1,209 @@
+{
+  "schema": "clash95_world200_transition_callers_v1",
+  "status": "direct_call_inventory_only",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "original_bytes": 1232384,
+  "architecture": "pei-i386",
+  "disassembler": "GNU objdump (GNU Binutils for Debian) 2.44",
+  "targets": {
+    "game_init": {
+      "target_va": "0x004011a0",
+      "direct_call_count": 1,
+      "direct_callers": [
+        {
+          "site_va": "0x00401319",
+          "instruction_hex": "e882feffff",
+          "target_va": "0x004011a0"
+        }
+      ]
+    },
+    "native_load_reconstruction": {
+      "target_va": "0x00444490",
+      "direct_call_count": 3,
+      "direct_callers": [
+        {
+          "site_va": "0x0040bac0",
+          "instruction_hex": "e8cb890300",
+          "target_va": "0x00444490"
+        },
+        {
+          "site_va": "0x00448b6f",
+          "instruction_hex": "e81cb9ffff",
+          "target_va": "0x00444490"
+        },
+        {
+          "site_va": "0x0044a4fa",
+          "instruction_hex": "e8919fffff",
+          "target_va": "0x00444490"
+        }
+      ]
+    },
+    "player_visibility_initialization": {
+      "target_va": "0x0044ad60",
+      "direct_call_count": 6,
+      "direct_callers": [
+        {
+          "site_va": "0x004481b7",
+          "instruction_hex": "e8a42b0000",
+          "target_va": "0x0044ad60"
+        },
+        {
+          "site_va": "0x00449b7c",
+          "instruction_hex": "e8df110000",
+          "target_va": "0x0044ad60"
+        },
+        {
+          "site_va": "0x0044ae25",
+          "instruction_hex": "e836ffffff",
+          "target_va": "0x0044ad60"
+        },
+        {
+          "site_va": "0x0044c434",
+          "instruction_hex": "e827e9ffff",
+          "target_va": "0x0044ad60"
+        },
+        {
+          "site_va": "0x0044c4f3",
+          "instruction_hex": "e868e8ffff",
+          "target_va": "0x0044ad60"
+        },
+        {
+          "site_va": "0x0044d066",
+          "instruction_hex": "e8f5dcffff",
+          "target_va": "0x0044ad60"
+        }
+      ]
+    },
+    "map_layers_without_full_reset": {
+      "target_va": "0x0044aa70",
+      "direct_call_count": 0,
+      "direct_callers": []
+    },
+    "map_reset_request": {
+      "target_va": "0x0044ae90",
+      "direct_call_count": 23,
+      "direct_callers": [
+        {
+          "site_va": "0x0044bbed",
+          "instruction_hex": "e89ef2ffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0044c285",
+          "instruction_hex": "e806ecffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0044d278",
+          "instruction_hex": "e813dcffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x00459a4a",
+          "instruction_hex": "e84114ffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x00459ce7",
+          "instruction_hex": "e8a411ffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x00459f57",
+          "instruction_hex": "e8340fffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045a289",
+          "instruction_hex": "e8020cffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045a7c9",
+          "instruction_hex": "e8c206ffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045ac0a",
+          "instruction_hex": "e88102ffff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045b3f8",
+          "instruction_hex": "e893fafeff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045b91a",
+          "instruction_hex": "e871f5feff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045c0da",
+          "instruction_hex": "e8b1edfeff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045c8c8",
+          "instruction_hex": "e8c3e5feff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045cf86",
+          "instruction_hex": "e805dffeff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045d268",
+          "instruction_hex": "e823dcfeff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045d4b7",
+          "instruction_hex": "e8d4d9feff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045d7c8",
+          "instruction_hex": "e8c3d6feff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045dbc6",
+          "instruction_hex": "e8c5d2feff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045e076",
+          "instruction_hex": "e815cefeff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045e657",
+          "instruction_hex": "e834c8feff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045ea4a",
+          "instruction_hex": "e841c4feff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045f26a",
+          "instruction_hex": "e821bcfeff",
+          "target_va": "0x0044ae90"
+        },
+        {
+          "site_va": "0x0045fc08",
+          "instruction_hex": "e883b2feff",
+          "target_va": "0x0044ae90"
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "Direct CALL references only; indirect calls, jump tables, callbacks and data-driven dispatch are not resolved.",
+    "Linear disassembly can decode embedded data as instructions; call-site candidates require semantic review.",
+    "No complete caller closure, runtime execution, hook safety or expanded-world admission is established."
+  ]
+}
