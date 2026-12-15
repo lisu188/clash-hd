@@ -26,6 +26,16 @@ manual-input proof and stable promotion remain unproven by that driver.
   `RetainedTarget` reader. The retained handle binds reads to the expected path,
   creation time and candidate file hash. Its PE32-header check does not replace
   the host's loaded-code authentication.
+  Windows readers can briefly deny an atomic replacement of `request.txt`.
+  Only a permission failure on the rename with WinError 5 or 32 can retry.
+  The client keeps each original error in `request_wait_failures`. It rechecks
+  host and target identity, the session token, the pending file and bytes,
+  and the destination identity before trying the same rename again. A retry
+  cannot allocate another request number or extend the acknowledgment wait.
+  Publication retries stop after 250 ms or at the original deadline, whichever
+  comes first. On resume the paused acknowledgment must still match and
+  its deadline also bounds publication. Read authority ends before the first
+  resume attempt. This applies only to the generic pause mailbox.
 - `tools/ordinary_map_observation_session.py` composes those components.
   `ObservationSession(client, read_exact, candidate=candidate, stack_indices=None).read()`
   returns `{snapshot, receipt, host_transaction: {paused, resumed}}`.
