@@ -133,7 +133,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `66c48831`.
+The default 1920×1080 selection prepares experimental build `2e7aec91`.
 The explicit command below prepares the same build.
 
 Opening a map or returning to your turn puts the original camera's center
@@ -187,10 +187,16 @@ center. Press **M** to show or hide the minimap in the upper-right corner.
 Click the minimap to center that location in the expanded view. Near the
 edge, the camera stops at the last full row or column. The game now
 presents animated map tiles together so short minimap clicks register
-more reliably. If you return to the exact same pixel after panning,
-move the pointer slightly to refresh the terrain description.
-[Minimap press checks](../../reports/completehd-map-batch-1080-20261215.json) The globe button
-controls map mode. [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
+more reliably. After a minimap jump, return the pointer to the map
+and pause to see the terrain description. This works even if the pointer
+returns to exactly the same spot. While the pointer is over the minimap,
+the status line can still show the last description. The globe button
+controls map mode. [Minimap press checks](../../reports/completehd-map-batch-1080-20261215.json)
+
+The first-day mission briefing opens over the fully drawn map. Click to
+dismiss it. The earlier stage ending in `-mapbatch-validation` can show
+part of the previous view behind this prompt.
+[Briefing and terrain checks](../../reports/completehd-map-caption-1080-20261215.json) [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
 
 At the start of your turn, the game centers one of seven original pictures
 and the player name. Click to return to the map. Closing Save or canceling
