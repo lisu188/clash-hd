@@ -173,14 +173,17 @@ Release to hide the label. Left-click a button to choose how to fight.
 Earlier stages ending in `-grouppreview-validation` and `-leadinfo-validation`
 remain available by their exact names.
 
-The first **Create HD exe** or **Play** can take a few minutes. The
-launcher builds the selected candidate once during that action. On
-later runs, the default 1080p build can reconstruct the game directly
+The first **Create HD exe** or **Play** builds the selected candidate.
+On one Windows machine, the standalone launcher's first 1080p preparation
+took about 91 seconds and two repeats took 6 to 7 seconds. Times vary
+by machine. Each check still reads the source files. On later runs,
+the default 1080p build can reconstruct the game directly
 from its verified patch records. It checks the original, source files,
 executable, metadata and debugger script before reuse. Missing files
 or an unrecognized metadata hash trigger a full build and comparison.
 Choose a new candidates folder to keep a different build intact.
-[First and repeat preparations](../../reports/completehd-launcher-repeat-1080-20261214.json)
+[Standalone launcher timings](../../reports/completehd-first-prepare-1080-20261215.json)
+· [First and repeat preparations](../../reports/completehd-launcher-repeat-1080-20261214.json)
 · [Earlier timings](../../reports/completehd-launcher-time-1080-20261212.json)
 
 When you select an army, the bottom panel shows its name and action points.

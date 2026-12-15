@@ -6,6 +6,7 @@ from contextvars import ContextVar
 from dataclasses import replace
 import importlib
 import json
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Callable
@@ -180,12 +181,19 @@ _REPLAY_1080 = ("complete_hd_tactical_walk_batch_1080_v1",
                 "a8a38538235289af7a51a7a0c15109abfc0ceb671a64bfb0bed5868c6b6c1b04")
 
 
-def _replay_1080(plan, original, revision):
-    """Reconstruct a previously prepared bundle without trusting its manifest."""
+def _recipe_1080(plan, revision):
     if (plan.renderer, plan.resolution, revision) != (PROFILE, "1920x1080", _REPLAY_1080[0]):
         return None
     recipe = importlib.import_module("src.patcher.battle_hd_complete_walk_batch")
     if plan.stage != recipe.STAGE or revision != recipe.REVISION:
+        return None
+    return recipe
+
+
+def _replay_1080(plan, original, revision):
+    """Reconstruct a previously prepared bundle without trusting its manifest."""
+    recipe = _recipe_1080(plan, revision)
+    if recipe is None:
         return None
     exe, details, script = _paths(plan)[:3]
     if not all(path.is_file() for path in (exe, details, script)):
@@ -212,6 +220,18 @@ def _replay_1080(plan, original, revision):
     if replayed != image:
         raise core.LauncherError("Prepared 1080p patch records do not reproduce the executable.")
     return replayed, metadata, probe.decode("ascii")
+
+
+def _construct(plan, original, adapter, revision):
+    replay = _replay_1080(plan, original, revision)
+    if replay is not None:
+        return replay
+    if (getattr(sys, "frozen", False)
+            and _recipe_1080(plan, revision) is not None):
+        import package_resources
+        with package_resources.checking_1080_sources():
+            return adapter.build_candidate(original, plan.resolution)
+    return adapter.build_candidate(original, plan.resolution)
 
 
 _preparation = ContextVar("hd_preparation", default=None)
@@ -243,8 +263,7 @@ def _expected(plan: core.CandidatePlan) -> tuple[dict[Path, bytes], dict[str, An
             raise core.LauncherError("HD original or display changed during preparation.")
         metadata = json.loads(serialized)
     else:
-        replay = _replay_1080(plan, original, display.recipe_revision)
-        image, metadata, probe = replay if replay is not None else adapter.build_candidate(original, plan.resolution)
+        image, metadata, probe = _construct(plan, original, adapter, display.recipe_revision)
     if (not isinstance(metadata, dict) or metadata.get("stage") != plan.stage
             or metadata.get("recipe_revision") != display.recipe_revision
             or metadata.get("resolution") != plan.resolution
