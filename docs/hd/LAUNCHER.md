@@ -13,6 +13,11 @@ castle screens, army controls and expanded tactical battles. The launcher
 asks before starting an experimental build. **Create HD exe** only prepares
 a copy. The original executable stays intact.
 
+While the launcher works, the footer shows elapsed time and a moving bar.
+The first 1080p preparation can take a few minutes. The footer reports
+the outcome when preparation or launch finishes. Open **Diagnostics** for
+details if a check fails.
+
 Changing **Resolution** updates the included features. The launcher remembers
 this size separately from older profile settings. A previous Classic selection
 cannot disable HD on the first run. Existing game paths and valid scaling

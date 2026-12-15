@@ -1,0 +1,336 @@
+{
+  "schema": "clash_hd_1080_lead_info_virtual_evidence_v1",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-validation",
+  "revision": "complete_hd_tactical_lead_info_1080_v2",
+  "candidate_sha256": "d4aa163d75388ae5f1027cc151fea7505f5a3b3915f071bc00c960b63c51c28d",
+  "probe_sha256": "2cb2e00f48ec79c1ba2dc1468b6344687db68aa078ed797d2c8c1db086080923",
+  "predecessor_sha256": "b0d7be61fb18c1fd9fa7b0527404853ba437bab5d1291ea6bad9be531db8b781",
+  "patch_records_replayed": 14396,
+  "source_files": 125,
+  "method": "Wine on private Xvfb with audio disabled, isolated saves, virtual XTest input, window captures and read-only camera samples.",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "session": {
+    "result_sha256": "439441427602fb1a21fe5b0d51e6263dbdda6ac2e2d2aba9023330c492b1caa2",
+    "input_log_sha256": "6fb07fac2dec8b739e5fd9f943a24694b52b847d7aea2a80114296418995065a",
+    "pngs": 231,
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "capture_checks": {
+    "tear_suspects": 0,
+    "matching_ordinary_map_frames": 69,
+    "comparison": "Four edges outside the variable status text plus six command cells. Dialogs, AI turns and pointer overlaps need separate inspection."
+  },
+  "battle_prompts": {
+    "prompts": 4,
+    "occupied_holds": 10,
+    "unresponsive_blank_or_decision_targets": 4,
+    "identical_held_pairs": 14,
+    "identical_releases": 14,
+    "frame_edges_and_turn_banner_unchanged": true,
+    "observations": [
+      {
+        "target": "red-front",
+        "changed_bounds_exclusive": [
+          1080,
+          549,
+          1277,
+          602
+        ],
+        "held_sha256": "7fd88a3bdfdd37676e411e93aa2e86dcebf50b1b2538e4673f9e48ea963ad2ee"
+      },
+      {
+        "target": "wild-front",
+        "changed_bounds_exclusive": [
+          728,
+          549,
+          932,
+          602
+        ],
+        "held_sha256": "cfb0f958693ff559785528c483e05adfbf269542d67702bb4838f19bafba1862"
+      },
+      {
+        "target": "wild-second-row",
+        "changed_bounds_exclusive": [
+          776,
+          625,
+          943,
+          678
+        ],
+        "held_sha256": "ed9ab0cabeb03e690495900485f496993fa2862959c4c0ddc45e1d50064136f3"
+      },
+      {
+        "target": "enemy-green",
+        "changed_bounds_exclusive": [
+          728,
+          549,
+          845,
+          602
+        ],
+        "held_sha256": "1cc0c1c6aab2cb7bad5df29c6555c5c6aa979753527fc5adafd1823d3c5dda58"
+      },
+      {
+        "target": "red-second",
+        "changed_bounds_exclusive": [
+          1128,
+          549,
+          1294,
+          602
+        ],
+        "held_sha256": "89dddb80c0dc501f43d4ddd416f703684b32694325c9fd750b0ef70e90fe1257"
+      },
+      {
+        "target": "wild-wing",
+        "changed_bounds_exclusive": [
+          728,
+          549,
+          845,
+          602
+        ],
+        "held_sha256": "00886a50946c2a0f2280531edb7b0594b8a0c6c166d3008b0289fdf029d8adde"
+      },
+      {
+        "target": "wild-shadow",
+        "changed_bounds_exclusive": [
+          776,
+          549,
+          898,
+          602
+        ],
+        "held_sha256": "eabda9fe4a4990f3bb0493a4ea389922035ef026ab291f6c8c09e8e302f4e4af"
+      },
+      {
+        "target": "red-fourth",
+        "changed_bounds_exclusive": [
+          1224,
+          549,
+          1341,
+          602
+        ],
+        "held_sha256": "fbe73d96e3afb676dbc83475a3bbd7cb1bc2ba1885cca1ea94864265ba127e3c"
+      },
+      {
+        "target": "wild-fourth",
+        "changed_bounds_exclusive": [
+          872,
+          549,
+          989,
+          602
+        ],
+        "held_sha256": "8455084d82feea57e62ed3b52902c8855a7afecc1a81e573ee818097f4cfc313"
+      },
+      {
+        "target": "red-injured",
+        "changed_bounds_exclusive": [
+          1128,
+          549,
+          1294,
+          602
+        ],
+        "held_sha256": "720fc873051be121c18986b6b155e70ba13784eb7c51bf5034c0be8d5fc72194"
+      },
+      {
+        "target": "empty-cell",
+        "changed_bounds_exclusive": [],
+        "held_sha256": "6fe4e45b042c9d32284f9b6d85106d426ade181184082eb85691cd2cfbe5f532"
+      },
+      {
+        "target": "between-slots",
+        "changed_bounds_exclusive": [],
+        "held_sha256": "489fcb0169c03e65b758f8b1fefe269b0b32aa25ee86899926eb4fa0c55371e9"
+      },
+      {
+        "target": "auto-right",
+        "changed_bounds_exclusive": [],
+        "held_sha256": "7114d05424d9789cd0a592337c1ce4bc52050479e27298791766eff8d927199a"
+      },
+      {
+        "target": "lead-right",
+        "changed_bounds_exclusive": [],
+        "held_sha256": "76b8dd3b22e05ef2a99c29c6feddfdfe403acf8e977a11de333068cdc13dab9b"
+      }
+    ]
+  },
+  "tactical": {
+    "sequence": [
+      "Lead troops",
+      "player turn",
+      "friendly heavy infantry details",
+      "opposing wizard details",
+      "next unit",
+      "Retreat",
+      "return to AI map"
+    ],
+    "edge_and_control_matches": 5,
+    "comparison": "Corresponding tactical captures from the earlier virtual run. Top and bottom 16 rows outside variable status text, side strips and bottom right controls, excluding the moving battlefield.",
+    "reference_candidate_sha256": "117b7e08f70cb4d956c971f64b99a9652ea12b9e56ef395e63457f00ca75fbd2",
+    "sha256": {
+      "player-turn-b": "c160d25695bab36fa7b13924c2bc7c22d35b2a6e9bbe43130c265e9880ad76e1",
+      "crossbow-b": "d66074ee553a4506a87e5b3681ca8fbf9ef79e849d9bfd3198a0b06adf354ab3",
+      "tactical-enemy-b": "a47eebc32f86ed1fdd0ecde8fb3c284b6c5e623e5c5aaa6330756914ad54c861",
+      "retreat-dialog": "85867eb82222b8e36c6190588970efd8f7f635e83b66303cbcda1ba1b4e7912e",
+      "retreat-result-b": "74211b083ad59b3b58fd1c21422109ac1ec3f8cc047177c7a1c136c7dedb7090"
+    }
+  },
+  "castle": {
+    "centered_640x480_frames": 10,
+    "treasury_help_area_unchanged": true,
+    "peasants_help_frame_unchanged": true,
+    "peasants_release_unchanged": true
+  },
+  "hidden_windows": {
+    "scope": "Initial image only at the debugger break before game entry.",
+    "proxy_sha256": "67038534f35db153a637cd3b146ceb8a6a6552e23028ac348c92818847d746e5",
+    "log_sha256": "08fedc110100bd5b2a0ce8fdcb5f0c811e13d25c5b86dccbac313f67ee2f0c01",
+    "session_report_sha256": "1922b944cdcf7f7953675299065a2940453aff14825a2b6f061cd2e18455ce1e",
+    "loaded_bytes_verified": true,
+    "input_injected": false,
+    "cleanup_verified": true
+  },
+  "limits": {
+    "physical_input_verified": false,
+    "full_native_acceptance": false,
+    "stable_promotion": false
+  },
+  "map_frames_sha256": {
+    "start-map-b": "ee77e9849d3bcfca4c86ca90f12f3415ba1319f4c8c09dbc5297123558805a55",
+    "own-army-b": "6c218657d0be6262d12e519cb9b2a14aee9fbf4dd438259834996d8b7ab3ca24",
+    "castle-details-b": "22d32b326625c37a47c889426572a7afc9551da23df3335de30285f704a48c9e",
+    "castle-exit-b": "ef6ba1d7782df746f7fe0efa927e428ec15255443b962962332014ac70a9a5b9",
+    "quick-turn-b": "72bbd7bc8a079e78c8627a8f745b9aa38f1e64a7071698bcf9f6d6ee29bc3b0f",
+    "day-two-center-b": "4afc4ea92f8b9b800e10e4b7e33fdd87a2a1494d8e8be5d9dd608c628e8199c3",
+    "day-mini-b": "36087deb297796566cfeaa75d11c7688b7aaae2d49bc59a9c27b4c319b5f747a",
+    "day-west-b": "bdeb2c5c79c62424ec2c281f146e5724912c6e6c911f26a7fef31a5cc8299183",
+    "day-east-b": "98b61631373753a2d27ff8ede600a2fe8c1c2fdc657f14f33c6cbabf850936e4",
+    "day-unexplored-b": "db9900759ddafa1b13e80cd9bfe13be4ce5874c17afb2d454a801d5c7eaaa4af",
+    "day-revisit-b": "1abf02c847b513d51186ef7ed41dae1f36b9ee7048d56ef21b606aab8002fdd6",
+    "day-reload-b": "d3285256b5252908412a6f1ff339aa4d14aa00d06417e8d6a530e02e151e6bcd",
+    "long-pan-b": "9a1247d28bf81bfdba0e18d4fcbd261cd141a5e94e75305c075e7dd379af3c62"
+  },
+  "day_two": {
+    "loaded_world": [
+      100,
+      100
+    ],
+    "after_ai_and_after_reload": {
+      "live": [
+        51,
+        23
+      ],
+      "stored": [
+        61,
+        28
+      ],
+      "viewed_player": 0,
+      "dimensions": [
+        100,
+        100
+      ]
+    },
+    "explored": 160,
+    "exploration_changes": 0,
+    "different_explored_cells_checked": 160,
+    "views": 14,
+    "dark_tile_checks": 5681,
+    "boundary_skips": 203,
+    "minimap_mismatches": 0,
+    "missing_explored": 0,
+    "revealed_dark": 0,
+    "coverage": "Repeated observations count separately. Excludes feathered neighbors, HUD occlusion and enemy visibility."
+  },
+  "minimap_input": {
+    "camera_by_frame": {
+      "day-mini-b": [
+        51,
+        23
+      ],
+      "day-west-b": [
+        33,
+        28
+      ],
+      "day-east-b": [
+        71,
+        8
+      ],
+      "day-unexplored-b": [
+        35,
+        68
+      ],
+      "day-back-b": [
+        35,
+        68
+      ],
+      "day-revisit-b": [
+        51,
+        24
+      ],
+      "day-reload-b": [
+        51,
+        23
+      ],
+      "quick-pan-1-b": [
+        35,
+        68
+      ],
+      "quick-pan-2-b": [
+        35,
+        68
+      ],
+      "quick-pan-3-b": [
+        35,
+        68
+      ],
+      "quick-pan-4-b": [
+        35,
+        68
+      ],
+      "quick-pan-5-b": [
+        35,
+        68
+      ],
+      "focus-pan-b": [
+        35,
+        68
+      ],
+      "long-pan-b": [
+        51,
+        24
+      ]
+    },
+    "short_press_seconds": 0.14,
+    "short_presses_from_dark_area_without_motion": 5,
+    "held_return_verified": true,
+    "comment": "After a short press moved to unexplored terrain, five short attempts to return left the live camera there. A longer hold returned it to the valley. Kept separate from exploration coverage."
+  },
+  "original_comparison": {
+    "candidate_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "result_sha256": "6de39e46d2e0470ae771c710919137acda4ec3717377c912aaeb6127f9af473d",
+    "input_log_sha256": "7e986461e648b3fbb9f258bfefec8d651415e37761bca9cbac25ae0811e0d5b1",
+    "resolution": "640x480",
+    "same_isolated_save": true,
+    "same_wrapper_and_configuration": true,
+    "short_press_seconds": 0.14,
+    "visits_to_dark_area": 5,
+    "short_returns_to_land": 5,
+    "original_frame_sha256": "9a7b6787bad149a1fd8b76cdb03a8626a4268fc0c64ffe41f36525369cf1ea0f",
+    "hd_frame": "day-reload-b",
+    "original_rect_exclusive": [
+      32,
+      16,
+      608,
+      400
+    ],
+    "hd_rect_exclusive": [
+      928,
+      464,
+      1504,
+      848
+    ],
+    "black_mask_pixels": 221184,
+    "black_mask_differences": 0,
+    "rightmost_266_columns_rgb_differences": 0,
+    "comparison": "Aligned 9 by 6 tiles clear of the HUD and cursor. Full RGB equality covers only the eastern 266 columns. Animated sprites elsewhere can differ."
+  }
+}

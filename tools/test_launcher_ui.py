@@ -89,6 +89,7 @@ class LauncherInteractionTests(unittest.TestCase):
         self.backend.ensure_candidate.side_effect = core.LauncherError('source mismatch')
         self.app.on_prepare()
         self.error.assert_called_once_with('Clash HD Launcher', 'source mismatch')
+        self.app.status_label.configure.assert_called_with(text='Preparation failed. See Diagnostics.')
         self.backend.deploy_runtime_files.assert_not_called()
         self.assertFalse(self.app._busy)
         self.launch.assert_not_called()
@@ -143,6 +144,27 @@ class LauncherInteractionTests(unittest.TestCase):
         self.backend.verify_launch.assert_called_once_with(plan)
         self.launch.assert_called_once_with(plan, confirmed=True)
         self.app._save_settings.assert_called_once()
+        self.app.status_label.configure.assert_called_with(text='Started Clash HD at 1280x720.')
+
+    def test_play_reports_missing_wrapper_or_failed_verification(self):
+        self.app.environment.base_exe = SimpleNamespace(passed=True)
+        self.app.experimental_warned = True
+        self.app.profile_var = SimpleNamespace(get=lambda: 'framed')
+        self.app._selected_option = Mock(return_value=SimpleNamespace(is_experimental=True))
+        self.app._selected_plan.return_value.scaling_mode = 'integer'
+        self.backend.deploy_runtime_files.return_value = {'wrapper': 'missing'}
+        with patch.object(gui.messagebox, 'showwarning') as warning:
+            self.app.on_play()
+        warning.assert_called_once()
+        self.app.status_label.configure.assert_called_with(text='DirectDraw wrapper missing. See Diagnostics.')
+        self.backend.verify_launch.assert_not_called()
+        self.backend.deploy_runtime_files.return_value = {'wrapper': 'copied'}
+        self.backend.verify_launch.side_effect = core.LauncherError('changed bytes')
+        self.app.on_play()
+        self.error.assert_called_once()
+        self.app.status_label.configure.assert_called_with(text='Could not start Clash HD. See Diagnostics.')
+        self.assertFalse(self.app._busy)
+        self.launch.assert_not_called()
 
     def test_apply_folders_preserves_saved_classic_resolution(self):
         self.use_folder_planner()
@@ -265,6 +287,33 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertEqual(observed, [('Checking candidate bytes', gui_thread)])
         self.assertFalse(self.root.tk.getboolean(self.root.tk.call('tk', 'busy', 'status', self.root)))
 
+    def test_elapsed_activity_is_shown_only_for_the_worker(self):
+        self.assertFalse(self.app.activity.winfo_ismapped())
+        release = threading.Event()
+        observed = []
+
+        def observe():
+            observed.append((self.app.activity_bar.winfo_ismapped(), self.app.elapsed_label.cget('text')))
+            release.set()
+
+        readings = iter([100.0])
+        with patch.object(gui, 'monotonic', side_effect=lambda: next(readings, 162.4)):
+            self.root.after(160, observe)
+            self.assertTrue(self.app._with_progress(lambda log: release.wait(5)))
+        self.root.update()
+        self.assertEqual(observed, [(True, 'Elapsed 1:02')])
+        self.assertFalse(self.app.activity.winfo_ismapped())
+        self.assertFalse(self.root.tk.getboolean(self.root.tk.call('tk', 'busy', 'status', self.root)))
+
+    def test_exception_stops_activity_and_unlocks_window(self):
+        def fail(progress):
+            raise core.LauncherError('could not prepare')
+        with self.assertRaisesRegex(core.LauncherError, 'could not prepare'):
+            self.app._with_progress(fail)
+        self.root.update()
+        self.assertFalse(self.app.activity.winfo_ismapped())
+        self.assertFalse(self.root.tk.getboolean(self.root.tk.call('tk', 'busy', 'status', self.root)))
+
     def test_close_during_play_finishes_deployment_without_starting_game(self):
         release = threading.Event()
         started = threading.Event()
@@ -365,6 +414,9 @@ class LauncherWidgetTests(unittest.TestCase):
             self.app.custom_height_var.set('768')
             width, height = self.root.minsize()
             self.root.geometry(f'{width}x{height}')
+            self.app.status_label.configure(text='Preparing Clash HD at 1920x1080…')
+            self.app.elapsed_label.configure(text='Elapsed 123:45')
+            self.app.activity.grid()
             for name, tab in self.app.tabs.items():
                 self.app.notebook.select(tab)
                 self.root.update()
