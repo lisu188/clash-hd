@@ -82,6 +82,17 @@ changed no pixels. Castle Treasury and Peasants Population help kept
 their previous appearance. The earlier label in `3f5572c2` could
 obscure the inspected portrait and its strength.
 
+### Repeat preparation
+
+The launcher can replay `d4aa163d` from the original and the 14,396
+records in the exact prepared metadata. It authenticates all three
+artifacts against hashes in the launcher and recipe before parsing.
+Every other revision retains the full build path. Source, display,
+deployment and byte comparisons remain in force. The local Windows
+package took 157.65 seconds for a fresh preparation and 8.75 and 8.61
+seconds for subsequent preparations. These are local preparation times.
+No game was started by the benchmark.
+
 ## Right-click inspection at 1920×1080 on 2026-12-14
 
 The earlier `b0d7be61` build introduced army previews. Hold the right
