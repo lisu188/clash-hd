@@ -35,11 +35,13 @@ BATTLE_COMPLETE_CAMERA_REVISION = "complete_hd_tactical_camera_1080_v1"
 BATTLE_COMPLETE_MAP_POINTER_REVISION = "complete_hd_tactical_map_pointer_1080_v1"
 BATTLE_COMPLETE_SOUTH_REVISION = "complete_hd_tactical_south_frame_1080_v1"
 BATTLE_COMPLETE_FOCUS_REVISION = "complete_hd_tactical_map_focus_1080_v1"
+BATTLE_COMPLETE_MAP_BATCH_REVISION = "complete_hd_tactical_map_batch_1080_v1"
 BATTLE_COMPLETE_LEAD_INFO_REVISION = "complete_hd_tactical_lead_info_1080_v2"
 BATTLE_COMPLETE_GROUP_PREVIEW_REVISION = "complete_hd_tactical_group_preview_1080_v1"
 _BOUNDED_TACTICAL = "-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll"
 _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-loadrows"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    BATTLE_COMPLETE_LEAD_INFO_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-validation",
     BATTLE_COMPLETE_GROUP_PREVIEW_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-validation",
     BATTLE_COMPLETE_FOCUS_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-validation",
     BATTLE_COMPLETE_SOUTH_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-validation",
@@ -65,7 +67,7 @@ BATTLE_RECIPES = {
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
-        _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-validation", BATTLE_COMPLETE_LEAD_INFO_REVISION),
+        _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-validation", BATTLE_COMPLETE_MAP_BATCH_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")

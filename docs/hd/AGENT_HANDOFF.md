@@ -66,9 +66,29 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Minimap presses at 1920×1080 on 2026-12-15
+
+The automatic 1080p selection prepares validation build `66c48831`.
+The human map loop now combines the final primary copies for one
+animation pass. It still draws the original tiles and calls the original
+input polls. The selected army, current player, camera, minimap and
+surface must stay consistent. The AI keeps its separate entry checks.
+
+On a private muted display the [animation replay](../../reports/completehd-map-batch-1080-20261215.json)
+reached the requested tile with ten 140 ms presses and ten 100 ms presses.
+The same route exposed a separate caption problem. After a minimap pan,
+returning to exactly the same screen pixel can retain the previous
+terrain description until the pointer moves. The terrain and minimap
+matched the exploration bits during both trips. After a move and reload,
+five views also covered all 173 explored tiles. A separate Mission 6
+briefing retained the previous bottom strip and obscured part of the six
+commands until dismissal. Windows checks covered
+preparation and the loaded image before game entry. The protected stage
+and physical input status are unchanged.
+
 ## Battle roster inspection at 1920×1080 on 2026-12-14
 
-The automatic 1080p selection prepares validation build `d4aa163d`.
+The earlier validation build `d4aa163d` introduced this behavior.
 Hold the right button over a portrait in either army at the Lead troops
 or Auto prompt. The dark label opens below the portrait, leaving its
 strength readable. The game still chooses which strengths to show.
@@ -98,10 +118,10 @@ minimap input as open on this build. No physical input claim is made.
 
 ### Repeat preparation
 
-The launcher can replay `d4aa163d` from the original and the 14,396
-records in the exact prepared metadata. It authenticates all three
+The earlier launcher replayed `d4aa163d` from the original and the 14,396
+records in the exact prepared metadata. It authenticated all three
 artifacts against hashes in the launcher and recipe before parsing.
-Every other revision retains the full build path. Source, display,
+The current replay pin follows the latest automatic 1080p revision. Source, display,
 deployment and byte comparisons remain in force. The local Windows
 package took 157.65 seconds for a fresh preparation and 8.75 and 8.61
 seconds for subsequent preparations. These are local preparation times.
