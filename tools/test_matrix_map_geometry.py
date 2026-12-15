@@ -83,7 +83,9 @@ class MapGeometryTests(unittest.TestCase):
         self.assertEqual((row["footer_origin"], row["footer_origin_source"], row["footer_matches"]),
                          ([350, 753], "candidate_declared", 4860))
         for index, bad in enumerate(([350, 752, 324, 15], [350, 753, 320, 15], [701, 753, 324, 15], [350, 753],
-                                     "350,753", [350.0, 753, 324, 15])):
+                                     "350,753", [350.0, 753, 324, 15],
+                                     # These fit the width but would cover a frame corner.
+                                     [0, 753, 324, 15], [31, 753, 324, 15], [669, 753, 324, 15], [700, 753, 324, 15])):
             with self.subTest(bad=bad):
                 declare(bad, f"meta-bad-{index}")
                 with self.assertRaisesRegex(ValueError, "declared map footer"):
