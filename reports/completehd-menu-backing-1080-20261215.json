@@ -1,0 +1,192 @@
+{
+  "schema": "clash_hd_1080_menu_backing_virtual_evidence_v1",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-validation",
+  "revision": "complete_hd_tactical_menu_backing_1080_v1",
+  "candidate_sha256": "fc2f248ad4b5774f2ae4d2888dd367f5f63b10ca761555908ced659a76f60041",
+  "probe_sha256": "a4d00012bbee7e5e0a57d6248784c3d827c1e6d80039715037a29ebd59ea0032",
+  "predecessor_sha256": "2e7aec91b0b6cb6f9032f4aeb57200ecdd232ca1c18d718cc7ff5c9e25c1c06a",
+  "patch_records_replayed": 14399,
+  "source_files": 130,
+  "method": "Wine with installed wrapper on private Xvfb, disabled audio, private save copies, virtual XTest input, window captures and read-only camera sampling.",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "windows_image": {
+    "pre_entry_byte_gate": true,
+    "retained_log_sha256": "22ad027a030b8a96fb86bde560a137784aadf3065fe69bf4dccfd5ecde145cf6",
+    "cleanup_verified": true,
+    "input_injected": false
+  },
+  "launcher": {
+    "sha256": "4e9a146cae5bf76d40c6168632f29137819e3c33430d814ed6547458adcb7f5d",
+    "metadata_sha256": "6a380453c5b452dd55913b761fca56866007becd28af582ce0b24c855d93eda8",
+    "fresh_seconds": 139.66,
+    "repeat_seconds": [
+      7.63,
+      7.36
+    ],
+    "game_started_by_benchmark": false
+  },
+  "session": {
+    "result_sha256": "a48dc48ba9854684ef81128fe8ed322f9b00375d5843e076d705b59c247d6b5e",
+    "input_log_sha256": "6d0fb4a0735feba53ead07d220665ce67cb6f9a4e9ef4b0e1fb00b201fec3a0c",
+    "pngs": 313,
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "capture_checks": {
+    "tear_suspects": 18,
+    "matching_map_edges_and_buttons": 246,
+    "affected_screens": "Full-screen tear warnings remain on the coordinate-labeled Mission 6 view. No comparison pair for the fog defect has a tear warning.",
+    "comparison": "Map frame outside changing text plus six controls. Other screens, overlays and open menus need separate inspection."
+  },
+  "menu_cancellations": {
+    "previous_session_sha256": "a6bf9ce6ef9e33c16959110a68a7aead9bb5615967bf27d3cf7dceb49be007ff",
+    "previous_input_log_sha256": "537f4c81368860b3fb6156b1ed9e11250faf41f2f50a8771b4abec08a0999887",
+    "region_exclusive": [
+      32,
+      16,
+      608,
+      400
+    ],
+    "before_source_offset_x": 644,
+    "method": "Hold System or Map, drag outside and release. Use the same virtual inputs on both builds. Every nonblack pixel in the affected area previously matched the pixel 644 columns to its right on mouse down. Check at release, twice before redraw and after toggling the minimap.",
+    "comparisons": [
+      {
+        "test": "system-cancel",
+        "before_copied": 69056,
+        "after_copied": 0,
+        "previous_frame_sha256": "9bd0683fea9ff82566bbe9f8dd4e2d392f7013fb0fe9149f1f81573ed9b70127",
+        "current_frame_sha256": "9eee4c5664e6d34d50bdd4f08f00224ea84d09b1427281aaae9b1dc73ed9cda7"
+      },
+      {
+        "test": "map-cancel",
+        "before_copied": 67080,
+        "after_copied": 0,
+        "previous_frame_sha256": "e13b9343c91ef05572868cfe18994d55785ef5632f4b46c104be5a6558e235be",
+        "current_frame_sha256": "764fc72fef5d6a1a9a6bec6b71c513bcb039657e1442ee04c96b0e38167d5963"
+      },
+      {
+        "test": "eight-system",
+        "before_copied": 81538,
+        "after_copied": 0,
+        "previous_frame_sha256": "7feabf88110a553314ce2cbe34d87b084349284acbca03d0357e786dedb04072",
+        "current_frame_sha256": "a908e3e6e71e23df5621a49f756d61881dbf93fb4ec693a22c57b5f4377533e3"
+      },
+      {
+        "test": "eight-mapcancel",
+        "before_copied": 81538,
+        "after_copied": 0,
+        "previous_frame_sha256": "41b53ab24665aba2087f9873a69a4df2277a3aa7b8ee63e5e2316410e973735c",
+        "current_frame_sha256": "faf890d881dee2284c28836e22012bafec52d488563fdeeff3d68122927c8837"
+      },
+      {
+        "test": "army-system",
+        "before_copied": 81538,
+        "after_copied": 0,
+        "previous_frame_sha256": "e5e0a07061a3110703f745664db7213fa5a964cbb80f9c39ccaa6d81ca45213f",
+        "current_frame_sha256": "cbf1e5456706eeccf621974c904dad39c8d49108e29432e80b3b05b2e429cae4"
+      },
+      {
+        "test": "army-mapcancel",
+        "before_copied": 81538,
+        "after_copied": 0,
+        "previous_frame_sha256": "57ee81e6ce1e9bf744ab1216d1fd50766236c9417c32c1231133b8b0892cceba",
+        "current_frame_sha256": "016661404c5a69698230fdbccb79cd5b68ff8b53a76eb63cf2672d8545a3bf64"
+      }
+    ],
+    "unexplored_day_two_extra_checks": 2,
+    "remaining_bad_pixels_on_day_two": 0,
+    "selected_camera_before_after": [
+      51,
+      23
+    ],
+    "castle_dropdown_equal_pair": true,
+    "castle_exit_edges_and_commands": true,
+    "limits": "The affected area starts inside the frame. The counts measure misplaced display pixels, not changes to exploration flags or enemy line of sight."
+  },
+  "map_visibility": {
+    "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "original_result_sha256": "6de39e46d2e0470ae771c710919137acda4ec3717377c912aaeb6127f9af473d",
+    "original_frame_sha256": "9a7b6787bad149a1fd8b76cdb03a8626a4268fc0c64ffe41f36525369cf1ea0f",
+    "day_two_frame_sha256": "c53213449639610375a99036a3c462b0ed093cb72431de4ce9ec011a25f0cba2",
+    "original_rect_exclusive": [
+      32,
+      16,
+      608,
+      400
+    ],
+    "hd_rect_exclusive": [
+      928,
+      464,
+      1504,
+      848
+    ],
+    "matched_black_mask_pixels": 221184,
+    "moved_and_reloaded": {
+      "before": 161,
+      "after": 173,
+      "unique_checked": 173,
+      "views": 5,
+      "lost": 0,
+      "missing": 0,
+      "leaked": 0,
+      "minimap_mismatches": 0,
+      "dark_tile_observations": 1837,
+      "private_files_changed": 1,
+      "camera_origins": [
+        [
+          51,
+          24
+        ],
+        [
+          33,
+          28
+        ],
+        [
+          71,
+          8
+        ],
+        [
+          35,
+          68
+        ],
+        [
+          51,
+          24
+        ]
+      ]
+    },
+    "limits": "Only clear map views were compared to the isolated saved exploration flags. Repeated observations can cover the same tile. Neighbors with feathered fog are excluded from the dark checks."
+  },
+  "first_day": {
+    "mission": 1,
+    "retail_frame_sha256": "480445b59870dd337591ce77bbe161af278649cc417f9dcd6bc5a0258a997f7e",
+    "retail_result_sha256": "651757d27129d38c5650885ffe5c9b11ff324ff65213aff8e4b5014ecfeb84a3",
+    "hd_frame_sha256": "1921fc6c35ae0341b15a557d20ac8abefd0e3c7dbc807758302c1c57de8928d8",
+    "original_red_labels_present": true,
+    "matching_command_pixels": 12288,
+    "original_footer_exclusive": [
+      155,
+      465,
+      479,
+      480
+    ],
+    "hd_footer_exclusive": [
+      798,
+      1065,
+      1122,
+      1080
+    ],
+    "different_footer_pixels": 4392,
+    "limit": "The first Mission 1 briefing has a black caption interior until hover. The loaded Mission 6 strip matches the original texture."
+  },
+  "terrain_caption": {
+    "same_pixel_labels_after_pan_match": true,
+    "observation": "The same screen point at camera rows 23 and 24 initially sampled different tiles. Shifting the pointer up one tile reproduced the blank caption over the ruin. Equal-camera plain and fog samples matched in both directions."
+  },
+  "physical_input_proof": false,
+  "windows_gameplay_verified": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}

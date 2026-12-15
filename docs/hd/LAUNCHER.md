@@ -133,8 +133,14 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `2e7aec91`.
+The default 1920×1080 selection prepares experimental build `fc2f248a`.
 The explicit command below prepares the same build.
+
+You can open **System** or **Map** at the top and drag away to cancel.
+Closing either menu keeps unexplored terrain dark, including while you
+have an army selected. The earlier stage ending in `-mapcaption-validation`
+can leave a duplicate patch of terrain at the upper left.
+[Menu and fog checks](../../reports/completehd-menu-backing-1080-20261215.json)
 
 Opening a map or returning to your turn puts the original camera's center
 tile near the middle of the expanded view. The camera stops at the map
@@ -193,8 +199,10 @@ returns to exactly the same spot. While the pointer is over the minimap,
 the status line can still show the last description. The globe button
 controls map mode. [Minimap press checks](../../reports/completehd-map-batch-1080-20261215.json)
 
-The first-day mission briefing opens over the fully drawn map. Click to
-dismiss it. The earlier stage ending in `-mapbatch-validation` can show
+The first-day mission briefing opens over the map. Click to dismiss
+it. Mission 1 can have a black gap in the caption until the first
+terrain description appears. The original also shows red coordinates
+on this mission. The earlier stage ending in `-mapbatch-validation` can show
 part of the previous view behind this prompt.
 [Briefing and terrain checks](../../reports/completehd-map-caption-1080-20261215.json) [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
 

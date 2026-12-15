@@ -66,9 +66,30 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## Map menu backing at 1920×1080 on 2026-12-15
+
+The automatic 1080p selection prepares validation build `fc2f248a`.
+The centered top menu used the live map surface as a backup at X=0.
+It overwrote tiles 644 pixels to the left of the menu. The validation
+recipe shifts both rectangles of three map copies together. Castle
+highlight copies retain their own transformation.
+
+[Menu and fog checks](../../reports/completehd-menu-backing-1080-20261215.json)
+compare the same two cancellations on a new campaign and in the valley
+with and without an army selected. The old copies contained 67,080 to
+81,538 nonblack pixels. All six areas were dark on release and stayed
+dark on both later samples, before the minimap toggle. Movement added
+12 explored tiles. Gameplay used a muted virtual display and isolated
+saves. The Windows debugger checked the image before game entry.
+
+The original 640×480 Mission 1 shows the red coordinates too. Its
+caption texture is intact. On the first HD briefing, 4,392 pixels
+in the protected caption interior are black until the first hover.
+Keep physical Windows input, native gameplay and promotion separate.
+
 ## First-day briefing and map captions at 1920×1080 on 2026-12-15
 
-The automatic 1080p selection now prepares validation build `2e7aec91`.
+The earlier validation build `2e7aec91` introduced this behavior.
 A successful minimap move invalidates the last hover coordinate. The
 next terrain hover uses the original delay and visibility rules even
 if the screen position repeats. While over the minimap the previous
