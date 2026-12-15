@@ -299,6 +299,27 @@ class PreparedWalkBatchTests(unittest.TestCase):
         self.assertFalse(self.record["reused"])
         self.assertEqual(self.record["patch_count"], 2)
 
+    def test_bundled_list_scope_only_for_first_build_of_this_exact_selection(self):
+        import package_resources
+
+        def building(data, size):
+            return package_resources._source_lists.get() is not None
+
+        builder = SimpleNamespace(build_candidate=building)
+        self.assertIsNone(package_resources._source_lists.get())
+        with patch.object(sys, "frozen", True, create=True):
+            with patch.object(package_resources, "checking_1080_sources", side_effect=AssertionError):
+                self.assertEqual(completehd._construct(self.plan, self.base, builder, self.revision)[0], self.image)
+            with patch.object(completehd, "_replay_1080", return_value=None):
+                self.assertTrue(completehd._construct(self.plan, self.base, builder, self.revision))
+                self.assertIsNone(package_resources._source_lists.get())
+                for attr, value in (("stage", "prior"), ("renderer", "framed"), ("resolution", "1280x720")):
+                    changed = replace(self.plan, **{attr: value})
+                    self.assertFalse(completehd._construct(changed, self.base, builder, self.revision))
+                self.assertFalse(completehd._construct(self.plan, self.base, builder, "prior"))
+                with patch.object(sys, "frozen", False):
+                    self.assertFalse(completehd._construct(self.plan, self.base, builder, self.revision))
+
     def test_repeat_reconstructs_with_the_pinned_records(self):
         with completehd.preparation(self.plan):
             repeated = completehd.ensure_candidate(self.plan)

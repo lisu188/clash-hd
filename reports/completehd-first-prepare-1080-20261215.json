@@ -1,0 +1,63 @@
+{
+  "schema": "clash_hd_launcher_first_prepare_v1",
+  "resolution": "1920x1080",
+  "profile": "completehd",
+  "revision": "complete_hd_tactical_walk_batch_1080_v1",
+  "source_inventory_sha256": "e05940bcba60e0caa0eab98a68b49471e85489e223f08b3310e275ce8cb10644",
+  "package_sources_checked": 157,
+  "common_sources": 84,
+  "candidate_sources": 132,
+  "replayed_patch_records": 14401,
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "original_unchanged": true,
+  "previous": {
+    "launcher_sha256": "9d6d68cff2686c591229ad7aa7bdfc681f91967216b1ed72a1be269b83cead1b",
+    "first_seconds": 179.027,
+    "repeat_seconds": [
+      7.965,
+      8.325
+    ]
+  },
+  "current": {
+    "launcher_sha256": "630a9a335d514d670bfbc64e7263bf9bf77b08a5b54903030feb6ca1c2221377",
+    "first_seconds": 91.437,
+    "repeat_seconds": [
+      6.759,
+      5.975
+    ]
+  },
+  "identical_files": {
+    "clash95_hd_1920x1080.exe": {
+      "bytes": 2093056,
+      "sha256": "cb0b96a3292cfb8ca28e683796e53df45daa31882836c57889fb6f97bd48088d"
+    },
+    "clash95_hd_1920x1080.candidate.json": {
+      "bytes": 16259119,
+      "sha256": "a8a38538235289af7a51a7a0c15109abfc0ceb671a64bfb0bed5868c6b6c1b04"
+    },
+    "clash95_hd_1920x1080.cdb": {
+      "bytes": 35373251,
+      "sha256": "41755a1b9a97ad7898c9820bd0a3c6c44116581ab9c0211191079085f24dbd11"
+    },
+    "ddraw.dll": {
+      "bytes": 1527808,
+      "sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080"
+    },
+    "dxcfg.ini": {
+      "bytes": 167,
+      "sha256": "9bc9dc1b8fcc430c9785ff1091d9600396de465dc1cd82fb31d918eac30a97bb"
+    }
+  },
+  "repeat_preserved_executable_metadata_and_probe_timestamps": true,
+  "checks": {
+    "package_selftest": true,
+    "hidden_launcher_ui_tests": 28,
+    "hidden_ui_cleanup_verified": true
+  },
+  "method": "Standalone Windows launcher, local preparation only. One new output folder per package and two repeat preparations. The clock stops after initial hash checks on first preparation and at launcher exit on repeats.",
+  "limits": "Elapsed times depend on the machine and other work. Equal output files do not establish gameplay or input behavior.",
+  "game_runtime_executed": false,
+  "manual_input_proof": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}
