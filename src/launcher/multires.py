@@ -16,7 +16,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_AI_PRESENT_REVISION, BATTLE_COMPLETE_TURN_REVISION, BATTLE_COMPLETE_SLOT_CURSOR_REVISION,
     BATTLE_COMPLETE_CAMERA_REVISION, BATTLE_COMPLETE_MAP_POINTER_REVISION, BATTLE_COMPLETE_SOUTH_REVISION,
     BATTLE_COMPLETE_FOCUS_REVISION, BATTLE_COMPLETE_GROUP_PREVIEW_REVISION,
-    BATTLE_COMPLETE_LEAD_INFO_REVISION,
+    BATTLE_COMPLETE_LEAD_INFO_REVISION, BATTLE_COMPLETE_MAP_BATCH_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
@@ -59,6 +59,8 @@ def profile_layout(profile, stage=None):
             description += " Some castle controls and Options still use their earlier positions."
         if revision == BATTLE_COMPLETE_POLISH_REVISION:
             description += " A cursor fragment can remain after closing Options."
+        if revision == BATTLE_COMPLETE_LEAD_INFO_REVISION:
+            description += " Short minimap presses can be missed during map animation."
         if revision == BATTLE_COMPLETE_GROUP_PREVIEW_REVISION:
             description += " Battle roster portraits do not show unit names on right-click."
         if revision == BATTLE_COMPLETE_FOCUS_REVISION:
@@ -122,7 +124,8 @@ def _builder(profile, stage=None):
                   BATTLE_COMPLETE_SOUTH_REVISION: "battle_hd_complete_south",
                   BATTLE_COMPLETE_FOCUS_REVISION: "battle_hd_complete_focus",
                   BATTLE_COMPLETE_GROUP_PREVIEW_REVISION: "battle_hd_complete_group_preview",
-                  BATTLE_COMPLETE_LEAD_INFO_REVISION: "battle_hd_complete_lead_info"}[expected]
+                  BATTLE_COMPLETE_LEAD_INFO_REVISION: "battle_hd_complete_lead_info",
+                  BATTLE_COMPLETE_MAP_BATCH_REVISION: "battle_hd_complete_map_batch"}[expected]
         component = importlib.import_module("src.patcher." + module)
         resolutions = (component.RESOLUTION,) if expected == BATTLE_COMPLETE_LOAD_ROWS_REVISION else component.RESOLUTIONS
         if component.REVISION != expected or component.STAGE != stage or resolutions != (size,):

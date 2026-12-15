@@ -1,0 +1,152 @@
+{
+  "schema": "clash_hd_1080_map_batch_virtual_evidence_v1",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-validation",
+  "revision": "complete_hd_tactical_map_batch_1080_v1",
+  "candidate_sha256": "66c48831b7ea8d85f68226c496e51fb7f02db5116bf10230c308177cab7f17e6",
+  "probe_sha256": "d929bc981191cfe02d6dfc9c9308f42e51f55fc3b2229fbe1dc5328100b25cd1",
+  "predecessor_sha256": "d4aa163d75388ae5f1027cc151fea7505f5a3b3915f071bc00c960b63c51c28d",
+  "patch_records_replayed": 14397,
+  "source_files": 127,
+  "method": "Wine with installed wrapper on private Xvfb, disabled audio, private save copies, virtual XTest input, window captures and read-only camera sampling.",
+  "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+  "windows_image": {
+    "pre_entry_byte_gate": true,
+    "retained_log_sha256": "8dc110cd5a1ca07068046e6dd9b9531c75a2da639d70e14871dfb5e52713ab98",
+    "cleanup_verified": true,
+    "input_injected": false
+  },
+  "launcher": {
+    "sha256": "1bee2739f5615dc325183f7728e128f7f31eea39189c635da8abc1b56ab3f366",
+    "metadata_sha256": "7511be38c869839f6b257b7ca31137265639778bdd67c5d819599a790e15c99c",
+    "fresh_seconds": 150.66,
+    "repeat_seconds": [
+      7.93,
+      7.44
+    ],
+    "game_started_by_benchmark": false
+  },
+  "session": {
+    "result_sha256": "377a147c4eb058dcd73ae6ab84f123ea7848fd48edaa3a76c9871e684e7935ac",
+    "input_log_sha256": "540acad7d9ad880b54492d5ba6d2a05a3d1789dc9f34a4a66942cf80b7cf07b8",
+    "pngs": 207,
+    "prefix_closed": true,
+    "original_unchanged": true,
+    "live_saves_unchanged": true
+  },
+  "capture_checks": {
+    "tear_suspects": 2,
+    "matching_ordinary_map_frames": 192,
+    "comparison": "Four border segments outside the changing status text and six map controls. Menus, overlays and pointer intersections need separate inspection."
+  },
+  "minimap_press": {
+    "previous_run_result_sha256": "5a2b0d27bc34153af51cdb53fb30122dd8275fdb870444f744b9b622c2cb3b21",
+    "previous_input_log_sha256": "19a10428da23ee888546af01ade1760fd5b98065f339bee3e6156732acd241ec",
+    "previous_run": {
+      "requested_ms": 140,
+      "attempts": 10,
+      "already_at_target": 4,
+      "different_target": 6,
+      "button_observed": 6,
+      "reached": 1,
+      "max_observed_button_to_motion_ms": 213,
+      "median_timer_changes_per_five_seconds": 74.0,
+      "ordered_trace_digests_sha256": "380049b355077a2b6734157f7f0c4c9490963405d5036592ef7ab00fbd98c1ef"
+    },
+    "current_run": [
+      {
+        "requested_ms": 140,
+        "attempts": 10,
+        "already_at_target": 0,
+        "different_target": 10,
+        "button_observed": 10,
+        "reached": 10,
+        "max_observed_button_to_motion_ms": 21,
+        "median_timer_changes_per_five_seconds": 245.5,
+        "ordered_trace_digests_sha256": "3ecda81e770b45be04f3dceee46320267f7b4b5aa86ac98b8c4ab42c78d35cd5"
+      },
+      {
+        "requested_ms": 100,
+        "attempts": 10,
+        "already_at_target": 0,
+        "different_target": 10,
+        "button_observed": 10,
+        "reached": 10,
+        "max_observed_button_to_motion_ms": 21,
+        "median_timer_changes_per_five_seconds": 233.5,
+        "ordered_trace_digests_sha256": "af926ce4a5e8245cfac02cc3d446deea61e140abd118017e140fba5c7be17ebf"
+      }
+    ],
+    "camera_origins": [
+      [
+        35,
+        68
+      ],
+      [
+        51,
+        24
+      ]
+    ],
+    "sampling": "Alternating destinations in a first-player day-two save. Compare exact camera positions only when the target differs. Timing is sampled every 10 ms for up to five seconds. Delays start at the first observed in-game left state. Timer changes are not a frame rate. Host load varied.",
+    "trace_integrity": "SHA-256 of concatenated lowercase hex trace file digests in click order."
+  },
+  "map_visibility": {
+    "day_two_explored": 160,
+    "matching_press_destinations": 20,
+    "dark_tile_observations": 7920,
+    "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "original_result_sha256": "6de39e46d2e0470ae771c710919137acda4ec3717377c912aaeb6127f9af473d",
+    "original_frame_sha256": "9a7b6787bad149a1fd8b76cdb03a8626a4268fc0c64ffe41f36525369cf1ea0f",
+    "original_rect_exclusive": [
+      32,
+      16,
+      608,
+      400
+    ],
+    "hd_rect_exclusive": [
+      928,
+      464,
+      1504,
+      848
+    ],
+    "hd_frame": "second-day-b",
+    "matched_black_mask_pixels": 221184,
+    "eastern_rgb_columns": 266,
+    "move_and_reload": {
+      "before": 161,
+      "after": 173,
+      "explored_lost": 0,
+      "unique_checked": 173,
+      "views": 5,
+      "dark_tile_observations": 1837,
+      "minimap_mismatches": 0,
+      "missing_or_leaked_tiles": 0
+    },
+    "limits": "Neighboring tiles can contain feathered fog and are excluded from dark-tile totals. Observations across several frames can repeat the same tile. No enemy sight claim."
+  },
+  "inspection": {
+    "group_holds_with_identical_frames": 7,
+    "portrait_holds": 2,
+    "portrait_change": "The second portrait animated inside a 23 by 52 pixel region. Both frames matched the four edges and all six controls."
+  },
+  "known_issue": "Returning to the identical screen pixel after panning can leave the old terrain caption visible. Moving four pixels within that tile refreshed it.",
+  "physical_input_proof": false,
+  "windows_gameplay_verified": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false,
+  "mission_briefing": {
+    "mission": 6,
+    "attempts": 2,
+    "consecutive_identical_pairs": 2,
+    "complete_controls_during_prompt": false,
+    "stale_rect_exclusive": [
+      32,
+      1040,
+      1696,
+      1064
+    ],
+    "unchanged_pixels_after_second_load": 39936,
+    "controls_after_dismissal": true,
+    "notes": "Both briefing loads covered part of each action button. The first pair after dismissal triggered the tear detector. Both frames with the minimap open passed the tear, edge and six control checks."
+  }
+}
