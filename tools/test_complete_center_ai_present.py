@@ -62,7 +62,7 @@ class BatchTests(unittest.TestCase):
             with self.subTest(rect=bad):
                 self.assertEqual(self.exercise(tiles=(bad, *TILES)), [("present", bad), ("present", UNION)])
 
-    def exercise(self, mode="normal", *, delta=0, shown=1, tiles=TILES):
+    def exercise(self, mode="normal", *, delta=0, shown=1, tiles=TILES, extra=(), player_loop=False):
         import unicorn as uc
         from unicorn import x86_const as x
 
@@ -79,14 +79,23 @@ class BatchTests(unittest.TestCase):
         def get(address):
             return int.from_bytes(cpu.mem_read(address, 4), "little")
 
-        for site, _, code, _ in ai.coordinate_edits():
+        for site, _, code, _ in (*ai.coordinate_edits(), *extra):
             cpu.mem_write(site + delta, code)
-        for site, value in ((0x51A210, int(mode != "idle")), (0x5202E0, surface),
+        active = mode == "active" if player_loop else mode != "idle"
+        for site, value in ((0x51A210, int(active)), (0x5202E0, surface),
                             (0x5202E4, game), (0x5202EC, 1), (0x520310, int(mode == "suppressed")),
                             (0x526994, int(mode == "army")), (0x52698C, int(mode == "custom")),
                             (ai.CURSOR + 0x38, shown), (ai.PRIMARY + 0xCC, 77)):
             put(site + delta, value)
-        put(game + 0x58F + 0x22313, int(mode == "human"))
+        if player_loop:
+            put(game + 0x23EC7, int(mode != "foreign_view"))
+            put(game + 0x58F + 0x22313, int(mode != "computer"))
+            put(game + 0x58F + 0x2230F, 1)
+            put(0x514194 + delta, 7)
+            if mode == "invalid_army":
+                put(0x526994 + delta, 2)
+        else:
+            put(game + 0x58F + 0x22313, int(mode == "human"))
         put(surface + 4, 0x850000)
         put(game + 0x222E8, 61)
         put(game + 0x222EC, 28)
@@ -103,11 +112,20 @@ class BatchTests(unittest.TestCase):
         def call(site, target):
             cpu.mem_write(site + delta, struct.pack("<Bi", 0xE8, target - site - 5))
 
+        if player_loop:
+            # The player calls ANIMATE directly after a pump and a fade step.
+            first_poll = 0x40B0CF
+            end = 0x40B0E0 + delta + (16 if mode == "other_pc" else 0)
         call(first_poll, pump)
         caller = end - delta - 5
         if caller > first_poll + 5:
             cpu.mem_write(first_poll + 5 + delta, b"\x90" * (caller - first_poll - 5))
-        call(caller, helper)
+        if player_loop:
+            self.assertEqual(extra[0][0], 0x40B0DB)
+            if mode == "other_pc":
+                call(caller, extra[-1][0])
+        else:
+            call(caller, helper)
         cpu.mem_write(helper + delta, b"\x52\xe9" + struct.pack("<i", ai.AI_CALL - helper - 6))
         cpu.mem_write(ai.AI_CALL + 5 + delta, b"\x5a\xc3")  # pop edx / ret
         cpu.mem_write(ai.ANIMATE + delta, b"\x90" * (second_poll - ai.ANIMATE))
@@ -127,7 +145,10 @@ class BatchTests(unittest.TestCase):
         guard = mode != "render_hook"
         changes = {"change_player": 0x5202EC + delta, "change_game": 0x5202E4 + delta,
                    "change_surface": 0x5202E0 + delta, "change_pixels": surface + 4,
-                   "change_x": game + 0x222E8, "change_y": game + 0x222EC}
+                   "change_x": game + 0x222E8, "change_y": game + 0x222EC,
+                   "change_controller": game + 0x58F + 0x22313, "change_owner": game + 0x23EC7,
+                   "change_army": 0x526994 + delta, "change_selected": 0x514194 + delta,
+                   "change_minimap": game + 0x58F + 0x2230F}
 
         def observe(cpu, address, size, context):
             nonlocal guard
@@ -158,7 +179,8 @@ class BatchTests(unittest.TestCase):
                     guard = False
                 for reg, value in zip(regs, expected_regs):
                     cpu.reg_write(reg, value)
-                cpu.reg_write(x.UC_X86_REG_EDX, 0xDEADBEEF)  # helper must restore saved EDX
+                if not player_loop:
+                    cpu.reg_write(x.UC_X86_REG_EDX, 0xDEADBEEF)  # AI helper must restore saved EDX
                 cpu.reg_write(x.UC_X86_REG_EFLAGS, 0x203)
             elif pc == ai.MAP_GUARD:
                 cpu.reg_write(regs[0], int(guard))

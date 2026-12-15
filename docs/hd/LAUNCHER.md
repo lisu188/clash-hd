@@ -133,7 +133,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `d4aa163d`.
+The default 1920×1080 selection prepares experimental build `66c48831`.
 The explicit command below prepares the same build.
 
 Opening a map or returning to your turn puts the original camera's center
@@ -157,8 +157,8 @@ At the **Lead troops** or **Auto** prompt, hold the right mouse button
 over a portrait in either army. A dark label below the portrait shows
 the name and leaves its strength visible if the game displays it.
 Release to hide the label. Left-click a button to choose how to fight.
-The previous stage ending in `-mapfocus-grouppreview-validation` remains
-selectable by its exact name.
+Earlier stages ending in `-grouppreview-validation` and `-leadinfo-validation`
+remain available by their exact names.
 
 The first **Create HD exe** or **Play** can take a few minutes. The
 launcher builds the selected candidate once during that action. On
@@ -185,7 +185,11 @@ Save, Load and battle dialogs are centered in the window. The battlefield is cen
 between the left frame and the right sidebar. The map menu opens at the top
 center. Press **M** to show or hide the minimap in the upper-right corner.
 Click the minimap to center that location in the expanded view. Near the
-edge, the camera stops at the last full row or column. The globe button
+edge, the camera stops at the last full row or column. The game now
+presents animated map tiles together so short minimap clicks register
+more reliably. If you return to the exact same pixel after panning,
+move the pointer slightly to refresh the terrain description.
+[Minimap press checks](../../reports/completehd-map-batch-1080-20261215.json) The globe button
 controls map mode. [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
 
 At the start of your turn, the game centers one of seven original pictures
