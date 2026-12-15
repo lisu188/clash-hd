@@ -102,6 +102,19 @@ new order, moved north and survived a second save and reload. All 173
 explored tiles remained visible across the five first-reload checks.
 Keep the byte discrepancy separate from the gameplay observations.
 
+The [local x86 replay](../../reports/completehd-waypoint-storage-1080-20261215.json)
+checked the original, `398e633f` and `cb0b96a3` at two load addresses.
+For this two-step order each image copied a 404-byte queue. The planner
+left its last 388 bytes untouched before the copy. All 128 unclassified
+differences fell inside that suffix. The empty path checks read only the count.
+Changing all unused starting bytes preserved the route and step costs.
+
+The native reveal routine reached 161, 166 and 173 explored cells and
+kept all 173 on the return step. All 52 southbound minimap captures
+matched the corresponding 10,000-cell mask. The replay supplies the
+checked positions and records tile requests without drawing. It does
+not prove whole-save equality, enemy visibility or physical input.
+
 ## First briefing caption at 1920×1080 on 2026-12-15
 
 The earlier validation build `398e633f` introduced this behavior.
