@@ -1,0 +1,240 @@
+{
+  "schema": "clash_hd_1080_turn_comparison_v1",
+  "revision": "complete_hd_tactical_walk_batch_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-validation",
+  "tools": {
+    "tools/completehd_turn_records.py": "8b5b087bc7512db219a4a890f1445f336c0adad1992e5260eda0e3749fc405a2",
+    "tools/test_completehd_turn_records.py": "55809ef66ebef44962f64fa2ecb6c805b7f0b0dc7168636efbb5e3073c2b20d2",
+    "tools/completehd_fog_entry.py": "64de903a204fa46f517c8704599e7677909e440612f72818bf5f2a5871eb075b",
+    "tools/world200_native_init_cpu.py": "a1506637ab18952efefd75b2b39869f7c644a89d46f04b6e0504e9b0c095a3de"
+  },
+  "local": "Muted private Windows desktop, authenticated x86 CDB and nonpresenting proxy, no operating system input, game-only surface reads. Clean shutdown and unchanged live saves for all four runs. First-chance C++ events occurred in both versions.",
+  "proxy_sha256": "28a0218f6e5cb12bc51e998715a51acb6fa5280618d942abd747450b0eb12907",
+  "forced_day": {
+    "scope": "The debugger requested five consecutive native player advances, bypassing AI decisions. It acknowledged the day banner after eight polls and simulated Decline at the proposal button through game memory. This isolates turn data changes.",
+    "sessions": [
+      {
+        "receipt_sha256": "1c006595efa775e7694d42ee143abb58af6ade6928fc634e243adbe89305b089",
+        "driver_sha256": "c48986631e1279c5673b1be2877a04e8fa933b09a33c55628d22dbba7882a276",
+        "script_sha256": "caabcb16e295f964d330b8dbfabd5572844650365a28e34274931fbf73acea18",
+        "log_sha256": "b63fe381bd80613d60aa4a3165852f79994bbd34737514ce227f1cb7bc154435",
+        "resolution": "640x480",
+        "samples": 120,
+        "host_elapsed_seconds": 119.469,
+        "frames": 3,
+        "first_chance_cpp_events": 450,
+        "control_position": [
+          528,
+          340
+        ],
+        "post_day": 2
+      },
+      {
+        "receipt_sha256": "7c54791d0130bd60584093e015e20c6bcac308e712719479b4774f4d228afda9",
+        "driver_sha256": "f2e51542f34749ce6c45714f2014639925e207d84ef9c717b78074237cdd0a78",
+        "script_sha256": "40c68c9bf37474742ef95cd401e646838c343376d727ea10f9bedb4623ca3f57",
+        "log_sha256": "51c1337ac023dda7696e848e1ffee5d88455fd311f40e4ff197ee703cf98cee6",
+        "resolution": "1920x1080",
+        "samples": 120,
+        "host_elapsed_seconds": 119.203,
+        "frames": 3,
+        "first_chance_cpp_events": 458,
+        "control_position": [
+          1168,
+          620
+        ],
+        "post_day": 2
+      }
+    ],
+    "day": [
+      1,
+      2
+    ],
+    "explored_all_four_saves": [
+      160,
+      10000,
+      10000,
+      10000,
+      10000
+    ],
+    "matched_packed_fog_bytes": 6500,
+    "strict_before_and_after": [
+      {
+        "fac_sha256": "bccca5ad7dac00e5cea692c9d064d7edca2e4ace2832ee050f01180bdca58fcd",
+        "dat_equal": false,
+        "dat_equivalent": false,
+        "strict_counts": {
+          "unexpected": 2,
+          "army_fact_handle": 350,
+          "building_fact_handle": 90
+        },
+        "changed": 442,
+        "fac_equal": true
+      },
+      {
+        "fac_sha256": "bccca5ad7dac00e5cea692c9d064d7edca2e4ace2832ee050f01180bdca58fcd",
+        "dat_equal": false,
+        "dat_equivalent": false,
+        "strict_counts": {
+          "terrain_frame_595_602": 32,
+          "terrain_next_frame_tick": 128,
+          "unexpected": 12462,
+          "army_fact_handle": 350,
+          "dragon_last_idle_tick": 88,
+          "building_fact_handle": 90
+        },
+        "changed": 13150,
+        "fac_equal": true
+      }
+    ],
+    "strict_comparator_sha256": "9ea03f1869db85e6d40e286cd9d1cfe816aa90a69b32f846269196a2ea84cdcf",
+    "unexpected_byte_groups": {
+      "unit_copy_only": 12272,
+      "dragon_phase_and_copy": 44,
+      "town_population_and_growth": 136,
+      "town_event_countdown": 1,
+      "portrait": 5,
+      "scheduled_day": 2,
+      "camera": 2
+    },
+    "cpu_copy": {
+      "schema": "clash_hd_1080_turn_copy_v1",
+      "images_sha256": [
+        "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+        "cb0b96a3292cfb8ca28e683796e53df45daa31882836c57889fb6f97bd48088d"
+      ],
+      "bases": [
+        4194304,
+        272629760
+      ],
+      "stack_fills": [
+        0,
+        85,
+        170,
+        255
+      ],
+      "synthetic_armies": 10,
+      "cases": 5760,
+      "observed": {
+        "dat_sha256": [
+          "1071135ec629a7cf43593d94ca2bcd73d6d3657f769bbf896aa6a995af674770",
+          "b690a114fd6ec20f17eedcb3a353344d3b7dbaf0ca375a5fedd2853f86f185a1",
+          "259565a87f1afbcea848bc83f636d4aa0a0a5e1c3c48b9f07fc94862fca3ec01",
+          "951158ceda88f3785ac3abd19e8f998ff7089e502bee8a065e44fb850f2be36f"
+        ],
+        "active": 350,
+        "after_dat_identical": false,
+        "changed_bytes": 13150,
+        "army_bytes": {
+          "temporary_only": 12272,
+          "idle_phase": 0,
+          "mixed_phase": 44,
+          "idle_tick": 88,
+          "fact_bytes": 350
+        },
+        "outside_armies": 396
+      },
+      "limits": "Isolated non-event copy only. Different saved bytes remain different. The audit counts differences outside armies without explaining them."
+    },
+    "local_analysis": {
+      "verifier_sha256": "2128901fac14e13b368fa3445092a7c756ba7924dec532d7754599236a4b1c77",
+      "result_sha256": "0a4ac0ad1c8236275cb8c15f76b916e2c4f31337d1d0f2d039f86b6d9eb2a2fd",
+      "dragon_idle": "44 lead dragons at the interval boundary and through eight increments. Three roster states, two builds and two image bases. A supplied clock and modeled redraw isolate the low three bits. Each pass matched all 586398 game bytes.",
+      "town": "9648 controlled cases across both builds and two bases. Both observed results for every one of 67 towns were in identical output sets at bytes 430 through 435. Supplied draws covered 3 through 5, 10 through 15, and both sides of the event threshold at 99 and 100.",
+      "proposal": "612 controlled cases at the portrait assignment and schedule. The human declines and four computers accept. All observed four-byte fields matched possible outcomes with portrait draws 0 through 8 and delays 5 through 8.",
+      "limits": "The independent runs have different random outcomes. These isolated calls do not recover the actual sequence of random draws, establish campaign parity or change the strict comparator."
+    }
+  },
+  "native_round": {
+    "scope": "Separate four-player map. Debugger forced load, isolated save and one end-turn flag. The original loop dispatched all three computer turns and returned to the human on day two. The banner was acknowledged at poll eight.",
+    "sessions": [
+      {
+        "receipt_sha256": "ad615f1e32dfdf20d7fd5d874defe710d26c737566718fbcd844ca85b95f5bb9",
+        "driver_sha256": "23dcca37ddcd6053dede1c8a84ba69797864dd9654a33d073558009211ef95fb",
+        "script_sha256": "419d094da16e0124d3a65a37a7ff73fbabd7ee74214f3c3ce9de2e8d0d0d79a1",
+        "log_sha256": "08bb1d1fd4a10352caf406ec0d6c079b6cfc95174b1e60f3c078f6cb531eabc9",
+        "resolution": "640x480",
+        "samples": 120,
+        "host_elapsed_seconds": 119.36,
+        "frames": 3,
+        "first_chance_cpp_events": 456,
+        "audit_sha256": "3018c0b61932d1324b0227d33442afe3e13853cad4008cba525fe8a9420e0d37",
+        "controller_ticks": [
+          28,
+          16,
+          45
+        ],
+        "camera": [
+          10,
+          17
+        ],
+        "explored_at_return": [
+          80,
+          10000,
+          10000,
+          10000,
+          0
+        ]
+      },
+      {
+        "receipt_sha256": "6584798141f549b47ca394c1cba9f23880150f00b7e002f6ef695f70cb1c0ad4",
+        "driver_sha256": "64f7817dcf76ceda5ed58990f3ed0e72af78dd0294a6d020929ca0f226758b60",
+        "script_sha256": "ad6c22143bf6a85fa9ccfbc80e86df7755dad510dd57b4cf096438699bbd1de1",
+        "log_sha256": "9afbcfbbf02530ee79b409cf1594d5273d1284af570cf12e954e428aef38dbf9",
+        "resolution": "1920x1080",
+        "samples": 120,
+        "host_elapsed_seconds": 119.485,
+        "frames": 3,
+        "first_chance_cpp_events": 468,
+        "audit_sha256": "33f5e2f458d15a2391d88337b107bee245cbafe8fdf6e14d35a205ba4b6b32df",
+        "controller_ticks": [
+          27,
+          15,
+          45
+        ],
+        "camera": [
+          0,
+          12
+        ],
+        "explored_at_return": [
+          80,
+          10000,
+          10000,
+          10000,
+          0
+        ]
+      }
+    ],
+    "comparison": {
+      "pairs": 3,
+      "common_map_pixels_per_pair": 199964,
+      "black_per_view": 2324,
+      "black_mismatches": 0,
+      "indexed_differences_in_castle_detail": [
+        59,
+        17,
+        95
+      ],
+      "minimap_pixels_outside_both_outlines": 45542,
+      "minimap_differences_outside_both_outlines": 0,
+      "original_outline_size": [
+        20,
+        16
+      ],
+      "hd_outline_size": [
+        60,
+        35
+      ],
+      "matched_footer_pixels_per_pair": 4860,
+      "matched_lower_right_pixels_per_pair": 12288,
+      "lower_right_order": [
+        "player banner",
+        "six commands",
+        "six commands"
+      ],
+      "four_edges_passed": 6,
+      "tearing_flags": 0
+    }
+  },
+  "limits": "No visible Windows session, physical input, full campaign, exact save equivalence or promotion. Controller timings include debugger overhead."
+}

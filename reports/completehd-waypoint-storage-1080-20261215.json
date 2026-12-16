@@ -1,0 +1,155 @@
+{
+  "schema": "clash_hd_1080_waypoint_and_reveal_v1",
+  "resolution": "1920x1080",
+  "revision": "complete_hd_tactical_walk_batch_1080_v1",
+  "source_sha256_lf": {
+    "tools/completehd_waypoint_probe.py": "359a0e304b97d1dc09ae0cbc9e4bcaa55f0b1227e05d4692d133283809c5eda1",
+    "tools/test_completehd_waypoint_probe.py": "b8318d0bed085df9ec84e2fb9326d5879956ec9dcc26774aaef3ffa0c1b6bc67",
+    "tools/world200_native_init_cpu.py": "d4dc4c5cea900e0124d75386698da480bc65e1e21e68f1e7b1fc934df48e96da",
+    "reports/completehd-walk-batch-1080-20261215.json": "554bc4d6b24512005805b92b5c50111642bff6df8057a88e2f0a453d2d467e81"
+  },
+  "unicorn": "2.1.4",
+  "replay": "Run tools/completehd_waypoint_probe.py with the three listed images in order. The synthetic board is the default. Observed replay needs the four matching local saves.",
+  "observed_cpu": {
+    "schema": "clash_hd_1080_waypoint_cpu_v1",
+    "board": "observed",
+    "images_sha256": [
+      "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "398e633f5f8a97002d096823b3de37e684dd56a3c6d2454ac093abd34722088f",
+      "cb0b96a3292cfb8ca28e683796e53df45daa31882836c57889fb6f97bd48088d"
+    ],
+    "dat_sha256": [
+      "df36f8d4df5760a40b480384b2a9701b77624dba97d3422dc71b91e72d3d5ab3",
+      "2e6bfed9b606de654fa11c0bc2970c1a70ec096bbd34b0a3ab3fd917b91e5d26",
+      "61ff19cc699804841115b62318daf7c300e4aa6a05f510f1d3a46647d3e4c78e",
+      "d78f81a56dd9deba88bf6d5d71ae7786585e2bee1fc8ecbd0b90208a21a559db"
+    ],
+    "image_bases": [
+      4194304,
+      272629760
+    ],
+    "allocation_fills": [
+      0,
+      165,
+      90
+    ],
+    "orders": [
+      [
+        [
+          65,
+          34,
+          9
+        ],
+        [
+          65,
+          33,
+          5
+        ]
+      ],
+      [
+        [
+          65,
+          33,
+          4
+        ]
+      ]
+    ],
+    "checked_cases": 72,
+    "altered_start_controls": 18,
+    "native_copy_bytes": 404,
+    "untouched_suffix_sizes": [
+      388,
+      392
+    ],
+    "varying_queue_bytes": 128,
+    "changed_army_offsets_inclusive": [
+      344,
+      515
+    ],
+    "empty_queue_node_reads": 0,
+    "active_cost_control_rejected": true,
+    "step_action_points_match": true,
+    "saved_action_points_match": true,
+    "explored": [
+      161,
+      166,
+      173,
+      173
+    ],
+    "row_major_cell_sha256": [
+      "62403c43d784d43f3a322cd52f1344871c88c14499953212844845065e16dbf3",
+      "e42f70588a024cf8437486ea599d7ad00aac60bb6c7713bef38a44cc734f5e63",
+      "021bacf80cd34717dbd2424dee38056b9923c9ad4f0f7657cc8c2848f7259173",
+      "021bacf80cd34717dbd2424dee38056b9923c9ad4f0f7657cc8c2848f7259173"
+    ],
+    "models": [
+      "heap allocation with specified fill",
+      "heap release",
+      "message pump",
+      "animation poll",
+      "army position at each pop",
+      "tile drawing"
+    ],
+    "limits": "Isolated x86 regions only. No full movement loop, save codec, whole-DAT equivalence or input proof.",
+    "runtime_verified": false,
+    "promotion_ready": false
+  },
+  "synthetic_cpu": {
+    "checked_cases": 72,
+    "altered_start_controls": 18,
+    "explored": [
+      0,
+      31,
+      37,
+      37
+    ],
+    "varying_queue_bytes": 388,
+    "changed_army_offsets_inclusive": [
+      332,
+      719
+    ],
+    "untouched_suffix_sizes": [
+      388,
+      392
+    ]
+  },
+  "strict_save_comparison": {
+    "passed": false,
+    "dat_equivalent": false,
+    "fac_byte_identical": true,
+    "changed_bytes": 1857,
+    "changed_by_role": {
+      "terrain_frame_595_602": 41,
+      "terrain_next_frame_tick": 135,
+      "unexpected": 128,
+      "army_fact_handle": 1115,
+      "dragon_idle_phase_low_three_bits": 40,
+      "dragon_last_idle_tick": 132,
+      "building_fact_handle": 266
+    },
+    "comparator_sha256": "9ea03f1869db85e6d40e286cd9d1cfe816aa90a69b32f846269196a2ea84cdcf",
+    "first_army_dat_offset": 147190,
+    "all_unclassified_bytes_in_untouched_suffix": true,
+    "saved_queue_counts": [
+      0,
+      0
+    ],
+    "limit": "The modeled fills demonstrate a mechanism. Neither the source of each live byte nor whole-save equivalence has been proven."
+  },
+  "virtual_minimap": {
+    "method": "Existing muted 1920x1080 game-window PNGs from the movement session. At least three of four nonblack samples in a 2x2 minimap cell. Compare one byte per cell in row-major order with the emulated reveal results.",
+    "captured_frame_count": 52,
+    "explored_distribution": {
+      "161": 38,
+      "166": 12,
+      "173": 2
+    },
+    "cells_per_frame": 10000,
+    "mismatched_masks": 0,
+    "four_edges_and_six_commands_matched": 52,
+    "tear_flags": 0,
+    "ordered_png_hash_list_sha256": "4c729514dbe7a160d8b2011fac3cf6321d6cc187fdce8002f88907af7684768a",
+    "limit": "The destination was reloaded in the earlier movement run. These image checks cover the southbound minimap only. They do not measure enemy sight, feathering or physical input."
+  },
+  "promotion_ready": false
+}

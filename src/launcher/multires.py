@@ -17,7 +17,10 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_CAMERA_REVISION, BATTLE_COMPLETE_MAP_POINTER_REVISION, BATTLE_COMPLETE_SOUTH_REVISION,
     BATTLE_COMPLETE_FOCUS_REVISION, BATTLE_COMPLETE_GROUP_PREVIEW_REVISION,
     BATTLE_COMPLETE_LEAD_INFO_REVISION, BATTLE_COMPLETE_MAP_BATCH_REVISION,
-    BATTLE_COMPLETE_MAP_CAPTION_REVISION,
+    BATTLE_COMPLETE_MAP_CAPTION_REVISION, BATTLE_COMPLETE_MENU_BACKING_REVISION,
+    BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION,
+    BATTLE_COMPLETE_WALK_BATCH_REVISION,
+    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
@@ -60,6 +63,12 @@ def profile_layout(profile, stage=None):
             description += " Some castle controls and Options still use their earlier positions."
         if revision == BATTLE_COMPLETE_POLISH_REVISION:
             description += " A cursor fragment can remain after closing Options."
+        if revision == BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION:
+            description += " Movement can be slow on software displays."
+        if revision == BATTLE_COMPLETE_MENU_BACKING_REVISION:
+            description += " The first mission can open with a black gap in the caption."
+        if revision == BATTLE_COMPLETE_MAP_CAPTION_REVISION:
+            description += " Closing a map menu can duplicate terrain in unexplored areas."
         if revision == BATTLE_COMPLETE_MAP_BATCH_REVISION:
             description += " A minimap move can leave the terrain caption stale."
         if revision == BATTLE_COMPLETE_LEAD_INFO_REVISION:
@@ -129,7 +138,11 @@ def _builder(profile, stage=None):
                   BATTLE_COMPLETE_GROUP_PREVIEW_REVISION: "battle_hd_complete_group_preview",
                   BATTLE_COMPLETE_LEAD_INFO_REVISION: "battle_hd_complete_lead_info",
                   BATTLE_COMPLETE_MAP_BATCH_REVISION: "battle_hd_complete_map_batch",
-                  BATTLE_COMPLETE_MAP_CAPTION_REVISION: "battle_hd_complete_map_caption"}[expected]
+                  BATTLE_COMPLETE_MAP_CAPTION_REVISION: "battle_hd_complete_map_caption",
+                  BATTLE_COMPLETE_MENU_BACKING_REVISION: "battle_hd_complete_menu_backing",
+                  BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION: "battle_hd_complete_briefing_footer",
+                  BATTLE_COMPLETE_WALK_BATCH_REVISION: "battle_hd_complete_walk_batch",
+                  BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer"}[expected]
         component = importlib.import_module("src.patcher." + module)
         resolutions = (component.RESOLUTION,) if expected == BATTLE_COMPLETE_LOAD_ROWS_REVISION else component.RESOLUTIONS
         if component.REVISION != expected or component.STAGE != stage or resolutions != (size,):
