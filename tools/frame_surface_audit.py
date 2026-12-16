@@ -128,13 +128,14 @@ def declared_footer_origin(layout: FramedViewport, footer_xy) -> tuple[int, int]
 
     A recipe may place sprite 5 elsewhere on its bottom band (Complete HD 1080p centres it).
     The declaration only moves the footer footprint: every other border pixel keeps its native
-    source, and the footer must still be the exact native sprite.
+    source, and the footer must still be the exact native sprite. It stays between the two
+    32-pixel frame corners, so a declaration can never excuse a corner from its own check.
     """
     if footer_xy is None:
         return footer_origin(layout)
     if (type(footer_xy) is not tuple or len(footer_xy) != 2 or any(type(v) is not int for v in footer_xy)
-            or not 0 <= footer_xy[0] <= layout.width - 324 or footer_xy[1] != layout.height - 15):
-        raise ValueError("declared footer must be one 324x15 origin on the bottom band")
+            or not 32 <= footer_xy[0] <= layout.width - 32 - 324 or footer_xy[1] != layout.height - 15):
+        raise ValueError("declared footer must be one 324x15 origin on the bottom band, between the corners")
     return footer_xy
 
 
