@@ -35,8 +35,8 @@ def declared_footer(meta: dict, width: int, height: int):
     if declared is None:
         return None
     if (type(declared) is not list or len(declared) != 4 or any(type(v) is not int for v in declared)
-            or declared[2:] != [324, 15] or declared[1] != height - 15 or not 0 <= declared[0] <= width - 324):
-        raise ValueError("declared map footer must be one native 324x15 footer on the bottom band")
+            or declared[2:] != [324, 15] or declared[1] != height - 15 or not 32 <= declared[0] <= width - 32 - 324):
+        raise ValueError("declared map footer must be one native 324x15 footer on the bottom band, between the corners")
     return declared[0], declared[1]
 
 

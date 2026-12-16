@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import hd_multires_hidden_session_v2 as session_v2
 import matrix_pan_geometry as geo
 import matrix_release_evidence as release
 from test_matrix_soak_lanes import write
@@ -105,6 +106,42 @@ class PanGeometryTests(unittest.TestCase):
                 row = write(root / "geometry-pan.json", json.dumps(item).encode())
                 refused = release._lane("geometry", row, root, {"identity": identity}, {}, {}, [])
                 self.assertFalse(refused["checks"])
+
+    def test_each_producer_is_checked_against_its_own_composed_commands(self):
+        # On a candidate that centres its startup list the two producers force different Load points.
+        composers = {geo.soak.PRODUCER: geo.session_tool, geo.soak.PRODUCER_V2: session_v2}
+        run, probe = Path("run"), b"CANONICAL_PROBE_BYTES\r\n"
+        identity = {"resolution": "1920x1080", "candidate_sha256": "a" * 64, "probe_sha256": "b" * 64,
+                    "features": {"minimap_viewport": True}}
+        centred = {"origin": [640, 300], "native_row_top": 155, "row_pitch": 22, "rows": 10, "native_source_preserved": True}
+        meta = {"probe_contract": {"acceptance_marker": "MARKER", "required_chunks": 47}, "startup_slot_list": centred}
+        template = (geo.matrix.ROOT / geo.session_tool.SOAK_TEMPLATE).read_bytes()
+        issued = {name: module.map_command_script(probe, identity, meta, route="map-pan", duration=600, soak_template=template)
+                  for name, module in composers.items()}
+        self.assertNotEqual(*issued.values())
+        launch = {"candidate": {"sha256": "a" * 64}, "canonical_probe": {"sha256": "b" * 64}, "session_commands": {}}
+        clean = dict(dict.fromkeys(("completed", "clean", "render", "progression", "liveness"), True), notes=[])
+        for producer, module in composers.items():
+            session = {"launch_artifacts": launch, "producer_source_hashes": dict.fromkeys(module.PRODUCER_SOURCES, "c" * 64)}
+            seed = {"producer": {"path": str((geo.matrix.ROOT / producer).resolve()), "sha256": "d" * 64}}
+            for author, commands in issued.items():
+                files = {"pan candidate metadata": (None, json.dumps(meta).encode()),
+                         "pan session": (run / "session-report.json", json.dumps(session).encode()),
+                         "pan CDB log": (run / "cdb.log", b"log"),
+                         "pan loaded candidate": (run / "clash95_hd_session.exe", b"image"),
+                         "pan loaded canonical_probe": (run / "candidate.cdb", probe),
+                         "pan producer source": (None, b""),
+                         "pan commands": (run / "session.cdb", commands)}
+                # Only commands from the session's own producer reach the log check that follows them.
+                expected = "reached the runtime log" if author == producer else "independently composed native probe"
+                with self.subTest(producer=producer, author=author), \
+                        mock.patch.object(geo.matrix, "candidate_artifact_limit", return_value=1 << 20), \
+                        mock.patch.object(geo.soak, "_step", return_value=clean), \
+                        mock.patch.object(geo.session_tool, "parse_observations", side_effect=ValueError("reached the runtime log")), \
+                        self.assertRaisesRegex(ValueError, expected):
+                    geo._pan_check({"duration_sec": 600, "session_report": {}, "cdb_log": {}}, identity,
+                                   {"artifact_refs": {"metadata": {}}}, Path("."), seed,
+                                   lambda ref, base, label, *, maximum: files[label])
 
 
 if __name__ == "__main__":

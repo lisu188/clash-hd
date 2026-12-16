@@ -2,9 +2,12 @@
 """Synthetic checks for the versioned hidden session producer; nothing here launches a process."""
 from __future__ import annotations
 
+from contextlib import redirect_stdout
+import io
 import os
 from pathlib import Path
 import sys
+import tempfile
 import time
 import unittest
 from unittest.mock import patch
@@ -166,6 +169,24 @@ class CentredLoadTests(unittest.TestCase):
         self.assertEqual(preflight["forced_load_point"]["startup_slot_origin"], [640, 300])
         with patch.object(v1, "plan", return_value=(dict(report, route="menu-idle"), context, "loaded", {}, [])):
             self.assertNotIn("forced_load_point", v2.plan(Path("bundle.json"), "menu-idle", 120)[0])
+
+    def test_execution_refuses_a_point_the_preflight_did_not_record(self):
+        template = (ROOT / v1.SOAK_TEMPLATE).read_bytes()
+        context, loaded = {"identity": {"resolution": "1920x1080"}}, {"executable": (None, b"synthetic candidate")}
+        preflight = {"schema": v2.SCHEMA, "telemetry_sampler": v2.SAMPLER, "pending": [], "route": "map-idle",
+                     "duration_sec": 120, "producer_source_hashes": {v1.SOAK_TEMPLATE: v1._sha(template)}}
+        native = v2.forced_load_point({}, "1920x1080", 0)
+        # The candidate centres its list: the native point, another slot and no record at all are all refused.
+        for recorded in (native, v2.forced_load_point({"startup_slot_list": CENTRED}, "1920x1080", 1), None):
+            with self.subTest(recorded=recorded), tempfile.TemporaryDirectory() as folder, \
+                    patch.object(v1, "_external", side_effect=Path), patch.object(v1.qualification, "_reserve"), \
+                    patch.object(v1, "stage_assets"), patch.object(v1, "HiddenJob") as job, \
+                    redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(ValueError, "differs from the preflight"):
+                    v2.execute(dict(preflight, forced_load_point=recorded), context, loaded,
+                               {"startup_slot_list": CENTRED}, [], output_root=Path(folder), asset_root=Path(folder))
+                job.assert_not_called()
+                self.assertEqual(list(Path(folder).glob("*/session.cdb")), [], "no commands may be written")
 
 
 if __name__ == "__main__":
