@@ -557,7 +557,7 @@ class LauncherApp:
             if plan.resolution == presets.HD_DEFAULT:
                 hint = "The map opens centered on your saved position, within the map edges."
             elif renderer == "classic":
-                hint = "800 × 600 uses the original stable layout."
+                hint = "800 × 600 uses the original map layout."
             elif renderer == "framed" and not battle:
                 hint = "Custom sizes use a framed map and the original battle screen."
         else:
@@ -573,7 +573,7 @@ class LauncherApp:
         else:
             note = f"Minimum map size is {display.full_tiles[0]} × {display.full_tiles[1]} tiles."
         if info["status"] == "experimental":
-            note += " Some screens and controls are still being tested."
+            note += " " + info["status_reason"]
         self.validation_label.configure(text=note)
         if not display.map_geometry_available:
             self.viewport_label.configure(text="Map dimensions unavailable for this build.")
@@ -819,6 +819,13 @@ class LauncherApp:
 
         option = self._selected_option()
         is_experimental = self.profile_var.get() != "classic" or option is None or option.is_experimental
+        # A cached menu label can outlive a resource change or a stage override.
+        plan = None
+        if not is_experimental:
+            plan = self._selected_plan()
+            info = presets.resolution_info(plan.resolution, renderer=plan.renderer, stage=plan.stage,
+                                           scaling_mode=plan.scaling_mode, manifest=self.manifest)
+            is_experimental = info["status"] == "experimental"
         if is_experimental and not self.experimental_warned:
             warning = EXPERIMENTAL_WARNING
             if not self.automatic and self.profile_var.get() != "classic":
@@ -837,7 +844,8 @@ class LauncherApp:
                 self.log("Cancelled: game process already running.")
                 return
 
-        plan = self._selected_plan()
+        if plan is None:
+            plan = self._selected_plan()
         self.log(f"Stage: {plan.stage}")
         self.log(f"Resolution: {plan.resolution}  Scaling: {plan.scaling_mode}")
         deploy = self._prepare_deployment(plan, for_play=True)

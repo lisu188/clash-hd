@@ -379,18 +379,32 @@ guides.
 
 ## Resolution Status Badges
 
-Status is scoped to a recipe and resolution:
+The badge describes one layout. To see the same decision from PowerShell, run
+`python -B src/launcher/run.py --list-resolutions`. Each result includes a
+`status_reason`. Custom sizes use the same check as the presets.
 
-- `stable`: the protected Classic 800x600 reference entry.
-- `validated`: a resolution whose required evidence lane has been accepted in
-  the registry; this is not automatic whole-release promotion.
-- `experimental`: acceptance is incomplete. There may already be source,
-  hidden or failed visible observations; the badge does not mean no tests exist.
+- **Stable** applies to the frozen Classic 800×600 map. Its private checks cover
+  the original input bytes, normal and forced hidden map runs, and the smoke
+  test. The scope excludes other layouts, physical input and release approval.
+- **Validated** is reserved for a reviewed record that meets the required
+  checks for that exact layout. No current entry has this status.
+- **Experimental** means that checks are incomplete or the evidence no longer
+  matches. The launcher asks before preparing or playing an experimental build.
+  The command line prints the reason and requires both launch flags for Play.
 
-At this checkpoint the registry has no `validated` entries. Custom dimensions
-are experimental where a profile permits them. The current handoff records
-which source fixes are integrated and which candidates still lack matching
-runtime, ordinary input, continuity or release evidence.
+The small [reviewed evidence manifest](../../src/launcher/resolution_evidence.json)
+records file digests and capture identifiers. It contains no images, executable
+or save data. The launcher checks the manifest digest, exact renderer, size,
+stage, recipe revision, features, terrain grid, patcher source (LF line endings),
+patch count and patch table digest against the selected plan. The checked
+input and output digests also bind the frozen executable before it is written
+and again before the process starts. Editing the label or pointing a preset at
+another capture cannot promote a layout.
+
+When the manifest is missing, malformed or stale, the launcher shows
+Experimental and withholds the evidence references. A packaging self-test requires the one reviewed
+Classic result. Keep the matching launcher files together when updating.
+A future promotion needs its own record, tests and explicit review.
 
 ## Runtime Policy Carve-Out
 

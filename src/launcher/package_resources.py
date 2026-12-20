@@ -202,7 +202,7 @@ SOURCE_FILES = (
     "tools/process_hygiene_guard.py",
     "tools/run_framed_offline_tests.py",
 )
-DATA_FILES = ("src/launcher/resolutions.json", "dxcfg_windowed.ini")
+DATA_FILES = ("src/launcher/resolutions.json", "src/launcher/resolution_evidence.json", "dxcfg_windowed.ini")
 RESOURCE_FILES = SOURCE_FILES + DATA_FILES
 _SHA = re.compile(r"[0-9a-f]{64}\Z")
 MAX_SOURCE_BYTES = 4 * 1024 * 1024

@@ -98,7 +98,7 @@ class BundleResourcesTests(unittest.TestCase):
     def test_packaging_inventory_contains_only_public_source_and_two_data_files(self):
         self.assertEqual(len(resources.RESOURCE_FILES), len(set(resources.RESOURCE_FILES)))
         self.assertTrue(all(name.endswith(".py") for name in resources.SOURCE_FILES))
-        self.assertEqual(resources.DATA_FILES, ("src/launcher/resolutions.json", "dxcfg_windowed.ini"))
+        self.assertEqual(resources.DATA_FILES, ("src/launcher/resolutions.json", "src/launcher/resolution_evidence.json", "dxcfg_windowed.ini"))
         self.assertTrue(all(not name.startswith(("captures/", "reports/", "tests/", ".git/"))
                             for name in resources.RESOURCE_FILES))
         for unsafe in ("../source.py", "/source.py", "src//source.py", "src/./source.py"):

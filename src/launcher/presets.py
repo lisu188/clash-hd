@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import re
 from dataclasses import dataclass
@@ -178,15 +179,86 @@ def validate_manifest(manifest: dict[str, Any]) -> None:
                         raise ManifestError(f"Resolution {renderer}/{key} evidence belongs to a different recipe or feature set.")
 
 
+# An approved record is a compact summary of private evidence. The digest
+# covers even the fields that the GUI does not display. Editing a status string
+# or supplying a different pair of plausible capture names cannot promote it.
+EVIDENCE_PATH = MANIFEST_PATH.with_name("resolution_evidence.json")
+CLASSIC_SOURCE = MANIFEST_PATH.parents[1] / "patcher" / "patch_clash95_hd.py"
+EVIDENCE_SHA256 = "0955789601ecba200613a1bf0516c6a0d9c025de627c4846a8704fd56bbe323f"
+CLASSIC_CANDIDATE = "5e162fa81df59533e0b99a0dcbc9ea24280dbec46411ae871e968d6536c08b33"
+CLASSIC_INPUT = "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae"
+
+
+def _evidence_record(plan: DisplayPlan, config: dict[str, Any], entry: dict[str, Any]) -> dict | None:
+    try:
+        # Keep release metadata independent of local access to the private game.
+        # The public archive includes no frames or executables.
+        with EVIDENCE_PATH.open("rb") as stream:
+            raw = stream.read(16385)
+        if len(raw) > 16384:
+            return None
+        doc = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object)
+        canonical = json.dumps(doc, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        if hashlib.sha256(canonical.encode("ascii")).hexdigest() != EVIDENCE_SHA256:
+            return None
+        record, = doc["records"]
+        if (record["renderer"] != plan.renderer or record["resolution"] != plan.resolution
+                or record["stage"] != plan.stage or record["recipe_revision"] != plan.recipe_revision
+                or record["stage"] != config["stage"] or record["recipe_revision"] != config["recipe_revision"]
+                or record["features"] != config["features"]
+                or record["features"]["minimap_viewport"] is not plan.minimap_viewport
+                or record["tiles"] != entry["tiles"] or record["tiles"] != list(plan.full_tiles)
+                or record["evidence"] != entry["evidence"] or record["status"] != entry["status"]
+                or record["candidate_sha256"] != CLASSIC_CANDIDATE or record["base_sha256"] != CLASSIC_INPUT
+                or record["scalar_patch_count"] != plan.scalar_patch_count
+                or record["scalar_patch_sha256"] != plan.scalar_patch_sha256):
+            return None
+        with CLASSIC_SOURCE.open("rb") as stream:
+            source = stream.read(4 * 1024 * 1024 + 1)
+        if len(source) > 4 * 1024 * 1024:
+            return None
+        if hashlib.sha256(source.replace(b"\r\n", b"\n")).hexdigest() != record["patcher_lf_sha256"]:
+            return None
+        return record
+    except (OSError, ValueError, RecursionError, TypeError, KeyError):
+        return None
+
+
+def _status(plan: DisplayPlan, config: dict[str, Any], entry: dict | None) -> dict[str, Any]:
+    # Only the protected Classic map has a reviewed record. Every other
+    # profile, stage, custom size and unknown future revision starts unverified.
+    if entry is not None and entry["status"] != "experimental":
+        record = _evidence_record(plan, config, entry)
+        if record:
+            return dict(status=record["status"], status_reason="Original 800 × 600 map checks passed.",
+                        evidence_references=copy.deepcopy(record["evidence"]),
+                        evidence_record_sha256=EVIDENCE_SHA256, evidence_scope=record["scope"],
+                        reviewed_candidate_sha256=record["candidate_sha256"])
+        reason = "The saved checks do not match this build. Verify the launcher files."
+    elif entry is None:
+        reason = "This custom size has no verified gameplay or input results."
+    elif plan.renderer == "completehd" and plan.resolution == "1920x1080":
+        reason = "Physical input and extended play still need verification at 1920 × 1080."
+    else:
+        reason = "Gameplay and input checks are incomplete for this layout."
+    return dict(status="experimental", status_reason=reason, evidence_references=None,
+                evidence_record_sha256=None, evidence_scope=None, reviewed_candidate_sha256=None)
+
+
 def load_options(manifest: dict[str, Any] | None = None, renderer: str = "classic") -> list[ResolutionOption]:
     manifest = manifest if manifest is not None else load_manifest()
     validate_manifest(manifest)
     result = []
-    for key, entry in _profile(manifest, renderer)["resolutions"].items():
+    config = _profile(manifest, renderer)
+    for key, entry in config["resolutions"].items():
         width, height = parse_resolution_key(key)
-        result.append(ResolutionOption(key, width, height, entry["status"],
-                                       tuple(entry["tiles"]) if entry.get("tiles") else None,
-                                       copy.deepcopy(entry.get("evidence"))))
+        status, evidence = "experimental", None
+        if entry["status"] != "experimental":
+            plan = resolve_plan(renderer=renderer, resolution=key, manifest=manifest)
+            assessment = _status(plan, config, entry)
+            status, evidence = assessment["status"], assessment["evidence_references"]
+        result.append(ResolutionOption(key, width, height, status,
+                                       tuple(entry["tiles"]) if entry.get("tiles") else None, evidence))
     return result
 
 
@@ -251,11 +323,10 @@ def resolution_info(resolution: str, *, renderer: str = "classic", stage: str | 
     try:
         plan = resolve_plan(renderer=renderer, resolution=resolution, stage=stage, scaling_mode=scaling_mode, manifest=manifest)
     except DisplayPlanError as exc:
-        result.update(error_code=exc.code, error=str(exc))
+        result.update(error_code=exc.code, error=str(exc), status_reason=str(exc))
         return result
     entry = config["resolutions"].get(resolution)
-    if entry is not None and plan.stage == config["stage"] and plan.recipe_revision == config["recipe_revision"]:
-        result.update(status=entry["status"], evidence_references=copy.deepcopy(entry.get("evidence")))
+    result.update(_status(plan, config, entry))
     result.update(recipe_eligible=True, display_plan=plan.to_dict())
     return result
 

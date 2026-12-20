@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "records": [
+    {
+      "renderer": "classic",
+      "resolution": "800x600",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch",
+      "recipe_revision": "classic-frozen-800-v1",
+      "features": {
+        "minimap_viewport": false
+      },
+      "status": "stable",
+      "scope": "frozen_map",
+      "tiles": [
+        12,
+        9
+      ],
+      "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+      "candidate_sha256": "5e162fa81df59533e0b99a0dcbc9ea24280dbec46411ae871e968d6536c08b33",
+      "patcher_lf_sha256": "54ab15298bacf92177aacae526a6cc520243b8a8330db1570bf8fe4d2cd8a76f",
+      "scalar_patch_count": 118,
+      "scalar_patch_sha256": "9e400afd288370515101c01fe2ab4583b8062800d10d79dcd75a24a78ecf1922",
+      "evidence": {
+        "normal_run": "captures/archive/cdb-surface-dump-20260506-190037",
+        "forced_run": "captures/archive/cdb-surface-dump-20260506-201114",
+        "smoke_json": "captures/current/hd-map-smoke-current.json"
+      },
+      "sha256": {
+        "normal_summary": "b3c0018a5020b4f3beb10a5014a0723de08973018572fedba2eff7310f01d1a6",
+        "normal_frame": "28f9c1d5e6798a4cee43d7fba73dcaab5f151024065599541b03c6f2e3b4fac9",
+        "forced_summary": "5f1ce051ea876b48c4585640d8dd4fa5ba9a0e73a3ea6edece450ba4fe0b1832",
+        "forced_frame": "c7e4eeaa3275f2c6d6d3b5fbc6bac75f517fb81e82946dbfdefd4466f4050eba",
+        "smoke_json": "edb451272b257c702c54738d7abd651e99a09562fbc56c2bc90ded36ddc21404",
+        "patch_report": "6ddff5ecb17d2300f1508cf6a0e8d1aad49f281d17e44f9e702aca7782f07d8f"
+      },
+      "checks": {
+        "original_bytes": true,
+        "normal_hidden_map": true,
+        "forced_hidden_map": true,
+        "smoke": true
+      }
+    }
+  ]
+}

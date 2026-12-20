@@ -379,6 +379,13 @@ def _manifest_matches(plan: CandidatePlan, output_sha: str) -> bool:
     )
 
 
+def _check_classic_candidate(plan: CandidatePlan, digest: str) -> None:
+    if (plan.renderer == "classic" and plan.stage == patch_clash95_hd.DEFAULT_STAGE
+            and plan.resolution == "800x600" and plan.expected_base_sha == presets.CLASSIC_INPUT
+            and digest != presets.CLASSIC_CANDIDATE):
+        raise LauncherError("The 800 × 600 executable differs from the checked build. Prepare it again.")
+
+
 def ensure_candidate(
     plan: CandidatePlan, progress: Callable[[str], None] | None = None
 ) -> dict[str, Any]:
@@ -411,6 +418,7 @@ def ensure_candidate(
         raise LauncherError(f"Base byte validation failed: {exc}") from exc
     patched = patch_clash95_hd.apply_patches(data, patches)
     output_sha = sha256_bytes(patched)
+    _check_classic_candidate(plan, output_sha)
 
     reused = False
     if plan.candidate_exe.is_file() and _manifest_matches(plan, output_sha):
@@ -527,6 +535,8 @@ def launch_game(
             f"{plan.clash_dir} and retry; the launcher never ships DLLs."
         )
     require_installation(plan.clash_dir)
+    if plan.renderer == "classic" and plan.resolution == "800x600":
+        _check_classic_candidate(plan, sha256_bytes(plan.candidate_exe.read_bytes()))
     starter = popen if popen is not None else subprocess.Popen
     return starter([str(plan.candidate_exe)], cwd=str(plan.working_directory))
 
