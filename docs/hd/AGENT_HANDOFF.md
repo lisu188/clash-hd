@@ -5,7 +5,15 @@ This file intentionally contains only source-level project state.
 ## World200 private validation on 2026-12-20
 
 The separate `complete-hd-army-1920x1080-world200-validation` stage starts
-200x200 generated games and resumes HD-only saves. The hidden runs include
+200x200 games with the v3 woodland layout. HD-only saves from both the
+v2 and v3 generators retain their terrain. In hidden seed-13 runs, 36 orders
+took 73 steps to (113,104). A long return survived two mid-order reloads and
+two days with insufficient movement points. The scout reached (43,32) on
+day 34. Seed 2390 reached day 51 after 50 AI turns and ended in AI conquest
+on day 59 after a reload. See the
+[woodland results](WORLD200.md#woodland-map-checks-on-20-december-2026).
+
+Earlier hidden runs on the v2 layout include
 native minimap navigation to all four corners, a castle visit, a tactical
 retreat, automatic field and siege combat, an AI conquest, 50 consecutive AI
 turns and a day-51 save and reload. With normal fog, 36 human-side movement

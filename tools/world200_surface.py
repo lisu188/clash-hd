@@ -214,6 +214,7 @@ def candidate(folder, expected):
         (0x42DAB0, "52ba010000"), (0x42DDDE, "83f803741a"),
         (0x409854, "e817a30100"), (0x409A6C, "e82fad0000"),
         (0x409C0E, "e81d670000"), (0x409C13, "e868cdffff"),
+        (0x411FE6, "39f07cb5b8"), (0x409BCA, "85c00f8417"),
     ):
         before = bytes.fromhex(signature)
         at = pe.file_offset(address - pe.image_base, len(before))
