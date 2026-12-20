@@ -313,7 +313,11 @@ def _scout(bp, log, stop, capture, end_turn):
        + ' }; .echo W200_SCOUT_PICK; gc')
     bp(0x409A6C, '.if ((@$t0!=3) | (@eax!=0)) { ' + stop("scout_plan") + ' }; '
        + log("SCOUT_PLAN %d %d %d %d", "@edx, @ebx, @ecx, poi(@esp)") + 'gc')
-    bp(0x409C0E, f'.if ((@$t0!=4) | (@eax!=0) | (@edx!=1) | ({count}!=2)) {{ '
+    # The native queue is reversed. Its first record is the destination.
+    # Capture cumulative costs before the move consumes these records.
+    bp(0x409C0E, log("SCOUT_PATH %d %d %d %d %d",
+                    f"{count}, poi(@$t1+140), poi(@$t1+144), poi(@$t1+148), poi(@$t1+14c)")
+       + f'.if ((@$t0!=4) | (@eax!=0) | (@edx!=1) | ({count}<2) | ({count}>4)) {{ '
        + stop("scout_confirm") + ' }; '
        + log("SCOUT_CONFIRM %d %d %d", f"{x}, {y}, {ap}") + 'gc')
     bp(0x409C13, log("SCOUT_ARRIVE %d %d %d %d", f"{x}, {y}, {ap}, {count}")
@@ -653,7 +657,7 @@ def slot_label(slot):
     return f"World200 #{slot}".encode("ascii").ljust(16, b"\x00")
 
 
-def scout_orders(events, day, first, previous):
+def scout_orders(events, day, first, previous, *, legacy=False):
     """Require selection or retention, true visibility, planned coordinates and spent AP."""
     def read(prefix, count):
         check(events and events[0].startswith(prefix + " "), "Missing scout " + prefix)
@@ -681,16 +685,36 @@ def scout_orders(events, day, first, previous):
         if first and i == 0:
             expect("VIEW ordered")
         expect(visible)
+        path = []
+        if not legacy:
+            length, *records = read("SCOUT_PATH", 5)
+            check(2 <= length <= 4, "Unexpected short order length")
+            px, py, spent = x, y, 0
+            visited = {(px, py)}
+            for record in reversed(records[:length]):
+                sx, sy, cost = record & 255, (record >> 8) & 255, record >> 16
+                check(0 <= sx < 200 and 0 <= sy < 200 and (sx, sy) not in visited
+                      and max(abs(px-sx), abs(py-sy)) == 1 and spent < cost <= 255,
+                      "Invalid queued scout step")
+                path.append([sx, sy, cost])
+                visited.add((sx, sy))
+                px, py, spent = sx, sy, cost
+            check((px, py) == (tx, ty), "Wrong queued scout destination")
         ax, ay, before = read("SCOUT_CONFIRM", 3)
         bx, by, after, count = read("SCOUT_ARRIVE", 4)
         check((ax, ay, bx, by) == (x, y, tx, ty) and count == 0 and 0 <= after < before <= 255
               and (i == 0 or previous[-1]["ap_after"] == before), "Scout did not execute its order")
-        previous.append(dict(day=day, start=[x, y], to=[tx, ty], ap_before=before, ap_after=after))
+        order = dict(day=day, start=[x, y], to=[tx, ty], ap_before=before, ap_after=after)
+        if path:
+            check(before - after == path[-1][2], "Scout spent points differ from the queued cost")
+            order["path"] = path
+        previous.append(order)
         x, y = tx, ty
 
 
 def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False,
-                 tactical=False, navigate=False, castle=False, scout=False, home=False):
+                 tactical=False, navigate=False, castle=False, scout=False, home=False,
+                 legacy_scout=False):
     """Compare every native transition, including the day-zero no-op in PlayGame."""
     markers = [line.rstrip()[5:] for line in log.splitlines() if line.startswith("W200_")]
     check(markers and re.fullmatch(r"BASE [0-9a-fA-F]{8}", markers[0])
@@ -780,7 +804,7 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                     import world200_home
                     world200_home.order(sequence, day, orders)
                 else:
-                    scout_orders(sequence, day, not orders, orders)
+                    scout_orders(sequence, day, not orders, orders, legacy=legacy_scout)
                 events[len(expected):] = sequence
             expected.extend((f"END_TURN player=0 day={day}", f"ADVANCE player=0 day={day}",
                              f"NEXT player=1 day={day}"))

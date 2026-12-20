@@ -91,8 +91,10 @@ class TestWorld200Surface(unittest.TestCase):
         orders = (
             "SCOUT_CENTER 99 97 85 89 -1", "SCOUT_SEEN 99 97 -1", "SCOUT_PICK",
             "SCOUT_SEEN 99 99 -1", "SCOUT_PLAN 99 97 99 99", "VIEW ordered",
-            "SCOUT_SEEN 99 99 -1", "SCOUT_CONFIRM 99 97 36", "SCOUT_ARRIVE 99 99 32 0",
+            "SCOUT_SEEN 99 99 -1", f"SCOUT_PATH 2 {0x46363} {0x26263} 0 0",
+            "SCOUT_CONFIRM 99 97 36", "SCOUT_ARRIVE 99 99 32 0",
             "SCOUT_SEEN 101 101 -1", "SCOUT_PLAN 99 99 101 101", "SCOUT_SEEN 101 101 -1",
+            f"SCOUT_PATH 2 {0x46565} {0x26464} 0 0",
             "SCOUT_CONFIRM 99 99 32", "SCOUT_ARRIVE 101 101 28 0",
         )
         log = synthetic(turns=1).replace("W200_END_TURN", "".join(
@@ -100,10 +102,28 @@ class TestWorld200Surface(unittest.TestCase):
         result = surface.observations(log, False, 1, scout=True)
         self.assertEqual(result["scout_orders"][-1]["to"], [101, 101])
         for bad in (log.replace("W200_SCOUT_PICK\n", ""), log.replace("97 -1\n", "97 0\n"),
+                    log.replace("SCOUT_PATH 2", "SCOUT_PATH 1"), log.replace("SCOUT_PATH 2", "SCOUT_PATH 5"),
+                    log.replace(str(0x46565), str(0x56565)), log.replace(str(0x26464), str(0x46464)),
+                    log.replace(str(0x26464), str(0x26363)), log.replace(str(0x26464), str(0x26666)),
+                    log.replace(str(0x46565), str(0x46465)), log.replace("SCOUT_PATH", "MISSING_PATH"),
                     log.replace("101 28 0", "101 32 0"), log.replace("101 28 0", "101 28 1"),
                     log.replace("101 28 0", "102 28 0"), log.replace("99 99 32 0", "99 99 30 0")):
             with self.assertRaises(ValueError):
                 surface.observations(bad, False, 1, scout=True)
+
+    def test_scout_can_take_a_cheaper_three_step_woodland_detour(self):
+        events = [
+            "SCOUT_CENTER 49 40 35 32 0", "SCOUT_SEEN 51 42 -1", "SCOUT_PLAN 49 40 51 42",
+            "SCOUT_SEEN 51 42 -1", f"SCOUT_PATH 3 {0xF2A33} {0x92A32} {0x42931} 0",
+            "SCOUT_CONFIRM 49 40 36", "SCOUT_ARRIVE 51 42 21 0",
+            "SCOUT_SEEN 53 44 -1", "SCOUT_PLAN 51 42 53 44", "SCOUT_SEEN 53 44 -1",
+            f"SCOUT_PATH 2 {0xD2C35} {0x82B34} 0 0", "SCOUT_CONFIRM 51 42 21",
+            "SCOUT_ARRIVE 53 44 8 0",
+        ]
+        orders = []
+        surface.scout_orders(events, 3, False, orders)
+        self.assertEqual(events, [])
+        self.assertEqual(orders[0]["path"], [[49, 41, 4], [50, 42, 9], [51, 42, 15]])
 
     def test_missing_layout_tag_rejects_an_otherwise_matching_save(self):
         from types import SimpleNamespace
