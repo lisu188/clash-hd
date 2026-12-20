@@ -84,6 +84,27 @@ visible wrapper composition and promotion remain separate.
 | `f1e38cea36fd/resume02` | Reloaded through slot 10 and saved to slot 4. All four planes, native route book, FAC, seed, revision and map back surface matched. | `f8dba486108d78aa` |
 | `f1e38cea36fd/legacy02` | Repeated the comparison with the v2 day-19 save from `ae9479b77d18/scout05`. Both orders and the older terrain survived. | `5cbd9daf3a6f4d1d` |
 | `b3498d10d760/scout09` | Under normal fog, 36 orders took 73 steps and spent 440 points. Day 19 ended at (113,104) with 723 explored cells and two pending AI orders. | `d9b2368f3b4498cb` |
+| `f1e38cea36fd/home08` | Issued a return order to (43,32). Saved on day 22 at (100,81), with 25 steps remaining in the current segment. | `faf68817fc81bce3` |
+| `f1e38cea36fd/home09` | Reopened the order, continued through the segment handoff and saved on day 29 with 15 steps remaining. | `c2f7cb9a3f202a49` |
+| `f1e38cea36fd/home11` | Reopened that final segment. The scout reached (43,32) on day 34. The day-35 save had an empty scout queue and 1,272 explored cells. | `ba3a04d4b3b57369` |
+| `b9146e5417be/stress03` | Seed 2390. Fifty AI turns, four field encounters, one siege and a day-51 save. | `c90833f61ae9b023` |
+| `7c848f4d1a97/conquest03` | Reloaded the day-51 save. One more field encounter on day 58, then AI conquest on day 59 with defeat 1, victory 0 and free-game cleanup. | `acc4cabb500b484a` |
+
+The [six-run summary](../../reports/world200-landscape-20261220.json)
+records the queue, controls and frame differences. In both chains each
+reopened slot matched the previous save. The first two scout reloads
+reproduced the map back surface exactly. The last scout reload differed
+by 15 pixels. The day-51 reload differed by 70 pixels on the castle.
+All map back surfaces matched the frame, footer and six action buttons.
+Some primary surfaces include the software cursor on the top and left
+edges and the active preview footer.
+
+The first final-segment probe (`home10`) expected movement on every day.
+On the successful replay, the scout had zero points on days 31 and 33
+against a five-point next step. The probe requires the native comparison
+at 00411FE6 and a refusal at 00409BCA before it can record such a wait.
+The seed-13 conquest attempt (`conquest02`) reached day 51 without a win
+and failed its 50-turn cutoff. Only seed 2390 establishes the v3 ending here.
 
 Two failed probes informed these checks. The native map reset at 0044B20A
 cleared the first layout tag in `e062d713bbdb/arrival01`. The current save
@@ -284,14 +305,13 @@ visible evidence is claimed.
   replacement, stop, destruction, ownership change and split/merge require
   lifecycle integration. This Python reference does not execute native movement
   rules, bridge handling, AI decisions or turn progression.
-- `src/world200/generator.py`: versioned deterministic seeds, mirrored plain
-  and desert terrain, twelve oriented castle foundations, two equal starting
+- `src/world200/generator.py` and `src/world200/landscape.py` implement
+  deterministic terrain, twelve oriented castle foundations, two equal starting
   castles and eight field armies. Both competitors receive the native human
   starting package, including 250 gold and 100 peasants. Castle-site tile IDs
   are minimal metadata; no stock maps or artwork are bundled. Structural
-  connectivity is not native movement-cost proof. Initial visibility, unit
-  statistics, object handles and live rules must be established by the future
-  native initializer.
+  connectivity and native movement costs have separate tests. The native
+  initializer establishes visibility, unit statistics, object handles and rules.
 - `src/world200/persistence.py`: a bounded, versioned `.chdsav` container holding
   the 16-byte label, fixed native records, expanded arrays, FAC, seed and route
   continuation. Exact section lengths, checksum and known entity/FAC references
@@ -341,13 +361,13 @@ native entity/occupancy validation and rejects the earlier version rather than
 silently reinterpreting it. Asymmetric fixtures exercise these boundaries;
 square dimensions and mirrored starts alone do not detect a transposition.
 The original instruction spans and hashes are retained in the source audit
-record. Neither version has native runtime acceptance.
+record. See the candidate-specific hidden runs above for runtime evidence.
 
-The current seed-13 example is `C:\ClashTests\world200-20261213\seed13-v2`.
+The v2 seed-13 example is `C:\ClashTests\world200-20261213\seed13-v2`.
 The earlier `seed13` directory remains historical evidence and uses the old
 coordinate representation. A generated occupancy buffer describes the expected
-final entity placement. The future initializer must start with empty occupancy,
-construct entities through adapted native routines, then compare the result.
+final entity placement. The native initializer starts with empty occupancy,
+constructs entities through native routines, then compares the result.
 
 ## Inspect or generate scenario inputs
 

@@ -31,6 +31,12 @@ def install(bp, log, stop, capture, end_turn):
               f"by({book}+2), by({book}+3), by({book}+4), by({book}+5), dwo({book}+8), "
               "by(@$t1+140), by(@$t1+141)")
     values = " ".join(["%d"] * 13)
+    # 00411F60 checks the stack's minimum AP against the next queued cost.
+    # A tired army can spend a day waiting. Observe both the comparison and
+    # the caller's refusal without changing the branch, AP or the queue.
+    bp(0x411FE6, '.if ((@$t0==4) & (poi(@esp+14)==@$t19+9bca) & (@eax<@esi)) { '
+       + log("HOME_SHORT %d %d %d %d", f"@ecx, @eax, @esi, wo(@$t1+13e+4*{count})") + '}; gc')
+    bp(0x409BCA, '.if ((@$t0==4) & (@eax==0)) { ' + log("HOME_WAIT " + values, fields) + '}; gc')
     bp(0x409C0E, f'.if ((@$t0!=4) | (@eax!=0) | (@edx!=1) | ({count}==0) | ({count}>0n100)) {{ '
        + stop("home_confirm") + ' }; ' + log("HOME_CONFIRM " + values, fields) + 'gc')
     bp(0x409C13, log("HOME_ADVANCE " + values, fields)
@@ -112,13 +118,24 @@ def order(events, day, previous):
                 sx = sy = 0
         return ax, ay, ap, count, sx, sy, generation
 
-    ax, ay, before, length, sx, sy, generation = movement("CONFIRM")
+    waiting = bool(events and events[0].startswith("HOME_SHORT "))
+    if waiting:
+        army, balance, cost, queued_cost = read("SHORT", 4)
+        need(army == 0 and 0 <= balance < cost == queued_cost <= 255, "next step cost")
+    ax, ay, before, length, sx, sy, generation = movement("WAIT" if waiting else "CONFIRM")
     need((ax, ay) == (x, y) and 0 < length <= 100 and (not queue or queue == length), "confirmation")
     if not queue:
         need(generation and max(abs(x - tx), abs(y - ty)) > 48, "long route")
     if previous:
         need(previous[-1]["goal"] == [tx, ty] and previous[-1]["after_generation"] == generation
              and previous[-1]["after_segment"] == [sx, sy], "changed order")
+    if waiting:
+        need(before == balance and queue == length, "insufficient movement points")
+        previous.append(dict(day=day, start=[x, y], goal=[tx, ty], to=[x, y], planned=False,
+                             ap_before=before, ap_after=before, queue=length, remaining=length,
+                             segment=[sx, sy], after_segment=[sx, sy], generation=generation,
+                             after_generation=generation, next_step_cost=cost))
+        return
     bx, by, after, remaining, fx, fy, updated = movement("ADVANCE")
     need((bx, by) != (x, y) and 0 <= bx < 200 and 0 <= by < 200 and 0 <= after < before <= 255,
          "movement points or position")
