@@ -2,9 +2,9 @@
 
 ## Current status
 
-**The larger world cannot run in Clash95 yet.** The source components below
-are implemented and covered by synthetic tests. There is no world200 patch
-candidate, native scenario initializer, launcher selection, or runtime acceptance.
+**The larger world is still experimental.** The first native edits run in
+CPU fixtures on the pinned Complete HD parent. They do not form a playable
+candidate or authorize a launcher selection.
 The existing native 100-tile guards and protected stable stage remain intact.
 
 The agreed first playable release is Complete HD 1920x1080, a generated
@@ -13,6 +13,39 @@ native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
 `src/patcher/battle_hd_complete_army.py` (`543240de...`).
+
+## Native World200 integration
+
+The `complete-hd-army-1920x1080-world200-validation` successor uses the
+game's own allocation and lifetime. The fixed 586398-byte prefix and the
+500 army constructors retain their original offsets. The one allocation
+grows to 0x550000 bytes. After the fixed records, native X-major terrain
+starts at +0x90000 (2800 bytes per column), occupancy at +0x120000 (400),
+traps at +0x134000 (200), and fog at +0x13E000 (25 per column, 5000 per
+player). The route region begins at +0x150000. The file and Python formats
+remain independent. The separately allocated row-major bank fixtures below
+remain useful reference implementations and are outside this native route.
+
+`src/world200/patch_plan.py` requires the exact parent SHA-256, verifies
+site preimages, rejects overlaps and split pointers, and rebuilds HIGHLOW
+entries for two separate RX and RW sections. Full local edit records include
+the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
+these local manifests or the generated images.
+
+Run the following with the exact local 543240de parent and the isolated
+CPU dependencies to exercise the installed edits in memory.
+
+```powershell
+python -B tools/test_world200_native_memory.py --parent $parent
+python -B tools/test_world200_native_costs.py --parent $parent
+```
+
+The allocation case models the allocator return. It runs the actual game
+constructors, expanded reset and player initialization at two image bases.
+The movement case runs the native profile and cost callback across 40000
+cells at both bases with selected bridge, trap, occupancy and visibility
+fixtures. Without a local parent the commands run their source checks only.
+These cases do not establish native path execution or a completed skirmish.
 
 ## Implemented source components
 
