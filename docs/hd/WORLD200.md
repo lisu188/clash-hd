@@ -191,6 +191,27 @@ All map back surfaces passed the frame, footer and six-cell comparison.
 The primary cursor and preview footer differences remain visible to the
 strict audit. See `tools/world200_home.py` for the event contract.
 
+### Destination cross after the renderer correction
+
+The same seed-13 resume recipe with the `004184E9` painter hook produced
+`c86bdf1a789955e2a960182a43a414cbd3b7e1e853171629bd45ba9598eb9afe`.
+The 763 edits replayed from the pinned parent. Both private desktop runs
+checked 4,037,632 bytes and used the same proxy, stage, resolution, device
+bypass, inputs and source saves as the return tests above.
+
+| Run and log SHA-256 prefix | Compared with | Preview result on both surfaces |
+| --- | --- | --- |
+| `home06` · `b307f30e65b0ba07` | `home02` | 281/281 destination pixels at (43,32). Exactly 281 pixels changed in the whole preview. |
+| `home07` · `03fbec930fa08ceb` | `home04` | 281/281 on the restored order. Another 46 pixels differed inside the castle at inclusive bounds (986,476)–(997,488). |
+
+Both returns matched their respective control frames byte for byte, on
+both surfaces. The logged actions, four saved world planes, FAC and route
+books matched as well. This comparison excludes runtime handles in the
+fixed record. The back surfaces passed all four edges, footer and six action
+buttons. The primary cursor and preview footer differences remain unchanged.
+The `home06` preview tear advisory was clear (ratio 1.012). No physical or
+visible evidence is claimed.
+
 ## Implemented source components
 
 - `src/world200/model.py`: explicit column/row coordinates and separate terrain,
