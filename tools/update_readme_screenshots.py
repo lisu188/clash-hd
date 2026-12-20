@@ -27,12 +27,12 @@ VIEWS = (
     ("Lead a battle", "Centered tactical field with the command panel on the right",
      "tactical-field-40283216.png",
      "db8941e606291b95b4ca8115e2b977fcabc6aeea623d49d52cd952353279f2e4"),
-    ("Enter a castle", "Castle overview centered over the dimmed adventure map",
-     "castle-backdrop-2ac1615f.png",
-     "73362d426df9957f33092f6ef84a2eb304fbad70cc821b9b3d70c419679a42aa"),
-    ("Return to the map", "Full map brightness restored after leaving the castle",
-     "castle-return-2ac1615f.png",
-     "242dc114753130ac45f1bf60af2b9bfd934548a4fb90ab94a1f3dc457fe09d9c"),
+    ("Enter a castle", "Centered castle in a carved frame over the dimmed adventure map",
+     "castle-frame-730d9ebc.png",
+     "99eb380b6a75bd08b6af37ca8cbccdad1e96ba7de938b04350340bc4b868f202"),
+    ("Visit the Barracks", "Two rows of troops in the framed Barracks with the minimap still visible",
+     "barracks-730d9ebc.png",
+     "9f69c74c245a5ce0c58cef16187aa4e9914c7491dfdc8ceb9d0705adace25b89"),
 )
 
 

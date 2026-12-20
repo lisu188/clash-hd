@@ -53,19 +53,20 @@ separate experimental [200 × 200 skirmish](docs/hd/LAUNCHER.md#play-on-a-200--2
 | :---: | :---: |
 | [![Two opposing armies and the Lead and Auto choices in the Valley](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png) | [![Centered tactical field with the command panel on the right](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/tactical-field-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/tactical-field-40283216.png) |
 
-| Enter a castle | Return to the map |
+| Enter a castle | Visit the Barracks |
 | :---: | :---: |
-| [![Castle overview centered over the dimmed adventure map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-backdrop-2ac1615f.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-backdrop-2ac1615f.png) | [![Full map brightness restored after leaving the castle](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-return-2ac1615f.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-return-2ac1615f.png) |
+| [![Centered castle in a carved frame over the dimmed adventure map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-frame-730d9ebc.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-frame-730d9ebc.png) | [![Two rows of troops in the framed Barracks with the minimap still visible](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/barracks-730d9ebc.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/barracks-730d9ebc.png) |
 
 <!-- hd-gallery:end -->
 
-Open any screenshot at its original 1920×1080 size. The map and castle views
-come from preview build `2ac1615f`. The army and battle views use `40283216`.
+The castle and Barracks open in a carved frame over a dimmed view of your
+map. Leave the castle to restore the map to full brightness. The wider view
+respects the fog of war, so unexplored land and hidden units stay concealed.
 
-Unexplored land stays dark. The HD viewport shows more of the world without
-revealing hidden units. The castle preview keeps the same map visible in the
-background and restores its brightness on exit. These automated captures show
-specific builds. Physical mouse and keyboard testing is still pending.
+Open any screenshot at its original **1920×1080** size. The framed windows
+come from build `730d9ebc`. The map is from `2ac1615f` and the army and
+battle views are from `40283216`. These captures use automated tests.
+Physical mouse and keyboard testing is still pending.
 
 ## Compatibility
 
