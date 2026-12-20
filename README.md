@@ -1,18 +1,19 @@
 # Clash95 HD
 
 Play the 1998 strategy game [Clash](https://www.gog.com/en/game/clash) on Windows
-with a wider adventure map, a corner minimap, centered menus and larger tactical
-battlefields. The launcher picks the layout for your resolution. **1920×1080**
-is the default for a fresh setup.
+with more of the map in view. Right-click an army to inspect it beside the
+pointer. Follow its movement on the minimap as you explore the world.
+The launcher starts at **1920×1080** and picks the layout for your resolution.
 
-**You need your own GOG installation.** This unofficial mod prepares a separate
-copy of the game on your PC. The source download contains no game, wrapper or
-prebuilt game executable.
+**Requires the original GOG edition of Clash.** This unofficial mod builds a
+separate executable on your PC. The download contains source code and no game
+files or graphics wrapper.
 
 ## Play at 1920×1080
 
-1. Install the Windows edition of **Clash** from GOG. Keep its `DATA` folder
-   and `ddraw.dll` with `clash95.exe`. Back up your saves before trying HD.
+1. Install the Windows edition of **Clash** from GOG. Keep the complete game
+   folder, including `clash95.exe`, `goggame-2056790662.info`, `DATA` and
+   `ddraw.dll`. Back up your saves before trying HD.
 2. Install Python 3.12 for Windows with Tcl/Tk. [Download the source](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip),
    extract it, then open PowerShell in the folder containing this README.
 3. Start the launcher.
@@ -22,8 +23,9 @@ prebuilt game executable.
    ```
 
 4. In **Launcher settings**, set **Game folder** to the folder containing
-   `clash95.exe`. Choose a writable **Candidates** folder outside both the
-   game and source folders, then select **Apply folders**.
+   `clash95.exe`. Leave **Candidates** at `C:\ClashTests\launcher` or choose
+   a writable subfolder of `C:\ClashTests` outside the game and source folders.
+   Select **Apply folders**.
 5. In **Main settings**, choose **1920×1080**, select **Play** and confirm the
    experimental build. The first preparation can take a few minutes. To build
    without starting a game, select **Create HD exe**.
