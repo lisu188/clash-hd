@@ -39,6 +39,8 @@ def main() -> int:
         ("world200 native map import", [py, "-B", "tools/test_world200_native_map_import.py"]),
         ("world200 expanded native allocation", [py, "-B", "tools/test_world200_native_memory.py"]),
         ("world200 movement cost adapters", [py, "-B", "tools/test_world200_native_costs.py"]),
+        ("world200 neighbor and placement bounds", [py, "-B", "tools/test_world200_native_neighbors.py"]),
+        ("world200 native route engine", [py, "-B", "tools/test_world200_native_routes.py"]),
         ("world200 route segments", [py, "-B", "tools/test_world200_pathfinding.py"]),
         ("world200 seeded scenarios", [py, "-B", "tools/test_world200_generator.py"]),
         ("world200 HD save container", [py, "-B", "tools/test_world200_persistence.py"]),
