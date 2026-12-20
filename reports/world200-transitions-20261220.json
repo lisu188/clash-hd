@@ -1,0 +1,266 @@
+{
+  "schema": "clash95_world200_hidden_transitions_v1",
+  "stage": "complete-hd-army-1920x1080-world200-validation",
+  "display": [
+    1920,
+    1080
+  ],
+  "tiles": [
+    200,
+    200
+  ],
+  "parent_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+  "launch": "private desktop / x86 CDB / non-presenting DirectDraw software proxy",
+  "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+  "physical_input_verified": false,
+  "visible_approval": false,
+  "stable_promotion": false,
+  "runs": [
+    {
+      "run": "battle02",
+      "candidate_sha256": "2268e954a0a764a07a6996f5ec3f2017059a559c111ebc16dd269250bb25e57e",
+      "seed": 13,
+      "resume_slot": 10,
+      "resume_sha256": "e81f7c87651c97cec3d1c0ea521b438caec24bcf0ec5730bde6b9e5904d4a507",
+      "input": "debugger-selected end turns, defensive field command and native retreat callbacks",
+      "log_sha256": "af6e9cab742d90087d9f0d5bd165ac5dc2ee2a3059f69536118544a3fdbceeaa",
+      "command_sha256": "f188cc279989673e094001cacef1e3fa3d2480dd472f7d49b494efc4d2982c99",
+      "producer_sha256": "a91e2456d46d583d264be4e4e8bb40d76e249c7cf90bc64b0488ee19ea8559fd",
+      "receipt_sha256": "b40b78a87cc3a94804764923894054968e560fb8ad9880cedde474e885b5df73",
+      "loaded_bytes": 4037632,
+      "first_day": 34,
+      "last_day": 36,
+      "ai_returns": 2,
+      "cameras": [
+        [
+          29,
+          22
+        ]
+      ],
+      "verified_map_back_surfaces": [
+        "start",
+        "returned"
+      ],
+      "all_six_cells_and_footer_exact_both_surfaces": true,
+      "primary_border_mismatches_top_bottom_left_right": {
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "modal_metrics": {
+        "field": {
+          "columns": 16,
+          "rows": 7,
+          "scroll": [
+            0,
+            0
+          ],
+          "header_sha256": "140fb0843a682aff0b64c0deefc8719118979511a2f3de653918c596e1ecfba4"
+        },
+        "decision": {
+          "outer_edge_nonzero": {
+            "top": 1920,
+            "bottom": 1920,
+            "left": 1080,
+            "right": 1080
+          }
+        },
+        "arena": {
+          "outer_edge_nonzero": {
+            "top": 1920,
+            "bottom": 1920,
+            "left": 1080,
+            "right": 1080
+          },
+          "control_mismatches": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            158
+          ]
+        },
+        "retreat": {
+          "outer_edge_nonzero": {
+            "top": 1920,
+            "bottom": 1920,
+            "left": 1080,
+            "right": 1080
+          },
+          "control_mismatches": [
+            1,
+            64,
+            32,
+            32,
+            250,
+            158
+          ]
+        }
+      }
+    },
+    {
+      "run": "minimap01",
+      "candidate_sha256": "ae9479b77d184a165bd2aa5f81696d4822b631d715786442464c2d5776f8dcff",
+      "seed": 13,
+      "resume_slot": null,
+      "resume_sha256": null,
+      "input": "debugger-invoked reveal with substituted minimap button and coordinate register reads",
+      "log_sha256": "52e595e135631118dbeda812cc2b58652fccfe8ae12a54c7267f405f21052f06",
+      "command_sha256": "1eac25451d6401a82e08707f27ff2ff1abedcd9caf205055b1f1b21d3365fc94",
+      "producer_sha256": "1e4c70ce7d9234824181501e4ab99fc7900cacdcf3aa173f12557a57c87007b5",
+      "receipt_sha256": "d9b9e47994cc6a8a28a4f02e962e00ae60166f3a940718e4952c57d06703ac33",
+      "loaded_bytes": 4037632,
+      "first_day": 1,
+      "last_day": 1,
+      "ai_returns": 0,
+      "cameras": [
+        [
+          29,
+          22
+        ],
+        [
+          85,
+          92
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          171,
+          0
+        ],
+        [
+          0,
+          184
+        ],
+        [
+          171,
+          184
+        ]
+      ],
+      "verified_map_back_surfaces": [
+        "start",
+        "crossing",
+        "northwest",
+        "northeast",
+        "southwest",
+        "far"
+      ],
+      "all_six_cells_and_footer_exact_both_surfaces": true,
+      "primary_border_mismatches_top_bottom_left_right": {
+        "crossing-primary": [
+          190,
+          0,
+          75,
+          0
+        ],
+        "far-primary": [
+          190,
+          0,
+          75,
+          0
+        ],
+        "northeast-primary": [
+          190,
+          0,
+          75,
+          0
+        ],
+        "northwest-primary": [
+          190,
+          0,
+          75,
+          0
+        ],
+        "southwest-primary": [
+          190,
+          0,
+          75,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "modal_metrics": {}
+    },
+    {
+      "run": "castle03",
+      "candidate_sha256": "ae9479b77d184a165bd2aa5f81696d4822b631d715786442464c2d5776f8dcff",
+      "seed": 13,
+      "resume_slot": null,
+      "resume_sha256": null,
+      "input": "map dispatcher after panel exclusion, substituted coordinate, button and escape reads",
+      "log_sha256": "b6f72bc294728588c99cfff6aa8eb628a235f6de7da90323af19409953f97ef8",
+      "command_sha256": "92834803b920dd2b82a500d79a704035a481a161ef567101128fee172a57eca8",
+      "producer_sha256": "7b81ee7bccab14e318406b3e5d5a742d551f77a5fde1c563a4181152ec54a1ad",
+      "receipt_sha256": "6aaa918da8254f2cecf7208d6e895db0992c5abd50f74a8b25e45dd56c859672",
+      "loaded_bytes": 4037632,
+      "first_day": 1,
+      "last_day": 1,
+      "ai_returns": 0,
+      "cameras": [
+        [
+          29,
+          22
+        ]
+      ],
+      "verified_map_back_surfaces": [
+        "start",
+        "returned"
+      ],
+      "all_six_cells_and_footer_exact_both_surfaces": true,
+      "primary_border_mismatches_top_bottom_left_right": {
+        "returned-primary": [
+          0,
+          0,
+          137,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "modal_metrics": {
+        "castle": {
+          "local_size": [
+            640,
+            480
+          ],
+          "primary_center": [
+            640,
+            300,
+            1280,
+            780
+          ],
+          "outer_edge_nonzero": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "outside_nonzero": 265,
+          "different_pixels": 33,
+          "difference_bounds": [
+            538,
+            401,
+            599,
+            429
+          ]
+        }
+      }
+    }
+  ]
+}
