@@ -152,6 +152,8 @@ def _environment(r: Request) -> tuple[dict, tuple[assets.Resource, ...]]:
     report = core.check_environment(clash_dir=game, candidates_root=r.candidates_root)
     if not report.base_exe.passed:
         raise core.LauncherError("World200 needs the original Clash95 executable with its expected SHA-256.")
+    if not report.gog_installation.passed:
+        raise core.LauncherError(report.gog_installation.detail["error"])
     if not report.wrapper_dll.passed:
         raise core.LauncherError(f"Missing {core.WRAPPER_DLL_NAME} in {game}. Supply your own DirectDraw wrapper.")
     if not report.candidates_root.passed:

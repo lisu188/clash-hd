@@ -404,7 +404,7 @@ class LauncherApp:
         env_frame.pack(fill="x")
         env_frame.columnconfigure(1, weight=1)
         self.env_labels = {}
-        for row, (key, title) in enumerate((("base_exe", "Game executable"), ("wrapper_dll", "DirectDraw wrapper"),
+        for row, (key, title) in enumerate((("base_exe", "GOG Clash"), ("wrapper_dll", "DirectDraw wrapper"),
                                           ("candidates_root", "Candidates folder"), ("running_processes", "Running game processes"))):
             ttk.Label(env_frame, text=title+":", width=23).grid(row=row, column=0, sticky="nw", pady=2)
             label = ttk.Label(env_frame, text="Checking...", wraplength=self._px(435))
@@ -467,7 +467,8 @@ class LauncherApp:
         report = self.environment.to_dict()
         texts = {
             "base_exe": (
-                "OK (SHA verified)"
+                ("Game and data verified" if report["gog_installation"]["passed"]
+                 else report["gog_installation"]["error"])
                 if report["base_exe"]["passed"]
                 else report["base_exe"].get("error", "SHA-256 mismatch — refusing to patch")
             ),
@@ -488,7 +489,7 @@ class LauncherApp:
             ),
         }
         for key, label in self.env_labels.items():
-            ok = report[key]["passed"]
+            ok = report[key]["passed"] and (key != "base_exe" or report["gog_installation"]["passed"])
             label.configure(
                 text=("✓ " if ok else "✗ ") + texts[key],
                 foreground="#1a7f37" if ok else "#cf222e",
@@ -496,6 +497,8 @@ class LauncherApp:
         if hasattr(self, "status_label"):
             if not self.environment.base_exe.passed:
                 status = "Game executable missing or unrecognized. See Diagnostics."
+            elif not self.environment.gog_installation.passed:
+                status = "Choose a complete GOG installation. See Diagnostics."
             elif not self.environment.candidates_root.passed:
                 status = "Candidate folder check failed. See Diagnostics."
             elif not self.environment.running_processes.passed:
@@ -689,6 +692,7 @@ class LauncherApp:
         self.status_label.configure(text=f"Preparing Clash HD at {plan.resolution}…")
 
         def prepare(progress):
+            core.require_installation(plan.clash_dir)
             with completehd.preparation(plan):
                 candidate = backend.ensure_candidate(plan, progress=progress)
                 deployment = backend.deploy_runtime_files(plan, candidate, progress=progress)
@@ -714,7 +718,7 @@ class LauncherApp:
         try:
             self.refresh_environment()
             if not self.environment.ready_to_patch:
-                raise core.LauncherError("The original executable and candidate folder must pass their checks before preparation.")
+                raise core.LauncherError("Check the GOG installation and candidate folder in Diagnostics before preparing HD.")
             if not self.environment.running_processes.passed:
                 raise core.LauncherError("Close the game or debugger before preparing a candidate.")
             plan = self._selected_plan()

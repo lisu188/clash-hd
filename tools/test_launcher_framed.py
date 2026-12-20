@@ -33,6 +33,8 @@ class FramedLauncherTests(unittest.TestCase):
         self.original = b"synthetic input; not a game executable"
         (self.game / core.BASE_EXE_NAME).write_bytes(self.original)
         (self.game / core.WRAPPER_DLL_NAME).write_bytes(b"synthetic wrapper; never loaded")
+        from launcher_gog_fixture import installation
+        self.enterContext(installation(self.game, self.original))
         self.base_sha = core.sha256_bytes(self.original)
         self.addCleanup(patch.stopall)
         patch.object(core.patch_clash95_hd, "EXPECTED_SHA256", self.base_sha).start()

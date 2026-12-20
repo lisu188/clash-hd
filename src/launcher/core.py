@@ -28,6 +28,7 @@ REPO_ROOT = bootstrap.ensure_repo_paths()
 import patch_clash95_hd  # noqa: E402
 import process_hygiene_guard  # noqa: E402
 
+import gog  # noqa: E402
 import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 from src.display_plan import DisplayPlan, DisplayPlanError, deployment_identity, resolve_display_plan
@@ -69,19 +70,21 @@ class CheckResult:
 @dataclass(frozen=True)
 class EnvironmentReport:
     base_exe: CheckResult
+    gog_installation: CheckResult
     wrapper_dll: CheckResult
     candidates_root: CheckResult
     running_processes: CheckResult
 
     @property
     def ready_to_patch(self) -> bool:
-        return self.base_exe.passed and self.candidates_root.passed
+        return self.base_exe.passed and self.gog_installation.passed and self.candidates_root.passed
 
     def to_dict(self) -> dict[str, Any]:
         return {
             check.name: {"passed": check.passed, **check.detail}
             for check in (
                 self.base_exe,
+                self.gog_installation,
                 self.wrapper_dll,
                 self.candidates_root,
                 self.running_processes,
@@ -188,6 +191,13 @@ def pid_alive(pid: int) -> bool:
     return any(str(pid) == str(row.get("pid", "")) for row in rows)
 
 
+def require_installation(clash_dir: Path) -> None:
+    try:
+        gog.require_original(Path(clash_dir) / BASE_EXE_NAME, patch_clash95_hd.EXPECTED_SHA256)
+    except gog.InstallationError as exc:
+        raise LauncherError(str(exc)) from exc
+
+
 def check_environment(
     clash_dir: Path = DEFAULT_CLASH_DIR,
     candidates_root: Path = DEFAULT_CANDIDATES_ROOT,
@@ -209,6 +219,13 @@ def check_environment(
             False,
             {"path": str(base), "error": "base game executable not found"},
         )
+
+    try:
+        gog.check_data(Path(clash_dir))
+    except gog.InstallationError as exc:
+        installation = CheckResult("gog_installation", False, {"error": str(exc)})
+    else:
+        installation = CheckResult("gog_installation", True, {"game_id": gog.GAME_ID})
 
     wrapper = Path(clash_dir) / WRAPPER_DLL_NAME
     wrapper_check = CheckResult(
@@ -241,7 +258,7 @@ def check_environment(
     running_check = CheckResult(
         "running_processes", not running, {"matches": running}
     )
-    return EnvironmentReport(base_check, wrapper_check, root_check, running_check)
+    return EnvironmentReport(base_check, installation, wrapper_check, root_check, running_check)
 
 
 def plan_candidate(
@@ -509,6 +526,7 @@ def launch_game(
             f"Copy your DirectDraw wrapper {WRAPPER_DLL_NAME} into "
             f"{plan.clash_dir} and retry; the launcher never ships DLLs."
         )
+    require_installation(plan.clash_dir)
     starter = popen if popen is not None else subprocess.Popen
     return starter([str(plan.candidate_exe)], cwd=str(plan.working_directory))
 

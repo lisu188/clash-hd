@@ -32,6 +32,7 @@ SOURCE_FILES = (
     "src/launcher/completehd.py",
     "src/launcher/core.py",
     "src/launcher/framed.py",
+    "src/launcher/gog.py",
     "src/launcher/gui.py",
     "src/launcher/ini.py",
     "src/launcher/large_world.py",

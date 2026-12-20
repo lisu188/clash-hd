@@ -197,7 +197,11 @@ def test_launch_gate(fixture: Path) -> None:
         recorded["cwd"] = cwd
         return FakeProcess()
 
-    process = core.launch_game(plan, confirmed=True, popen=fake_starter)
+    from launcher_gog_fixture import installation
+    expect_launcher_error(lambda: core.launch_game(plan, confirmed=True, popen=fake_starter), "GOG")
+    assert not recorded
+    with installation(clash_dir, BASE_BYTES):
+        process = core.launch_game(plan, confirmed=True, popen=fake_starter)
     assert process.pid == 4242
     assert recorded["argv"] == [str(plan.candidate_exe)], recorded
     assert recorded["cwd"] == str(plan.clash_dir), recorded
@@ -222,6 +226,7 @@ def test_environment_report(fixture: Path) -> None:
         snapshot_rows=[],
     )
     assert report.base_exe.passed, report.to_dict()
+    assert not report.gog_installation.passed and not report.ready_to_patch
     assert report.wrapper_dll.passed, report.to_dict()
     assert report.running_processes.passed, report.to_dict()
 

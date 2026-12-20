@@ -5,6 +5,21 @@ and starts it after an explicit Play action. [Development and verification](DEVE
 covers Python discovery and source-only checks; the [documentation index](README.md)
 links the implementation and evidence guides.
 
+## Required GOG files
+
+Choose the folder from your Windows installation of [Clash on GOG](https://www.gog.com/en/game/clash).
+Keep the original `clash95.exe`, `goggame-2056790662.info`, `DATA` directory and
+your DirectDraw wrapper together. The launcher checks the GOG game ID, the
+supported executable and frame archive hashes, and the presence of the core
+archives. A loose executable cannot be prepared or launched. If the check
+fails, verify the game files with GOG or reinstall from your offline installer.
+
+The check works offline. It reads no account credentials and never runs a
+command from the GOG manifest. Inspection with `--list-resolutions` and
+`--describe-plan` works without a game. The standalone launcher and the
+source launcher use the same local checks, including for a prepared game.
+The root patcher also rejects the legacy unknown-hash override.
+
 ## One HD setup
 
 Open **ClashHDLauncher.exe** and press **Play**. The first launch selects

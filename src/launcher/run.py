@@ -421,6 +421,7 @@ def _main(args: argparse.Namespace) -> int:
             )
             return 2
         plan = build_plan(args)
+        core.require_installation(plan.clash_dir)
         with completehd.preparation(plan):
             result = backend.ensure_candidate(plan, progress=print)
             deploy = backend.deploy_runtime_files(plan, result, progress=print)

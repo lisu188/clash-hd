@@ -42,20 +42,30 @@ class LauncherInteractionTests(unittest.TestCase):
         self.backend = Mock()
         self.backend.deploy_runtime_files.return_value = {'wrapper': 'copied'}
         self.app._backend = Mock(return_value=self.backend)
-        self.app._selected_plan = Mock(return_value=SimpleNamespace(renderer='framed', resolution='1280x720', stage=framed.STAGE))
+        self.app._selected_plan = Mock(return_value=SimpleNamespace(renderer='framed', resolution='1280x720',
+                                                              stage=framed.STAGE, clash_dir=Path('fixture')))
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         self.confirm = self.stack.enter_context(patch.object(gui.messagebox, 'askokcancel', return_value=True))
         self.error = self.stack.enter_context(patch.object(gui.messagebox, 'showerror'))
         self.launch = self.stack.enter_context(patch.object(core, 'launch_game'))
+        self.installation = self.stack.enter_context(patch.object(core, 'require_installation'))
 
     def test_create_hd_exe_uses_existing_backend_without_launching(self):
         self.app.on_prepare()
+        self.installation.assert_called_once_with(Path('fixture'))
         self.backend.ensure_candidate.assert_called_once_with(self.app._selected_plan.return_value, progress=self.app.log)
         self.backend.deploy_runtime_files.assert_called_once()
         self.launch.assert_not_called()
         self.assertFalse(self.app._busy)
         self.assertIn('No game was launched', self.app.status_label.configure.call_args.kwargs['text'])
+
+    def test_game_removed_after_refresh_stops_preparation(self):
+        self.installation.side_effect = core.LauncherError("Missing GOG installation")
+        self.app.on_prepare()
+        self.backend.ensure_candidate.assert_not_called()
+        self.launch.assert_not_called()
+        self.error.assert_called_once()
 
     def test_skirmish_cancel_and_prepare_are_inert_and_play_collects_after_exit(self):
         import large_world
@@ -358,7 +368,8 @@ class LauncherWidgetTests(unittest.TestCase):
     def test_close_during_play_finishes_deployment_without_starting_game(self):
         release = threading.Event()
         started = threading.Event()
-        plan = SimpleNamespace(renderer='classic', resolution='800x600', stage='test', scaling_mode='integer')
+        plan = SimpleNamespace(renderer='classic', resolution='800x600', stage='test', scaling_mode='integer',
+                               clash_dir=self.directory)
         backend = Mock()
         def prepare(*args, **kwargs):
             started.set()
@@ -374,7 +385,8 @@ class LauncherWidgetTests(unittest.TestCase):
                 return
             self.app.on_close()
             release.set()
-        with patch.object(self.app, 'refresh_environment'), patch.object(self.app, '_backend', return_value=backend), \
+        with patch.object(core, 'require_installation'), \
+                patch.object(self.app, 'refresh_environment'), patch.object(self.app, '_backend', return_value=backend), \
                 patch.object(self.app, '_selected_plan', return_value=plan), patch.object(core, 'launch_game') as launch, \
                 patch.object(gui.messagebox, 'askokcancel', return_value=True), \
                 patch.object(settings, 'release_lock') as unlock:
