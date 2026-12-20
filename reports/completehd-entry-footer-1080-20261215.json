@@ -1,0 +1,115 @@
+{
+  "schema": "clash_hd_1080_entry_footer_evidence_v1",
+  "resolution": "1920x1080",
+  "revision": "complete_hd_tactical_entry_footer_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation",
+  "candidate_sha256": "402832165b99b67caa7af0dc1cdd1790ce696fa35076a78922b9676ddbfc49c2",
+  "predecessor_sha256": "cb0b96a3292cfb8ca28e683796e53df45daa31882836c57889fb6f97bd48088d",
+  "source_files": 133,
+  "patch_records_replayed": 14401,
+  "candidate_metadata_sha256": "b70058ba5327b197d56f8cb54bf45169b59eafb60420a4a419bb673c8a962abd",
+  "probe_sha256": "6d5ac9ba1bdd1ae228ada832ac5418136c2c9d8d79bf8dbe043adf3f83aec99a",
+  "windows": {
+    "method": "Hidden x86 CDB with a nonpresenting software proxy and audio disabled",
+    "proxy_sha256": "9d280d2f67c6ad531fd427a004123a27d20ee7f19e08273fd9c0cbac953c8ade",
+    "initial_image_receipt_sha256": "29f692cfd79ebd60316bb924d228c93a8a7792f6dac631852ff80ca4bdc33f0f"
+  },
+  "first_map": {
+    "before_sha256": "481745fdc4787617d509ea2ec59c0810d362cee4ee7c17befeb691580e6f4bd0",
+    "after_sha256": "4d7b194271393ef263c0d218070bc4d873d0606e8c36d29ad6a3031ee1fff0ff",
+    "script_sha256": "4234786013ee091dd7709e5d0f070e1e204e1f64d22df87873eab52d4fcad51f",
+    "native_restore_before_hover": true,
+    "frame_polls": [
+      1,
+      5
+    ],
+    "equal_pairs": 2,
+    "caption_inclusive": [
+      803,
+      1066,
+      1116,
+      1079
+    ],
+    "repaired_pixels": 4396,
+    "changed_outside_caption": 0,
+    "original_caption_pixels_matching_after": 4860,
+    "hover_label_pixels": 487,
+    "unexpected_edge_changes": 0,
+    "command_cells_matching": 6,
+    "isolated_and_live_saves_unchanged": true
+  },
+  "physical_input_proof": false,
+  "visible_windows_proof": false,
+  "release_endurance_proof": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false,
+  "launcher": {
+    "launcher_sha256": "9d73fb49f14fbc7903c22d507319953a2b8fb008a124b36633409ad80d4b0959",
+    "prepare_seconds": 162.304,
+    "reused_seconds": 7.637,
+    "settings_unchanged": true,
+    "save_files_unchanged": 23,
+    "reused_without_rewriting_candidate": true
+  },
+  "four_days": {
+    "route": "Startup slot zero, native save to an isolated slot, three debugger requests to end a turn and acknowledge the next day. Native AI ran without skips.",
+    "original_receipt_sha256": "5698c39493f63747b84fcaa19dd60b4de07d55e90ca13a870a333072347721d4",
+    "hd_receipt_sha256": "17536ae917bf9d3223fbee3e792f2d214ceacd5ee61d46d29e5e07d0aad68924",
+    "script_sha256": "a06887c0bd1763b5bf02f36951bdd5283b785454aacb51c798ee6740736ad000",
+    "original": "640x480",
+    "human_player": 0,
+    "days": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "ai_turns_each_build": 9,
+    "hd_camera": [
+      0,
+      12
+    ],
+    "human_explored_cells": 80,
+    "changed_human_fog_bytes": 0,
+    "stable_pairs": 7,
+    "centered_day_screens": 3,
+    "map_returns": 3,
+    "unexpected_edge_changes": 0,
+    "back_surface_per_day": {
+      "coordinates": "Original [32,16,608,464) aligned to HD [672,336,1248,784) without the original minimap and command grid",
+      "shared_map_pixels": 199964,
+      "black": 2324,
+      "different": 0,
+      "minimap_excluding_camera_outlines": 45542,
+      "different_minimap": 0,
+      "command_pixels": 12288,
+      "different_commands": 0
+    }
+  },
+  "virtual_display": {
+    "method": "Muted Wine on private Xvfb with virtual mouse clicks and the installed wrapper. No debugger requests to change day or advance AI.",
+    "wrapper_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+    "driver_sha256": "1d72cd18936303365d144128c25a6b79024f5726209d16f9d76e97624a883d98",
+    "input_log_sha256": "c2bb9275bff7b92261eaf21e3b834d43741801c2f8eff3791e219654f8826835",
+    "audit_sha256": "cb90227ae4ac003c14ecfe160b37c47933012046286358e0ccad0be6f557b0e7",
+    "frame_count": 45,
+    "suspected_tears": 0,
+    "ordinary_maps_with_intact_edges_and_six_commands": 23,
+    "human_days": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "end_turn_menu_clicks": 3,
+    "centered_announcement_pairs": 3,
+    "unchanged_camera": [
+      0,
+      12
+    ],
+    "first_map": "Two frames include the game cursor. Differences against the original back surface are confined to its location and the castle animation.",
+    "after_turn": "Nine frames match the shared map outside the castle animation. All shared dark pixels, minimap pixels outside camera outlines and command pixels match.",
+    "input": "Held a right click before and after selecting cavalry. Both releases cleared the details outside the animated castle. Moved one tile west.",
+    "stop": "The filesystem guard stopped the session after the move. The prefix closed and private and live saves were unchanged. The retained frames end before any later saves or reloads."
+  }
+}
