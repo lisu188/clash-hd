@@ -1,15 +1,15 @@
 # Silent 1080p diagnostics
 
 Use `tools/completehd_muted_session.py` to check the automatic CompleteHD
-1920×1080 map backdrop build on a private Windows desktop. The runner
+1920×1080 framed castle build on a private Windows desktop. The runner
 accepts one reviewed command stream per step. It never uses the foreground
 desktop or sends operating system input. Run one step at a time.
 
-The current schedule targets `complete_hd_tactical_backdrop_1080_v1`.
-Its candidate SHA-256 is `3d94bb0925d30eebc40170cede79d0726c63915de346578bce7fa289f4f399f7`
-and its canonical probe SHA-256 is `8a90a7b0aa754102cba958b638a7c85d64356463d79a883b32bd016f46ea46a8`.
-The 12 command hashes include the full probe. For older entry-footer
-observations, keep their original reviewed producer and sources together.
+The current schedule targets `complete_hd_tactical_trim_1080_v1`.
+Its candidate SHA-256 is `730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a`
+and its canonical probe SHA-256 is `ecc60d305b2391da0ad3c8ff72ce738eeda81696fc7d47e39fda7d37670e1806`.
+The 12 command hashes include the full probe. Keep older backdrop and
+entry-footer observations with their original producer and source files.
 Always restart the sequence on a different candidate.
 
 ## Before the first run

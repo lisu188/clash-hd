@@ -26,7 +26,7 @@ BASE = PROBE + ("\r\n".join([".printf \"HDSESSION_TARGET pid=%x base=%p\"", "bp 
 
 
 class MuteTests(unittest.TestCase):
-    def test_only_the_map_backdrop_candidate_is_admitted(self):
+    def test_only_the_framed_castle_candidate_is_admitted(self):
         from src.patcher import battle_hd_complete_entry_footer as earlier
 
         def identity(recipe):
@@ -35,11 +35,11 @@ class MuteTests(unittest.TestCase):
                         candidate_sha256=recipe.CANDIDATE_SHA256, probe_sha256=recipe.PROBE_SHA256)
 
         current = identity(mute.recipe)
-        self.assertEqual(current["recipe_revision"], "complete_hd_tactical_backdrop_1080_v1")
-        self.assertEqual(current["candidate_sha256"], "3d94bb0925d30eebc40170cede79d0726c63915de346578bce7fa289f4f399f7")
-        self.assertEqual(current["probe_sha256"], "8a90a7b0aa754102cba958b638a7c85d64356463d79a883b32bd016f46ea46a8")
+        self.assertEqual(current["recipe_revision"], "complete_hd_tactical_trim_1080_v1")
+        self.assertEqual(current["candidate_sha256"], "730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a")
+        self.assertEqual(current["probe_sha256"], "ecc60d305b2391da0ad3c8ff72ce738eeda81696fc7d47e39fda7d37670e1806")
         mute.check_identity(current)
-        for previous in (earlier, mute.recipe.parent):
+        for previous in (earlier, mute.recipe.parent.parent, mute.recipe.parent):
             old = identity(previous)
             with self.assertRaises(ValueError):
                 mute.check_identity(old)
