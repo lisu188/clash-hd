@@ -148,6 +148,39 @@ class FrameExecution(unittest.TestCase):
         self.assertTrue(bytes(vm.mem_read(env.DATA, bg.PIXELS)) == env.original)
         self.assertEqual(vm.mem_read(bg.READY + delta, 4), bytes(4))
 
+    def test_exact_write_coverage_even_when_the_shadow_is_black(self):
+        # A shadow painted on black can leave the same palette index behind.
+        # Record the writes themselves using a black snapshot and two black palettes.
+        delta = 0x600000
+        env = self.make(delta)
+        vm = env.vm
+        start = bg.SHADED + delta
+        touched = bytearray(bg.PIXELS)
+
+        def mark(vm, access, address, size, value, user_data):
+            offset = address - start
+            self.assertTrue(0 <= offset <= bg.PIXELS - size)
+            touched[offset:offset+size] = b"\x01" * size
+
+        vm.mem_write(bg.ACTIVE + delta, fixtures.dword(1))
+        vm.reg_write(fixtures.x86.UC_X86_REG_EBP, bg.BASE + delta)
+        vm.reg_write(fixtures.x86.UC_X86_REG_ESP, env.SP)
+        vm.hook_add(fixtures.uc.UC_HOOK_MEM_WRITE, mark, begin=start, end=start + bg.PIXELS - 1)
+        end = trim.FINISH + delta + len(trim.STORE_READY)
+        vm.emu_start(trim.FINISH + delta, end, timeout=10_000_000)
+        self.assertEqual(vm.reg_read(fixtures.x86.UC_X86_REG_EIP), end)
+        self.assertEqual(vm.reg_read(fixtures.x86.UC_X86_REG_ESP), env.SP)
+        self.assertEqual(vm.mem_read(bg.READY + delta, 4), fixtures.dword(1))
+        self.assertEqual(touched.count(1), 72960)
+        for y in range(1080):
+            expected = bytearray(1920)
+            if 276 <= y < 804:
+                expected[600:1320] = b"\x01" * 720
+            if 300 <= y < 780:
+                expected[640:1280] = bytes(640)
+            self.assertEqual(touched[y*1920:(y+1)*1920], expected, y)
+        self.assertTrue(bytes(vm.mem_read(start, bg.PIXELS)) == bytes(bg.PIXELS))
+
     def test_irregular_menu_outlines_remain_native(self):
         env = self.make(0)
         expected = env.original.translate(fixtures.reference(env.source, env.source))

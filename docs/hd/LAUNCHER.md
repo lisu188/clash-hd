@@ -183,6 +183,11 @@ window keeps the game's original colors. Closing the window restores the
 map, including the terrain next to the six action buttons. Unit tooltips
 stay beside the pointer. The effect uses only the map already on screen.
 
+[Frame checks](../../reports/completehd-window-frame-1080-20261220.json)
+cover a castle visit, the return to the map and the Barracks layout at
+1920×1080. The automated test checked the border and background against
+the game buffers. Player input remains unverified.
+
 [Window and return checks](../../reports/completehd-backdrop-1080-20261220.json)
 cover automated, muted Windows sessions on the preceding build `3d94bb09`.
 It remains available by the stage ending in `-relative-return-haze-validation`.

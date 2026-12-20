@@ -16,6 +16,15 @@ check the relocated patch, every output pixel, menu ownership, repeated
 palette changes and restoration. The checks use synthetic surfaces.
 The stable stage remains unchanged.
 
+[Frame measurements](../../reports/completehd-window-frame-1080-20261220.json)
+cover two muted Windows runs using a hidden desktop and debugger callbacks.
+Both the castle and Barracks matched all 1,766,400 expected exterior pixels.
+The castle exit restored the map backing exactly. The first displayed
+map differed at the cursor. The Barracks run ends inside the facility.
+Separately, a CPU replay over eight earlier views checked the frame writes
+even where drawing a shadow on black leaves the color unchanged. Those
+replays do not establish additional Windows routes or player input.
+
 ## Shaded map behind centered windows at 1920×1080 on 2026-12-20
 
 The preceding shaded-map build was `3d94bb09`.
