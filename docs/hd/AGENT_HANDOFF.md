@@ -2,6 +2,16 @@
 
 This file intentionally contains only source-level project state.
 
+## World200 private validation on 2026-12-20
+
+The separate `complete-hd-army-1920x1080-world200-validation` stage starts
+200x200 generated games and resumes HD-only saves. The hidden runs include
+the southeast corner, automatic field and siege combat, an AI conquest,
+50 consecutive AI turns and a day-51 save and reload. See
+[World200](WORLD200.md) for exact evidence and limitations. All native
+storage in this build is owned by one expanded game allocation. The earlier
+standalone bank fixtures below remain historical. Keep stable unchanged.
+
 ## World200 source components on 2026-12-13
 
 The caller-driven Windows storage owner now composes the existing bank and
@@ -59,11 +69,8 @@ original initializer/constructor closure passes success/modeled-NULL checks at
 two image bases with only the allocator return modeled; that fixture does not
 execute the wrapper's fatal failure path. Revision 2 explicitly translates
 native X-major maps and X/Y entity/path records into the public row-major
-buffers; the earlier seed-13 example is historical. Native consumer coverage
-and reset/lifetime integration remain incomplete. **There is
-no larger-world candidate, launcher option or runtime acceptance yet.** Keep
-the native 100-tile guards intact until native storage, all consumers and
-initialization/save/load adapters are implemented and verified.
+buffers. The earlier seed-13 example is historical. This checkpoint covered
+only source fixtures. The 20 December validation stage above is separate.
 See [World200 implementation and native frontier](WORLD200.md).
 
 ## First 1080p map and consecutive turns on 2026-12-15

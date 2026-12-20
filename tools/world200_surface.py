@@ -1,0 +1,741 @@
+#!/usr/bin/env python3
+"""Capture one local World200 validation build on a private desktop.
+
+Default is a read-only preflight. Pass --execute for one hidden x86 CDB job.
+The default route stops on the first human frame. --pan reveals the human
+map for two additional diagnostic views. --turns sets the native human
+advance flag and observes the strategic AI dispatch and return each day.
+No interactive desktop, input injection, retail saves or menu shortcuts.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.patcher.pe_extension import inspect_pe
+from src.world200.patch_plan import PARENT_SHA256, STAGE
+
+ROOT = Path("C:/ClashTests/world200-20261220")
+ASSETS = Path("C:/ClashTests/hd-continuity-turn-assets")
+PROXY = Path("C:/ClashTests/battle-completehd-1080-20261204/run01/ddraw.dll")
+CDB = Path("C:/Program Files (x86)/Windows Kits/10/Debuggers/x86/cdb.exe")
+PROXY_SHA = "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619"
+CDB_SHA = "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8"
+# Digest of the sorted-key, non-save records from the isolated input manifest.
+INPUT_SHA = "9e5af8a345690c00b02b6f31da6b02d3b8afe139aba7ae96b6c416ce70c46fa9"
+SIZE = 1920, 1080
+PIXELS = SIZE[0] * SIZE[1]
+POOL = ROOT / ("archives-" + INPUT_SHA[:12])
+EXE = "clash95_world200.exe"
+HEALTHY = dict(host_exited=True, job_empty=True, handles_closed=True, errors=[])
+
+
+def check(valid, message):
+    if not valid:
+        raise ValueError(message)
+
+
+def write(path, data):
+    with path.open("xb") as stream:
+        stream.write(data)
+
+
+def report(path, data):
+    write(path, json.dumps(data, sort_keys=True, indent=2).encode("utf-8"))
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def file_sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def plain(path):
+    for part in (path, *path.parents):
+        st = part.lstat()
+        check(not stat.S_ISLNK(st.st_mode) and not
+              getattr(st, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT,
+              f"Reparse point in {path}")
+    return path
+
+
+def verify_file(path, expected, length=None):
+    info = plain(path).stat()
+    check(stat.S_ISREG(info.st_mode) and (length is None or info.st_size == length)
+          and file_sha(path) == expected, f"Unexpected input {path}")
+    return [info.st_dev, info.st_ino]
+
+
+def assets():
+    manifest = json.loads(plain(ASSETS / "asset-stage.json").read_text(encoding="utf-8-sig"))
+    rows = [r for r in manifest["files"] if not r["path"].startswith("save/")]
+    check(digest(json.dumps(rows, sort_keys=True).encode()) == INPUT_SHA,
+          "Unrecognized isolated asset manifest")
+    return rows
+
+
+def shared(row):
+    return row["path"].startswith(("DATA/", "AVI/"))
+
+
+def capacity(free, total, required):
+    check(10 * (free - required) > total, "C: would breach the 10% free space reserve")
+    return dict(free=free, total=total, planned=required)
+
+
+def reserve(required):
+    current = shutil.disk_usage(ROOT)
+    return capacity(current.free, current.total, required)
+
+
+def verify_inputs(rows, run=None):
+    """The pool is a checked private copy, never a link into an existing installation."""
+    pooled = POOL.exists()
+    archived = json.loads(plain(POOL / "identity.json").read_text()) if pooled else {}
+    identities = {}
+    for row in rows:
+        rel = row["path"]
+        source = (POOL if pooled and shared(row) else ASSETS) / rel
+        ident = verify_file(source, row["sha256"], row["bytes"])
+        if shared(row):
+            identities[rel] = ident
+            if pooled:
+                check(archived.get(rel) == ident and
+                      not source.samefile(plain(ASSETS / rel)) and
+                      not source.stat().st_mode & stat.S_IWRITE, f"Untrusted archive {rel}")
+                if run:
+                    check(source.samefile(plain(run / rel)), f"Changed archive link {rel}")
+    return identities
+
+
+def stage_assets(rows, run):
+    if not POOL.exists():
+        POOL.mkdir()
+        identities = {}
+        for row in filter(shared, rows):
+            rel = row["path"]
+            target = POOL / rel
+            target.parent.mkdir(exist_ok=True)
+            with (ASSETS / rel).open("rb") as stream, target.open("xb") as dest:
+                shutil.copyfileobj(stream, dest)
+            target.chmod(stat.S_IREAD)
+            identities[rel] = verify_file(target, row["sha256"], row["bytes"])
+        report(POOL / "identity.json", identities)
+    for name in ("world200", "save"):
+        (run / name).mkdir()
+    for row in rows:
+        rel = row["path"]
+        target = run / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if shared(row):
+            os.link(POOL / rel, target)
+        else:
+            write(target, (ASSETS / rel).read_bytes())
+            verify_file(target, row["sha256"], row["bytes"])
+    return verify_inputs(rows, run)
+
+
+def checked_ranges(meta, image_size):
+    ranges = meta["probe_contract"]["checked_ranges"]
+    check(isinstance(ranges, list) and 1 <= len(ranges) <= 13, "Invalid probe range count")
+    result = {}
+    for record in ranges:
+        start, length = record["rva"], record["bytes"]
+        check(type(start) is int and type(length) is int and 0 <= start < start + length <= image_size
+              and all(start >= a + n or start + length <= a for a, n in result.items()),
+              "Overlapping or invalid probe range")
+        result[start] = length
+    check(0 in result and sum(result.values()) <= 16 * 1024**2, "Invalid loaded image coverage")
+    return result
+
+
+def candidate(folder, expected):
+    from src.world200.candidate import _identity
+
+    image = plain(folder / EXE).read_bytes()
+    manifest = plain(folder / "world200.json").read_bytes()
+    meta = json.loads(manifest)
+    _identity(image, meta)
+    check(digest(image) == meta["candidate_sha256"] == expected and meta["stage"] == STAGE
+          and meta["parent_sha256"] == PARENT_SHA256 and meta["resolution"] == "1920x1080"
+          and (meta["resume_slot"] is None or
+               (type(meta["resume_slot"]) is int and 0 <= meta["resume_slot"] <= 10)),
+          "A World200 validation candidate is required")
+    pe = inspect_pe(image)
+    check(pe.image_base == 0x400000 and
+          [s.name.rstrip(b"\0") for s in pe.sections[-2:]] == [b".w2code", b".w2data"],
+          "Unexpected World200 image layout")
+    for address, signature in (
+        (0x40141E, "e932010000"), (0x401DDA, "2eff1518a44e00"),
+        (0x47BD66, "8b4608508b10ff521c85"), (0x47BD73, "c7863401000001000000"),
+        (0x47BDAE, "8b4604508b10ff521c85"), (0x47BDBF, "c7863801000001000000"),
+        (0x40B660, "5351525631d2"), (0x40B0E0, "e82b2b0000e8c6370000"),
+        (0x40B8C3, "e898f1ffffebc0"), (0x40B9BE, "e8ad65040089f0e8b6530500"),
+        (0x40A943, "85c00f85af000000"), (0x40A9FA, "b8d84c540031d2"),
+        (0x40ED70, "535152565755"), (0x418700, "e924b61400"),
+        (0x40ADF0, "5152b8d84c5400"), (0x40B9CF, "b8d84c5400e8b7550500"),
+        (0x4443E0, "535156575583ec"), (0x4449A4, "893d143d5400eb"),
+        (0x444490, "515256575583ec"), (0x4444E9, "a1e40252008b80"),
+        (0x44724F, "3b0d543d540074"), (0x450978, "e8c365ffffebc9"),
+        (0x445424, "85c00f8501040000"),
+        (0x41CE7A, "85c074e6"), (0x41CF48, "b8e4de4e00"),
+        (0x41B3DB, "e8c0100000"), (0x41BA67, "85c0"),
+        (0x41BE69, "e832060000"), (0x4510E9, "b8d84c5400"),
+        (0x45117C, "56b8d84c5400"), (0x40B1B9, "893d00035200"),
+        (0x40B21D, "891d04035200"), (0x40BA89, "39cb"), (0x40BAAF, "31c0"),
+    ):
+        before = bytes.fromhex(signature)
+        at = pe.file_offset(address - pe.image_base, len(before))
+        check(image[at:at+len(before)] == before, f"Unexpected observer site {address:08x}")
+    return image, meta, digest(manifest), checked_ranges(meta, pe.image_size)
+
+
+def dump_path(run, rva):
+    return run / f"initial-{rva:08x}.bin"
+
+
+def requested_views(pan, turns):
+    if pan:
+        return ("start", "crossing", "far")
+    if turns:
+        return ("start", "returned")
+    return ("start",)
+
+
+def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=False,
+             resume_slot=None, conquest=False):
+    """Use the game image base from the x86 PEB for every breakpoint and address."""
+    check(re.fullmatch(r"[a-zA-Z0-9_:/.-]+", run.as_posix()) and ".." not in run.parts,
+          "Unsafe debugger output path")
+    check(type(turns) is int and 0 <= turns <= 50 and not (turns and pan), "Unsupported route")
+    check(not conquest or turns == 50 and save_slot is None, "Invalid conquest parameters")
+    check(save_slot is None or (type(save_slot) is int and 0 <= save_slot <= 10 and not pan),
+          "Save uses a real turn, without the diagnostic reveal")
+    lines = [
+        'sxe -c ".echo W200_AV; .exr -1; r; kv; dds @esp L60; lm; q" av',
+        'r @$t19=poi(@$peb+8)',
+        r'.printf "W200_BASE %08x\n", @$t19',
+        r'.printf "WORLD_PID %08x\n", @$tpid',
+    ]
+    for start, n in ranges.items():
+        lines.append(f".writemem {dump_path(run, start).as_posix()} (@$t19+0x{start:x}) L?{n:x}")
+    lines.append(".echo W200_INITIAL_SNAPSHOT")
+    lines.extend(f"r @$t{number}=0" for number in range(5, 19))
+
+    def bp(va, body):
+        lines.append(f'bp (@$t19+0x{va-0x400000:x}) "{body}"')
+
+    def log(message, args):
+        return r'.printf \"W200_' + message + r'\\n\", ' + args + '; '
+
+    def stop(message):
+        return f".echo W200_FAIL {message}; r; kv; lm; q"
+
+    if trace_footer:
+        for va, action in ((0x62EF00, 'r ebx; r ecx; dd @esp Lb'),
+                           (0x62EFA8, 'r eax'), (0x62EFBD, 'r eax; r edx'),
+                           (0x422907, 'db poi(poi(@$t19+126ef4)+4) L10'),
+                           (0x422A37, 'r eax')):
+            lines.append(f'bp /1 (@$t19+0x{va-0x400000:x}) ".echo FOOTER_{va:x}; {action}; gc"')
+
+    bp(0x401DDA, 'da poi(@esp+4); da poi(@esp+8); ' + stop("quit"))
+    if resume_slot is not None:
+        check(type(resume_slot) is int and 0 <= resume_slot <= 10, "Invalid HD resume slot")
+        bp(0x444490, log("LOAD_SLOT %d", "@eax") + 'gc')
+        bp(0x4444E9, '.echo W200_RESTORE; gc')
+        bp(0x44467E, '.echo W200_LOAD_FACTS; gc')
+    for va, label in ((0x40141E, "RULES_READY"), (0x401555, "MAP_SETUP"),
+                      (0x40155A, "ENTER_SCENARIO"), (0x44B0F5, "SCAN_MAP"),
+                      (0x40D330, "MINIMAP"), (0x451EC0, "SEED_FACTS"),
+                      (0x44C2A0, "CENTER_VIEW")):
+        bp(va, f'.if (@$t18==0) {{ .echo W200_{label} }}; gc')
+    if not conquest:
+        bp(0x401564, stop("unexpected_exit"))
+    # Follow the hidden CDB acquisition bypass used by the repo surface harness.
+    for device, start, end in (("MOUSE", 0x47BD66, 0x7BD73), ("KEYBOARD", 0x47BDAE, 0x7BDBF)):
+        bp(start, f'.echo W200_BYPASS_{device}; r eax=0; r eip=@$t19+0x{end:x}; gc')
+    bp(0x40B660, '.echo W200_PLAY; r @$t18=poi(@$t19+1202e4); gc')
+    if not conquest:
+        bp(0x40B9CF, stop("game_over_or_exit"))
+    # The single-player banner can block forever on a desktop without devices.
+    bp(0x40A943, 'r @$t11=@$t11+1; .if ((@$t11==8) & (@eax==0)) { '
+       '.echo W200_BANNER_ACK; r eax=1 }; .if (@$t11>8) { ' + stop("banner") + ' }; gc')
+    bp(0x40A9FA, 'r @$t11=0; gc')
+    player = "poi(@$t19+1202ec)"
+    day = "wo(@$t18+222f6)"
+    x, y = "poi(@$t18+222e8)", "poi(@$t18+222ec)"
+    owner = "poi(@$t19+1199d8)-@$t19"
+    state = log("FRAME player=%d day=%d x=%d y=%d owner=%08x battle=%d width=%d height=%d",
+                f"{player}, {day}, {x}, {y}, {owner}, poi(@$t19+132048), "
+                "poi(@$t18+222e0), poi(@$t18+222e4)")
+    state += (
+        '.if ((@$t18==0) | (@$t18!=poi(@$t19+1202e4)) | '
+        f'({player}!=0) | ({x}>0n171) | ({y}>0n184) | (poi(@$t18+222e0)!=0n200) | '
+        '(poi(@$t18+222e4)!=0n200) | (poi(@$t19+132048)!=0) | '
+        '(poi(@$t18+22313)!=1) | (poi(@$t18+228a2)!=0)) { ' + stop("state") + ' }; '
+        'r @$t16=poi(poi(@$t19+1202e0)+4); .if (@$t16==0) { ' + stop("pixels") + ' }; '
+    )
+
+    def capture(name, *, modal=False):
+        stem = (run / name).as_posix()
+        header = ('r @$t16=poi(poi(@$t19+1202e0)+4); ' if modal else f'.echo W200_VIEW {name}; ')
+        return (header + f'.writemem {stem}.indexed8 @$t16 L?{PIXELS:x}; '
+                'r @$t17=poi(@$t19+11d57c); .if (@$t17!=0) { '
+                '.if ((wo(@$t19+11d4c0)==0n1920) & (wo(@$t19+11d4c2)==0n1080) & '
+                '(poi(@$t17+48)==0n1920) & (poi(@$t17+5c)!=0)) { '
+                f'.writemem {stem}-primary.indexed8 poi(@$t17+5c) L?{PIXELS:x}; '
+                '} }; ')
+
+    done = '.echo W200_DONE; q'
+    if conquest:
+        # Observe both predicates, their caller's result and the free-game
+        # epilogue. Neither the participants nor the outcome are modified.
+        for site, reason, human, ai in ((0x4510E9, "DEFEAT", 0, 1),
+                                        (0x45117C, "VICTORY", 1, 0)):
+            bp(site, f'.if (({player}!=0) | (@$t5!=0) | (poi(@$t18+222f8)!={human}) | '
+               f'(poi(@$t18+22887)!={ai})) {{ ' + stop("winner") + ' }; '
+               + log(reason + " day=%d", day) + f'r @$t5={1 + human}; '
+               + capture("returned") + 'gc')
+        bp(0x40B1B9, '.if (@$t5!=1) { ' + stop("defeat") + ' }; .echo W200_DEFEAT_RETURN; gc')
+        bp(0x40B21D, '.if (@$t5!=2) { ' + stop("victory") + ' }; .echo W200_VICTORY_RETURN; gc')
+        bp(0x40B9CF, '.if ((@$t5==0) | (poi(@$t19+1202f8)!=1)) { ' + stop("early_exit")
+           + ' }; ' + log("RESULT defeat=%d victory=%d", "poi(@$t19+120300), poi(@$t19+120304)")
+           + 'gc')
+        bp(0x40BA89, '.if ((@ebx!=@ecx) | (wo(@$t18+222f1)!=0xffff) | '
+           '(wo(@$t18+222f3)!=0xffff)) { ' + stop("mission") + ' }; .echo W200_FREE_GAME; gc')
+        bp(0x40BAAF, '.echo W200_CLEANUP; gc')
+        bp(0x401564, done)
+        done = stop("conquest_budget")
+    if save_slot is not None:
+        # Use the game's own save routine at a human polling boundary. Its
+        # register ABI takes EAX=slot, EDX=16-byte label. Stop at its actual
+        # caller's return site before any unrelated instruction can run.
+        label = " ".join(f"{n:02x}" for n in slot_label(save_slot))
+        bp(0x4449A4, '.if ((@$t9==0) | (@esp!=(@$t9-10)) | (@eax!=1)) { '
+           + stop("save_return") + ' }; ' + f'.echo W200_SAVED {save_slot}; ' + done)
+        done = ('dd @$t18+23ec3 L2; dd @$t18+222f1 L1; '
+                '.if ((poi(@$t18+23ec3)!=0) | (poi(@$t18+23ec7)!=0) | '
+                '(wo(@$t18+222f1)!=0xffff) | (wo(@$t18+222f3)!=0xffff)) { '
+                + stop("save_state") + ' }; '
+                f'r @$t9=@esp; r esp=@esp-14; eb @esp+4 {label}; '
+                f'ed @esp (@$t19+449a4); r edx=@esp+4; r eax=0n{save_slot}; '
+                'r eip=@$t19+443e0')
+    if pan:
+        # Capture first, then call RevealAll(player=0) once. Chain the normal
+        # tile painter and frame redraw, with a checked ESP on the way back.
+        def draw(phase, left, top):
+            return (f'r @$t15={phase}; ed @$t18+222e8 0n{left}; ed @$t18+222ec 0n{top}; '
+                    'r esp=@esp-8; ed @esp (@$t19+0xadf0); ed @esp+4 (@$t19+0xb0e0); '
+                    'r eax=1; r eip=@$t19+18700')
+        body = (
+            '.if (@$t15==0) { ' + capture("start") +
+            'r @$t13=@esp; r @$t15=1; .echo W200_REVEAL_HUMAN; '
+            'r esp=@esp-4; ed @esp (@$t19+0xb0e0); r eax=0; r eip=@$t19+0xed70 } '
+            '.elsif (@esp!=@$t13) { ' + stop("pan_stack") + ' } '
+            '.elsif (@$t15==1) { ' + draw(2, 85, 92) + ' } '
+            '.elsif (@$t15==2) { ' + capture("crossing") + draw(3, 171, 184) + ' } '
+            '.else { ' + capture("far") + done + ' }; gc'
+        )
+    elif turns:
+        pair = f"{player}, {day}"
+        # This single-caller event asks whether to accept a marriage proposal.
+        # Set the same two result fields as the negative callback at 00446460.
+        # The dialog itself and all event processing remain active in the game.
+        bp(0x44724F, '.if ((poi(@esp+0xdc)-@$t19!=0x5097d) | '
+           f'({player}!=0) | (poi(@$t19+143d54)!=0)) {{ ' + stop("proposal") + ' }; '
+           + log("DECLINE_PROPOSAL player=%d day=%d", pair)
+           + 'ed @$t19+143d54 1; ed @$t19+143d58 0; gc')
+        # A castle warning can block the human turn before the first map
+        # paint. Acknowledge the native poll only for the two warning callers.
+        warning = "poi(@esp+34)-@$t19"
+        bp(0x445424, f'.if ((({warning}!=0x45974) & ({warning}!=0x45a05)) | '
+           f'({player}!=0) | (@$t8>=0n5000)) {{ da poi(@esp+8); ' + stop("notice") + ' }; '
+           + log("NOTICE_ACK caller=%08x player=%d day=%d", f"{warning}, {pair}")
+           + 'r @$t8=@$t8+1; r eax=1; gc')
+        # A player can be attacked during the opposing turn. Branch into
+        # the game's second button after it has painted the command dialog.
+        # Combat effects, strength and the result remain entirely native.
+        caller = "poi(@esp+134)-@$t19"
+        bp(0x41CE7A, f'.if ((({caller}!=0x1b043) & ({caller}!=0x1ba67)) | '
+           '(@$t7!=0)) { ' + stop("combat_caller") + ' }; '
+           + log("AUTO_DECISION caller=%08x player=%d day=%d", f"{caller}, {pair}")
+           + '.if (@$t6==0) { ' + capture("decision", modal=True) + 'r @$t6=1 }; '
+           'r @$t7=1; r eip=@$t19+1cf48; gc')
+        for entry in (0x41B3DB, 0x41BE69):
+            bp(entry, '.if (@$t7==1) { ' + log("AUTO_CALL player=%d day=%d", pair)
+               + 'r @$t7=2 }; gc')
+            bp(entry + 5, '.if (@$t7==2) { ' + log("AUTO_RETURN player=%d day=%d", pair)
+               + 'r @$t7=0 }; gc')
+        bp(0x40B8C3, log("ADVANCE player=%d day=%d", pair) + 'gc')
+        bp(0x40B8C8, log("NEXT player=%d day=%d", pair) + 'gc')
+        bp(0x40B9BE, log("AI_CALL player=%d day=%d", pair) + 'r @$t13=@esp; gc')
+        bp(0x40B9C3, log("AI_RETURN player=%d day=%d", pair) +
+           '.if (@esp!=@$t13) { ' + stop("ai_stack") + ' }; r @$t12=@$t12+1; gc')
+        body = (
+            f'.if (@$t12==0n{turns}) {{ ' + capture("returned") + done + ' } .else { '
+            '.if (@$t15==0) { ' + capture("start") + 'r @$t15=1 }; '
+            f'.if ((@$t10>0n{turns}) | (poi(@$t19+1202fc)!=0) | (poi(@$t19+1202f8)!=0)) {{ '
+            + stop("turn") + ' }; '
+            + log("END_TURN player=%d day=%d", pair) +
+            'r @$t10=@$t10+1; ed @$t19+1202fc 1 }; gc'
+        )
+    else:
+        body = capture("start") + done + ('; gc' if save_slot is not None else '')
+    bp(0x40B0E0, state + body)
+    lines += ["g", ""]
+    check(max(map(len, lines)) < 4000, "Debugger command too long")
+    return "\r\n".join(lines).encode("ascii")
+
+
+def slot_label(slot):
+    return f"World200 #{slot}".encode("ascii").ljust(16, b"\x00")
+
+
+def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False):
+    """Compare every native transition, including the day-zero no-op in PlayGame."""
+    markers = [line.rstrip()[5:] for line in log.splitlines() if line.startswith("W200_")]
+    check(markers and re.fullmatch(r"BASE [0-9a-fA-F]{8}", markers[0])
+          and markers[1:2] == ["INITIAL_SNAPSHOT"] and markers.count("PLAY") == 1
+          and markers[-1:] == ["DONE"] and markers.count("DONE") == 1,
+          "Incomplete debugger route")
+    events, frames, views, proposals, notices, combat = [], [], [], [], [], []
+    startup = [m for m in markers[2:markers.index("PLAY")] if m not in {
+        "BYPASS_MOUSE", "BYPASS_KEYBOARD"}]
+    boot = ["RULES_READY", "MAP_SETUP", "ENTER_SCENARIO"]
+    boot.extend(["SCAN_MAP", "MINIMAP", "SEED_FACTS", "CENTER_VIEW"] if resume_slot is None
+                else [f"LOAD_SLOT {resume_slot}", "RESTORE", "LOAD_FACTS", "MINIMAP"])
+    check(startup == boot, "Unexpected game startup")
+    for marker in markers[markers.index("PLAY") + 1:-1]:
+        if marker in {"BYPASS_MOUSE", "BYPASS_KEYBOARD", "BANNER_ACK", "PLAY"}:
+            continue
+        if marker.startswith("FRAME "):
+            match = re.fullmatch(r"FRAME player=0 day=(\d+) x=(\d+) y=(\d+) owner=0000ad40 "
+                                 r"battle=0 width=200 height=200", marker, re.I)
+            check(match, f"Unexpected ordinary map state {marker}")
+            day, x, y = map(int, match.groups())
+            check(x <= 171 and y <= 184, "Camera out of bounds")
+            frames.append((day, x, y))
+            events.append(f"FRAME {day}")
+        elif marker.startswith("VIEW "):
+            views.append(marker[5:])
+            events.append(marker)
+        elif marker.startswith("DECLINE_PROPOSAL "):
+            check(turns and frames and events[-1:] == [f"ADVANCE player=1 day={frames[-1][0]}"]
+                  and marker == f"DECLINE_PROPOSAL player=0 day={frames[-1][0]+1}"
+                  and marker not in proposals, "Unexpected proposal response")
+            proposals.append(marker)
+        elif marker.startswith("NOTICE_ACK "):
+            notice = re.fullmatch(r"NOTICE_ACK caller=00045(?:974|a05) player=0 day=(\d+)",
+                                  marker, re.I)
+            check(turns and notice and events[-1:] == [f"NEXT player=0 day={notice[1]}"],
+                  "Unexpected castle warning")
+            notices.append(marker)
+        elif marker.startswith("AUTO_"):
+            check(turns and frames and events[-1:] == [f"AI_CALL player=1 day={frames[-1][0]}"],
+                  "Unexpected battle outside an AI turn")
+            phase = len(combat) % 3
+            action = (r"DECISION caller=0001b(?:043|a67)", "CALL", "RETURN")[phase]
+            check(re.fullmatch(rf"AUTO_{action} player=1 day={frames[-1][0]}", marker, re.I),
+                  "Automatic combat did not follow its native route")
+            combat.append(marker)
+        else:
+            events.append(marker)
+    check(frames and tuple(views) == requested_views(pan, turns), "Missing surface markers")
+    outcome = None
+    day = frames[0][0]
+    expected = [f"FRAME {day}", "VIEW start"]
+    if pan:
+        expected.extend(("REVEAL_HUMAN", f"FRAME {day}", f"FRAME {day}", "VIEW crossing",
+                         f"FRAME {day}", "VIEW far"))
+        check(frames[-2:] == [(day, 85, 92), (day, 171, 184)], "Incorrect camera probes")
+    elif turns:
+        advances = len(frames) - 1 if conquest else turns + int(day == 0)
+        check(not conquest or 0 < advances < turns, "Conquest did not finish in time")
+        for _ in range(advances):
+            expected.extend((f"END_TURN player=0 day={day}", f"ADVANCE player=0 day={day}",
+                             f"NEXT player=1 day={day}"))
+            if day != 0:
+                expected.extend((f"AI_CALL player=1 day={day}", f"AI_RETURN player=1 day={day}"))
+            expected.extend((f"ADVANCE player=1 day={day}", f"NEXT player=0 day={day+1}",
+                             f"FRAME {day+1}"))
+            day += 1
+        if conquest:
+            outcome = "VICTORY" if f"VICTORY day={day}" in events else "DEFEAT"
+            score = "defeat=0 victory=1" if outcome == "VICTORY" else "defeat=1 victory=0"
+            expected.extend((f"END_TURN player=0 day={day}", f"{outcome} day={day}", "VIEW returned",
+                             f"{outcome}_RETURN", f"RESULT {score}", "FREE_GAME", "CLEANUP"))
+        else:
+            expected.append("VIEW returned")
+    if save_slot is not None:
+        expected.append(f"SAVED {save_slot}")
+    check(events == expected and len(combat) % 3 == 0,
+          "Unexpected event order, day progression or AI dispatch")
+    return dict(frames=frames, ai_returns=sum(m.startswith("AI_RETURN ") for m in events),
+                end_turns=sum(m.startswith("END_TURN ") for m in events),
+                banner_acks=markers.count("BANNER_ACK"), declined_proposals=proposals,
+                castle_warnings=notices, combat=combat, views=views, human_outcome=outcome)
+
+
+def saved_turn(run, slot, seed):
+    from src.world200.live_slots import read_slot
+    from src.world200.persistence import load_save, save_atomic
+
+    snapshot = read_slot(run / "world200", slot)
+    check(snapshot.label == slot_label(slot) and snapshot.seed == seed, "Saved turn identity changed")
+    path = run / f"{slot}.chdsav"
+    save_atomic(path, snapshot)
+    check(load_save(path) == snapshot, "Saved turn did not round-trip exactly")
+    return dict(slot=slot, path=str(path), sha256=file_sha(path), route_count=len(snapshot.routes),
+                bytes=path.stat().st_size)
+
+
+def loaded_image(run, image, meta, ranges, log):
+    from src.world200.candidate import verify_loaded
+
+    bases = re.findall(r"^W200_BASE ([0-9a-fA-F]{8})\s*$", log, re.M)
+    check(len(bases) == 1, "Missing or ambiguous initial loader base")
+    dumps = {}
+    for start, n in ranges.items():
+        path = plain(dump_path(run, start))
+        check(path.stat().st_size == n, f"Unexpected mapped bytes at RVA {start:08x}")
+        dumps[start] = path.read_bytes()
+    return verify_loaded(image, meta, int(bases[0], 16), dumps)
+
+
+def previews(run, views):
+    from PIL import Image
+    from hd_layout_asset_composition import RESOURCE_SHA256, resource_member
+
+    archive = plain(run / "DATA/minimum.res").read_bytes()
+    check(digest(archive) == RESOURCE_SHA256, "Map palette archive changed")
+    palette = resource_member(archive, "MAP.PAL")[8:]
+    captures = {}
+    for view in views:
+        for stem in (view, view + "-primary"):
+            path = run / (stem + ".indexed8")
+            if not path.is_file() or path.stat().st_size != PIXELS:
+                continue
+            raw = plain(path).read_bytes()
+            image = Image.frombytes("P", SIZE, raw)
+            image.putpalette(palette)
+            png = run / (stem + ".png")
+            with png.open("xb") as stream:
+                image.save(stream, format="PNG")
+            captures[stem] = dict(indexed8_sha256=digest(raw), png_sha256=file_sha(png),
+                                  colors=len(set(raw)), preview=str(png))
+    return captures
+
+
+def timeout_stack(run, job):
+    """Sample only the game child in our own private job before teardown."""
+    import ctypes as c
+    from ctypes import wintypes as w
+    from owned_hidden_process import OwnedHiddenProcess
+
+    class ProcessList(c.Structure):
+        _fields_ = [("count", w.DWORD), ("listed", w.DWORD), ("pids", c.c_size_t * 4)]
+
+    members = ProcessList()
+    kernel = job._api.kernel
+    # JobObjectBasicProcessIdList. Refuse an ambiguous process tree.
+    check(kernel.QueryInformationJobObject(job._job, 3, c.byref(members),
+                                           c.sizeof(members), None), "No job process list")
+    children = set(members.pids[:members.listed]) - {job.pid}
+    # Windows may add a console host. Select only CDB's actual debuggee.
+    prefix = (run / "session.log").read_bytes()[:32768].decode("ascii", "ignore")
+    match = re.findall(r"^WORLD_PID ([0-9a-f]{8})\s*$", prefix, re.I | re.M)
+    check(len(match) == 1, "Missing initial debuggee identity")
+    child = int(match[0], 16)
+    check(members.count == members.listed and child in children,
+          f"Unexpected test job ({members.count} processes, {members.listed} listed)")
+    kernel.OpenProcess.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+    kernel.OpenProcess.restype = w.HANDLE
+    kernel.QueryFullProcessImageNameW.argtypes = [w.HANDLE, w.DWORD, w.LPWSTR, c.POINTER(w.DWORD)]
+    handle = kernel.OpenProcess(0x1000, False, child)
+    check(handle, "Timed-out child exited")
+    try:
+        name, size = c.create_unicode_buffer(32768), w.DWORD(32768)
+        check(kernel.QueryFullProcessImageNameW(handle, 0, name, c.byref(size))
+              and Path(name.value) == run / EXE, "Unexpected timed-out child")
+        verify_file(CDB, CDB_SHA)
+        out = run / "timeout-stack.txt"
+        argv = [CDB, "-pv", "-p", str(child), "-c", "~0s; r; dds @esp L180; kv; lm; q"]
+        with out.open("xb") as stream:
+            with OwnedHiddenProcess(argv, run, dict(os.environ), stream) as reader:
+                status = reader.wait(25)
+        return dict(sample=out.name, sha256=file_sha(out), exit_code=status, cleanup=reader.cleanup)
+    finally:
+        job._api.close_handle(handle)
+
+
+def session(run, result, image, meta, ranges, rows, script, args):
+    from owned_hidden_process import OwnedHiddenProcess
+
+    views = requested_views(args.pan, args.turns)
+    result["asset_identity"] = stage_assets(rows, run)
+    if args.resume_save:
+        from src.world200.live_slots import stage_slot
+        from src.world200.persistence import load_save
+
+        payload = load_save(args.resume_save)
+        check(file_sha(args.resume_save) == result["resume_sha256"] and payload.seed == meta["seed"],
+              "Resume save differs from the preflight or candidate seed")
+        stage_slot(run / "world200", meta["resume_slot"], payload)
+    write(run / EXE, image)
+    write(run / "ddraw.dll", PROXY.read_bytes())
+    write(run / "session.cdb", script)
+    refs = {CDB: CDB_SHA, run / EXE: args.sha256, run / "ddraw.dll": PROXY_SHA,
+            run / "session.cdb": digest(script), run.parent / EXE: args.sha256,
+            run.parent / "world200.json": result["manifest_sha256"]}
+    before = {str(path): verify_file(path, expected) for path, expected in refs.items()}
+    result["launch_identity"] = before
+    result["before_launch"] = reserve(result["capture_budget"])
+    argv = [CDB, "-hd", "-logo", run / "session.log", "-cf", run / "session.cdb", run / EXE]
+    job = None
+    try:
+        with (run / "stdout.txt").open("xb") as stream:
+            with OwnedHiddenProcess(argv, run, dict(os.environ), stream) as job:
+                try:
+                    result["exit_code"] = job.wait(result["timeout_seconds"])
+                except subprocess.TimeoutExpired:
+                    result["timed_out"] = True
+                    result["errors"].append("Hidden game exceeded its deadline")
+                    try:
+                        result["timeout_stack"] = timeout_stack(run, job)
+                    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
+                        result["errors"].append(f"Timeout diagnostics - {error}")
+    finally:
+        if job is not None:
+            result["cleanup"] = job.cleanup
+    log_file = run / "session.log"
+    if log_file.exists():
+        check(plain(log_file).stat().st_size <= 128 * 1024**2, "Debugger log too large")
+        result["log_sha256"] = file_sha(log_file)
+        log = log_file.read_text(encoding="utf-8", errors="replace")
+        result["markers"] = [s for s in log.splitlines() if s.startswith("W200_")]
+    else:
+        log = ""
+    # Retain diagnostic previews and independent gate results even if one fails.
+    def gate(key, action):
+        try:
+            result[key] = action()
+        except (ValueError, KeyError, OSError, TypeError) as error:
+            result["errors"].append(f"{key} - {error}")
+
+    gate("loaded", lambda: loaded_image(run, image, meta, ranges, log))
+    gate("captures", lambda: previews(run, views))
+    if (run / "decision.indexed8").exists():
+        gate("modal_captures", lambda: previews(run, ("decision",)))
+    gate("route", lambda: observations(log, args.pan, args.turns, save_slot=args.save_slot,
+                                       resume_slot=meta["resume_slot"], conquest=args.until_conquest))
+    if args.save_slot is not None:
+        gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"]))
+    proxy_log = plain(run / "ddraw_surfdump_proxy.log").read_text(encoding="ascii", errors="replace")
+    check("loaded present_enabled=0" in proxy_log and "present_enabled=1" not in proxy_log,
+          "Missing non-presenting proxy confirmation")
+    check({str(path): verify_file(path, expected) for path, expected in refs.items()} == before,
+          "Launch files changed")
+    check(verify_inputs(rows, run) == result["asset_identity"], "Private archives changed")
+    check(result.get("exit_code") == 0 and result.get("cleanup") == HEALTHY, "Job did not exit cleanly")
+    check(all(result.get("captures", {}).get(k, {}).get("colors", 0) > 1 for k in views),
+          "Missing or uniform indexed surface")
+    check(not re.search(r"syntax error|unable to read memory|couldn.t resolve|^W200_(FAIL|AV)",
+                        log, re.I | re.M), "Debugger reported an error")
+    result["passed"] = not result["errors"]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sha256", required=True, help="Full expected World200 executable digest")
+    parser.add_argument("--run", required=True, help="Fresh session name beneath the candidate folder")
+    route = parser.add_mutually_exclusive_group()
+    route.add_argument("--pan", action="store_true", help="Reveal and redraw center and southeast views")
+    route.add_argument("--until-conquest", action="store_true",
+                       help="Require a native free-game outcome, within 50 rounds")
+    route.add_argument("--turns", type=int, choices=range(1, 51), metavar="N", default=0,
+                       help="Number of complete native AI turns required (1..50)")
+    parser.add_argument("--save-slot", type=int, choices=range(11), help="Save the final human turn")
+    parser.add_argument("--resume-save", type=Path, help="Stage a verified HD save for a resume build")
+    parser.add_argument("--trace-footer", action="store_true", help="Record the first tooltip blits")
+    parser.add_argument("--timeout", type=int, help="Seconds, 1..3600")
+    parser.add_argument("--execute", action="store_true", help="Run the hidden job after preflight")
+    args = parser.parse_args()
+    if args.until_conquest:
+        args.turns = 50
+    args.sha256 = args.sha256.lower()
+    check(re.fullmatch(r"[a-f0-9]{64}", args.sha256), "Invalid SHA-256")
+    check(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}", args.run), "Unsafe run name")
+    check(args.timeout is None or 1 <= args.timeout <= 3600, "Invalid timeout")
+    folder = ROOT / args.sha256[:12]
+    run = folder / args.run
+    check(not run.exists() and not run.is_reserved(), "Choose a fresh run name")
+    image, meta, manifest_sha, ranges = candidate(folder, args.sha256)
+    check((meta["resume_slot"] is None) == (args.resume_save is None),
+          "Resume candidates require exactly one HD save, new games require none")
+    resume_sha = None
+    if args.resume_save:
+        from src.world200.persistence import load_save
+
+        check(load_save(plain(args.resume_save)).seed == meta["seed"], "Mismatched World200 seed")
+        resume_sha = file_sha(args.resume_save)
+    script = commands(run, ranges, args.pan, args.turns, save_slot=args.save_slot,
+                      trace_footer=args.trace_footer, resume_slot=meta["resume_slot"],
+                      conquest=args.until_conquest)
+    rows = assets()
+    verify_file(PROXY, PROXY_SHA)
+    verify_file(CDB, CDB_SHA)
+    verify_inputs(rows)
+    pool_bytes = 0 if POOL.exists() else sum(r["bytes"] for r in rows if shared(r))
+    # Include two indexed frames plus PNG per view, loaded-byte evidence,
+    # private cache/config, process logs, and headroom for in-game scratch.
+    budget = (192 * 1024**2 + 4 * PIXELS * len(requested_views(args.pan, args.turns))
+              + sum(ranges.values()) + len(image) + sum(r["bytes"] for r in rows if not shared(r)))
+    result = dict(stage=STAGE, candidate_sha256=args.sha256, parent_sha256=PARENT_SHA256,
+                  resolution="1920x1080", seed=meta["seed"], manifest_sha256=manifest_sha,
+                  proxy_sha256=PROXY_SHA, cdb_sha256=CDB_SHA, command_sha256=digest(script),
+                  producer_sha256=file_sha(Path(__file__)), asset_manifest_sha256=INPUT_SHA,
+                  archive_pool=str(POOL), new_archive_bytes=pool_bytes, capture_budget=budget,
+                  preflight=reserve(pool_bytes + budget), run=str(run), pan=args.pan,
+                  turns=args.turns, save_slot=args.save_slot, trace_footer=args.trace_footer,
+                  resume_slot=meta["resume_slot"], resume_sha256=resume_sha,
+                  until_conquest=args.until_conquest,
+                  execute=args.execute, timed_out=False,
+                  timeout_seconds=args.timeout or (1800 if args.turns == 50 else 180),
+                  mode="private desktop, x86 CDB, non-presenting proxy, MAP.PAL preview",
+                  input=("debugger-forced end turn, banner and warning acknowledgement, "
+                         "proposal rejection and automatic battle selection"
+                         if args.turns else "debugger-invoked reveal and camera redraws"
+                         if args.pan else "ordinary entry with acquisition bypass"),
+                  physical_input_verified=False, visual_acceptance=False, promotion_ready=False)
+    print(json.dumps(result, indent=2), flush=True)
+    if not args.execute:
+        return 0
+    run.mkdir()
+    result.update(errors=[], passed=False)
+    try:
+        session(run, result, image, meta, ranges, rows, script, args)
+    except Exception as error:
+        result["errors"].append(f"{type(error).__name__} - {error}")
+    finally:
+        result["free_after"] = shutil.disk_usage(ROOT).free
+        report(run / "result.json", result)
+    print(json.dumps({key: result.get(key) for key in
+                      ("passed", "errors", "cleanup", "loaded", "captures", "route", "saved_turn")}, indent=2))
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -2,10 +2,10 @@
 
 ## Current status
 
-**The larger world is still experimental.** The first native edits run in
-CPU fixtures on the pinned Complete HD parent. They do not form a playable
-candidate or authorize a launcher selection.
-The existing native 100-tile guards and protected stable stage remain intact.
+**Experimental, 1920x1080 only.** A separate validation build starts a
+200x200 generated adventure map, supports long orders, plays native AI turns
+and resumes private HD saves. The protected stable stage, retail campaigns
+and their 100-tile limits are unchanged. See the [hidden test results](#hidden-skirmishes-on-20-december-2026).
 
 The agreed first playable release is Complete HD 1920x1080, a generated
 200x200 world, one human versus one AI, connected land, balanced starts,
@@ -45,7 +45,48 @@ constructors, expanded reset and player initialization at two image bases.
 The movement case runs the native profile and cost callback across 40000
 cells at both bases with selected bridge, trap, occupancy and visibility
 fixtures. Without a local parent the commands run their source checks only.
-These cases do not establish native path execution or a completed skirmish.
+Those fixtures cover allocation and movement costs. The
+[movement implementation](WORLD200_MOVEMENT.md) covers native search,
+army handoff and placement bounds.
+
+## Hidden skirmishes on 20 December 2026
+
+The local evidence root is `C:\ClashTests\world200-20261220`. Each row identifies
+a SHA-256 prefix, run folder and debugger log digest prefix. The full image
+digests and measured outcomes are in the [verification record](../../reports/world200-skirmish-20261220.json).
+Keep the original, manifests, CDB logs, private saves and all captures local.
+
+| Candidate and run | Seed | Result | Log SHA-256 prefix |
+| --- | ---: | --- | --- |
+| `ae9479b77d18/pan02` | 13 | Revealed the human view for inspection. Camera origins (85,92) and (171,184) crossed the old boundary and reached tile (199,199). | `8299f8fc9189b3d3` |
+| `2268e954a0a7/mid02` | 13 | Resumed day 34 with two AI orders. Native field combat on day 35, human return and save on day 36. | `fffbd4b0b105c222` |
+| `ae9479b77d18/conquest01` | 13 | Day 44 AI conquest. The native elimination check deactivated the last human. The game set defeat 1, victory 0 and took the free-game cleanup path. | `c991d8168eb881d0` |
+| `fac4289104b0/stress02` | 2390 | Fifty consecutive AI turns, five automatic fights including a siege, 51 human map frames, final save in slot 3. | `333bcb6313163916` |
+| `4f0ed9daa3b9/resume51` | 2390 | Reopened the day-51 save through private slot 10 and saved to slot 4. All four planes, FAC, seed and both orders matched. | `bdfd0e746a83c83f` |
+
+The 1920x1080 runs used x86 CDB on a private desktop with the non-presenting
+DirectDraw test proxy. Each verified 4,037,632 bytes at the initial breakpoint.
+The harness bypasses device acquisition. It can set the human end-turn flag,
+acknowledge a turn banner and castle warning, decline a proposal and choose
+automatic combat. The native AI chooses its actions. The seed fixes the
+generated map. Random events and combat can differ between runs.
+
+On the inspected map back surfaces all four structural bands, the 324x15
+footer and six lower-right cells matched their original local sprites. The far
+view paints 24 clipped ground rows below the last complete tile without making
+world Y=200 selectable. The first primary frame includes the software cursor,
+covering 190 top and 75 left samples. The returned stress frame matched on
+both surfaces. These are software-surface observations. Visible composition,
+physical input and stable promotion remain unverified.
+
+Two negative cases remain useful. The earlier day-34 recording
+`ae9479b77d18/day34` wrote a valid slot but failed the event sequence check
+because a debugger command continued early. The producer now continues once
+at the end of the branch. Its independent saved data supplied the successful
+`mid02` replay. The first `fac4289104b0/stress01` reached day 51 and exposed
+sparse castle garrisons. The routine at `0043EB50` scans all 12 positions
+independently. The reader now preserves gaps in garrisons and still rejects
+gaps in field armies. Repeating the entire run passed the save gate.
 
 ## Implemented source components
 
@@ -100,13 +141,20 @@ These cases do not establish native path execution or a completed skirmish.
   Hidden armies still occupy their tiles, type-three buildings occupy one tile,
   and defeated participants can leave traps and empty type-zero buildings.
   Player zero remains human and player one remains AI, including after defeat.
-  The game adapter must
-  reconstruct process-local handles and timers. File replacement is staged and
-  flushed; ordinary `.dat` paths are rejected. The intended launcher save root
-  is `%LOCALAPPDATA%\ClashHD\saves\world200\`, not the original save folder.
-
-The HD container is a source contract, not an installed save/load feature.
-No generated native-state image is manufactured from guessed defaults.
+  The game adapter reconstructs process-local handles and timers. File
+  replacement is staged and flushed. Ordinary `.dat` paths are rejected.
+  The launcher save root is `%LOCALAPPDATA%\ClashHD\saves\world200\`.
+- `src/world200/live_slots.py` stages slots 0 through 10 in an isolated
+  working folder and collects completed saves. A v3 save includes 8,192
+  bytes of native route state. A v2 save is translated on entry. Reopening
+  and saving can replace the 16-byte name and rebuild per-process handles
+  at army byte 721 and building byte 463.
+- `src/world200/candidate.py` replays the original-to-parent byte records,
+  verifies all World200 edits, reconstructs the parent from the manifest
+  and checks the entry mode and seed against the actual image. The
+  94-source parent inventory was refreshed after the in-memory issuer
+  change at `dcdce48a`. A full local rebuild matched the 2,093,056-byte
+  `543240de` parent and its original probe digest.
 
 ## Coordinate and format revision 2
 
@@ -368,7 +416,9 @@ consumer is accepted by the inventory.
 
 There is no single shared native map accessor. Expanding one dimension check
 or import loop would leave direct accesses addressing other game records.
-Native integration must cover these dependencies before a launcher option:
+The initial integration checklist below describes the unmodified parent.
+The dedicated build uses a checked direct new-game entry and a private
+save loader. Retail file import and campaign scripts remain outside it.
 
 1. Storage ownership, initialization and cleanup beginning at `004011A0`;
    retain existing fixed-record offsets and own expanded arrays separately.
@@ -381,9 +431,8 @@ Native integration must cover these dependencies before a launcher option:
    `0040D330`; install the scale-one contract consistently.
 5. Save/load at `004443E0` and `00444490`, rules/handle reconstruction, isolated
    save routing, and transactional live-state replacement.
-6. Only then add the planned `--world-mode large200`, seed/resume controls and
-   GUI selection, package the exact candidate/probe/source closure, and execute
-   hidden runtime acceptance. Keep `--map-size` inspection-only.
+6. Bind the launcher selection to the exact candidate, probe and source
+   closure. Keep `--map-size` inspection-only.
 
 Each native edit must verify input SHA and old bytes, record VA/RVA/file offset,
 and belong to a distinct validation-stage successor. Original-backed CPU
