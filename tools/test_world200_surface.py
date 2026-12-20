@@ -34,6 +34,46 @@ def synthetic(*, pan=False, turns=0, day=1):
 
 
 class TestWorld200Surface(unittest.TestCase):
+    def test_autoplay_requires_native_delegation_and_separate_battle_sides(self):
+        run = Path("C:/private/duel")
+        for options in ({}, dict(turns=1, scout=True), dict(turns=1, tactical=True)):
+            with self.assertRaises(ValueError):
+                surface.commands(run, {}, autoplay=True, **options)
+        script = surface.commands(run, {}, turns=1, autoplay=True).decode("ascii")
+        self.assertIn("r eip=@$t19+51f70", script)
+        self.assertNotIn("ed @$t18", script)
+        calls = ["DELEGATE_CALL", "AUTO_DECISION caller=0001ba67", "AUTO_CALL",
+                 "AUTO_RETURN", "DELEGATE_RETURN", "END_TURN"]
+        log = synthetic(turns=1).replace("W200_END_TURN player=0 day=1",
+            "\n".join(f"W200_{name} player=0 day=1" for name in calls))
+        route = surface.observations(log, False, 1, autoplay=True)
+        self.assertEqual((route["delegated_turns"], route["ai_returns"], len(route["combat"])), (1, 1, 3))
+        with self.assertRaises(ValueError):
+            surface.observations(log, False, 1)
+        for name in calls:
+            with self.assertRaises(ValueError):
+                surface.observations(log.replace(name+" player=0", name+" player=1", 1), False, 1, autoplay=True)
+
+    def test_low_morale_notice_requires_the_native_caller_and_day_rollover(self):
+        notice = "W200_NOTICE_ACK caller=00011748 player=0 day=2"
+        log = synthetic(turns=1).replace("W200_NEXT player=0", notice + "\nW200_NEXT player=0")
+        route = surface.observations(log, False, 1)
+        self.assertEqual(route["desertions"], [notice[5:]])
+        for error in ("caller=00011749 player=0 day=2", "caller=00011748 player=1 day=2",
+                      "caller=00011748 player=0 day=1"):
+            with self.assertRaises(ValueError):
+                surface.observations(log.replace(notice, "W200_NOTICE_ACK " + error), False, 1)
+
+    def test_victory_requires_human_win_return_and_free_game_cleanup(self):
+        log = synthetic(turns=1).replace("W200_VIEW returned", "\n".join((
+            "W200_END_TURN player=0 day=2", "W200_VICTORY day=2", "W200_VIEW returned",
+            "W200_VICTORY_RETURN", "W200_RESULT defeat=0 victory=1", "W200_FREE_GAME", "W200_CLEANUP")))
+        route = surface.observations(log, False, 50, conquest=True)
+        self.assertEqual(route["human_outcome"], "VICTORY")
+        for token in ("VICTORY day=2", "VICTORY_RETURN", "defeat=0", "victory=1", "FREE_GAME", "CLEANUP"):
+            with self.assertRaises(ValueError):
+                surface.observations(log.replace(token, "missing"), False, 50, conquest=True)
+
     def test_in_game_restore_requires_exact_planes_and_queue_before_and_after(self):
         menu = surface.world200_menu
         slot = menu.LABEL.ljust(menu.SLOT_BYTES, b"\0")
