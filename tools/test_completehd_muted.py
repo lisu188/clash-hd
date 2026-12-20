@@ -213,18 +213,90 @@ class MuteTests(unittest.TestCase):
 
     def test_other_session_preflights_are_rejected(self):
         for schema in (mute.v1.SCHEMA, mute.v2.SCHEMA):
-            pre = dict(schema=schema, step="menu-idle-120", asset_root="assets", route_extra=None)
+            pre = dict(schema=schema, step="menu-idle-120", asset_root="assets",
+                       route="menu-idle", duration_sec=120, route_extra=None)
             with patch.object(mute.v1, "_external", side_effect=lambda p: p), \
                  self.assertRaisesRegex(ValueError, "authenticated muted preflight"):
                 run.execute(pre, {}, {}, {}, b"", b"", output_root=Path("output"))
 
+    def test_save_step_cannot_hide_its_destination(self):
+        spec = mute.v1.route_extras.prepare(run.routes()["save"][2], route="map-idle", duration=120)
+        pre = dict(route="map-idle", duration_sec=120, route_extra=spec, load_slot=0)
+        self.assertEqual(run.step_spec("save", pre)[2]["post_files"], ["save/7.dat"])
+        for drift in (dict(load_slot=7), dict(route_extra=None), dict(route_extra=spec | dict(post_files=[]))):
+            with self.assertRaises(ValueError):
+                run.step_spec("save", pre | drift)
+
     def test_save_requires_explicit_opt_in_before_writing(self):
         extra = mute.v1.route_extras.prepare(run.routes()["turn"][2], route="map-idle", duration=120)
-        pre = dict(step="turn", asset_root="assets", route_extra=extra)
+        pre = dict(step="turn", asset_root="assets", route_extra=extra, route="map-idle", duration_sec=120, load_slot=0)
         with patch.object(mute.v1, "_external", side_effect=lambda p: p), patch.object(mute.v1, "_new") as write, \
              self.assertRaisesRegex(ValueError, "allow-isolated-save-writes"):
             run.execute(pre, {}, {}, {}, b"", b"", output_root=Path("output"))
         write.assert_not_called()
+
+    def test_replay_checks_files_and_rejects_spliced_audio_markers(self):
+        from copy import deepcopy
+        root = Path(__file__).resolve().parents[1]
+        folder = root.parent / "synthetic-run"
+        sha = mute.v1._sha
+        files = {root / name: name.encode() for name in mute.SOURCES}
+        names = {"candidate": "clash95_hd_session.exe", "canonical_probe": "candidate.cdb",
+                 "session_commands": "session.cdb", "memory_proxy": "ddraw.dll"}
+        for name in names.values():
+            files[folder / name] = name.encode()
+        proxy_log = folder / "ddraw_surfdump_proxy.log"
+        files[proxy_log] = b"loaded present_enabled=0\n"
+        step = "menu-idle-120"
+        pins = {name: sha(files[root / name]) for name in mute.SOURCES}
+        launch = {key: run.artifact(folder / name, sha(files[folder / name])) for key, name in names.items()}
+        image, probe = launch["candidate"]["sha256"], launch["canonical_probe"]["sha256"]
+        command = launch["session_commands"]["sha256"]
+        identity = dict(cell_id="completehd/1920x1080", resolution="1920x1080", profile="completehd",
+                        recipe_revision=mute.recipe.REVISION, stage=mute.recipe.STAGE, base_sha256=mute.recipe.BASE_SHA256,
+                        candidate_sha256=image, probe_sha256=probe)
+        base = dict(identity=identity, schema=mute.SCHEMA, step=step, route="menu-idle", duration_sec=120,
+                    command_sha256=command, producer_source_hashes=pins, telemetry_sampler=mute.v2.SAMPLER,
+                    image_bound_before_game=True, nonpresenting_proxy=True, source_authentication_passed=True,
+                    input_injected=False, manual_input_proof=False, promotion_ready=False, stable_stage_should_change=False,
+                    quiet_policy=mute.POLICY, route_extra=None, flags_at_entry=[0]*4, flags_at_exit=[0]*4,
+                    changed_private_saves=[], private_before={}, private_after={}, mute_entry=GUARDS, mute_exit=GUARDS,
+                    native_processes=[dict(role="debugger", pid=34, task_job_member=True),
+                        dict(role="candidate", pid=0x123, task_job_member=True, image_path=launch["candidate"]["path"])],
+                    proxy_sha256=launch["memory_proxy"]["sha256"], proxy_log=run.artifact(proxy_log, sha(files[proxy_log])),
+                    launch_artifacts=launch)
+        log = "\r\n".join(["OK", TARGET] + GUARDS + [MENU]).encode()
+
+        def read(ref, parent, label, maximum):
+            path = parent / ref["path"]
+            data = files[path]
+            self.assertLessEqual(len(data), maximum)
+            return path, data
+
+        def verify(record, payload=log, name=step):
+            return run.soak.producer_bound(record, mute.PRODUCER, pins[mute.PRODUCER], root,
+                                           step=name, log=payload, read=read, run=folder, marker="OK")
+
+        with patch.object(mute.recipe, "CANDIDATE_SHA256", image), patch.object(mute.recipe, "PROBE_SHA256", probe), \
+             patch.dict(mute.COMMANDS, {step: command}):
+            self.assertTrue(verify(base))
+            self.assertFalse(verify(base, name="map-idle-120"))
+            for k, value in (("schema", mute.v2.SCHEMA), ("stable_stage_should_change", True),
+                             ("image_bound_before_game", False), ("nonpresenting_proxy", False),
+                             ("telemetry_sampler", "inline"), ("flags_at_exit", [0, 0, 0, 1]),
+                             ("quiet_policy", mute.POLICY | dict(music=True)), ("mute_entry", GUARDS[1:]),
+                             ("private_after", {"save/0.dat": "changed"})):
+                with self.subTest(field=k):
+                    self.assertFalse(verify(base | {k: value}))
+            drift = deepcopy(base)
+            drift["native_processes"][1]["pid"] += 1
+            self.assertFalse(verify(drift))
+            for path in files:
+                with self.subTest(path=path), patch.dict(files, {path: files[path] + b"!"}):
+                    self.assertFalse(verify(base))
+            for payload in (log.replace(b"MUTED_HOLD", b"MUTED_STOP_SETTING"), log + b"\r\nMUTED_STOP_WAVE_OPEN",
+                            log.replace(b"music=0", b"music=1"), log.replace(b"OK\r\n", b"") + b"\r\nOK"):
+                self.assertFalse(verify(base, payload))
 
 
 if __name__ == "__main__":

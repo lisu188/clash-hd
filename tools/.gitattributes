@@ -22,3 +22,4 @@
 /completehd_muted.py text eol=lf
 /completehd_muted_session.py text eol=lf
 /test_completehd_muted.py text eol=lf
+/completehd_muted_replay.py text eol=lf

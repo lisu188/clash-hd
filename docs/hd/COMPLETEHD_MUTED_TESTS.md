@@ -85,6 +85,13 @@ load and skip drag scrolling. Pan checks use the steady key handler and
 neutralize failed mouse reads. Continuity checks use debugger-directed
 game calls. See the report for the exact mechanisms and changed slots.
 
+The replay tools recognize the separate `completehd_muted_session_v1`
+schema. Each step must match the pinned game bytes, producer sources,
+command hash, memory-only proxy, initial marker, task-owned process,
+audio events and allowed private outputs. A pan replay also reconstructs
+the command file from the original probe and centered Load geometry.
+The ordinary telemetry, image, camera and save checks still apply.
+
 A session pass covers that diagnostic only. Review the retained data
 separately for duration, growth, visual quality and continuity. These
 private checks leave the canonical historical soak records intact.

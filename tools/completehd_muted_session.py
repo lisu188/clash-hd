@@ -36,14 +36,21 @@ def routes():
     return steps
 
 
+def step_spec(step, pre):
+    route, seconds, request = routes()[step]
+    extra = v1.route_extras.prepare(request, route=route, duration=seconds) if request else None
+    require((pre.get("route"), pre.get("duration_sec"), pre.get("route_extra")) == (route, seconds, extra),
+            "Step differs from the preflight.")
+    require(pre.get("load_slot") == (None if route == "menu-idle" else extra["load_slot"] if extra else 0),
+            "Load slot differs from the fixed route.")
+    return route, seconds, extra
+
+
 def scripts(step, pre, loaded, metadata):
     image, probe = loaded["executable"][1], loaded["probe"][1]
     muted.check_identity(pre["identity"])
     muted.check_image(image, probe)
-    route, seconds, request = routes()[step]
-    extra = v1.route_extras.prepare(request, route=route, duration=seconds) if request else None
-    require((pre["route"], pre["duration_sec"], pre["route_extra"]) == (route, seconds, extra),
-            "Step differs from the preflight.")
+    route, seconds, extra = step_spec(step, pre)
     if route == "menu-idle":
         normal = v1.command_script(probe, pre["identity"], metadata, hidden_menu_entry=True)
     else:
@@ -283,7 +290,7 @@ def observe(native, debugger, debugger_id, run, report, pre, metadata):
 def execute(pre, context, loaded, metadata, command, proxy, *, output_root, allow_save_writes=False):
     work, assets = v1._external(output_root), v1._external(Path(pre["asset_root"]))
     stage = pre["step"]
-    extra = pre["route_extra"]
+    _, _, extra = step_spec(stage, pre)
     require(not outputs(extra) or allow_save_writes is True, "Saving requires --allow-isolated-save-writes.")
     require(pre.get("schema") == muted.SCHEMA and pre.get("telemetry_sampler") == v2.SAMPLER
             and pre.get("pending") == [] and pre.get("quiet_policy") == muted.POLICY
@@ -346,6 +353,9 @@ def execute(pre, context, loaded, metadata, command, proxy, *, output_root, allo
         try:
             raw = v1.qualification.read_file(log, v1.MAX_LOG)
             report["retained_log"] = dict(path="cdb.log", sha256=v1._sha(raw), bytes=len(raw))
+            check_proxy(run)
+            proxy_log = run / "ddraw_surfdump_proxy.log"
+            report["proxy_log"] = artifact(proxy_log, v1._file_sha(proxy_log, v1.MAX_LOG))
             if extra:
                 report["failures"].extend(v1._collect_route_extra(extra, assets, run, raw, report))
             report["mute_exit"] = muted.observations(raw.decode("latin-1"), finished=True, route=pre["route"])
