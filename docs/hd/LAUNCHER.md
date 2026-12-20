@@ -173,7 +173,10 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `3d94bb09`.
+The default 1920×1080 selection prepares experimental build `730d9ebc`.
+Castles and their facilities have a carved frame and a soft shadow
+outside the centered window. The frame uses the border on your map.
+Save, Load and Options keep their own shaped outlines.
 When you open a castle, its facilities, Save, Load or Options from
 the adventure map, the map stays visible in the background. The active
 window keeps the game's original colors. Closing the window restores the
@@ -181,8 +184,8 @@ map, including the terrain next to the six action buttons. Unit tooltips
 stay beside the pointer. The effect uses only the map already on screen.
 
 [Window and return checks](../../reports/completehd-backdrop-1080-20261220.json)
-cover automated, muted Windows sessions. The previous mouse and castle
-build remains available by the stage ending in `-relative-return-validation`.
+cover automated, muted Windows sessions on the preceding build `3d94bb09`.
+It remains available by the stage ending in `-relative-return-haze-validation`.
 
 The explicit command below prepares the default HD build. Its mouse uses
 relative movement and the game's **Mouse speed** setting. Windows reads the

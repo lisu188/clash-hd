@@ -2,9 +2,23 @@
 
 This file intentionally contains only source-level project state.
 
+## Framed castle panels at 1920×1080 on 2026-12-20
+
+The 1080p launcher selects validation build `730d9ebc`. Castle and
+facility views use a centered 640×480 canvas. The renderer reuses strips
+of the clean adventure map border, converts them to the active palette
+and draws a two-pixel inset and a six-pixel shadow on the surrounding
+map. No screen art is bundled. Save, Load and Options keep their original
+shaped edges. The renderer leaves the map footer and minimap alone.
+
+Run `python -B tools/test_complete_center_trim.py` with Unicorn to
+check the relocated patch, every output pixel, menu ownership, repeated
+palette changes and restoration. The checks use synthetic surfaces.
+The stable stage remains unchanged.
+
 ## Shaded map behind centered windows at 1920×1080 on 2026-12-20
 
-The automatic 1080p selection uses validation build `3d94bb09`.
+The preceding shaded-map build was `3d94bb09`.
 [Map backdrop results](../../reports/completehd-backdrop-1080-20261220.json)
 identify the executable, source, probe and private evidence. The patch
 keeps one clean map snapshot per owned canvas. It remaps only the margins
