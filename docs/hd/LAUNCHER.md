@@ -45,15 +45,18 @@ only. Your normal resolution, campaigns and retail saves stay as they were.
 
 1. Select **New map** and leave the seed blank for a random layout. Enter a
    number from 0 to 4294967295 to replay a layout. Seed 13 is a tested example.
-   The map has connected land, mirrored starts, one human and one computer
-   opponent. Combat and other game events can vary between runs.
+   The map has connected grassland, woods and sand, with mirrored starts for
+   one human and one computer opponent. Most starting units move faster on
+   grass than in the woods. Combat and other game events can vary between runs.
 2. Choose **Play** to start, or **Prepare only** to check and build the game
    without starting it. The first preparation needs about 1 GB of free space
    above the 10% reserve, mainly for private copies of the game archives.
 3. Use the in-game save slots. Exit the game normally and let the launcher finish
    writing the completed slots to `%LOCALAPPDATA%\ClashHD\saves\world200\`.
 4. Choose **Resume** and **Browse…** to select a `.chdsav`. The chosen save
-   supplies its own seed and opens through private slot 10. Only changed slots
+   supplies its own seed and opens through private slot 10. Earlier 200 × 200
+   saves keep their original terrain, even when a new game with the same seed
+   would use the newer landscape. Only changed slots
    are exported. If a destination changed during play, the launcher keeps both
    versions and reports where the recovered turn was written.
 

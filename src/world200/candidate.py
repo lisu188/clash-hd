@@ -14,22 +14,24 @@ import struct
 
 from src.patcher import battle_hd_complete_army as parent
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
-from . import (native_costs, native_draw, native_memory, native_neighbors,
+from . import (landscape, native_costs, native_draw, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
 from .consumer_audit import PARENT_SOURCE_CLOSURE_SHA256
 from .generator import GENERATOR_REVISION, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v1"
+LEGACY_REVISION = "world200_completehd_1080_v1"
+REVISION = "world200_completehd_1080_v2"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
 MANIFEST = "world200.json"
 MODULES = (native_memory, native_costs, native_planes, native_neighbors, native_draw,
            native_start, native_routes)
-SOURCES = ("__init__", "candidate", "consumer_audit", "generator", "model",
-           "native_audit", "patch_plan", *(m.__name__.rsplit(".", 1)[-1] for m in MODULES))
+LEGACY_SOURCES = ("__init__", "candidate", "consumer_audit", "generator", "model",
+                  "native_audit", "patch_plan", *(m.__name__.rsplit(".", 1)[-1] for m in MODULES))
+SOURCES = (*LEGACY_SOURCES, "landscape")
 
 
 def _digest(data: bytes) -> str:
@@ -80,8 +82,9 @@ def _check_manifest(image: bytes, metadata: dict) -> None:
             and all(c in "0123456789abcdef" for c in v) for k, v in inventory.items()):
         raise ValueError("Invalid World200 source digests")
     parents = {k: v for k, v in inventory.items() if not k.startswith("src/world200/")}
+    sources = LEGACY_SOURCES if metadata["recipe_revision"] == LEGACY_REVISION else SOURCES
     if (_digest(_json(parents)) != PARENT_SOURCE_CLOSURE_SHA256
-            or inventory.keys() - parents.keys() != {f"src/world200/{n}.py" for n in SOURCES}):
+            or inventory.keys() - parents.keys() != {f"src/world200/{n}.py" for n in sources}):
         raise ValueError("World200 source inventory or parent digest changed")
     pe = inspect_pe(image)
     if [section.name.rstrip(b"\0") for section in pe.sections[-2:]] != [b".w2code", b".w2data"]:
@@ -134,6 +137,19 @@ def _check_manifest(image: bytes, metadata: dict) -> None:
     if (not data.rva <= seed_rva <= data.rva + data.raw_size - 4
             or struct.unpack_from("<I", image, pe.file_offset(seed_rva, 4))[0] != seed):
         raise ValueError("World200 seed differs from the executable")
+    # A revision label alone cannot distinguish the two layouts. Recreate
+    # the complete X-major terrain from the declared generator and seed.
+    address = symbols.get("world200_initial_terrain")
+    if type(address) is not int:
+        raise ValueError("Missing embedded World200 terrain")
+    terrain_rva = address - pe.image_base
+    world = generate_world(seed, revision=metadata["generator_revision"])
+    terrain = native_start.transpose_cells(world.to_world_buffers().terrain, 14)
+    if not data.rva <= terrain_rva <= data.rva + data.raw_size - len(terrain):
+        raise ValueError("World200 terrain is outside the data section")
+    terrain_start = pe.file_offset(terrain_rva, len(terrain))
+    if image[terrain_start:terrain_start+len(terrain)] != terrain:
+        raise ValueError("World200 terrain differs from the declared generator and seed")
     site = 0x40155A
     offset = pe.file_offset(site - pe.image_base, 5)
     entry = site + 5 + struct.unpack_from("<i", image, offset + 1)[0]
@@ -149,10 +165,13 @@ def _check_manifest(image: bytes, metadata: dict) -> None:
 def _identity(image: bytes, metadata: dict) -> dict:
     if type(image) is not bytes or type(metadata) is not dict:
         raise ValueError("World200 candidate and metadata are required")
-    required = dict(schema=SCHEMA, stage=STAGE, recipe_revision=REVISION, resolution=RESOLUTION,
+    legacy = metadata.get("recipe_revision") == LEGACY_REVISION
+    required = dict(schema=SCHEMA, stage=STAGE, recipe_revision=LEGACY_REVISION if legacy else REVISION,
+                    resolution=RESOLUTION,
                     profile="completehd", parent_sha256=PARENT_SHA256, base_sha256=ORIGINAL_SHA256,
                     original_sha256=ORIGINAL_SHA256, parent_stage=parent.STAGE,
-                    parent_probe_sha256=parent.PROBE_SHA256, generator_revision=GENERATOR_REVISION,
+                    parent_probe_sha256=parent.PROBE_SHA256,
+                    generator_revision=GENERATOR_REVISION if legacy else landscape.REVISION,
                     world_size=[200, 200], candidate_sha256=_digest(image), candidate_bytes=len(image),
                     validation_stage_only=True, runtime_verified=False, manual_input_proof=False,
                     promotion_ready=False)
@@ -218,7 +237,7 @@ def _replay(original: bytes, parent_image: bytes, image: bytes, edits: list[dict
 def build_candidate(original: bytes, *, seed: int, resume_slot: int | None = None,
                     parent_image: bytes | None = None) -> tuple[bytes, dict]:
     authenticate_original(original)
-    world = generate_world(seed)
+    world = generate_world(seed, revision=landscape.REVISION)
     sources = source_hashes()
     if parent_image is None:
         parent_image, ancestry, probe = parent.build_candidate(original, RESOLUTION)

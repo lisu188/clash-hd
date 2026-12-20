@@ -24,7 +24,7 @@ import tempfile
 from types import MappingProxyType
 
 from .model import NATIVE_STATE_BYTES, WorldBuffers, WorldLayout
-from .generator import GENERATOR_REVISION
+from .generator import GENERATOR_REVISION, REVISIONS
 
 MAGIC = b"CLHD200\0"
 VERSION = 2
@@ -321,7 +321,8 @@ def validate_snapshot(snapshot: SaveSnapshot) -> None:
     _require((world.layout.width, world.layout.height) == (200, 200), "HD save requires a 200x200 world")
     WorldBuffers(world.layout, world.terrain, world.occupancy, world.traps, world.visibility)
     _uint(snapshot.seed, 0xFFFFFFFF, "seed")
-    _require(snapshot.generator_revision == GENERATOR_REVISION, "unsupported generator revision")
+    _require(type(snapshot.generator_revision) is str and snapshot.generator_revision in REVISIONS,
+             "unsupported generator revision")
     players, participants, armies, _ = _native_records(snapshot.native_state, world)
     _validate_fac(snapshot.fac, world.layout, players, participants)
     _require(type(snapshot.routes) is tuple and len(snapshot.routes) <= 500, "invalid route collection")

@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.world200 import native_start as start
 from src.world200.generator import generate_world
+from src.world200 import landscape
 
 
 GAME = 0x1600000
@@ -179,6 +180,8 @@ class StartCpuTests(unittest.TestCase):
             self.assertEqual((eax, edx, ebx), (GAME, 0, start.GAME_BYTES))
             cpu.mem_write(GAME, bytes(ebx))
         elif address == 0x44B0F5:
+            # Model the expanded reset in the 0044B20A map suffix.
+            cpu.mem_write(GAME + start.ROUTES, bytes(start.GAME_BYTES - start.ROUTES))
             self.assertEqual(self.read(GAME + 140000, 8), word(200) * 2)
             self.assertEqual(self.read(GAME + start.OCCUPANCY, 80000), b"\xff" * 80000)
             self.assertEqual(self.read(GAME + start.TRAPS, 40000), bytes(40000))
@@ -278,6 +281,19 @@ class StartCpuTests(unittest.TestCase):
                     self.assertEqual(self.read(base + 4, 11), p.name.encode().ljust(11, b"\0"))
                     self.assertEqual(self.read(base + 23, 12), word(p.human) * 2 + word(p.intelligence))
 
+    def test_landscape_start_tags_private_slots_and_copies_native_terrain(self):
+        world = generate_world(13, revision=landscape.REVISION)
+        plan = RecordingPlan(world)
+        start.install(plan)
+        expected = start.transpose_cells(world.to_world_buffers().terrain, 14)
+        for delta in (0, 0x500000):
+            self.prepare(delta, plan)
+            self.execute(0x40155A)
+            self.assertEqual(self.events[-1][0], start.PLAY)
+            self.assertEqual(self.read(GAME + start.TERRAIN, 560000), expected)
+            self.assertEqual(self.read(GAME + start.ROUTES, start.ROUTE_BYTES),
+                             bytes(start.ROUTE_BYTES - 4) + b"W2G3")
+
     def test_failed_or_misplaced_start_skips_play(self):
         for failure in ("unit", "mismatch"):
             with self.subTest(failure=failure):
@@ -311,7 +327,7 @@ class StartCpuTests(unittest.TestCase):
             address = GAME + start.PLAYER_BASE + index * start.PLAYER_STRIDE
             self.cpu.mem_write(address, word(int(index <= 1)))
             self.cpu.mem_write(address + 27, word(int(index == 0)))
-        self.cpu.mem_write(GAME + start.ROUTES, bytes(range(256)) * 32)
+        self.cpu.mem_write(GAME + start.ROUTES, (bytes(range(256)) * 32)[:-4] + b"W2G3")
         result = self.execute(0x44442F, di=slot, bp=LABEL)
         self.assertEqual((self.reg("ip"), self.reg("sp")), (0x444484 + self.delta, STACK))
         return result
@@ -322,7 +338,7 @@ class StartCpuTests(unittest.TestCase):
             self.cpu.mem_write(self.symbols["world200_seed"], word(0xFFFFFFFF))
             self.assertEqual(self.save(), 1)
             expected = (TEST_LABEL + b"".join(self.read(GAME + off, size) for off, size in start.PLANES)
-                        + word(0xFFFFFFFF) + bytes(range(256)) * 32)
+                        + word(0xFFFFFFFF) + (bytes(range(256)) * 32)[:-4] + b"W2G3")
             self.assertEqual(self.files["world200\\3.bin"], expected)
             self.assertEqual(self.files["world200\\3.ok"], TEST_LABEL + start.MARKER)
             self.assertEqual(self.execute(0x444750, returns=True, ax=3), 1)
@@ -363,6 +379,7 @@ class StartCpuTests(unittest.TestCase):
         marker = original["world200\\3.ok"]
         witness = self.read(GAME, start.GAME_BYTES)
         for name, bad in (("bin", binary[:-1]), ("bin", binary + b"x"),
+                          ("bin", binary[:-4] + b"W2G4"),
                           ("bin", b"\0" * len(binary)), ("bin", b"x" + binary[1:]),
                           ("bin", binary[:140016] + word(100) + binary[140020:]),
                           ("ok", marker[:-1]), ("ok", marker + b"x"),
