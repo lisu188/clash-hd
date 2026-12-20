@@ -172,6 +172,9 @@ def saved_position(snapshot, route):
         occupant, = struct.unpack_from("<H", world.occupancy, world.layout.occupancy_offset(x, y))
         check(occupant == 0 and all(world.visible(0, *order[point]) for order in route["scout_orders"]
                                     for point in ("start", "to")), "Saved scout occupancy or visibility differs")
+        for order in route["scout_orders"]:
+            for sx, sy, _ in order.get("path", ()):
+                check(world.visible(0, sx, sy), "A queued step was never revealed")
         result.update(scout=[x, y], orders=len(route["scout_orders"]))
     return result
 
@@ -266,7 +269,9 @@ def audit(run, test_tear):
                                       resume_slot=meta["resume_slot"], conquest=result.get("until_conquest", False),
                                       tactical=result.get("tactical", False), navigate=result.get("navigate", False),
                                       castle=result.get("castle", False), scout=result.get("scout", False),
-                                      home=result.get("return_home", False))
+                                      home=result.get("return_home", False),
+                                      legacy_scout="generator_revision" not in result and
+                                      meta["generator_revision"] == "world200_generator_v2")
         # Older receipts predate optional routes. Every recorded field must agree.
         recorded = result["route"]
         verified = json.loads(json.dumps(actual))

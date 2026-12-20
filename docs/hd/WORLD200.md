@@ -71,6 +71,29 @@ Those fixtures cover allocation and movement costs. The
 [movement implementation](WORLD200_MOVEMENT.md) covers native search,
 army handoff and placement bounds.
 
+## Woodland map checks on 20 December 2026
+
+These are private x86 CDB runs of the 1920x1080 validation stage with a
+non-presenting DirectDraw proxy. Each verified 4,037,632 bytes on entry.
+They use debugger-driven commands and software surfaces. Physical input,
+visible wrapper composition and promotion remain separate.
+
+| Candidate and run | Observation | Log SHA-256 prefix |
+| --- | --- | --- |
+| `b3498d10d760/arrival02` | Seed 13 day one. All 560,000 terrain bytes and all 80,000 occupancy bytes matched the generated buffers. Slot 3 kept the v3 tag. | `ad213b0a942bb78e` |
+| `f1e38cea36fd/resume02` | Reloaded through slot 10 and saved to slot 4. All four planes, native route book, FAC, seed, revision and map back surface matched. | `f8dba486108d78aa` |
+| `f1e38cea36fd/legacy02` | Repeated the comparison with the v2 day-19 save from `ae9479b77d18/scout05`. Both orders and the older terrain survived. | `5cbd9daf3a6f4d1d` |
+| `b3498d10d760/scout09` | Under normal fog, 36 orders took 73 steps and spent 440 points. Day 19 ended at (113,104) with 723 explored cells and two pending AI orders. | `d9b2368f3b4498cb` |
+
+Two failed probes informed these checks. The native map reset at 0044B20A
+cleared the first layout tag in `e062d713bbdb/arrival01`. The current save
+audit rejects that receipt. The two-step assumption in `scout08` rejected a
+legitimate day-three detour. The measured queue in `scout09` took (49,40)
+through (49,41) and (50,42) to (51,42) for cumulative costs 4, 9 and 15.
+Two diagonal woodland steps cost 16. The replay now checks each adjacent
+step, cumulative cost, destination, spent points, empty queue on arrival and
+visibility in the save. The earlier scout results below lack per-step logs.
+
 ## Hidden skirmishes on 20 December 2026
 
 The local evidence root is `C:\ClashTests\world200-20261220`. Each row identifies

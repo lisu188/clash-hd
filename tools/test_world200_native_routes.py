@@ -120,6 +120,24 @@ class NativeRoutes(unittest.TestCase):
     def cpu(self, base=BASES[1]):
         return RouteCPU(self.raw, base, self.symbols)
 
+    def test_seed_13_scout_saves_one_point_by_skipping_a_woodland_cell(self):
+        from src.world200 import landscape
+        from src.world200.generator import generate_world
+        from src.world200.native_start import transpose_cells
+
+        world = generate_world(13, revision=landscape.REVISION)
+        terrain = transpose_cells(world.to_world_buffers().terrain, 14)
+        for base in BASES:
+            c = self.cpu(base)
+            c.cpu.mem_write(GD + TERRAIN, terrain)
+            c.write(GD + OCCUPANCY, "H", 0xFFFF)
+            c.write(address(OCCUPANCY, 49, 40, 2), "H", 0)
+            c.write(ARMY, "HHBBh", 49, 40, 1, 0, world.armies[0].units[0])
+            self.assertEqual(c.order((51, 42)), 1)
+            self.assertEqual(c.queue(), [(49, 41, 4), (50, 42, 9), (51, 42, 15)])
+            self.assertEqual(c.advance(36), (51, 42, 21))
+            self.assertEqual(c.queue(), [])
+
     def test_draw_decodes_only_the_live_cross_at_both_load_bases(self):
         for base in BASES:
             c = self.cpu(base)
