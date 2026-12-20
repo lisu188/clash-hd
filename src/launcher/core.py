@@ -106,6 +106,10 @@ class CandidatePlan:
     expected_base_sha: str
     renderer: str = "classic"
 
+    @property
+    def working_directory(self) -> Path:
+        return self.clash_dir
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "stage": self.stage,
@@ -506,7 +510,7 @@ def launch_game(
             f"{plan.clash_dir} and retry; the launcher never ships DLLs."
         )
     starter = popen if popen is not None else subprocess.Popen
-    return starter([str(plan.candidate_exe)], cwd=str(plan.clash_dir))
+    return starter([str(plan.candidate_exe)], cwd=str(plan.working_directory))
 
 
 def clean_candidate_dir(plan: CandidatePlan) -> list[str]:

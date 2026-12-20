@@ -1,0 +1,237 @@
+"""Opt-in 200×200 skirmish. Preparation never starts a process."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import secrets
+import sys
+import tempfile
+
+import bootstrap
+import core
+import ini
+import large_world_assets as assets
+import package_resources
+import settings
+from src.world200 import candidate, live_slots, persistence, publication
+
+MODE = "large200"
+RESOLUTION = candidate.RESOLUTION
+STAGE = candidate.STAGE
+RESUME_SLOT = 10
+# Includes the candidate, its full edit log, staged slots and working space.
+SESSION_SPACE = 128 * 1024**2
+WARNING = ("Experimental 200 × 200 skirmish at 1920 × 1080. "
+           "One human plays against one computer opponent. "
+           "HD saves are separate from campaign saves.")
+
+
+def save_folder() -> Path:
+    return settings.settings_dir() / "saves" / "world200"
+
+
+def parse_seed(value: str) -> int:
+    if not value.isascii() or not value.isdecimal() or len(value) > 10 or int(value) > 0xFFFFFFFF:
+        raise ValueError("Enter a whole number from 0 to 4294967295 or leave the seed blank.")
+    return int(value)
+
+
+def source_status() -> dict:
+    try:
+        if getattr(sys, "frozen", False) and not bootstrap.bundled_sources_verified():
+            raise ValueError("World200 requires verified bundled launcher sources.")
+        with package_resources.checking_1080_sources():
+            sources = candidate.source_hashes()
+        missing = set(sources).difference(package_resources.SOURCE_FILES)
+        if missing:
+            raise ValueError(f"World200 sources missing from launcher inventory: {sorted(missing)}")
+        return {"passed": True, "stage": STAGE, "parent_sha256": candidate.PARENT_SHA256,
+                "source_count": len(sources)}
+    except (ValueError, OSError, ImportError) as exc:
+        return {"passed": False, "error": str(exc)}
+
+
+@dataclass(frozen=True)
+class Request:
+    clash_dir: Path
+    candidates_root: Path
+    scaling_mode: str
+    seed: int
+    resume_save: Path | None = None
+    snapshot: persistence.SaveSnapshot | None = None
+
+    @property
+    def output(self) -> Path:
+        return self.candidates_root / "world200"
+
+    def describe(self) -> dict:
+        return {"world_mode": MODE, "world_size": [200, 200], "stage": STAGE,
+                "renderer": "completehd", "resolution": RESOLUTION, "scaling_mode": self.scaling_mode,
+                "seed": self.seed, "resume_save": str(self.resume_save) if self.resume_save else None,
+                "resume_slot": RESUME_SLOT if self.snapshot is not None else None,
+                "clash_dir": str(self.clash_dir), "sessions": str(self.output / "sessions"),
+                "hd_save_directory": str(save_folder()), "validation_stage_only": True}
+
+
+def request(*, clash_dir: Path, candidates_root: Path, scaling_mode: str,
+            seed: int | None = None, resume_save: Path | None = None) -> Request:
+    if scaling_mode not in ini.VERIFIED_SCALING_MODES:
+        raise ValueError("This skirmish requires verified integer scaling.")
+    snapshot = None
+    if resume_save is not None:
+        if seed is not None:
+            raise ValueError("A resumed map uses the seed stored in the save.")
+        snapshot = persistence.load_save(resume_save)
+        seed = snapshot.seed
+    elif seed is None:
+        seed = secrets.randbits(32)
+    if type(seed) is not int or not 0 <= seed <= 0xFFFFFFFF:
+        raise ValueError("The map seed must be an unsigned 32-bit integer.")
+    return Request(Path(clash_dir), Path(candidates_root), scaling_mode, seed, resume_save, snapshot)
+
+
+@dataclass(frozen=True)
+class SkirmishPlan(core.CandidatePlan):
+    """The game resolves data and slot filenames relative to its working folder."""
+
+    @property
+    def working_directory(self) -> Path:
+        return self.candidate_dir
+
+    def to_dict(self) -> dict:
+        return {key: str(value) if isinstance(value, Path) else value for key, value in vars(self).items()}
+
+
+@dataclass(frozen=True)
+class Session:
+    plan: SkirmishPlan
+    save_directory: Path
+    candidate_sha256: str
+    staged_slots: tuple[int, ...]
+    files: tuple[assets.Resource, ...]
+
+    def collect(self) -> tuple[Path, ...]:
+        return live_slots.collect_slots(self.plan.candidate_dir / "world200", self.save_directory,
+                                        require_baseline=True)
+
+    def verify(self) -> None:
+        plan = self.plan
+        core.assert_plan_paths(plan)
+        run = publication.checked_directory(plan.candidate_dir)
+        if (plan.stage != STAGE or plan.resolution != RESOLUTION or plan.renderer != "completehd"
+                or plan.candidate_exe != run / candidate.FILENAME or plan.manifest_path != run / candidate.MANIFEST
+                or plan.wrapper_target != run / core.WRAPPER_DLL_NAME or plan.dxcfg_target != run / core.DXCFG_NAME
+                or run.name != self.candidate_sha256[:12] or run.parent.parent != plan.candidates_root / "world200" / "sessions"):
+            raise ValueError("Invalid World200 session layout.")
+        if assets.measure(plan.clash_dir, core.BASE_EXE_NAME).sha256 != candidate.ORIGINAL_SHA256:
+            raise ValueError("Original executable changed during World200 preparation.")
+        for item in self.files:
+            if assets.measure(run, item.name) != item:
+                raise ValueError(f"World200 file changed after preparation: {item.name}")
+        metadata = json.loads(plan.manifest_path.read_bytes())
+        candidate._identity(plan.candidate_exe.read_bytes(), metadata)
+        if metadata["candidate_sha256"] != self.candidate_sha256:
+            raise ValueError("Unexpected World200 candidate identity.")
+
+
+def _environment(r: Request) -> tuple[dict, tuple[assets.Resource, ...]]:
+    status = source_status()
+    if not status["passed"]:
+        raise core.LauncherError(status["error"])
+    publication.checked_directory(r.output)
+    game, saves = r.clash_dir, save_folder()
+    if not game.is_absolute() or not saves.is_absolute():
+        raise ValueError("The game and HD saves need absolute paths.")
+    if any(core.is_under(a, b) or core.is_under(b, a)
+           for a, b in ((r.output, game), (saves, game), (saves, r.output), (saves, core.REPO_ROOT))):
+        raise ValueError("Game, World200 sessions and HD saves need separate directories outside the source tree.")
+    publication._plain(game)
+    publication._plain(saves)
+    report = core.check_environment(clash_dir=game, candidates_root=r.candidates_root)
+    if not report.base_exe.passed:
+        raise core.LauncherError("World200 needs the original Clash95 executable with its expected SHA-256.")
+    if not report.wrapper_dll.passed:
+        raise core.LauncherError(f"Missing {core.WRAPPER_DLL_NAME} in {game}. Supply your own DirectDraw wrapper.")
+    if not report.candidates_root.passed:
+        raise core.LauncherError(f"Check the output folder and free space at {r.candidates_root}.")
+    rows = assets.inventory(game, core.WRAPPER_DLL_NAME)
+    required = SESSION_SPACE + assets.required(rows, r.output / "archives", game)
+    publication.reserve(r.output, required)
+    publication.reserve(saves, live_slots.SLOT_COUNT * persistence.MAX_FILE_BYTES)
+    return {"source_preflight": status, "environment": report.to_dict(),
+            "resource_count": len(rows), "reservation_bytes": required}, rows
+
+
+def inspect(r: Request) -> dict:
+    return _environment(r)[0]
+
+
+def _parent(r: Request, original: bytes, progress) -> bytes:
+    """Reuse only the exact pinned HD parent. Each seed still gets a fresh build."""
+    candidate.authenticate_original(original)
+    directory = publication.checked_directory(r.output / "parents" / candidate.PARENT_SHA256)
+    cache = directory / "completehd.bin"
+    publication._plain(cache)
+    if cache.exists():
+        if not cache.is_file() or cache.stat().st_nlink != 1 or cache.stat().st_size != 2_093_056:
+            raise ValueError(f"Unexpected World200 parent cache. Left untouched at {cache}")
+        image = cache.read_bytes()
+        if core.sha256_bytes(image) != candidate.PARENT_SHA256:
+            raise ValueError(f"World200 parent cache failed verification. Left untouched at {cache}")
+        progress("Verified the cached Complete HD parent.")
+        return image
+    progress("Building the Complete HD parent from the original. This can take a few minutes…")
+    image, ancestry, probe = candidate.parent.build_candidate(original, RESOLUTION)
+    if (core.sha256_bytes(image) != candidate.PARENT_SHA256
+            or ancestry["candidate_sha256"] != candidate.PARENT_SHA256
+            or ancestry["probe_sha256"] != candidate.parent.PROBE_SHA256
+            or core.sha256_bytes(probe.encode("ascii")) != candidate.parent.PROBE_SHA256):
+        raise ValueError("World200 parent authentication failed.")
+    publication.reserve(directory, SESSION_SPACE + len(image))
+    directory.mkdir(parents=True, exist_ok=True)
+    publication._publish_file(cache, image)
+    return image
+
+
+def prepare(r: Request, *, progress=lambda message: None) -> Session:
+    progress(f"Checking files for the 200 × 200 map, seed {r.seed}…")
+    _, rows = _environment(r)
+    original = (r.clash_dir / core.BASE_EXE_NAME).read_bytes()
+    with package_resources.checking_1080_sources():
+        parent = _parent(r, original, progress)
+        progress("Building the generated skirmish and checking the patch records…")
+        image, metadata = candidate.build_candidate(
+            original, seed=r.seed, resume_slot=RESUME_SLOT if r.snapshot is not None else None,
+            parent_image=parent)
+    root = publication.checked_directory(r.output / "sessions")
+    pool = publication.checked_directory(r.output / "archives")
+    publication.reserve(root, SESSION_SPACE + assets.required(rows, pool, r.clash_dir))
+    root.mkdir(parents=True, exist_ok=True)
+    session = Path(tempfile.mkdtemp(dir=root, prefix=f"seed-{r.seed}-"))
+    exe = publication.publish(session, image, metadata)
+    run = exe.parent
+    plan = SkirmishPlan(stage=STAGE, resolution=RESOLUTION, scaling_mode=r.scaling_mode,
+                        clash_dir=r.clash_dir, candidates_root=r.candidates_root,
+                        candidate_dir=run, candidate_exe=exe, base_exe=r.clash_dir / core.BASE_EXE_NAME,
+                        expected_base_sha=candidate.ORIGINAL_SHA256, renderer="completehd",
+                        wrapper_source=r.clash_dir / core.WRAPPER_DLL_NAME,
+                        wrapper_target=run / core.WRAPPER_DLL_NAME, dxcfg_target=run / core.DXCFG_NAME,
+                        manifest_path=run / candidate.MANIFEST)
+    core.assert_plan_paths(plan)
+    progress(f"Preparing private resources in {run}…")
+    assets.deploy(rows, pool, r.clash_dir, run)
+    with plan.dxcfg_target.open("x", encoding="ascii", newline="\r\n") as config:
+        config.write(ini.render_dxcfg(r.scaling_mode))
+    saves = save_folder()
+    progress(f"Checking HD save slots in {saves}…")
+    staged = live_slots.prepare_slots(run / "world200", saves, external=r.snapshot)
+    if r.snapshot is not None and RESUME_SLOT not in staged:
+        raise ValueError("The selected HD save was not staged.")
+    extras = (exe, plan.manifest_path, plan.dxcfg_target, *sorted((run / "world200").iterdir()))
+    files = rows + tuple(assets.measure(run, path.relative_to(run).as_posix()) for path in extras)
+    result = Session(plan, saves, metadata["candidate_sha256"], staged, files)
+    progress("Verifying the skirmish image, private files and HD slots…")
+    result.verify()
+    return result
