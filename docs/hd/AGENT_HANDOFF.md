@@ -6,8 +6,9 @@ This file intentionally contains only source-level project state.
 
 The separate `complete-hd-army-1920x1080-world200-validation` stage starts
 200x200 generated games and resumes HD-only saves. The hidden runs include
-the southeast corner, automatic field and siege combat, an AI conquest,
-50 consecutive AI turns and a day-51 save and reload. See
+native minimap navigation to all four corners, a castle visit, a tactical
+retreat, automatic field and siege combat, an AI conquest, 50 consecutive AI
+turns and a day-51 save and reload. See
 [World200](WORLD200.md) for exact evidence and limitations. All native
 storage in this build is owned by one expanded game allocation. The earlier
 standalone bank fixtures below remain historical. Keep stable unchanged.
