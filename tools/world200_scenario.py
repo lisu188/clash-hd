@@ -14,7 +14,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.world200.generator import GeneratedWorld, generate_fac, generate_world
+from src.world200 import landscape
+from src.world200.generator import GENERATOR_REVISION, GeneratedWorld, generate_fac, generate_world
 
 
 def scenario_files(world: GeneratedWorld) -> dict[str, bytes]:
@@ -87,10 +88,11 @@ def write_scenario(directory: Path, files: dict[str, bytes]) -> Path:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, required=True, help="unsigned 32-bit reproducible world seed")
+    parser.add_argument("--landscape", action="store_true", help="use v3 woods and blended sand instead of v2")
     parser.add_argument("--output-dir", type=Path, help="fresh directory outside the checkout; omitted means inspect only")
     args = parser.parse_args(argv)
     try:
-        world = generate_world(args.seed)
+        world = generate_world(args.seed, revision=landscape.REVISION if args.landscape else GENERATOR_REVISION)
         files = scenario_files(world)
         report = json.loads(files["scenario.json"])
         if args.output_dir is not None:
