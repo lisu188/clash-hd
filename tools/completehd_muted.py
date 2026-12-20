@@ -12,7 +12,7 @@ import shutil
 from pathlib import Path
 
 import hd_multires_hidden_session_v2 as v2
-from src.patcher import battle_hd_complete_entry_footer as recipe
+from src.patcher import battle_hd_complete_backdrop as recipe
 
 v1 = v2.v1
 SCHEMA = "completehd_muted_session_v1"
@@ -25,18 +25,18 @@ SITES = {0x4E979E: "ff2518a64e00", 0x4701E0: "2eff1558a44e00", 0x4703CA: "2eff15
          0x4709A7: "2eff156ca44e00", 0x401419: "e8b2490100", 0x401595: "e826640400"}
 # Hashes include the complete canonical probe, startup hooks, timers and exactly one resume.
 COMMANDS = {
-    "menu-idle-120": "a35d3c434dd3b33f9dacf85d02755096576c94be7a28e264c2f790f3291a5258",
-    "map-idle-120": "427607365ce3289f26e3ffd8688a6b18c565445118dc866d99e9315b0907fee5",
-    "map-idle-600": "cd7cf429cf5c2b9a1ba89218d5aa788a6f3ac416c1d6934237843d5121f64779",
-    "map-pan-600": "5372a0a0129ccfac5dac10323d1ae12bf14368e87d2f2915b7a87f26db577130",
-    "map-pan-1800": "c27a7814a457eca26c059012846857c8140efd685933243eae99e0411da8b1d9",
-    "map-idle-7200": "9aad14ad038919d51b5e82c2aa78f9e5196f67f1b965546d65d4b8d87e46c538",
-    "map-pan-7200": "239ee148f3ed82e8ba5dd6899afc61dc6020f1936d72c3d4d3ba07785bfeadc6",
-    "save": "1d1a14b72dfdbdbb056728262474cbeebf4bfd749be7677451287e36c60b09e5",
-    "reload_save": "24ea2c9c3fa19341b235ed3b02ce8445a0d1176831e4a0da0ac1e9c4303598a6",
-    "turn": "2f3c3f7d93af67ac3f8777f7cf941125433e2d760796b0eeffe6f95c470f5bbd",
-    "campaign": "8e37ca67b1fa1f2f025464cef0436b5026b495be6d4df1e87821def9382bf3bb",
-    "reload_end": "4d398d93707134c9dc0e64675cb815b53b8f3ff715adeefa379812743235d97f",
+    "menu-idle-120": "e50fc908f1df706394af900a6fd64c1e9d4bb7eb6dd0e121f9571eb84e39c778",
+    "map-idle-120": "812e7b76ae09fbbb6339eae491392a51d236ea5b1e461acb306fec470fbcdd2c",
+    "map-idle-600": "57dc2ef72d91f3e58d8055ce6e0847cff151cfa881f844875e33fdcf35928594",
+    "map-pan-600": "a8e2ff497a2c8d5167b0f09d6475b26f182c600dd6c0b526807b04d3ae70d0ac",
+    "map-pan-1800": "04cb57507f0638a6312a07d984bcfecdf1fdc7e520d7c1c7cea3e6c6dd87ca7b",
+    "map-idle-7200": "e8fe79b9d51a7f785176fb2364226d1cea4f2438e3f7d45c8a38d51fe8d3cecf",
+    "map-pan-7200": "17ff3c9555d2ad56b0eaf12a3dcdbc9d439e1e72db029276bfedd2966ee034ac",
+    "save": "258bc6da58e91360916205831f6692bebe8428abd848bd72f03db2eb16904f18",
+    "reload_save": "0675e3f734323c99fac212b0cd037f84e167a3164bf4f1d4322ca3d4b0716508",
+    "turn": "c0349dd9d318301b3572c87ed68a2ddb386dc97704c7b4464f32ad77e29e3643",
+    "campaign": "fd4dffc901799c98874f7f0c7fe5fed49a56152c16ac439d9c33e13d2874d577",
+    "reload_end": "41bdbe5f98e23ed745bc988fe6722ec1e416001a4b1137b2e5bbbe9be0f7e96b",
 }
 SETTINGS = "MUTED_FLAGS pc=00401419 music=0 effects=0 live1=0 live2=0"
 GUARDS = ("MUTED_ARMED", "MUTED_HOLD", "MUTED_RESUME")
@@ -67,7 +67,7 @@ def check_identity(identity: dict):
                     recipe_revision=recipe.REVISION, stage=recipe.STAGE, base_sha256=recipe.BASE_SHA256,
                     candidate_sha256=recipe.CANDIDATE_SHA256, probe_sha256=recipe.PROBE_SHA256)
     require(type(identity) is dict and all(identity.get(k) == v for k, v in expected.items()),
-            "Only the CompleteHD 1080p entry-footer build can use this diagnostic.")
+            "Only the CompleteHD 1080p map backdrop build can use this diagnostic.")
 
 
 def check_image(image: bytes, probe: bytes):

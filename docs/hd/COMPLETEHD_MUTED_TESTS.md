@@ -1,9 +1,16 @@
 # Silent 1080p diagnostics
 
 Use `tools/completehd_muted_session.py` to check the automatic CompleteHD
-1920×1080 entry-footer build on a private Windows desktop. The runner
+1920×1080 map backdrop build on a private Windows desktop. The runner
 accepts one reviewed command stream per step. It never uses the foreground
 desktop or sends operating system input. Run one step at a time.
+
+The current schedule targets `complete_hd_tactical_backdrop_1080_v1`.
+Its candidate SHA-256 is `3d94bb0925d30eebc40170cede79d0726c63915de346578bce7fa289f4f399f7`
+and its canonical probe SHA-256 is `8a90a7b0aa754102cba958b638a7c85d64356463d79a883b32bd016f46ea46a8`.
+The 12 command hashes include the full probe. For older entry-footer
+observations, keep their original reviewed producer and sources together.
+Always restart the sequence on a different candidate.
 
 ## Before the first run
 

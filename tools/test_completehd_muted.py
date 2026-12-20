@@ -26,6 +26,27 @@ BASE = PROBE + ("\r\n".join([".printf \"HDSESSION_TARGET pid=%x base=%p\"", "bp 
 
 
 class MuteTests(unittest.TestCase):
+    def test_only_the_map_backdrop_candidate_is_admitted(self):
+        from src.patcher import battle_hd_complete_entry_footer as earlier
+
+        def identity(recipe):
+            return dict(cell_id="completehd/1920x1080", resolution="1920x1080", profile="completehd",
+                        recipe_revision=recipe.REVISION, stage=recipe.STAGE, base_sha256=recipe.BASE_SHA256,
+                        candidate_sha256=recipe.CANDIDATE_SHA256, probe_sha256=recipe.PROBE_SHA256)
+
+        current = identity(mute.recipe)
+        self.assertEqual(current["recipe_revision"], "complete_hd_tactical_backdrop_1080_v1")
+        self.assertEqual(current["candidate_sha256"], "3d94bb0925d30eebc40170cede79d0726c63915de346578bce7fa289f4f399f7")
+        self.assertEqual(current["probe_sha256"], "8a90a7b0aa754102cba958b638a7c85d64356463d79a883b32bd016f46ea46a8")
+        mute.check_identity(current)
+        for previous in (earlier, mute.recipe.parent):
+            old = identity(previous)
+            with self.assertRaises(ValueError):
+                mute.check_identity(old)
+            for key in ("stage", "recipe_revision", "candidate_sha256", "probe_sha256"):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    mute.check_identity({**current, key: old[key]})
+
     def test_schedule(self):
         plan = run.routes()
         self.assertEqual(len(plan), 12)
