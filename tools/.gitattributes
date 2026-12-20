@@ -19,3 +19,6 @@
 /test_modal_widgets_barracks_probe.py text eol=lf
 /modal_widgets_text_observer.py text eol=lf
 /test_modal_widgets_text_observer.py text eol=lf
+/completehd_muted.py text eol=lf
+/completehd_muted_session.py text eol=lf
+/test_completehd_muted.py text eol=lf
