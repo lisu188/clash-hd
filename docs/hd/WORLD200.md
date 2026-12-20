@@ -314,11 +314,24 @@ construct entities through adapted native routines, then compare the result.
 
 ## Inspect or generate scenario inputs
 
-No game installation is needed for this command:
+The inspection tool defaults to the original generator (v2). Add
+`--landscape` for v3. Both commands work without a game installation.
 
 ```powershell
 python -B tools/world200_scenario.py --seed 13
+python -B tools/world200_scenario.py --seed 13 --landscape
 ```
+
+For a given seed, v3 keeps both starting castles, army rosters and the twelve
+sites at the v2 coordinates. Shared grid corners join grass to sand. A separate
+seeded stream places woods, tree crowns and grass variants. The opposite side
+receives the same movement terrain rotated through 180 degrees. A clear ring
+around every site keeps all four foundation pieces together.
+
+`python -B tools/test_world200_landscape.py --parent <local-parent>` also
+executes the native movement callback for every admitted terrain selector
+and starting unit type at two image bases. This optional test uses the
+authenticated Complete HD parent. Tile 7 serves as the impassable control.
 
 An explicit new external directory can retain independently generated inputs:
 
