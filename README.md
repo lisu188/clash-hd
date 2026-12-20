@@ -1,82 +1,83 @@
 # Clash95 HD
 
-Independent, unofficial binary patcher and launcher for the 32-bit Windows game
-`clash95.exe`. The project modifies a **user-supplied local copy** to support
-larger render resolutions, expanded gameplay viewports, anchored UI, and related
-input transforms.
+Play the 1998 strategy game [Clash](https://www.gog.com/en/game/clash) on Windows
+with more of the map in view. Right-click an army to inspect it beside the
+pointer. Follow its movement on the minimap as you explore the world.
+The launcher starts at **1920×1080** and picks the layout for your resolution.
 
-This repository contains patcher source, launcher code, tests, scripts,
-documentation, and minimal patch metadata. It does **not** distribute the
-original or patched game executable, wrapper DLL binaries, saves, game assets,
-manuals, runtime captures, debugger dumps, decompiler/disassembler exports,
-CD/ISO content, or cracks.
+**Requires the original GOG edition of Clash.** This unofficial mod builds a
+separate executable on your PC. The download contains source code and no game
+files or graphics wrapper.
 
-## Start here
+## Play at 1920×1080
 
-| Goal | Entry point |
+1. Install the Windows edition of **Clash** from GOG. Keep the complete game
+   folder, including `clash95.exe`, `goggame-2056790662.info`, `DATA` and
+   `ddraw.dll`. Back up your saves before trying HD.
+2. Install Python 3.12 for Windows with Tcl/Tk. [Download the source](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip),
+   extract it, then open PowerShell in the folder containing this README.
+3. Start the launcher.
+
+   ```powershell
+   python -B src/launcher/run.py
+   ```
+
+4. In **Launcher settings**, set **Game folder** to the folder containing
+   `clash95.exe`. Leave **Candidates** at `C:\ClashTests\launcher` or choose
+   a writable subfolder of `C:\ClashTests` outside the game and source folders.
+   Select **Apply folders**.
+5. In **Main settings**, choose **1920×1080**, select **Play** and confirm the
+   experimental build. The first preparation can take a few minutes. To build
+   without starting a game, select **Create HD exe**.
+
+The original executable stays intact. Start future sessions through the
+launcher so it can check the game and use the correct working folder. See the
+[launcher guide](docs/hd/LAUNCHER.md) for scaling, other resolutions and the
+separate experimental [200 × 200 skirmish](docs/hd/LAUNCHER.md#play-on-a-200--200-map).
+
+## Compatibility
+
+| Choice | Status |
 | --- | --- |
-| Use the launcher | [Launcher guide](docs/hd/LAUNCHER.md) |
-| Set up a checkout and run source-only checks | [Development and verification](docs/hd/DEVELOPMENT.md) |
-| Find engineering documentation | [Documentation index](docs/hd/README.md) |
-| Review contributor boundaries | [AGENTS.md](AGENTS.md) |
+| **1920×1080** | Complete HD preview. Physical input, extended play and final release checks are still in progress. |
+| **800×600** | Stable Classic layout. Select this size to return to the stable option. |
+| Other sizes | Experimental. The [resolution table](docs/hd/LAUNCHER.md#one-hd-setup) lists the available features. |
 
-## Inspect without game files
-
-Use Python 3.12. These commands do not require the game and do not launch it:
-
-```powershell
-python -B src/launcher/run.py --list-resolutions
-python -B src/launcher/run.py --profile completehd --resolution 1920x1080 --describe-plan
-python -B patch_clash95_hd.py --help
-python -B tools/check-public-boundary.py
-```
-
-## Patch your own copy
-
-With your own lawfully obtained installation, open the launcher:
+If preparation stops, open **Diagnostics**. Check the game folder, free space
+and installed files. For an executable mismatch, verify or reinstall your GOG
+copy. You can compare the installed file with the supported SHA-256 below.
 
 ```powershell
-python -B src/launcher/run.py
+Get-FileHash -Algorithm SHA256 'C:\Clash\clash95.exe'
 ```
-
-The game starts only after an explicit **Play** action or the CLI combination
-`--launch --yes-launch`. Generated candidates belong outside the repository,
-for example under `C:\ClashTests\`. The original executable must never be
-overwritten.
-
-The currently supported reference executable is identified by SHA-256:
 
 ```text
 500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae
 ```
 
-This hash is an identifier only; the executable is not supplied by this
-repository.
+Replace the example path with your installation path. When
+[reporting a problem](https://github.com/lisu188/clash-hd/issues), include
+the resolution, the last successful action and the error message. Keep
+game files, saves, dumps and personal paths private.
 
-## Public validation boundary
+## Development
 
-Public CI and source control are source-only. Runtime checks that require the
-original game, proprietary assets, native captures, debuggers, or rendered game
-screens must be performed locally against a user-owned copy. Their raw outputs
-must stay outside the repository.
+These commands inspect the default plan and check the source tree without
+starting the game or downloading any game files.
 
-Minimal file offsets, expected-byte signatures, and patch bytes required for the
-patcher to operate remain part of the source. Raw disassembly, decompiler output,
-function-inventory exports, screenshots, and runtime dumps are not public
-project inputs.
+```powershell
+python -B src/launcher/run.py --list-resolutions
+python -B src/launcher/run.py --resolution 1920x1080 --describe-plan
+python -B tools/check-public-boundary.py
+```
 
-Classic at 800x600 retains the protected stable stage. Complete HD, Modal
-Widgets, Framed and expanded battle retain their separate validation identities.
-Matching runtime, manual-input, continuity and endurance requirements remain
-open where no candidate-bound acceptance exists; source checks do not promote
-them. See the [release runbook](docs/hd/FINISH_LINE_RUNBOOK.md).
+See [development and verification](docs/hd/DEVELOPMENT.md),
+[release criteria](docs/hd/FINISH_LINE_RUNBOOK.md), the
+[documentation index](docs/hd/README.md) and [contributor rules](AGENTS.md).
 
-## Legal scope
+## Credits and rights
 
-This project is independent and unofficial. It is not affiliated with,
-endorsed by, or sponsored by the original game's developers, publishers, or
-rightsholders. "Clash" is used only to identify compatibility.
-
-No license to the original game, executable, artwork, audio, manuals,
-trademarks, or other third-party material is granted by this repository. See
-[NOTICE](NOTICE.md).
+Clash95 HD is an independent compatibility project. The original game is
+by Leryx Longsoft. The game's names, artwork and other content remain with
+their respective owners. The project claims no endorsement or affiliation.
+See [NOTICE](NOTICE.md).
