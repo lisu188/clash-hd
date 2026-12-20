@@ -67,12 +67,31 @@ class InventoryTests(unittest.TestCase):
 
     def test_missing_optional_decoder_has_actionable_error(self):
         with patch.dict(sys.modules, {"capstone": None}):
-            with self.assertRaisesRegex(RuntimeError, "task-local capstone==5.0.6"):
+            with self.assertRaisesRegex(RuntimeError, "task-local capstone==5.0.9"):
                 audit._decoder()
 
-    def test_other_decoder_version_is_not_silently_admitted(self):
-        with patch.dict(sys.modules, {"capstone": SimpleNamespace(__version__="5.0.5")}):
-            with self.assertRaisesRegex(RuntimeError, "Expected capstone==5.0.6"):
+    def test_requirement_and_decoder_pin_agree(self):
+        requirements = (ROOT / "tools/requirements-world200-audit.txt").read_text(encoding="utf-8")
+        self.assertIn(f"capstone=={audit.CAPSTONE_VERSION}", requirements.splitlines())
+
+    def test_wheel_and_reported_binding_have_distinct_versions(self):
+        location = ROOT / "synthetic"
+        module = SimpleNamespace(__version__="5.0.7", __file__=str(location / "capstone/__init__.py"),
+                                 CS_ARCH_X86=3, CS_MODE_32=4, Cs=lambda arch, mode: SimpleNamespace())
+        package = SimpleNamespace(version="5.0.9", locate_file=location.joinpath)
+        with patch.dict(sys.modules, {"capstone": module}), patch(
+                "importlib.metadata.distribution", return_value=package):
+            _, decoder = audit._decoder()
+            self.assertTrue(decoder.detail and decoder.skipdata)
+            for version, binding in (
+                ("5.0.7", "5.0.7"), ("5.0.6", "5.0.6"), ("5.0.9", "5.0.5"),
+            ):
+                package.version, module.__version__ = version, binding
+                with self.assertRaisesRegex(RuntimeError, "Expected capstone==5.0.9"):
+                    audit._decoder()
+            package.version, module.__version__ = "5.0.9", "5.0.7"
+            module.__file__ = str(ROOT / "shadow/capstone/__init__.py")
+            with self.assertRaisesRegex(RuntimeError, "different installations"):
                 audit._decoder()
 
 
