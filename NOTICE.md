@@ -1,18 +1,25 @@
 # Notice
 
-Clash95 HD is an independent, unofficial compatibility patcher. It is not
-affiliated with, endorsed by, or sponsored by the original game's developers,
-publishers, or rightsholders.
+Clash95 HD is an independent, unofficial compatibility patcher for
+[Clash (1998)](https://www.gog.com/en/game/clash). The game was developed
+by Leryx Longsoft. The project has no affiliation with or endorsement from
+the game's developers, publishers or other rightsholders.
 
-The repository distributes only independently authored patcher/launcher source,
-tests, documentation, and minimal patch metadata. It does not distribute the
-original or patched game executable, game assets, saves, manuals, screenshots,
-runtime captures, debugger dumps, decompiler output, or disassembler exports.
+Players must supply their own lawfully obtained GOG installation. The
+source tree contains independently authored patching and launcher code,
+tests, documentation and compact technical metadata. The launcher creates
+a patched copy locally. Neither the source download nor the launcher package
+supplies original or patched game executables, game data, wrapper DLLs,
+saves, manuals or extracted artwork or audio.
 
-Users must supply any required game files from a lawful source. "Clash" is used
-only to identify compatibility. Third-party names and trademarks remain the
-property of their respective owners.
+The README links to selected game screenshots in a separate
+[GitHub preview](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images).
+These images illustrate compatibility. They are outside Git and are never
+required to build or run the mod. Raw test captures, debug dumps and reverse
+engineering exports stay private.
 
-Minimal executable offsets, expected-byte signatures, and replacement bytes
-required to apply a patch are part of the interoperability implementation; they
-do not constitute a distribution of the original executable.
+"Clash" identifies the compatible game. All third-party names and marks
+belong to their respective owners. This project grants no rights to the
+game, its assets, the content shown in screenshots or other third-party
+material. Minimal offsets, expected bytes and replacement bytes support
+local patching of the verified executable.
