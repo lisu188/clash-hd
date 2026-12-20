@@ -1,0 +1,149 @@
+{
+  "schema": "clash95_world200_hidden_slot_selector_v1",
+  "stage": "complete-hd-army-1920x1080-world200-validation",
+  "display": [
+    1920,
+    1080
+  ],
+  "tiles": [
+    200,
+    200
+  ],
+  "parent_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+  "launch": "private desktop / x86 CDB / non-presenting DirectDraw software proxy",
+  "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+  "physical_input_verified": false,
+  "visible_approval": false,
+  "stable_promotion": false,
+  "runs": [
+    {
+      "run": "menu08",
+      "candidate_sha256": "b3498d10d76037a1d08623c6be2283b9dc0a74466a9566e1561a1b1f89e8cd58",
+      "seed": 13,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": null,
+      "resume_sha256": null,
+      "input": "debugger-invoked Save and Load callbacks with substituted row, button and key reads",
+      "log_sha256": "c2efec4a0fd724aae5781bf02b6c548b353da7b1295d14c43715653247116359",
+      "command_sha256": "96f1f38a75ab530688f1d3e38e6508460dfb5c773aceacb11582412f2860a097",
+      "producer_sha256": "334a25765f911ab999dfdbada95e3b9340e4ba90730a5c2b6c5ea426e4bafece",
+      "menu_producer_sha256": "ca2d8103fd59befd4dccc846881c3666f54b23183ee60cdbf1b56cc08729f65c",
+      "receipt_sha256": "975c1497bfbe165961cc2ebe7da17b30501c10abb4af0be768b722dfa1079085",
+      "loaded_bytes": 4037632,
+      "save": {
+        "sha256": "ea64f2c8c8c2f0df85129942887fbab7e43a795d54e36eeb6a96cc713fcbf417",
+        "day": 1,
+        "camera": [
+          29,
+          22
+        ],
+        "explored": 91
+      },
+      "pending_orders": 0,
+      "state": {
+        "army_records": 500,
+        "plane_bytes": 1291398,
+        "route_bytes": 8192,
+        "slot_sha256": "630971198a1cbbbe5271b531f58ab1cc0e780560dd0087bbffcec6ba9eb0dd1f",
+        "state_sha256": {
+          "restore": "80b8f31d9ad87a694d9bf37a5d512d5972f1c28c7f9e23cb92910753324df6b5",
+          "returned": "aaf7ceebcddb6d1032b106b463c452d01f5a920efbaa0a6512ab29bd774a0dca",
+          "start": "80b8f31d9ad87a694d9bf37a5d512d5972f1c28c7f9e23cb92910753324df6b5"
+        }
+      },
+      "display": {
+        "slot": 0,
+        "changed_pixels": [
+          344,
+          311
+        ],
+        "outline_samples": [
+          58,
+          64,
+          64
+        ]
+      },
+      "verified_back_surfaces": [
+        "returned",
+        "saved",
+        "start",
+        "save-list",
+        "save-name",
+        "load-list"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "primary_border_mismatches_top_bottom_left_right": [
+        190,
+        0,
+        75,
+        0
+      ],
+      "returned_pixels_different": 59
+    },
+    {
+      "run": "menu07",
+      "candidate_sha256": "f1e38cea36fd43d51d66b76664f8209c50af0b82c95500a3e2406396f55306be",
+      "seed": 13,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": 10,
+      "resume_sha256": "5c2f00ecb859d6da0028e711846ac5d1c793381eb345d6f7a1450b0fa85bab62",
+      "input": "debugger-invoked Save and Load callbacks with substituted row, button and key reads",
+      "log_sha256": "94b47eac15ee19c6a3a1560ca26eec5bb9b24cf98be9c4d77fa6da9bdf77be54",
+      "command_sha256": "47f06823a636555a782a48701701278c46c424f97999d6bb535beec0024b4933",
+      "producer_sha256": "334a25765f911ab999dfdbada95e3b9340e4ba90730a5c2b6c5ea426e4bafece",
+      "menu_producer_sha256": "ca2d8103fd59befd4dccc846881c3666f54b23183ee60cdbf1b56cc08729f65c",
+      "receipt_sha256": "7452fac226c86584955501906088588bce81a26a8f6faf85695df5a9e5f05ec2",
+      "loaded_bytes": 4037632,
+      "save": {
+        "sha256": "2bcba6b6bdd350213f0eba98eadf6459962d181f376a40134f51bfe3208e6f8f",
+        "day": 22,
+        "camera": [
+          87,
+          74
+        ],
+        "explored": 849
+      },
+      "pending_orders": 3,
+      "state": {
+        "army_records": 500,
+        "plane_bytes": 1291398,
+        "route_bytes": 8192,
+        "slot_sha256": "ee41783ab4c32952495f71e7e1234c09e26265767dc77dc975815ecdf35cb5c2",
+        "state_sha256": {
+          "restore": "ecef54a84d8a23d4140794ef4b8f84bdf23757e3a90d940585d4bfd01838c4d1",
+          "returned": "94b5249ad9d8333344812e54eb72e033fb63b186139ac1053e09b4cac160637b",
+          "start": "ecef54a84d8a23d4140794ef4b8f84bdf23757e3a90d940585d4bfd01838c4d1"
+        }
+      },
+      "display": {
+        "slot": 9,
+        "changed_pixels": [
+          344,
+          310
+        ],
+        "outline_samples": [
+          58,
+          64,
+          64
+        ]
+      },
+      "verified_back_surfaces": [
+        "returned",
+        "saved",
+        "start",
+        "save-list",
+        "save-name",
+        "load-list"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "primary_border_mismatches_top_bottom_left_right": [
+        190,
+        0,
+        75,
+        0
+      ],
+      "returned_pixels_different": 0
+    }
+  ]
+}
