@@ -97,6 +97,14 @@ class RouteContract(unittest.TestCase):
         self.assertEqual(absolute, {0x5202E4, 0x52556C, 0x415347, 0x415661, 0x415A91, 0x43FC42, 0x4433A8})
         self.assertTrue(blob.endswith(bytes.fromhex("61 c20400")))
 
+    def test_marker_call_is_relative_and_preserves_the_native_store(self):
+        body = rt._draw_step(0x700000, 0x712345)
+        call = body.index(b"\xe8")
+        self.assertEqual(0x700000 + call + 5 + struct.unpack_from("<i", body, call + 1)[0], 0x712345)
+        self.assertEqual(body, rt._draw_step(0x1700000, 0x1712345))
+        self.assertTrue(body.startswith(bytes.fromhex("8b4a04 3b542440")))
+        self.assertTrue(body.endswith(bytes.fromhex("58 894c2444")))
+
 
 class NativeRoutes(unittest.TestCase):
     @classmethod
@@ -111,6 +119,38 @@ class NativeRoutes(unittest.TestCase):
 
     def cpu(self, base=BASES[1]):
         return RouteCPU(self.raw, base, self.symbols)
+
+    def test_draw_decodes_only_the_live_cross_at_both_load_bases(self):
+        for base in BASES:
+            c = self.cpu(base)
+
+            def paint(index, expected):
+                sp = STACK + 0xF000
+                c.write(sp + 0x40, "II", Q, 0xDEADC0DE)
+                registers = dict(EAX=c.read(Q)-1-index, EDX=Q+index*4, EBX=0xFFFFFFFF,
+                                 EDI=177, ESI=161, EBP=0xABCDEF)
+                order = bytes(c.cpu.mem_read(Q, 404))
+                tag = c.tag()
+                c.invoke(0x4184E9, stop=0x4184F0, **registers)
+                self.assertEqual(c.read(sp + 0x44), expected)
+                self.assertEqual(c.cpu.reg_read(c.reg["ECX"]), expected)
+                for reg, value in dict(registers, ESP=sp).items():
+                    self.assertEqual(c.cpu.reg_read(c.reg[reg]), value, reg)
+                self.assertEqual(c.cpu.mem_read(Q, 404), order)
+                self.assertEqual(c.tag(), tag)
+
+            with self.subTest(base=hex(base)):
+                self.assertEqual(c.order((177, 161)), 1)
+                paint(0, 0xFFFF0000 | 161 << 8 | 177)
+                paint(1, c.read(Q + 8))
+                paint(c.read(Q)-1, c.read(Q + c.read(Q)*4))
+                for offset, fmt, changed in ((1, "B", 0), (4, "B", 199), (8, "I", 0)):
+                    record = bytes(c.cpu.mem_read(TAG, 16))
+                    c.write(TAG + offset, fmt, changed)
+                    paint(0, c.read(Q + 4))
+                    c.cpu.mem_write(TAG, record)
+                self.assertEqual(c.order((3, 1)), 1)
+                paint(0, c.read(Q + 4))
 
     def test_queued_ai_move_click_confirmation_and_action_points(self):
         for base in BASES:

@@ -54,6 +54,14 @@ the last segment. A second click compares the intended goal with the existing
 order. AI distance queries at `00453E60` count full-route steps including
 corners, cap reachable lengths at 999 and keep 1000 for unreachable targets.
 
+The map painter reads the reversed queue at `004184E9`. Its first entry
+supplies the destination cross. For a live long order the painter now uses
+the same validated goal as the click handler. A display-only cost of FFFF
+selects the deferred cross until the final segment. All footprint directions
+still use the actual adjacent steps of the current segment. Future segments
+can change on replanning and are not drawn in advance. The hook preserves
+the queue, the descriptor and the real movement cost.
+
 The persistent route section starts at `gameData+0x150000`. It holds 500
 records of 16 bytes, followed by a little-endian 32-bit generation counter
 at relative offset `0x1F40`. The remainder of the 8192-byte region is
