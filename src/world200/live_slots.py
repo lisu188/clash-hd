@@ -1,0 +1,424 @@
+"""Translate one private World200 work directory to and from HD-only saves.
+
+The launcher stages trusted, validated snapshots in a fresh directory before
+starting the game, then collects completed slots after it exits. Native files
+are scratch for one session. Only .chdsav files are retained as user saves.
+The marker is written last by the producer and checked before any publication.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import stat
+import struct
+import tempfile
+
+from .model import WorldBuffers, WorldLayout, integer
+from .native_routes import ARMIES, LEGACY_QUEUE, ROUTE_BYTES, TILE
+from .native_start import (LABEL_BYTES, MARKER, PLANES, SEED_OFFSET, SLOT_BYTES,
+                           SLOT_COUNT, transpose_cells)
+from .persistence import (ARMY_BASE, ARMY_STRIDE, MAX_FAC_BYTES, MAX_FILE_BYTES,
+                          MAX_HEADER_BYTES, ROUTE_ENTRY, SaveDestinationChanged,
+                          SaveSnapshot, decode_save, encode_save, native_route_summary,
+                          save_atomic, validate_snapshot)
+
+_RETAIL_SAVE = Path(r"C:\Clash\save") if os.name == "nt" else None
+_BASELINE = ".world200.session"
+_MAGIC = b"W200SL01"
+_ROW = struct.Struct("<B32s32s")  # presence bits, destination hash, staged hash
+_BASELINE_SIZE = len(_MAGIC) + 32 + SLOT_COUNT * _ROW.size + 32
+
+
+@dataclass(frozen=True)
+class _Fingerprint:
+    destination: bytes | None
+    staged: bytes | None
+
+
+def slot_path(save_directory: Path, slot: int) -> Path:
+    integer(slot, 0, SLOT_COUNT - 1, "World200 slot")
+    return Path(save_directory) / f"{slot}.chdsav"
+
+
+def _transpose_visibility(data: bytes) -> bytes:
+    """Transpose all five bit planes. The inverse uses the same permutation."""
+    if len(data) != 25000:
+        raise ValueError("invalid World200 visibility length")
+    output = bytearray(len(data))
+    for base in range(0, len(data), 5000):
+        for x in range(200):
+            mask = 1 << (x & 7)
+            dest = base + (x >> 3)
+            row = base + 25 * x
+            for n in range(25):
+                bits = data[row + n]
+                while bits:
+                    bit = bits & -bits
+                    y = n * 8 + bit.bit_length() - 1
+                    output[dest + 25 * y] |= mask
+                    bits ^= bit
+    return bytes(output)
+
+
+def _for_game(snapshot: SaveSnapshot) -> SaveSnapshot:
+    """Upgrade reference move orders without inventing extra destinations."""
+    validate_snapshot(snapshot)
+    if snapshot.native_routes is not None:
+        return snapshot
+    native = bytearray(snapshot.native_state)
+    book = bytearray(ROUTE_BYTES)
+    # Legacy generations are per-army. Live orders need distinct nonzero
+    # generations under one counter. Avoid importing an exhausted per-army
+    # generation as a global lock on further orders.
+    used = set()
+    reserved = {route["army_generation"] for route in snapshot.routes}
+    next_id = 1
+    for route in sorted(snapshot.routes, key=lambda r: r["army_id"]):
+        slot = route["army_id"]
+        army = ARMY_BASE + slot * ARMY_STRIDE
+        generation = route["army_generation"]
+        if generation in (0, 0xffffffff) or generation in used:
+            while next_id in reserved or next_id in used:
+                next_id += 1
+            generation = next_id
+        used.add(generation)
+        count, = struct.unpack_from("<i", native, army + 316)
+        if count:
+            hx, hy = struct.unpack_from("<BB", native, army + 320)
+        else:
+            # Empty v2 orders await a first search. Mark the unused last
+            # tuple for a one-time replan and distinguish an explicit stop.
+            hx, hy = struct.unpack_from("<hh", native, army)
+            struct.pack_into("<BB", native, army + 320, hx, hy)
+            struct.pack_into("<I", native, army + 716, LEGACY_QUEUE)
+        ROUTE_ENTRY.pack_into(book, ROUTE_ENTRY.size * slot, TILE, route["owner"],
+                              route["x"], route["y"], hx, hy, 0, 0, generation, 0)
+    struct.pack_into("<I", book, ROUTE_ENTRY.size * ARMIES, max(used, default=0))
+    native, book = bytes(native), bytes(book)
+    return replace(snapshot, native_state=native, routes=native_route_summary(book, native),
+                   native_routes=book)
+
+
+def _pack(snapshot: SaveSnapshot) -> bytes:
+    item = _for_game(snapshot)
+    world = item.world
+    payload = b"".join((item.label, item.native_state, transpose_cells(world.terrain, 14),
+                        transpose_cells(world.occupancy, 2), transpose_cells(world.traps, 1),
+                        _transpose_visibility(world.visibility), struct.pack("<I", item.seed),
+                        item.native_routes))
+    if len(payload) != SLOT_BYTES:
+        raise ValueError("invalid World200 payload length")
+    return payload
+
+
+def _unpack(data: bytes, fac: bytes) -> SaveSnapshot:
+    if len(data) != SLOT_BYTES:
+        raise ValueError("invalid World200 payload length")
+    position = LABEL_BYTES
+    sections = []
+    for _, size in PLANES:
+        sections.append(data[position:position + size])
+        position += size
+    native, terrain, occupancy, traps, visibility = sections
+    world = WorldBuffers(WorldLayout(), transpose_cells(terrain, 14),
+                         transpose_cells(occupancy, 2), transpose_cells(traps, 1),
+                         _transpose_visibility(visibility))
+    seed, = struct.unpack_from("<I", data, SEED_OFFSET)
+    book = data[SEED_OFFSET + 4:]
+    item = SaveSnapshot(data[:LABEL_BYTES], native, world, fac, seed,
+                        routes=native_route_summary(book, native), native_routes=book)
+    # The shared validator checks packed units, native owners, exact occupied
+    # footprints (including invisible stacks), FAC references and turn state.
+    validate_snapshot(item)
+    return item
+
+
+def _plain(info: os.stat_result) -> bool:
+    return not (stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400)
+
+
+def _directory(directory: Path, *, create: bool = False) -> Path:
+    root = Path(os.path.abspath(os.fspath(directory)))
+    for parent in reversed((root, *root.parents)):
+        if _RETAIL_SAVE is not None:
+            # Resolve short names and volume aliases before creating even a
+            # missing component. A Windows extended path may retain its prefix.
+            resolved = Path(str(parent.resolve()).removeprefix("\\\\?\\"))
+            if parent.is_relative_to(_RETAIL_SAVE) or resolved.is_relative_to(_RETAIL_SAVE):
+                raise ValueError("retail save directory cannot hold World200 slots")
+        try:
+            info = parent.lstat()
+        except FileNotFoundError:
+            if not create:
+                raise
+            parent.mkdir()
+            info = parent.lstat()
+        if not _plain(info) or not stat.S_ISDIR(info.st_mode):
+            raise ValueError("World200 slots require a directory without links or reparse points")
+    return root
+
+
+def _identity(info: os.stat_result) -> tuple:
+    if not _plain(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError("World200 slots require ordinary single-link files")
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+
+def _reserve(directory: Path, size: int) -> None:
+    usage = shutil.disk_usage(directory)
+    if (usage.free - size - 65536) * 10 <= usage.total:
+        raise ValueError("World200 save would violate the greater-than-10-percent disk reserve")
+
+
+def _files(directory: Path, slot: int) -> tuple[Path, Path, Path]:
+    integer(slot, 0, SLOT_COUNT - 1, "World200 slot")
+    return (directory / f"{slot}.bin", directory / f"{slot}.fac", directory / f"{slot}.ok")
+
+
+def stage_slot(directory: Path, slot: int, snapshot: SaveSnapshot) -> None:
+    """Stage a validated slot exclusively. The caller owns the fresh directory."""
+    _stage(directory, slot, snapshot)
+
+
+def _live_digest(binary: bytes, fac: bytes) -> bytes:
+    # The binary has a fixed length, so the FAC boundary is unambiguous.
+    digest = hashlib.sha256(binary)
+    digest.update(fac)
+    return digest.digest()
+
+
+def _write(stream, data: bytes | bytearray) -> None:
+    if stream.write(data) != len(data):
+        raise OSError("short World200 staging write")
+    stream.flush()
+    os.fsync(stream.fileno())
+
+
+def _remove_created(path: Path, created: os.stat_result) -> None:
+    # Never remove an existing slot or a substituted file during rollback.
+    try:
+        if _directory(path.parent) == path.parent and os.path.samestat(path.lstat(), created):
+            path.unlink()
+    except (OSError, ValueError):
+        pass
+
+
+def _stage(directory: Path, slot: int, snapshot: SaveSnapshot) -> bytes:
+    integer(slot, 0, SLOT_COUNT - 1, "World200 slot")
+    binary = _pack(snapshot)
+    root = _directory(directory, create=True)
+    targets = _files(root, slot)
+    if any(os.path.lexists(path) for path in targets):
+        raise FileExistsError(f"World200 slot {slot} already staged")
+    pieces = (binary, snapshot.fac, snapshot.label + MARKER)
+    _reserve(root, sum(map(len, pieces)))
+    written = []
+    try:
+        for path, data in zip(targets, pieces):
+            with path.open("xb") as stream:
+                written.append((path, os.fstat(stream.fileno())))
+                _write(stream, data)
+    except BaseException:
+        for path, created in reversed(written):
+            _remove_created(path, created)
+        raise
+    return _live_digest(binary, snapshot.fac)
+
+
+def _read(path: Path, identity: tuple, limit: int) -> bytes:
+    size = identity[2]
+    if not 0 < size <= limit:
+        raise ValueError("invalid World200 staging file size")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    with os.fdopen(os.open(path, flags), "rb") as stream:
+        if _identity(os.fstat(stream.fileno())) != identity:
+            raise ValueError("World200 slot changed before reading")
+        data = stream.read(size + 1)
+        if len(data) != size or _identity(os.fstat(stream.fileno())) != identity:
+            raise ValueError("World200 slot changed while reading")
+    return data
+
+
+def read_slot(directory: Path, slot: int) -> SaveSnapshot:
+    """Read one complete private slot and translate it to the HD save contract."""
+    integer(slot, 0, SLOT_COUNT - 1, "World200 slot")
+    root = _directory(directory)
+    return _unpack(*_read_pair(root, slot))
+
+
+def _read_pair(root: Path, slot: int) -> tuple[bytes, bytes]:
+    files = _files(root, slot)
+    identities = tuple(_identity(p.lstat()) for p in files)
+    marker = _read(files[2], identities[2], LABEL_BYTES + len(MARKER))
+    if marker[LABEL_BYTES:] != MARKER:
+        raise ValueError("incomplete World200 slot")
+    binary = _read(files[0], identities[0], SLOT_BYTES)
+    if binary[:LABEL_BYTES] != marker[:LABEL_BYTES]:
+        raise ValueError("World200 label differs from the commit marker")
+    fac = _read(files[1], identities[1], MAX_FAC_BYTES)
+    _directory(root)
+    if identities != tuple(_identity(p.lstat()) for p in files):
+        raise ValueError("World200 slot changed between reads")
+    return binary, fac
+
+
+def _managed(path: Path) -> tuple[bytes | None, tuple | None]:
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None, None
+    identity = _identity(info)
+    data = _read(path, identity, MAX_FILE_BYTES)
+    if _identity(path.lstat()) != identity:
+        raise SaveDestinationChanged("World200 destination changed during comparison")
+    return data, identity[:4]
+
+
+def _digest(data: bytes | None) -> bytes | None:
+    return None if data is None else hashlib.sha256(data).digest()
+
+
+def _output_key(path: Path) -> bytes:
+    return hashlib.sha256(os.fsencode(os.path.normcase(Path(path).resolve()))).digest()
+
+
+def prepare_slots(directory: Path, save_directory: Path, *,
+                  external: SaveSnapshot | None = None) -> tuple[int, ...]:
+    """Stage all saved slots, recording both sides of the launch transaction.
+
+    An external resume occupies private slot 10. Until the game writes different
+    bytes to it, collection leaves the user's own slot 10 completely alone.
+    """
+    if external is not None:
+        validate_snapshot(external)
+    root = _directory(directory, create=True)
+    output = _directory(save_directory, create=True)
+    if root == output or any(root.iterdir()):
+        raise ValueError("World200 needs a fresh private session directory")
+    _reserve(root, _BASELINE_SIZE)
+    payload = bytearray(_MAGIC + _output_key(output))
+    staged = []
+    # Opening exclusively before staging also makes an interrupted preparation
+    # distinguishable from a standalone synthetic slot with no session.
+    with (root / _BASELINE).open("xb") as stream:
+        for slot in range(SLOT_COUNT):
+            data, _ = _managed(slot_path(output, slot))
+            item = external if slot == 10 and external is not None else (
+                None if data is None else decode_save(data))
+            live = None
+            if item is not None:
+                live = _stage(root, slot, item)
+                staged.append(slot)
+            flags = int(data is not None) | (int(live is not None) << 1)
+            payload.extend(_ROW.pack(flags, _digest(data) or bytes(32), live or bytes(32)))
+        payload.extend(hashlib.sha256(payload).digest())
+        _write(stream, payload)
+    return tuple(staged)
+
+
+def _baseline(root: Path, output: Path, required: bool) -> list[_Fingerprint] | None:
+    path = root / _BASELINE
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        if required:
+            raise ValueError(f"missing World200 session fingerprints at {path}") from None
+        return None
+    data = _read(path, _identity(info), _BASELINE_SIZE)
+    if (len(data) != _BASELINE_SIZE or not data.startswith(_MAGIC)
+            or hashlib.sha256(data[:-32]).digest() != data[-32:]):
+        raise ValueError(f"invalid World200 session fingerprints at {path}")
+    if data[len(_MAGIC):len(_MAGIC) + 32] != _output_key(output):
+        raise ValueError("World200 session belongs to a different save directory")
+    rows = []
+    for flags, managed, live in _ROW.iter_unpack(data[len(_MAGIC) + 32:-32]):
+        if flags not in (0, 2, 3):
+            raise ValueError("invalid World200 session slot flags")
+        rows.append(_Fingerprint(managed if flags & 1 else None, live if flags & 2 else None))
+    return rows
+
+
+def _recover(output: Path, slot: int, snapshot: SaveSnapshot) -> Path:
+    """Save a validated conflicting turn under a fresh, exclusive name."""
+    data = encode_save(snapshot)
+    output = _directory(output)
+    _reserve(output, len(data))
+    fd, name = tempfile.mkstemp(prefix=f"recovered-slot-{slot}-", suffix=".chdsav", dir=output)
+    path = Path(name)
+    created = os.fstat(fd)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            _write(stream, data)
+        if _read(path, _identity(path.lstat()), MAX_FILE_BYTES) != data:
+            raise ValueError("recovery file changed while saving")
+    except BaseException:
+        _remove_created(path, created)
+        raise
+    return path
+
+
+def _publish(path: Path, snapshot: SaveSnapshot, before: _Fingerprint | None) -> bool:
+    try:
+        current, identity = _managed(path)
+    except (ValueError, OSError) as exc:
+        if before is None:
+            raise
+        # A previously readable (or absent) destination is now unreadable.
+        # Preserve both the file and the new turn.
+        raise SaveDestinationChanged("cannot verify original destination") from exc
+    if before is not None and _digest(current) != before.destination:
+        if current == encode_save(snapshot):
+            return False  # This exact turn was already collected.
+        raise SaveDestinationChanged("destination differs from launch")
+    if current is not None and _for_game(decode_save(current)) == snapshot:
+        return False
+    _reserve(path.parent, SLOT_BYTES + len(snapshot.fac) + MAX_HEADER_BYTES)
+    save_atomic(path, snapshot, expected_identity=identity)
+    return True
+
+
+def collect_slots(directory: Path, save_directory: Path, *,
+                  require_baseline: bool = False) -> tuple[Path, ...]:
+    """Publish changed, completed saves individually and report rejected slots.
+
+    An absent or truncated marker means no completed save. Malformed committed
+    slots are reported after processing other slots. Existing files are replaced
+    atomically only after successful validation of the new payload. Launcher
+    sessions require their launch-time fingerprints, including empty slots.
+    """
+    root = _directory(directory)
+    baseline = _baseline(root, save_directory, require_baseline)
+    results, errors = [], []
+    for slot in range(SLOT_COUNT):
+        marker = _files(root, slot)[2]
+        try:
+            try:
+                info = marker.lstat()
+            except FileNotFoundError:
+                continue
+            if _identity(info)[2] < LABEL_BYTES + len(MARKER):
+                continue
+            binary, fac = _read_pair(root, slot)
+            before = None if baseline is None else baseline[slot]
+            if before is not None and _live_digest(binary, fac) == before.staged:
+                continue
+            snapshot = _unpack(binary, fac)
+            output = _directory(save_directory, create=True)
+            path = slot_path(output, slot)
+            try:
+                if _publish(path, snapshot, before):
+                    results.append(path)
+            except SaveDestinationChanged as exc:
+                recovered = _recover(output, slot, snapshot)
+                raise ValueError(f"{path} changed outside the game. Your new turn was saved "
+                                 f"separately. Resume it from {recovered}") from exc
+        except (ValueError, OSError) as exc:
+            errors.append(f"slot {slot} ({exc})")
+    if errors:
+        raise ValueError("could not collect World200 saves " + ", ".join(errors)
+                         + f". Private session files remain in {root}")
+    return tuple(results)
