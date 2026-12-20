@@ -58,9 +58,88 @@ def inspect_pixels(raw, sprites, borders):
     )
 
 
-def audit(run, test_tear):
+def _read_capture(run, stem, receipt, palette, size=surface.SIZE):
     from PIL import Image
 
+    png_file = surface.plain(run / (stem + ".png"))
+    raw = surface.plain(run / (stem + ".indexed8")).read_bytes()
+    png = png_file.read_bytes()
+    surface.check(surface.digest(raw) == receipt["indexed8_sha256"]
+                  and surface.digest(png) == receipt["png_sha256"] and Path(receipt["preview"]) == png_file
+                  and len(raw) == size[0] * size[1], f"Changed {stem} capture")
+    with Image.open(io.BytesIO(png)) as preview:
+        surface.check(preview.format == "PNG" and preview.mode == "P" and preview.size == size
+                      and preview.tobytes() == raw and bytes(preview.getpalette()) == palette
+                      and "transparency" not in preview.info, f"Unbound {stem} preview")
+    return raw
+
+
+def _tear(raw, palette):
+    colors = [tuple(palette[i:i+3]) for i in range(0, 768, 3)]
+    rgb = tear.Image(*surface.SIZE, [colors[v] for v in raw])
+    return tear.analyze_frame(rgb, (0, 0, LAYOUT.width-1, LAYOUT.height-1))
+
+
+def edge_counts(raw):
+    surface.check(len(raw) == surface.PIXELS, "Expected the full 1920x1080 primary")
+    return {key: sum(bool(pixel) for pixel in band)
+            for key, band in zip(("top", "bottom", "left", "right"),
+                                 (raw[:1920], raw[-1920:], raw[::1920], raw[1919::1920]))}
+
+
+def castle_metrics(local, primary):
+    surface.check(len(local) == 640 * 480, "Unexpected castle drawing surface")
+    edges = edge_counts(primary)
+    center = b"".join(primary[1920*y+640:1920*y+1280] for y in range(300, 780))
+    changed = [i for i, pixel in enumerate(local) if center[i] != pixel]
+    outside = (len(primary) - primary.count(0)) - (len(center) - center.count(0))
+    return dict(local_size=[640, 480], primary_center=[640, 300, 1280, 780],
+                outer_edge_nonzero=edges, outside_nonzero=outside, different_pixels=len(changed),
+                difference_bounds=([min(i % 640 for i in changed), min(changed) // 640,
+                                    max(i % 640 for i in changed) + 1, max(changed) // 640 + 1]
+                                   if changed else None))
+
+
+def _modal_audit(run, result, minimum, palette, test_tear):
+    evidence = {}
+    if result.get("castle"):
+        receipts = result["castle_captures"]
+        entries = surface.plain(run / "castle-palette.bin").read_bytes()
+        surface.check(len(entries) == 1024 and surface.digest(entries) == result["castle_palette_sha256"],
+                      "Unbound castle palette")
+        colors = b"".join(entries[i:i+3] for i in range(0, 1024, 4))
+        local = _read_capture(run, "castle", receipts["castle"], colors, (640, 480))
+        primary = _read_capture(run, "castle-primary", receipts["castle-primary"], colors)
+        evidence["castle"] = castle_metrics(local, primary)
+        if test_tear:
+            evidence["castle"]["tear_advisory"] = _tear(primary, colors)
+    if result.get("tactical"):
+        from hd_layout_asset_composition import decode_sprite, sprite_pixels
+        from modal_primary_surface_audit import resource_member as member
+        from src.patcher.battle_hd_1080_hud import COMMANDS
+
+        evidence["field"] = surface.arena_size(run)
+        surface.check(evidence["field"] == result["arena"], "Changed native field header")
+        receipts = result["modal_captures"]
+        buttons_art = member(minimum, ("GFX", "BATTLE", "BUTTONS.S32"))
+        for stem in ("decision", "arena", "retreat"):
+            _read_capture(run, stem, receipts[stem], palette)
+            primary = _read_capture(run, stem + "-primary", receipts[stem + "-primary"], palette)
+            metrics = {"outer_edge_nonzero": edge_counts(primary)}
+            if stem != "decision":
+                controls = []
+                for (x, y), index in zip(COMMANDS, (7, 1, 3, 5, 9, 12)):
+                    points = sprite_pixels(decode_sprite(buttons_art, index), x, y)
+                    different = sum(primary[b*1920+a] != c for (a, b), c in points.items())
+                    controls.append(dict(x=x, y=y, samples=len(points), mismatches=different))
+                metrics["static_control_comparison"] = controls
+            if test_tear:
+                metrics["tear_advisory"] = _tear(primary, palette)
+            evidence[stem] = metrics
+    return evidence
+
+
+def audit(run, test_tear):
     run = surface.plain(run).resolve(strict=True)
     check = surface.check
     record = surface.plain(run / "result.json").read_bytes()
@@ -78,36 +157,38 @@ def audit(run, test_tear):
     log = (run / "session.log").read_text(encoding="utf-8", errors="replace")
     check(result["loaded"] == surface.loaded_image(run, image, meta, ranges, log),
           "Initial loaded image differs")
+    if result["passed"]:
+        actual = surface.observations(log, result["pan"], result["turns"], save_slot=result.get("save_slot"),
+                                      resume_slot=meta["resume_slot"], conquest=result.get("until_conquest", False),
+                                      tactical=result.get("tactical", False), navigate=result.get("navigate", False),
+                                      castle=result.get("castle", False))
+        # Older receipts predate optional routes. Every recorded field must agree.
+        recorded = result["route"]
+        verified = json.loads(json.dumps(actual))
+        check(all(key in verified and value == verified[key] for key, value in recorded.items())
+              and all(key in recorded for key in ("frames", "views", "ai_returns")),
+              "Recorded turn and camera state differs from the native log")
     minimum = surface.plain(run / "DATA/minimum.res").read_bytes()
     sprites, _ = buttons.load_sprites(minimum)
     palette = resource_member(minimum, "MAP.PAL")[8:]
     borders = frame.load_native_frame(surface.plain(run / "DATA/GFX3.RES").read_bytes())
-    views = surface.requested_views(result["pan"], result["turns"])
+    views = surface.requested_views(result["pan"], result["turns"],
+                                    result.get("navigate", False), result.get("castle", False))
     captures = {}
     check(result.get("captures"), "No complete captures")
     for stem, receipt in result["captures"].items():
         check(stem in views or stem in tuple(name + "-primary" for name in views), "Unexpected view")
-        png_file = surface.plain(run / (stem + ".png"))
-        raw = surface.plain(run / (stem + ".indexed8")).read_bytes()
-        png = png_file.read_bytes()
-        check(surface.digest(raw) == receipt["indexed8_sha256"] and surface.digest(png) == receipt["png_sha256"]
-              and Path(receipt["preview"]) == png_file and len(raw) == surface.PIXELS,
-              f"Changed {stem} capture")
-        with Image.open(io.BytesIO(png)) as preview:
-            check(preview.format == "PNG" and preview.mode == "P" and preview.size == surface.SIZE
-                  and preview.tobytes() == raw and bytes(preview.getpalette()) == palette
-                  and "transparency" not in preview.info, f"Unbound {stem} preview")
+        raw = _read_capture(run, stem, receipt, palette)
         measured = inspect_pixels(raw, sprites, borders)
         if stem in ("far", "far-primary"):
             measured["south_strip_advisory"] = measure_south_strip(raw)
         if test_tear:
-            colors = [tuple(palette[i:i+3]) for i in range(0, 768, 3)]
-            rgb = tear.Image(*surface.SIZE, [colors[v] for v in raw])
-            measured["tear_advisory"] = tear.analyze_frame(rgb, (0, 0, LAYOUT.width-1, LAYOUT.height-1))
-        captures[stem] = dict(raw_sha256=surface.digest(raw), png_sha256=surface.digest(png), **measured)
+            measured["tear_advisory"] = _tear(raw, palette)
+        captures[stem] = dict(raw_sha256=surface.digest(raw), png_sha256=receipt["png_sha256"], **measured)
     return dict(candidate_sha256=expected, stage=surface.STAGE, resolution=result["resolution"],
                 run=str(run), receipt_sha256=surface.digest(record), hidden_route_passed=result["passed"],
                 all_requested_views=set(views).issubset(captures), captures=captures,
+                modal_metrics=_modal_audit(run, result, minimum, palette, test_tear) if result["passed"] else {},
                 visible_composition_verified=False, manual_input_verified=False)
 
 

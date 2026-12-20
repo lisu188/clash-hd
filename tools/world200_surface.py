@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import struct
 import subprocess
 import sys
 
@@ -196,6 +197,21 @@ def candidate(folder, expected):
         (0x41BE69, "e832060000"), (0x4510E9, "b8d84c5400"),
         (0x45117C, "56b8d84c5400"), (0x40B1B9, "893d00035200"),
         (0x40B21D, "891d04035200"), (0x40BA89, "39cb"), (0x40BAAF, "31c0"),
+        (0x40DC1F, "85c00f84ca"), (0x40DC4A, "31d28a0d2c"),
+        (0x40DC74, "89c331c0d3"), (0x40B0E5, "e8c6370000"),
+        (0x42E9E0, "56575581ec"), (0x42F2FA, "6915ec0252"),
+        (0x42D9C0, "85c0751789"), (0x42E501, "e8bab8feff"),
+        (0x42DDD7, "89e0e8e2bf"), (0x42E53E, "e89ddfffff"),
+        (0x42E5A0, "51565783ec"), (0x42F5B1, "89e881c49c"),
+        (0x41B14A, "89c7a1e402"), (0x4084A0, "5351525657"),
+        (0x4084AE, "85c00f853d"), (0x4084BB, "8a0d2c5154"),
+        (0x4084D2, "d3fb83fb10"), (0x40856D, "85c07512b8"),
+        (0x4087E1, "85c00f851a"), (0x4094EB, "e880570100"),
+        (0x42239F, "89f231c9b8"), (0x4223CB, "85c00f8407"),
+        (0x4224B7, "ff25b6815c"), (0x4094F0, "83c4585d5f"),
+        (0x41ED6F, "8b3dd89951"), (0x408594, "85c00f8457"),
+        (0x41D010, "b8dfde4e00"), (0x42D560, "5283ec0ce8"),
+        (0x42DAB0, "52ba010000"), (0x42DDDE, "83f803741a"),
     ):
         before = bytes.fromhex(signature)
         at = pe.file_offset(address - pe.image_base, len(before))
@@ -207,21 +223,164 @@ def dump_path(run, rva):
     return run / f"initial-{rva:08x}.bin"
 
 
-def requested_views(pan, turns):
+MINIMAP_POINTS = (
+    (85, 92, "crossing"),
+    (-1, 15, None), (200, 15, None), (35, -1, None), (35, 200, None),
+    (0, 0, "northwest"), (199, 0, "northeast"),
+    (0, 199, "southwest"), (199, 199, "far"),
+)
+
+
+def requested_views(pan, turns, navigate=False, castle=False):
+    if navigate:
+        return ("start", *(name for _, _, name in MINIMAP_POINTS if name))
     if pan:
         return ("start", "crossing", "far")
-    if turns:
+    if turns or castle:
         return ("start", "returned")
     return ("start",)
 
 
+def _minimap(bp, stop, capture, done):
+    """Run the actual click reader and painter. Substitute only register reads."""
+    # 0040B0E0 normally calls 0040DC10. Keep its ownership and scale checks.
+    # Supply button and coordinate read results at the following instructions,
+    # never moving the cursor, sending input or editing the camera.
+    points = ''.join(f'.elsif (@$t15==0n{step}) {{ r @$t2=0n{1681+x}; r @$t3=0n{23+y}; '
+                     f'.echo W200_MAP_POINT {x} {y} }} '
+                     for step, (x, y, _) in enumerate(MINIMAP_POINTS, 1))
+    bp(0x40DC1F, '.if ((@$t0!=0) | (@esp!=(@$t13-18))) { ' + stop("button_read")
+       + ' } ' + points + '.else { ' + stop("minimap_phase") + ' }; r eax=1; r @$t0=1; gc')
+    bp(0x40DC4A, '.if ((@$t0!=1) | (wo(@$t19+123344)!=0n1674) | (wo(@$t19+123346)!=0n16) | '
+       '(by(@$t19+123f54)!=1) | (by(@$t19+14512c)>8)) { ' + stop("minimap_origin")
+       + ' }; r eax=@$t2<<by(@$t19+14512c); r @$t0=2; gc')
+    bp(0x40DC74, '.if (@$t0!=2) { ' + stop("minimap_x") + ' }; r edx=@$t3<<by(@$t19+14512c); '
+       'r @$t0=3; gc')
+    bp(0x40B0E5, '.if ((@$t0!=3) | (@esp!=@$t13)) { ' + stop("minimap_return")
+       + ' }; r @$t0=0; r @$t15=@$t15+1; r esp=@esp-4; ed @esp (@$t19+b0e0); '
+       'r eip=@$t19+adf0; gc')
+    # The diagnostic reveal is scoped to the human and cannot be saved.
+    body = ('.if (@$t15==0) { ' + capture("start")
+            + 'r @$t0=0; r @$t13=@esp; r @$t15=1; .echo W200_REVEAL_HUMAN; '
+            'r esp=@esp-4; ed @esp (@$t19+b0e0); r eax=0; r eip=@$t19+ed70 } '
+            '.elsif (@esp!=@$t13) { ' + stop("navigation_stack") + ' } ')
+    for step, (_, _, name) in enumerate(MINIMAP_POINTS, 2):
+        if name:
+            body += f'.elsif (@$t15==0n{step}) {{ ' + capture(name)
+            body += (done if step == len(MINIMAP_POINTS) + 1 else '') + ' } '
+    return body.rstrip() + '; gc'
+
+
+CASTLE_EVENTS = ("CASTLE_TARGET", "CASTLE_SEEN", "CASTLE_SELECTED", "CASTLE_OVERVIEW",
+                 "CASTLE_ESCAPE", "CASTLE_RESTORE", "CASTLE_BACK", "CASTLE_RETURN")
+
+
+def _map_reader(bp):
+    # Substitute a point inside the map after the panel exclusion and before
+    # the original screen-to-world division. No cursor position is written.
+    bp(0x4084AE, 'r eax=0; gc')
+    bp(0x4084BB, 'r eax=@$t2<<by(@$t19+14512c); gc')
+    bp(0x4084D2, 'r ebx=@$t3<<by(@$t19+14512c); gc')
+    for location in (0x40856D, 0x4087E1):
+        bp(location, 'r eax=1; gc')
+
+
+def _castle(bp, stop, capture, done, run):
+    _map_reader(bp)
+    bp(0x408594, '.if ((@$t15!=1) | (@eax==0) | (@ebp!=by(@$t1)) | '
+       '(poi(@esp+54)!=by(@$t1+1))) { ' + stop("castle_tile")
+       + ' }; .echo W200_CASTLE_SEEN; r @$t15=2; gc')
+    bp(0x4094EB, '.if ((@$t15!=2) | (@eax!=0)) { ' + stop("castle_selection")
+       + ' }; .echo W200_CASTLE_SELECTED; r @$t15=3; gc')
+    bp(0x42239F, '.if ((@$t15!=3) | (poi(@$t19+126a64)!=@$t1) | '
+       '(poi(@esp+0n56)!=(@$t19+1ed6f))) { ' + stop("castle_owner")
+       + ' }; .echo W200_CASTLE_OVERVIEW; r @$t15=4; gc')
+    # Capture while the castle owns its palette. The proxy's palette at process
+    # exit will be the restored map palette.
+    bp(0x4223CB, '.if (@$t15!=4) { ' + stop("castle_escape") + ' }; '
+       + capture("castle", modal=True)
+       + 'r @$t4=poi(poi(poi(@$t19+11d57c)+a4)+1c); .if (@$t4==0) { '
+       + stop("castle_palette") + ' }; '
+       + f'.writemem {(run / "castle-palette.bin").as_posix()} (@$t4+c) L400; '
+       '.echo W200_CASTLE_ESCAPE; r eax=1; r @$t15=5; gc')
+    for phase, address, name in ((5, 0x4224B7, "RESTORE"), (6, 0x41ED6F, "BACK"),
+                                 (7, 0x4094F0, "RETURN")):
+        bp(address, f'.if (@$t15!={phase}) {{ ' + stop("castle_return")
+           + f' }}; .echo W200_CASTLE_{name}; r @$t15={phase+1}; gc')
+    return ('.if (@$t15==0) { ' + capture("start")
+            + 'r @$t1=@$t18+7c6ea; .if ((by(@$t1+2)!=0) | (by(@$t1+4)!=2) | '
+            '(wo(@$t1+10)!=0) | (dwo(@$t19+111b58)!=0x0ffffffff)) { '
+            'db @$t1 L12; dd @$t19+111b58 L1; ' + stop("home_castle")
+            + ' }; r @$t2=((by(@$t1)-poi(@$t18+222e8))*40)+40; '
+            'r @$t3=((by(@$t1+1)-poi(@$t18+222ec))*40)+30; '
+            '.if ((@$t2<20) | (@$t2>=0n1674) | (@$t3<10) | (@$t3>=0n1000)) { '
+            + stop("castle_offscreen") + ' }; .echo W200_CASTLE_TARGET; '
+            'r @$t13=@esp; r @$t15=1; r esp=@esp-8; ed @esp (@$t19+adf0) (@$t19+b0e0); '
+            'r eip=@$t19+84a0 } .elsif ((@esp!=@$t13) | (@$t15!=8)) { '
+            + stop("castle_dispatch") + ' } .else { ' + capture("returned") + done + ' }; gc')
+
+
+TACTICAL_EVENTS = ("DECISION", "ENTRY", "PAINT", "COMMAND", "QUESTION",
+                   "YES", "RETREAT", "RESULTS", "DISMISS", "RELEASE", "RETURN")
+
+
+def _tactical(bp, stop, capture, run):
+    """Choose retreat for the actual human defender. Do not edit units or the result."""
+    # Preserve the interrupted caller including EFLAGS. The two callbacks nest.
+    # Neither moves the system mouse or asks the window to process a message.
+    def invoke(sp, descriptor, ret, callback):
+        return (f'r @$t{sp}=@esp; r esp=@esp-20; '
+                'ed @esp @edi @esi @ebp @ebx @edx @ecx @eax @efl; '
+                f'r eax={descriptor}; r esp=@esp-4; ed @esp (@$t19+{ret:x}); '
+                f'r eip=@$t19+{callback:x}; ')
+
+    def restore(sp):
+        return (f'.if ((@esp+20)!=@$t{sp}) {{ ' + stop("callback_stack") + ' }; '
+                'r edi=poi(@esp); r esi=poi(@esp+4); r ebp=poi(@esp+8); r ebx=poi(@esp+c); '
+                'r edx=poi(@esp+10); r ecx=poi(@esp+14); r eax=poi(@esp+18); '
+                'r efl=poi(@esp+1c); r esp=@esp+20; ')
+
+    bp(0x42E9E0, '.if ((@$t7!=3) | (poi(@esp)!=(@$t19+1b14a))) { ' + stop("field_entry")
+       + ' }; .echo W200_TACTICAL_ENTRY; r @$t7=4; gc')
+    bp(0x42F2FA, '.if (@$t7==4) { .echo W200_TACTICAL_PAINT; r @$t7=5 }; gc')
+    bp(0x42D9C0, '.if (@$t7==5) { r eax=1 }; gc')
+    field = "poi(@$t19+132048)"
+    bp(0x42E501, f'.if ((@$t7!=5) | (poi(@$t19+1202ec)!=0) | ({field}==0)) {{ '
+       + stop("command_owner") + ' }; '
+       + f'.writemem {(run / "arena-header.bin").as_posix()} {field} L330; '
+       + f'.if ((poi({field}+324)==0) | (poi({field}+324)>0n20) | (poi({field}+320)!=7)) {{ '
+       + stop("field_size") + ' }; .echo W200_TACTICAL_COMMAND; '
+       + capture("arena", modal=True) + 'r @$t7=6; '
+       + invoke(3, "@$t19+114c4c", 0x2E53E, 0x2D560) + 'gc')
+    bp(0x42DDD7, '.if (@$t7==6) { .if (poi(@esp+0n85)!=(@$t19+2dab0)) { '
+       + stop("yes_callback") + ' }; .echo W200_TACTICAL_QUESTION; '
+       + capture("retreat", modal=True) + 'r @$t7=7; '
+       + invoke(4, "@esp+0n85", 0x2DDD7, 0x2DAB0)
+       + '} .elsif (@$t7==7) { ' + restore(4)
+       + '.if (poi(@$t19+132080)!=1) { ' + stop("yes_result")
+       + ' }; .echo W200_TACTICAL_YES; r @$t7=8; r eax=3; r eip=@$t19+2ddde } '
+       + '.else { ' + stop("retreat_state") + ' }; gc')
+    bp(0x42E53E, '.if ((@$t7!=8) | (poi(@$t19+132064)!=1)) { ' + stop("retreat_denied")
+       + ' }; ' + restore(3) + '.echo W200_TACTICAL_RETREAT; r @$t7=9; gc')
+    bp(0x42E5A0, '.if (@$t7!=9) { ' + stop("results")
+       + ' }; .echo W200_TACTICAL_RESULTS; r @$t7=0n10; gc')
+    bp(0x42F5B1, '.if ((@$t7!=0n11) | (poi(@$t19+132048)!=0)) { ' + stop("field_release")
+       + ' }; .echo W200_TACTICAL_RELEASE; r @$t7=0n12; gc')
+    bp(0x41B14A, '.if ((@$t7!=0n12) | (poi(@$t19+1202ec)!=1)) { ' + stop("field_return")
+       + ' }; .echo W200_TACTICAL_RETURN; r @$t7=0; gc')
+
+
 def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=False,
-             resume_slot=None, conquest=False):
+             resume_slot=None, conquest=False, tactical=False, navigate=False, castle=False):
     """Use the game image base from the x86 PEB for every breakpoint and address."""
     check(re.fullmatch(r"[a-zA-Z0-9_:/.-]+", run.as_posix()) and ".." not in run.parts,
           "Unsafe debugger output path")
     check(type(turns) is int and 0 <= turns <= 50 and not (turns and pan), "Unsupported route")
     check(not conquest or turns == 50 and save_slot is None, "Invalid conquest parameters")
+    check(not tactical or turns and not conquest, "Tactical rehearsal needs a bounded AI turn")
+    check(not navigate or not (pan or turns or save_slot is not None), "Minimap replay must be isolated")
+    check(not castle or not (pan or turns or navigate or save_slot is not None or resume_slot is not None),
+          "Castle rehearsal requires the new-game view")
     check(save_slot is None or (type(save_slot) is int and 0 <= save_slot <= 10 and not pan),
           "Save uses a real turn, without the diagnostic reveal")
     lines = [
@@ -292,7 +451,12 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
     def capture(name, *, modal=False):
         stem = (run / name).as_posix()
         header = ('r @$t16=poi(poi(@$t19+1202e0)+4); ' if modal else f'.echo W200_VIEW {name}; ')
-        return (header + f'.writemem {stem}.indexed8 @$t16 L?{PIXELS:x}; '
+        pixels = PIXELS
+        if name == "castle":
+            header += ('.if ((wo(poi(@$t19+1202e0))!=0n640) | (wo(poi(@$t19+1202e0)+2)!=0n480)) { '
+                       'dw poi(@$t19+1202e0) L2; ' + stop("castle_dimensions") + ' }; ')
+            pixels = 640 * 480
+        return (header + f'.writemem {stem}.indexed8 @$t16 L?{pixels:x}; '
                 'r @$t17=poi(@$t19+11d57c); .if (@$t17!=0) { '
                 '.if ((wo(@$t19+11d4c0)==0n1920) & (wo(@$t19+11d4c2)==0n1080) & '
                 '(poi(@$t17+48)==0n1920) & (poi(@$t17+5c)!=0)) { '
@@ -333,7 +497,11 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
                 f'r @$t9=@esp; r esp=@esp-14; eb @esp+4 {label}; '
                 f'ed @esp (@$t19+449a4); r edx=@esp+4; r eax=0n{save_slot}; '
                 'r eip=@$t19+443e0')
-    if pan:
+    if castle:
+        body = _castle(bp, stop, capture, done, run)
+    elif navigate:
+        body = _minimap(bp, stop, capture, done)
+    elif pan:
         # Capture first, then call RevealAll(player=0) once. Chain the normal
         # tile painter and frame redraw, with a checked ESP on the way back.
         def draw(phase, left, top):
@@ -361,19 +529,27 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
         # A castle warning can block the human turn before the first map
         # paint. Acknowledge the native poll only for the two warning callers.
         warning = "poi(@esp+34)-@$t19"
-        bp(0x445424, f'.if ((({warning}!=0x45974) & ({warning}!=0x45a05)) | '
+        dismissal = ('.if ((' + warning + '==0x2f4e1) & (@$t7==0n10)) { '
+                     '.echo W200_TACTICAL_DISMISS; r @$t7=0n11; r eax=1 } .else { '
+                     if tactical else '')
+        bp(0x445424, dismissal + f'.if ((({warning}!=0x45974) & ({warning}!=0x45a05)) | '
            f'({player}!=0) | (@$t8>=0n5000)) {{ da poi(@esp+8); ' + stop("notice") + ' }; '
            + log("NOTICE_ACK caller=%08x player=%d day=%d", f"{warning}, {pair}")
-           + 'r @$t8=@$t8+1; r eax=1; gc')
+           + 'r @$t8=@$t8+1; r eax=1; ' + ('}; ' if tactical else '') + 'gc')
         # A player can be attacked during the opposing turn. Branch into
         # the game's second button after it has painted the command dialog.
         # Combat effects, strength and the result remain entirely native.
         caller = "poi(@esp+134)-@$t19"
+        decision = (log("AUTO_DECISION caller=%08x player=%d day=%d", f"{caller}, {pair}")
+                    + '.if (@$t6==0) { ' + capture("decision", modal=True)
+                    + 'r @$t6=1 }; r @$t7=1; r eip=@$t19+1cf48; ')
+        if tactical:
+            _tactical(bp, stop, capture, run)
+            decision = (f'.if ((@$t6==0) & ({caller}==0x1b043) & ({player}==1)) {{ '
+                        '.echo W200_TACTICAL_DECISION; ' + capture("decision", modal=True)
+                        + 'r @$t6=1; r @$t7=3; r eip=@$t19+1d010 } .else { ' + decision + '}; ')
         bp(0x41CE7A, f'.if ((({caller}!=0x1b043) & ({caller}!=0x1ba67)) | '
-           '(@$t7!=0)) { ' + stop("combat_caller") + ' }; '
-           + log("AUTO_DECISION caller=%08x player=%d day=%d", f"{caller}, {pair}")
-           + '.if (@$t6==0) { ' + capture("decision", modal=True) + 'r @$t6=1 }; '
-           'r @$t7=1; r eip=@$t19+1cf48; gc')
+           '(@$t7!=0)) { ' + stop("combat_caller") + ' }; ' + decision + 'gc')
         for entry in (0x41B3DB, 0x41BE69):
             bp(entry, '.if (@$t7==1) { ' + log("AUTO_CALL player=%d day=%d", pair)
                + 'r @$t7=2 }; gc')
@@ -404,7 +580,8 @@ def slot_label(slot):
     return f"World200 #{slot}".encode("ascii").ljust(16, b"\x00")
 
 
-def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False):
+def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False,
+                 tactical=False, navigate=False, castle=False):
     """Compare every native transition, including the day-zero no-op in PlayGame."""
     markers = [line.rstrip()[5:] for line in log.splitlines() if line.startswith("W200_")]
     check(markers and re.fullmatch(r"BASE [0-9a-fA-F]{8}", markers[0])
@@ -412,6 +589,7 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
           and markers[-1:] == ["DONE"] and markers.count("DONE") == 1,
           "Incomplete debugger route")
     events, frames, views, proposals, notices, combat = [], [], [], [], [], []
+    field_events = []
     startup = [m for m in markers[2:markers.index("PLAY")] if m not in {
         "BYPASS_MOUSE", "BYPASS_KEYBOARD"}]
     boot = ["RULES_READY", "MAP_SETUP", "ENTER_SCENARIO"]
@@ -443,6 +621,10 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
             check(turns and notice and events[-1:] == [f"NEXT player=0 day={notice[1]}"],
                   "Unexpected castle warning")
             notices.append(marker)
+        elif marker.startswith("TACTICAL_"):
+            check(tactical and turns and frames and events[-1:] == [f"AI_CALL player=1 day={frames[-1][0]}"]
+                  and not combat, "Unexpected tactical battle outside the first AI attack")
+            field_events.append(marker.removeprefix("TACTICAL_"))
         elif marker.startswith("AUTO_"):
             check(turns and frames and events[-1:] == [f"AI_CALL player=1 day={frames[-1][0]}"],
                   "Unexpected battle outside an AI turn")
@@ -452,12 +634,28 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                   "Automatic combat did not follow its native route")
             combat.append(marker)
         else:
+            check(not field_events or tuple(field_events) == TACTICAL_EVENTS, "Incomplete field battle")
             events.append(marker)
-    check(frames and tuple(views) == requested_views(pan, turns), "Missing surface markers")
+    check(tuple(field_events) == (TACTICAL_EVENTS if tactical else ()), "Unexpected tactical battle route")
+    check(frames and tuple(views) == requested_views(pan, turns, navigate, castle), "Missing surface markers")
     outcome = None
     day = frames[0][0]
     expected = [f"FRAME {day}", "VIEW start"]
-    if pan:
+    if castle:
+        expected.extend((*CASTLE_EVENTS, f"FRAME {day}", "VIEW returned"))
+        check(frames == [frames[0], frames[0]], "Castle returned to another camera or day")
+    elif navigate:
+        expected.extend(("REVEAL_HUMAN", f"FRAME {day}"))
+        positions = [frames[0], frames[0]]
+        for x, y, name in MINIMAP_POINTS:
+            expected.extend((f"MAP_POINT {x} {y}", f"FRAME {day}"))
+            if name:
+                positions.append((day, min(x, 171), min(y, 184)))
+                expected.append(f"VIEW {name}")
+            else:
+                positions.append(positions[-1])
+        check(frames == positions, "Minimap accepted a border or computed the wrong camera")
+    elif pan:
         expected.extend(("REVEAL_HUMAN", f"FRAME {day}", f"FRAME {day}", "VIEW crossing",
                          f"FRAME {day}", "VIEW far"))
         check(frames[-2:] == [(day, 85, 92), (day, 171, 184)], "Incorrect camera probes")
@@ -486,7 +684,19 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
     return dict(frames=frames, ai_returns=sum(m.startswith("AI_RETURN ") for m in events),
                 end_turns=sum(m.startswith("END_TURN ") for m in events),
                 banner_acks=markers.count("BANNER_ACK"), declined_proposals=proposals,
-                castle_warnings=notices, combat=combat, views=views, human_outcome=outcome)
+                castle_warnings=notices, castle_return=castle, combat=combat, tactical=field_events,
+                views=views, human_outcome=outcome)
+
+
+def arena_size(run):
+    """Recount the native field at 0042EE36 from the first tile of each column."""
+    header = plain(run / "arena-header.bin").read_bytes()
+    check(len(header) == 0x330, "Incomplete field header")
+    expected = next((x for x in range(20) if header[x*40:x*40+2] == b"\xff\xff"), 20)
+    rows, columns, left, top = struct.unpack_from("<4I", header, 0x320)
+    check(1 <= expected == columns <= 20 and (rows, left, top) == (7, 0, 0),
+          "Native arena extent or scroll does not match the loaded field")
+    return dict(columns=columns, rows=rows, scroll=[left, top], header_sha256=digest(header))
 
 
 def saved_turn(run, slot, seed):
@@ -521,15 +731,21 @@ def previews(run, views):
 
     archive = plain(run / "DATA/minimum.res").read_bytes()
     check(digest(archive) == RESOURCE_SHA256, "Map palette archive changed")
-    palette = resource_member(archive, "MAP.PAL")[8:]
+    map_palette = resource_member(archive, "MAP.PAL")[8:]
     captures = {}
     for view in views:
+        palette = map_palette
+        if view == "castle":
+            entries = plain(run / "castle-palette.bin").read_bytes()
+            check(len(entries) == 1024, "Missing castle palette entries")
+            palette = b"".join(entries[i:i+3] for i in range(0, 1024, 4))
         for stem in (view, view + "-primary"):
             path = run / (stem + ".indexed8")
-            if not path.is_file() or path.stat().st_size != PIXELS:
+            size = (640, 480) if stem == "castle" else SIZE
+            if not path.is_file() or path.stat().st_size != size[0] * size[1]:
                 continue
             raw = plain(path).read_bytes()
-            image = Image.frombytes("P", SIZE, raw)
+            image = Image.frombytes("P", size, raw)
             image.putpalette(palette)
             png = run / (stem + ".png")
             with png.open("xb") as stream:
@@ -584,7 +800,7 @@ def timeout_stack(run, job):
 def session(run, result, image, meta, ranges, rows, script, args):
     from owned_hidden_process import OwnedHiddenProcess
 
-    views = requested_views(args.pan, args.turns)
+    views = requested_views(args.pan, args.turns, args.navigate, args.castle)
     result["asset_identity"] = stage_assets(rows, run)
     if args.resume_save:
         from src.world200.live_slots import stage_slot
@@ -637,10 +853,17 @@ def session(run, result, image, meta, ranges, rows, script, args):
 
     gate("loaded", lambda: loaded_image(run, image, meta, ranges, log))
     gate("captures", lambda: previews(run, views))
-    if (run / "decision.indexed8").exists():
-        gate("modal_captures", lambda: previews(run, ("decision",)))
+    if args.tactical:
+        gate("arena", lambda: arena_size(run))
+    if args.castle:
+        gate("castle_captures", lambda: previews(run, ("castle",)))
+        gate("castle_palette_sha256", lambda: file_sha(run / "castle-palette.bin"))
+    if args.tactical or (run / "decision.indexed8").exists():
+        modals = ("decision", "arena", "retreat") if args.tactical else ("decision",)
+        gate("modal_captures", lambda: previews(run, modals))
     gate("route", lambda: observations(log, args.pan, args.turns, save_slot=args.save_slot,
-                                       resume_slot=meta["resume_slot"], conquest=args.until_conquest))
+                                       resume_slot=meta["resume_slot"], conquest=args.until_conquest,
+                                       tactical=args.tactical, navigate=args.navigate, castle=args.castle))
     if args.save_slot is not None:
         gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"]))
     proxy_log = plain(run / "ddraw_surfdump_proxy.log").read_text(encoding="ascii", errors="replace")
@@ -652,6 +875,12 @@ def session(run, result, image, meta, ranges, rows, script, args):
     check(result.get("exit_code") == 0 and result.get("cleanup") == HEALTHY, "Job did not exit cleanly")
     check(all(result.get("captures", {}).get(k, {}).get("colors", 0) > 1 for k in views),
           "Missing or uniform indexed surface")
+    if args.tactical:
+        check(all(result.get("modal_captures", {}).get(k, {}).get("colors", 0) > 1 for k in modals),
+              "Missing or uniform tactical modal")
+    if args.castle:
+        check(all(result.get("castle_captures", {}).get(k, {}).get("colors", 0) > 1
+                  for k in ("castle", "castle-primary")), "Missing or uniform castle surface")
     check(not re.search(r"syntax error|unable to read memory|couldn.t resolve|^W200_(FAIL|AV)",
                         log, re.I | re.M), "Debugger reported an error")
     result["passed"] = not result["errors"]
@@ -663,11 +892,16 @@ def main():
     parser.add_argument("--run", required=True, help="Fresh session name beneath the candidate folder")
     route = parser.add_mutually_exclusive_group()
     route.add_argument("--pan", action="store_true", help="Reveal and redraw center and southeast views")
+    route.add_argument("--castle", action="store_true", help="Select the human castle and return to the map")
+    route.add_argument("--navigate", action="store_true",
+                       help="Replay native minimap handling at the center, borders and four corners")
     route.add_argument("--until-conquest", action="store_true",
                        help="Require a native free-game outcome, within 50 rounds")
     route.add_argument("--turns", type=int, choices=range(1, 51), metavar="N", default=0,
                        help="Number of complete native AI turns required (1..50)")
     parser.add_argument("--save-slot", type=int, choices=range(11), help="Save the final human turn")
+    parser.add_argument("--tactical", action="store_true",
+                        help="Require a human defensive field battle and native retreat during --turns")
     parser.add_argument("--resume-save", type=Path, help="Stage a verified HD save for a resume build")
     parser.add_argument("--trace-footer", action="store_true", help="Record the first tooltip blits")
     parser.add_argument("--timeout", type=int, help="Seconds, 1..3600")
@@ -693,7 +927,8 @@ def main():
         resume_sha = file_sha(args.resume_save)
     script = commands(run, ranges, args.pan, args.turns, save_slot=args.save_slot,
                       trace_footer=args.trace_footer, resume_slot=meta["resume_slot"],
-                      conquest=args.until_conquest)
+                      conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
+                      castle=args.castle)
     rows = assets()
     verify_file(PROXY, PROXY_SHA)
     verify_file(CDB, CDB_SHA)
@@ -701,7 +936,9 @@ def main():
     pool_bytes = 0 if POOL.exists() else sum(r["bytes"] for r in rows if shared(r))
     # Include two indexed frames plus PNG per view, loaded-byte evidence,
     # private cache/config, process logs, and headroom for in-game scratch.
-    budget = (192 * 1024**2 + 4 * PIXELS * len(requested_views(args.pan, args.turns))
+    count = (len(requested_views(args.pan, args.turns, args.navigate, args.castle))
+             + 3 * int(args.tactical) + int(args.castle))
+    budget = (192 * 1024**2 + 4 * PIXELS * count
               + sum(ranges.values()) + len(image) + sum(r["bytes"] for r in rows if not shared(r)))
     result = dict(stage=STAGE, candidate_sha256=args.sha256, parent_sha256=PARENT_SHA256,
                   resolution="1920x1080", seed=meta["seed"], manifest_sha256=manifest_sha,
@@ -711,11 +948,15 @@ def main():
                   preflight=reserve(pool_bytes + budget), run=str(run), pan=args.pan,
                   turns=args.turns, save_slot=args.save_slot, trace_footer=args.trace_footer,
                   resume_slot=meta["resume_slot"], resume_sha256=resume_sha,
-                  until_conquest=args.until_conquest,
+                  until_conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
+                  castle=args.castle,
                   execute=args.execute, timed_out=False,
                   timeout_seconds=args.timeout or (1800 if args.turns == 50 else 180),
                   mode="private desktop, x86 CDB, non-presenting proxy, MAP.PAL preview",
-                  input=("debugger-forced end turn, banner and warning acknowledgement, "
+                  input=("map dispatcher after panel exclusion, substituted coordinate, button and escape reads"
+                         if args.castle else "debugger-invoked reveal with substituted minimap button and coordinate register reads"
+                         if args.navigate else "debugger-selected end turns, defensive field command and native retreat callbacks"
+                         if args.tactical else "debugger-forced end turn, banner and warning acknowledgement, "
                          "proposal rejection and automatic battle selection"
                          if args.turns else "debugger-invoked reveal and camera redraws"
                          if args.pan else "ordinary entry with acquisition bypass"),
