@@ -32,6 +32,14 @@ preferences carry over.
 | 800×600 | Stable Classic layout |
 | Other supported custom sizes | Experimental Framed layout |
 
+For a custom size, enter even numbers for both dimensions. Width can range
+from 800 to 3840 pixels and height from 600 to 2160. The game centers native
+640×480 panels on whole pixels. A size such as 1918×1078 can leave partial
+tiles along the right or bottom edge. The launcher checks the size and the
+patch recipe. Custom sizes remain experimental and require maps at least
+as large as the full tile grid. Use the 1920×1080 preset for the latest
+castle and tactical battle changes.
+
 Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`
 overrides the saved size for the command. Use `--list-resolutions` to see

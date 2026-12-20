@@ -457,10 +457,12 @@ def test_legacy_missing_patch_resolution_is_800_only(fixture: Path) -> None:
 
 def test_bad_bounds_fail(fixture: Path) -> None:
     manifest = good_manifest()
-    manifest["custom_bounds"] = {"min": [640, 480], "max": [3840, 2160]}
     args = make_good_fixture(fixture, manifest)
-    guard = resolution_manifest_guard.build_guard(args)
-    assert not guard["checks"]["custom_bounds_sane"]["passed"], guard
+    for bounds in ({"min": [640, 480], "max": [3840, 2160]}, {"min": [800, 600], "max": [4096, 2160]},
+                   {"min": [801, 600], "max": [3840, 2160]}, False, {}, None):
+        write_json(fixture / args.manifest, manifest | {"custom_bounds": bounds})
+        guard = resolution_manifest_guard.build_guard(args)
+        assert not guard["checks"]["custom_bounds_sane"]["passed"], guard
 
 
 def test_bad_key_fails(fixture: Path) -> None:

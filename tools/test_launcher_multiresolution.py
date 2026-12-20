@@ -98,6 +98,22 @@ class ProfileRegistryTests(unittest.TestCase):
             with self.subTest(bounds=bounds), self.assertRaises(presets.ManifestError):
                 presets.validate_manifest(self.manifest | {"custom_bounds": bounds})
 
+    def test_bad_custom_bounds_do_not_enable_the_entire_range(self):
+        for bounds in (None, {}, [], False, "", {"min": [800, 600], "max": [3840, 2159]}):
+            with self.subTest(bounds=bounds), self.assertRaisesRegex(presets.ManifestError, "custom_bounds"):
+                presets.validate_custom_resolution(1918, 1078, self.manifest | {"custom_bounds": bounds})
+        del self.manifest["custom_bounds"]
+        with self.assertRaisesRegex(presets.ManifestError, "custom_bounds"):
+            presets.validate_manifest(self.manifest)
+        self.assertEqual(presets.custom_bounds({"schema": 1}), ((800, 600), (3840, 2160)))
+
+    def test_disabling_custom_sizes_preserves_hd_only_presets(self):
+        manifest = self.manifest | {"custom_allowed": False}
+        for size in ("800x600", "802x602", "1280x720", "1920x1080"):
+            with self.subTest(size=size):
+                self.assertEqual(presets.hd_resolution({"hd_resolution": size}, manifest), size)
+        self.assertEqual(presets.hd_resolution({"hd_resolution": "1918x1078"}, manifest), presets.HD_DEFAULT)
+
     def test_returned_evidence_is_not_mutable_registry_state(self):
         options = presets.load_options(self.manifest)
         options[0].evidence["normal_run"] = "different"
@@ -125,6 +141,49 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         with redirect_stdout(out), redirect_stderr(err):
             result = self.cli_module.main(list(arguments))
         return result, out.getvalue(), err.getvalue()
+
+    def test_generated_custom_plans_cover_every_even_tile_remainder(self):
+        # The odd multipliers permute all 32 possible even remainders.
+        sizes = [(800, 2160), (3840, 600), (802, 604), (3838, 2158), (1918, 1078), (1920, 1082)]
+        sizes.extend((64 * (13 + i * 17 % 47) + 2 * i, 32 + 64 * (9 + i * 7 % 24) + 2 * (i * 11 % 32))
+                     for i in range(32))
+        tails = [set(), set()]
+        for width, height in sizes:
+            key = f"{width}x{height}"
+            with self.subTest(size=key):
+                self.assertEqual(presets.hd_recipe(key), ("framed", None))
+                self.assertFalse(presets.validate_custom_resolution(width, height, self.manifest))
+                plan = presets.resolve_plan(renderer="framed", resolution=key, manifest=self.manifest)
+                self.assertEqual(plan, resolve_display_plan(renderer="framed", resolution=key))
+                self.assertEqual(plan.native_offset, ((width - 640) // 2, (height - 480) // 2))
+                self.assertEqual(plan.terrain, (32, 16, width - 33, height - 17))
+                for axis, pixels in enumerate((width - 64, height - 32)):
+                    count, tail = divmod(pixels, 64)
+                    tails[axis].add(tail)
+                    self.assertEqual(plan.full_tiles[axis], count)
+                    self.assertEqual(plan.coverage_tiles[axis], count + bool(tail))
+                    self.assertEqual(plan.partial_pixels[axis], tail)
+
+                cells = tuple((x, y, x + 63, y + 31) for y in (height - 80, height - 48)
+                              for x in (width - 224, width - 160, width - 96))
+                self.assertEqual(plan.action_cells, cells)
+                self.assertEqual(plan.minimap_right_anchor, width - 32)
+                minimap = (width - 246, 16, width - 33, 229)  # 214×214 on a 100×100 world.
+                start = plan.world_view(100, 100, -1, -1)
+                self.assertEqual(start.scroll, (0, 0))
+                self.assertEqual(start.tile_at(32, 16), (0, 0))
+                self.assertIsNone(start.tile_at(31, 16))
+                for left, top, right, bottom in (*cells, minimap):
+                    for x, y in ((left, top), (right, bottom)):
+                        self.assertIsNotNone(start.tile_at(x, y))
+                        self.assertIsNone(start.tile_at(x, y, excluded=(*cells, minimap)))
+                end = plan.world_view(100, 100, 999, 999)
+                self.assertEqual(end.scroll, tuple(100 - n for n in plan.full_tiles))
+                self.assertEqual(end.tile_at(width - 33, height - 17),
+                                 None if any(plan.partial_pixels) else (99, 99))
+                with self.assertRaisesRegex(DisplayPlanError, "world tiles"):
+                    plan.world_view(1, 1).require_world_rendering()
+        self.assertEqual(tails, [set(range(0, 64, 2))] * 2)
 
     def test_profile_plans_use_independent_geometry_and_preserve_paths(self):
         kwargs = dict(resolution="1366x768", clash_dir=self.root / "game", candidates_root=self.root / "candidates")
