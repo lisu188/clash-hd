@@ -141,7 +141,10 @@ def _pan_check(step, identity, context, parent, seed, pinned):
         if key == "canonical_probe":
             probe = data
     sources = session["producer_source_hashes"]
-    if producer == soak.PRODUCER_V2:
+    if producer == soak.PRODUCER_MUTED:
+        import completehd_muted as muted
+        inventory, composer = muted.SOURCES, muted.v2
+    elif producer == soak.PRODUCER_V2:
         import hd_multires_hidden_session_v2 as session_v2
         inventory, composer = session_v2.PRODUCER_SOURCES, session_v2
     else:
@@ -155,6 +158,8 @@ def _pan_check(step, identity, context, parent, seed, pinned):
     commands = composer.map_command_script(probe, identity, meta, route="map-pan", duration=duration,
         soak_template=(matrix.ROOT / session_tool.SOAK_TEMPLATE).read_bytes(), extra=extra,
         extra_template=session_tool._extra_template(extra))
+    if producer == soak.PRODUCER_MUTED:
+        commands = muted.compose(probe, commands)
     path, issued = pinned(session["launch_artifacts"]["session_commands"], run, "pan commands", maximum=64 << 20)
     if path != run / "session.cdb" or commands != issued:
         raise ValueError("pan session commands differ from the independently composed native probe")
