@@ -96,6 +96,41 @@ sparse castle garrisons. The routine at `0043EB50` scans all 12 positions
 independently. The reader now preserves gaps in garrisons and still rejects
 gaps in field armies. Repeating the entire run passed the save gate.
 
+### Minimap, castle and field battle
+
+The [transition record](../../reports/world200-transitions-20261220.json)
+uses the same stage, display, private desktop and software proxy as the
+skirmishes. These runs exercise native game code with debugger substitutions.
+They do not use the system cursor or send Windows input.
+
+| Candidate and run | Reproduction options for `tools/world200_surface.py` | Native observation |
+| --- | --- | --- |
+| `ae9479b77d18/minimap01` | `--navigate` | A diagnostic reveal followed by minimap coordinate and button reads reached (85,92) and all four camera extremes. Four outside clicks kept the center view. The center and southeast back surfaces matched `pan02` byte for byte. |
+| `ae9479b77d18/castle03` | `--castle` | After the panel exclusion check the map dispatcher accepted the visible castle at (43,30). The overview opened, acknowledged Escape and restored the day-1 map at (29,22). |
+| `2268e954a0a7/battle02` | `--turns 2 --resume-save <day34-save> --tactical` | The day-35 attack reached a human-controlled 16x7 field at scroll (0,0). The retreat callback, confirmation, results and release ran before the day-36 return at (29,22). |
+
+Use the full candidate SHA with `--sha256`, a new `--run` name and
+`--execute` for a private run. The battle needs the matching slot-10 resume
+build and local day-34 `3.chdsav`. Combat timing can vary. Run
+`python -B tools/audit_world200_surface.py <run-folder> --tear` to recheck
+the initial image, command and log digests, native event order, camera,
+capture digests, palette conversion, frame and controls. The strict CLI
+reports a nonzero exit for any map border mismatch on either surface.
+The map back surfaces matched all four edges, footer and six action cells.
+All map primary surfaces matched the footer and cells. The primary cursor
+covered the usual top and left samples during navigation and 137 left samples
+after the castle. Both returned battle surfaces matched every map check.
+
+The 640x480 castle surface sits at (640,300) on the 1920x1080 primary.
+All four outside edges were black. The two samples differed by 33 pixels
+inside a small courtyard region. On the tactical field, all four edges were
+painted and the five lower-right controls matched. The upper-right reference
+differed by 158 pixels. The confirmation overlay changed the controls again.
+These modal observations do not use the ordinary map action-bar test.
+Earlier `battle01`, `castle01` and `castle02` diagnostics are retained locally.
+They exposed a fixed field-width assumption, a sign-extended sentinel read
+and an attempted full-display read of a castle-local surface, respectively.
+
 ## Implemented source components
 
 - `src/world200/model.py`: explicit column/row coordinates and separate terrain,
