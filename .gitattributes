@@ -656,3 +656,20 @@
 /tools/test_world200_native_storage.py text eol=lf
 /tools/world200_native_storage_cpu.py text eol=lf
 /tools/test_world200_native_storage_cpu.py text eol=lf
+# World200 receipts hash the sources shipped in the launcher byte for byte.
+/src/world200/__init__.py text eol=lf
+/src/world200/candidate.py text eol=lf
+/src/world200/generator.py text eol=lf
+/src/world200/live_slots.py text eol=lf
+/src/world200/model.py text eol=lf
+/src/world200/native_audit.py text eol=lf
+/src/world200/native_costs.py text eol=lf
+/src/world200/native_draw.py text eol=lf
+/src/world200/native_memory.py text eol=lf
+/src/world200/native_neighbors.py text eol=lf
+/src/world200/native_planes.py text eol=lf
+/src/world200/native_routes.py text eol=lf
+/src/world200/native_start.py text eol=lf
+/src/world200/patch_plan.py text eol=lf
+/src/world200/persistence.py text eol=lf
+/src/world200/publication.py text eol=lf

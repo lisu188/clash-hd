@@ -2,10 +2,18 @@
 
 ## Current status
 
-**The larger world cannot run in Clash95 yet.** The source components below
-are implemented and covered by synthetic tests. There is no world200 patch
-candidate, native scenario initializer, launcher selection, or runtime acceptance.
-The existing native 100-tile guards and protected stable stage remain intact.
+**Experimental, 1920x1080 only.** A separate validation build starts a
+200x200 generated adventure map, supports long orders, plays native AI turns
+and resumes private HD saves. The protected stable stage, retail campaigns
+and their 100-tile limits are unchanged. See the [hidden test results](#hidden-skirmishes-on-20-december-2026).
+
+Use the [launcher skirmish dialog](LAUNCHER.md#play-on-a-200--200-map) or
+`--world-mode large200`. Inspect with `--describe-plan` or `--dry-run` and
+build without a launch using `--prepare`. The launcher verifies the original,
+the exact Complete HD parent and the generated patch records. It uses a fresh
+working directory per session. Static archives can share read-only cached
+copies. All writable files, including the native slots, stay private.
+The launcher waits for the process to exit before collecting completed slots.
 
 The agreed first playable release is Complete HD 1920x1080, a generated
 200x200 world, one human versus one AI, connected land, balanced starts,
@@ -13,6 +21,196 @@ native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
 `src/patcher/battle_hd_complete_army.py` (`543240de...`).
+
+## Native World200 integration
+
+The `complete-hd-army-1920x1080-world200-validation` successor uses the
+game's own allocation and lifetime. The fixed 586398-byte prefix and the
+500 army constructors retain their original offsets. The one allocation
+grows to 0x550000 bytes. After the fixed records, native X-major terrain
+starts at +0x90000 (2800 bytes per column), occupancy at +0x120000 (400),
+traps at +0x134000 (200), and fog at +0x13E000 (25 per column, 5000 per
+player). The route region begins at +0x150000. The file and Python formats
+remain independent. The separately allocated row-major bank fixtures below
+remain useful reference implementations and are outside this native route.
+
+`src/world200/patch_plan.py` requires the exact parent SHA-256, verifies
+site preimages, rejects overlaps and split pointers, and rebuilds HIGHLOW
+entries for two separate RX and RW sections. Full local edit records include
+the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
+these local manifests or the generated images.
+
+Run the following with the exact local 543240de parent and the isolated
+CPU dependencies to exercise the installed edits in memory.
+
+```powershell
+python -B tools/test_world200_native_memory.py --parent $parent
+python -B tools/test_world200_native_costs.py --parent $parent
+```
+
+The allocation case models the allocator return. It runs the actual game
+constructors, expanded reset and player initialization at two image bases.
+The movement case runs the native profile and cost callback across 40000
+cells at both bases with selected bridge, trap, occupancy and visibility
+fixtures. Without a local parent the commands run their source checks only.
+Those fixtures cover allocation and movement costs. The
+[movement implementation](WORLD200_MOVEMENT.md) covers native search,
+army handoff and placement bounds.
+
+## Hidden skirmishes on 20 December 2026
+
+The local evidence root is `C:\ClashTests\world200-20261220`. Each row identifies
+a SHA-256 prefix, run folder and debugger log digest prefix. The full image
+digests and measured outcomes are in the [verification record](../../reports/world200-skirmish-20261220.json).
+Keep the original, manifests, CDB logs, private saves and all captures local.
+
+| Candidate and run | Seed | Result | Log SHA-256 prefix |
+| --- | ---: | --- | --- |
+| `ae9479b77d18/pan02` | 13 | Revealed the human view for inspection. Camera origins (85,92) and (171,184) crossed the old boundary and reached tile (199,199). | `8299f8fc9189b3d3` |
+| `2268e954a0a7/mid02` | 13 | Resumed day 34 with two AI orders. Native field combat on day 35, human return and save on day 36. | `fffbd4b0b105c222` |
+| `ae9479b77d18/conquest01` | 13 | Day 44 AI conquest. The native elimination check deactivated the last human. The game set defeat 1, victory 0 and took the free-game cleanup path. | `c991d8168eb881d0` |
+| `fac4289104b0/stress02` | 2390 | Fifty consecutive AI turns, five automatic fights including a siege, 51 human map frames, final save in slot 3. | `333bcb6313163916` |
+| `4f0ed9daa3b9/resume51` | 2390 | Reopened the day-51 save through private slot 10 and saved to slot 4. All four planes, FAC, seed and both orders matched. | `bdfd0e746a83c83f` |
+
+The 1920x1080 runs used x86 CDB on a private desktop with the non-presenting
+DirectDraw test proxy. Each verified 4,037,632 bytes at the initial breakpoint.
+The harness bypasses device acquisition. It can set the human end-turn flag,
+acknowledge a turn banner and castle warning, decline a proposal and choose
+automatic combat. The native AI chooses its actions. The seed fixes the
+generated map. Random events and combat can differ between runs.
+
+On the inspected map back surfaces all four structural bands, the 324x15
+footer and six lower-right cells matched their original local sprites. The far
+view paints 24 clipped ground rows below the last complete tile without making
+world Y=200 selectable. The first primary frame includes the software cursor,
+covering 190 top and 75 left samples. The returned stress frame matched on
+both surfaces. These are software-surface observations. Visible composition,
+physical input and stable promotion remain unverified.
+
+Two negative cases remain useful. The earlier day-34 recording
+`ae9479b77d18/day34` wrote a valid slot but failed the event sequence check
+because a debugger command continued early. The producer now continues once
+at the end of the branch. Its independent saved data supplied the successful
+`mid02` replay. The first `fac4289104b0/stress01` reached day 51 and exposed
+sparse castle garrisons. The routine at `0043EB50` scans all 12 positions
+independently. The reader now preserves gaps in garrisons and still rejects
+gaps in field armies. Repeating the entire run passed the save gate.
+
+### Minimap, castle and field battle
+
+The [transition record](../../reports/world200-transitions-20261220.json)
+uses the same stage, display, private desktop and software proxy as the
+skirmishes. These runs exercise native game code with debugger substitutions.
+They do not use the system cursor or send Windows input.
+
+| Candidate and run | Reproduction options for `tools/world200_surface.py` | Native observation |
+| --- | --- | --- |
+| `ae9479b77d18/minimap01` | `--navigate` | A diagnostic reveal followed by minimap coordinate and button reads reached (85,92) and all four camera extremes. Four outside clicks kept the center view. The center and southeast back surfaces matched `pan02` byte for byte. |
+| `ae9479b77d18/castle03` | `--castle` | After the panel exclusion check the map dispatcher accepted the visible castle at (43,30). The overview opened, acknowledged Escape and restored the day-1 map at (29,22). |
+| `2268e954a0a7/battle02` | `--turns 2 --resume-save <day34-save> --tactical` | The day-35 attack reached a human-controlled 16x7 field at scroll (0,0). The retreat callback, confirmation, results and release ran before the day-36 return at (29,22). |
+
+Use the full candidate SHA with `--sha256`, a new `--run` name and
+`--execute` for a private run. The battle needs the matching slot-10 resume
+build and local day-34 `3.chdsav`. Combat timing can vary. Run
+`python -B tools/audit_world200_surface.py <run-folder> --tear` to recheck
+the initial image, command and log digests, native event order, camera,
+capture digests, palette conversion, frame and controls. The strict CLI
+reports a nonzero exit for any map border mismatch on either surface.
+The map back surfaces matched all four edges, footer and six action cells.
+All map primary surfaces matched the footer and cells. The primary cursor
+covered the usual top and left samples during navigation and 137 left samples
+after the castle. Both returned battle surfaces matched every map check.
+
+The 640x480 castle surface sits at (640,300) on the 1920x1080 primary.
+All four outside edges were black. The two samples differed by 33 pixels
+inside a small courtyard region. On the tactical field, all four edges were
+painted and the five lower-right controls matched. The upper-right reference
+differed by 158 pixels. The confirmation overlay changed the controls again.
+These modal observations do not use the ordinary map action-bar test.
+Earlier `battle01`, `castle01` and `castle02` diagnostics are retained locally.
+They exposed a fixed field-width assumption, a sign-extended sentinel read
+and an attempted full-display read of a castle-local surface, respectively.
+
+### Human-side exploration under ordinary fog
+
+The [scout receipts](../../reports/world200-scout-20261220.json) cover two
+private sessions at the same stage, display and proxy. Use `--scout` with
+`--turns` for the starting mounted unit in army slot zero. At each human
+turn the debugger substitutes minimap and map reads, dispatches two orders
+and signals end of turn. The game selects the unit, checks visibility, plans,
+accepts a second click, spends movement points and updates the minimap.
+There is no reveal, camera write or unit relocation. Replaying a fixed
+itinerary can fail if a unit blocks the next tile or the scout is lost.
+
+| Candidate and run | Extra arguments | Native result |
+| --- | --- | --- |
+| `ae9479b77d18/scout05` | `--scout --turns 18 --save-slot 3 --timeout 150` | From (43,32), crossed X=99 on day 15 and Y=99 on day 17. All 36 orders reached their destination. The day-19 save recorded (113,104), camera (98,95), and 720 revealed tiles. |
+| `2268e954a0a7/scout06` | `--scout --turns 2 --resume-save <scout05/3.chdsav> --save-slot 4` | Reopened the exact day-19 save. Four more orders reached (119,112) on day 21. Camera (104,103), 786 revealed tiles. |
+
+The returned day-19 back surface and the new process's initial back surface
+matched byte for byte. The primary samples differed at 525 pixels around
+the cursor. Every map back surface matched the four frame bands, footer and
+six action cells. Both displayed returns also passed on the primary. During
+route preview the primary matched all six cells but differed from the bare
+footer by 1,523 pixels, with 134 top and 147 left border mismatches. The
+returned back-surface tear ratios were 1.008 and 1.020. Physical clicks and
+visible wrapper presentation still need separate evidence.
+
+The reader compares the HD save to its private native slot. It checks the
+saved turn, camera, scout ownership, empty movement queue, final occupancy
+and exploration of every ordered tile. Keep the earlier diagnostic runs.
+In `scout01` the debugger substituted a point during the end-turn poll.
+`scout03` read the owner and adjacent direction together. `scout04` counted
+a hover outside the command interval. The current probe restricts register
+substitution to the active order and reads the one-byte owner.
+
+### Long human return order and reload
+
+The [return receipts](../../reports/world200-home-20261220.json) cover
+the slot-10 resume image `2268e954a0a7` with normal fog. Each run uses
+`--return-home --resume-save <source>`. The probe selects the scout, pans
+the minimap to its original tile just below the castle and clicks the
+destination. A second click confirms a new order. On later turns a single
+click on the same destination continues the stored order. A fresh plan is
+forbidden while the existing queue is active. The turn budget stops early
+only on arrival. The AI continues to play during these runs.
+
+| Run | Source and options | Result |
+| --- | --- | --- |
+| `home02` | `scout05/3.chdsav --turns 3 --save-slot 5` | Planned once at (113,104) for (43,32). On day 22 the scout was at (97,85) with 29 steps left toward (68,56), generation 37. |
+| `home04` | `home02/5.chdsav --turns 7 --save-slot 6` | The reload matched the day-22 map back surface byte for byte. It continued the exact 29-step queue and destination. On day 27 the final two steps led into a new segment. Day 29 saved 16 steps toward (43,32) in the native queue alone. |
+| `home05` | `scout07/3.chdsav --turns 16 --save-slot 7` | Departure on day 16 from (101,92). The scout arrived at (43,32) on day 26 after 11 confirmations. The day-27 save had the correct occupant and a cleared queue. |
+
+`scout07` used seed 13 and 15 outward turns. The longer `home03`
+diagnostic lost the expected scout state after a day-34 battle. The earlier
+`home01` checker confused the descriptor's owner with its mode. Keep both
+diagnostics. These runs verified native movement separately from the map
+preview. The initial renderer on this candidate matched **0 of 281** local
+destination-cross pixels on both surfaces in the three successful routes.
+All map back surfaces passed the frame, footer and six-cell comparison.
+The primary cursor and preview footer differences remain visible to the
+strict audit. See `tools/world200_home.py` for the event contract.
+
+### Destination cross after the renderer correction
+
+The same seed-13 resume recipe with the `004184E9` painter hook produced
+`c86bdf1a789955e2a960182a43a414cbd3b7e1e853171629bd45ba9598eb9afe`.
+The 763 edits replayed from the pinned parent. Both private desktop runs
+checked 4,037,632 bytes and used the same proxy, stage, resolution, device
+bypass, inputs and source saves as the return tests above.
+
+| Run and log SHA-256 prefix | Compared with | Preview result on both surfaces |
+| --- | --- | --- |
+| `home06` · `b307f30e65b0ba07` | `home02` | 281/281 destination pixels at (43,32). Exactly 281 pixels changed in the whole preview. |
+| `home07` · `03fbec930fa08ceb` | `home04` | 281/281 on the restored order. Another 46 pixels differed inside the castle at inclusive bounds (986,476)–(997,488). |
+
+Both returns matched their respective control frames byte for byte, on
+both surfaces. The logged actions, four saved world planes, FAC and route
+books matched as well. This comparison excludes runtime handles in the
+fixed record. The back surfaces passed all four edges, footer and six action
+buttons. The primary cursor and preview footer differences remain unchanged.
+The `home06` preview tear advisory was clear (ratio 1.012). No physical or
+visible evidence is claimed.
 
 ## Implemented source components
 
@@ -67,13 +265,20 @@ and 12 garrison units per building. The parent recipe is
   Hidden armies still occupy their tiles, type-three buildings occupy one tile,
   and defeated participants can leave traps and empty type-zero buildings.
   Player zero remains human and player one remains AI, including after defeat.
-  The game adapter must
-  reconstruct process-local handles and timers. File replacement is staged and
-  flushed; ordinary `.dat` paths are rejected. The intended launcher save root
-  is `%LOCALAPPDATA%\ClashHD\saves\world200\`, not the original save folder.
-
-The HD container is a source contract, not an installed save/load feature.
-No generated native-state image is manufactured from guessed defaults.
+  The game adapter reconstructs process-local handles and timers. File
+  replacement is staged and flushed. Ordinary `.dat` paths are rejected.
+  The launcher save root is `%LOCALAPPDATA%\ClashHD\saves\world200\`.
+- `src/world200/live_slots.py` stages slots 0 through 10 in an isolated
+  working folder and collects completed saves. A v3 save includes 8,192
+  bytes of native route state. A v2 save is translated on entry. Reopening
+  and saving can replace the 16-byte name and rebuild per-process handles
+  at army byte 721 and building byte 463.
+- `src/world200/candidate.py` replays the original-to-parent byte records,
+  verifies all World200 edits, reconstructs the parent from the manifest
+  and checks the entry mode and seed against the actual image. The
+  94-source parent inventory was refreshed after the in-memory issuer
+  change at `dcdce48a`. A full local rebuild matched the 2,093,056-byte
+  `543240de` parent and its original probe digest.
 
 ## Coordinate and format revision 2
 
@@ -335,7 +540,9 @@ consumer is accepted by the inventory.
 
 There is no single shared native map accessor. Expanding one dimension check
 or import loop would leave direct accesses addressing other game records.
-Native integration must cover these dependencies before a launcher option:
+The initial integration checklist below describes the unmodified parent.
+The dedicated build uses a checked direct new-game entry and a private
+save loader. Retail file import and campaign scripts remain outside it.
 
 1. Storage ownership, initialization and cleanup beginning at `004011A0`;
    retain existing fixed-record offsets and own expanded arrays separately.
@@ -348,9 +555,8 @@ Native integration must cover these dependencies before a launcher option:
    `0040D330`; install the scale-one contract consistently.
 5. Save/load at `004443E0` and `00444490`, rules/handle reconstruction, isolated
    save routing, and transactional live-state replacement.
-6. Only then add the planned `--world-mode large200`, seed/resume controls and
-   GUI selection, package the exact candidate/probe/source closure, and execute
-   hidden runtime acceptance. Keep `--map-size` inspection-only.
+6. Bind the launcher selection to the exact candidate, probe and source
+   closure. Keep `--map-size` inspection-only.
 
 Each native edit must verify input SHA and old bytes, record VA/RVA/file offset,
 and belong to a distinct validation-stage successor. Original-backed CPU
@@ -449,13 +655,17 @@ matrix. Their public OS-call fixtures enforce argument/stack contracts and
 failure/reentry behavior without an original game image. The original-backed
 storage/reset command remains a separate local check with modeled OS services.
 
-Outstanding native acceptance includes initial visibility, ordinary movement
-and AI beyond tile 99, far-edge buildings and combat, minimap input, castle and
-battle returns, save/reload mid-route, one full skirmish through victory and a
-separate 50-turn AI stress scenario. Inspect all four frame edges and six map
-action cells. Hidden results do not establish physical input or visible
-composition; visible sessions and stable promotion retain their own approval
-and evidence requirements.
+The hidden skirmishes above cover the AI playing across tile 99, automatic
+combat, a resumed game with pending orders, an AI conquest and a separate
+50-turn stress scenario. The launcher reproduced both the seed-13 new game
+and day-51 seed-2390 resume image digests from the original executable.
+Private slot 10 matched the day-51 snapshot, including both pending orders.
+These prepare-only checks did not start a visible game.
+
+Track human movement and conquest, far-edge building operations, minimap
+interaction, castle and tactical battle returns separately. Inspect all four
+frame edges and six map action cells. Physical input, visible composition and
+stable promotion retain their own approval and evidence requirements.
 
 
 ## Supplemental direct-call inventory — 14 December 2026

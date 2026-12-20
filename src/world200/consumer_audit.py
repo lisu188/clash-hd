@@ -21,7 +21,9 @@ from src.world200.native_audit import authenticate_original, audit_original, dec
 SCHEMA = "clash95_world200_consumer_review_v1"
 ROOT = Path(__file__).resolve().parents[2]
 PARENT_CANDIDATE_SHA256 = "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065"
-PARENT_SOURCE_CLOSURE_SHA256 = "1aba1a8a15f56c076f5e1e8caddbea3b0232cf846a55e67b7c4575b73cae7961"
+# The private issuer now reuses compiled code by exact input bytes and path.
+# All 94 source identities here use the repository's recorded line endings.
+PARENT_SOURCE_CLOSURE_SHA256 = "4fd9ee412e52203c92d9df062733de0d80ea28d3d5ce2a7b8de550aa7f0c52b2"
 DOMAINS = frozenset(("lifetime", "terrain", "occupancy", "traps", "visibility",
                      "pathfinding", "minimap", "persistence", "input", "rendering"))
 

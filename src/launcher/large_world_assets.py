@@ -1,0 +1,119 @@
+"""Stage the user's own World200 resources in a private working directory."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+
+from src.world200 import publication
+
+# These are the data archives used by the local skirmish, including the
+# native battle and end-of-game movies. No executable, save, map directory,
+# debugger, injection component or arbitrary game-folder file is imported.
+ARCHIVES = tuple("AVI/" + name + ".AVI" for name in (
+    "ATAK_ZAM", "ATAK_ZAS", "BATTLE", "CHLOP", "CRE_AN", "INT_A", "INT_CLSA",
+    "KON_POR1", "KOP_BUD", "LOGO", "P_POSLA", "SW_CHS", "SW_POG", "UKRYCIE",
+    "UWIEZIC", "WPAD_PUL", "ZAKL_PUL", "ZARAZA", "ZCIECIE", "ZNISZCZE", "ZWY01", "ZWY02",
+)) + tuple("DATA/" + name for name in (
+    "GFX3.RES", "INFOANG.RES", "INFOPOL.RES", "IS.RES", "MAPS.RES", "MISINFOA.RES",
+    "MISWAVA.RES", "MUSIC.RES", "mainmap1.wav", "mainmap2.wav", "mainmap3.wav",
+    "maximum.res", "minimum.res", "normal.res",
+))
+PRIVATE = ("CLASH.CFG", "STRATEG/CLASH.DAT", "STRATEG/PRIOR", "default.rec", "options.cfg")
+CACHE_NAME = re.compile(r"[a-z0-9]{7,8}\.s32", re.ASCII | re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class Resource:
+    name: str
+    size: int
+    sha256: str
+
+    def pool_file(self, pool: Path) -> Path:
+        # The digest binds both the archive name's directory and its content.
+        return pool / self.sha256 / self.name
+
+
+def measure(root: Path, name: str) -> Resource:
+    path = root / name
+    publication._plain(path)
+    if not path.is_file():
+        raise ValueError(f"Missing game resource {path}")
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+            size += len(chunk)
+    return Resource(name, size, digest.hexdigest())
+
+
+def inventory(game: Path, wrapper: str) -> tuple[Resource, ...]:
+    cache = game / "GFX" / "CACHE"
+    publication._plain(cache)
+    names = list(ARCHIVES + PRIVATE + (wrapper,))
+    if cache.is_dir():
+        names.extend("GFX/CACHE/" + item.name for item in sorted(cache.iterdir())
+                     if CACHE_NAME.fullmatch(item.name))
+    return tuple(measure(game, name) for name in names)
+
+
+def _cached(row: Resource, pool: Path, game: Path) -> bool:
+    cached = row.pool_file(pool)
+    publication._plain(cached)
+    if not cached.exists():
+        return False
+    if (not cached.is_file() or cached.samefile(game / row.name)
+            or cached.stat().st_mode & stat.S_IWRITE
+            or measure(pool / row.sha256, row.name) != row):
+        raise ValueError(f"World200 archive cache failed verification. Left untouched at {cached}")
+    return True
+
+
+def required(rows: tuple[Resource, ...], pool: Path, game: Path) -> int:
+    return sum(row.size for row in rows
+               if row.name not in ARCHIVES or not _cached(row, pool, game))
+
+
+def _copy(source: Path, destination: Path, row: Resource) -> None:
+    target = destination / row.name
+    publication._plain(source / row.name)
+    publication._plain(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with (source / row.name).open("rb") as stream, target.open("xb") as out:
+        shutil.copyfileobj(stream, out, length=1024 * 1024)
+    if measure(destination, row.name) != row:
+        raise ValueError(f"Resource changed during preparation of {target}")
+
+
+def deploy(rows: tuple[Resource, ...], pool: Path, game: Path, run: Path) -> None:
+    """Copy writable files. Hardlink only verified, read-only launcher archives."""
+    for name in ("save", "GFX/CACHE", "DATA", "AVI"):
+        (run / name).mkdir(parents=True)
+    for row in rows:
+        if row.name not in ARCHIVES:
+            _copy(game, run, row)
+            continue
+        cached = row.pool_file(pool)
+        if not _cached(row, pool, game):
+            _copy(game, pool / row.sha256, row)
+            cached.chmod(stat.S_IREAD)
+        target = run / row.name
+        publication._plain(target)
+        if not _cached(row, pool, game):
+            raise ValueError(f"Missing World200 archive {cached}")
+        try:
+            os.link(cached, target)
+        except OSError:
+            # NTFS can exhaust the per-file hard link count. A private copy is
+            # still safe if the volume has enough room for both copies.
+            publication.reserve(run, row.size + 128 * 1024**2)
+            _copy(pool / row.sha256, run, row)
+            target.chmod(stat.S_IREAD)
+        if target.samefile(game / row.name):
+            raise ValueError(f"World200 session must never link to the game installation: {target}")

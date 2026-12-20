@@ -1,0 +1,141 @@
+{
+  "schema": "clash95_world200_hidden_scout_v1",
+  "stage": "complete-hd-army-1920x1080-world200-validation",
+  "display": [
+    1920,
+    1080
+  ],
+  "tiles": [
+    200,
+    200
+  ],
+  "parent_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+  "launch": "private desktop / x86 CDB / non-presenting DirectDraw software proxy",
+  "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+  "physical_input_verified": false,
+  "visible_approval": false,
+  "stable_promotion": false,
+  "runs": [
+    {
+      "run": "scout05",
+      "candidate_sha256": "ae9479b77d184a165bd2aa5f81696d4822b631d715786442464c2d5776f8dcff",
+      "seed": 13,
+      "resume_slot": null,
+      "resume_sha256": null,
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "15364e5e085109765b4c14acdb8ab768ee79d6302d1cc16ddfb6d7943c2399c7",
+      "command_sha256": "0bce34e85ecf89e23452476efcdbcddc1b6ce1f1e84f34bae92b32cbe4bc9bb6",
+      "producer_sha256": "6d916cca0cf29bfe8b5a5f700866dedf15c6f3c691650b1b89702ae2518698f6",
+      "receipt_sha256": "b76003f671eeaf8fed289f3b898a25012c38219de08997d7ad714c00ad31b909",
+      "loaded_bytes": 4037632,
+      "first_day": 1,
+      "last_day": 19,
+      "ai_returns": 18,
+      "first_camera": [
+        29,
+        22
+      ],
+      "final_save": {
+        "sha256": "28bfa60cafe798404e904c69ed30a7a5e58e30367b5bb772ebc778cb2e69abf8",
+        "day": 19,
+        "camera": [
+          98,
+          95
+        ],
+        "explored": 720,
+        "scout": [
+          113,
+          104
+        ],
+        "orders": 36
+      },
+      "start_back_sha256": "5bcd8439df28b4f1769849cd03634442eb16b1601401f11ec6cd3c279c661dca",
+      "returned_back_sha256": "cc28a5d2b6e238465fbd4afbb6b8c34efaf9d6db6eecb6bf8b7a42232fb9ec53",
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "modal_metrics": {}
+    },
+    {
+      "run": "scout06",
+      "candidate_sha256": "2268e954a0a764a07a6996f5ec3f2017059a559c111ebc16dd269250bb25e57e",
+      "seed": 13,
+      "resume_slot": 10,
+      "resume_sha256": "28bfa60cafe798404e904c69ed30a7a5e58e30367b5bb772ebc778cb2e69abf8",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "f19760a1bb171ef6ce8b967af90b7a4247c232364359cf808d4094ed241ea649",
+      "command_sha256": "96ac09e814082e49e0eb91beae4bc60dae52760339470a9f3fb3fcddc03ace63",
+      "producer_sha256": "6d916cca0cf29bfe8b5a5f700866dedf15c6f3c691650b1b89702ae2518698f6",
+      "receipt_sha256": "98cb146d1bb0b1b84764660ffa614d3a1e42e78afd8a71e5fe0d349a6c07e104",
+      "loaded_bytes": 4037632,
+      "first_day": 19,
+      "last_day": 21,
+      "ai_returns": 2,
+      "first_camera": [
+        98,
+        95
+      ],
+      "final_save": {
+        "sha256": "0e172a1db5bd8a133b325bb491a90755d7d44089ea12a28095eda45a296e34ea",
+        "day": 21,
+        "camera": [
+          104,
+          103
+        ],
+        "explored": 786,
+        "scout": [
+          119,
+          112
+        ],
+        "orders": 4
+      },
+      "start_back_sha256": "cc28a5d2b6e238465fbd4afbb6b8c34efaf9d6db6eecb6bf8b7a42232fb9ec53",
+      "returned_back_sha256": "d51da4429a697c1708577573bbc2fc282b9b8b09085c1f4fb6b62b080b2b8bc6",
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "modal_metrics": {}
+    }
+  ]
+}

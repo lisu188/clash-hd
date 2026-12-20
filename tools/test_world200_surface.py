@@ -1,0 +1,382 @@
+#!/usr/bin/env python3
+"""Source-only checks for World200 hidden capture. No game, debugger or asset access."""
+
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+
+import world200_surface as surface
+
+
+def frame(day, left=12, top=18):
+    return (f"FRAME player=0 day={day} x={left} y={top} owner=0000ad40 "
+            "battle=0 width=200 height=200")
+
+
+def synthetic(*, pan=False, turns=0, day=1):
+    events = ["BASE 10200000", "INITIAL_SNAPSHOT", "BYPASS_MOUSE", "BYPASS_KEYBOARD",
+              "RULES_READY", "MAP_SETUP", "ENTER_SCENARIO", "SCAN_MAP", "MINIMAP",
+              "SEED_FACTS", "CENTER_VIEW", "PLAY", frame(day), "VIEW start"]
+    if pan:
+        events.extend(("REVEAL_HUMAN", frame(day), frame(day, 85, 92), "VIEW crossing",
+                       frame(day, 171, 184), "VIEW far"))
+    if turns:
+        for i in range(day, day + turns + int(day == 0)):
+            events.extend((f"END_TURN player=0 day={i}", f"ADVANCE player=0 day={i}",
+                           f"NEXT player=1 day={i}"))
+            if i:
+                events.extend((f"AI_CALL player=1 day={i}", f"AI_RETURN player=1 day={i}"))
+            events.extend((f"ADVANCE player=1 day={i}", "BANNER_ACK", f"NEXT player=0 day={i+1}",
+                           frame(i + 1)))
+        events.append("VIEW returned")
+    return "\n".join(f"W200_{line}" for line in [*events, "DONE"])
+
+
+class TestWorld200Surface(unittest.TestCase):
+    def commands(self, pan=False, turns=0):
+        return surface.commands(Path("C:/private/entry-01"), {0: 1024, 0x17000: 0x21600},
+                                pan, turns).decode("ascii")
+
+    def test_preflight_has_no_input_or_turn_shortcut(self):
+        script = self.commands()
+        self.assertIn("poi(@$peb+8)", script)
+        self.assertLess(script.index("initial-00017000.bin (@$t19+0x17000) L?21600"),
+                        script.index("bp ("))
+        self.assertIn("W200_VIEW start", script)
+        for word in ("REVEAL_HUMAN", "END_TURN", "1202fc 1", "r eip=@$t19+0xaa60",
+                     "SendInput", "PostMessage", "W200_VIEW returned"):
+            self.assertNotIn(word, script)
+        with self.assertRaises(ValueError):
+            surface.commands(Path("C:/private/name;bad"), {0: 1024})
+
+    def test_routes_are_separate_and_bounded(self):
+        pan, stress = self.commands(pan=True), self.commands(turns=50)
+        self.assertIn("W200_REVEAL_HUMAN", pan)
+        self.assertIn("0n171; ed @$t18+222ec 0n184", pan)
+        self.assertNotIn("W200_END_TURN", pan)
+        self.assertIn("ed @$t19+1202fc 1", stress)
+        self.assertNotIn("W200_REVEAL_HUMAN", stress)
+        self.assertNotIn("r eip=@$t19+0xaa60", stress)
+        self.assertEqual(stress.count("W200_VIEW "), 2)
+        with self.assertRaises(ValueError):
+            self.commands(pan=True, turns=1)
+
+    def test_reserve_and_ranges(self):
+        self.assertEqual(surface.capacity(125, 1000, 24)["free"], 125)
+        with self.assertRaises(ValueError):
+            surface.capacity(125, 1000, 25)
+
+        def ranges(*parts):
+            rows = [dict(rva=start, bytes=count) for start, count in parts]
+            return surface.checked_ranges(dict(probe_contract=dict(checked_ranges=rows)), 8192)
+
+        self.assertEqual(ranges((0, 32), (4096, 4096)), {0: 32, 4096: 4096})
+        for invalid in [(), ((0, 0),), ((-1, 2),), ((3, 5),), ((0, 32), (31, 100)),
+                        ((0, 8193),), ((0, True),), ((0, 5), (0, 5))]:
+            with self.assertRaises(ValueError):
+                ranges(*invalid)
+
+    def test_scout_needs_actual_selection_orders_visibility_and_spent_points(self):
+        script = surface.commands(Path("C:/private/run"), {0: 1024}, turns=1,
+                                  save_slot=3, scout=True).decode("ascii")
+        for forbidden in ("REVEAL_HUMAN", "ed @$t18+222e8", "ed @$t18+222ec",
+                          "ed @$t1 ", "ed @$t19+111b58", "SendInput", "PostMessage"):
+            self.assertNotIn(forbidden, script)
+        self.assertIn("by(@$t1+4)!=0", script)
+        self.assertIn(".if ((@$t0>=2) & (@$t0<=4))", script)
+        for options in ({}, dict(turns=50, conquest=True), dict(turns=2, tactical=True)):
+            with self.assertRaises(ValueError):
+                surface.commands(Path("C:/private/run"), {0: 1024}, scout=True, **options)
+        orders = (
+            "SCOUT_CENTER 99 97 85 89 -1", "SCOUT_SEEN 99 97 -1", "SCOUT_PICK",
+            "SCOUT_SEEN 99 99 -1", "SCOUT_PLAN 99 97 99 99", "VIEW ordered",
+            "SCOUT_SEEN 99 99 -1", "SCOUT_CONFIRM 99 97 36", "SCOUT_ARRIVE 99 99 32 0",
+            "SCOUT_SEEN 101 101 -1", "SCOUT_PLAN 99 99 101 101", "SCOUT_SEEN 101 101 -1",
+            "SCOUT_CONFIRM 99 99 32", "SCOUT_ARRIVE 101 101 28 0",
+        )
+        log = synthetic(turns=1).replace("W200_END_TURN", "".join(
+            "W200_" + line + "\n" for line in orders) + "W200_END_TURN")
+        result = surface.observations(log, False, 1, scout=True)
+        self.assertEqual(result["scout_orders"][-1]["to"], [101, 101])
+        for bad in (log.replace("W200_SCOUT_PICK\n", ""), log.replace("97 -1\n", "97 0\n"),
+                    log.replace("101 28 0", "101 32 0"), log.replace("101 28 0", "101 28 1"),
+                    log.replace("101 28 0", "102 28 0"), log.replace("99 99 32 0", "99 99 30 0")):
+            with self.assertRaises(ValueError):
+                surface.observations(bad, False, 1, scout=True)
+
+    def test_saved_scout_needs_matching_camera_owner_occupancy_and_fog(self):
+        from types import SimpleNamespace
+        import audit_world200_surface as audit
+        from src.world200.model import WorldBuffers, WorldLayout
+        from src.world200.persistence import ARMY_BASE
+
+        layout = WorldLayout()
+        occupancy = bytearray(b"\xff" * layout.occupancy_size)
+        fog = bytearray(layout.visibility_size)
+        for x, y in ((99, 101), (101, 103)):
+            address, mask = layout.visibility_address(0, x, y)
+            fog[address] |= mask
+        struct.pack_into("<H", occupancy, layout.occupancy_offset(101, 103), 0)
+        state = bytearray(ARMY_BASE + 725)
+        struct.pack_into("<II", state, 0x222E8, 85, 94)
+        struct.pack_into("<H", state, 0x222F6, 19)
+        struct.pack_into("<HHBB", state, ARMY_BASE, 101, 103, 0, 3)
+        route = dict(frames=[[19, 85, 94]], scout_orders=[dict(start=[99, 101], to=[101, 103])])
+
+        def verify():
+            world = WorldBuffers(layout, bytes(560000), bytes(occupancy), bytes(40000), bytes(fog))
+            return audit.saved_position(SimpleNamespace(native_state=bytes(state), world=world), route)
+
+        self.assertEqual(verify(), dict(day=19, camera=[85, 94], explored=2, scout=[101, 103], orders=1))
+        for blob, offset in ((state, 0x222E8), (state, 0x222F6), (state, ARMY_BASE + 4),
+                             (state, ARMY_BASE + 316), (occupancy, layout.occupancy_offset(101, 103))):
+            blob[offset] ^= 1
+            with self.assertRaises(ValueError):
+                verify()
+            blob[offset] ^= 1
+        fog[address] ^= mask
+        with self.assertRaises(ValueError):
+            verify()
+
+    def test_return_binding_and_transfer_to_the_last_native_queue(self):
+        import world200_home
+        route = (
+            "HOME_CENTER 108 105 94 97 -1 0", "HOME_SEEN 108 105 -1", "HOME_PICK",
+            "HOME_AIM 50 50 36 42 0", "HOME_SEEN 50 50 -1", "HOME_PLAN 108 105 50 50",
+            "VIEW ordered", "HOME_SEEN 50 50 -1",
+            "HOME_CONFIRM 108 105 36 48 1 0 50 50 60 57 3 60 57",
+            "HOME_ADVANCE 102 99 0 42 1 0 50 50 60 57 3 60 57",
+        )
+        orders = []
+        world200_home.order(list(route), 1, orders)
+        self.assertEqual(orders[0]["remaining"], 42)
+        self.assertEqual(orders[0]["goal"], [50, 50])
+        for field in (1, 2, 4, 5, 6, 8, 10, 11):
+            events = list(route)
+            tokens = events[-2].split()
+            tokens[field] = "255"
+            events[-2] = " ".join(tokens)
+            with self.assertRaises(ValueError):
+                world200_home.order(events, 1, [])
+        transfer = [
+            "HOME_CENTER 62 59 48 51 0 2", "HOME_AIM 50 50 36 42 0", "VIEW ordered",
+            "HOME_SEEN 50 50 -1", "HOME_CONFIRM 62 59 36 2 1 0 50 50 60 57 3 60 57",
+            "HOME_ADVANCE 56 53 4 6 0 0 0 0 0 0 0 50 50",
+        ]
+        resumed = []
+        world200_home.order(transfer.copy(), 8, resumed)
+        self.assertFalse(resumed[0]["planned"])
+        self.assertEqual(resumed[0]["after_generation"], 0)
+        with self.assertRaises(ValueError):
+            world200_home.order(transfer[:-1] + [transfer[-1][:-2] + '51'], 8, [])
+        finish = [
+            "HOME_CENTER 56 53 42 45 0 6", "HOME_AIM 50 50 36 42 0", "HOME_SEEN 50 50 -1",
+            "HOME_CONFIRM 56 53 36 6 0 0 0 0 0 0 0 50 50",
+            "HOME_ADVANCE 50 50 8 0 0 0 0 0 0 0 0 50 50",
+        ]
+        world200_home.order(finish.copy(), 9, resumed)
+        self.assertEqual(resumed[-1]["remaining"], 0)
+        self.assertEqual(resumed[-1]["to"], [50, 50])
+
+    def test_return_commands_need_a_resumed_human_turn(self):
+        run = Path("C:/private/run")
+        for options in (dict(turns=3, scout=True), dict(turns=1, resume_slot=10),
+                        dict(turns=0, scout=True, resume_slot=10)):
+            with self.assertRaises(ValueError):
+                surface.commands(run, {0: 1024}, home=True, **options)
+        script = surface.commands(run, {0: 1024}, turns=12, scout=True, home=True,
+                                  resume_slot=10, save_slot=6).decode("ascii")
+        for name in ("HOME_CENTER", "HOME_PICK", "HOME_PLAN", "HOME_CONFIRM", "HOME_ADVANCE"):
+            self.assertIn("W200_" + name, script)
+        for forbidden in ("REVEAL_HUMAN", "ed @$t18+222e8", "ed @$t18+150000", "ed @$t1 ",
+                          "ed @$t19+111b58", "SendInput", "PostMessage"):
+            self.assertNotIn(forbidden, script)
+
+    def test_return_marker_must_match_one_whole_destination_sprite(self):
+        from unittest.mock import patch
+        import audit_world200_surface as audit
+        import hd_layout_asset_composition as art
+
+        def glyph(_, index):
+            return art.Sprite(64, 64, tuple([index] * 281 + [None] * (4096 - 281)))
+
+        raw = bytearray(surface.PIXELS)
+        with patch("modal_primary_surface_audit.resource_member", return_value=b"fixture"), \
+                patch.object(art, "decode_sprite", side_effect=glyph):
+            self.assertFalse(audit.destination_cross(raw, b"")["exact"])
+            for index in (64, 129):
+                points = art.sprite_pixels(glyph(None, index), 928, 528)
+                for x, y in points:
+                    raw[y*1920+x] = index
+                self.assertTrue(audit.destination_cross(raw, b"")["exact"])
+                raw[528*1920+928] = 193-index  # Opposite version at one pixel.
+                self.assertFalse(audit.destination_cross(raw, b"")["exact"])
+
+    def test_exact_four_bands_centered_footer_and_six_cells(self):
+        import audit_world200_surface as audit
+        from hd_layout_asset_composition import Sprite
+
+        footer = Sprite(324, 15, (12,) * (324 * 15))
+        borders = audit.frame.NativeFrame((11,) * (640 * 480), footer, "", "", 0, 0)
+        sprites = {i: Sprite(64, 32, (100 + i,) * 2048) for i in range(12)}
+        sprites[14] = Sprite(64, 32, (None,) * 2048)
+        raw = bytearray([11]) * (1920 * 1080)
+        for y in range(1065, 1080):
+            start = y * 1920 + 798
+            raw[start:start + 324] = bytes([12]) * 324
+        for i in range(6):
+            for y in range(32):
+                start = (1000 + i // 3 * 32 + y) * 1920 + 1696 + i % 3 * 64
+                raw[start:start + 64] = bytes([100 + 2 * i]) * 64
+        result = audit.inspect_pixels(raw, sprites, borders)
+        self.assertTrue(result["all_six_cells_exact"] and result["frame_with_footer_exact"])
+        for x, y in ((800, 0), (0, 700), (1919, 100), (1600, 1079), (798, 1065), (1887, 1063)):
+            raw[y * 1920 + x] = 0
+        result = audit.inspect_pixels(raw, sprites, borders)
+        self.assertEqual({k: v["mismatches"] for k, v in result["bands"].items()},
+                         dict(top=1, bottom=1, left=1, right=1))
+        self.assertFalse(result["footer"]["exact"])
+        self.assertEqual([cell["mismatches"] for cell in result["action_bar"]], [0, 0, 0, 0, 0, 1])
+
+    def test_south_strip_excludes_border_and_controls(self):
+        import audit_world200_surface as audit
+
+        raw = bytearray([1]) * (1920 * 1080)
+        # A uniformly hidden strip is valid. Ignore adjacent HUD samples.
+        for x, y in ((31, 1040), (32, 1039), (1696, 1063), (1695, 1064)):
+            raw[y * 1920 + x] = 3
+        self.assertEqual(audit.measure_south_strip(raw), dict(
+            rect=[32, 1040, 1695, 1063], pixels=39936, palette_indices=1,
+            index_one_pixels=39936, differences_from_last_row=0))
+        raw[1040 * 1920 + 32] = raw[976 * 1920 + 32] = 2
+        raw[1063 * 1920 + 1695] = 3
+        strip = audit.measure_south_strip(raw)
+        self.assertEqual(strip["palette_indices"], 3)
+        self.assertEqual(strip["index_one_pixels"], 39934)
+        self.assertEqual(strip["differences_from_last_row"], 1)
+        with self.assertRaises(ValueError):
+            audit.measure_south_strip(raw[:-1])
+
+    def test_pan_observation(self):
+        log = synthetic(pan=True)
+        self.assertEqual(surface.observations(log, True, 0)["frames"][-1], (1, 171, 184))
+        for bad in ("owner=0000ad40", "W200_REVEAL_HUMAN", "x=85", "x=171", "height=200",
+                    "W200_INITIAL_SNAPSHOT", "W200_SEED_FACTS", "W200_SCAN_MAP",
+                    "W200_PLAY", "W200_DONE", "battle=0"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                surface.observations(log.replace(bad, "missing"), True, 0)
+
+    def test_minimap_route_uses_native_reader_and_checks_all_four_frame_pixels(self):
+        body = surface.commands(Path("C:/private/minimap"), {0: 1024}, navigate=True)
+        for edit in (b"ed @$t18+222e8", b"ed @$t18+222ec", b"ed @$t19+144cfc", b"ed @$t19+144d00"):
+            self.assertNotIn(edit, body)
+        self.assertIn(b"+0xdc1f", body)
+        self.assertIn(b"+0xdc74", body)
+        with self.assertRaises(ValueError):
+            surface.commands(Path("C:/private/minimap"), {0: 1024}, navigate=True, save_slot=3)
+        moves = [("REVEAL_HUMAN", frame(1))]
+        for xy, camera, label in (
+                ("85 92", (85, 92), "crossing"), ("-1 15", (85, 92), None),
+                ("200 15", (85, 92), None), ("35 -1", (85, 92), None), ("35 200", (85, 92), None),
+                ("0 0", (0, 0), "northwest"), ("199 0", (171, 0), "northeast"),
+                ("0 199", (0, 184), "southwest"), ("199 199", (171, 184), "far")):
+            step = ("MAP_POINT " + xy, frame(1, *camera))
+            moves.append(step + ("VIEW " + label,) if label else step)
+        body = "\n".join("W200_" + line for step in moves for line in step)
+        log = synthetic().replace("W200_DONE", body + "\nW200_DONE")
+        route = surface.observations(log, False, 0, navigate=True)
+        self.assertEqual(len(route["frames"]), 11)
+        for malformed in (log.replace("x=85", "x=86"), log.replace("y=184", "y=183"),
+                          log.replace("MAP_POINT 35 -1", "MAP_POINT 35 1")):
+            with self.assertRaises(ValueError):
+                surface.observations(malformed, False, 0, navigate=True)
+
+    def test_castle_requires_tile_selection_overview_and_same_camera_on_return(self):
+        body = surface.commands(Path("C:/private/castle"), {0: 1024}, castle=True)
+        self.assertIn(b"@$t19+84a0", body)
+        self.assertIn(b"/castle.indexed8 @$t16 L?4b000", body)
+        self.assertIn(b"/castle-primary.indexed8 poi(@$t17+5c) L?1fa400", body)
+        self.assertNotIn(b"r eip=@$t19+22180", body)
+        for conflict in (dict(turns=1), dict(navigate=True), dict(resume_slot=10), dict(save_slot=0)):
+            with self.assertRaises(ValueError):
+                surface.commands(Path("C:/private/castle"), {0: 1024}, castle=True, **conflict)
+        steps = (*surface.CASTLE_EVENTS, frame(1), "VIEW returned", "DONE")
+        log = synthetic().replace("W200_DONE", "\n".join("W200_" + line for line in steps))
+        route = surface.observations(log, False, 0, castle=True)
+        self.assertTrue(route["castle_return"])
+        for bad in (log.replace("CASTLE_ESCAPE", "CASTLE_OVERVIEW"),
+                    log.replace("W200_CASTLE_SEEN", ""), log.replace("x=12", "x=13", 1)):
+            with self.assertRaises(ValueError):
+                surface.observations(bad, False, 0, castle=True)
+
+    def test_castle_center_and_outer_pixels_are_separate_from_map_cells(self):
+        import audit_world200_surface as audit
+        scene = bytearray(1920 * 1080)
+        scene[300*1920+640] = scene[779*1920+1279] = 9
+        scene[2*1920] = 2
+        scene[-1] = 2
+        data = audit.castle_metrics(bytes(640 * 480), scene)
+        self.assertEqual(data["different_pixels"], 2)
+        self.assertEqual(data["outside_nonzero"], 2)
+        self.assertEqual(data["difference_bounds"], [0, 0, 640, 480])
+        self.assertEqual(data["outer_edge_nonzero"], dict(top=0, bottom=1, left=1, right=1))
+        with self.assertRaises(ValueError):
+            audit.castle_metrics(bytes(640 * 480), scene[:-1])
+
+    def test_field_dimensions_come_from_the_loaded_terrain(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "arena-header.bin"
+            for size in (1, 16, 20):
+                header = bytearray(0x330)
+                if size < 20:
+                    struct.pack_into("<h", header, size * 40, -1)
+                struct.pack_into("<4I", header, 0x320, 7, size, 0, 0)
+                path.write_bytes(header)
+                self.assertEqual(surface.arena_size(root)["columns"], size)
+                for bad in ((7, 0, 0, 0), (7, size + 1, 0, 0), (6, size, 0, 0), (7, size, 0, 1)):
+                    struct.pack_into("<4I", header, 0x320, *bad)
+                    path.write_bytes(header)
+                    with self.assertRaises(ValueError):
+                        surface.arena_size(root)
+
+    def test_tactical_battle_requires_real_field_ownership_and_the_full_return(self):
+        body = surface.commands(Path("C:/private/field"), {0: 1024}, turns=2, tactical=True)
+        self.assertIn(b"@$t19+2d560", body)
+        self.assertIn(b"@$t19+2dab0", body)
+        self.assertNotIn(b"ed @$t18+22313", body)
+        with self.assertRaises(ValueError):
+            surface.commands(Path("C:/private/field"), {0: 1024}, tactical=True)
+        plain = synthetic(turns=2, day=34)
+        seq = "\n".join(f"W200_TACTICAL_{step}" for step in surface.TACTICAL_EVENTS)
+        anchor = "W200_AI_CALL player=1 day=35"
+        log = plain.replace(anchor, anchor + "\n" + seq)
+        route = surface.observations(log, False, 2, tactical=True)
+        self.assertEqual(tuple(route["tactical"]), surface.TACTICAL_EVENTS)
+        for bad in (plain, log.replace("TACTICAL_RETREAT", "TACTICAL_YES"),
+                    log.replace("W200_TACTICAL_RELEASE", ""), plain.replace(anchor, seq + "\n" + anchor)):
+            with self.assertRaises(ValueError):
+                surface.observations(bad, False, 2, tactical=True)
+        with self.assertRaises(ValueError):
+            surface.observations(log, False, 2)
+
+    def test_human_ai_round_trip_includes_every_day(self):
+        for day in (0, 1, 33):
+            for turns in (1, 50):
+                log = synthetic(day=day, turns=turns)
+                observed = surface.observations(log, False, turns)
+                self.assertEqual(observed["ai_returns"], turns)
+                self.assertEqual(observed["end_turns"], turns + int(day == 0))
+                self.assertEqual(observed["frames"][-1][0], day + turns + int(day == 0))
+        log = synthetic(day=1, turns=50)
+        for malformed in (log.replace("W200_AI_RETURN player=1 day=23", ""),
+                          log.replace("W200_NEXT player=1 day=32", "W200_NEXT player=0 day=32"),
+                          log.replace("W200_DONE", "W200_AV\nW200_DONE"),
+                          log.replace("W200_VIEW returned", "W200_VIEW start")):
+            with self.assertRaises(ValueError):
+                surface.observations(malformed, False, 50)
+
+
+if __name__ == "__main__":
+    unittest.main()
