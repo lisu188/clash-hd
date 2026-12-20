@@ -34,6 +34,77 @@ def synthetic(*, pan=False, turns=0, day=1):
 
 
 class TestWorld200Surface(unittest.TestCase):
+    def test_in_game_restore_requires_exact_planes_and_queue_before_and_after(self):
+        menu = surface.world200_menu
+        slot = menu.LABEL.ljust(menu.SLOT_BYTES, b"\0")
+        live = bytes(menu.STATE_BYTES)
+        changed = bytearray(live)
+        known = menu.compare_states(slot, live, live, live)
+        self.assertEqual(known, dict(plane_bytes=1291398, route_bytes=8192, army_records=500))
+        for offset in [start + n - 1 for start, n in menu.PLANES] + [menu.STATE_BYTES - 1]:
+            changed[offset] = 1
+            with self.assertRaises(ValueError):
+                menu.compare_states(slot, live, changed, live)
+            changed[offset] = 0
+        changed[menu.BUILDING_BASE-4] = 1  # runtime handle after relinking
+        menu.compare_states(slot, live, live, changed)
+        for offset in (menu.ROUTES, menu.ARMY_BASE+316, menu.BUILDING_BASE-5):
+            changed[offset] = 1
+            with self.assertRaises(ValueError):
+                menu.compare_states(slot, changed, live, live)
+            with self.assertRaises(ValueError):
+                menu.compare_states(slot, live, live, changed)
+            changed[offset] = 0
+        with self.assertRaises(ValueError):
+            menu.compare_states(slot, live, live[:-1], live)
+
+    def test_dialog_only_changes_one_row_and_repeats_the_last_glyph(self):
+        import audit_world200_surface as audit
+
+        empty = bytes(surface.PIXELS)
+        typed = bytearray(empty)
+        for left, width, n in ((951, 10, 58), (961, 11, 64), (972, 11, 64)):
+            for i in range(n):
+                typed[(441 + i//width)*1920 + left + i%width] = 1
+        listed = typed.copy()
+        typed[457*1920+989] = 3
+        self.assertEqual(audit.menu_label(empty, typed, listed, 0)["changed_pixels"], [187, 186])
+        with self.assertRaises(ValueError):
+            audit.menu_label(empty, typed, listed, 1)
+        with self.assertRaises(ValueError):
+            audit.menu_label(empty, typed, empty, 0)
+        listed[441*1920+952] = 0
+        with self.assertRaises(ValueError):
+            audit.menu_label(empty, typed, listed, 0)
+
+    def test_native_save_and_reload_require_the_selected_row_label_and_both_play_calls(self):
+        run = Path("C:/private/run")
+        for slot in (0, 3, 9):
+            script = surface.commands(run, {0: 1024}, save_slot=slot, slot_menu=True).decode("ascii")
+            for forbidden in ("ed @$t18", "ed @$t19+143d", "eb @$t19", "r eip=@$t19+443e0",
+                              "r eip=@$t19+44490", "SendInput", "PostMessage"):
+                self.assertNotIn(forbidden, script)
+            self.assertIn(f"0n{451+22*slot}<<@cl", script)
+            self.assertIn("W200_MENU_TYPED", script)
+            self.assertIn("restore.state poi(@$t19+1202e4) L?152000; }; gc", script)
+            events = (
+                "MENU_SAVE", f"MENU_ROW 1 {slot}", "MENU_TYPED", "MENU_WRITE",
+                f"SAVED {slot}", "MENU_CLOSED", "MENU_REPAINT", "VIEW saved",
+                "MENU_LOAD", "MENU_NAMED", "MENU_HIGHLIGHT", f"MENU_ROW 0 {slot}", "MENU_FOUND",
+                "MENU_REQUEST", "MENU_LEAVE", f"LOAD_SLOT {slot}", "RESTORE",
+                "LOAD_FACTS", "PLAY", frame(1), "VIEW returned", "DONE",
+            )
+            log = synthetic().replace("W200_DONE", "\n".join("W200_" + line for line in events))
+            parsed = surface.observations(log, False, 0, save_slot=slot, slot_menu=True)
+            self.assertEqual(parsed["views"], ["start", "saved", "returned"])
+            for line in events:
+                with self.assertRaises(ValueError):
+                    surface.observations(log.replace("W200_" + line, "W200_WRONG", 1), False, 0,
+                                         save_slot=slot, slot_menu=True)
+        for options in ({}, dict(save_slot=10), dict(save_slot=0, turns=1), dict(save_slot=1, resume_slot=1)):
+            with self.assertRaises(ValueError):
+                surface.commands(run, {}, slot_menu=True, **options)
+
     def commands(self, pan=False, turns=0):
         return surface.commands(Path("C:/private/entry-01"), {0: 1024, 0x17000: 0x21600},
                                 pan, turns).decode("ascii")

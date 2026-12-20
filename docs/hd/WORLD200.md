@@ -115,6 +115,39 @@ Two diagonal woodland steps cost 16. The replay now checks each adjacent
 step, cumulative cost, destination, spent points, empty queue on arrival and
 visibility in the save. The earlier scout results below lack per-step logs.
 
+### In-game save and reload
+
+The [slot results](../../reports/world200-slots-20261220.json) cover the
+first and last rows of the ten-row selector. The hidden debugger calls
+the native Save and Load callbacks and substitutes button, coordinate and
+key reads. The game selects the row, converts the three scan codes into
+`200`, writes the slot and reads its name back before and after selection.
+The normal play loop handles the reload, including rules and army relinking.
+This tests the dialogs independently of physical input or launcher startup.
+
+Run `tools/world200_surface.py` with `--slot-menu --save-slot 0` on a new
+candidate or use `--slot-menu --save-slot 9 --resume-save <file.chdsav>`
+on the matching resume candidate. The existing private root, candidate
+SHA, unique run name and explicit `--execute` are still required.
+`tools/audit_world200_surface.py` checks the slot, both render surfaces
+and the label outlines. In both runs the restored fixed records, four
+map planes and pending orders matched the private slot byte for byte
+at 004444E9, before pointer relinking and animation. The full order table
+still matched on the returned map. The comparison of all 500 army records
+excludes only the four-byte runtime handle in each record.
+
+* `b3498d10d760/menu08` saved and reopened seed 13 on day 1 at (29,22).
+* `f1e38cea36fd/menu07` started from the day-22 `home08` save. It returned
+  to (87,74) with three pending orders, 849 explored tiles and the scout at
+  (100,81) still heading to (43,32). Its map pixels matched `home08`.
+
+The first probe stalled on the unsigned empty selection. A subsequent
+probe rejected the second rendering of the name. The current route requires
+the unselected draw and the highlighted draw separately. The six map and
+dialog back buffers in each run passed all border, footer and action-bar
+checks. The primary cursor covers 190 top and 75 left border pixels.
+Neither run establishes visible wrapper composition or a manual click.
+
 ## Hidden skirmishes on 20 December 2026
 
 The local evidence root is `C:\ClashTests\world200-20261220`. Each row identifies
