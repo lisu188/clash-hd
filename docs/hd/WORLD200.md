@@ -164,6 +164,33 @@ In `scout01` the debugger substituted a point during the end-turn poll.
 a hover outside the command interval. The current probe restricts register
 substitution to the active order and reads the one-byte owner.
 
+### Long human return order and reload
+
+The [return receipts](../../reports/world200-home-20261220.json) cover
+the slot-10 resume image `2268e954a0a7` with normal fog. Each run uses
+`--return-home --resume-save <source>`. The probe selects the scout, pans
+the minimap to its original tile just below the castle and clicks the
+destination. A second click confirms a new order. On later turns a single
+click on the same destination continues the stored order. A fresh plan is
+forbidden while the existing queue is active. The turn budget stops early
+only on arrival. The AI continues to play during these runs.
+
+| Run | Source and options | Result |
+| --- | --- | --- |
+| `home02` | `scout05/3.chdsav --turns 3 --save-slot 5` | Planned once at (113,104) for (43,32). On day 22 the scout was at (97,85) with 29 steps left toward (68,56), generation 37. |
+| `home04` | `home02/5.chdsav --turns 7 --save-slot 6` | The reload matched the day-22 map back surface byte for byte. It continued the exact 29-step queue and destination. On day 27 the final two steps led into a new segment. Day 29 saved 16 steps toward (43,32) in the native queue alone. |
+| `home05` | `scout07/3.chdsav --turns 16 --save-slot 7` | Departure on day 16 from (101,92). The scout arrived at (43,32) on day 26 after 11 confirmations. The day-27 save had the correct occupant and a cleared queue. |
+
+`scout07` used seed 13 and 15 outward turns. The longer `home03`
+diagnostic lost the expected scout state after a day-34 battle. The earlier
+`home01` checker confused the descriptor's owner with its mode. Keep both
+diagnostics. These runs verified native movement separately from the map
+preview. The initial renderer on this candidate matched **0 of 281** local
+destination-cross pixels on both surfaces in the three successful routes.
+All map back surfaces passed the frame, footer and six-cell comparison.
+The primary cursor and preview footer differences remain visible to the
+strict audit. See `tools/world200_home.py` for the event contract.
+
 ## Implemented source components
 
 - `src/world200/model.py`: explicit column/row coordinates and separate terrain,
