@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.world200 import live_slots as slots
+from src.world200 import landscape, live_slots as slots
 from src.world200 import persistence as saves
 from src.world200.native_routes import LEGACY_QUEUE, ROUTE_BYTES
 from src.world200.native_start import SLOT_BYTES
@@ -37,6 +37,21 @@ class LiveSlotTests(unittest.TestCase):
     def stage(self, snapshot=None, slot=3):
         slots.stage_slot(self.directory, slot, snapshot or self.legacy)
         return tuple(self.directory / f"{slot}.{ext}" for ext in ("bin", "fac", "ok"))
+
+    def test_revision_transport_uses_private_padding_only(self):
+        current = replace(self.legacy, generator_revision=landscape.REVISION)
+        before = slots._pack(self.legacy)
+        after = slots._pack(current)
+        self.assertEqual(after, before[:-4] + b"W2G3")
+        for data, item in ((after, current), (before, self.legacy)):
+            restored = slots._unpack(data, item.fac)
+            self.assertEqual(restored, slots._for_game(item))
+            self.assertEqual(restored.native_routes[-4:], bytes(4))
+            self.assertEqual(saves.decode_save(saves.encode_save(restored)), restored)
+        with self.assertRaisesRegex(ValueError, "padding"):
+            slots._unpack(after[:-4] + b"W2G4", current.fac)
+        with self.assertRaisesRegex(ValueError, "padding"):
+            saves.encode_save(replace(restored, native_routes=after[-ROUTE_BYTES:]))
 
     def test_sparse_garrison_preserves_slots_and_validates_every_survivor(self):
         state = bytearray(self.legacy.native_state)

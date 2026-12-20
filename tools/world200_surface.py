@@ -821,17 +821,18 @@ def arena_size(run):
     return dict(columns=columns, rows=rows, scroll=[left, top], header_sha256=digest(header))
 
 
-def saved_turn(run, slot, seed):
+def saved_turn(run, slot, seed, revision):
     from src.world200.live_slots import read_slot
     from src.world200.persistence import load_save, save_atomic
 
     snapshot = read_slot(run / "world200", slot)
     check(snapshot.label == slot_label(slot) and snapshot.seed == seed, "Saved turn identity changed")
+    check(snapshot.generator_revision == revision, "Saved turn generator revision changed")
     path = run / f"{slot}.chdsav"
     save_atomic(path, snapshot)
     check(load_save(path) == snapshot, "Saved turn did not round-trip exactly")
     return dict(slot=slot, path=str(path), sha256=file_sha(path), route_count=len(snapshot.routes),
-                bytes=path.stat().st_size)
+                generator_revision=revision, bytes=path.stat().st_size)
 
 
 def loaded_image(run, image, meta, ranges, log):
@@ -929,7 +930,8 @@ def session(run, result, image, meta, ranges, rows, script, args):
         from src.world200.persistence import load_save
 
         payload = load_save(args.resume_save)
-        check(file_sha(args.resume_save) == result["resume_sha256"] and payload.seed == meta["seed"],
+        check(file_sha(args.resume_save) == result["resume_sha256"] and payload.seed == meta["seed"]
+              and payload.generator_revision == result["generator_revision"],
               "Resume save differs from the preflight or candidate seed")
         stage_slot(run / "world200", meta["resume_slot"], payload)
     write(run / EXE, image)
@@ -988,7 +990,7 @@ def session(run, result, image, meta, ranges, rows, script, args):
                                        tactical=args.tactical, navigate=args.navigate, castle=args.castle,
                                        scout=args.scout, home=args.return_home))
     if args.save_slot is not None:
-        gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"]))
+        gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"], result["generator_revision"]))
     proxy_log = plain(run / "ddraw_surfdump_proxy.log").read_text(encoding="ascii", errors="replace")
     check("loaded present_enabled=0" in proxy_log and "present_enabled=1" not in proxy_log,
           "Missing non-presenting proxy confirmation")
@@ -1049,10 +1051,13 @@ def main():
     check((meta["resume_slot"] is None) == (args.resume_save is None),
           "Resume candidates require exactly one HD save, new games require none")
     resume_sha = None
+    revision = meta["generator_revision"]
     if args.resume_save:
         from src.world200.persistence import load_save
 
-        check(load_save(plain(args.resume_save)).seed == meta["seed"], "Mismatched World200 seed")
+        restored = load_save(plain(args.resume_save))
+        check(restored.seed == meta["seed"], "Mismatched World200 seed")
+        revision = restored.generator_revision
         resume_sha = file_sha(args.resume_save)
     script = commands(run, ranges, args.pan, args.turns, save_slot=args.save_slot,
                       trace_footer=args.trace_footer, resume_slot=meta["resume_slot"],
@@ -1076,7 +1081,7 @@ def main():
                   archive_pool=str(POOL), new_archive_bytes=pool_bytes, capture_budget=budget,
                   preflight=reserve(pool_bytes + budget), run=str(run), pan=args.pan,
                   turns=args.turns, save_slot=args.save_slot, trace_footer=args.trace_footer,
-                  resume_slot=meta["resume_slot"], resume_sha256=resume_sha,
+                  resume_slot=meta["resume_slot"], resume_sha256=resume_sha, generator_revision=revision,
                   until_conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
                   castle=args.castle, scout=args.scout, return_home=args.return_home,
                   home_producer_sha256=file_sha(Path(__file__).with_name("world200_home.py")) if args.return_home else None,

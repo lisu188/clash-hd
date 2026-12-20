@@ -54,7 +54,10 @@ class LocalCandidate(unittest.TestCase):
         cls.pe = inspect_pe(cls.image)
 
     def test_detached_and_embedded_selectors(self):
+        self.assertEqual(self.meta["generator_revision"], recipe.landscape.REVISION)
+        self.assertIn("src/world200/landscape.py", self.meta["source_hashes"])
         for k, bad in [("seed", 14), ("seed", True), ("world_size", [100, 100]),
+                       ("recipe_revision", recipe.LEGACY_REVISION), ("generator_revision", recipe.GENERATOR_REVISION),
                        ("resume_slot", 0), ("validation_stage_only", 1), ("runtime_verified", True),
                        ("manual_input_proof", True), ("promotion_ready", True),
                        ("source_hashes", {}), ("stage", "stable"), ("probe_contract", {})]:
@@ -68,6 +71,14 @@ class LocalCandidate(unittest.TestCase):
             recipe._identity(resumed, metadata | {"resume_slot": None})
         with self.assertRaises(ValueError):
             recipe.build_candidate(self.original, seed=13, parent_image=self.parent[:-1])
+
+    def test_v3_terrain_cannot_be_relabelled_as_an_older_seed_layout(self):
+        sources = self.meta["source_hashes"].copy()
+        del sources["src/world200/landscape.py"]
+        forged = dict(self.meta, recipe_revision=recipe.LEGACY_REVISION, source_hashes=sources,
+                      generator_revision=recipe.GENERATOR_REVISION)
+        with self.assertRaisesRegex(ValueError, "terrain differs"):
+            recipe._identity(self.image, forged)
 
     def test_manifest_binds_edits_and_both_appended_sections(self):
         edits = self.meta["stage_edits"]

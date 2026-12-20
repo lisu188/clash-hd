@@ -203,7 +203,7 @@ def _restored_order(run, result, route):
     return dict(position=[x, y], remaining=count, new_plan=first["planned"])
 
 
-def _saved_audit(run, result, route):
+def _saved_audit(run, result, route, meta):
     from src.world200.live_slots import read_slot
     from src.world200.persistence import load_save
 
@@ -213,6 +213,11 @@ def _saved_audit(run, result, route):
     surface.check(receipt["slot"] == slot and Path(receipt["path"]) == path, "Unexpected save receipt")
     surface.verify_file(path, receipt["sha256"], receipt["bytes"])
     snapshot = load_save(path)
+    revision = meta["generator_revision"] if result["resume_slot"] is None else result.get(
+        "generator_revision", meta["generator_revision"])
+    surface.check(snapshot.generator_revision == revision
+                  and receipt.get("generator_revision", revision) == revision,
+                  "Saved generator revision differs from the original session")
     surface.check(snapshot == read_slot(run / "world200", slot) and snapshot.seed == result["seed"]
                   and snapshot.label == surface.slot_label(slot) and len(snapshot.routes) == receipt["route_count"],
                   "Private native slot and collected save disagree")
@@ -273,7 +278,7 @@ def audit(run, test_tear):
         if result.get("return_home"):
             restored = _restored_order(run, result, verified)
         if result.get("save_slot") is not None:
-            saved = _saved_audit(run, result, verified)
+            saved = _saved_audit(run, result, verified, meta)
     minimum = surface.plain(run / "DATA/minimum.res").read_bytes()
     sprites, _ = buttons.load_sprites(minimum)
     palette = resource_member(minimum, "MAP.PAL")[8:]
