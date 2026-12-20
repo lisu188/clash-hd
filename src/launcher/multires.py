@@ -25,6 +25,11 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
+# Raw candidate JSON for the entry-footer build from the fixed checkout.
+# Keep the old 1080p directory intact when the source hashes or records change.
+# The path distinguishes bundles. Replay authenticates the full digest.
+ENTRY_FOOTER_METADATA_SHA256 = "bb20c0bee5de8682a5aa83adfeb2aabbe1a5a18a46d594d35b65ce88fc53aa03"
+
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
            "establish rendering, controls, save/load, endurance or release acceptance.")
 
@@ -93,7 +98,10 @@ def profile_layout(profile, stage=None):
             description += " Some AI turns can take several minutes while animating the map."
         if revision == BATTLE_COMPLETE_CENTER_REVISION:
             description += " The footer text can lose its background and the army meter can appear on the map."
-        return str(Path("battle") / revision), stage, description
+        directory = Path("battle") / revision
+        if revision == BATTLE_COMPLETE_ENTRY_FOOTER_REVISION:
+            directory /= "bundle-" + ENTRY_FOOTER_METADATA_SHA256[:16]
+        return str(directory), stage, description
     revision = multires_revision(profile, stage)
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 

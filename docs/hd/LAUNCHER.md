@@ -186,7 +186,9 @@ the default 1080p build can reconstruct the game directly
 from its verified patch records. It checks the original, source files,
 executable, metadata and debugger script before reuse. Missing files
 or an unrecognized metadata hash trigger a full build and comparison.
-Choose a new candidates folder to keep a different build intact.
+The current launcher prepares a separate copy when upgrading from the
+earlier 1080p package. Both launchers keep their own files. If a file
+inside the current folder differs, choose a new candidates folder.
 [Standalone launcher timings](../../reports/completehd-first-prepare-1080-20261215.json)
 · [First and repeat preparations](../../reports/completehd-launcher-repeat-1080-20261214.json)
 · [Earlier timings](../../reports/completehd-launcher-time-1080-20261212.json)
@@ -302,11 +304,13 @@ release eligibility; see [COMPLETE_HD_EVIDENCE.md](COMPLETE_HD_EVIDENCE.md).
 4. Starts the prepared candidate with the game installation as its working
    directory only on Play or the explicit CLI launch flags.
 
-Default output directories are separate:
+Each recipe uses its own folder. The default 1080p build includes the
+first 16 characters of its metadata hash in the path.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
-| Default 1080p and expanded battles | `battle\<revision>\<WxH>\` |
+| Default 1080p | `battle\<revision>\bundle-bb20c0bee5de8682\1920x1080\` |
+| Other expanded battles | `battle\<revision>\<WxH>\` |
 | HD repairs | `multires\<revision>\<profile>\<WxH>\` |
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |

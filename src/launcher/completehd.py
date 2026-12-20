@@ -177,8 +177,7 @@ def _json_bytes(value: dict[str, Any]) -> bytes:
 # This pin covers the *raw* candidate JSON including every patch record and
 # source hash. It lives outside the recipe to avoid hashing itself. A future
 # recipe, or another valid serialization, simply takes the full build path.
-_REPLAY_1080 = ("complete_hd_tactical_entry_footer_1080_v1",
-                "b70058ba5327b197d56f8cb54bf45169b59eafb60420a4a419bb673c8a962abd")
+_REPLAY_1080 = (multires.BATTLE_COMPLETE_ENTRY_FOOTER_REVISION, multires.ENTRY_FOOTER_METADATA_SHA256)
 
 
 def _recipe_1080(plan, revision):

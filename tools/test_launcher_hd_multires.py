@@ -320,6 +320,31 @@ class PreparedEntryFooterTests(unittest.TestCase):
                 with patch.object(sys, "frozen", False):
                     self.assertFalse(completehd._construct(self.plan, self.base, builder, self.revision))
 
+    def test_upgrade_keeps_the_older_deployment_separate(self):
+        older = self.plan.candidates_root / "battle" / self.revision / "1920x1080"
+        nested = "bundle-" + multires.ENTRY_FOOTER_METADATA_SHA256[:16]
+        self.assertEqual(self.plan.candidate_dir, older.parent / nested / older.name)
+        older.mkdir(parents=True)
+        other = older / self.details.name
+        other.write_bytes(b"earlier metadata")
+        plan = multires.plan_candidate(profile="completehd", stage=self.plan.stage, resolution="1920x1080",
+                                       clash_dir=self.plan.clash_dir, candidates_root=self.plan.candidates_root,
+                                       expected_base_sha=self.plan.expected_base_sha)
+        self.assertEqual(plan, self.plan)
+        self.assertTrue(completehd.ensure_candidate(plan)["reused"])
+        completehd.verify_launch(plan)
+        self.assertEqual(self.build.call_count, 1)
+        self.assertEqual(list(older.iterdir()), [other])
+        self.assertEqual(other.read_bytes(), b"earlier metadata")
+        redirected = replace(plan, candidate_dir=older, candidate_exe=older / self.exe.name,
+                             wrapper_target=older / plan.wrapper_target.name,
+                             dxcfg_target=older / plan.dxcfg_target.name,
+                             manifest_path=older / plan.manifest_path.name)
+        with self.assertRaises(core.LauncherError):
+            completehd.ensure_candidate(redirected)
+        self.assertEqual(list(older.iterdir()), [other])
+        self.assertEqual(other.read_bytes(), b"earlier metadata")
+
     def test_repeat_reconstructs_with_the_pinned_records(self):
         with completehd.preparation(self.plan):
             repeated = completehd.ensure_candidate(self.plan)
