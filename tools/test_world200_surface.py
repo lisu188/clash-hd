@@ -225,6 +225,24 @@ class TestWorld200Surface(unittest.TestCase):
                           "ed @$t19+111b58", "SendInput", "PostMessage"):
             self.assertNotIn(forbidden, script)
 
+    def test_idle_turn_requires_native_cost_comparison_and_matching_refusal(self):
+        import world200_home
+        route = ["HOME_CENTER 45 35 31 27 0 3", "HOME_AIM 43 32 29 24 0", "VIEW ordered",
+                 "HOME_SEEN 43 32 -1", "HOME_SHORT 0 0 5 5",
+                 "HOME_WAIT 45 35 0 3 0 0 0 0 0 0 0 43 32"]
+        orders = []
+        world200_home.order(route.copy(), 33, orders)
+        self.assertEqual(orders[0]["remaining"], 3)
+        self.assertEqual(orders[0]["next_step_cost"], 5)
+        self.assertEqual(orders[0]["start"], orders[0]["to"])
+        for marker in ("HOME_SHORT 0 0 5 6", "HOME_SHORT 0 5 5 5", "HOME_SHORT 1 0 5 5",
+                       "HOME_SHORT 0 1 5 5", "HOME_SHORT 0 0 0 0"):
+            with self.assertRaises(ValueError):
+                world200_home.order(route[:-2] + [marker, route[-1]], 33, [])
+        for bad in (route[:-1], route[:-2] + [route[-1]], route[:-1] + [route[-1].replace("0 3 ", "0 2 ")]):
+            with self.assertRaises(ValueError):
+                world200_home.order(bad, 33, [])
+
     def test_return_marker_must_match_one_whole_destination_sprite(self):
         from unittest.mock import patch
         import audit_world200_surface as audit
