@@ -66,6 +66,32 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## 1080p battle return on 2026-12-20
+
+Two muted hidden Windows runs of `40283216` used the same private
+encounter. The debugger selected the encounter and exercised both a
+disabled and an enabled command, Retreat and its confirmation. After
+the results, the game returned to the map and opened the castle school.
+In a separate run both sides used the native AI. After three turns the
+defender was gone, the original controllers were restored and play passed
+from player zero to player one. These are forced routes with a memory-only
+proxy. They do not establish physical input or a release pass.
+
+The field occupied (384, 316) through (1407, 763), centered beside
+the controls. The 640×480 school was centered on the entire display.
+The two runs placed their pointers in different locations. Comparing the
+live layers against the original artwork accounted for all five lower
+battle controls, both cursors and all six returned map commands.
+
+To compare the same 16×7 encounter locally, run
+`python -B tools/completehd_tactical_frames.py RETREAT AI MINIMUM.RES --columns 16`.
+Both directories must contain `battle-primary.indexed8`, `map-return.indexed8`,
+`map-return-natural-primary.indexed8` and `map-return-primary.indexed8`.
+The first also needs `battle.indexed8`. Use the original local control archive.
+This is a pixel comparison. It requires identical returned backings and
+different, non-overlapping cursor locations. It does not interpret combat
+outcomes or authenticate the process. See the [battle measurements](../../reports/completehd-tactical-return-1080-20261220.json).
+
 ## First 1080p map and consecutive turns on 2026-12-15
 
 The automatic 1080p selection prepares validation build `40283216`.
