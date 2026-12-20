@@ -26,7 +26,7 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
-from src.display_plan import is_battle_selection
+from src.display_plan import is_battle_selection, retail_fixes_stage
 
 
 STATUS_BADGES = {
@@ -345,6 +345,12 @@ class LauncherApp:
         components.grid(row=0, column=1, sticky="nsew")
         self.component_list = ttk.Label(components, wraplength=self._px(295), justify="left")
         self.component_list.pack(anchor="w")
+        if self.automatic:
+            self.retail_fixes_var = tk.BooleanVar(value=False)
+            self.retail_toggle = ttk.Checkbutton(
+                graphics, text="Gameplay and save fixes (1080p)",
+                variable=self.retail_fixes_var, command=self.refresh_display_plan)
+            self.retail_toggle.grid(row=4, column=0, columnspan=2, sticky="w", pady=(self._px(5), 0))
 
         view = ttk.LabelFrame(tab, text="Adventure map", padding=gap)
         view.grid(row=1, column=0, sticky="nsew", padx=(0, gap), pady=(gap, 0))
@@ -559,6 +565,8 @@ class LauncherApp:
                 hint = "Custom sizes use a framed map and the original battle screen."
         else:
             hint = "This session uses your command-line selection."
+        if plan.stage == retail_fixes_stage():
+            hint = "Experimental gameplay and save fixes are enabled for this session."
         self.display_hint.configure(text=hint)
         self.profile_label.configure(text=f"{title} at {plan.resolution.replace('x', ' × ')}   ·   {badge}")
         left, top, right, bottom = display.terrain
@@ -580,6 +588,8 @@ class LauncherApp:
         if not hasattr(self, "display_label"):
             return
         self.experimental_warned = False
+        if hasattr(self, "retail_toggle"):
+            self.retail_toggle.configure(state="disabled")
         if hasattr(self, "custom_row"):
             if self.resolution_var.get() == "custom":
                 self.custom_row.grid()
@@ -588,6 +598,8 @@ class LauncherApp:
         try:
             plan = self._selected_plan()
             renderer = plan.renderer
+            if hasattr(self, "retail_toggle") and plan.resolution == "1920x1080":
+                self.retail_toggle.configure(state="normal")
             display = core.display_for_plan(plan)
             info = presets.resolution_info(plan.resolution, renderer=renderer, stage=plan.stage, manifest=self.manifest)
             left, top, right, bottom = display.terrain
@@ -626,6 +638,8 @@ class LauncherApp:
         resolution = self._current_resolution_key()
         if self.automatic:
             renderer, stage = presets.hd_recipe(resolution)
+            if resolution == "1920x1080" and hasattr(self, "retail_fixes_var") and self.retail_fixes_var.get():
+                stage = retail_fixes_stage()
             self.profile_var.set(renderer)
         else:
             stage = self.explicit_stage

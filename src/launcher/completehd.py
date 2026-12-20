@@ -227,7 +227,7 @@ def _construct(plan, original, adapter, revision):
     if replay is not None:
         return replay
     if (getattr(sys, "frozen", False)
-            and _recipe_1080(plan, revision) is not None):
+            and (_recipe_1080(plan, revision) is not None or revision == multires.RETAIL_FIXES_REVISION)):
         import package_resources
         with package_resources.checking_1080_sources():
             return adapter.build_candidate(original, plan.resolution)

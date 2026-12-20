@@ -5,6 +5,16 @@ and starts it after an explicit Play action. [Development and verification](DEVE
 covers Python discovery and source-only checks; the [documentation index](README.md)
 links the implementation and evidence guides.
 
+## Optional gameplay and save fixes
+
+For standard maps at **1920×1080**, select **Gameplay and save fixes (1080p)**
+in the launcher for this session. Choose **Create HD exe** to prepare the
+separate experimental build, or **Play** to use it. The command-line
+equivalent for preparation is `python -B src/launcher/run.py --retail-fixes --prepare`.
+The box starts unchecked. Other sizes and the 200×200 skirmish use their
+existing recipes. Back up the entire save folder before testing. See the
+[fix list and save recovery notes](RETAIL_FIXES.md).
+
 ## One HD setup
 
 Open **ClashHDLauncher.exe** and press **Play**. The first launch selects

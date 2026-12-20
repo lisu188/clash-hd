@@ -671,3 +671,9 @@
 /src/world200/patch_plan.py text eol=lf
 /src/world200/persistence.py text eol=lf
 /src/world200/publication.py text eol=lf
+# Opt-in retail fixes are hashed as part of the launcher source inventory.
+/src/patcher/retail_combat.py text eol=lf
+/src/patcher/retail_economy.py text eol=lf
+/src/patcher/retail_fixes.py text eol=lf
+/src/patcher/retail_routes.py text eol=lf
+/src/patcher/retail_save.py text eol=lf

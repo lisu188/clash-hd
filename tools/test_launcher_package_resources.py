@@ -202,6 +202,8 @@ class PackageSelftestTests(unittest.TestCase):
             self.assertTrue(recorded["passed"])
             self.assertEqual(recorded["default_profile"], "completehd")
             self.assertEqual(recorded["default_resolution"], "1920x1080")
+            self.assertTrue(recorded["experimental_retail_fixes"]["passed"])
+            self.assertEqual(recorded["experimental_retail_fixes"]["stage"], run.retail_fixes_stage())
             self.assertEqual(recorded["default_stage"], run.battle_stage("completehd", "1920x1080"))
             self.assertEqual(recorded["classic_default_resolution"], "800x600")
             automatic = {row["resolution"]: row for row in recorded["automatic_recipes"]}

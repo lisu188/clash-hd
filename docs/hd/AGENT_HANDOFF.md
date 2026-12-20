@@ -2,6 +2,15 @@
 
 This file intentionally contains only source-level project state.
 
+## Standard-map retail fixes
+
+The [optional retail fixes](RETAIL_FIXES.md) extend the 1920×1080 Complete HD
+entry-footer build in a separate validation stage. Use `--retail-fixes` or
+the launcher checkbox. Normal HD, Classic and World200 are unchanged.
+The CPU checks cover gameplay and simulated file operations. A real Windows
+save and reload, a failed overwrite on a disposable slot, and in-game route
+and siege checks remain open. Keep the candidate experimental.
+
 ## World200 private validation on 2026-12-20
 
 The separate `complete-hd-army-1920x1080-world200-validation` stage starts

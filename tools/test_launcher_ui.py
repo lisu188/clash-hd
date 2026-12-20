@@ -243,6 +243,24 @@ class LauncherInteractionTests(unittest.TestCase):
         self.app.profile_var = SimpleNamespace(get=lambda: 'framed')
         self.app.automatic, self.app.explicit_stage = False, None
 
+    def test_retail_fixes_only_affect_the_selected_1080p_session(self):
+        self.use_folder_planner()
+        self.app.automatic = True
+        self.app.manifest = presets.load_manifest()
+        self.app.settings = dict(settings.DEFAULT_SETTINGS)
+        self.app.profile_var = Mock()
+        self.app.retail_fixes_var = Mock()
+        self.app.scaling_var = Mock()
+        for resolution, opt_in in [('1920x1080', True), ('1280x720', True), ('1920x1080', False)]:
+            self.app._current_resolution_key = Mock(return_value=resolution)
+            self.app.retail_fixes_var.get.return_value = opt_in
+            self.app._selected_plan()
+            profile, stage = presets.hd_recipe(resolution)
+            if opt_in and resolution == '1920x1080':
+                stage = gui.retail_fixes_stage()
+            self.app.profile_var.set.assert_called_with(profile)
+            self.assertEqual(self.backend.plan_candidate.call_args.kwargs['stage'], stage)
+
     def test_empty_folder_and_cancelled_browse_are_no_ops(self):
         self.app.game_dir_var = SimpleNamespace(get=lambda: '')
         self.app.candidates_dir_var = SimpleNamespace(get=lambda: 'C:/ClashTests')

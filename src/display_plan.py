@@ -36,6 +36,7 @@ BATTLE_COMPLETE_MAP_POINTER_REVISION = "complete_hd_tactical_map_pointer_1080_v1
 BATTLE_COMPLETE_SOUTH_REVISION = "complete_hd_tactical_south_frame_1080_v1"
 BATTLE_COMPLETE_FOCUS_REVISION = "complete_hd_tactical_map_focus_1080_v1"
 BATTLE_COMPLETE_ENTRY_FOOTER_REVISION = "complete_hd_tactical_entry_footer_1080_v1"
+RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v1"
 BATTLE_COMPLETE_WALK_BATCH_REVISION = "complete_hd_tactical_walk_batch_1080_v1"
 BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION = "complete_hd_tactical_briefing_footer_1080_v1"
 BATTLE_COMPLETE_MENU_BACKING_REVISION = "complete_hd_tactical_menu_backing_1080_v1"
@@ -175,6 +176,10 @@ def battle_stage(renderer="classic", resolution="1280x720") -> str:
     return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + recipe[0]
 
 
+def retail_fixes_stage() -> str:
+    return battle_stage("completehd", "1920x1080").removesuffix("-validation") + "-retailfixes-validation"
+
+
 def previous_complete_battle_stage(revision=BATTLE_COMPLETE_1080_REVISION) -> str:
     return latest_repair_stage("completehd").removesuffix("-validation") + PREVIOUS_COMPLETE_BATTLE_SUFFIXES[revision]
 
@@ -186,6 +191,8 @@ def battle_revision(renderer, resolution, stage):
     if stage == battle_stage(renderer, resolution):
         return recipe[1]
     if renderer == "completehd" and resolution == "1920x1080":
+        if stage == retail_fixes_stage():
+            return RETAIL_FIXES_REVISION
         return next((revision for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES
                      if stage == previous_complete_battle_stage(revision)), None)
     return None
