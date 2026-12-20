@@ -155,13 +155,52 @@ def saved_position(snapshot, route):
     if route.get("scout_orders"):
         x, y, owner = struct.unpack_from("<HHB", data, ARMY_BASE)
         remaining, = struct.unpack_from("<I", data, ARMY_BASE + QUEUE)
-        check([x, y] == route["scout_orders"][-1]["to"] and owner == remaining == 0,
+        final = route["scout_orders"][-1]
+        check([x, y] == final["to"] and owner == 0 and remaining == final.get("remaining", 0),
               "Saved scout differs from the final move")
+        if remaining:
+            descriptor = next((r for r in snapshot.routes if r["army_id"] == 0), None)
+            handoff = list(struct.unpack_from("<BB", data, ARMY_BASE + QUEUE + 4))
+            check(handoff == final["after_segment"], "Saved segment endpoint differs")
+            if final["after_generation"]:
+                check(descriptor and [descriptor["x"], descriptor["y"]] == final["goal"]
+                      and descriptor["army_generation"] == final["after_generation"],
+                      "Saved return destination differs")
+            else:
+                check(descriptor is None and handoff == final["goal"], "Saved final segment differs")
+            result.update(remaining=remaining, goal=final["goal"], generation=final["after_generation"])
         occupant, = struct.unpack_from("<H", world.occupancy, world.layout.occupancy_offset(x, y))
         check(occupant == 0 and all(world.visible(0, *order[point]) for order in route["scout_orders"]
                                     for point in ("start", "to")), "Saved scout occupancy or visibility differs")
         result.update(scout=[x, y], orders=len(route["scout_orders"]))
     return result
+
+
+def _restored_order(run, result, route):
+    """Compare the first map clicks to the untouched staged resume slot."""
+    from src.world200.live_slots import read_slot
+    from src.world200.native_routes import QUEUE
+    from src.world200.persistence import ARMY_BASE, BUILDING_BASE
+
+    slot = result["resume_slot"]
+    if slot == result.get("save_slot"):
+        return None  # The game replaced its local staging copy.
+    snapshot = read_slot(run / "world200", slot)
+    state = snapshot.native_state
+    x, y = struct.unpack_from("<HH", state, ARMY_BASE)
+    count, end_x, end_y = struct.unpack_from("<IBB", state, ARMY_BASE + QUEUE)
+    first = route["scout_orders"][0]
+    surface.check(first["start"] == [x, y] and first["planned"] == (count == 0)
+                  and first["goal"] == [state[BUILDING_BASE], state[BUILDING_BASE+1]+2],
+                  "Staged home order identity differs")
+    if count:
+        descriptor = next((r for r in snapshot.routes if r["army_id"] == 0), None)
+        goal = [descriptor["x"], descriptor["y"]] if descriptor else [end_x, end_y]
+        generation = descriptor["army_generation"] if descriptor else 0
+        surface.check(first["goal"] == goal and first["generation"] == generation
+                      and first["segment"] == [end_x, end_y] and first["queue"] == count,
+                      "Resumed order was replaced")
+    return dict(position=[x, y], remaining=count, new_plan=first["planned"])
 
 
 def _saved_audit(run, result, route):
@@ -178,6 +217,20 @@ def _saved_audit(run, result, route):
                   and snapshot.label == surface.slot_label(slot) and len(snapshot.routes) == receipt["route_count"],
                   "Private native slot and collected save disagree")
     return dict(sha256=receipt["sha256"], **saved_position(snapshot, route))
+
+
+def destination_cross(raw, minimum):
+    """The return probe aims at column 14, row 8 of the ordinary map."""
+    from hd_layout_asset_composition import decode_sprite, sprite_pixels
+    from modal_primary_surface_audit import resource_member as member
+
+    steps = member(minimum, ("GFX", "STEP.S32"))
+    matches = {}
+    for index in (64, 129):
+        points = sprite_pixels(decode_sprite(steps, index), 32 + 14 * 64, 16 + 8 * 64)
+        surface.check(len(points) == 281, "Unexpected destination glyph")
+        matches[str(index)] = sum(raw[y*1920+x] == c for (x, y), c in points.items())
+    return dict(samples=281, matches=matches, exact=281 in matches.values())
 
 
 def audit(run, test_tear):
@@ -199,6 +252,7 @@ def audit(run, test_tear):
     check(result["loaded"] == surface.loaded_image(run, image, meta, ranges, log),
           "Initial loaded image differs")
     saved = None
+    restored = None
     if result["passed"]:
         check(result["exit_code"] == 0 and result["cleanup"] == surface.HEALTHY and not result["errors"]
               and not result["timed_out"] and meta["seed"] == result["seed"]
@@ -206,7 +260,8 @@ def audit(run, test_tear):
         actual = surface.observations(log, result["pan"], result["turns"], save_slot=result.get("save_slot"),
                                       resume_slot=meta["resume_slot"], conquest=result.get("until_conquest", False),
                                       tactical=result.get("tactical", False), navigate=result.get("navigate", False),
-                                      castle=result.get("castle", False), scout=result.get("scout", False))
+                                      castle=result.get("castle", False), scout=result.get("scout", False),
+                                      home=result.get("return_home", False))
         # Older receipts predate optional routes. Every recorded field must agree.
         recorded = result["route"]
         verified = json.loads(json.dumps(actual))
@@ -215,6 +270,8 @@ def audit(run, test_tear):
               "Recorded turn and camera state differs from the native log")
         if result.get("scout"):
             check(verified["scout_orders"] and "scout_orders" in recorded, "Missing scout log")
+        if result.get("return_home"):
+            restored = _restored_order(run, result, verified)
         if result.get("save_slot") is not None:
             saved = _saved_audit(run, result, verified)
     minimum = surface.plain(run / "DATA/minimum.res").read_bytes()
@@ -230,6 +287,8 @@ def audit(run, test_tear):
         check(stem in views or stem in tuple(name + "-primary" for name in views), "Unexpected view")
         raw = _read_capture(run, stem, receipt, palette)
         measured = inspect_pixels(raw, sprites, borders)
+        if result.get("return_home") and stem in ("ordered", "ordered-primary"):
+            measured["destination_cross"] = destination_cross(raw, minimum)
         if stem in ("far", "far-primary"):
             measured["south_strip_advisory"] = measure_south_strip(raw)
         if test_tear:
@@ -237,7 +296,7 @@ def audit(run, test_tear):
         captures[stem] = dict(raw_sha256=surface.digest(raw), png_sha256=receipt["png_sha256"], **measured)
     return dict(candidate_sha256=expected, stage=surface.STAGE, resolution=result["resolution"],
                 run=str(run), receipt_sha256=surface.digest(record), hidden_route_passed=result["passed"],
-                all_requested_views=set(views).issubset(captures), captures=captures, saved=saved,
+                all_requested_views=set(views).issubset(captures), captures=captures, saved=saved, restored=restored,
                 modal_metrics=_modal_audit(run, result, minimum, palette, test_tear) if result["passed"] else {},
                 visible_composition_verified=False, manual_input_verified=False)
 
@@ -250,6 +309,7 @@ def main():
     result = audit(args.run, args.tear)
     print(json.dumps(result, indent=2))
     exact = all(c["all_six_cells_exact"] and c["frame_with_footer_exact"]
+                and c.get("destination_cross", {}).get("exact", True)
                 for c in result["captures"].values())
     return 0 if exact and result["all_requested_views"] and result["hidden_route_passed"] else 1
 
