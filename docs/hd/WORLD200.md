@@ -131,6 +131,39 @@ Earlier `battle01`, `castle01` and `castle02` diagnostics are retained locally.
 They exposed a fixed field-width assumption, a sign-extended sentinel read
 and an attempted full-display read of a castle-local surface, respectively.
 
+### Human-side exploration under ordinary fog
+
+The [scout receipts](../../reports/world200-scout-20261220.json) cover two
+private sessions at the same stage, display and proxy. Use `--scout` with
+`--turns` for the starting mounted unit in army slot zero. At each human
+turn the debugger substitutes minimap and map reads, dispatches two orders
+and signals end of turn. The game selects the unit, checks visibility, plans,
+accepts a second click, spends movement points and updates the minimap.
+There is no reveal, camera write or unit relocation. Replaying a fixed
+itinerary can fail if a unit blocks the next tile or the scout is lost.
+
+| Candidate and run | Extra arguments | Native result |
+| --- | --- | --- |
+| `ae9479b77d18/scout05` | `--scout --turns 18 --save-slot 3 --timeout 150` | From (43,32), crossed X=99 on day 15 and Y=99 on day 17. All 36 orders reached their destination. The day-19 save recorded (113,104), camera (98,95), and 720 revealed tiles. |
+| `2268e954a0a7/scout06` | `--scout --turns 2 --resume-save <scout05/3.chdsav> --save-slot 4` | Reopened the exact day-19 save. Four more orders reached (119,112) on day 21. Camera (104,103), 786 revealed tiles. |
+
+The returned day-19 back surface and the new process's initial back surface
+matched byte for byte. The primary samples differed at 525 pixels around
+the cursor. Every map back surface matched the four frame bands, footer and
+six action cells. Both displayed returns also passed on the primary. During
+route preview the primary matched all six cells but differed from the bare
+footer by 1,523 pixels, with 134 top and 147 left border mismatches. The
+returned back-surface tear ratios were 1.008 and 1.020. Physical clicks and
+visible wrapper presentation still need separate evidence.
+
+The reader compares the HD save to its private native slot. It checks the
+saved turn, camera, scout ownership, empty movement queue, final occupancy
+and exploration of every ordered tile. Keep the earlier diagnostic runs.
+In `scout01` the debugger substituted a point during the end-turn poll.
+`scout03` read the owner and adjacent direction together. `scout04` counted
+a hover outside the command interval. The current probe restricts register
+substitution to the active order and reads the one-byte owner.
+
 ## Implemented source components
 
 - `src/world200/model.py`: explicit column/row coordinates and separate terrain,
