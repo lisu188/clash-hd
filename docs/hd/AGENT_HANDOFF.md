@@ -2,6 +2,30 @@
 
 This file intentionally contains only source-level project state.
 
+## Relative mouse and castle exit at 1920×1080 on 2026-12-20
+
+The automatic launcher now selects validation build `53e25676`.
+[Claude’s input findings](https://github.com/lisu188/clash-hd/pull/221#issuecomment-7764036993)
+identified the difference between scripted cursor placement and a real
+DirectInput mouse. The successor uses relative movement and a per-monitor
+DPI manifest. It keeps both devices available for another acquisition,
+discards all 256 stale key bytes on a failed read and bounds picture
+lookups before touching castle pixels.
+
+The original and patched pointer routines agreed on 517 movements with
+the same speed and bounds. All 17 speed settings scale by the picture
+width. See the [CPU checks and exact build](../../reports/completehd-controls-1080-20261220.json).
+Run `python -B tools/check_completehd_controls_cpu.py --original <retail> --candidate <controls>`
+only with the authenticated local files and Unicorn installed.
+
+For castle return, check the last 24 map rows at camera (0, 9) on slot 0
+with the same terrain visible before and after the visit. The old build
+lost 11,983 pixels even when all six buttons and the four borders matched.
+Recheck both map surfaces after the first and fourth redraw. Preserve the
+earlier evidence under its own build identity. Do not use quarter-position
+cursor jumps to establish physical mouse movement. Visible input and
+promotion remain open.
+
 ## World200 source components on 2026-12-13
 
 The caller-driven Windows storage owner now composes the existing bank and
@@ -68,7 +92,7 @@ See [World200 implementation and native frontier](WORLD200.md).
 
 ## First 1080p map and consecutive turns on 2026-12-15
 
-The automatic 1080p selection prepares validation build `40283216`.
+These earlier checks used the then-current 1080p validation build `40283216`.
 The [entry and turn checks](../../reports/completehd-entry-footer-1080-20261215.json)
 cover two paths into the same four-player map. The previous build cleared
 the caption before a terrain label was ready. With no pending briefing,

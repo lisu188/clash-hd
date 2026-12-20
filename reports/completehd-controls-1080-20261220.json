@@ -1,0 +1,123 @@
+{
+  "schema": "completehd_controls_1080_v1",
+  "date": "2026-12-20",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "recipe_revision": "complete_hd_tactical_controls_1080_v1",
+  "validation_stage_only": true,
+  "stage_suffix": "-entryfooter-relative-return-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "402832165b99b67caa7af0dc1cdd1790ce696fa35076a78922b9676ddbfc49c2",
+  "candidate_sha256": "53e25676ed1489883048b5dd38d23e2d698765fe2b33e17059ff16efbe56e517",
+  "probe_sha256": "91129edac11eaa28713b348ab8d46a15feb372272b333cb0b0236c760a9a502a",
+  "launcher_metadata_sha256": "b08ffa71116a4d9d0a6d0d907727c502f87214a1e3a29e7d52ae9133be07c7a1",
+  "source_files": 135,
+  "stage_edits": 22,
+  "patch_records": 14429,
+  "original_replay_equal": true,
+  "source_rebuild_equal": true,
+  "probe_spans_all_changes": true,
+  "initial_image_checked_bytes_declared": 1815532,
+  "windows_data_only": {
+    "game_launched": false,
+    "dpi_aware": "true/pm",
+    "manifest_bytes": 366,
+    "manifest_sha256": "03489429371227924dc21902010ecd83f28431a4ab4abeb035a068bcadc6972e",
+    "icon_and_group_byte_identical": true
+  },
+  "cpu": {
+    "tool": "tools/check_completehd_controls_cpu.py",
+    "candidate": "53e25676ed1489883048b5dd38d23e2d698765fe2b33e17059ff16efbe56e517",
+    "device_cases": 12,
+    "relative_steps": 517,
+    "positions": 516,
+    "sliders": 17,
+    "shapes": 17,
+    "bounds": [
+      [
+        1,
+        1,
+        1881,
+        1041
+      ],
+      [
+        20,
+        21,
+        1900,
+        1061
+      ]
+    ],
+    "mask_inside": 2052,
+    "mask_outside": 11,
+    "host_input": false,
+    "emulated": true,
+    "devices": [
+      "mouse",
+      "keyboard",
+      "both"
+    ],
+    "cases": [
+      "initial refusal",
+      "input lost then not acquired",
+      "unacquired then refused",
+      "repeated read refusal"
+    ],
+    "simulated_directinput": true,
+    "native_positions_match_at_equal_speed_and_bounds": true,
+    "options_speed_multiplier": 3,
+    "shape_dimensions_fixture": [
+      38,
+      38
+    ],
+    "out_of_bounds_pixel_buffer_unmapped": true
+  },
+  "keyboard_failure": {
+    "simulated_scan_codes": [
+      28,
+      57,
+      203
+    ],
+    "retained_before": [
+      28,
+      57,
+      203
+    ],
+    "retained_in_input_and_return_trial": [
+      28,
+      57,
+      203
+    ],
+    "retained_in_candidate": []
+  },
+  "castle_return_baseline": {
+    "evidence": "Archived private Windows software surfaces with forced castle visit and camera. Direct comparison of decoded terrain before entering and after return.",
+    "camera": [
+      0,
+      9
+    ],
+    "rectangle_exclusive": [
+      32,
+      1040,
+      1697,
+      1064
+    ],
+    "redraws": [
+      1,
+      4
+    ],
+    "surfaces": [
+      "primary",
+      "backing"
+    ],
+    "before_sha256": "402832165b99b67caa7af0dc1cdd1790ce696fa35076a78922b9676ddbfc49c2",
+    "before_terrain_pixels_turned_black_on_each": 11983,
+    "prior_trial_sha256": "a7a22b0992a2d9453963069d9f01d517a6a87586f9bc7e6d873bd75f49dc0f7c",
+    "prior_trial_terrain_differences_on_each": 0,
+    "relative_candidate_runtime_claimed": false
+  },
+  "runtime_evidence_for_candidate": false,
+  "manual_input_proof": false,
+  "visible_acceptance": false,
+  "promotion_ready": false,
+  "stable_stage_changed": false
+}

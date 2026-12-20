@@ -36,7 +36,8 @@ from src.patcher import battle_hd_complete_map_caption as previous_caption
 from src.patcher import battle_hd_complete_menu_backing as previous_menu
 from src.patcher import battle_hd_complete_briefing_footer as previous_briefing
 from src.patcher import battle_hd_complete_walk_batch as previous_walk
-from src.patcher import battle_hd_complete_entry_footer as current_tactical
+from src.patcher import battle_hd_complete_entry_footer as previous_entry
+from src.patcher import battle_hd_complete_controls as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -57,6 +58,8 @@ class BattleSelection(unittest.TestCase):
                 army = run.build_plan(run.parse_args(["--stage", previous_army.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 polished = run.build_plan(run.parse_args(["--stage", previous_polish.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                entry = run.build_plan(run.parse_args(["--stage", previous_entry.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 walk = run.build_plan(run.parse_args(["--stage", previous_walk.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -116,7 +119,14 @@ class BattleSelection(unittest.TestCase):
         self.assertEqual((complete.renderer, complete.resolution, complete.stage),
                          ("completehd", "1920x1080", current_tactical.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
-                         ("battle", current_tactical.REVISION, "1920x1080"))
+                         ("battle", current_tactical.REVISION,
+                          "bundle-" + run.multires.CONTROLS_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(entry.candidate_dir.relative_to(entry.candidates_root).parts,
+                         ("battle", previous_entry.REVISION,
+                          "bundle-" + run.multires.ENTRY_FOOTER_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(entry).recipe_revision, previous_entry.REVISION)
+        self.assertEqual(run.multires._builder("completehd", entry.stage).build_candidate,
+                         previous_entry.build_candidate)
         self.assertEqual(run.core.display_for_plan(complete).recipe_revision, current_tactical.REVISION)
         self.assertEqual(army.candidate_dir.relative_to(army.candidates_root).parts,
                          ("battle", previous_army.REVISION, "1920x1080"))

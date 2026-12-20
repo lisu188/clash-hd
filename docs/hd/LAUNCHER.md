@@ -133,8 +133,20 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `40283216`.
-The explicit command below prepares the same build.
+The default 1920×1080 selection prepares experimental build `53e25676`.
+The explicit command below prepares the same build. Its Windows mouse uses
+relative movement and the game's **Mouse speed** setting. Windows reads the
+per-monitor DPI setting directly from the executable. If input is lost,
+the game discards the old keys and mouse packet and retries acquisition.
+
+Moving outside the centered castle picture should select no building.
+Returning to the map now requests a second paint after restoring the
+map caption so that the last 24 rows of terrain can be drawn. The earlier
+build `40283216` remains available by the exact stage name ending in
+`-entryfooter-validation`. Its scripted jumps did not test hand movement,
+and its castle return could leave a black strip above the bottom border.
+[Controls and return checks](../../reports/completehd-controls-1080-20261220.json)
+distinguish CPU tests from player verification.
 
 The bottom frame now shows the original caption background as soon as
 the map opens, even before you point at any terrain. Selecting an army
@@ -179,7 +191,7 @@ Earlier stages ending in `-grouppreview-validation` and `-leadinfo-validation`
 remain available by their exact names.
 
 The first **Create HD exe** or **Play** builds the selected candidate.
-On one Windows machine, the standalone launcher's first 1080p preparation
+On one Windows machine, an earlier launcher’s first 1080p preparation
 took about 91 seconds and two repeats took 6 to 7 seconds. Times vary
 by machine. Each check still reads the source files. On later runs,
 the default 1080p build can reconstruct the game directly

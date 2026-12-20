@@ -93,6 +93,8 @@ SOURCE_FILES = (
     "src/patcher/battle_hd_complete_briefing_footer.py",
     "src/patcher/battle_hd_complete_walk_batch.py",
     "src/patcher/battle_hd_complete_entry_footer.py",
+    "src/patcher/complete_center_controls.py",
+    "src/patcher/battle_hd_complete_controls.py",
     "src/patcher/complete_center_context.py",
     "src/patcher/complete_center_cursor_restore.py",
     "src/patcher/complete_center_options.py",

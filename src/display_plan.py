@@ -35,6 +35,7 @@ BATTLE_COMPLETE_CAMERA_REVISION = "complete_hd_tactical_camera_1080_v1"
 BATTLE_COMPLETE_MAP_POINTER_REVISION = "complete_hd_tactical_map_pointer_1080_v1"
 BATTLE_COMPLETE_SOUTH_REVISION = "complete_hd_tactical_south_frame_1080_v1"
 BATTLE_COMPLETE_FOCUS_REVISION = "complete_hd_tactical_map_focus_1080_v1"
+BATTLE_COMPLETE_CONTROLS_REVISION = "complete_hd_tactical_controls_1080_v1"
 BATTLE_COMPLETE_ENTRY_FOOTER_REVISION = "complete_hd_tactical_entry_footer_1080_v1"
 BATTLE_COMPLETE_WALK_BATCH_REVISION = "complete_hd_tactical_walk_batch_1080_v1"
 BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION = "complete_hd_tactical_briefing_footer_1080_v1"
@@ -46,6 +47,7 @@ BATTLE_COMPLETE_GROUP_PREVIEW_REVISION = "complete_hd_tactical_group_preview_108
 _BOUNDED_TACTICAL = "-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll"
 _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-loadrows"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation",
     BATTLE_COMPLETE_WALK_BATCH_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-validation",
     BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-validation",
     BATTLE_COMPLETE_MENU_BACKING_REVISION: _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-validation",
@@ -77,7 +79,8 @@ BATTLE_RECIPES = {
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
-        _NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation", BATTLE_COMPLETE_ENTRY_FOOTER_REVISION),
+        PREVIOUS_COMPLETE_BATTLE_SUFFIXES[BATTLE_COMPLETE_ENTRY_FOOTER_REVISION].removesuffix("-validation")
+        + "-relative-return-validation", BATTLE_COMPLETE_CONTROLS_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")

@@ -253,8 +253,11 @@ class MultiresLauncherTests(unittest.TestCase):
 class PreparedEntryFooterTests(unittest.TestCase):
     """The published pin, never a locally recomputed manifest, permits replay."""
 
+    from src.patcher import battle_hd_complete_entry_footer as module
+    metadata_hash = multires.ENTRY_FOOTER_METADATA_SHA256
+
     def setUp(self):
-        from src.patcher import battle_hd_complete_entry_footer as recipe
+        recipe = self.module
 
         tmp = tempfile.TemporaryDirectory(prefix="hd-roster-replay-")
         self.addCleanup(tmp.cleanup)
@@ -278,14 +281,14 @@ class PreparedEntryFooterTests(unittest.TestCase):
         self.build = Mock(return_value=(self.image, self.meta, self.probe))
         self.inspect = Mock(return_value=view)
         self.revision = recipe.REVISION
-        self.assertEqual(self.revision, completehd._REPLAY_1080[0])
+        self.assertEqual(self.metadata_hash, completehd._REPLAY_1080[self.revision])
         for guard in (
                 patch.object(completehd, "CANDIDATE_ROOT", out),
                 patch.multiple(recipe, BASE_SHA256=digest(self.base), build_candidate=self.build,
                                CANDIDATE_SHA256=digest(self.image), PROBE_SHA256=digest(self.probe.encode()),
                                source_hashes=lambda: self.pins.copy()),
                 patch.object(recipe.pe, "inspect_pe", self.inspect),
-                patch.object(completehd, "_REPLAY_1080", (self.revision, digest(completehd._json_bytes(self.meta)))),
+                patch.dict(completehd._REPLAY_1080, {self.revision: digest(completehd._json_bytes(self.meta))}),
                 patch.object(core, "launch_game", side_effect=AssertionError("no runtime"))):
             guard.start()
             self.addCleanup(guard.stop)
@@ -322,7 +325,7 @@ class PreparedEntryFooterTests(unittest.TestCase):
 
     def test_upgrade_keeps_the_older_deployment_separate(self):
         older = self.plan.candidates_root / "battle" / self.revision / "1920x1080"
-        nested = "bundle-" + multires.ENTRY_FOOTER_METADATA_SHA256[:16]
+        nested = "bundle-" + self.metadata_hash[:16]
         self.assertEqual(self.plan.candidate_dir, older.parent / nested / older.name)
         older.mkdir(parents=True)
         other = older / self.details.name
@@ -390,7 +393,7 @@ class PreparedEntryFooterTests(unittest.TestCase):
 
     def test_unrecognized_metadata_only_permits_a_full_rebuild(self):
         # Even valid, byte-identical inputs need a trusted metadata pin.
-        with patch.object(completehd, "_REPLAY_1080", (self.revision, "0" * 64)):
+        with patch.dict(completehd._REPLAY_1080, {self.revision: "0" * 64}):
             self.assertTrue(completehd.ensure_candidate(self.plan)["reused"])
         self.assertEqual(self.build.call_count, 2)
         self.inspect.assert_not_called()
@@ -402,7 +405,7 @@ class PreparedEntryFooterTests(unittest.TestCase):
                 altered["patch_records"][0][key] = value
                 data = completehd._json_bytes(altered)
                 self.details.write_bytes(data)
-                with patch.object(completehd, "_REPLAY_1080", (self.revision, core.sha256_bytes(data))):
+                with patch.dict(completehd._REPLAY_1080, {self.revision: core.sha256_bytes(data)}):
                     with self.assertRaises(core.LauncherError):
                         completehd.ensure_candidate(self.plan)
         self.assertEqual(self.inspect.call_count, 3)
@@ -414,6 +417,19 @@ class PreparedEntryFooterTests(unittest.TestCase):
         self.plan.base_exe.write_bytes(b"wrong original")
         with self.assertRaisesRegex(core.LauncherError, "base executable"):
             completehd.ensure_candidate(self.plan)
+        self.assertEqual(self.build.call_count, 1)
+
+
+class PreparedControlsTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_controls as module
+    metadata_hash = multires.CONTROLS_METADATA_SHA256
+
+    def test_predecessor_cannot_use_controls_metadata(self):
+        legacy = PreparedEntryFooterTests.module
+        self.assertNotEqual(self.metadata_hash, PreparedEntryFooterTests.metadata_hash)
+        self.assertIsNone(completehd._replay_1080(self.plan, self.base, legacy.REVISION))
+        old = replace(self.plan, stage=legacy.STAGE)
+        self.assertIsNone(completehd._replay_1080(old, self.base, self.revision))
         self.assertEqual(self.build.call_count, 1)
 
 
