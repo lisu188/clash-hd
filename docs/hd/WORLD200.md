@@ -7,6 +7,14 @@
 and resumes private HD saves. The protected stable stage, retail campaigns
 and their 100-tile limits are unchanged. See the [hidden test results](#hidden-skirmishes-on-20-december-2026).
 
+Use the [launcher skirmish dialog](LAUNCHER.md#play-on-a-200--200-map) or
+`--world-mode large200`. Inspect with `--describe-plan` or `--dry-run` and
+build without a launch using `--prepare`. The launcher verifies the original,
+the exact Complete HD parent and the generated patch records. It uses a fresh
+working directory per session. Static archives can share read-only cached
+copies. All writable files, including the native slots, stay private.
+The launcher waits for the process to exit before collecting completed slots.
+
 The agreed first playable release is Complete HD 1920x1080, a generated
 200x200 world, one human versus one AI, connected land, balanced starts,
 native conquest victory, and HD-only saves. Existing campaigns are not
@@ -531,13 +539,17 @@ matrix. Their public OS-call fixtures enforce argument/stack contracts and
 failure/reentry behavior without an original game image. The original-backed
 storage/reset command remains a separate local check with modeled OS services.
 
-Outstanding native acceptance includes initial visibility, ordinary movement
-and AI beyond tile 99, far-edge buildings and combat, minimap input, castle and
-battle returns, save/reload mid-route, one full skirmish through victory and a
-separate 50-turn AI stress scenario. Inspect all four frame edges and six map
-action cells. Hidden results do not establish physical input or visible
-composition; visible sessions and stable promotion retain their own approval
-and evidence requirements.
+The hidden skirmishes above cover the AI playing across tile 99, automatic
+combat, a resumed game with pending orders, an AI conquest and a separate
+50-turn stress scenario. The launcher reproduced both the seed-13 new game
+and day-51 seed-2390 resume image digests from the original executable.
+Private slot 10 matched the day-51 snapshot, including both pending orders.
+These prepare-only checks did not start a visible game.
+
+Track human movement and conquest, far-edge building operations, minimap
+interaction, castle and tactical battle returns separately. Inspect all four
+frame edges and six map action cells. Physical input, visible composition and
+stable promotion retain their own approval and evidence requirements.
 
 
 ## Supplemental direct-call inventory — 14 December 2026

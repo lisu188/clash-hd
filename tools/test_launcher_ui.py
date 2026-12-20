@@ -57,6 +57,47 @@ class LauncherInteractionTests(unittest.TestCase):
         self.assertFalse(self.app._busy)
         self.assertIn('No game was launched', self.app.status_label.configure.call_args.kwargs['text'])
 
+    def test_skirmish_cancel_and_prepare_are_inert_and_play_collects_after_exit(self):
+        import large_world
+        self.app.root = Mock()
+        request = SimpleNamespace(seed=42)
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare:
+            dialog.return_value.show.return_value = None
+            self.app.on_skirmish()
+            prepare.assert_not_called()
+            dialog.return_value.show.return_value = request, False
+            self.app.on_skirmish()
+            self.launch.assert_not_called()
+            prepare.return_value.collect.assert_not_called()
+            self.assertFalse(self.app._busy)
+            dialog.return_value.show.return_value = request, True
+            self.confirm.return_value = False
+            self.app.on_skirmish()
+            self.launch.assert_not_called()
+            self.confirm.return_value = True
+            events = []
+            self.launch.return_value.wait.side_effect = lambda: events.append('exit') or 0
+            prepare.return_value.collect.side_effect = lambda: events.append('save') or ()
+            self.app.on_skirmish()
+            self.launch.assert_called_once_with(prepare.return_value.plan, confirmed=True)
+            self.assertEqual(events, ['exit', 'save'])
+            self.assertFalse(self.app._busy)
+            self.error.assert_not_called()
+
+    def test_skirmish_close_during_preparation_cancels_play(self):
+        import large_world
+        self.app.root = Mock()
+        self.app.on_close = Mock()
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare:
+            dialog.return_value.show.return_value = SimpleNamespace(seed=13), True
+            def close(*args, **kwargs):
+                self.app._close_requested = True
+                return Mock()
+            prepare.side_effect = close
+            self.app.on_skirmish()
+            self.launch.assert_not_called()
+            self.app.on_close.assert_called_once_with()
+
     def test_cancel_experimental_preparation_does_not_build(self):
         self.confirm.return_value = False
         self.app.on_prepare()
@@ -405,6 +446,35 @@ class LauncherWidgetTests(unittest.TestCase):
             self.root.update()
             with self.subTest(tab=name):
                 self.assert_visible_bounds(self.app.shell)
+
+    def test_skirmish_dialog_seed_and_resume_at_all_dpi(self):
+        for dpi in (96, 144, 192):
+            self.create_app(dpi)
+            self.assertTrue(self.app.skirmish_button.winfo_ismapped())
+            box = gui.SkirmishDialog(self.app)
+            box.window.deiconify()
+            self.root.update()
+            with self.subTest(dpi=dpi):
+                self.assert_visible_bounds(box.window)
+                self.assertTrue(box.seed_entry.instate(['!disabled']))
+                self.assertTrue(box.save_entry.instate(['disabled']))
+                with patch.object(gui.filedialog, 'askopenfilename', return_value='test.chdsav'):
+                    box.browse.invoke()
+                self.assertEqual(box.path.get(), 'test.chdsav')
+                self.assertTrue(box.seed_entry.instate(['disabled']))
+                self.assertTrue(box.save_entry.instate(['!disabled']))
+                box.new_radio.invoke()
+                with patch.object(gui.messagebox, 'showerror') as error:
+                    box.seed.set('4294967296')
+                    box.prepare.invoke()
+                    error.assert_called_once()
+                    self.assertIsNone(box.result)
+                box.seed.set('0')
+                box.prepare.invoke()
+                request, play = box.result
+                self.assertFalse(play)
+                self.assertEqual(request.seed, 0)
+                self.assertIsNone(request.resume_save)
 
     def test_minimum_size_and_high_dpi_keep_controls_inside_tabs(self):
         for dpi in (96, 144, 192):
