@@ -1,0 +1,121 @@
+{
+  "schema": "clash95_world200_hidden_summary_v1",
+  "stage": "complete-hd-army-1920x1080-world200-validation",
+  "display": [
+    1920,
+    1080
+  ],
+  "tiles": [
+    200,
+    200
+  ],
+  "parent_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+  "launch": "private desktop / x86 CDB / non-presenting DirectDraw software proxy",
+  "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+  "physical_input_verified": false,
+  "visible_approval": false,
+  "stable_promotion": false,
+  "runs": [
+    {
+      "run": "pan02",
+      "candidate_sha256": "ae9479b77d184a165bd2aa5f81696d4822b631d715786442464c2d5776f8dcff",
+      "seed": 13,
+      "resume_slot": null,
+      "input": "debugger-invoked reveal and camera redraws",
+      "receipt_sha256": "0e78047f435ee066eeec411f8ac2b3d6b32bfc24f4227753aa773f3f2a71e036",
+      "log_sha256": "8299f8fc9189b3d3fcf2ed83ad002a1af1401e55c2d61a8432f19b0081f740e8",
+      "loaded_bytes": 4037632,
+      "first_day": 1,
+      "last_day": 1,
+      "ai_returns": 0,
+      "automatic_fights": 0,
+      "human_outcome": null,
+      "verified_map_back_surfaces": [
+        "start",
+        "crossing",
+        "far"
+      ],
+      "save_sha256": null
+    },
+    {
+      "run": "mid02",
+      "candidate_sha256": "2268e954a0a764a07a6996f5ec3f2017059a559c111ebc16dd269250bb25e57e",
+      "seed": 13,
+      "resume_slot": 10,
+      "input": "debugger-forced end turn, banner and warning acknowledgement, proposal rejection and automatic battle selection",
+      "receipt_sha256": "6fdf529bb5b7092bb2abfacd4020ebc5df2a7d69bd118bcdfcd8cacdba882ffc",
+      "log_sha256": "fffbd4b0b105c22252b8014b57a47d08329b12cce4d7854a51e23c2a0ae1ab5c",
+      "loaded_bytes": 4037632,
+      "first_day": 34,
+      "last_day": 36,
+      "ai_returns": 2,
+      "automatic_fights": 1,
+      "human_outcome": null,
+      "verified_map_back_surfaces": [
+        "start",
+        "returned"
+      ],
+      "save_sha256": "15b93dc24853140b2e987f6cf779afd233cae78b94e9a8486ac71edaea50bcce"
+    },
+    {
+      "run": "conquest01",
+      "candidate_sha256": "ae9479b77d184a165bd2aa5f81696d4822b631d715786442464c2d5776f8dcff",
+      "seed": 13,
+      "resume_slot": null,
+      "input": "debugger-forced end turn, banner and warning acknowledgement, proposal rejection and automatic battle selection",
+      "receipt_sha256": "b4e220a7c5674ded4b903e4075b5114950908280f5c8e23e823f2b1888fa1e5b",
+      "log_sha256": "c991d8168eb881d0572f6e91450796293606d264b88fd3c3d6bd5bf5ead62eb7",
+      "loaded_bytes": 4037632,
+      "first_day": 1,
+      "last_day": 44,
+      "ai_returns": 43,
+      "automatic_fights": 5,
+      "human_outcome": "DEFEAT",
+      "verified_map_back_surfaces": [
+        "start",
+        "returned"
+      ],
+      "save_sha256": null
+    },
+    {
+      "run": "stress02",
+      "candidate_sha256": "fac4289104b0478defce811aad9d1088020ae9ed65dadee7f0b26c173160a922",
+      "seed": 2390,
+      "resume_slot": null,
+      "input": "debugger-forced end turn, banner and warning acknowledgement, proposal rejection and automatic battle selection",
+      "receipt_sha256": "e7fe4e1ef7925c231307930613c7b41897197b5efe336677542e51ae0f5a98dd",
+      "log_sha256": "333bcb63131639167abb05c8a3a415461bce4dff5bb7846815fad5149ef06132",
+      "loaded_bytes": 4037632,
+      "first_day": 1,
+      "last_day": 51,
+      "ai_returns": 50,
+      "automatic_fights": 5,
+      "human_outcome": null,
+      "verified_map_back_surfaces": [
+        "start",
+        "returned"
+      ],
+      "save_sha256": "3ce1fd7a381f160acc4f2e0e1232a3fb549b83028168c2c826c1244aa127a6d2"
+    },
+    {
+      "run": "resume51",
+      "candidate_sha256": "4f0ed9daa3b983bb865dce195d8e6334134afd0cc00622651017c7cabac7c20c",
+      "seed": 2390,
+      "resume_slot": 10,
+      "input": "ordinary entry with acquisition bypass",
+      "receipt_sha256": "f2f256a7f1ddb7ef959f06b98230c1123a5209db6d152b243b248ba791b5605a",
+      "log_sha256": "bdfd0e746a83c83fd521d1e5b36dacfb0c77a9d806dbc307a9253c00477de788",
+      "loaded_bytes": 4037632,
+      "first_day": 51,
+      "last_day": 51,
+      "ai_returns": 0,
+      "automatic_fights": 0,
+      "human_outcome": null,
+      "verified_map_back_surfaces": [
+        "start"
+      ],
+      "save_sha256": "cdd6b762de5e7be0f86a9792604154c7baf01388da9ac83c6b7657e23912b840"
+    }
+  ]
+}

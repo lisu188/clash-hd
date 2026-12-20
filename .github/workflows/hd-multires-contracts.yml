@@ -97,6 +97,7 @@ jobs:
           python -B tools/test_complete_center_walk_batch.py -v
           python -B tools/test_complete_center_entry_footer.py -v
           python -B tools/test_complete_center_controls.py -v
+          python -B tools/test_complete_center_backdrop.py -v
           python -B tools/test_completehd_fog_audit.py -v
           python -B tools/test_completehd_fog_entry.py -v
           python -B tools/test_completehd_turn_records.py -v

@@ -37,6 +37,46 @@ use the same resolution and builder as the window. An explicit `--resolution`
 overrides the saved size for the command. Use `--list-resolutions` to see
 the concrete renderer and status at each size. Only Classic 800×600 is stable.
 
+## Play on a 200 × 200 map
+
+Open **Main settings** and choose **200 × 200 skirmish…** under **Adventure
+map**. This experimental mode uses Complete HD at 1920 × 1080 for this game
+only. Your normal resolution, campaigns and retail saves stay as they were.
+
+1. Select **New map** and leave the seed blank for a random layout. Enter a
+   number from 0 to 4294967295 to replay a layout. Seed 13 is a tested example.
+   The map has connected land, mirrored starts, one human and one computer
+   opponent. Combat and other game events can vary between runs.
+2. Choose **Play** to start, or **Prepare only** to check and build the game
+   without starting it. The first preparation needs about 1 GB of free space
+   above the 10% reserve, mainly for private copies of the game archives.
+3. Use the in-game save slots. Exit the game normally and let the launcher finish
+   writing the completed slots to `%LOCALAPPDATA%\ClashHD\saves\world200\`.
+4. Choose **Resume** and **Browse…** to select a `.chdsav`. The chosen save
+   supplies its own seed and opens through private slot 10. Only changed slots
+   are exported. If a destination changed during play, the launcher keeps both
+   versions and reports where the recovered turn was written.
+
+The source launcher also accepts these commands from the repository root.
+The first three inspect or prepare the game. The last two start a visible
+game and wait for it to exit so the launcher can collect the saves.
+
+```powershell
+python -B src/launcher/run.py --world-mode large200 --seed 13 --describe-plan
+python -B src/launcher/run.py --world-mode large200 --seed 13 --dry-run
+python -B src/launcher/run.py --world-mode large200 --seed 13 --prepare
+python -B src/launcher/run.py --world-mode large200 --seed 13 --launch --yes-launch
+python -B src/launcher/run.py --world-mode large200 --resume-save "$env:LOCALAPPDATA\ClashHD\saves\world200\3.chdsav" --launch --yes-launch
+```
+
+Use the slot number you saved in place of `3`. Keep the launcher running until
+the game exits. The game writes intermediate files in a private session under
+`C:\ClashTests\launcher\world200\sessions\`. If collection fails, keep that
+folder and the diagnostics. Launching the generated game executable directly
+bypasses save collection. `--map-size` remains a geometry inspection option.
+See [World200 validation](WORLD200.md) for the tested builds and remaining
+runtime limitations.
+
 ## Start The Launcher
 
 Use Python with Tkinter (CI uses Python 3.12), a complete game installation and
@@ -133,8 +173,18 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `53e25676`.
-The explicit command below prepares the same build. Its Windows mouse uses
+The default 1920×1080 selection prepares experimental build `3d94bb09`.
+When you open a castle, its facilities, Save, Load or Options from
+the adventure map, the map stays visible in the background. The active
+window keeps the game's original colors. Closing the window restores the
+map, including the terrain next to the six action buttons. Unit tooltips
+stay beside the pointer. The effect uses only the map already on screen.
+
+[Window and return checks](../../reports/completehd-backdrop-1080-20261220.json)
+cover automated, muted Windows sessions. The previous mouse and castle
+build remains available by the stage ending in `-relative-return-validation`.
+
+The explicit command below prepares the default HD build. Its mouse uses
 relative movement and the game's **Mouse speed** setting. Windows reads the
 per-monitor DPI setting directly from the executable. If input is lost,
 the game discards the old keys and mouse packet and retries acquisition.

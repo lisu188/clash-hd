@@ -1,9 +1,10 @@
-"""Bounded HD-only save container; this is not a native-game load installer.
+"""Bounded HD-only save container for reference and live World200 sessions.
 
 Recovered fixed-record offsets follow the documented DAT gameData layout.
 Expanded buffers are authoritative; embedded native map/fog/occupancy/trap bytes
-are retained compatibility data. Runtime pointers/fact handles remain opaque and
-must be reconstructed by a future audited native loader. FAC framing and known
+are retained compatibility data. The dedicated loader reconstructs native fact
+handles. Live v3 snapshots retain the engine's exact packed route descriptors
+while v2 reference saves retain their original format. FAC framing and known
 references are checked, not arbitrary CLIPS semantics or gameplay validity.
 Native FACs retain events and deferred retraction facts, so their site/event
 facts are not required to equal the current terrain or construction state.
@@ -27,15 +28,18 @@ from .generator import GENERATOR_REVISION
 
 MAGIC = b"CLHD200\0"
 VERSION = 2
+LIVE_VERSION = 3
 MAX_FILE_BYTES = 8 * 1024 * 1024
 MAX_HEADER_BYTES = 128 * 1024
 MAX_FAC_BYTES = 4 * 1024 * 1024
 PREFIX = struct.Struct("<8sII")
 SECTION_NAMES = ("label", "native_state", "terrain", "occupancy", "traps", "visibility", "fac")
+LIVE_SECTION_NAMES = SECTION_NAMES + ("native_routes",)
 ROUTE_KEYS = {"army_id", "army_generation", "owner", "x", "y", "purpose"}
 PLAYER_BASE, PLAYER_STRIDE = 140024, 1423
 ARMY_BASE, ARMY_STRIDE = 147174, 725
 BUILDING_BASE, BUILDING_STRIDE = 509674, 467
+ROUTE_ENTRY = struct.Struct("<8BII")
 
 
 def _require(condition: bool, message: str) -> None:
@@ -82,7 +86,7 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
     _require(i32(147139) in players and i32(147143) in players, "turn/view owner is inactive")
     expected = [0xFFFF] * layout.cell_count
 
-    def units(p: int, count: int, owner: int) -> bool:
+    def units(p: int, count: int, owner: int, *, packed: bool) -> bool:
         empty, found = False, False
         for n in range(count):
             at = p + 31 * n
@@ -90,7 +94,8 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
             if kind == -1:
                 empty = True
             else:
-                _require(0 <= kind <= 40 and not empty, "invalid or unpacked unit sequence")
+                _require(0 <= kind <= 40, "invalid native unit kind")
+                _require(not (packed and empty), "unpacked army unit sequence")
                 _require(native[at + 2] == owner, "unit owner differs from entity")
                 found = True
         return found
@@ -114,7 +119,7 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
         # is row-major Y*width+X; native terrain/map files are X-major instead.
         x, y, owner = i16(p), i16(p + 2), native[p + 4]
         _require(owner in players, "army owner is inactive")
-        units(p + 6, 10, owner)
+        units(p + 6, 10, owner, packed=True)
         _require(0 <= x < layout.width and 0 <= y < layout.height, "army is outside expanded world")
         count = i32(p + 316)
         _require(0 <= count <= 100, "queued native path exceeds 100 waypoints")
@@ -137,7 +142,9 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
         # Defeat can leave an empty type-zero building owned by the eliminated
         # participant. Ownership must remain bounded without inventing cleanup.
         _require(owner in participants, "building owner is outside supported participants")
-        units(p + 18, 12, owner)
+        # 0043EB50 counts all twelve independent garrison positions. Recruitment
+        # and a siege can leave empty positions before surviving defenders.
+        units(p + 18, 12, owner, packed=False)
         footprint(native[p], native[p + 1], 2 if kind in (1, 2) else 1, slot | 0x8000)
         buildings[slot] = owner
     actual = struct.unpack("<" + str(layout.cell_count) + "H", world.occupancy)
@@ -234,6 +241,52 @@ def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants:
     # scenarios have a separate exact FAC/content check in generator.validate_fac.
 
 
+def native_route_summary(book: bytes, native: bytes) -> tuple[dict, ...]:
+    """Validate the game-side continuation descriptors and project their goals.
+
+    The route book preserves the exact native order kind, approach, bridge
+    flag, target identity and last generation, including after orders expire.
+    A building target may have disappeared while its army was moving. Native
+    replanning checks that identity before issuing another segment.
+    """
+    from .native_routes import ARMIES, BUILDING, LEGACY_QUEUE, NEAR_BUILDING, PORT, ROUTE_BYTES, TILE
+
+    _require(type(book) is bytes and len(book) == ROUTE_BYTES, "invalid native route book size")
+    _require(type(native) is bytes and len(native) == NATIVE_STATE_BYTES, "native state size differs")
+    end = ARMIES * ROUTE_ENTRY.size
+    counter, = struct.unpack_from("<I", book, end)
+    _require(not any(book[end + 4:]), "nonzero native route book padding")
+    generations = set()
+    routes = []
+    for slot in range(ARMIES):
+        fields = ROUTE_ENTRY.unpack_from(book, slot * ROUTE_ENTRY.size)
+        if not any(fields):
+            continue
+        mode, owner, x, y, hx, hy, bridges, reserved, generation, target = fields
+        _require(TILE <= mode <= PORT and bridges <= 1 and reserved == 0,
+                 "invalid native route mode or flags")
+        _require(max(x, y, hx, hy) < 200, "native route outside world")
+        _require(target < 100 if mode in (BUILDING, NEAR_BUILDING) else target == 0,
+                 "invalid native route target")
+        _require(0 < generation <= counter and generation not in generations,
+                 "invalid native route generation")
+        generations.add(generation)
+        army = ARMY_BASE + slot * ARMY_STRIDE
+        _require(owner <= 1 and owner == native[army + 4] and
+                 0 <= struct.unpack_from("<h", native, army + 6)[0] <= 40,
+                 "native route references an inactive or differently owned army")
+        count, = struct.unpack_from("<i", native, army + 316)
+        _require(0 <= count <= 100 and (hx, hy) == struct.unpack_from("<BB", native, army + 320),
+                 "native route handoff differs from its queue")
+        if not count:
+            _require((hx, hy) == struct.unpack_from("<hh", native, army)
+                     and struct.unpack_from("<I", native, army + 716)[0] == LEGACY_QUEUE,
+                     "empty route queue lacks a matching legacy handoff")
+        routes.append(dict(army_id=slot, army_generation=generation,
+                           owner=owner, x=x, y=y, purpose="move"))
+    return tuple(routes)
+
+
 @dataclass(frozen=True)
 class SaveSnapshot:
     label: bytes
@@ -243,8 +296,11 @@ class SaveSnapshot:
     seed: int
     generator_revision: str = GENERATOR_REVISION
     routes: tuple[Mapping[str, int | str], ...] = ()
+    native_routes: bytes | None = None
 
     def __post_init__(self) -> None:
+        _require(self.native_routes is None or type(self.native_routes) is bytes,
+                 "native route bytes must be immutable")
         _require(type(self.routes) is tuple and len(self.routes) <= 500, "invalid route collection")
         frozen = []
         for route in self.routes:
@@ -262,7 +318,7 @@ def validate_snapshot(snapshot: SaveSnapshot) -> None:
     _require(type(snapshot.label) is bytes and len(snapshot.label) == 16, "label must contain exactly 16 bytes")
     _require(isinstance(snapshot.world, WorldBuffers), "expected WorldBuffers")
     world = snapshot.world
-    _require((world.layout.width, world.layout.height) == (200, 200), "save v2 requires a 200x200 world")
+    _require((world.layout.width, world.layout.height) == (200, 200), "HD save requires a 200x200 world")
     WorldBuffers(world.layout, world.terrain, world.occupancy, world.traps, world.visibility)
     _uint(snapshot.seed, 0xFFFFFFFF, "seed")
     _require(snapshot.generator_revision == GENERATOR_REVISION, "unsupported generator revision")
@@ -278,6 +334,9 @@ def validate_snapshot(snapshot: SaveSnapshot) -> None:
         _require(armies.get(route["army_id"]) == route["owner"], "route references an inactive or differently owned army")
         _require(route["army_id"] not in seen, "duplicate army route")
         seen.add(route["army_id"])
+    if snapshot.native_routes is not None:
+        projected = native_route_summary(snapshot.native_routes, snapshot.native_state)
+        _require(projected == snapshot.routes, "route metadata differs from the native route book")
 
 
 def encode_save(snapshot: SaveSnapshot) -> bytes:
@@ -285,15 +344,19 @@ def encode_save(snapshot: SaveSnapshot) -> bytes:
     world = snapshot.world
     sections = (snapshot.label, snapshot.native_state, world.terrain, world.occupancy,
                 world.traps, world.visibility, snapshot.fac)
+    names, version = SECTION_NAMES, VERSION
+    if snapshot.native_routes is not None:
+        names, version = LIVE_SECTION_NAMES, LIVE_VERSION
+        sections += (snapshot.native_routes,)
     table, offset = [], 0
-    for name, section in zip(SECTION_NAMES, sections):
+    for name, section in zip(names, sections):
         table.append({"name": name, "offset": offset, "size": len(section)})
         offset += len(section)
     header = _json({"width": 200, "height": 200, "seed": snapshot.seed,
                     "generator_revision": snapshot.generator_revision,
                     "routes": [dict(route) for route in snapshot.routes], "sections": table})
     _require(len(header) <= MAX_HEADER_BYTES, "save header exceeds bound")
-    payload = PREFIX.pack(MAGIC, VERSION, len(header)) + header + b"".join(sections)
+    payload = PREFIX.pack(MAGIC, version, len(header)) + header + b"".join(sections)
     _require(len(payload) + 32 <= MAX_FILE_BYTES, "save exceeds bound")
     return payload + hashlib.sha256(payload).digest()
 
@@ -301,7 +364,8 @@ def encode_save(snapshot: SaveSnapshot) -> bytes:
 def decode_save(data: bytes) -> SaveSnapshot:
     _require(type(data) is bytes and PREFIX.size + 32 < len(data) <= MAX_FILE_BYTES, "invalid save size")
     magic, version, header_size = PREFIX.unpack_from(data)
-    _require(magic == MAGIC and version == VERSION, "unsupported HD save magic or version")
+    _require(magic == MAGIC and version in (VERSION, LIVE_VERSION), "unsupported HD save magic or version")
+    names = LIVE_SECTION_NAMES if version == LIVE_VERSION else SECTION_NAMES
     _require(0 < header_size <= MAX_HEADER_BYTES and PREFIX.size + header_size < len(data) - 32, "invalid save header length")
     _require(hashlib.sha256(data[:-32]).digest() == data[-32:], "save digest differs")
     raw_header = data[PREFIX.size:PREFIX.size + header_size]
@@ -312,9 +376,9 @@ def decode_save(data: bytes) -> SaveSnapshot:
         raise ValueError("malformed save header") from error
     _require(type(header) is dict and set(header) == {"width", "height", "seed", "generator_revision", "routes", "sections"}, "save header keys differ")
     _require(type(header["width"]) is type(header["height"]) is int and (header["width"], header["height"]) == (200, 200), "unsupported save dimensions")
-    _require(type(header["sections"]) is list and len(header["sections"]) == len(SECTION_NAMES), "save section count differs")
+    _require(type(header["sections"]) is list and len(header["sections"]) == len(names), "save section count differs")
     start, offset, sections = PREFIX.size + header_size, 0, {}
-    for expected_name, row in zip(SECTION_NAMES, header["sections"]):
+    for expected_name, row in zip(names, header["sections"]):
         _require(type(row) is dict and set(row) == {"name", "offset", "size"}, "section keys differ")
         _require(row["name"] == expected_name and type(row["offset"]) is int and row["offset"] == offset, "save sections are not contiguous or ordered")
         _uint(row["size"], MAX_FILE_BYTES, "section size")
@@ -326,7 +390,8 @@ def decode_save(data: bytes) -> SaveSnapshot:
     _require(type(header["routes"]) is list, "invalid route collection")
     world = WorldBuffers(WorldLayout(200, 200), *(sections[name] for name in ("terrain", "occupancy", "traps", "visibility")))
     snapshot = SaveSnapshot(sections["label"], sections["native_state"], world, sections["fac"],
-                            header["seed"], header["generator_revision"], tuple(header["routes"]))
+                            header["seed"], header["generator_revision"], tuple(header["routes"]),
+                            sections.get("native_routes"))
     validate_snapshot(snapshot)
     return snapshot
 
@@ -368,15 +433,26 @@ def load_save(path: str | os.PathLike) -> SaveSnapshot:
     return decode_save(data)
 
 
-def save_atomic(path: str | os.PathLike, snapshot: SaveSnapshot) -> None:
+class SaveDestinationChanged(ValueError):
+    """The caller's previously observed destination can no longer be replaced."""
+
+
+_UNCHECKED = object()
+
+
+def save_atomic(path: str | os.PathLike, snapshot: SaveSnapshot, *,
+                expected_identity=_UNCHECKED) -> None:
     """Stage and fsync a complete bundle, then atomically replace one file.
 
-    Link/reparse and identity checks reject observed path drift. This does not
-    claim resistance to a hostile process racing ancestor-directory replacement.
+    An optional (device, inode, size, mtime_ns) tuple pins an earlier read.
+    Explicit None expects an absent file. Checks detect observed path changes.
+    Hostile processes racing ancestor replacement remain outside this contract.
     """
     data = encode_save(snapshot)
     path = _checked_path(path)
     previous = _identity(path)
+    if expected_identity is not _UNCHECKED and previous != expected_identity:
+        raise SaveDestinationChanged("save destination changed before staging")
     fd, temporary = tempfile.mkstemp(prefix="." + path.name + ".", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as handle:
@@ -384,7 +460,8 @@ def save_atomic(path: str | os.PathLike, snapshot: SaveSnapshot) -> None:
             handle.flush()
             os.fsync(handle.fileno())
         _checked_path(path)
-        _require(_identity(path) == previous, "save destination changed during staging")
+        if _identity(path) != previous:
+            raise SaveDestinationChanged("save destination changed during staging")
         os.replace(temporary, path)
     finally:
         if os.path.lexists(temporary):

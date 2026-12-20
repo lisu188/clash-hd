@@ -1,0 +1,318 @@
+#!/usr/bin/env python3
+"""Read-only pixel audit of retained World200 indexed software surfaces."""
+
+import argparse
+import io
+import json
+from pathlib import Path
+import struct
+
+import action_bar_surface_audit as buttons
+import capture_tear_check as tear
+import frame_surface_audit as frame
+from hd_layout_asset_composition import resource_member
+import world200_surface as surface
+from src.patcher.framed_viewport import FramedViewport
+
+LAYOUT = FramedViewport(*surface.SIZE)
+# The Complete HD army parent centers the 324x15 footer on its bottom band.
+FOOTER = ((LAYOUT.width - 324) // 2, LAYOUT.height - 15)
+
+
+def measure_south_strip(raw):
+    """Compare the far view's extra 24 pixels to the last row's ground.
+
+    This is diagnostic only. A unit, terrain overlay or tooltip may change
+    the reference pixels, and unseen ground must retain the solid fog fill.
+    """
+    surface.check(len(raw) == surface.PIXELS, "Incomplete World200 frame")
+    left = LAYOUT.terrain.left
+    stop = LAYOUT.action_bar.left
+    bottom = LAYOUT.terrain.bottom
+    top = LAYOUT.terrain.top + 16 * 64
+
+    def samples(offset):
+        return b"".join(raw[y * LAYOUT.width + left:y * LAYOUT.width + stop]
+                        for y in range(top + offset, bottom + offset + 1))
+
+    strip = samples(0)
+    return dict(rect=[left, top, stop - 1, bottom], pixels=len(strip),
+                palette_indices=len(set(strip)), index_one_pixels=strip.count(1),
+                differences_from_last_row=sum(a != b for a, b in zip(strip, samples(-64))))
+
+
+def inspect_pixels(raw, sprites, borders):
+    edges = frame.audit_surface(raw, LAYOUT, borders, footer_xy=FOOTER)
+    # This argument selects the inherited framed coordinates only. The actual
+    # producer and candidate identities are independently checked in audit().
+    cells = buttons.compare_cells(raw, *surface.SIZE, sprites, stage=buttons.COMPLETE_HD_STAGE)
+    return dict(
+        structural_border_exact=edges["structural_border_exact"],
+        bands={b["name"]: dict(pixels=b["checked_pixels"], mismatches=b["mismatches"],
+                               first_mismatches=b["first_mismatches"]) for b in edges["bands"]},
+        footer=edges["footer"], frame_with_footer_exact=edges["passed"],
+        all_six_cells_exact=all(c["exact_source_match"] for c in cells),
+        action_bar=[dict(cell=c["cell"], anchor=c["anchor"], exact=c["exact_source_match"],
+                         closest_sprite=c["closest_source_variant"]["sprite"],
+                         hovered=c["closest_source_variant"]["hover_overlay"],
+                         mismatches=c["closest_source_variant"]["mismatched_pixels"]) for c in cells],
+    )
+
+
+def _read_capture(run, stem, receipt, palette, size=surface.SIZE):
+    from PIL import Image
+
+    png_file = surface.plain(run / (stem + ".png"))
+    raw = surface.plain(run / (stem + ".indexed8")).read_bytes()
+    png = png_file.read_bytes()
+    surface.check(surface.digest(raw) == receipt["indexed8_sha256"]
+                  and surface.digest(png) == receipt["png_sha256"] and Path(receipt["preview"]) == png_file
+                  and len(raw) == size[0] * size[1], f"Changed {stem} capture")
+    with Image.open(io.BytesIO(png)) as preview:
+        surface.check(preview.format == "PNG" and preview.mode == "P" and preview.size == size
+                      and preview.tobytes() == raw and bytes(preview.getpalette()) == palette
+                      and "transparency" not in preview.info, f"Unbound {stem} preview")
+    return raw
+
+
+def _tear(raw, palette):
+    colors = [tuple(palette[i:i+3]) for i in range(0, 768, 3)]
+    rgb = tear.Image(*surface.SIZE, [colors[v] for v in raw])
+    return tear.analyze_frame(rgb, (0, 0, LAYOUT.width-1, LAYOUT.height-1))
+
+
+def edge_counts(raw):
+    surface.check(len(raw) == surface.PIXELS, "Expected the full 1920x1080 primary")
+    return {key: sum(bool(pixel) for pixel in band)
+            for key, band in zip(("top", "bottom", "left", "right"),
+                                 (raw[:1920], raw[-1920:], raw[::1920], raw[1919::1920]))}
+
+
+def castle_metrics(local, primary):
+    surface.check(len(local) == 640 * 480, "Unexpected castle drawing surface")
+    edges = edge_counts(primary)
+    center = b"".join(primary[1920*y+640:1920*y+1280] for y in range(300, 780))
+    changed = [i for i, pixel in enumerate(local) if center[i] != pixel]
+    outside = (len(primary) - primary.count(0)) - (len(center) - center.count(0))
+    return dict(local_size=[640, 480], primary_center=[640, 300, 1280, 780],
+                outer_edge_nonzero=edges, outside_nonzero=outside, different_pixels=len(changed),
+                difference_bounds=([min(i % 640 for i in changed), min(changed) // 640,
+                                    max(i % 640 for i in changed) + 1, max(changed) // 640 + 1]
+                                   if changed else None))
+
+
+def _modal_audit(run, result, minimum, palette, test_tear):
+    evidence = {}
+    if result.get("castle"):
+        receipts = result["castle_captures"]
+        entries = surface.plain(run / "castle-palette.bin").read_bytes()
+        surface.check(len(entries) == 1024 and surface.digest(entries) == result["castle_palette_sha256"],
+                      "Unbound castle palette")
+        colors = b"".join(entries[i:i+3] for i in range(0, 1024, 4))
+        local = _read_capture(run, "castle", receipts["castle"], colors, (640, 480))
+        primary = _read_capture(run, "castle-primary", receipts["castle-primary"], colors)
+        evidence["castle"] = castle_metrics(local, primary)
+        if test_tear:
+            evidence["castle"]["tear_advisory"] = _tear(primary, colors)
+    if result.get("tactical"):
+        from hd_layout_asset_composition import decode_sprite, sprite_pixels
+        from modal_primary_surface_audit import resource_member as member
+        from src.patcher.battle_hd_1080_hud import COMMANDS
+
+        evidence["field"] = surface.arena_size(run)
+        surface.check(evidence["field"] == result["arena"], "Changed native field header")
+        receipts = result["modal_captures"]
+        buttons_art = member(minimum, ("GFX", "BATTLE", "BUTTONS.S32"))
+        for stem in ("decision", "arena", "retreat"):
+            _read_capture(run, stem, receipts[stem], palette)
+            primary = _read_capture(run, stem + "-primary", receipts[stem + "-primary"], palette)
+            metrics = {"outer_edge_nonzero": edge_counts(primary)}
+            if stem != "decision":
+                controls = []
+                for (x, y), index in zip(COMMANDS, (7, 1, 3, 5, 9, 12)):
+                    points = sprite_pixels(decode_sprite(buttons_art, index), x, y)
+                    different = sum(primary[b*1920+a] != c for (a, b), c in points.items())
+                    controls.append(dict(x=x, y=y, samples=len(points), mismatches=different))
+                metrics["static_control_comparison"] = controls
+            if test_tear:
+                metrics["tear_advisory"] = _tear(primary, palette)
+            evidence[stem] = metrics
+    return evidence
+
+
+def saved_position(snapshot, route):
+    """Compare the saved day, camera, fog and scout against independently logged native events."""
+    from src.world200.native_routes import QUEUE
+    from src.world200.persistence import ARMY_BASE
+
+    check = surface.check
+    data, world = snapshot.native_state, snapshot.world
+    day, = struct.unpack_from("<H", data, 0x222F6)
+    camera = struct.unpack_from("<II", data, 0x222E8)
+    check((day, *camera) == tuple(route["frames"][-1]), "Saved day or camera differs from the last frame")
+    result = dict(day=day, camera=list(camera),
+                  explored=sum(v.bit_count() for v in world.visibility[:world.layout.player_visibility_size]))
+    if route.get("scout_orders"):
+        x, y, owner = struct.unpack_from("<HHB", data, ARMY_BASE)
+        remaining, = struct.unpack_from("<I", data, ARMY_BASE + QUEUE)
+        final = route["scout_orders"][-1]
+        check([x, y] == final["to"] and owner == 0 and remaining == final.get("remaining", 0),
+              "Saved scout differs from the final move")
+        if remaining:
+            descriptor = next((r for r in snapshot.routes if r["army_id"] == 0), None)
+            handoff = list(struct.unpack_from("<BB", data, ARMY_BASE + QUEUE + 4))
+            check(handoff == final["after_segment"], "Saved segment endpoint differs")
+            if final["after_generation"]:
+                check(descriptor and [descriptor["x"], descriptor["y"]] == final["goal"]
+                      and descriptor["army_generation"] == final["after_generation"],
+                      "Saved return destination differs")
+            else:
+                check(descriptor is None and handoff == final["goal"], "Saved final segment differs")
+            result.update(remaining=remaining, goal=final["goal"], generation=final["after_generation"])
+        occupant, = struct.unpack_from("<H", world.occupancy, world.layout.occupancy_offset(x, y))
+        check(occupant == 0 and all(world.visible(0, *order[point]) for order in route["scout_orders"]
+                                    for point in ("start", "to")), "Saved scout occupancy or visibility differs")
+        result.update(scout=[x, y], orders=len(route["scout_orders"]))
+    return result
+
+
+def _restored_order(run, result, route):
+    """Compare the first map clicks to the untouched staged resume slot."""
+    from src.world200.live_slots import read_slot
+    from src.world200.native_routes import QUEUE
+    from src.world200.persistence import ARMY_BASE, BUILDING_BASE
+
+    slot = result["resume_slot"]
+    if slot == result.get("save_slot"):
+        return None  # The game replaced its local staging copy.
+    snapshot = read_slot(run / "world200", slot)
+    state = snapshot.native_state
+    x, y = struct.unpack_from("<HH", state, ARMY_BASE)
+    count, end_x, end_y = struct.unpack_from("<IBB", state, ARMY_BASE + QUEUE)
+    first = route["scout_orders"][0]
+    surface.check(first["start"] == [x, y] and first["planned"] == (count == 0)
+                  and first["goal"] == [state[BUILDING_BASE], state[BUILDING_BASE+1]+2],
+                  "Staged home order identity differs")
+    if count:
+        descriptor = next((r for r in snapshot.routes if r["army_id"] == 0), None)
+        goal = [descriptor["x"], descriptor["y"]] if descriptor else [end_x, end_y]
+        generation = descriptor["army_generation"] if descriptor else 0
+        surface.check(first["goal"] == goal and first["generation"] == generation
+                      and first["segment"] == [end_x, end_y] and first["queue"] == count,
+                      "Resumed order was replaced")
+    return dict(position=[x, y], remaining=count, new_plan=first["planned"])
+
+
+def _saved_audit(run, result, route):
+    from src.world200.live_slots import read_slot
+    from src.world200.persistence import load_save
+
+    slot = result["save_slot"]
+    path = run / f"{slot}.chdsav"
+    receipt = result["saved_turn"]
+    surface.check(receipt["slot"] == slot and Path(receipt["path"]) == path, "Unexpected save receipt")
+    surface.verify_file(path, receipt["sha256"], receipt["bytes"])
+    snapshot = load_save(path)
+    surface.check(snapshot == read_slot(run / "world200", slot) and snapshot.seed == result["seed"]
+                  and snapshot.label == surface.slot_label(slot) and len(snapshot.routes) == receipt["route_count"],
+                  "Private native slot and collected save disagree")
+    return dict(sha256=receipt["sha256"], **saved_position(snapshot, route))
+
+
+def destination_cross(raw, minimum):
+    """The return probe aims at column 14, row 8 of the ordinary map."""
+    from hd_layout_asset_composition import decode_sprite, sprite_pixels
+    from modal_primary_surface_audit import resource_member as member
+
+    steps = member(minimum, ("GFX", "STEP.S32"))
+    matches = {}
+    for index in (64, 129):
+        points = sprite_pixels(decode_sprite(steps, index), 32 + 14 * 64, 16 + 8 * 64)
+        surface.check(len(points) == 281, "Unexpected destination glyph")
+        matches[str(index)] = sum(raw[y*1920+x] == c for (x, y), c in points.items())
+    return dict(samples=281, matches=matches, exact=281 in matches.values())
+
+
+def audit(run, test_tear):
+    run = surface.plain(run).resolve(strict=True)
+    check = surface.check
+    record = surface.plain(run / "result.json").read_bytes()
+    result = json.loads(record)
+    expected = result["candidate_sha256"]
+    check(run.parent == surface.ROOT / expected[:12] and run == Path(result["run"])
+          and result["stage"] == surface.STAGE and result["parent_sha256"] == surface.PARENT_SHA256
+          and result["resolution"] == "1920x1080" and result["proxy_sha256"] == surface.PROXY_SHA,
+          "Unexpected capture origin")
+    image, meta, manifest_sha, ranges = surface.candidate(run.parent, expected)
+    check(result["manifest_sha256"] == manifest_sha, "Candidate metadata changed")
+    for path, digest in ((surface.EXE, expected), ("ddraw.dll", surface.PROXY_SHA),
+                         ("session.cdb", result["command_sha256"]), ("session.log", result["log_sha256"])):
+        surface.verify_file(run / path, digest)
+    log = (run / "session.log").read_text(encoding="utf-8", errors="replace")
+    check(result["loaded"] == surface.loaded_image(run, image, meta, ranges, log),
+          "Initial loaded image differs")
+    saved = None
+    restored = None
+    if result["passed"]:
+        check(result["exit_code"] == 0 and result["cleanup"] == surface.HEALTHY and not result["errors"]
+              and not result["timed_out"] and meta["seed"] == result["seed"]
+              and meta["resume_slot"] == result.get("resume_slot"), "Invalid successful session receipt")
+        actual = surface.observations(log, result["pan"], result["turns"], save_slot=result.get("save_slot"),
+                                      resume_slot=meta["resume_slot"], conquest=result.get("until_conquest", False),
+                                      tactical=result.get("tactical", False), navigate=result.get("navigate", False),
+                                      castle=result.get("castle", False), scout=result.get("scout", False),
+                                      home=result.get("return_home", False))
+        # Older receipts predate optional routes. Every recorded field must agree.
+        recorded = result["route"]
+        verified = json.loads(json.dumps(actual))
+        check(all(key in verified and value == verified[key] for key, value in recorded.items())
+              and all(key in recorded for key in ("frames", "views", "ai_returns")),
+              "Recorded turn and camera state differs from the native log")
+        if result.get("scout"):
+            check(verified["scout_orders"] and "scout_orders" in recorded, "Missing scout log")
+        if result.get("return_home"):
+            restored = _restored_order(run, result, verified)
+        if result.get("save_slot") is not None:
+            saved = _saved_audit(run, result, verified)
+    minimum = surface.plain(run / "DATA/minimum.res").read_bytes()
+    sprites, _ = buttons.load_sprites(minimum)
+    palette = resource_member(minimum, "MAP.PAL")[8:]
+    borders = frame.load_native_frame(surface.plain(run / "DATA/GFX3.RES").read_bytes())
+    views = surface.requested_views(result["pan"], result["turns"],
+                                    result.get("navigate", False), result.get("castle", False),
+                                    result.get("scout", False))
+    captures = {}
+    check(result.get("captures"), "No complete captures")
+    for stem, receipt in result["captures"].items():
+        check(stem in views or stem in tuple(name + "-primary" for name in views), "Unexpected view")
+        raw = _read_capture(run, stem, receipt, palette)
+        measured = inspect_pixels(raw, sprites, borders)
+        if result.get("return_home") and stem in ("ordered", "ordered-primary"):
+            measured["destination_cross"] = destination_cross(raw, minimum)
+        if stem in ("far", "far-primary"):
+            measured["south_strip_advisory"] = measure_south_strip(raw)
+        if test_tear:
+            measured["tear_advisory"] = _tear(raw, palette)
+        captures[stem] = dict(raw_sha256=surface.digest(raw), png_sha256=receipt["png_sha256"], **measured)
+    return dict(candidate_sha256=expected, stage=surface.STAGE, resolution=result["resolution"],
+                run=str(run), receipt_sha256=surface.digest(record), hidden_route_passed=result["passed"],
+                all_requested_views=set(views).issubset(captures), captures=captures, saved=saved, restored=restored,
+                modal_metrics=_modal_audit(run, result, minimum, palette, test_tear) if result["passed"] else {},
+                visible_composition_verified=False, manual_input_verified=False)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", type=Path, help="Private World200 session directory")
+    parser.add_argument("--tear", action="store_true", help="Include the advisory tear heuristic")
+    args = parser.parse_args()
+    result = audit(args.run, args.tear)
+    print(json.dumps(result, indent=2))
+    exact = all(c["all_six_cells_exact"] and c["frame_with_footer_exact"]
+                and c.get("destination_cross", {}).get("exact", True)
+                for c in result["captures"].values())
+    return 0 if exact and result["all_requested_views"] and result["hidden_route_passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -2,9 +2,29 @@
 
 This file intentionally contains only source-level project state.
 
+## Shaded map behind centered windows at 1920×1080 on 2026-12-20
+
+The automatic 1080p selection uses validation build `3d94bb09`.
+[Map backdrop results](../../reports/completehd-backdrop-1080-20261220.json)
+identify the executable, source, probe and private evidence. The patch
+keeps one clean map snapshot per owned canvas. It remaps only the margins
+when the active palette changes. The original 640×480 castle or menu
+continues to draw in the center. The map menu path handles Save, Load
+and Options. Tooltips and turn handoffs do not enter that path.
+
+Two castle routes, six facilities and all three map menus passed the
+exterior pixel check. All tested returns preserved the bottom 24 rows
+of terrain, four frame edges and six action buttons. The earlier preview
+left 39,891 shaded pixels beside the buttons after closing a menu.
+Run `python -B tools/test_complete_center_backdrop.py` with Unicorn
+for the isolated CPU checks. The Windows tests used hidden software
+surfaces and forced callbacks. They do not prove physical input, natural
+entry, facility exit, save writes, endurance or release readiness.
+Keep the stable stage unchanged.
+
 ## Relative mouse and castle exit at 1920×1080 on 2026-12-20
 
-The automatic launcher now selects validation build `53e25676`.
+The preceding 1080p control build was `53e25676`.
 [Claude’s input findings](https://github.com/lisu188/clash-hd/pull/221#issuecomment-7764036993)
 identified the difference between scripted cursor placement and a real
 DirectInput mouse. The successor uses relative movement and a per-monitor
@@ -18,13 +38,32 @@ width. See the [CPU checks and exact build](../../reports/completehd-controls-10
 Run `python -B tools/check_completehd_controls_cpu.py --original <retail> --candidate <controls>`
 only with the authenticated local files and Unicorn installed.
 
-For castle return, check the last 24 map rows at camera (0, 9) on slot 0
-with the same terrain visible before and after the visit. The old build
-lost 11,983 pixels even when all six buttons and the four borders matched.
-Recheck both map surfaces after the first and fourth redraw. Preserve the
-earlier evidence under its own build identity. Do not use quarter-position
-cursor jumps to establish physical mouse movement. Visible input and
-promotion remain open.
+On a forced, muted Windows route from slot 0 at camera (0, 9), the
+immediate return from the castle matched the entire previous map on
+both surfaces. The first and fourth redraws retained the last 24 terrain
+rows left of the action bar. The earlier build lost 11,983 pixels there.
+All four borders and all six action buttons passed. Repeating preparation
+reused the executable, patch metadata and probe. This evidence applies
+to the build above. Physical input and promotion remain open.
+
+## World200 private validation on 2026-12-20
+
+The separate `complete-hd-army-1920x1080-world200-validation` stage starts
+200x200 generated games and resumes HD-only saves. The hidden runs include
+native minimap navigation to all four corners, a castle visit, a tactical
+retreat, automatic field and siege combat, an AI conquest, 50 consecutive AI
+turns and a day-51 save and reload. With normal fog, 36 human-side movement
+orders reached (113,104). A fresh process resumed the day-19 save, then
+completed four more orders to (119,112). These are hidden debugger results. See
+[World200](WORLD200.md) for exact evidence and limitations. All native
+storage in this build is owned by one expanded game allocation. The earlier
+standalone bank fixtures below remain historical. Keep stable unchanged.
+
+Use the [launcher skirmish dialog](LAUNCHER.md#play-on-a-200--200-map) or
+`python -B src/launcher/run.py --world-mode large200 --seed 13 --describe-plan`.
+The 200x200 mode has its own private working directory and HD-only collection
+step at process exit. Do not start a prepared executable directly. The normal
+resolution selector and inspection-only `--map-size` keep their existing roles.
 
 ## World200 source components on 2026-12-13
 
@@ -83,11 +122,8 @@ original initializer/constructor closure passes success/modeled-NULL checks at
 two image bases with only the allocator return modeled; that fixture does not
 execute the wrapper's fatal failure path. Revision 2 explicitly translates
 native X-major maps and X/Y entity/path records into the public row-major
-buffers; the earlier seed-13 example is historical. Native consumer coverage
-and reset/lifetime integration remain incomplete. **There is
-no larger-world candidate, launcher option or runtime acceptance yet.** Keep
-the native 100-tile guards intact until native storage, all consumers and
-initialization/save/load adapters are implemented and verified.
+buffers. The earlier seed-13 example is historical. This checkpoint covered
+only source fixtures. The 20 December validation stage above is separate.
 See [World200 implementation and native frontier](WORLD200.md).
 
 ## First 1080p map and consecutive turns on 2026-12-15

@@ -52,6 +52,101 @@ PROFILE_NAMES = {"classic": "Classic", "framed": "Framed + minimap", "completehd
 TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
 
 
+class SkirmishDialog:
+    """Keep skirmish choices separate from the normal HD profile and size."""
+
+    def __init__(self, app):
+        import large_world
+        self.app, self.result = app, None
+        top = self.window = tk.Toplevel(app.root)
+        top.withdraw()
+        top.title("200 × 200 skirmish")
+        top.transient(app.root)
+        top.resizable(False, False)
+        top.bind("<Escape>", lambda _event: top.destroy())
+        gap = app._px(10)
+        body = ttk.Frame(top, padding=gap * 2)
+        body.pack(fill="both", expand=True)
+        body.columnconfigure(1, weight=1)
+        ttk.Label(body, text="200 × 200 tiles   ·   Complete HD 1920 × 1080",
+                  style="Heading.TLabel").grid(row=0, column=0, columnspan=3, sticky="w")
+        ttk.Label(body, text="Experimental skirmish    •    You vs. one computer opponent").grid(
+            row=1, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
+        self.mode = tk.StringVar(top, "new")
+        self.seed = tk.StringVar(top)
+        self.path = tk.StringVar(top)
+        self.new_radio = ttk.Radiobutton(body, text="New map", value="new", variable=self.mode)
+        self.new_radio.grid(row=2, column=0, padx=(0, gap), sticky="w")
+        self.seed_entry = ttk.Entry(body, textvariable=self.seed, width=15)
+        self.seed_entry.grid(row=2, column=1, sticky="ew")
+        ttk.Label(body, text="Seed").grid(row=2, column=2, padx=(gap, 0), sticky="w")
+        ttk.Label(body, text="Leave blank for a random map. Use the same seed to replay a layout.",
+                  wraplength=app._px(380)).grid(row=3, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
+        self.resume_radio = ttk.Radiobutton(body, text="Resume", value="resume", variable=self.mode)
+        self.resume_radio.grid(row=4, column=0, sticky="w")
+        self.save_entry = ttk.Entry(body, textvariable=self.path, width=28)
+        self.save_entry.grid(row=4, column=1, sticky="ew")
+        self.browse = ttk.Button(body, text="Browse…", command=self._browse)
+        self.browse.grid(row=4, column=2, padx=(gap, 0))
+        ttk.Separator(body).grid(row=5, column=0, columnspan=3, sticky="ew", pady=gap)
+        ttk.Label(body, text="HD saves (.chdsav) are separate from campaign saves. "
+                  "Keep the launcher running until the game exits to finish saving.",
+                  wraplength=app._px(390)).grid(row=6, column=0, columnspan=3, sticky="w")
+        ttk.Label(body, text=str(large_world.save_folder()), wraplength=app._px(390)).grid(
+            row=7, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
+        actions = ttk.Frame(body)
+        actions.grid(row=8, column=0, columnspan=3, sticky="e")
+        ttk.Button(actions, text="Cancel", command=top.destroy).pack(side="left")
+        self.prepare = ttk.Button(actions, text="Prepare only", command=lambda: self._choose(False))
+        self.prepare.pack(side="left", padx=gap)
+        self.play = ttk.Button(actions, text="Play", command=lambda: self._choose(True))
+        self.play.pack(side="left")
+        self.mode.trace_add("write", self._sync)
+        self._sync()
+
+    def _sync(self, *_):
+        new = self.mode.get() == "new"
+        self.seed_entry.configure(state="normal" if new else "disabled")
+        self.save_entry.configure(state="disabled" if new else "normal")
+
+    def _browse(self):
+        import large_world
+        path = filedialog.askopenfilename(parent=self.window, title="Resume a 200 × 200 skirmish",
+                    initialdir=str(large_world.save_folder()), filetypes=[("Clash HD saves", "*.chdsav")])
+        if path:
+            self.path.set(path)
+            self.mode.set("resume")
+            self.save_entry.xview_moveto(1)
+
+    def _choose(self, play):
+        import large_world
+        try:
+            resume = self.mode.get() == "resume"
+            if resume and not self.path.get().strip():
+                self._browse()
+                if not self.path.get().strip():
+                    return
+            seed = self.seed.get().strip()
+            request = large_world.request(
+                clash_dir=Path(self.app.settings["clash_dir"]),
+                candidates_root=Path(self.app.settings["candidates_root"]),
+                scaling_mode=self.app.scaling_var.get(),
+                seed=large_world.parse_seed(seed) if not resume and seed else None,
+                resume_save=Path(self.path.get().strip()) if resume else None)
+        except (ValueError, OSError) as exc:
+            messagebox.showerror("Check the skirmish settings", str(exc), parent=self.window)
+            return
+        self.result = request, play
+        self.window.destroy()
+
+    def show(self):
+        self.window.deiconify()
+        self.window.grab_set()
+        self.seed_entry.focus_set()
+        self.app.root.wait_window(self.window)
+        return self.result
+
+
 class LauncherApp:
     def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_stage: str | None = None,
                  initial_resolution: str | None = None) -> None:
@@ -255,6 +350,8 @@ class LauncherApp:
         view.grid(row=1, column=0, sticky="nsew", padx=(0, gap), pady=(gap, 0))
         self.viewport_label = ttk.Label(view, wraplength=self._px(295))
         self.viewport_label.pack(anchor="w")
+        self.skirmish_button = ttk.Button(view, text="200 × 200 skirmish…", command=self.on_skirmish)
+        self.skirmish_button.pack(anchor="w", pady=(self._px(5), 0))
         validation = ttk.LabelFrame(tab, text="Build status", padding=gap)
         validation.grid(row=1, column=1, sticky="nsew", pady=(gap, 0))
         self.profile_badge = ttk.Label(validation, style="Heading.TLabel")
@@ -352,6 +449,8 @@ class LauncherApp:
         self.play_button.configure(state="normal" if valid and ready and wrapper else "disabled")
         if hasattr(self, "prepare_button"):
             self.prepare_button.configure(state="normal" if valid and ready else "disabled")
+        if hasattr(self, "skirmish_button"):
+            self.skirmish_button.configure(state="disabled" if self._busy else "normal")
 
     # -- helpers ----------------------------------------------------------
 
@@ -636,6 +735,53 @@ class LauncherApp:
             if not self._close_requested:
                 self.status_label.configure(text="Preparation failed. See Diagnostics.")
                 messagebox.showerror("Clash HD Launcher", str(exc))
+        finally:
+            self._finish_action()
+
+    def on_skirmish(self) -> None:
+        if self._busy:
+            return
+        import large_world
+        selection = SkirmishDialog(self).show()
+        if not selection:
+            return
+        request, play = selection
+        self._busy = True
+        self._set_action_state()
+        try:
+            self.refresh_environment()
+            if play and not messagebox.askokcancel("Experimental build", large_world.WARNING + " Continue?"):
+                return
+            if play and not self.environment.running_processes.passed and not messagebox.askokcancel(
+                    "Game already running", "A Clash95 or CDB process is already running. Continue anyway?"):
+                return
+            self.status_label.configure(text=f"Preparing 200 × 200 skirmish, seed {request.seed}…")
+            session = self._with_progress(lambda log: large_world.prepare(request, progress=log))
+            self.log(f"World200 seed {request.seed}   SHA-256 {session.candidate_sha256}")
+            self.log(str(session.plan.candidate_exe))
+            if self._close_requested:
+                return
+            if not play:
+                self.status_label.configure(text=f"Prepared seed {request.seed}. No game was launched.")
+                return
+            process = core.launch_game(session.plan, confirmed=True)
+            self.status_label.configure(text=f"Playing seed {request.seed}. HD saves will finish on exit.")
+            self.log(f"Playing 200 × 200 skirmish, PID {process.pid}.")
+
+            def finish(log):
+                code = process.wait()
+                log(f"Game exited with code {code}. Checking completed HD saves…")
+                return code, session.collect()
+
+            code, saves = self._with_progress(finish)
+            for path in saves:
+                self.log(f"Wrote HD save to {path}")
+            self.status_label.configure(text=f"Game exited with code {code}. Saved {len(saves)} HD slots.")
+        except (ValueError, core.LauncherError, ImportError, OSError) as exc:
+            self.log(f"ERROR: {exc}")
+            if not self._close_requested:
+                self.status_label.configure(text="Skirmish error. See Diagnostics.")
+                messagebox.showerror("200 × 200 skirmish", str(exc))
         finally:
             self._finish_action()
 
