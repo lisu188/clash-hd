@@ -77,6 +77,68 @@ class TestWorld200Surface(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ranges(*invalid)
 
+    def test_scout_needs_actual_selection_orders_visibility_and_spent_points(self):
+        script = surface.commands(Path("C:/private/run"), {0: 1024}, turns=1,
+                                  save_slot=3, scout=True).decode("ascii")
+        for forbidden in ("REVEAL_HUMAN", "ed @$t18+222e8", "ed @$t18+222ec",
+                          "ed @$t1 ", "ed @$t19+111b58", "SendInput", "PostMessage"):
+            self.assertNotIn(forbidden, script)
+        self.assertIn("by(@$t1+4)!=0", script)
+        self.assertIn(".if ((@$t0>=2) & (@$t0<=4))", script)
+        for options in ({}, dict(turns=50, conquest=True), dict(turns=2, tactical=True)):
+            with self.assertRaises(ValueError):
+                surface.commands(Path("C:/private/run"), {0: 1024}, scout=True, **options)
+        orders = (
+            "SCOUT_CENTER 99 97 85 89 -1", "SCOUT_SEEN 99 97 -1", "SCOUT_PICK",
+            "SCOUT_SEEN 99 99 -1", "SCOUT_PLAN 99 97 99 99", "VIEW ordered",
+            "SCOUT_SEEN 99 99 -1", "SCOUT_CONFIRM 99 97 36", "SCOUT_ARRIVE 99 99 32 0",
+            "SCOUT_SEEN 101 101 -1", "SCOUT_PLAN 99 99 101 101", "SCOUT_SEEN 101 101 -1",
+            "SCOUT_CONFIRM 99 99 32", "SCOUT_ARRIVE 101 101 28 0",
+        )
+        log = synthetic(turns=1).replace("W200_END_TURN", "".join(
+            "W200_" + line + "\n" for line in orders) + "W200_END_TURN")
+        result = surface.observations(log, False, 1, scout=True)
+        self.assertEqual(result["scout_orders"][-1]["to"], [101, 101])
+        for bad in (log.replace("W200_SCOUT_PICK\n", ""), log.replace("97 -1\n", "97 0\n"),
+                    log.replace("101 28 0", "101 32 0"), log.replace("101 28 0", "101 28 1"),
+                    log.replace("101 28 0", "102 28 0"), log.replace("99 99 32 0", "99 99 30 0")):
+            with self.assertRaises(ValueError):
+                surface.observations(bad, False, 1, scout=True)
+
+    def test_saved_scout_needs_matching_camera_owner_occupancy_and_fog(self):
+        from types import SimpleNamespace
+        import audit_world200_surface as audit
+        from src.world200.model import WorldBuffers, WorldLayout
+        from src.world200.persistence import ARMY_BASE
+
+        layout = WorldLayout()
+        occupancy = bytearray(b"\xff" * layout.occupancy_size)
+        fog = bytearray(layout.visibility_size)
+        for x, y in ((99, 101), (101, 103)):
+            address, mask = layout.visibility_address(0, x, y)
+            fog[address] |= mask
+        struct.pack_into("<H", occupancy, layout.occupancy_offset(101, 103), 0)
+        state = bytearray(ARMY_BASE + 725)
+        struct.pack_into("<II", state, 0x222E8, 85, 94)
+        struct.pack_into("<H", state, 0x222F6, 19)
+        struct.pack_into("<HHBB", state, ARMY_BASE, 101, 103, 0, 3)
+        route = dict(frames=[[19, 85, 94]], scout_orders=[dict(start=[99, 101], to=[101, 103])])
+
+        def verify():
+            world = WorldBuffers(layout, bytes(560000), bytes(occupancy), bytes(40000), bytes(fog))
+            return audit.saved_position(SimpleNamespace(native_state=bytes(state), world=world), route)
+
+        self.assertEqual(verify(), dict(day=19, camera=[85, 94], explored=2, scout=[101, 103], orders=1))
+        for blob, offset in ((state, 0x222E8), (state, 0x222F6), (state, ARMY_BASE + 4),
+                             (state, ARMY_BASE + 316), (occupancy, layout.occupancy_offset(101, 103))):
+            blob[offset] ^= 1
+            with self.assertRaises(ValueError):
+                verify()
+            blob[offset] ^= 1
+        fog[address] ^= mask
+        with self.assertRaises(ValueError):
+            verify()
+
     def test_exact_four_bands_centered_footer_and_six_cells(self):
         import audit_world200_surface as audit
         from hd_layout_asset_composition import Sprite
