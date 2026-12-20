@@ -2,9 +2,29 @@
 
 This file intentionally contains only source-level project state.
 
+## Shaded map behind centered windows at 1920×1080 on 2026-12-20
+
+The automatic 1080p selection uses validation build `3d94bb09`.
+[Map backdrop results](../../reports/completehd-backdrop-1080-20261220.json)
+identify the executable, source, probe and private evidence. The patch
+keeps one clean map snapshot per owned canvas. It remaps only the margins
+when the active palette changes. The original 640×480 castle or menu
+continues to draw in the center. The map menu path handles Save, Load
+and Options. Tooltips and turn handoffs do not enter that path.
+
+Two castle routes, six facilities and all three map menus passed the
+exterior pixel check. All tested returns preserved the bottom 24 rows
+of terrain, four frame edges and six action buttons. The earlier preview
+left 39,891 shaded pixels beside the buttons after closing a menu.
+Run `python -B tools/test_complete_center_backdrop.py` with Unicorn
+for the isolated CPU checks. The Windows tests used hidden software
+surfaces and forced callbacks. They do not prove physical input, natural
+entry, facility exit, save writes, endurance or release readiness.
+Keep the stable stage unchanged.
+
 ## Relative mouse and castle exit at 1920×1080 on 2026-12-20
 
-The automatic launcher now selects validation build `53e25676`.
+The preceding 1080p control build was `53e25676`.
 [Claude’s input findings](https://github.com/lisu188/clash-hd/pull/221#issuecomment-7764036993)
 identified the difference between scripted cursor placement and a real
 DirectInput mouse. The successor uses relative movement and a per-monitor

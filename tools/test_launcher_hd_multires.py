@@ -433,5 +433,17 @@ class PreparedControlsTests(PreparedEntryFooterTests):
         self.assertEqual(self.build.call_count, 1)
 
 
+class PreparedBackdropTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_backdrop as module
+    metadata_hash = multires.BACKDROP_METADATA_SHA256
+
+    def test_controls_bundle_remains_separate(self):
+        older = PreparedControlsTests.module
+        self.assertNotEqual(self.metadata_hash, PreparedControlsTests.metadata_hash)
+        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
+        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
+        self.assertEqual(self.build.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
