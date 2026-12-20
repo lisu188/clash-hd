@@ -657,6 +657,7 @@
 /src/world200/__init__.py text eol=lf
 /src/world200/candidate.py text eol=lf
 /src/world200/generator.py text eol=lf
+/src/world200/landscape.py text eol=lf
 /src/world200/live_slots.py text eol=lf
 /src/world200/model.py text eol=lf
 /src/world200/native_audit.py text eol=lf

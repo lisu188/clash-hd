@@ -173,6 +173,7 @@ SOURCE_FILES = (
     "src/world200/candidate.py",
     "src/world200/consumer_audit.py",
     "src/world200/generator.py",
+    "src/world200/landscape.py",
     "src/world200/live_slots.py",
     "src/world200/model.py",
     "src/world200/native_audit.py",
