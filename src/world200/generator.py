@@ -7,9 +7,9 @@ required before any generated scenario can be called playable.
 
 Coordinates here are explicit (row, column). The expanded-buffer model uses
 (x=column, y=row), with row-major arrays. Native map files and FAC coordinates
-instead use x first; export translates these boundaries explicitly. Only
-plain/desert land and castle foundations are admitted; no artwork, stock map,
-recovered function body or runtime state is distributed.
+instead use x first. Export translates these boundaries explicitly. The
+landscape revision also supports woods and blended terrain. No artwork,
+stock map, recovered function body or runtime state is distributed.
 """
 from __future__ import annotations
 
@@ -17,9 +17,11 @@ from collections import deque
 from dataclasses import dataclass
 import struct
 
+from . import landscape
 from .model import WorldBuffers, WorldLayout, integer
 
 GENERATOR_REVISION = "world200_generator_v2"
+REVISIONS = (GENERATOR_REVISION, landscape.REVISION)
 WORLD_SIZE = 200
 MAP_ENVELOPE_BYTES = 280001
 CASTLE_SITE_PAIRS = 6
@@ -171,9 +173,11 @@ def _write_mirrored(tiles: list[int], row: int, column: int, value: int) -> None
     tiles[other_row * WORLD_SIZE + other_column] = value
 
 
-def generate_world(seed: int) -> GeneratedWorld:
+def generate_world(seed: int, *, revision: str = GENERATOR_REVISION) -> GeneratedWorld:
     """Generate a source-only scenario for one human and one equal-start AI."""
     integer(seed, 0, 0xFFFFFFFF, "seed")
+    if type(revision) is not str or revision not in REVISIONS:
+        raise ValueError("unsupported generator revision")
     random = _Random(seed)
     start = (24 + random.below(20), 24 + random.below(20))
     opposite = _mirror(*start, extent=2)
@@ -225,6 +229,9 @@ def generate_world(seed: int) -> GeneratedWorld:
                 for dx in (0, 1):
                     tiles[(anchor_row + dy) * WORLD_SIZE + anchor_column + dx] = pattern[dy][dx]
 
+    if revision == landscape.REVISION:
+        tiles = landscape.decorate(tiles, start, sites, _Random(seed ^ 0xBE6189C5).below)
+
     players = tuple(PlayerStart(player, "Player" if player == 0 else "Computer" if player == 1 else f"Closed {player + 1}",
                                 player < 2, player == 0) for player in range(5))
     buildings = (BuildingStart(0, 0, *start), BuildingStart(1, 1, *opposite))
@@ -234,7 +241,7 @@ def generate_world(seed: int) -> GeneratedWorld:
         armies.append(ArmyStart(slot, 0, *position, units))
     for army in tuple(armies):
         armies.append(ArmyStart(army.id + 4, 1, *_mirror(army.row, army.column), army.units))
-    world = GeneratedWorld(200, 200, seed, GENERATOR_REVISION, struct.pack("<40000H", *tiles),
+    world = GeneratedWorld(200, 200, seed, revision, struct.pack("<40000H", *tiles),
                            b"\xff\xff" * 40000, b"\xff\xff" * 40000, bytes(40000),
                            players, buildings, tuple(armies), tuple(sorted(sites)))
     validate_world(world)
@@ -252,7 +259,8 @@ def validate_world(world: GeneratedWorld) -> dict:
     integer(world.width, 200, 200, "world width")
     integer(world.height, 200, 200, "world height")
     integer(world.theme, 0, 0, "map theme")
-    require(world.generator_revision == GENERATOR_REVISION, "unsupported generator revision")
+    require(type(world.generator_revision) is str and world.generator_revision in REVISIONS,
+            "unsupported generator revision")
     for name, length in (("terrain", 80000), ("overlay", 80000), ("roads", 80000), ("traps", 40000)):
         value = getattr(world, name)
         require(type(value) is bytes and len(value) == length, f"{name} layer has invalid storage")
@@ -260,7 +268,11 @@ def validate_world(world: GeneratedWorld) -> dict:
             "generator requires empty overlay and road layers")
     require(world.traps == bytes(40000), "generator requires an empty trap layer")
     tiles = _words(world.terrain)
-    require(set(tiles) <= _ADMITTED_TILES, "terrain contains an unadmitted native tile ID")
+    decorated = world.generator_revision == landscape.REVISION
+    allowed = _ADMITTED_TILES | landscape.LAND if decorated else _ADMITTED_TILES
+    require(set(tiles) <= allowed, "terrain contains an unadmitted native tile ID")
+    if decorated:
+        landscape.validate(tiles)
     require(any(tile == 4 for tile in tiles), "seeded desert variation is missing")
 
     require(type(world.players) is tuple and len(world.players) == 5, "five player slots are required")
@@ -332,7 +344,8 @@ def validate_world(world: GeneratedWorld) -> dict:
                 require(tiles[cell[0] * 200 + cell[1]] == pattern[dy][dx], "castle foundation artwork is not a complete oriented 2x2 site")
                 site_cells.add(cell)
     require(sum(tile >= 707 for tile in tiles) == len(site_cells), "undeclared castle foundation tiles")
-    require(all(tiles[-1 - index] == _ROTATED_TILE.get(tile, tile) for index, tile in enumerate(tiles)),
+    rotations = {**_ROTATED_TILE, **landscape.ROTATE} if decorated else _ROTATED_TILE
+    require(all(tiles[-1 - index] == rotations.get(tile, tile) for index, tile in enumerate(tiles)),
             "land topology or castle-site orientation is not mirrored")
 
     # Four-neighbor connectivity with occupied castle cells removed is a
@@ -351,7 +364,7 @@ def validate_world(world: GeneratedWorld) -> dict:
     require(len(visited) == 40000 - len(blocked), "land is disconnected")
     require(all(site in visited for site in world.castle_sites), "an expansion is unreachable")
     require(all((army.row, army.column) in visited for army in world.armies), "an army start is isolated")
-    return {"generator_revision": GENERATOR_REVISION, "seed": world.seed,
+    return {"generator_revision": world.generator_revision, "seed": world.seed,
             "width": 200, "height": 200, "active_players": 2, "army_count": 8,
             "building_count": 2, "castle_site_count": len(world.castle_sites),
             "connected_land_cells": len(visited), "mirrored_topology": True,
