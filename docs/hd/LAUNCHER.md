@@ -133,8 +133,26 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `2e7aec91`.
+The default 1920×1080 selection prepares experimental build `40283216`.
 The explicit command below prepares the same build.
+
+The bottom frame now shows the original caption background as soon as
+the map opens, even before you point at any terrain. Selecting an army
+still shows its name and remaining action points.
+[First map and turn checks](../../reports/completehd-entry-footer-1080-20261215.json)
+
+When you move an army the game now sends the animated tiles to the
+display together. On the muted virtual test display the same two-tile
+move took about 1.7 seconds. Your timing will depend on the display and
+wrapper. The earlier stage ending in `-briefingfooter-validation`
+remains available by its full name.
+[Movement and reload checks](../../reports/completehd-walk-batch-1080-20261215.json)
+
+You can open **System** or **Map** at the top and drag away to cancel.
+Closing either menu keeps unexplored terrain dark, including while you
+have an army selected. The earlier stage ending in `-mapcaption-validation`
+can leave a duplicate patch of terrain at the upper left.
+[Menu and fog checks](../../reports/completehd-menu-backing-1080-20261215.json)
 
 Opening a map or returning to your turn puts the original camera's center
 tile near the middle of the expanded view. The camera stops at the map
@@ -160,14 +178,17 @@ Release to hide the label. Left-click a button to choose how to fight.
 Earlier stages ending in `-grouppreview-validation` and `-leadinfo-validation`
 remain available by their exact names.
 
-The first **Create HD exe** or **Play** can take a few minutes. The
-launcher builds the selected candidate once during that action. On
-later runs, the default 1080p build can reconstruct the game directly
+The first **Create HD exe** or **Play** builds the selected candidate.
+On one Windows machine, the standalone launcher's first 1080p preparation
+took about 91 seconds and two repeats took 6 to 7 seconds. Times vary
+by machine. Each check still reads the source files. On later runs,
+the default 1080p build can reconstruct the game directly
 from its verified patch records. It checks the original, source files,
 executable, metadata and debugger script before reuse. Missing files
 or an unrecognized metadata hash trigger a full build and comparison.
 Choose a new candidates folder to keep a different build intact.
-[First and repeat preparations](../../reports/completehd-launcher-repeat-1080-20261214.json)
+[Standalone launcher timings](../../reports/completehd-first-prepare-1080-20261215.json)
+· [First and repeat preparations](../../reports/completehd-launcher-repeat-1080-20261214.json)
 · [Earlier timings](../../reports/completehd-launcher-time-1080-20261212.json)
 
 When you select an army, the bottom panel shows its name and action points.
@@ -193,9 +214,10 @@ returns to exactly the same spot. While the pointer is over the minimap,
 the status line can still show the last description. The globe button
 controls map mode. [Minimap press checks](../../reports/completehd-map-batch-1080-20261215.json)
 
-The first-day mission briefing opens over the fully drawn map. Click to
-dismiss it. The earlier stage ending in `-mapbatch-validation` can show
-part of the previous view behind this prompt.
+The first-day briefing opens over the map. Click to dismiss it. The
+bottom caption uses the original background even before you move the
+pointer. The red coordinates on Mission 1 also appear in the original
+game. [Opening caption checks](../../reports/completehd-briefing-footer-1080-20261215.json)
 [Briefing and terrain checks](../../reports/completehd-map-caption-1080-20261215.json) [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
 
 At the start of your turn, the game centers one of seven original pictures

@@ -66,9 +66,177 @@ the native 100-tile guards intact until native storage, all consumers and
 initialization/save/load adapters are implemented and verified.
 See [World200 implementation and native frontier](WORLD200.md).
 
+## First 1080p map and consecutive turns on 2026-12-15
+
+The automatic 1080p selection prepares validation build `40283216`.
+The [entry and turn checks](../../reports/completehd-entry-footer-1080-20261215.json)
+cover two paths into the same four-player map. The previous build cleared
+the caption before a terrain label was ready. With no pending briefing,
+the new branch checks the map owner, both surface sizes, their method
+tables and the inclusive bounds before calling the native restore.
+The first and fifth polls each matched the original empty caption across
+all 4,860 pixels. All 4,396 differences from the previous build were
+inside the 314 by 14 interior. The normal hover label still appeared.
+The queued briefing keeps its own restore.
+
+On a muted private Windows desktop the debugger requested End Turn
+three times and acknowledged the three announcements. The original and
+HD builds each ran all nine AI turns. Each day the shared map area,
+commands and minimap outside the camera outlines matched exactly on the
+two back surfaces. The camera remained at (0, 12) and player zero kept
+the same 80 explored cells.
+
+On a separate muted virtual display the installed wrapper reached day
+four through the top menu. Right-clicking cavalry before and after
+selection showed details by the pointer. Both releases cleared them.
+The filesystem guard stopped the run after the move west. All 45 frames
+were retained. These checks cover automated input and private surfaces.
+The new build still needs separate save, battle, endurance and manual
+Windows evidence. The protected stable stage is unchanged.
+
+## Comparing 1080p turns on 2026-12-15
+
+The [turn comparison](../../reports/completehd-turn-records-1080-20261215.json)
+covers two different maps with the original and `cb0b96a3`. Both ran on
+a muted private Windows desktop. The debugger requested one end turn on
+the smaller map. All three native AI turns completed and player zero
+returned on day two. The lower-right banner matched the original, then
+all six commands returned. At all three samples the same 2,324 of
+199,964 aligned map pixels were black. The minimap matched outside the
+two differently sized camera rectangles.
+
+The valley test in this report forced five advances and skipped the AI.
+All 6,500 exploration bytes matched before and after the day change.
+The two final DATs still differ at 13,150 bytes. The strict comparison
+flags 12,462. Of these, 12,272 vary only in bits left in the temporary
+unit records by the native copy at `004115E0`. Another 44 combine those
+bits with a dragon animation phase. Two camera bytes and 144 town and
+player event bytes also differ. Independent random outcomes can change
+gameplay. The FAC files matched. Keep the strict comparison unchanged.
+
+Run `python tools/completehd_turn_records.py --images ORIGINAL HD` with
+local images for the ten synthetic rosters. Append
+`--saves ORIGINAL_BEFORE HD_BEFORE ORIGINAL_AFTER HD_AFTER` for the
+paired valley saves with unchanged rosters and exploration. This checks
+the non-event copy path at two bases with four temporary fill patterns.
+It does not test a whole campaign or establish physical input or release
+acceptance.
+
+## Player exploration on map entry at 1920×1080 on 2026-12-15
+
+The [map-entry comparison](../../reports/completehd-entry-fog-1080-20261215.json)
+covers the valley immediately after loading. Both the original and
+`cb0b96a3` retained 160 explored cells for the human player. At
+`0040B680`, the game checks each controller. A zero value calls
+`0040ED70` to reveal all 10,000 cells. This applied to the other four
+players. All 6,500 bytes across the five saved maps matched, including
+the padding bits. Keep enemy detection separate from exploration.
+
+The local CPU test checks the five-player loop at two image bases for
+both builds. It replaces only the redraw call. Run
+`python tools/completehd_fog_entry.py --images ORIGINAL HD` for all 32
+player combinations. Append `--saves INPUT ORIGINAL_RESULT HD_RESULT` to
+compare two immediate saves from the same starting position.
+
+Separate hidden Windows runs forced load and save with audio disabled.
+The HD camera moved from (61, 28) to (51, 23). After alignment, one of
+18 sampled pairs matched all 245,760 shared map pixels. All nine map
+frames matched the four borders, caption background and six commands.
+The DAT files differed at the camera and runtime references. The FAC
+files matched. This evidence does not establish visible Windows play,
+physical input, campaign endurance or promotion.
+
+## Standalone 1080p preparation on 2026-12-15
+
+The packaged launcher now discovers the shared 84-file source list
+through its original provider when building `cb0b96a3`. Each subsequent
+request opens and hashes every listed file and checks it against the
+package inventory. The original provider runs again before the build
+can return. The list is local to one construction and discarded on
+errors. Other stages and source launches keep their previous behavior.
+
+The [Windows timing check](../../reports/completehd-first-prepare-1080-20261215.json)
+measured 179.0 and 91.4 seconds for one first preparation per package.
+The candidate, metadata, debugger script, wrapper and configuration
+matched byte for byte. No game code or prior runtime result changed.
+
+## Army movement at 1920×1080 on 2026-12-15
+
+Build `cb0b96a3` introduced batched army movement at 1080p.
+Two calls to the animation loop during human movement now use the same
+guarded screen copy as the idle map. The original game still draws the
+tiles, handles input, advances the army and reveals terrain. The extra
+caller checks apply only to this validation stage. Unrecognized calls
+keep the original per-tile behavior.
+
+The [movement checks](../../reports/completehd-walk-batch-1080-20261215.json) timed
+the same two-tile order three times per build on a muted virtual display.
+From the first step to the last reveal, median time fell from 27.01 to
+1.72 seconds. Each run advanced 43 steps and revealed 12 more tiles.
+These timings are specific to this software display.
+
+The strict local save comparison with `398e633f` did not pass. All 128
+unclassified bytes were in the moved army's waypoint storage. Both
+counts were zero. The FAC files matched. After reload the army took a
+new order, moved north and survived a second save and reload. All 173
+explored tiles remained visible across the five first-reload checks.
+Keep the byte discrepancy separate from the gameplay observations.
+
+The [local x86 replay](../../reports/completehd-waypoint-storage-1080-20261215.json)
+checked the original, `398e633f` and `cb0b96a3` at two load addresses.
+For this two-step order each image copied a 404-byte queue. The planner
+left its last 388 bytes untouched before the copy. All 128 unclassified
+differences fell inside that suffix. The empty path checks read only the count.
+Changing all unused starting bytes preserved the route and step costs.
+
+The native reveal routine reached 161, 166 and 173 explored cells and
+kept all 173 on the return step. All 52 southbound minimap captures
+matched the corresponding 10,000-cell mask. The replay supplies the
+checked positions and records tile requests without drawing. It does
+not prove whole-save equality, enemy visibility or physical input.
+
+## First briefing caption at 1920×1080 on 2026-12-15
+
+The earlier validation build `398e633f` introduced this behavior.
+The first-day adapter asks the game to restore the saved caption just
+before the queued briefing. It checks the surface and all four bounds.
+Other messages and subsequent hovers keep their existing paths.
+
+[Opening caption checks](../../reports/completehd-briefing-footer-1080-20261215.json)
+cover the first campaign and a loaded Mission 6. The first 324×15
+caption matches all 4,860 original pixels. Only 4,392 black pixels
+inside it changed from the previous build. All six commands and the
+parchment interior match the original. Each Mission 6 load produced
+three identical frames. The tear detector still flags that map. The
+71 high-contrast rows on each briefing align with the tile labels
+and frame edges.
+
+Gameplay used a muted virtual display with isolated saves. Windows
+checks cover launcher preparation and the initial debugger image.
+Physical input, Windows gameplay and promotion remain separate.
+
+## Map menu backing at 1920×1080 on 2026-12-15
+
+The earlier validation build `fc2f248a` introduced this behavior.
+The centered top menu used the live map surface as a backup at X=0.
+It overwrote tiles 644 pixels to the left of the menu. The validation
+recipe shifts both rectangles of three map copies together. Castle
+highlight copies retain their own transformation.
+
+[Menu and fog checks](../../reports/completehd-menu-backing-1080-20261215.json)
+compare the same two cancellations on a new campaign and in the valley
+with and without an army selected. The old copies contained 67,080 to
+81,538 nonblack pixels. All six areas were dark on release and stayed
+dark on both later samples, before the minimap toggle. Movement added
+12 explored tiles. Gameplay used a muted virtual display and isolated
+saves. The Windows debugger checked the image before game entry.
+
+The original 640×480 Mission 1 also shows the red coordinates. On
+`fc2f248a`, the caption retained a black gap until the first hover.
+
 ## First-day briefing and map captions at 1920×1080 on 2026-12-15
 
-The automatic 1080p selection now prepares validation build `2e7aec91`.
+The earlier validation build `2e7aec91` introduced this behavior.
 A successful minimap move invalidates the last hover coordinate. The
 next terrain hover uses the original delay and visibility rules even
 if the screen position repeats. While over the minimap the previous
@@ -1348,7 +1516,12 @@ permission errors may retry only within that request's original absolute
 deadline, with retained-owner and host checks on every iteration. A late valid
 acknowledgment cannot publish a receipt. An acknowledgment read failure during
 an active paused interval immediately revokes its authority; it cannot retry or
-resume from a cached acknowledgment. Portable fixtures cover these paths.
+resume from a cached acknowledgment. An atomic replacement of `request.txt`
+denied with WinError 5 or 32 can retry for up to 250 ms inside the original
+wait. Each retry retains the same request and checks the owner, host and
+control session. Resume publication also requires the same paused
+acknowledgment and an unexpired lease. The client invalidates read authority
+before its first resume attempt. See the [mailbox checks](ORDINARY_MAP_OBSERVATION.md).
 Synthetic CI failures remain historical diagnostics, separate from game input,
 runtime, endurance and promotion evidence.
 
