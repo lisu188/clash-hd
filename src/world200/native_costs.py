@@ -92,6 +92,9 @@ def _corners(plan: PatchPlan) -> None:
 
 def install(plan: PatchPlan) -> None:
     """Install cost callbacks on the dedicated World200 parent only."""
+    before = bytes.fromhex("5156 89d1 89c2")
+    plan.hook(0x414350, before, lambda _: bytes.fromhex("3df4010000 7203 31c0 c3") + before,
+              "Reject invalid army slots before converting them to stack pointers")
     for va, before, x, y in (
         (0x413DD0, "565783ec04", "fb", "f9"),    # player/type, EBX X, ECX Y
         (0x413F50, "56575583ec04", "fb", "f9"),  # stack/profile, EBX X, ECX Y

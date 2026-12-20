@@ -148,6 +148,8 @@ class CostContract(unittest.TestCase):
         self.assertEqual(c.call(0x413DD0, 1, 0, x, y), 1)
         self.assertEqual(c.call(0x413F50, ARMY, PROFILE, x, y), 5)
         self.assertEqual(c.call(0x414350, 0, x, y), 5)
+        for invalid in (-1, 500, 65535):
+            self.assertEqual(c.call(0x414350, invalid, x, y), 0)
         c.write(cell + 4, "H", 0)
         self.assertEqual(c.call(0x413DD0, 1, 0, x, y), 3)
         for slot, owner, hidden, value in ((1, 0, 1, 3), (1, 0, 0, 0), (1, 1, 1, 0),
