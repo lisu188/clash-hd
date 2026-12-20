@@ -689,6 +689,28 @@ def _destination(a: _Code) -> None:
     a.emit("61 9d c3")
 
 
+def _draw_step(va: int, destination: int) -> bytes:
+    """Translate only the cross in the reversed queue, preserving native footprints."""
+    a = _Code(va, [])
+    # 004184E9 walks EDX from the queue base at [ESP+40h]. Its first
+    # entry is the endpoint. Later entries and all neighbour reads still
+    # need the real local path to compute adjacent footprint directions.
+    a.emit("8b4a04 3b542440")
+    a.branch("0f85", "store")
+    a.emit("50 57 89d7")
+    a.transfer(destination)
+    a.emit("5f 39c8")
+    a.branch("0f84", "restore")
+    # Use the deferred marker while another segment is needed. Only the
+    # painter sees this cost. The next click and queue retain their real AP.
+    a.emit("89c1 81c90000ffff")
+    a.label("restore")
+    a.emit("58")
+    a.label("store")
+    a.emit("894c2444")
+    return a.finish()
+
+
 def _distance(a: _Code) -> None:
     # Rules_GetPathDistanceToObject returns *steps*, not AP. Its temporary
     # path is freed by the caller and must never commit a continuation.
@@ -754,6 +776,9 @@ def _distance(a: _Code) -> None:
 
 def _targets(plan: PatchPlan) -> None:
     destination = _routine(plan, "destination", _destination)
+    plan.hook(0x4184E9, bytes.fromhex("8b4a04 894c2444"),
+              lambda va: _draw_step(va, destination),
+              "Draw the selected army's cross at the verified final destination")
     for sites, old, setup, restore in (
         ((0x409B9E,), "29c0 8b448204", "29c0 57 89d7", "5f"),
         ((0x415CD6,), "29c9 8b448804", "29c9 57 89c7", "5f"),
