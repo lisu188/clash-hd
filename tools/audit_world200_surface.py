@@ -5,6 +5,7 @@ import argparse
 import io
 import json
 from pathlib import Path
+import struct
 
 import action_bar_surface_audit as buttons
 import capture_tear_check as tear
@@ -139,6 +140,46 @@ def _modal_audit(run, result, minimum, palette, test_tear):
     return evidence
 
 
+def saved_position(snapshot, route):
+    """Compare the saved day, camera, fog and scout against independently logged native events."""
+    from src.world200.native_routes import QUEUE
+    from src.world200.persistence import ARMY_BASE
+
+    check = surface.check
+    data, world = snapshot.native_state, snapshot.world
+    day, = struct.unpack_from("<H", data, 0x222F6)
+    camera = struct.unpack_from("<II", data, 0x222E8)
+    check((day, *camera) == tuple(route["frames"][-1]), "Saved day or camera differs from the last frame")
+    result = dict(day=day, camera=list(camera),
+                  explored=sum(v.bit_count() for v in world.visibility[:world.layout.player_visibility_size]))
+    if route.get("scout_orders"):
+        x, y, owner = struct.unpack_from("<HHB", data, ARMY_BASE)
+        remaining, = struct.unpack_from("<I", data, ARMY_BASE + QUEUE)
+        check([x, y] == route["scout_orders"][-1]["to"] and owner == remaining == 0,
+              "Saved scout differs from the final move")
+        occupant, = struct.unpack_from("<H", world.occupancy, world.layout.occupancy_offset(x, y))
+        check(occupant == 0 and all(world.visible(0, *order[point]) for order in route["scout_orders"]
+                                    for point in ("start", "to")), "Saved scout occupancy or visibility differs")
+        result.update(scout=[x, y], orders=len(route["scout_orders"]))
+    return result
+
+
+def _saved_audit(run, result, route):
+    from src.world200.live_slots import read_slot
+    from src.world200.persistence import load_save
+
+    slot = result["save_slot"]
+    path = run / f"{slot}.chdsav"
+    receipt = result["saved_turn"]
+    surface.check(receipt["slot"] == slot and Path(receipt["path"]) == path, "Unexpected save receipt")
+    surface.verify_file(path, receipt["sha256"], receipt["bytes"])
+    snapshot = load_save(path)
+    surface.check(snapshot == read_slot(run / "world200", slot) and snapshot.seed == result["seed"]
+                  and snapshot.label == surface.slot_label(slot) and len(snapshot.routes) == receipt["route_count"],
+                  "Private native slot and collected save disagree")
+    return dict(sha256=receipt["sha256"], **saved_position(snapshot, route))
+
+
 def audit(run, test_tear):
     run = surface.plain(run).resolve(strict=True)
     check = surface.check
@@ -157,23 +198,32 @@ def audit(run, test_tear):
     log = (run / "session.log").read_text(encoding="utf-8", errors="replace")
     check(result["loaded"] == surface.loaded_image(run, image, meta, ranges, log),
           "Initial loaded image differs")
+    saved = None
     if result["passed"]:
+        check(result["exit_code"] == 0 and result["cleanup"] == surface.HEALTHY and not result["errors"]
+              and not result["timed_out"] and meta["seed"] == result["seed"]
+              and meta["resume_slot"] == result.get("resume_slot"), "Invalid successful session receipt")
         actual = surface.observations(log, result["pan"], result["turns"], save_slot=result.get("save_slot"),
                                       resume_slot=meta["resume_slot"], conquest=result.get("until_conquest", False),
                                       tactical=result.get("tactical", False), navigate=result.get("navigate", False),
-                                      castle=result.get("castle", False))
+                                      castle=result.get("castle", False), scout=result.get("scout", False))
         # Older receipts predate optional routes. Every recorded field must agree.
         recorded = result["route"]
         verified = json.loads(json.dumps(actual))
         check(all(key in verified and value == verified[key] for key, value in recorded.items())
               and all(key in recorded for key in ("frames", "views", "ai_returns")),
               "Recorded turn and camera state differs from the native log")
+        if result.get("scout"):
+            check(verified["scout_orders"] and "scout_orders" in recorded, "Missing scout log")
+        if result.get("save_slot") is not None:
+            saved = _saved_audit(run, result, verified)
     minimum = surface.plain(run / "DATA/minimum.res").read_bytes()
     sprites, _ = buttons.load_sprites(minimum)
     palette = resource_member(minimum, "MAP.PAL")[8:]
     borders = frame.load_native_frame(surface.plain(run / "DATA/GFX3.RES").read_bytes())
     views = surface.requested_views(result["pan"], result["turns"],
-                                    result.get("navigate", False), result.get("castle", False))
+                                    result.get("navigate", False), result.get("castle", False),
+                                    result.get("scout", False))
     captures = {}
     check(result.get("captures"), "No complete captures")
     for stem, receipt in result["captures"].items():
@@ -187,7 +237,7 @@ def audit(run, test_tear):
         captures[stem] = dict(raw_sha256=surface.digest(raw), png_sha256=receipt["png_sha256"], **measured)
     return dict(candidate_sha256=expected, stage=surface.STAGE, resolution=result["resolution"],
                 run=str(run), receipt_sha256=surface.digest(record), hidden_route_passed=result["passed"],
-                all_requested_views=set(views).issubset(captures), captures=captures,
+                all_requested_views=set(views).issubset(captures), captures=captures, saved=saved,
                 modal_metrics=_modal_audit(run, result, minimum, palette, test_tear) if result["passed"] else {},
                 visible_composition_verified=False, manual_input_verified=False)
 
