@@ -139,6 +139,80 @@ class TestWorld200Surface(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify()
 
+    def test_return_binding_and_transfer_to_the_last_native_queue(self):
+        import world200_home
+        route = (
+            "HOME_CENTER 108 105 94 97 -1 0", "HOME_SEEN 108 105 -1", "HOME_PICK",
+            "HOME_AIM 50 50 36 42 0", "HOME_SEEN 50 50 -1", "HOME_PLAN 108 105 50 50",
+            "VIEW ordered", "HOME_SEEN 50 50 -1",
+            "HOME_CONFIRM 108 105 36 48 1 0 50 50 60 57 3 60 57",
+            "HOME_ADVANCE 102 99 0 42 1 0 50 50 60 57 3 60 57",
+        )
+        orders = []
+        world200_home.order(list(route), 1, orders)
+        self.assertEqual(orders[0]["remaining"], 42)
+        self.assertEqual(orders[0]["goal"], [50, 50])
+        for field in (1, 2, 4, 5, 6, 8, 10, 11):
+            events = list(route)
+            tokens = events[-2].split()
+            tokens[field] = "255"
+            events[-2] = " ".join(tokens)
+            with self.assertRaises(ValueError):
+                world200_home.order(events, 1, [])
+        transfer = [
+            "HOME_CENTER 62 59 48 51 0 2", "HOME_AIM 50 50 36 42 0", "VIEW ordered",
+            "HOME_SEEN 50 50 -1", "HOME_CONFIRM 62 59 36 2 1 0 50 50 60 57 3 60 57",
+            "HOME_ADVANCE 56 53 4 6 0 0 0 0 0 0 0 50 50",
+        ]
+        resumed = []
+        world200_home.order(transfer.copy(), 8, resumed)
+        self.assertFalse(resumed[0]["planned"])
+        self.assertEqual(resumed[0]["after_generation"], 0)
+        with self.assertRaises(ValueError):
+            world200_home.order(transfer[:-1] + [transfer[-1][:-2] + '51'], 8, [])
+        finish = [
+            "HOME_CENTER 56 53 42 45 0 6", "HOME_AIM 50 50 36 42 0", "HOME_SEEN 50 50 -1",
+            "HOME_CONFIRM 56 53 36 6 0 0 0 0 0 0 0 50 50",
+            "HOME_ADVANCE 50 50 8 0 0 0 0 0 0 0 0 50 50",
+        ]
+        world200_home.order(finish.copy(), 9, resumed)
+        self.assertEqual(resumed[-1]["remaining"], 0)
+        self.assertEqual(resumed[-1]["to"], [50, 50])
+
+    def test_return_commands_need_a_resumed_human_turn(self):
+        run = Path("C:/private/run")
+        for options in (dict(turns=3, scout=True), dict(turns=1, resume_slot=10),
+                        dict(turns=0, scout=True, resume_slot=10)):
+            with self.assertRaises(ValueError):
+                surface.commands(run, {0: 1024}, home=True, **options)
+        script = surface.commands(run, {0: 1024}, turns=12, scout=True, home=True,
+                                  resume_slot=10, save_slot=6).decode("ascii")
+        for name in ("HOME_CENTER", "HOME_PICK", "HOME_PLAN", "HOME_CONFIRM", "HOME_ADVANCE"):
+            self.assertIn("W200_" + name, script)
+        for forbidden in ("REVEAL_HUMAN", "ed @$t18+222e8", "ed @$t18+150000", "ed @$t1 ",
+                          "ed @$t19+111b58", "SendInput", "PostMessage"):
+            self.assertNotIn(forbidden, script)
+
+    def test_return_marker_must_match_one_whole_destination_sprite(self):
+        from unittest.mock import patch
+        import audit_world200_surface as audit
+        import hd_layout_asset_composition as art
+
+        def glyph(_, index):
+            return art.Sprite(64, 64, tuple([index] * 281 + [None] * (4096 - 281)))
+
+        raw = bytearray(surface.PIXELS)
+        with patch("modal_primary_surface_audit.resource_member", return_value=b"fixture"), \
+                patch.object(art, "decode_sprite", side_effect=glyph):
+            self.assertFalse(audit.destination_cross(raw, b"")["exact"])
+            for index in (64, 129):
+                points = art.sprite_pixels(glyph(None, index), 928, 528)
+                for x, y in points:
+                    raw[y*1920+x] = index
+                self.assertTrue(audit.destination_cross(raw, b"")["exact"])
+                raw[528*1920+928] = 193-index  # Opposite version at one pixel.
+                self.assertFalse(audit.destination_cross(raw, b"")["exact"])
+
     def test_exact_four_bands_centered_footer_and_six_cells(self):
         import audit_world200_surface as audit
         from hd_layout_asset_composition import Sprite

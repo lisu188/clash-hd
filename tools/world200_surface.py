@@ -434,7 +434,7 @@ def _tactical(bp, stop, capture, run):
 
 def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=False,
              resume_slot=None, conquest=False, tactical=False, navigate=False, castle=False,
-             scout=False):
+             scout=False, home=False):
     """Use the game image base from the x86 PEB for every breakpoint and address."""
     check(re.fullmatch(r"[a-zA-Z0-9_:/.-]+", run.as_posix()) and ".." not in run.parts,
           "Unsafe debugger output path")
@@ -442,6 +442,7 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
     check(not conquest or turns == 50 and save_slot is None, "Invalid conquest parameters")
     check(not tactical or turns and not conquest, "Tactical rehearsal needs a bounded AI turn")
     check(not scout or turns and not (conquest or tactical), "Scouting needs ordinary AI turns")
+    check(not home or scout and resume_slot is not None, "A return order needs a resumed scout")
     check(not navigate or not (pan or turns or save_slot is not None), "Minimap replay must be isolated")
     check(not castle or not (pan or turns or navigate or save_slot is not None or resume_slot is not None),
           "Castle rehearsal requires the new-game view")
@@ -625,9 +626,16 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
         bp(0x40B9C3, log("AI_RETURN player=%d day=%d", pair) +
            '.if (@esp!=@$t13) { ' + stop("ai_stack") + ' }; r @$t12=@$t12+1; gc')
         end_turn = log("END_TURN player=%d day=%d", pair) + 'r @$t10=@$t10+1; ed @$t19+1202fc 1'
-        action = _scout(bp, log, stop, capture, end_turn) if scout else end_turn
+        finish = f'@$t12==0n{turns}'
+        if home:
+            import world200_home
+            _map_reader(bp, during_orders=True)
+            action = world200_home.install(bp, log, stop, capture, end_turn)
+            finish = f'({finish}) | (@$t5==1)'
+        else:
+            action = _scout(bp, log, stop, capture, end_turn) if scout else end_turn
         body = (
-            f'.if (@$t12==0n{turns}) {{ ' + capture("returned") + done + ' } .else { '
+            f'.if ({finish}) {{ ' + capture("returned") + done + ' } .else { '
             '.if (@$t15==0) { ' + capture("start") + 'r @$t15=1 }; '
             f'.if ((@$t10>0n{turns}) | (poi(@$t19+1202fc)!=0) | (poi(@$t19+1202f8)!=0)) {{ '
             + stop("turn") + ' }; '
@@ -682,7 +690,7 @@ def scout_orders(events, day, first, previous):
 
 
 def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False,
-                 tactical=False, navigate=False, castle=False, scout=False):
+                 tactical=False, navigate=False, castle=False, scout=False, home=False):
     """Compare every native transition, including the day-zero no-op in PlayGame."""
     markers = [line.rstrip()[5:] for line in log.splitlines() if line.startswith("W200_")]
     check(markers and re.fullmatch(r"BASE [0-9a-fA-F]{8}", markers[0])
@@ -762,13 +770,17 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                          f"FRAME {day}", "VIEW far"))
         check(frames[-2:] == [(day, 85, 92), (day, 171, 184)], "Incorrect camera probes")
     elif turns:
-        advances = len(frames) - 1 if conquest else turns + int(day == 0)
+        advances = len(frames) - 1 if conquest or home else turns + int(day == 0)
         check(not conquest or 0 < advances < turns, "Conquest did not finish in time")
         for _ in range(advances):
             if scout:
                 # Leave the surrounding frame and AI event order for the common verifier.
                 sequence = events[len(expected):]
-                scout_orders(sequence, day, not orders, orders)
+                if home:
+                    import world200_home
+                    world200_home.order(sequence, day, orders)
+                else:
+                    scout_orders(sequence, day, not orders, orders)
                 events[len(expected):] = sequence
             expected.extend((f"END_TURN player=0 day={day}", f"ADVANCE player=0 day={day}",
                              f"NEXT player=1 day={day}"))
@@ -777,6 +789,9 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
             expected.extend((f"ADVANCE player=1 day={day}", f"NEXT player=0 day={day+1}",
                              f"FRAME {day+1}"))
             day += 1
+        if home:
+            check(orders and 0 < advances <= turns and (advances == turns or not orders[-1]["remaining"]),
+                  "Return order stopped early")
         if conquest:
             outcome = "VICTORY" if f"VICTORY day={day}" in events else "DEFEAT"
             score = "defeat=0 victory=1" if outcome == "VICTORY" else "defeat=1 victory=0"
@@ -971,7 +986,7 @@ def session(run, result, image, meta, ranges, rows, script, args):
     gate("route", lambda: observations(log, args.pan, args.turns, save_slot=args.save_slot,
                                        resume_slot=meta["resume_slot"], conquest=args.until_conquest,
                                        tactical=args.tactical, navigate=args.navigate, castle=args.castle,
-                                       scout=args.scout))
+                                       scout=args.scout, home=args.return_home))
     if args.save_slot is not None:
         gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"]))
     proxy_log = plain(run / "ddraw_surfdump_proxy.log").read_text(encoding="ascii", errors="replace")
@@ -1012,11 +1027,15 @@ def main():
                         help="Require a human defensive field battle and native retreat during --turns")
     parser.add_argument("--scout", action="store_true",
                         help="Use native map selection, planning and movement before each AI turn")
+    parser.add_argument("--return-home", action="store_true",
+                        help="Return a resumed scout to its starting tile, stopping on arrival or --turns")
     parser.add_argument("--resume-save", type=Path, help="Stage a verified HD save for a resume build")
     parser.add_argument("--trace-footer", action="store_true", help="Record the first tooltip blits")
     parser.add_argument("--timeout", type=int, help="Seconds, 1..3600")
     parser.add_argument("--execute", action="store_true", help="Run the hidden job after preflight")
     args = parser.parse_args()
+    if args.return_home:
+        args.scout = True
     if args.until_conquest:
         args.turns = 50
     args.sha256 = args.sha256.lower()
@@ -1038,7 +1057,7 @@ def main():
     script = commands(run, ranges, args.pan, args.turns, save_slot=args.save_slot,
                       trace_footer=args.trace_footer, resume_slot=meta["resume_slot"],
                       conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
-                      castle=args.castle, scout=args.scout)
+                      castle=args.castle, scout=args.scout, home=args.return_home)
     rows = assets()
     verify_file(PROXY, PROXY_SHA)
     verify_file(CDB, CDB_SHA)
@@ -1059,7 +1078,8 @@ def main():
                   turns=args.turns, save_slot=args.save_slot, trace_footer=args.trace_footer,
                   resume_slot=meta["resume_slot"], resume_sha256=resume_sha,
                   until_conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
-                  castle=args.castle, scout=args.scout,
+                  castle=args.castle, scout=args.scout, return_home=args.return_home,
+                  home_producer_sha256=file_sha(Path(__file__).with_name("world200_home.py")) if args.return_home else None,
                   execute=args.execute, timed_out=False,
                   timeout_seconds=args.timeout or (1800 if args.turns == 50 else 180),
                   mode="private desktop, x86 CDB, non-presenting proxy, MAP.PAL preview",

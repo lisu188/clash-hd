@@ -1,0 +1,356 @@
+{
+  "schema": "clash95_world200_hidden_return_v1",
+  "stage": "complete-hd-army-1920x1080-world200-validation",
+  "display": [
+    1920,
+    1080
+  ],
+  "tiles": [
+    200,
+    200
+  ],
+  "parent_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+  "launch": "private desktop / x86 CDB / non-presenting DirectDraw software proxy",
+  "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+  "physical_input_verified": false,
+  "visible_approval": false,
+  "stable_promotion": false,
+  "runs": [
+    {
+      "run": "home02",
+      "candidate_sha256": "2268e954a0a764a07a6996f5ec3f2017059a559c111ebc16dd269250bb25e57e",
+      "seed": 13,
+      "resume_slot": 10,
+      "resume_sha256": "28bfa60cafe798404e904c69ed30a7a5e58e30367b5bb772ebc778cb2e69abf8",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "6b2015f43010d72bb863bd7d71b3451f8b0be09d939bbcf96af62346e06b0ec3",
+      "command_sha256": "de3c266228b09dab1b5dae74b90ddaf9d4ebf675be7827646df56c0b49c50776",
+      "producer_sha256": "0efbe907e3259c80542c06223742b0a8214669e43b6ce8a33f3c93609c60f124",
+      "receipt_sha256": "8b1ada268986d925bcc848dfb77119a440051364ccd058d30d6bc3c9ced04426",
+      "loaded_bytes": 4037632,
+      "first_day": 19,
+      "last_day": 22,
+      "ai_returns": 3,
+      "first_camera": [
+        98,
+        95
+      ],
+      "final_save": {
+        "sha256": "d9a4875aba8deab09eafde38f5b681445ece727e6118ed94da4311f3d1438df6",
+        "day": 22,
+        "camera": [
+          84,
+          78
+        ],
+        "explored": 764,
+        "remaining": 29,
+        "goal": [
+          43,
+          32
+        ],
+        "generation": 37,
+        "scout": [
+          97,
+          85
+        ],
+        "orders": 3
+      },
+      "start_back_sha256": "cc28a5d2b6e238465fbd4afbb6b8c34efaf9d6db6eecb6bf8b7a42232fb9ec53",
+      "returned_back_sha256": "252d20c150012fddea008a70382a313570bcfb62b7314f4b6965484330ea439c",
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "restored": {
+        "position": [
+          113,
+          104
+        ],
+        "remaining": 0,
+        "new_plan": true
+      },
+      "home_producer_sha256": "96247ac5e64c2072bbc5176e95a027ff7c3ebcd3ec72743e94d44cf0c6980b72",
+      "goal_previews": {
+        "ordered": {
+          "samples": 281,
+          "matches": {
+            "64": 0,
+            "129": 0
+          },
+          "exact": false
+        },
+        "ordered-primary": {
+          "samples": 281,
+          "matches": {
+            "64": 0,
+            "129": 0
+          },
+          "exact": false
+        }
+      },
+      "refills": []
+    },
+    {
+      "run": "home04",
+      "candidate_sha256": "2268e954a0a764a07a6996f5ec3f2017059a559c111ebc16dd269250bb25e57e",
+      "seed": 13,
+      "resume_slot": 10,
+      "resume_sha256": "d9a4875aba8deab09eafde38f5b681445ece727e6118ed94da4311f3d1438df6",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "60f0919b42fa9286b566e1d8b0685694e873995f324ac535a28bdd77c058f946",
+      "command_sha256": "c89ce3e5847dd80dbf148c169fe9e64a8e2bfaef6f40d137f16ba20d1645c1e3",
+      "producer_sha256": "0efbe907e3259c80542c06223742b0a8214669e43b6ce8a33f3c93609c60f124",
+      "receipt_sha256": "a7fe98f275929b59088f04ca2d04018ba218a0e09c54c885d8c7919ff4895848",
+      "loaded_bytes": 4037632,
+      "first_day": 22,
+      "last_day": 29,
+      "ai_returns": 7,
+      "first_camera": [
+        84,
+        78
+      ],
+      "final_save": {
+        "sha256": "dd7998f5677e2c919f02b1908246e85754e9cac428b3bcd44f9168e172e8e536",
+        "day": 29,
+        "camera": [
+          45,
+          41
+        ],
+        "explored": 862,
+        "remaining": 16,
+        "goal": [
+          43,
+          32
+        ],
+        "generation": 0,
+        "scout": [
+          58,
+          48
+        ],
+        "orders": 7
+      },
+      "start_back_sha256": "252d20c150012fddea008a70382a313570bcfb62b7314f4b6965484330ea439c",
+      "returned_back_sha256": "14db0986f21935bcf062c4d6f402f2672d5f87712f058a450b48c738ea22e380",
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "restored": {
+        "position": [
+          97,
+          85
+        ],
+        "remaining": 29,
+        "new_plan": false
+      },
+      "home_producer_sha256": "96247ac5e64c2072bbc5176e95a027ff7c3ebcd3ec72743e94d44cf0c6980b72",
+      "goal_previews": {
+        "ordered": {
+          "samples": 281,
+          "matches": {
+            "64": 0,
+            "129": 0
+          },
+          "exact": false
+        },
+        "ordered-primary": {
+          "samples": 281,
+          "matches": {
+            "64": 0,
+            "129": 0
+          },
+          "exact": false
+        }
+      },
+      "refills": [
+        {
+          "after_generation": 0,
+          "after_segment": [
+            43,
+            32
+          ],
+          "ap_after": 3,
+          "ap_before": 36,
+          "day": 27,
+          "generation": 37,
+          "goal": [
+            43,
+            32
+          ],
+          "planned": false,
+          "queue": 2,
+          "remaining": 21,
+          "segment": [
+            68,
+            56
+          ],
+          "start": [
+            70,
+            58
+          ],
+          "to": [
+            63,
+            53
+          ]
+        }
+      ]
+    },
+    {
+      "run": "home05",
+      "candidate_sha256": "2268e954a0a764a07a6996f5ec3f2017059a559c111ebc16dd269250bb25e57e",
+      "seed": 13,
+      "resume_slot": 10,
+      "resume_sha256": "6f8313ce0a63f26807e00812f66c3302f578fb6c9339d7335bf4d8e63b968aac",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "f2d707830cebefe9e632891aa474e424aae25bd226c23f749751d1e39fc7f133",
+      "command_sha256": "9d42fda7265d5a68a39eaa2641d308c68baa232dd5e62415e3dbc8f2a924eb4f",
+      "producer_sha256": "0efbe907e3259c80542c06223742b0a8214669e43b6ce8a33f3c93609c60f124",
+      "receipt_sha256": "104f9276322ef3ec82ce7c5f24f7c11aefb3a05dfa7ff327730fb019e1d43c8e",
+      "loaded_bytes": 4037632,
+      "first_day": 16,
+      "last_day": 27,
+      "ai_returns": 11,
+      "first_camera": [
+        86,
+        83
+      ],
+      "final_save": {
+        "sha256": "2eb2ae18e9ad8184540f16e12a93b59101b2472a8ae380109a02b8dffbb86825",
+        "day": 27,
+        "camera": [
+          29,
+          25
+        ],
+        "explored": 740,
+        "scout": [
+          43,
+          32
+        ],
+        "orders": 11
+      },
+      "start_back_sha256": "dc01ae97a068cdc8dd36d5f31070d2dd0a184d4296d1ea922e46151643af3325",
+      "returned_back_sha256": "7a12a46c6378f732558eaa1b202ebbacc3c8fefce8a58de80e2a46ebce2be379",
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "restored": {
+        "position": [
+          101,
+          92
+        ],
+        "remaining": 0,
+        "new_plan": true
+      },
+      "home_producer_sha256": "96247ac5e64c2072bbc5176e95a027ff7c3ebcd3ec72743e94d44cf0c6980b72",
+      "goal_previews": {
+        "ordered": {
+          "samples": 281,
+          "matches": {
+            "64": 0,
+            "129": 0
+          },
+          "exact": false
+        },
+        "ordered-primary": {
+          "samples": 281,
+          "matches": {
+            "64": 0,
+            "129": 0
+          },
+          "exact": false
+        }
+      },
+      "refills": [
+        {
+          "after_generation": 0,
+          "after_segment": [
+            43,
+            32
+          ],
+          "ap_after": 1,
+          "ap_before": 36,
+          "day": 24,
+          "generation": 31,
+          "goal": [
+            43,
+            32
+          ],
+          "planned": false,
+          "queue": 1,
+          "remaining": 8,
+          "segment": [
+            56,
+            46
+          ],
+          "start": [
+            57,
+            47
+          ],
+          "to": [
+            50,
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}
