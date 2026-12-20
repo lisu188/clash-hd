@@ -312,6 +312,7 @@ def audit(run, test_tear):
                                       castle=result.get("castle", False), scout=result.get("scout", False),
                                       home=result.get("return_home", False),
                                       slot_menu=result.get("slot_menu", False),
+                                      autoplay=result.get("autoplay", False),
                                       legacy_scout="generator_revision" not in result and
                                       meta["generator_revision"] == "world200_generator_v2")
         # Older receipts predate optional routes. Every recorded field must agree.

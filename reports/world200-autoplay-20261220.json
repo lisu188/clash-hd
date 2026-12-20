@@ -1,0 +1,89 @@
+{
+  "schema": "clash95_world200_hidden_autoplay_v1",
+  "stage": "complete-hd-army-1920x1080-world200-validation",
+  "display": [
+    1920,
+    1080
+  ],
+  "tiles": [
+    200,
+    200
+  ],
+  "parent_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+  "launch": "private desktop / x86 CDB / non-presenting DirectDraw software proxy",
+  "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+  "physical_input_verified": false,
+  "visible_approval": false,
+  "stable_promotion": false,
+  "runs": [
+    {
+      "candidate_sha256": "b3498d10d76037a1d08623c6be2283b9dc0a74466a9566e1561a1b1f89e8cd58",
+      "seed": 13,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": null,
+      "resume_sha256": null,
+      "log_sha256": "c28ac25937febbe54146fdef256eb5a17261201ae09612dfa2020b5050b31590",
+      "command_sha256": "24ef15ae0fad88db8bd08d180831ab14c31c6b369e9c7de840830276abf01709",
+      "producer_sha256": "5bffc9e1a8e5015d761eb66392437f532706a77ffefd9a5d3c34c149f0f32bc8",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "run": "duel03",
+      "receipt_sha256": "2aa96ef82153ced0893d0561cbed5b68ac9333b5b201c4dfcbdf41f2490a585b",
+      "loaded_bytes": 4037632,
+      "first_frame": [
+        1,
+        29,
+        22
+      ],
+      "last_frame": [
+        29,
+        78,
+        55
+      ],
+      "native_human_side_orders": 28,
+      "opponent_turns": 28,
+      "combat_decisions": [
+        "AUTO_DECISION caller=0001b043 player=1 day=23",
+        "AUTO_DECISION caller=0001b043 player=1 day=23"
+      ],
+      "desertion_notices": [
+        "NOTICE_ACK caller=00011748 player=0 day=19",
+        "NOTICE_ACK caller=00011748 player=0 day=20",
+        "NOTICE_ACK caller=00011748 player=0 day=21",
+        "NOTICE_ACK caller=00011748 player=0 day=23",
+        "NOTICE_ACK caller=00011748 player=0 day=29"
+      ],
+      "castle_warnings": [],
+      "human_outcome": null,
+      "save": {
+        "sha256": "bb7b45ae188643e7f7b9d81fe882cf9888f7d61e9ed7a68ef6adc5f651613e76",
+        "day": 29,
+        "camera": [
+          78,
+          55
+        ],
+        "explored": 1050
+      },
+      "pending_orders": 1,
+      "verified_map_back_surfaces": [
+        "start",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "primary_border_mismatches_top_bottom_left_right": {
+        "returned-primary": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      }
+    }
+  ]
+}

@@ -186,6 +186,7 @@ def candidate(folder, expected):
         (0x47BDAE, "8b4604508b10ff521c85"), (0x47BDBF, "c7863801000001000000"),
         (0x40B660, "5351525631d2"), (0x40B0E0, "e82b2b0000e8c6370000"),
         (0x40B8C3, "e898f1ffffebc0"), (0x40B9BE, "e8ad65040089f0e8b6530500"),
+        (0x451F70, "5351525657"), (0x451F7C, "e86f400000"), (0x45215B, "c38d442000"),
         (0x40A943, "85c00f85af000000"), (0x40A9FA, "b8d84c540031d2"),
         (0x40ED70, "535152565755"), (0x418700, "e924b61400"),
         (0x40ADF0, "5152b8d84c5400"), (0x40B9CF, "b8d84c5400e8b7550500"),
@@ -193,6 +194,7 @@ def candidate(folder, expected):
         (0x444490, "515256575583ec"), (0x4444E9, "a1e40252008b80"),
         (0x44724F, "3b0d543d540074"), (0x450978, "e8c365ffffebc9"),
         (0x445424, "85c00f8501040000"),
+        (0x411743, "e8183c0300"), (0x411748, "0fbf4d008d"),
         (0x41CE7A, "85c074e6"), (0x41CF48, "b8e4de4e00"),
         (0x41B3DB, "e8c0100000"), (0x41BA67, "85c0"),
         (0x41BE69, "e832060000"), (0x4510E9, "b8d84c5400"),
@@ -443,13 +445,15 @@ def _tactical(bp, stop, capture, run):
 
 def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=False,
              resume_slot=None, conquest=False, tactical=False, navigate=False, castle=False,
-             scout=False, home=False, slot_menu=False):
+             scout=False, home=False, slot_menu=False, autoplay=False):
     """Use the game image base from the x86 PEB for every breakpoint and address."""
     check(re.fullmatch(r"[a-zA-Z0-9_:/.-]+", run.as_posix()) and ".." not in run.parts,
           "Unsafe debugger output path")
     check(type(turns) is int and 0 <= turns <= 50 and not (turns and pan), "Unsupported route")
     check(not conquest or turns == 50 and save_slot is None, "Invalid conquest parameters")
     check(not tactical or turns and not conquest, "Tactical rehearsal needs a bounded AI turn")
+    check(not autoplay or turns and not (tactical or scout or home or castle or slot_menu or navigate),
+          "Autoplay requires a separate turn or conquest run")
     check(not scout or turns and not (conquest or tactical), "Scouting needs ordinary AI turns")
     check(not home or scout and resume_slot is not None, "A return order needs a resumed scout")
     check(not navigate or not (pan or turns or save_slot is not None), "Minimap replay must be isolated")
@@ -615,12 +619,13 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
            + log("DECLINE_PROPOSAL player=%d day=%d", pair)
            + 'ed @$t19+143d54 1; ed @$t19+143d58 0; gc')
         # A castle warning can block the human turn before the first map
-        # paint. Acknowledge the native poll only for the two warning callers.
+        # paint. A unit with zero morale can also leave during day rollover.
         warning = "poi(@esp+34)-@$t19"
         dismissal = ('.if ((' + warning + '==0x2f4e1) & (@$t7==0n10)) { '
                      '.echo W200_TACTICAL_DISMISS; r @$t7=0n11; r eax=1 } .else { '
                      if tactical else '')
-        bp(0x445424, dismissal + f'.if ((({warning}!=0x45974) & ({warning}!=0x45a05)) | '
+        bp(0x445424, dismissal + f'.if ((({warning}!=0x45974) & ({warning}!=0x45a05) & '
+           f'({warning}!=0x11748)) | '
            f'({player}!=0) | (@$t8>=0n5000)) {{ da poi(@esp+8); ' + stop("notice") + ' }; '
            + log("NOTICE_ACK caller=%08x player=%d day=%d", f"{warning}, {pair}")
            + 'r @$t8=@$t8+1; r eax=1; ' + ('}; ' if tactical else '') + 'gc')
@@ -650,7 +655,21 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
            '.if (@esp!=@$t13) { ' + stop("ai_stack") + ' }; r @$t12=@$t12+1; gc')
         end_turn = log("END_TURN player=%d day=%d", pair) + 'r @$t10=@$t10+1; ed @$t19+1202fc 1'
         finish = f'@$t12==0n{turns}'
-        if home:
+        if autoplay:
+            # Delegate the human side's orders once per ordinary turn. Preserve
+            # the real player flags, world state and both native win predicates.
+            # Inspect the stack after six pushes and 0xc8 bytes of locals.
+            bp(0x451F7C, f'.if ({player}==0) {{ '
+               '.if ((@esp+e4!=@$t14) | (poi(@esp+e0)!=@$t19+b0e5)) { ' + stop("delegate_stack")
+               + ' }; ' + log("DELEGATE_CALL player=%d day=%d", pair) + '}; gc')
+            bp(0x45215B, f'.if ({player}==0) {{ '
+               '.if ((@esp+4!=@$t14) | (poi(@esp)!=@$t19+b0e5)) { ' + stop("delegate_return")
+               + ' }; ' + log("DELEGATE_RETURN player=%d day=%d", pair) + '}; gc')
+            bp(0x40B0E5, f'.if ((@esp!=@$t14) | ({player}!=0) | (poi(@$t18+22313)!=1) | '
+               '(poi(@$t18+228a2)!=0) | (@$t7!=0)) { ' + stop("delegate_flags")
+               + ' }; ' + end_turn + '; gc')
+            action = 'r @$t14=@esp; r esp=@esp-4; ed @esp (@$t19+b0e5); r eip=@$t19+51f70'
+        elif home:
             import world200_home
             _map_reader(bp, during_orders=True)
             action = world200_home.install(bp, log, stop, capture, end_turn)
@@ -735,7 +754,7 @@ def scout_orders(events, day, first, previous, *, legacy=False):
 
 def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False,
                  tactical=False, navigate=False, castle=False, scout=False, home=False,
-                 legacy_scout=False, slot_menu=False):
+                 legacy_scout=False, slot_menu=False, autoplay=False):
     """Compare every native transition, including the day-zero no-op in PlayGame."""
     markers = [line.rstrip()[5:] for line in log.splitlines() if line.startswith("W200_")]
     check(markers and re.fullmatch(r"BASE [0-9a-fA-F]{8}", markers[0])
@@ -743,7 +762,7 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
           and markers[-1:] == ["DONE"] and markers.count("DONE") == 1,
           "Incomplete debugger route")
     events, frames, views, proposals, notices, combat = [], [], [], [], [], []
-    field_events = []
+    field_events, desertions = [], []
     startup = [m for m in markers[2:markers.index("PLAY")] if m not in {
         "BYPASS_MOUSE", "BYPASS_KEYBOARD"}]
     boot = ["RULES_READY", "MAP_SETUP", "ENTER_SCENARIO"]
@@ -772,6 +791,11 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                   and marker == f"DECLINE_PROPOSAL player=0 day={frames[-1][0]+1}"
                   and marker not in proposals, "Unexpected proposal response")
             proposals.append(marker)
+        elif marker.startswith("NOTICE_ACK caller=00011748 "):
+            check(turns and frames and events[-1:] == [f"ADVANCE player=1 day={frames[-1][0]}"]
+                  and marker == f"NOTICE_ACK caller=00011748 player=0 day={frames[-1][0]+1}",
+                  "Unexpected desertion notice")
+            desertions.append(marker)
         elif marker.startswith("NOTICE_ACK "):
             notice = re.fullmatch(r"NOTICE_ACK caller=00045(?:974|a05) player=0 day=(\d+)",
                                   marker, re.I)
@@ -783,14 +807,18 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                   and not combat, "Unexpected tactical battle outside the first AI attack")
             field_events.append(marker.removeprefix("TACTICAL_"))
         elif marker.startswith("AUTO_"):
-            check(turns and frames and events[-1:] == [f"AI_CALL player=1 day={frames[-1][0]}"],
-                  "Unexpected battle outside an AI turn")
+            check(turns and frames, "Unexpected battle outside gameplay")
+            active = "DELEGATE" if autoplay and events[-1:] == [f"DELEGATE_CALL player=0 day={frames[-1][0]}"] else "AI"
+            side = int(active == "AI")
+            check(events[-1:] == [f"{active}_CALL player={side} day={frames[-1][0]}"],
+                  "Unexpected battle outside an automated turn")
             phase = len(combat) % 3
             action = (r"DECISION caller=0001b(?:043|a67)", "CALL", "RETURN")[phase]
-            check(re.fullmatch(rf"AUTO_{action} player=1 day={frames[-1][0]}", marker, re.I),
+            check(re.fullmatch(rf"AUTO_{action} player={side} day={frames[-1][0]}", marker, re.I),
                   "Automatic combat did not follow its native route")
             combat.append(marker)
         else:
+            check(len(combat) % 3 == 0, "Incomplete combat before the next game event")
             check(not field_events or tuple(field_events) == TACTICAL_EVENTS, "Incomplete field battle")
             events.append(marker)
     check(tuple(field_events) == (TACTICAL_EVENTS if tactical else ()), "Unexpected tactical battle route")
@@ -827,6 +855,8 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
         advances = len(frames) - 1 if conquest or home else turns + int(day == 0)
         check(not conquest or 0 < advances < turns, "Conquest did not finish in time")
         for _ in range(advances):
+            if autoplay:
+                expected.extend((f"DELEGATE_CALL player=0 day={day}", f"DELEGATE_RETURN player=0 day={day}"))
             if scout:
                 # Leave the surrounding frame and AI event order for the common verifier.
                 sequence = events[len(expected):]
@@ -849,6 +879,8 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
         if conquest:
             outcome = "VICTORY" if f"VICTORY day={day}" in events else "DEFEAT"
             score = "defeat=0 victory=1" if outcome == "VICTORY" else "defeat=1 victory=0"
+            if autoplay:
+                expected.extend((f"DELEGATE_CALL player=0 day={day}", f"DELEGATE_RETURN player=0 day={day}"))
             expected.extend((f"END_TURN player=0 day={day}", f"{outcome} day={day}", "VIEW returned",
                              f"{outcome}_RETURN", f"RESULT {score}", "FREE_GAME", "CLEANUP"))
         else:
@@ -858,9 +890,10 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
     check(events == expected and len(combat) % 3 == 0,
           "Unexpected event order, day progression or AI dispatch")
     return dict(frames=frames, ai_returns=sum(m.startswith("AI_RETURN ") for m in events),
+                delegated_turns=sum(m.startswith("DELEGATE_RETURN ") for m in events),
                 end_turns=sum(m.startswith("END_TURN ") for m in events),
                 banner_acks=markers.count("BANNER_ACK"), declined_proposals=proposals,
-                castle_warnings=notices, castle_return=castle, combat=combat, tactical=field_events,
+                castle_warnings=notices, desertions=desertions, castle_return=castle, combat=combat, tactical=field_events,
                 views=views, human_outcome=outcome, scout_orders=orders)
 
 
@@ -1059,7 +1092,8 @@ def session(run, result, image, meta, ranges, rows, script, args):
     gate("route", lambda: observations(log, args.pan, args.turns, save_slot=args.save_slot,
                                        resume_slot=meta["resume_slot"], conquest=args.until_conquest,
                                        tactical=args.tactical, navigate=args.navigate, castle=args.castle,
-                                       scout=args.scout, home=args.return_home, slot_menu=args.slot_menu))
+                                       scout=args.scout, home=args.return_home, slot_menu=args.slot_menu,
+                                       autoplay=args.autoplay))
     if args.save_slot is not None:
         gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"], result["generator_revision"],
                                              args.slot_menu))
@@ -1101,6 +1135,8 @@ def main():
     route.add_argument("--turns", type=int, choices=range(1, 51), metavar="N", default=0,
                        help="Number of complete native AI turns required (1..50)")
     parser.add_argument("--save-slot", type=int, choices=range(11), help="Save the final human turn")
+    parser.add_argument("--autoplay", action="store_true",
+                        help="Ask the game's AI to choose human-side orders on each turn")
     parser.add_argument("--tactical", action="store_true",
                         help="Require a human defensive field battle and native retreat during --turns")
     parser.add_argument("--scout", action="store_true",
@@ -1140,7 +1176,8 @@ def main():
     script = commands(run, ranges, args.pan, args.turns, save_slot=args.save_slot,
                       trace_footer=args.trace_footer, resume_slot=meta["resume_slot"],
                       conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
-                      castle=args.castle, scout=args.scout, home=args.return_home, slot_menu=args.slot_menu)
+                      castle=args.castle, scout=args.scout, home=args.return_home, slot_menu=args.slot_menu,
+                      autoplay=args.autoplay)
     rows = assets()
     verify_file(PROXY, PROXY_SHA)
     verify_file(CDB, CDB_SHA)
@@ -1166,9 +1203,10 @@ def main():
                   execute=args.execute, timed_out=False,
                   timeout_seconds=args.timeout or (1800 if args.turns == 50 else 180),
                   mode="private desktop, x86 CDB, non-presenting proxy, MAP.PAL preview",
-                  slot_menu=args.slot_menu,
+                  slot_menu=args.slot_menu, autoplay=args.autoplay,
                   menu_producer_sha256=file_sha(Path(world200_menu.__file__)) if args.slot_menu else None,
-                  input=("debugger-invoked Save and Load callbacks with substituted row, button and key reads"
+                  input=("debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat"
+                         if args.autoplay else "debugger-invoked Save and Load callbacks with substituted row, button and key reads"
                          if args.slot_menu else
                          "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements"
                          if args.scout else "map dispatcher after panel exclusion, substituted coordinate, button and escape reads"

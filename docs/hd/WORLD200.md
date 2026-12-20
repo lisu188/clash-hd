@@ -115,6 +115,28 @@ Two diagonal woodland steps cost 16. The replay now checks each adjacent
 step, cumulative cost, destination, spent points, empty queue on arrival and
 visibility in the save. The earlier scout results below lack per-step logs.
 
+### Automated orders on both sides
+
+The [automated match](../../reports/world200-autoplay-20261220.json) uses
+`tools/world200_surface.py --autoplay` with `--turns` or `--until-conquest`.
+This is a hidden test option. It calls the game's order routine at 00451F70
+on the human turn and checks its stack after the prologue and on return.
+The human and computer flags stay intact. The game still dispatches the
+opponent normally, resolves battles, changes morale and evaluates conquest.
+
+On seed 13, `b3498d10d760/duel03` reached day 29 after 28 turns per side.
+The human side lost troops to desertion and faced two field battles on
+day 23. The game displayed the troop panels, side labels and both choices.
+The probe selected Auto. All four edges matched in the decision image,
+with the computer turn indicator in the lower right. The day-29 map had
+1050 explored tiles. Both surfaces matched all four borders, footer and
+six buttons. Slot 3 preserved one long order.
+
+The initial test missed the entry breakpoint at the exact address used to
+transfer control. The second stopped at a day-19 desertion notice. The
+current probe acknowledges the notice only from 00411748 on the day change
+after the native morale roll. Neither earlier run qualifies as a pass.
+
 ### In-game save and reload
 
 The [slot results](../../reports/world200-slots-20261220.json) cover the
