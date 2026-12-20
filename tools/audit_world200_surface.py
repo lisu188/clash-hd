@@ -101,8 +101,48 @@ def castle_metrics(local, primary):
                                    if changed else None))
 
 
-def _modal_audit(run, result, minimum, palette, test_tear):
+def menu_label(empty, typed, listed, slot):
+    """Compare the centered name at both reading sites, independent of the CDB text checks."""
+    check = surface.check
+    check(type(slot) is int and 0 <= slot < 10 and all(
+        len(m) == surface.PIXELS for m in (empty, typed, listed)), "Bad menu display")
+    changes = []
+    for row in range(10):
+        top = 437 + 22 * row
+        indices = [1920*y+x for y in range(top, top+22) for x in range(884, 1051)]
+        counts = [sum(m[i] != empty[i] for i in indices) for m in (typed, listed)]
+        check(all(counts) if row == slot else not any(counts), "Unexpected slot text change")
+        if row == slot:
+            changes = counts
+    # Highlighting changes the ink. The outline at palette index 1 must
+    # survive, and the two copies of the final digit must agree exactly.
+    top = 441 + 22 * slot
+
+    def outlines(raw):
+        return [bytes(raw[1920*y+x] == 1 for y in range(top, top+14) for x in range(left, right))
+                for left, right in ((951, 961), (961, 972), (972, 983))]
+
+    printed = outlines(listed)
+    samples = [sum(mask) for mask in printed]
+    check(printed == outlines(typed) and printed[1] == printed[2] and samples == [58, 64, 64],
+          "Unexpected saved label outlines")
+    return dict(slot=slot, changed_pixels=changes, outline_samples=samples)
+
+
+def _modal_audit(run, result, minimum, palette, test_tear, sprites, borders):
     evidence = {}
+    if result.get("slot_menu"):
+        receipts = result["menu_captures"]
+        primary = []
+        for stem in surface.world200_menu.CAPTURES:
+            for name in (stem, stem + "-primary"):
+                raw = _read_capture(run, name, receipts[name], palette)
+                evidence[name] = inspect_pixels(raw, sprites, borders)
+                if name != stem:
+                    primary.append(raw)
+                    if test_tear:
+                        evidence[name]["tear_advisory"] = _tear(raw, palette)
+        evidence["label"] = menu_label(*primary, result["save_slot"])
     if result.get("castle"):
         receipts = result["castle_captures"]
         entries = surface.plain(run / "castle-palette.bin").read_bytes()
@@ -222,7 +262,8 @@ def _saved_audit(run, result, route, meta):
                   and receipt.get("generator_revision", revision) == revision,
                   "Saved generator revision differs from the original session")
     surface.check(snapshot == read_slot(run / "world200", slot) and snapshot.seed == result["seed"]
-                  and snapshot.label == surface.slot_label(slot) and len(snapshot.routes) == receipt["route_count"],
+                  and snapshot.label == surface.slot_label(slot, result.get("slot_menu", False))
+                  and len(snapshot.routes) == receipt["route_count"],
                   "Private native slot and collected save disagree")
     return dict(sha256=receipt["sha256"], **saved_position(snapshot, route))
 
@@ -270,6 +311,7 @@ def audit(run, test_tear):
                                       tactical=result.get("tactical", False), navigate=result.get("navigate", False),
                                       castle=result.get("castle", False), scout=result.get("scout", False),
                                       home=result.get("return_home", False),
+                                      slot_menu=result.get("slot_menu", False),
                                       legacy_scout="generator_revision" not in result and
                                       meta["generator_revision"] == "world200_generator_v2")
         # Older receipts predate optional routes. Every recorded field must agree.
@@ -284,13 +326,16 @@ def audit(run, test_tear):
             restored = _restored_order(run, result, verified)
         if result.get("save_slot") is not None:
             saved = _saved_audit(run, result, verified, meta)
+        if result.get("slot_menu"):
+            check(surface.menu_state(run, result["save_slot"]) == result["menu_state"],
+                  "Changed in-game reload evidence")
     minimum = surface.plain(run / "DATA/minimum.res").read_bytes()
     sprites, _ = buttons.load_sprites(minimum)
     palette = resource_member(minimum, "MAP.PAL")[8:]
     borders = frame.load_native_frame(surface.plain(run / "DATA/GFX3.RES").read_bytes())
     views = surface.requested_views(result["pan"], result["turns"],
                                     result.get("navigate", False), result.get("castle", False),
-                                    result.get("scout", False))
+                                    result.get("scout", False), result.get("slot_menu", False))
     captures = {}
     check(result.get("captures"), "No complete captures")
     for stem, receipt in result["captures"].items():
@@ -307,7 +352,8 @@ def audit(run, test_tear):
     return dict(candidate_sha256=expected, stage=surface.STAGE, resolution=result["resolution"],
                 run=str(run), receipt_sha256=surface.digest(record), hidden_route_passed=result["passed"],
                 all_requested_views=set(views).issubset(captures), captures=captures, saved=saved, restored=restored,
-                modal_metrics=_modal_audit(run, result, minimum, palette, test_tear) if result["passed"] else {},
+                modal_metrics=(_modal_audit(run, result, minimum, palette, test_tear, sprites, borders)
+                               if result["passed"] else {}),
                 visible_composition_verified=False, manual_input_verified=False)
 
 

@@ -25,6 +25,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.patcher.pe_extension import inspect_pe
 from src.world200.patch_plan import PARENT_SHA256, STAGE
+from tools import world200_menu
 
 ROOT = Path("C:/ClashTests/world200-20261220")
 ASSETS = Path("C:/ClashTests/hd-continuity-turn-assets")
@@ -215,6 +216,7 @@ def candidate(folder, expected):
         (0x409854, "e817a30100"), (0x409A6C, "e82fad0000"),
         (0x409C0E, "e81d670000"), (0x409C13, "e868cdffff"),
         (0x411FE6, "39f07cb5b8"), (0x409BCA, "85c00f8417"),
+        *world200_menu.SITES,
     ):
         before = bytes.fromhex(signature)
         at = pe.file_offset(address - pe.image_base, len(before))
@@ -234,7 +236,9 @@ MINIMAP_POINTS = (
 )
 
 
-def requested_views(pan, turns, navigate=False, castle=False, scout=False):
+def requested_views(pan, turns, navigate=False, castle=False, scout=False, slot_menu=False):
+    if slot_menu:
+        return ("start", "saved", "returned")
     if scout:
         return ("start", "ordered", "returned")
     if navigate:
@@ -439,7 +443,7 @@ def _tactical(bp, stop, capture, run):
 
 def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=False,
              resume_slot=None, conquest=False, tactical=False, navigate=False, castle=False,
-             scout=False, home=False):
+             scout=False, home=False, slot_menu=False):
     """Use the game image base from the x86 PEB for every breakpoint and address."""
     check(re.fullmatch(r"[a-zA-Z0-9_:/.-]+", run.as_posix()) and ".." not in run.parts,
           "Unsafe debugger output path")
@@ -451,6 +455,9 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
     check(not navigate or not (pan or turns or save_slot is not None), "Minimap replay must be isolated")
     check(not castle or not (pan or turns or navigate or save_slot is not None or resume_slot is not None),
           "Castle rehearsal requires the new-game view")
+    check(not slot_menu or (not any((pan, turns, navigate, castle, scout, tactical, conquest))
+                            and type(save_slot) is int and 0 <= save_slot < 10 and save_slot != resume_slot),
+          "The slot menu needs its own route and a fresh user slot from 0 to 9")
     check(save_slot is None or (type(save_slot) is int and 0 <= save_slot <= 10 and not pan),
           "Save uses a real turn, without the diagnostic reveal")
     lines = [
@@ -481,10 +488,17 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
             lines.append(f'bp /1 (@$t19+0x{va-0x400000:x}) ".echo FOOTER_{va:x}; {action}; gc"')
 
     bp(0x401DDA, 'da poi(@esp+4); da poi(@esp+8); ' + stop("quit"))
+    if slot_menu:
+        lines.append('r @$t0=0')
     if resume_slot is not None:
         check(type(resume_slot) is int and 0 <= resume_slot <= 10, "Invalid HD resume slot")
+    if resume_slot is not None or slot_menu:
         bp(0x444490, log("LOAD_SLOT %d", "@eax") + 'gc')
-        bp(0x4444E9, '.echo W200_RESTORE; gc')
+        # The user may have started from a separate launcher resume slot.
+        # Snapshot only the later, explicitly selected in-game reload.
+        restore = (f'.if (@$t0==2) {{ .writemem {(run / "restore.state").as_posix()} '
+                   f'poi(@$t19+1202e4) L?{world200_menu.STATE_BYTES:x}; }}; ' if slot_menu else '')
+        bp(0x4444E9, '.echo W200_RESTORE; ' + restore + 'gc')
         bp(0x44467E, '.echo W200_LOAD_FACTS; gc')
     for va, label in ((0x40141E, "RULES_READY"), (0x401555, "MAP_SETUP"),
                       (0x40155A, "ENTER_SCENARIO"), (0x44B0F5, "SCAN_MAP"),
@@ -497,7 +511,7 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
     for device, start, end in (("MOUSE", 0x47BD66, 0x7BD73), ("KEYBOARD", 0x47BDAE, 0x7BDBF)):
         bp(start, f'.echo W200_BYPASS_{device}; r eax=0; r eip=@$t19+0x{end:x}; gc')
     bp(0x40B660, '.echo W200_PLAY; r @$t18=poi(@$t19+1202e4); gc')
-    if not conquest:
+    if not conquest and not slot_menu:
         bp(0x40B9CF, stop("game_over_or_exit"))
     # The single-player banner can block forever on a desktop without devices.
     bp(0x40A943, 'r @$t11=@$t11+1; .if ((@$t11==8) & (@eax==0)) { '
@@ -521,6 +535,8 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
     def capture(name, *, modal=False):
         stem = (run / name).as_posix()
         header = ('r @$t16=poi(poi(@$t19+1202e0)+4); ' if modal else f'.echo W200_VIEW {name}; ')
+        if slot_menu and name in ("start", "returned"):
+            header += f'.writemem {stem}.state @$t18 L?{world200_menu.STATE_BYTES:x}; '
         pixels = PIXELS
         if name == "castle":
             header += ('.if ((wo(poi(@$t19+1202e0))!=0n640) | (wo(poi(@$t19+1202e0)+2)!=0n480)) { '
@@ -553,7 +569,7 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
         bp(0x40BAAF, '.echo W200_CLEANUP; gc')
         bp(0x401564, done)
         done = stop("conquest_budget")
-    if save_slot is not None:
+    if save_slot is not None and not slot_menu:
         # Use the game's own save routine at a human polling boundary. Its
         # register ABI takes EAX=slot, EDX=16-byte label. Stop at its actual
         # caller's return site before any unrelated instruction can run.
@@ -567,7 +583,9 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
                 f'r @$t9=@esp; r esp=@esp-14; eb @esp+4 {label}; '
                 f'ed @esp (@$t19+449a4); r edx=@esp+4; r eax=0n{save_slot}; '
                 'r eip=@$t19+443e0')
-    if castle:
+    if slot_menu:
+        body = world200_menu.install(bp, log, stop, capture, done, save_slot)
+    elif castle:
         body = _castle(bp, stop, capture, done, run)
     elif navigate:
         body = _minimap(bp, stop, capture, done)
@@ -654,7 +672,9 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
     return "\r\n".join(lines).encode("ascii")
 
 
-def slot_label(slot):
+def slot_label(slot, slot_menu=False):
+    if slot_menu:
+        return world200_menu.LABEL
     return f"World200 #{slot}".encode("ascii").ljust(16, b"\x00")
 
 
@@ -715,11 +735,11 @@ def scout_orders(events, day, first, previous, *, legacy=False):
 
 def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False,
                  tactical=False, navigate=False, castle=False, scout=False, home=False,
-                 legacy_scout=False):
+                 legacy_scout=False, slot_menu=False):
     """Compare every native transition, including the day-zero no-op in PlayGame."""
     markers = [line.rstrip()[5:] for line in log.splitlines() if line.startswith("W200_")]
     check(markers and re.fullmatch(r"BASE [0-9a-fA-F]{8}", markers[0])
-          and markers[1:2] == ["INITIAL_SNAPSHOT"] and markers.count("PLAY") == 1
+          and markers[1:2] == ["INITIAL_SNAPSHOT"] and markers.count("PLAY") == 1 + int(slot_menu)
           and markers[-1:] == ["DONE"] and markers.count("DONE") == 1,
           "Incomplete debugger route")
     events, frames, views, proposals, notices, combat = [], [], [], [], [], []
@@ -731,6 +751,9 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                 else [f"LOAD_SLOT {resume_slot}", "RESTORE", "LOAD_FACTS", "MINIMAP"])
     check(startup == boot, "Unexpected game startup")
     for marker in markers[markers.index("PLAY") + 1:-1]:
+        if slot_menu and marker == "PLAY":
+            events.append("MENU_RESTART")
+            continue
         if marker in {"BYPASS_MOUSE", "BYPASS_KEYBOARD", "BANNER_ACK", "PLAY"}:
             continue
         if marker.startswith("FRAME "):
@@ -771,12 +794,18 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
             check(not field_events or tuple(field_events) == TACTICAL_EVENTS, "Incomplete field battle")
             events.append(marker)
     check(tuple(field_events) == (TACTICAL_EVENTS if tactical else ()), "Unexpected tactical battle route")
-    check(frames and tuple(views) == requested_views(pan, turns, navigate, castle, scout), "Missing surface markers")
+    check(frames and tuple(views) == requested_views(pan, turns, navigate, castle, scout, slot_menu),
+          "Missing surface markers")
     orders = []
     outcome = None
     day = frames[0][0]
     expected = [f"FRAME {day}", "VIEW start"]
-    if castle:
+    if slot_menu:
+        check(type(save_slot) is int and 0 <= save_slot < 10 and save_slot != resume_slot,
+              "Unexpected dialog slot")
+        expected.extend((*world200_menu.events(save_slot), f"FRAME {day}", "VIEW returned"))
+        check(frames == [frames[0], frames[0]], "In-game reload changed day or camera")
+    elif castle:
         expected.extend((*CASTLE_EVENTS, f"FRAME {day}", "VIEW returned"))
         check(frames == [frames[0], frames[0]], "Castle returned to another camera or day")
     elif navigate:
@@ -824,7 +853,7 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                              f"{outcome}_RETURN", f"RESULT {score}", "FREE_GAME", "CLEANUP"))
         else:
             expected.append("VIEW returned")
-    if save_slot is not None:
+    if save_slot is not None and not slot_menu:
         expected.append(f"SAVED {save_slot}")
     check(events == expected and len(combat) % 3 == 0,
           "Unexpected event order, day progression or AI dispatch")
@@ -846,12 +875,26 @@ def arena_size(run):
     return dict(columns=columns, rows=rows, scroll=[left, top], header_sha256=digest(header))
 
 
-def saved_turn(run, slot, seed, revision):
+def menu_state(run, slot):
+    states = {}
+    for name in ("start", "restore", "returned"):
+        path = plain(run / (name + ".state"))
+        check(path.stat().st_size == world200_menu.STATE_BYTES, "Incomplete native state")
+        states[name] = path.read_bytes()
+    path = plain(run / "world200" / f"{slot}.bin")
+    check(path.stat().st_size == world200_menu.SLOT_BYTES, "Incomplete native slot")
+    data = path.read_bytes()
+    comparison = world200_menu.compare_states(data, **states)
+    return dict(**comparison, slot_sha256=digest(data),
+                state_sha256={k: digest(v) for k, v in states.items()})
+
+
+def saved_turn(run, slot, seed, revision, slot_menu=False):
     from src.world200.live_slots import read_slot
     from src.world200.persistence import load_save, save_atomic
 
     snapshot = read_slot(run / "world200", slot)
-    check(snapshot.label == slot_label(slot) and snapshot.seed == seed, "Saved turn identity changed")
+    check(snapshot.label == slot_label(slot, slot_menu) and snapshot.seed == seed, "Saved turn identity changed")
     check(snapshot.generator_revision == revision, "Saved turn generator revision changed")
     path = run / f"{slot}.chdsav"
     save_atomic(path, snapshot)
@@ -948,7 +991,7 @@ def timeout_stack(run, job):
 def session(run, result, image, meta, ranges, rows, script, args):
     from owned_hidden_process import OwnedHiddenProcess
 
-    views = requested_views(args.pan, args.turns, args.navigate, args.castle, args.scout)
+    views = requested_views(args.pan, args.turns, args.navigate, args.castle, args.scout, args.slot_menu)
     result["asset_identity"] = stage_assets(rows, run)
     if args.resume_save:
         from src.world200.live_slots import stage_slot
@@ -1007,15 +1050,19 @@ def session(run, result, image, meta, ranges, rows, script, args):
     if args.castle:
         gate("castle_captures", lambda: previews(run, ("castle",)))
         gate("castle_palette_sha256", lambda: file_sha(run / "castle-palette.bin"))
+    if args.slot_menu:
+        gate("menu_captures", lambda: previews(run, world200_menu.CAPTURES))
+        gate("menu_state", lambda: menu_state(run, args.save_slot))
     if args.tactical or (run / "decision.indexed8").exists():
         modals = ("decision", "arena", "retreat") if args.tactical else ("decision",)
         gate("modal_captures", lambda: previews(run, modals))
     gate("route", lambda: observations(log, args.pan, args.turns, save_slot=args.save_slot,
                                        resume_slot=meta["resume_slot"], conquest=args.until_conquest,
                                        tactical=args.tactical, navigate=args.navigate, castle=args.castle,
-                                       scout=args.scout, home=args.return_home))
+                                       scout=args.scout, home=args.return_home, slot_menu=args.slot_menu))
     if args.save_slot is not None:
-        gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"], result["generator_revision"]))
+        gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"], result["generator_revision"],
+                                             args.slot_menu))
     proxy_log = plain(run / "ddraw_surfdump_proxy.log").read_text(encoding="ascii", errors="replace")
     check("loaded present_enabled=0" in proxy_log and "present_enabled=1" not in proxy_log,
           "Missing non-presenting proxy confirmation")
@@ -1028,6 +1075,9 @@ def session(run, result, image, meta, ranges, rows, script, args):
     if args.tactical:
         check(all(result.get("modal_captures", {}).get(k, {}).get("colors", 0) > 1 for k in modals),
               "Missing or uniform tactical modal")
+    if args.slot_menu:
+        check(all(result.get("menu_captures", {}).get(k + suffix, {}).get("colors", 0) > 1
+                  for k in world200_menu.CAPTURES for suffix in ("", "-primary")), "Missing slot display")
     if args.castle:
         check(all(result.get("castle_captures", {}).get(k, {}).get("colors", 0) > 1
                   for k in ("castle", "castle-primary")), "Missing or uniform castle surface")
@@ -1043,6 +1093,7 @@ def main():
     route = parser.add_mutually_exclusive_group()
     route.add_argument("--pan", action="store_true", help="Reveal and redraw center and southeast views")
     route.add_argument("--castle", action="store_true", help="Select the human castle and return to the map")
+    route.add_argument("--slot-menu", action="store_true", help="Name, save and reload a turn through the dialogs")
     route.add_argument("--navigate", action="store_true",
                        help="Replay native minimap handling at the center, borders and four corners")
     route.add_argument("--until-conquest", action="store_true",
@@ -1061,6 +1112,8 @@ def main():
     parser.add_argument("--timeout", type=int, help="Seconds, 1..3600")
     parser.add_argument("--execute", action="store_true", help="Run the hidden job after preflight")
     args = parser.parse_args()
+    if args.slot_menu and args.save_slot is None:
+        args.save_slot = 3
     if args.return_home:
         args.scout = True
     if args.until_conquest:
@@ -1087,7 +1140,7 @@ def main():
     script = commands(run, ranges, args.pan, args.turns, save_slot=args.save_slot,
                       trace_footer=args.trace_footer, resume_slot=meta["resume_slot"],
                       conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
-                      castle=args.castle, scout=args.scout, home=args.return_home)
+                      castle=args.castle, scout=args.scout, home=args.return_home, slot_menu=args.slot_menu)
     rows = assets()
     verify_file(PROXY, PROXY_SHA)
     verify_file(CDB, CDB_SHA)
@@ -1095,9 +1148,9 @@ def main():
     pool_bytes = 0 if POOL.exists() else sum(r["bytes"] for r in rows if shared(r))
     # Include two indexed frames plus PNG per view, loaded-byte evidence,
     # private cache/config, process logs, and headroom for in-game scratch.
-    count = (len(requested_views(args.pan, args.turns, args.navigate, args.castle, args.scout))
-             + 3 * int(args.tactical) + int(args.castle))
-    budget = (192 * 1024**2 + 4 * PIXELS * count
+    count = (len(requested_views(args.pan, args.turns, args.navigate, args.castle, args.scout, args.slot_menu))
+             + 3 * int(args.tactical) + int(args.castle) + len(world200_menu.CAPTURES) * int(args.slot_menu))
+    budget = (192 * 1024**2 + 4 * PIXELS * count + 3 * world200_menu.STATE_BYTES * int(args.slot_menu)
               + sum(ranges.values()) + len(image) + sum(r["bytes"] for r in rows if not shared(r)))
     result = dict(stage=STAGE, candidate_sha256=args.sha256, parent_sha256=PARENT_SHA256,
                   resolution="1920x1080", seed=meta["seed"], manifest_sha256=manifest_sha,
@@ -1113,7 +1166,11 @@ def main():
                   execute=args.execute, timed_out=False,
                   timeout_seconds=args.timeout or (1800 if args.turns == 50 else 180),
                   mode="private desktop, x86 CDB, non-presenting proxy, MAP.PAL preview",
-                  input=("native minimap and map with substituted button and coordinate reads, end turn and acknowledgements"
+                  slot_menu=args.slot_menu,
+                  menu_producer_sha256=file_sha(Path(world200_menu.__file__)) if args.slot_menu else None,
+                  input=("debugger-invoked Save and Load callbacks with substituted row, button and key reads"
+                         if args.slot_menu else
+                         "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements"
                          if args.scout else "map dispatcher after panel exclusion, substituted coordinate, button and escape reads"
                          if args.castle else "debugger-invoked reveal with substituted minimap button and coordinate register reads"
                          if args.navigate else "debugger-selected end turns, defensive field command and native retreat callbacks"
