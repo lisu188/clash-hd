@@ -17,3 +17,5 @@ The source uses technical information such as addresses, fingerprints, expected 
 ## Keep game material private
 
 Do not upload an original or modified game executable, the generated HD directory, wrapper binaries, archives, saves, screenshots, recordings, dumps, disassembly or decompiler exports to this project. This applies to issues, pull requests, releases and CI artifacts as well as commits. Share steps to reproduce the problem and redacted error text instead.
+
+The only exception is the [approved preview gallery](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images). It contains eleven specific screenshots, seven of which the README displays by link. Their filenames and SHA-256 values are recorded in the [gallery list](tools/update_readme_screenshots.py). The images remain outside Git. This exception grants no permission to upload other material.

@@ -19,6 +19,8 @@ jobs:
           python-version: '3.12'
       - name: Test history inspection in synthetic repositories
         run: python -B tools/test_public_history.py
+      - name: Check the approved README image links offline
+        run: python -B tools/update_readme_screenshots.py --check
       - name: Check the staged snapshot and available Git objects
         run: python -B tools/check-public-history.py --allow-shallow
       - run: python tools/check-public-boundary.py
