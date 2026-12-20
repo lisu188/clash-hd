@@ -1,0 +1,250 @@
+"""Compose and authenticate the dedicated World200 validation image in memory.
+
+All paths start from a user-supplied original. The optional retained parent
+has one admitted SHA-256. A scenario has its own identity because its seed,
+terrain and initial entity descriptors are embedded in the resulting image.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+from src.patcher import battle_hd_complete_army as parent
+from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
+from . import (native_costs, native_draw, native_memory, native_neighbors,
+               native_planes, native_routes, native_start)
+from .consumer_audit import PARENT_SOURCE_CLOSURE_SHA256
+from .generator import GENERATOR_REVISION, generate_world
+from .native_audit import authenticate_original
+from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
+
+REVISION = "world200_completehd_1080_v1"
+RESOLUTION = "1920x1080"
+SCHEMA = "clash95_world200_validation_v1"
+FILENAME = "clash95_world200.exe"
+MANIFEST = "world200.json"
+MODULES = (native_memory, native_costs, native_planes, native_neighbors, native_draw,
+           native_start, native_routes)
+SOURCES = ("__init__", "candidate", "consumer_audit", "generator", "model",
+           "native_audit", "patch_plan", *(m.__name__.rsplit(".", 1)[-1] for m in MODULES))
+
+
+def _digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _json(value) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+
+
+def source_hashes() -> dict[str, str]:
+    inherited = parent.source_hashes()
+    if parent.CANDIDATE_SHA256 != PARENT_SHA256 or _digest(_json(inherited)) != PARENT_SOURCE_CLOSURE_SHA256:
+        raise ValueError("the reviewed World200 parent sources have changed")
+    root = Path(__file__).resolve().parent
+    return inherited | {f"src/world200/{name}.py": _digest((root / (name + ".py")).read_bytes())
+                        for name in SOURCES}
+
+
+def _probe(image: bytes) -> dict:
+    """Check all inherited startup reads, the PE headers, and both new sections.
+
+    The native import directory contains loader-resolved external addresses.
+    It is intentionally excluded. DGROUP covers the parent's sparse data
+    checks, and HD state is compared before any game code runs.
+    """
+    view = inspect_pe(image)
+    if (len(view.sections) != 16 or view.sections[-2].name.rstrip(b"\0") != b".w2code"
+            or view.sections[-1].name.rstrip(b"\0") != b".w2data"):
+        raise ValueError("missing World200 code or data section")
+    reads = [{"rva": 0, "bytes": view.headers_size}]
+    for section in view.sections:
+        if (section.characteristics & 0x20000000 or section.name.rstrip(b"\0") in
+                (b"DGROUP", b".hdstate", b".hdbstat", b".w2data")):
+            reads.append({"rva": section.rva, "bytes": section.raw_size})
+    return dict(schema="clash95_world200_loaded_v1", initial_breakpoint_required=True,
+                relocation_aware=True, checked_ranges=reads,
+                checked_bytes=sum(row["bytes"] for row in reads),
+                acceptance_marker=f"WORLD200_LOADED_BYTES_OK candidate_sha256={_digest(image)}",
+                runtime_observation_protocol=False)
+
+
+def _check_manifest(image: bytes, metadata: dict) -> None:
+    """Reconstruct the pinned parent from the recorded edits in the local receipt."""
+    inventory = metadata.get("source_hashes")
+    if not isinstance(inventory, dict) or not all(
+            isinstance(k, str) and isinstance(v, str) and len(v) == 64
+            and all(c in "0123456789abcdef" for c in v) for k, v in inventory.items()):
+        raise ValueError("Invalid World200 source digests")
+    parents = {k: v for k, v in inventory.items() if not k.startswith("src/world200/")}
+    if (_digest(_json(parents)) != PARENT_SOURCE_CLOSURE_SHA256
+            or inventory.keys() - parents.keys() != {f"src/world200/{n}.py" for n in SOURCES}):
+        raise ValueError("World200 source inventory or parent digest changed")
+    pe = inspect_pe(image)
+    if [section.name.rstrip(b"\0") for section in pe.sections[-2:]] != [b".w2code", b".w2data"]:
+        raise ValueError("Missing World200 sections")
+    code, data = pe.sections[-2:]
+    recovered = bytearray(image[:code.raw_offset])
+    edits = metadata.get("stage_edits")
+    if not isinstance(edits, list) or not 2 <= len(edits) <= 4096:
+        raise ValueError("Invalid World200 edit list")
+    ranges = []
+    appended = []
+    for edit in edits:
+        if (type(edit) is not dict or edit.get("stage") != STAGE
+                or not isinstance(edit.get("reason"), str) or not edit["reason"].strip()
+                or any(type(edit.get(n)) is not int for n in ("file_offset", "rva", "va"))
+                or any(type(edit.get(n)) is not str for n in ("old_hex", "new_hex"))):
+            raise ValueError("Invalid World200 patch record")
+        offset, rva = edit["file_offset"], edit["rva"]
+        before, after = bytes.fromhex(edit["old_hex"]), bytes.fromhex(edit["new_hex"])
+        end = offset + len(after)
+        if (not after or offset < 0 or rva < 0 or end > len(image)
+                or edit["va"] != pe.image_base + rva
+                or offset != (rva if rva < pe.headers_size else pe.file_offset(rva, len(after)))
+                or image[offset:end] != after):
+            raise ValueError("Mismatched World200 patch bytes or address")
+        ranges.append((offset, end))
+        if offset < code.raw_offset:
+            group = "world200-pe" if offset < pe.headers_size else "world200-native"
+            if edit.get("group") != group or end > code.raw_offset or len(before) != len(after):
+                raise ValueError("Invalid World200 parent edit")
+            recovered[offset:end] = before
+        else:
+            if before or edit.get("group") != "world200-sections":
+                raise ValueError("Invalid World200 extension record")
+            appended.append((offset, len(after)))
+    ranges.sort()
+    if (any(right > left for (_, right), (left, _) in zip(ranges, ranges[1:]))
+            or appended != [(section.raw_offset, section.raw_size) for section in (code, data)]
+            or data.raw_offset + data.raw_size != len(image)
+            or _digest(recovered) != PARENT_SHA256):
+        raise ValueError("World200 edits do not recover the authenticated parent")
+
+    seed, slot = metadata.get("seed"), metadata.get("resume_slot")
+    symbols = metadata.get("symbols")
+    if (type(seed) is not int or not 0 <= seed <= 0xFFFFFFFF or "resume_slot" not in metadata
+            or slot is not None and (type(slot) is not int or not 0 <= slot <= 10)
+            or type(symbols) is not dict or type(symbols.get("world200_seed")) is not int):
+        raise ValueError("Invalid World200 startup selection")
+    seed_rva = symbols["world200_seed"] - pe.image_base
+    if (not data.rva <= seed_rva <= data.rva + data.raw_size - 4
+            or struct.unpack_from("<I", image, pe.file_offset(seed_rva, 4))[0] != seed):
+        raise ValueError("World200 seed differs from the executable")
+    site = 0x40155A
+    offset = pe.file_offset(site - pe.image_base, 5)
+    entry = site + 5 + struct.unpack_from("<i", image, offset + 1)[0]
+    prefix = b"" if slot is None else b"\xb8" + struct.pack("<I", slot)
+    target = native_start.SCENARIO if slot is None else native_start.LOAD
+    start = pe.file_offset(entry - pe.image_base, len(prefix) + 5)
+    if (image[offset] != 0xE9 or symbols.get("hook_0040155a") != entry
+            or image[start:start+len(prefix)+1] != prefix + b"\xe8"
+            or entry + len(prefix) + 5 + struct.unpack_from("<i", image, start+len(prefix)+1)[0] != target):
+        raise ValueError("World200 entry differs from the declared New or Resume mode")
+
+
+def _identity(image: bytes, metadata: dict) -> dict:
+    if type(image) is not bytes or type(metadata) is not dict:
+        raise ValueError("World200 candidate and metadata are required")
+    required = dict(schema=SCHEMA, stage=STAGE, recipe_revision=REVISION, resolution=RESOLUTION,
+                    profile="completehd", parent_sha256=PARENT_SHA256, base_sha256=ORIGINAL_SHA256,
+                    original_sha256=ORIGINAL_SHA256, parent_stage=parent.STAGE,
+                    parent_probe_sha256=parent.PROBE_SHA256, generator_revision=GENERATOR_REVISION,
+                    world_size=[200, 200], candidate_sha256=_digest(image), candidate_bytes=len(image),
+                    validation_stage_only=True, runtime_verified=False, manual_input_proof=False,
+                    promotion_ready=False)
+    if any(type(metadata.get(k)) is not type(v) or metadata.get(k) != v for k, v in required.items()):
+        raise ValueError("World200 candidate identity mismatch")
+    _check_manifest(image, metadata)
+    contract = _probe(image)
+    if (_json(metadata.get("probe_contract")) != _json(contract)
+            or metadata.get("probe_sha256") != _digest(_json(contract))):
+        raise ValueError("World200 loaded-byte probe mismatch")
+    return contract
+
+
+def verify_loaded(image: bytes, metadata: dict, base: int, dumps: dict[int, bytes]) -> dict:
+    """Verify exact CDB initial-breakpoint bytes at the observed image base."""
+    contract = _identity(image, metadata)
+    view = inspect_pe(image)
+    if (type(base) is not int or base <= 0 or base % 65536
+            or base + view.image_size > 2**32):
+        raise ValueError("invalid observed World200 image base")
+    ranges = {row["rva"]: row["bytes"] for row in contract["checked_ranges"]}
+    if (type(dumps) is not dict or set(dumps) != set(ranges)
+            or any(type(rva) is not int for rva in dumps)):
+        raise ValueError("missing or unexpected World200 initial dump")
+    expected = bytearray(image)
+    for rva in _old_relocations(image, view)[1]:
+        offset = view.file_offset(rva, 4)
+        value, = struct.unpack_from("<I", image, offset)
+        relocated = value + base - view.image_base
+        if not 0 <= relocated < 2**32:
+            raise ValueError(f"World200 relocation overflow at RVA {rva:08X}")
+        struct.pack_into("<I", expected, offset, relocated)
+    for rva, size in ranges.items():
+        data = dumps[rva]
+        if type(data) is not bytes or len(data) != size:
+            raise ValueError(f"wrong World200 dump length at RVA {rva:08X}")
+        start = view.file_offset(rva, size) if rva else 0
+        if data != expected[start:start + size]:
+            diff = next(i for i, byte in enumerate(data) if byte != expected[start + i])
+            raise ValueError(f"World200 loaded bytes differ at RVA {rva + diff:08X}")
+    return dict(verified_bytes=contract["checked_bytes"], loaded_base=base,
+                marker=contract["acceptance_marker"], candidate_sha256=metadata["candidate_sha256"])
+
+
+def _replay(original: bytes, parent_image: bytes, image: bytes, edits: list[dict]) -> None:
+    # First check a complete reconstruction from the original's known bytes.
+    view = inspect_pe(parent_image)
+    records = parent.generic.records
+    rows = records.byte_records(original, parent_image, view)
+    if records.apply_records(original, rows, expected_base_sha256=ORIGINAL_SHA256, view=view) != parent_image:
+        raise ValueError("World200 predecessor replay mismatch")
+    replay = bytearray(parent_image)
+    for row in edits:
+        offset = row["file_offset"]
+        before = bytes.fromhex(row["old_hex"])
+        if replay[offset:offset + len(before)] != before or (not before and offset != len(replay)):
+            raise ValueError("World200 staged replay preimage mismatch")
+        replay[offset:offset + len(before)] = bytes.fromhex(row["new_hex"])
+    if replay != image:
+        raise ValueError("World200 final replay mismatch")
+
+
+def build_candidate(original: bytes, *, seed: int, resume_slot: int | None = None,
+                    parent_image: bytes | None = None) -> tuple[bytes, dict]:
+    authenticate_original(original)
+    world = generate_world(seed)
+    sources = source_hashes()
+    if parent_image is None:
+        parent_image, ancestry, probe = parent.build_candidate(original, RESOLUTION)
+        if (ancestry["candidate_sha256"] != PARENT_SHA256
+                or ancestry["probe_sha256"] != parent.PROBE_SHA256
+                or _digest(probe.encode("ascii")) != parent.PROBE_SHA256):
+            raise ValueError("World200 parent authentication failed")
+        del ancestry, probe
+    plan = PatchPlan(parent_image, world=world, resume_slot=resume_slot)
+    for module in MODULES:
+        module.install(plan)
+    image = plan.build()
+    edits = plan.records(image)
+    _replay(original, parent_image, image, edits)
+    contract = _probe(image)
+    meta = dict(schema=SCHEMA, stage=STAGE, recipe_revision=REVISION, profile="completehd",
+                resolution=RESOLUTION, world_size=[200, 200], seed=seed, resume_slot=resume_slot,
+                generator_revision=world.generator_revision, base_sha256=ORIGINAL_SHA256,
+                original_sha256=ORIGINAL_SHA256, parent_sha256=PARENT_SHA256,
+                parent_stage=parent.STAGE, parent_probe_sha256=parent.PROBE_SHA256,
+                candidate_sha256=_digest(image), candidate_bytes=len(image),
+                probe_contract=contract, probe_sha256=_digest(_json(contract)),
+                source_hashes=sources, stage_edits=edits, symbols=plan.symbols,
+                validation_stage_only=True, runtime_verified=False, manual_input_proof=False,
+                promotion_ready=False)
+    if sources != source_hashes():
+        raise ValueError("World200 sources changed during construction")
+    _identity(image, meta)
+    return image, meta
