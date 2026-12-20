@@ -14,6 +14,7 @@ import struct
 from typing import Callable
 
 from src.patcher.partial_tile_clip import _Assembler
+from . import landscape
 from .generator import GeneratedWorld, validate_world
 from .patch_plan import (FIXED_BYTES, FOG, GAME_BYTES, GAME_DATA, OCCUPANCY,
                          ROUTE_BYTES, ROUTES, TERRAIN, TRAPS, PatchPlan)
@@ -25,6 +26,11 @@ PLANES = ((0, FIXED_BYTES), (TERRAIN, 560000), (OCCUPANCY, 80000),
 LABEL_BYTES = 16
 SEED_OFFSET = LABEL_BYTES + sum(length for _, length in PLANES)
 SLOT_BYTES = SEED_OFFSET + 4 + ROUTE_BYTES
+# Only the private in-process slot uses the last reserved route DWORD.
+# A zero value identifies the original v2 layout. Public .chdsav files
+# carry the revision in the header and keep all route padding zero.
+LANDSCAPE_TAG = b"W2G3"
+TAG_OFFSET = ROUTES + ROUTE_BYTES - len(LANDSCAPE_TAG)
 MARKER = b"W2OK"
 SLOT_COUNT = 11
 PLAYER_BASE, PLAYER_STRIDE = 140024, 1423
@@ -202,6 +208,11 @@ def _start(a: _Body, world: GeneratedWorld, terrain: int, expected: int, names: 
     a.imm("c685", 140016)
     a.emit(f"{world.theme:02x}")
     a.branch("e8", "native_map_tail")
+    # The reset at 0044B20A clears the entire route area during the map
+    # suffix. Set the private layout tag only after that suffix returns.
+    if world.generator_revision == landscape.REVISION:
+        a.imm("c785", TAG_OFFSET)
+        a.code.extend(LANDSCAPE_TAG)
     # The native tail copies a 27-byte local options record verbatim. Some
     # installations contain a directory name in these two boolean fields.
     # Keep real player choices, but do not turn path bytes into debug labels.
@@ -472,6 +483,13 @@ def _load(a: _Body, files: _Files) -> None:
     a.emit("b904000000 f3a7")
     a.branch("0f85", "fail")
     # ESI now points at the fixed game image.
+    a.imm("8b86", SLOT_BYTES - LABEL_BYTES - len(LANDSCAPE_TAG))
+    a.emit("85c0")
+    a.branch("0f84", "revision_ok")
+    a.emit("3d")
+    a.code.extend(LANDSCAPE_TAG)
+    a.branch("0f85", "fail")
+    a.label("revision_ok")
     for offset, value in ((140000, 200), (140004, 200), (140017, -1),
                           (PLAYER_BASE + 27, 1), (PLAYER_BASE + PLAYER_STRIDE + 27, 0),
                           *((PLAYER_BASE + PLAYER_STRIDE * n, 0) for n in (2, 3, 4))):

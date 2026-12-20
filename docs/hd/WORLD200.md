@@ -15,6 +15,12 @@ working directory per session. Static archives can share read-only cached
 copies. All writable files, including the native slots, stay private.
 The launcher waits for the process to exit before collecting completed slots.
 
+New games now use generator v3 with woodland and grass-to-sand transitions.
+Resume loads the saved terrain and generator revision, including earlier
+v2 games. The layout revision and the save format version are independent.
+Use [the scenario inspector](#inspect-or-generate-scenario-inputs) to compare
+the layouts for the same seed.
+
 The agreed first playable release is Complete HD 1920x1080, a generated
 200x200 world, one human versus one AI, connected land, balanced starts,
 native conquest victory, and HD-only saves. Existing campaigns are not
@@ -33,6 +39,14 @@ traps at +0x134000 (200), and fog at +0x13E000 (25 per column, 5000 per
 player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
+
+Candidate recipe v2 binds generator v3 and its extra source file. Verification
+still accepts recipe v1 with generator v2. Both checks regenerate the X-major
+terrain and compare all 560000 bytes against the corresponding executable.
+The last four bytes of the private slot's route area carry `W2G3` for the
+new layout and zero for the old layout. A load rejects other tags before
+replacing the game state. The public `.chdsav` header identifies the
+generator and its route padding stays zero.
 
 `src/world200/patch_plan.py` requires the exact parent SHA-256, verifies
 site preimages, rejects overlaps and split pointers, and rebuilds HIGHLOW

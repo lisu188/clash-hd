@@ -105,6 +105,18 @@ class TestWorld200Surface(unittest.TestCase):
             with self.assertRaises(ValueError):
                 surface.observations(bad, False, 1, scout=True)
 
+    def test_missing_layout_tag_rejects_an_otherwise_matching_save(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from src.world200 import generator, landscape
+
+        old = SimpleNamespace(label=surface.slot_label(3), seed=13,
+                              generator_revision=generator.GENERATOR_REVISION)
+        with tempfile.TemporaryDirectory() as root, patch("src.world200.live_slots.read_slot", return_value=old):
+            with self.assertRaisesRegex(ValueError, "generator revision"):
+                surface.saved_turn(Path(root), 3, 13, landscape.REVISION)
+            self.assertFalse((Path(root) / "3.chdsav").exists())
+
     def test_saved_scout_needs_matching_camera_owner_occupancy_and_fog(self):
         from types import SimpleNamespace
         import audit_world200_surface as audit

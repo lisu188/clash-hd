@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.patcher.pe_extension import _old_relocations, inspect_pe
 from src.world200 import live_slots as slots
 from src.world200 import native_start as start
+from src.world200 import landscape
 from src.world200.generator import generate_world
 from src.world200.native_routes import LEGACY_QUEUE
 from src.world200.patch_plan import PARENT_SHA256, PatchPlan
@@ -76,7 +77,10 @@ def _verify_resume(t, staged):
     t.assertEqual(t.read(GAME + start.OCCUPANCY + 2 * (151 * 200 + 141), 2), b"\x63\x80")
     t.assertEqual(t.read(GAME + start.FOG + 128 * 25 + 15, 1), b"\x80")
     t.assertEqual(t.read(GAME + start.TRAPS + 2 * 200 + 199, 1), b"\x03")
-    t.assertEqual(t.read(GAME + start.ROUTES, start.ROUTE_BYTES), staged.native_routes)
+    expected = staged.native_routes
+    if staged.generator_revision == landscape.REVISION:
+        expected = expected[:-4] + b"W2G3"
+    t.assertEqual(t.read(GAME + start.ROUTES, start.ROUTE_BYTES), expected)
     t.assertEqual(t.read(GAME + start.ARMY_BASE + 716, 4), fixture.word(LEGACY_QUEUE))
     t.assertEqual(t.read(t.symbols["world200_seed"], 4), fixture.word(staged.seed))
 
@@ -90,6 +94,7 @@ def _verify_save(t, staged):
     t.assertEqual(t.files[FACTS], b"(initial-fact)\n")
     saved = slots._unpack(t.files[BINARY], staged.fac)
     t.assertEqual(saved.label, fixture.TEST_LABEL)
+    t.assertEqual(saved.generator_revision, staged.generator_revision)
     t.assertEqual((saved.seed, saved.world), (staged.seed, staged.world))
     t.assertEqual(saved.native_routes, staged.native_routes)
     t.assertEqual(saved.routes, staged.routes)
@@ -243,11 +248,13 @@ class SlotCpuTests(unittest.TestCase):
             self.fail("the requested private CPU check requires unicorn==2.1.4")
         for seed, delta in CASES:
             with self.subTest(seed=seed, delta=delta):
-                plan = PatchPlan(parent, world=generate_world(seed), resume_slot=3)
+                plan = PatchPlan(parent, world=generate_world(seed, revision=landscape.REVISION), resume_slot=3)
                 for module in MODULES:
                     module.install(plan)
                 image = plan.build()
-                _ComposedImage(plan, image, delta).check(_sample(seed))
+                item = _sample(seed)
+                _ComposedImage(plan, image, delta).check(item)
+                _ComposedImage(plan, image, delta).check(replace(item, generator_revision=landscape.REVISION))
                 print(f"World200 slot CPU PASS seed={seed} relocation=0x{delta:X} "
                       f"modules={len(MODULES)} edits={len(plan.edits)} "
                       f"sha256={hashlib.sha256(image).hexdigest()} callbacks=modeled")
