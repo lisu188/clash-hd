@@ -125,3 +125,19 @@ Before committing:
 python -B tools/check-public-boundary.py
 git diff --check
 ```
+
+## Reviewing a distribution
+
+Follow the [publication checklist](PUBLICATION.md) before sharing code or
+archives. In a full local clone, check both the current files and the Git
+objects that could carry removed files into another revision.
+
+```powershell
+python -B tools/check-public-boundary.py
+python -B tools/check-public-history.py
+python -B tools/test_public_history.py
+```
+
+The history check needs a full local object store. The synthetic tests use
+temporary repositories. Public CI must never fetch a game installation or
+private evidence to run them.

@@ -1,13 +1,27 @@
 # Clash95 HD Launcher
 
-The launcher verifies a user-owned game, prepares an isolated patched candidate
-and starts it after an explicit Play action. [Development and verification](DEVELOPMENT.md)
-covers Python discovery and source-only checks; the [documentation index](README.md)
-links the implementation and evidence guides.
+**[Install Clash95 HD on Windows](INSTALL.md)** before your first session.
+You need a complete, lawfully obtained [GOG installation of Clash](https://www.gog.com/en/game/clash).
+Keep the original `clash95.exe`, `goggame-2056790662.info`, the entire `DATA` folder
+and your local `ddraw.dll` together. The launcher prepares a separate patched copy
+on your PC. It does not include or download the game or wrapper.
+
+For the source ZIP, open PowerShell in the extracted folder containing `src` and run
+
+```powershell
+python -B .\src\launcher\run.py
+```
+
+Under **Launcher settings**, select the installed **Game folder**, choose
+a writable **Candidates** folder under `C:\ClashTests` and select **Apply folders**.
+Use the [setup checks](INSTALL.md#check-setup-without-starting-the-game) if
+the launcher reports a missing file or an unsupported version.
 
 ## One HD setup
 
-Open **ClashHDLauncher.exe** and press **Play**. The first launch selects
+Open **Main settings** and choose **Play**. If you have already built the
+[standalone launcher](#local-launcher-packaging), you can open
+`ClashHDLauncher.exe` instead of starting Python. The first launch selects
 **1920×1080** with the framed adventure map, minimap, centered menus and
 castle screens, army controls and expanded tactical battles. The launcher
 asks before starting an experimental build. **Create HD exe** only prepares
@@ -333,7 +347,7 @@ release eligibility; see [COMPLETE_HD_EVIDENCE.md](COMPLETE_HD_EVIDENCE.md).
 
 ## What It Does
 
-1. Verifies the original `C:\Clash\clash95.exe` against SHA-256
+1. Verifies `clash95.exe` in your selected game folder against SHA-256
    `500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae`.
    The launcher refuses unknown originals and offers no hash override.
 2. Selects the profile/resolution recipe and verifies the candidate bytes and
@@ -342,8 +356,9 @@ release eligibility; see [COMPLETE_HD_EVIDENCE.md](COMPLETE_HD_EVIDENCE.md).
 3. Copies the user's `ddraw.dll` when available and renders `dxcfg.ini` from
    [the tracked wrapper template](../../dxcfg_windowed.ini). The launcher
    never ships or downloads DLLs or executable game binaries.
-4. Starts the prepared candidate with the game installation as its working
-   directory only on Play or the explicit CLI launch flags.
+4. For ordinary sessions, starts the prepared copy with the game installation
+   as its working directory only on Play or the explicit CLI launch flags.
+   The 200 × 200 skirmish uses its own private session directory.
 
 Default output directories are separate:
 

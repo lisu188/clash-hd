@@ -1985,9 +1985,10 @@ user-supplied local executable. It supplies no runtime, loader, screenshot,
 manual-input or promotion evidence. Keep every candidate bundle, runtime log
 and capture outside the repository and preserve the disk reserve before use.
 
-Historical runtime experiments, screenshots, raw debugger sessions, and
-workstation-specific evidence that formerly accompanied this project are not
-part of the public repository. Do not recreate them in public source control.
+Keep game screenshots, runtime dumps, raw debugger sessions and private
+evidence out of every revision and hosted download. Review the
+[publication checklist](PUBLICATION.md) before sharing branches or tags.
+A new checkout cannot establish what a host still retains from old revisions.
 
 
 The separate [Unit-to-Count CPU slice](BATTLE_UNIT_COUNT_CPU.md) authenticates

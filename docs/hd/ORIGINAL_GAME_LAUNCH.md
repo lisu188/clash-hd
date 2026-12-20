@@ -1,4 +1,4 @@
-# Actual original-game launch baseline
+# Archived original-game launch baseline
 
 The original `clash95.exe` now has actual execution evidence on a disposable
 Windows 2022 runner with a private GOG installation.
@@ -6,6 +6,11 @@ This baseline is separate from synthetic CPU fixtures, nonexecuting PE admission
 and every HD validation recipe. No game or wrapper bytes were changed.
 
 ## Observed runs — 2026-09-20
+
+> **Archive.** This page describes the 2026 experiment. The hosted launch
+> workflow has been retired. Its private inputs and artifacts are outside
+> the public project. Current users need [their own installation](INSTALL.md).
+> Public checks use source or synthetic inputs.
 
 The [40-second run](../../reports/original-game-launch-20260920-a.json), Actions
 run `35494633605`, resumed the real original entry point and captured animated

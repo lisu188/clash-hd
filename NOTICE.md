@@ -1,21 +1,19 @@
 # Notice
 
-Clash95 HD is an independent, unofficial compatibility patcher for
-[Clash (1998)](https://www.gog.com/en/game/clash). The game was developed
-by Leryx Longsoft. The project has no affiliation with or endorsement from
-the game's developers, publishers or other rightsholders.
+Clash95 HD is an independent, unofficial compatibility patch and launcher for the Windows version of [Clash (1998)](https://www.gog.com/en/game/clash), developed by Leryx Longsoft. The name identifies the compatible game. This project has no affiliation with or endorsement from GOG, the developer, the publisher or other rightsholders.
 
-Players must supply their own lawfully obtained GOG installation. The
-source tree contains independently authored patching and launcher code,
-tests, documentation and compact technical metadata. The launcher creates
-a patched copy locally. Neither the source download nor the launcher package
-supplies original or patched game executables, game data, wrapper DLLs,
-saves, manuals or extracted artwork or audio.
+## What you need
 
-Keep gameplay captures, dumps and reverse engineering exports private.
+Supply your own legally obtained GOG installation, including the original `clash95.exe`, game data and graphics wrapper. The launcher checks compatibility and creates a separate copy locally. Compatibility checks cannot establish ownership. See [installation](docs/hd/INSTALL.md).
 
-"Clash" identifies the compatible game. All third-party names and marks
-belong to their respective owners. This project grants no rights to the
-game, its assets, the content shown in screenshots or other third-party
-material. Minimal offsets, expected bytes and replacement bytes support
-local patching of the verified executable.
+Before using or distributing the patch, check the terms that apply to your copy, including the [GOG User Agreement](https://support.gog.com/hc/en-us/articles/212632089-GOG-User-Agreement), game-specific terms and applicable law. Section 11.1(e) lists restrictions on mods and tools that affect GOG content. Sections 11.1(b) and 14.1 direct users to the content owner for permission. Confirm which terms apply and obtain any required permission before proceeding. This notice grants no such permission.
+
+## Scope of the project license
+
+The [license](LICENSE) applies only to original contributions that the contributors are entitled to license. All rights in Clash, the original code and data, artwork, characters, audio, text, manuals, names and marks remain with their respective owners. Third-party wrappers and tools have their own licenses.
+
+The source uses technical information such as addresses, fingerprints, expected instruction bytes and replacement instructions to apply and verify local changes. No rights in any underlying third-party material are granted by the project license.
+
+## Keep game material private
+
+Do not upload an original or modified game executable, the generated HD directory, wrapper binaries, archives, saves, screenshots, recordings, dumps, disassembly or decompiler exports to this project. This applies to issues, pull requests, releases and CI artifacts as well as commits. Share steps to reproduce the problem and redacted error text instead.

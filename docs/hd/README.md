@@ -2,13 +2,15 @@
 
 Public documentation describes the patcher, launcher, source-only validation,
 and the procedure for running optional local compatibility checks against a
-user-supplied game copy. Runtime captures and reverse-engineering exports are
-not part of the public repository.
+user-supplied game copy. Keep runtime captures and reverse-engineering
+exports out of all public distribution channels.
 
 ## Entry points
 
 | Document | Purpose |
 | --- | --- |
+| [Installation](INSTALL.md) | Required original game files, Windows setup, troubleshooting and recovery |
+| [Publication](PUBLICATION.md) | Source, history, releases and rights review |
 | [Root README](../../README.md) | Public scope, launcher entry point and repository boundary |
 | [AGENTS.md](../../AGENTS.md) | Contributor rules and local/runtime boundaries |
 | [Working with this repo](WORKING_WITH_THIS_REPO.md) | Short operating guide |

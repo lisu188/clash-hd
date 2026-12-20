@@ -8,7 +8,12 @@ implemented or run by this module. Complete lifecycle acceptance remains
 The protected stable stage, `complete_hd_v1`, launcher defaults, and historical
 first-present/primary capture producers remain unchanged.
 
-The source is `tools/modal_slots_lifecycle_probe.py`; its focused offline
+The probe verifies the lengths and SHA-256 fingerprints of native spans
+from the local original. It compares each span with the candidate before
+building the private diagnostic. Offline tests supply synthetic bytes and
+their own fingerprints.
+
+The source is `tools/modal_slots_lifecycle_probe.py`. Its focused offline
 fixtures are `tools/test_modal_slots_lifecycle_probe.py`. Preparation rebuilds
 the entire slots candidate, manifest and sibling CDB probe through the existing
 `modal_slots_candidate_context.py` contract. It authenticates the original SHA,

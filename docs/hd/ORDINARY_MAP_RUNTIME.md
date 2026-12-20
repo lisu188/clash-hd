@@ -294,9 +294,11 @@ covered. These fixture results provide no new actual runtime acceptance.
 ## Native polling CPU contracts — 2026-09-30
 
 The [standalone CPU fixture](../../tools/test_ordinary_map_native_poll_cpu.py)
-executes the authenticated 154-byte polling body in artificial x86 memory with
-modeled COM dependencies. Its [source-only receipt](../../reports/ordinary-map-native-poll-cpu-20260930.json)
-keeps these branch checks separate from Run G's actual failed device read.
+reads a verified local game only when you explicitly supply it. The source
+stores the poll location, length and SHA-256. The test verifies the full image
+and the selected 154 bytes before running them in artificial x86 memory with
+modeled COM dependencies. The [historical receipt](../../reports/ordinary-map-native-poll-cpu-20260930.json)
+describes the earlier test source. Its branch checks are separate from Run G's actual failed device read.
 Success supplies a distinct packet; NOTACQUIRED copies the preseeded packet
 without Acquire; INPUTLOST performs exactly one Acquire, then copies the same
 packet without a read retry even when acquisition succeeds. X/Y and the three
@@ -304,17 +306,45 @@ zero-extended button fields retain their original ABI. With mouse enabled and
 other devices disabled, final EAX is the middle-button byte, not the saved read HRESULT.
 
 The fixture also covers disabled mouse input, saved registers, native stdcall
-arguments and stack cleanup, and bounded writes. It does not load a game image,
-call Windows input APIs, build a candidate, or observe a real device. Natural
-activation/acquisition, selection/movement and final composition still require
-matching runtime evidence. CI requires the pinned emulator and forbids skipped
-CPU methods on both platforms; existing native acceptance remains unchanged.
+arguments, stack cleanup and bounded writes. It does not run the game or
+observe a real device. Public CI exercises the input checks with synthetic
+data and runs the project's mouse repair helper in isolation. It stops before
+returning to the game. Those results do not establish native polling behavior.
+
+With Unicorn 2.1.4 available, use these commands for the public checks.
+
+```powershell
+python -B tools/test_ordinary_map_native_poll_cpu.py --source-only --require-machine-tools -v
+python -B tools/test_hd_multires_mouse_poll.py PublicHelperTests -v
+```
+
+For the additional private checks, set the path to your supported original.
+These commands verify the native polling code and test the repair in context.
+The second also builds and verifies a candidate in memory. Keep the executable
+and all diagnostic output private.
+
+```powershell
+$env:CLASH_HD_MOUSE_POLL_ORIGINAL = 'C:\Clash\clash95.exe'
+try {
+    python -B tools/test_ordinary_map_native_poll_cpu.py --require-machine-tools -v
+    if ($LASTEXITCODE -ne 0) { throw 'Native polling checks failed' }
+    python -B tools/test_hd_multires_mouse_poll.py -v
+    if ($LASTEXITCODE -ne 0) { throw 'Mouse repair checks failed' }
+} finally {
+    Remove-Item Env:\CLASH_HD_MOUSE_POLL_ORIGINAL
+}
+```
+
+Natural activation, selection, movement and final composition still require
+matching runtime evidence. A successful CPU test does not promote a build.
 
 ## Native activation diagnostic preparation — 2026-09-30
 
 The [read-only activation observer](../../tools/ordinary_map_activation_host.py)
 is composed into the existing owned hidden driver. It authenticates seven
-original instruction spans against candidate disk and loaded bytes, arms one
+original instruction spans against candidate disk and loaded bytes. The two
+longer regions are fingerprinted on disk and compared with loaded bytes.
+The observer arms one
 primary-thread hardware execute breakpoint before the first GO, and follows
 native `WM_ACTIVATEAPP` transactions. Together with the existing phase observer,
 the maximum is four hardware breakpoints. It adds no activation requests,
@@ -530,7 +560,7 @@ input, screenshot or promotion proof is supplied by this synthetic checkpoint.
 
 ## Focused verification and remaining proof
 
-Use [Development and verification](DEVELOPMENT.md#python-and-dependencies) for interpreter discovery.
+Use [Development and verification](DEVELOPMENT.md#python) for interpreter discovery.
 These commands are portable fixtures or a dry run; they launch no game:
 
 ```text

@@ -1,83 +1,49 @@
 # Clash95 HD
 
-Play the 1998 strategy game [Clash](https://www.gog.com/en/game/clash) on Windows
-with more of the map in view. Right-click an army to inspect it beside the
-pointer. Follow its movement on the minimap as you explore the world.
-The launcher starts at **1920×1080** and picks the layout for your resolution.
+**You need your own lawfully obtained Windows installation of [Clash (1998) from GOG](https://www.gog.com/en/game/clash), including the original `clash95.exe`.** Keep the game data and graphics wrapper installed. A loose executable is insufficient for play.
 
-**Requires the original GOG edition of Clash.** This unofficial mod builds a
-separate executable on your PC. The download contains source code and no game
-files or graphics wrapper.
+Clash95 HD is an unofficial compatibility patch and launcher. It gives you a wider view of the adventure map and moves menus, army controls and battle panels into position for the selected resolution. It builds a separate HD executable on your PC. The source download contains no game executable, graphics wrapper or game assets.
 
-## Play at 1920×1080
+## Install on Windows
 
-1. Install the Windows edition of **Clash** from GOG. Keep the complete game
-   folder, including `clash95.exe`, `goggame-2056790662.info`, `DATA` and
-   `ddraw.dll`. Back up your saves before trying HD.
-2. Install Python 3.12 for Windows with Tcl/Tk. [Download the source](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip),
-   extract it, then open PowerShell in the folder containing this README.
-3. Start the launcher.
+1. **Install the original game** from your GOG library. Keep `clash95.exe`, `goggame-2056790662.info`, the complete `DATA` folder and `ddraw.dll` together. Close the game and back up your saves.
+2. **Install [Python for Windows](https://www.python.org/downloads/windows/)** with Tcl/Tk. Python 3.12 is the version used in CI.
+3. **Extract the HD source ZIP** into its own folder, outside the game installation. On GitHub, use **Code → Download ZIP**. In the extracted folder containing this README and `src`, open PowerShell and run
 
    ```powershell
-   python -B src/launcher/run.py
+   python -B .\src\launcher\run.py
    ```
 
-4. In **Launcher settings**, set **Game folder** to the folder containing
-   `clash95.exe`. Leave **Candidates** at `C:\ClashTests\launcher` or choose
-   a writable subfolder of `C:\ClashTests` outside the game and source folders.
-   Select **Apply folders**.
-5. In **Main settings**, choose **1920×1080**, select **Play** and confirm the
-   experimental build. The first preparation can take a few minutes. To build
-   without starting a game, select **Create HD exe**.
+4. Open **Launcher settings**. Set **Game folder** to the folder containing `clash95.exe`. Leave **Candidates** at `C:\ClashTests\launcher` or choose another writable subfolder of `C:\ClashTests` outside the game and source folders. Select **Apply folders**.
+5. In **Main settings**, choose a resolution. Select **Create HD exe** to prepare a copy without starting the game, or **Play** to prepare and launch. Confirm the warning if you chose an experimental build. First preparation can take a few minutes.
 
-The original executable stays intact. Start future sessions through the
-launcher so it can check the game and use the correct working folder. See the
-[launcher guide](docs/hd/LAUNCHER.md) for scaling, other resolutions and the
-separate experimental [200 × 200 skirmish](docs/hd/LAUNCHER.md#play-on-a-200--200-map).
+Start later sessions through the launcher. The original executable stays in place. Normal games still use the installed game's data and save folders.
 
-## Compatibility
-
-| Choice | Status |
+| Resolution | What to expect |
 | --- | --- |
-| **1920×1080** | Complete HD preview. Physical input, extended play and final release checks are still in progress. |
-| **800×600** | Stable Classic layout. Select this size to return to the stable option. |
-| Other sizes | Experimental. The [resolution table](docs/hd/LAUNCHER.md#one-hd-setup) lists the available features. |
+| **800×600** | Stable Classic layout. A good first choice for a new installation. |
+| **1920×1080** | First-run default. Experimental Complete HD with expanded battles. Manual input and extended play are still under test. |
+| Other sizes | Experimental. See the [resolution table](docs/hd/LAUNCHER.md#one-hd-setup). |
 
-If preparation stops, open **Diagnostics**. Check the game folder, free space
-and installed files. For an executable mismatch, verify or reinstall your GOG
-copy. You can compare the installed file with the supported SHA-256 below.
+See the **[installation and troubleshooting guide](docs/hd/INSTALL.md)** for the supported file hash, a no-launch check and how to return to the original game. The optional [200 × 200 skirmish](docs/hd/LAUNCHER.md#play-on-a-200--200-map) uses a separate HD save format.
 
-```powershell
-Get-FileHash -Algorithm SHA256 'C:\Clash\clash95.exe'
-```
+## If setup stops
 
-```text
-500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae
-```
+Open **Diagnostics** and check the game folder, original executable and wrapper. If the hash differs or a file is missing, verify or reinstall your GOG copy. Do not download a replacement executable or DLL from a file-sharing site.
 
-Replace the example path with your installation path. When
-[reporting a problem](https://github.com/lisu188/clash-hd/issues), include
-the resolution, the last successful action and the error message. Keep
-game files, saves, dumps and personal paths private.
+For a bug report, include the resolution, last action and error text. Remove personal paths. Keep game files, wrapper DLLs, saves, screenshots, dumps and the entire generated HD folder private.
 
 ## Development
 
-These commands inspect the default plan and check the source tree without
-starting the game or downloading any game files.
+The following commands inspect plans without installing or starting the game.
 
 ```powershell
-python -B src/launcher/run.py --list-resolutions
-python -B src/launcher/run.py --resolution 1920x1080 --describe-plan
-python -B tools/check-public-boundary.py
+python -B .\src\launcher\run.py --list-resolutions
+python -B .\src\launcher\run.py --resolution 1920x1080 --describe-plan
 ```
 
-See [development and verification](docs/hd/DEVELOPMENT.md),
-[release criteria](docs/hd/FINISH_LINE_RUNBOOK.md), the
-[documentation index](docs/hd/README.md) and [contributor rules](AGENTS.md).
+Read the [development guide](docs/hd/DEVELOPMENT.md) and [contributor rules](AGENTS.md). Before sharing source, check the [publication checklist](docs/hd/PUBLICATION.md), including the Git history and any separately hosted downloads. The [documentation index](docs/hd/README.md) covers technical details.
 
-## Credits and rights
+## Rights
 
-Clash95 HD is an independent compatibility project. The original game is
-by Leryx Longsoft. The game's names, artwork and other content remain with
-their respective owners. The project claims no endorsement or affiliation.
-See [NOTICE](NOTICE.md).
+Clash was developed by Leryx Longsoft. This project has no affiliation with or endorsement from the game's rightsholders or GOG. The [license](LICENSE) covers the contributors' own work. It grants no rights to the game, its art, music, code or third-party components. Use the patch only where your license and applicable law permit. See [NOTICE](NOTICE.md).
