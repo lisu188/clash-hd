@@ -17,6 +17,26 @@ not part of the public repository.
 | [Resolution release matrix](RESOLUTION_RELEASE_MATRIX.md) | Resolution support and validation status |
 | [Release runbook](FINISH_LINE_RUNBOOK.md) | Local candidate/release requirements |
 
+## Controlled 1080p route
+
+The [December 20 test record](../../reports/completehd-controlled-route-1080-20261220.json)
+covers the authenticated GOG build `40283216` at 1920×1080.
+Seven hidden Windows sessions used the same executable, probe, source
+hashes and memory proxy. The verifier checked 1,814,918 loaded bytes at
+each initial stop. The map, menu and battle tests used separate starts.
+
+| Step | Observed result |
+| --- | --- |
+| Menu | Five identical captures over 120 seconds |
+| Load and scroll | Slot 0 opened a 100×100 map. The camera followed 179 scripted positions. All 31 minimap outlines matched. |
+| Battle | Two adjacent armies entered combat. On 16×7 and forced 14×7 fields, the disabled command did nothing and the enabled command registered. |
+| Return | All four battles restored the same map image as a forced redraw. The retreat routes also reached the castle overview and school. Both AI routes reached the next player. |
+
+The tests called game routines through CDB with sound off and read the
+game buffers. They establish the recorded transitions on this candidate
+only. Visible presentation, physical input and release qualification
+remain separate. Later builds need their own results.
+
 ## Engineering guides
 
 Implementation guides under this directory document rendering, input,

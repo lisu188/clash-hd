@@ -1,0 +1,252 @@
+{
+  "schema": "completehd_controlled_route_v1",
+  "reviewed_on": "2026-12-20",
+  "scope": "Seven private debugger sessions on one CompleteHD validation bundle. Each starts at the initial stop.",
+  "identity": {
+    "cell_id": "completehd/1920x1080",
+    "profile": "completehd",
+    "resolution": "1920x1080",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation",
+    "recipe_revision": "complete_hd_tactical_entry_footer_1080_v1",
+    "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "candidate_sha256": "402832165b99b67caa7af0dc1cdd1790ce696fa35076a78922b9676ddbfc49c2",
+    "probe_sha256": "6d5ac9ba1bdd1ae228ada832ac5418136c2c9d8d79bf8dbe043adf3f83aec99a",
+    "source_closure_sha256": "e1459a2cde2e99130a67eb693eef7e26e24dc952886afa8bee9bb73245a3ada0",
+    "launcher_manifest_sha256": "dc8d4399de7aa08f3f1f3888ce683370c44913fffe5174a708bed69a579f7583"
+  },
+  "build": {
+    "qualification_sha256": "b58ae2980812d0acd53f339c57d5b182adff1496bad112af5866cc895477b334",
+    "bundle_sha256": "f4a5131e6caef54b94c698f4fc5d46702fcc5c2f042bcb39f0dbe9dbcef72ee3",
+    "metadata_sha256": "5586124881de3a157b947e6c44efecce4a3c58007a799fb91fa16e1b31e994cb",
+    "patch_records_replayed": 14401,
+    "original_bytes": 1232384,
+    "candidate_bytes": 2093056,
+    "source_files": 134,
+    "loaded_chunks": 19671,
+    "checked_image_bytes": 1814918
+  },
+  "rebuild": {
+    "qualification_sha256": "d61e82d65e7c646f52c0c915a40dc30f7d00010c974446f1949e9bb435455a07",
+    "bundle_sha256": "c60d1ddfec36b8e9afd24544cc54999950b0ee00b27538f60483df19e5107fa4",
+    "metadata_sha256": "12ab8053d962853be9f7488445ae05a7922f3a6904a2d23f82a7f4fc5f49ce3b",
+    "source_closure_sha256": "0d76590ca388d6746ab35c8422a534640e30019a3b2e973752e0a9e57e3dbf9f",
+    "source_ref": "e9e864a5a4e8675b7505d8b4345666e48144478a",
+    "line_endings_changed_in": [
+      "src/patcher/battle_hd_core.py",
+      "src/patcher/battle_hd_layout.py",
+      "src/patcher/battle_hd_section.py"
+    ],
+    "candidate_bytes_identical": true,
+    "probe_bytes_identical": true,
+    "identical_metadata_except_source_hashes": true
+  },
+  "runtime": {
+    "platform": "Windows x86 CDB on a private desktop",
+    "proxy": "nonpresenting DirectDraw memory proxy",
+    "proxy_sha256": "9d280d2f67c6ad531fd427a004123a27d20ee7f19e08273fd9c0cbac953c8ade",
+    "debugger_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+    "game_arguments_after_smoke": [
+      "-n"
+    ],
+    "music": false,
+    "effects": false,
+    "input": "Debugger callbacks, forced choices and game memory only",
+    "live_saves_unchanged": true,
+    "gameplay_sessions_private_saves_unchanged": true,
+    "cleanup_verified": true
+  },
+  "map": {
+    "load_slot": 0,
+    "load_point": [
+      960,
+      466
+    ],
+    "world_tiles": [
+      100,
+      100
+    ],
+    "loaded_scroll": [
+      10,
+      17
+    ],
+    "surface": [
+      1920,
+      1080
+    ],
+    "surface_bytes": 2073600,
+    "return_input_bounds": [
+      1,
+      1,
+      1890,
+      1052
+    ],
+    "minimap_frames": 31,
+    "outline_changed_pixels_checked": 10684,
+    "stale_outline_pixels": 0,
+    "ordinary_primary_frames": 39,
+    "frame_edges_per_screen": 4,
+    "action_cells_per_screen": 6,
+    "edge_failures": 0,
+    "action_bar_failures": 0,
+    "suspect_tears": 0
+  },
+  "combat": {
+    "army_cells": [
+      [
+        89,
+        9
+      ],
+      [
+        90,
+        9
+      ]
+    ],
+    "command_states": [
+      "disabled",
+      "enabled"
+    ],
+    "narrow_setup": "The diagnostic forces HPD0 after verifying the terrain resolver and resource read.",
+    "return_check": "In each of the four battles the captured map primary after battle equaled the primary after the forced map redraw."
+  },
+  "sessions": {
+    "initial_image": {
+      "receipt_sha256": "29f692cfd79ebd60316bb924d228c93a8a7792f6dac631852ff80ca4bdc33f0f",
+      "cdb_log_sha256": "ef5c3195ba20fe4354ddf7169b88e45c4fe8176023effeaa118e4367c0ee84e7",
+      "command_sha256": "29ebcb53f43e7e1dcfd0504c8a52798fca5b3c938ea1c6019f4dc69c53ec810e",
+      "frames": 0,
+      "first_chance_cpp": 0
+    },
+    "menu": {
+      "receipt_sha256": "983c28fcdda19ea26c9add12f67f8cefe3d236b7bae9bcac32559de83bc03b48",
+      "cdb_log_sha256": "7572f290f840cbdce49bb56ebbe79a569ceafeb581b0643a75cc1534b2b288e2",
+      "command_sha256": "905ea4596de29c1fd49ed38657940c02c1abcf1cc020bc73cb260f9f2568766c",
+      "frames": 5,
+      "first_chance_cpp": 484,
+      "elapsed": 120.172,
+      "observations": 121
+    },
+    "map_pan": {
+      "receipt_sha256": "b30a202d27475f63d53baf1883cb853b96606020db9c874820f9b56f2054544a",
+      "cdb_log_sha256": "3698d79919f5ee75056ea9398468999f24bd27ecb89a05e3c5ecdde9c579ada8",
+      "command_sha256": "01f4fb41af8491d61a33eb84d9b429854ba0ad6e0af001caefe0ef778a54ff92",
+      "frames": 31,
+      "first_chance_cpp": 6950,
+      "elapsed": 1799.187,
+      "observations": 1800,
+      "map_polls": 90642,
+      "ticks": 115201,
+      "pan_events": 179,
+      "camera_cycle": [
+        [
+          0,
+          12
+        ],
+        [
+          1,
+          12
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          0,
+          13
+        ]
+      ]
+    },
+    "retreat_and_school": {
+      "receipt_sha256": "7b2c55f5e7d20567bf3a38120feae31823cd33706b736f71df5d2ec9f5bf2ce7",
+      "cdb_log_sha256": "c3ab2098ff78953ec94c29cd043d73b82722ae902dd91ad3a1afe2f61124d04c",
+      "command_sha256": "e402db929858d4e705b8a30489a21ecd714f296e64d91885c1b494a95eee9831",
+      "frames": 8,
+      "first_chance_cpp": 16,
+      "primary_redraw_identical": true,
+      "field": [
+        16,
+        7
+      ],
+      "attack_callbacks": [
+        0,
+        1
+      ],
+      "post_return": [
+        "castle_overview",
+        "school"
+      ]
+    },
+    "ai_and_next_player": {
+      "receipt_sha256": "74a6333105e9ca122ae899c0f78a63642f5520ae1da558a35fd0767ceb38db98",
+      "cdb_log_sha256": "e45ad4c1e686af925a8710851668d95bbe2383be3d1a4ad0f63f1be685b03a04",
+      "command_sha256": "654eb43bb6ffeb68c997a3da769859148ca4c2f4e24af9f55739d6ebfc13a434",
+      "frames": 4,
+      "first_chance_cpp": 68,
+      "primary_redraw_identical": true,
+      "final_groups": [
+        1,
+        0
+      ],
+      "ai_turns": 3,
+      "next_player": [
+        0,
+        1
+      ]
+    },
+    "narrow_retreat_and_school": {
+      "receipt_sha256": "ec230a3d51b5102ed8600318b5a36e4fe08c53009a12c20539e3df8aa01fdc5c",
+      "cdb_log_sha256": "5654c6c48111d43fc290507f0d640a968c84158726af47d94a1b3beaba8cc0f8",
+      "command_sha256": "96b2133d0c959b0865b71f54658768eed9e4b3ab0bb2af02e3a31b5ca5ad450a",
+      "frames": 8,
+      "first_chance_cpp": 20,
+      "primary_redraw_identical": true,
+      "field": [
+        14,
+        7
+      ],
+      "attack_callbacks": [
+        0,
+        1
+      ],
+      "post_return": [
+        "castle_overview",
+        "school"
+      ]
+    },
+    "narrow_ai_and_next_player": {
+      "receipt_sha256": "5bfa5ad8315d11924564154647c5e74011a05a56105df5e8f5257ff3afa088d7",
+      "cdb_log_sha256": "fbaf3e821b5d400fa27f3394574bdc864d4c84f89e9f03e274d87945e2922b2e",
+      "command_sha256": "7109edf18f1802754db8bdb5661ca6a7852a3e191d85c04135f8f761b35c4f25",
+      "frames": 4,
+      "first_chance_cpp": 64,
+      "primary_redraw_identical": true,
+      "final_groups": [
+        0,
+        1
+      ],
+      "ai_turns": 3,
+      "next_player": [
+        0,
+        1
+      ]
+    }
+  },
+  "observations": {
+    "verified_initial_images": 7,
+    "retained_surfaces": 60,
+    "uncaught_exceptions": 0,
+    "patch_verification_failures": 0,
+    "first_chance_cpp": "The debugger logged first-chance C++ exceptions. Each listed route reached its endpoint with no second-chance exception or access violation.",
+    "diagnostics_excluded": "An earlier retreat check lacked an ordered marker. A narrow-field trial stopped on its terrain guard. Other rehearsal runs reached the disk guard. None count toward the seven reported sessions."
+  },
+  "limits": [
+    "This is a set of controlled routes with restarts, including a separate scrolling session.",
+    "The two command tests set up disabled and enabled fixtures. The 14-column field is forced. No physical commands were issued.",
+    "The input bounds describe game state after battle. The scroll cycle covers four adjacent camera positions.",
+    "The test receipts belong only to this build. No transfer to later candidates, visible wrapper, manual play or release lanes."
+  ],
+  "manual_input_proof": false,
+  "visible_runtime_proof": false,
+  "matrix_acceptance": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}
