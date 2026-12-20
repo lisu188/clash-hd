@@ -19,6 +19,15 @@ class PreviewLinks(unittest.TestCase):
             link = gallery.PREVIEW + asset
             self.assertEqual(self.text.count(f"[![{alt}]({link})]({link})"), 1)
 
+    def test_wide_map_and_gallery_pairs(self):
+        cover = self.text.split("<!-- hd-cover:start -->")[1].split("<!-- hd-cover:end -->")[0].strip()
+        self.assertEqual(cover, gallery.panel(gallery.VIEWS[0]))
+        self.assertEqual(self.text.count("[!["), len(gallery.VIEWS))
+        for i in range(1, len(gallery.VIEWS), 2):
+            self.assertIn(gallery.pair(*gallery.VIEWS[i:i+2]), self.text)
+        with patch.object(gallery, "VIEWS", gallery.VIEWS[:-1]), self.assertRaises(ValueError):
+            gallery.render(self.text)
+
     def test_refresh_is_local_and_repeatable(self):
         old = self.text.replace(gallery.PREVIEW, "bad/", 1)
         with TemporaryDirectory() as folder:

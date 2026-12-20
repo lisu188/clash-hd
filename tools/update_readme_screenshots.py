@@ -12,6 +12,9 @@ PREVIEW = "https://github.com/lisu188/clash-hd/releases/download/hd-1080p-previe
 # Compare the sha256 digest with the public release asset before adding it.
 # Filenames identify the candidate. A replacement gets a new name.
 VIEWS = (
+    ("Explore the world", "Explored terrain across the adventure map, with the minimap and six action buttons",
+     "adventure-map-2ac1615f.png",
+     "62a77fa2976e67ca313d0b66122963c4d68183da9cf2fb40299d391e05f1317f"),
     ("Inspect a unit", "Light Cavalry statistics beside the selected army on the adventure map",
      "cavalry-inspection-40283216.png",
      "20a344e13fd37ebe7810f76351474c7a1e9d9ec34344462ae49debb1b8321498"),
@@ -24,12 +27,12 @@ VIEWS = (
     ("Lead a battle", "Centered tactical field with the command panel on the right",
      "tactical-field-40283216.png",
      "db8941e606291b95b4ca8115e2b977fcabc6aeea623d49d52cd952353279f2e4"),
-    ("Enter a castle", "Castle buildings and controls in a centered overview",
-     "castle-overview-53e25676.png",
-     "27faaf7ce410b54b38041d8572dcafaf3b7f4b918f525ba293a83523d830c3c6"),
-    ("Return to the map", "Restored terrain, lower frame and all six map buttons after leaving the castle",
-     "castle-return-53e25676.png",
-     "d36b413d4cd27e2844dfd4f1f23050a320a12f6d64ceb9a6b36cded1b8dae4ad"),
+    ("Enter a castle", "Castle overview centered over the dimmed adventure map",
+     "castle-backdrop-2ac1615f.png",
+     "73362d426df9957f33092f6ef84a2eb304fbad70cc821b9b3d70c419679a42aa"),
+    ("Return to the map", "Full map brightness restored after leaving the castle",
+     "castle-return-2ac1615f.png",
+     "242dc114753130ac45f1bf60af2b9bfd934548a4fb90ab94a1f3dc457fe09d9c"),
 )
 
 
@@ -59,12 +62,12 @@ def replace_block(source: str, name: str, body: str) -> str:
 def render(source: str) -> str:
     if len({v[2] for v in VIEWS}) != len(VIEWS) or len({v[3] for v in VIEWS}) != len(VIEWS):
         raise ValueError("Duplicate preview asset")
-    if len(VIEWS) < 4 or len(VIEWS) % 2:
-        raise ValueError("Use pairs of screenshots")
+    if len(VIEWS) < 5 or len(VIEWS) % 2 != 1:
+        raise ValueError("Use a wide cover followed by pairs of screenshots")
     if source.find("<!-- hd-cover:end -->") >= source.find("<!-- hd-gallery:start -->"):
         raise ValueError("Cover and gallery must be separate and ordered")
-    source = replace_block(source, "cover", pair(*VIEWS[:2]))
-    gallery = "\n\n".join(pair(*VIEWS[i:i+2]) for i in range(2, len(VIEWS), 2))
+    source = replace_block(source, "cover", panel(VIEWS[0]))
+    gallery = "\n\n".join(pair(*VIEWS[i:i+2]) for i in range(1, len(VIEWS), 2))
     return replace_block(source, "gallery", gallery)
 
 

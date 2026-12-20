@@ -1,26 +1,25 @@
 # Clash95 HD
 
 Play the 1998 strategy game [Clash](https://www.gog.com/en/game/clash) on Windows
-with a wider adventure map, a corner minimap, centered menus and larger tactical
-battlefields. The launcher picks the layout for your resolution. **1920×1080**
-is the default for a fresh setup.
+with more of the map in view. Right-click an army to inspect it beside the
+pointer. Follow its movement on the minimap as you explore the world.
+The launcher starts at **1920×1080** and picks the layout for your resolution.
 
-**You need your own GOG installation.** This unofficial mod prepares a separate
-copy of the game on your PC. The source download contains no game, wrapper or
-prebuilt game executable.
+**Requires the original GOG edition of Clash.** This unofficial mod builds a
+separate executable on your PC. The download contains source code and no game
+files or graphics wrapper.
 
 <!-- hd-cover:start -->
 
-| Inspect a unit | Move west |
-| :---: | :---: |
-| [![Light Cavalry statistics beside the selected army on the adventure map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/cavalry-inspection-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/cavalry-inspection-40283216.png) | [![The same army one tile west with the minimap in the upper right](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/map-movement-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/map-movement-40283216.png) |
+[![Explored terrain across the adventure map, with the minimap and six action buttons](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/adventure-map-2ac1615f.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/adventure-map-2ac1615f.png)
 
 <!-- hd-cover:end -->
 
 ## Play at 1920×1080
 
-1. Install the Windows edition of **Clash** from GOG. Keep its `DATA` folder
-   and `ddraw.dll` with `clash95.exe`. Back up your saves before trying HD.
+1. Install the Windows edition of **Clash** from GOG. Keep the complete game
+   folder, including `clash95.exe`, `goggame-2056790662.info`, `DATA` and
+   `ddraw.dll`. Back up your saves before trying HD.
 2. Install Python 3.12 for Windows with Tcl/Tk. [Download the source](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip),
    extract it, then open PowerShell in the folder containing this README.
 3. Start the launcher.
@@ -30,8 +29,9 @@ prebuilt game executable.
    ```
 
 4. In **Launcher settings**, set **Game folder** to the folder containing
-   `clash95.exe`. Choose a writable **Candidates** folder outside both the
-   game and source folders, then select **Apply folders**.
+   `clash95.exe`. Leave **Candidates** at `C:\ClashTests\launcher` or choose
+   a writable subfolder of `C:\ClashTests` outside the game and source folders.
+   Select **Apply folders**.
 5. In **Main settings**, choose **1920×1080**, select **Play** and confirm the
    experimental build. The first preparation can take a few minutes. To build
    without starting a game, select **Create HD exe**.
@@ -45,23 +45,27 @@ separate experimental [200 × 200 skirmish](docs/hd/LAUNCHER.md#play-on-a-200--2
 
 <!-- hd-gallery:start -->
 
+| Inspect a unit | Move west |
+| :---: | :---: |
+| [![Light Cavalry statistics beside the selected army on the adventure map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/cavalry-inspection-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/cavalry-inspection-40283216.png) | [![The same army one tile west with the minimap in the upper right](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/map-movement-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/map-movement-40283216.png) |
+
 | Meet an opponent | Lead a battle |
 | :---: | :---: |
 | [![Two opposing armies and the Lead and Auto choices in the Valley](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png) | [![Centered tactical field with the command panel on the right](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/tactical-field-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/tactical-field-40283216.png) |
 
 | Enter a castle | Return to the map |
 | :---: | :---: |
-| [![Castle buildings and controls in a centered overview](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-overview-53e25676.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-overview-53e25676.png) | [![Restored terrain, lower frame and all six map buttons after leaving the castle](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-return-53e25676.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-return-53e25676.png) |
+| [![Castle overview centered over the dimmed adventure map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-backdrop-2ac1615f.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-backdrop-2ac1615f.png) | [![Full map brightness restored after leaving the castle](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-return-2ac1615f.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-return-2ac1615f.png) |
 
 <!-- hd-gallery:end -->
 
-Open an image to see the full 1920×1080 frame. The first two pairs show
-build `40283216` and the castle pair shows `53e25676`.
+Open any screenshot at its original 1920×1080 size. The map and castle views
+come from preview build `2ac1615f`. The army and battle views use `40283216`.
 
 Unexplored land stays dark. The HD viewport shows more of the world without
-revealing hidden units. The screenshots come from automated sessions on
-specific builds. They illustrate the screens and do not establish physical
-mouse or keyboard support.
+revealing hidden units. The castle preview keeps the same map visible in the
+background and restores its brightness on exit. These automated captures show
+specific builds. Physical mouse and keyboard testing is still pending.
 
 ## Compatibility
 
