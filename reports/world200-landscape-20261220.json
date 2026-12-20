@@ -1,0 +1,452 @@
+{
+  "schema": "clash95_world200_hidden_landscape_v1",
+  "stage": "complete-hd-army-1920x1080-world200-validation",
+  "display": [
+    1920,
+    1080
+  ],
+  "tiles": [
+    200,
+    200
+  ],
+  "parent_sha256": "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065",
+  "launch": "private desktop / x86 CDB / non-presenting DirectDraw software proxy",
+  "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+  "physical_input_verified": false,
+  "visible_approval": false,
+  "stable_promotion": false,
+  "runs": [
+    {
+      "run": "scout09",
+      "candidate_sha256": "b3498d10d76037a1d08623c6be2283b9dc0a74466a9566e1561a1b1f89e8cd58",
+      "seed": 13,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": null,
+      "resume_sha256": null,
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "d9b2368f3b4498cb6606143696289af2bf88b79916a7c86bf14815ee6549a42c",
+      "command_sha256": "9a3935ab8994633c4d52d43c34941d75b0ba37914bcba944ae419e00d71c296a",
+      "producer_sha256": "854d8afaede0578160a3be1415c32e47f703881b25a822eead0eeddf15e90283",
+      "receipt_sha256": "df0eaab5f3f27863ba617f55043a8452fa4819c35bf6b4d2e5e73d3335f5d53e",
+      "loaded_bytes": 4037632,
+      "first_day": 1,
+      "last_day": 19,
+      "ai_returns": 18,
+      "automated_battles": 0,
+      "human_outcome": null,
+      "final_save": {
+        "sha256": "19c74ae5fca5abb918487ff841cda8e9129330372a83eb884b81db5c1d25f9b6",
+        "day": 19,
+        "camera": [
+          98,
+          95
+        ],
+        "explored": 723,
+        "scout": [
+          113,
+          104
+        ],
+        "orders": 36
+      },
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "steps": 73,
+      "spent_points": 440
+    },
+    {
+      "run": "home08",
+      "candidate_sha256": "f1e38cea36fd43d51d66b76664f8209c50af0b82c95500a3e2406396f55306be",
+      "seed": 13,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": 10,
+      "resume_sha256": "19c74ae5fca5abb918487ff841cda8e9129330372a83eb884b81db5c1d25f9b6",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "faf68817fc81bce3f24be66359dab21f1b4243d28c4c3d978537b0e7d5cbbd01",
+      "command_sha256": "288c451de481edfff40b7352b12d09c9bdf1f0a3bf3011cd33da0cc3e21b96ad",
+      "producer_sha256": "854d8afaede0578160a3be1415c32e47f703881b25a822eead0eeddf15e90283",
+      "receipt_sha256": "8dfa820a56d3e8349f2ad2ba30d3a06137f207cb77ddc068cc06c3b799b79697",
+      "loaded_bytes": 4037632,
+      "first_day": 19,
+      "last_day": 22,
+      "ai_returns": 3,
+      "automated_battles": 0,
+      "human_outcome": null,
+      "final_save": {
+        "sha256": "5c2f00ecb859d6da0028e711846ac5d1c793381eb345d6f7a1450b0fa85bab62",
+        "day": 22,
+        "camera": [
+          87,
+          74
+        ],
+        "explored": 849,
+        "remaining": 25,
+        "goal": [
+          43,
+          32
+        ],
+        "generation": 37,
+        "scout": [
+          100,
+          81
+        ],
+        "orders": 3
+      },
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "restored": {
+        "position": [
+          113,
+          104
+        ],
+        "remaining": 0,
+        "new_plan": true
+      },
+      "home_producer_sha256": "96247ac5e64c2072bbc5176e95a027ff7c3ebcd3ec72743e94d44cf0c6980b72",
+      "destination_cross_back": {
+        "samples": 281,
+        "matches": {
+          "64": 0,
+          "129": 281
+        },
+        "exact": true
+      },
+      "refills": [],
+      "insufficient_movement_points": [],
+      "staged_slot_equals_previous_save": true,
+      "changed_map_pixels_on_resume": 0
+    },
+    {
+      "run": "home09",
+      "candidate_sha256": "f1e38cea36fd43d51d66b76664f8209c50af0b82c95500a3e2406396f55306be",
+      "seed": 13,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": 10,
+      "resume_sha256": "5c2f00ecb859d6da0028e711846ac5d1c793381eb345d6f7a1450b0fa85bab62",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "c2f7cb9a3f202a49ee3b13fca34874bd2b82fea5030915e7f987ab063595e6f0",
+      "command_sha256": "7653f11430b66a218be9c1d406cd16dd635e891267339c9c9f88e283c6bea743",
+      "producer_sha256": "854d8afaede0578160a3be1415c32e47f703881b25a822eead0eeddf15e90283",
+      "receipt_sha256": "8ee46d55341856efd142dc4325c8d12b1c6f9d9d3cc796ad55806818d397da4d",
+      "loaded_bytes": 4037632,
+      "first_day": 22,
+      "last_day": 29,
+      "ai_returns": 7,
+      "automated_battles": 0,
+      "human_outcome": null,
+      "final_save": {
+        "sha256": "da9fbd36a08e3e414e61d0ec6d0c38307d60f1fdf0121e15795a4df29e2fded3",
+        "day": 29,
+        "camera": [
+          44,
+          35
+        ],
+        "explored": 1242,
+        "remaining": 15,
+        "goal": [
+          43,
+          32
+        ],
+        "generation": 0,
+        "scout": [
+          57,
+          43
+        ],
+        "orders": 7
+      },
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "restored": {
+        "position": [
+          100,
+          81
+        ],
+        "remaining": 25,
+        "new_plan": false
+      },
+      "home_producer_sha256": "96247ac5e64c2072bbc5176e95a027ff7c3ebcd3ec72743e94d44cf0c6980b72",
+      "destination_cross_back": {
+        "samples": 281,
+        "matches": {
+          "64": 0,
+          "129": 281
+        },
+        "exact": true
+      },
+      "refills": [
+        {
+          "after_generation": 0,
+          "after_segment": [
+            43,
+            32
+          ],
+          "ap_after": 1,
+          "ap_before": 36,
+          "day": 26,
+          "generation": 37,
+          "goal": [
+            43,
+            32
+          ],
+          "planned": false,
+          "queue": 4,
+          "remaining": 30,
+          "segment": [
+            75,
+            56
+          ],
+          "start": [
+            79,
+            60
+          ],
+          "to": [
+            72,
+            53
+          ]
+        }
+      ],
+      "insufficient_movement_points": [],
+      "staged_slot_equals_previous_save": true,
+      "changed_map_pixels_on_resume": 0
+    },
+    {
+      "run": "home11",
+      "candidate_sha256": "f1e38cea36fd43d51d66b76664f8209c50af0b82c95500a3e2406396f55306be",
+      "seed": 13,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": 10,
+      "resume_sha256": "da9fbd36a08e3e414e61d0ec6d0c38307d60f1fdf0121e15795a4df29e2fded3",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "log_sha256": "ba3a04d4b3b573696c734a06dbf68730d030767e970496534581faca39cc9fe8",
+      "command_sha256": "a3fc965bc4cb54676efb06754f6b241f6a3d0148f9f2c9e0f783428d7845b731",
+      "producer_sha256": "45be8eb8db8273906770532579268827f37f229a08462f27ed77df91462fd714",
+      "receipt_sha256": "439c68a96fbbefb29c5b6f8bdef203255063e04e606906c3a3609dbca0f8fcef",
+      "loaded_bytes": 4037632,
+      "first_day": 29,
+      "last_day": 35,
+      "ai_returns": 6,
+      "automated_battles": 0,
+      "human_outcome": null,
+      "final_save": {
+        "sha256": "003dec515dd2c1d339522c123d21fdfd64f573ea54cfae8612aa777971e23014",
+        "day": 35,
+        "camera": [
+          29,
+          25
+        ],
+        "explored": 1272,
+        "scout": [
+          43,
+          32
+        ],
+        "orders": 6
+      },
+      "verified_map_back_surfaces": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {
+        "ordered-primary": 1523
+      },
+      "primary_border_mismatches_top_bottom_left_right": {
+        "ordered-primary": [
+          134,
+          0,
+          147,
+          0
+        ],
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "restored": {
+        "position": [
+          57,
+          43
+        ],
+        "remaining": 15,
+        "new_plan": false
+      },
+      "home_producer_sha256": "ba97daa66b15ca3fbedb0262c4bd1ca5fc1e2a5520967db0d28f874d3ccf194a",
+      "destination_cross_back": {
+        "samples": 281,
+        "matches": {
+          "64": 0,
+          "129": 281
+        },
+        "exact": true
+      },
+      "refills": [],
+      "insufficient_movement_points": [
+        {
+          "day": 31,
+          "at": [
+            49,
+            36
+          ],
+          "available": 0,
+          "required": 5,
+          "queue": 7
+        },
+        {
+          "day": 33,
+          "at": [
+            45,
+            35
+          ],
+          "available": 0,
+          "required": 5,
+          "queue": 3
+        }
+      ],
+      "staged_slot_equals_previous_save": true,
+      "changed_map_pixels_on_resume": 15
+    },
+    {
+      "run": "stress03",
+      "candidate_sha256": "b9146e5417be8247570c1d6d913aaf26169bbcdad8fd11a1fdcaf4b093624f9f",
+      "seed": 2390,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": null,
+      "resume_sha256": null,
+      "input": "debugger-forced end turn, banner and warning acknowledgement, proposal rejection and automatic battle selection",
+      "log_sha256": "c90833f61ae9b0238d77644cf929c493068fa633512685c3a50b8db70a915170",
+      "command_sha256": "bee41c4fe88ecdb2d817079b33bc4fec356bb707b696c8b3a26307ebef7b726a",
+      "producer_sha256": "854d8afaede0578160a3be1415c32e47f703881b25a822eead0eeddf15e90283",
+      "receipt_sha256": "5c1391b188e0ed38556085559fc7b35cffb73ff62a77e7c4fbc1fc414f0487bc",
+      "loaded_bytes": 4037632,
+      "first_day": 1,
+      "last_day": 51,
+      "ai_returns": 50,
+      "automated_battles": 5,
+      "human_outcome": null,
+      "final_save": {
+        "sha256": "fd9251577c09236792cd7202782babaf89a47a2a236caa069ffa6e1e042d59c9",
+        "day": 51,
+        "camera": [
+          10,
+          16
+        ],
+        "explored": 91
+      },
+      "verified_map_back_surfaces": [
+        "start",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {},
+      "primary_border_mismatches_top_bottom_left_right": {
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      }
+    },
+    {
+      "run": "conquest03",
+      "candidate_sha256": "7c848f4d1a97d16bb3477452c25e78a022a286fbcf50a8d7b5f6a6d3752c6725",
+      "seed": 2390,
+      "generator_revision": "world200_generator_v3",
+      "resume_slot": 10,
+      "resume_sha256": "fd9251577c09236792cd7202782babaf89a47a2a236caa069ffa6e1e042d59c9",
+      "input": "debugger-forced end turn, banner and warning acknowledgement, proposal rejection and automatic battle selection",
+      "log_sha256": "acc4cabb500b484a3c9f2417b3bfcecfcba25e8f00c0610eb44f792ca0ffa781",
+      "command_sha256": "7403e37f21ca7aac89b8c1c988e9bfa94104ea846157fa6fcdf48b61e289f241",
+      "producer_sha256": "854d8afaede0578160a3be1415c32e47f703881b25a822eead0eeddf15e90283",
+      "receipt_sha256": "56fb02e4a0bfea74871e8ced9d2737bf45faafc4b83e056b84751c1dbdcb140f",
+      "loaded_bytes": 4037632,
+      "first_day": 51,
+      "last_day": 59,
+      "ai_returns": 8,
+      "automated_battles": 1,
+      "human_outcome": "DEFEAT",
+      "final_save": null,
+      "verified_map_back_surfaces": [
+        "start",
+        "returned"
+      ],
+      "all_six_cells_exact_both_surfaces": true,
+      "footer_background_differences": {},
+      "primary_border_mismatches_top_bottom_left_right": {
+        "start-primary": [
+          190,
+          0,
+          75,
+          0
+        ]
+      },
+      "staged_slot_equals_previous_save": true,
+      "changed_map_pixels_on_resume": 70
+    }
+  ]
+}
