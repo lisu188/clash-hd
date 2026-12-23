@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
@@ -31,6 +32,14 @@ class ResolutionEvidenceTests(unittest.TestCase):
 
     def classic(self):
         return presets.resolution_info("800x600", manifest=self.manifest)
+
+    def classic_plan(self):
+        # The default folders are Windows paths. Elsewhere they resolve inside
+        # this checkout, where the launcher refuses to build.
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        root = Path(scratch.name)
+        return core.plan_candidate(clash_dir=root / "game", candidates_root=root / "candidates")
 
     def rejected(self):
         info = self.classic()
@@ -107,7 +116,7 @@ class ResolutionEvidenceTests(unittest.TestCase):
                 self.rejected()
 
     def test_classic_output_is_checked_before_writing_and_before_start(self):
-        plan = core.plan_candidate()
+        plan = self.classic_plan()
         core._check_classic_candidate(plan, presets.CLASSIC_CANDIDATE)
         with self.assertRaisesRegex(core.LauncherError, "checked build"):
             core._check_classic_candidate(plan, "0" * 64)
@@ -138,7 +147,7 @@ class ResolutionEvidenceTests(unittest.TestCase):
                                          running_processes=SimpleNamespace(passed=True), ready_to_patch=True)
         app.refresh_environment = app._set_action_state = app._finish_action = app.log = Mock()
         app._selected_option = Mock(return_value=SimpleNamespace(is_experimental=False))
-        app._selected_plan = Mock(return_value=core.plan_candidate())
+        app._selected_plan = Mock(return_value=self.classic_plan())
         app._prepare_deployment = Mock()
         with (patch.object(presets, "EVIDENCE_PATH", _bytes(b"{}")),
               patch.object(gui.messagebox, "askokcancel", return_value=False) as confirm,
