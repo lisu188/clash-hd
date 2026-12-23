@@ -25,7 +25,7 @@ HISTORICAL_SOURCE = {
 }
 PINNED_SOURCES = {
     "tools/render_cdb_surface_probe.py": "12685fdfde4972e0f5f9c3d5678fd159fff965bd9ddd7642cb3718c8530296cf",
-    "patch_clash95_hd.py": "b2d8af4caf3fef1de0e3902b638be3c6bfba731bca7cd8d10c85c93e12424093",
+    "patch_clash95_hd.py": "a26f52171d96a9008e25b7466937c6e9116e75e749e7e26fd839ebd2ef03ca2c",
     "src/patcher/patch_clash95_hd.py": "38021e9a4d21bc9a8bf0c2f9b66379595509446b5177d6f91bab6f677b5e8106",
     "src/patcher/framed_recipe.py": "559b571ce1dd83421f79a58e110cd5b6317807cd68087d7ea77f14c4f4a071b4",
     "src/patcher/framed_viewport.py": "1d5bc64777cf01c68f587bc3fee2dc7d5024696bd6b1712dab4e6e78f78c4c42",
