@@ -23,6 +23,68 @@ import presets
 import settings
 
 
+class SecondStartTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='clash-launcher-lock-')
+        self.addCleanup(temp.cleanup)
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.stack.enter_context(patch.object(settings, 'settings_dir', return_value=Path(temp.name)))
+        self.window = self.stack.enter_context(patch.object(gui.tk, 'Tk'))
+        self.app = self.stack.enter_context(patch.object(gui, 'LauncherApp'))
+        self.info = self.stack.enter_context(patch.object(gui.messagebox, 'showinfo'))
+        self.find = self.stack.enter_context(patch.object(core, 'window_of', return_value=77))
+        self.front = self.stack.enter_context(patch.object(core, 'raise_window'))
+        self.stack.enter_context(patch.object(gui, 'sleep'))
+        self.lock = settings.lock_path()
+
+    def test_second_start_shows_a_window_and_the_first_launcher(self):
+        self.assertTrue(settings.acquire_lock())
+        self.assertEqual(gui.start_gui(), 1)
+        self.find.assert_called_once_with(os.getpid(), 'Clash HD Launcher')
+        self.assertEqual(self.info.call_args.args[0], 'Clash HD is already open')
+        self.front.assert_called_once_with(77)
+        self.app.assert_not_called()
+        self.assertEqual(settings.lock_owner(), os.getpid())
+
+    def test_hidden_launcher_is_explained_and_never_raised(self):
+        self.find.return_value = None
+        self.assertTrue(settings.acquire_lock())
+        self.assertEqual(gui.start_gui(), 1)
+        self.assertIn('window is hidden', self.info.call_args.args[1])
+        self.front.assert_not_called()
+
+    def test_lock_from_before_a_restart_does_not_block(self):
+        # The same process number now belongs to a program that started later.
+        for owner in (os.getpid(), 0, 2 ** 22 - 4):
+            self.lock.write_text(f'{owner}\n')
+            os.utime(self.lock, (1_000_000_000, 1_000_000_000))
+            self.assertEqual(gui.start_gui(), 0)
+            self.assertFalse(self.lock.exists())
+        self.info.assert_not_called()
+        self.assertEqual(self.app.call_count, 3)
+
+
+class ProcessIdentityTests(unittest.TestCase):
+    def test_number_and_start_time_identify_a_process(self):
+        import subprocess
+        import time
+        now = time.time()
+        child = subprocess.Popen([sys.executable, '-c', 'input()'], stdin=subprocess.PIPE)
+        try:
+            started = core.process_started(child.pid)
+            self.assertLess(abs(started - now), 5)
+            self.assertTrue(core.same_process(child.pid, started))
+            self.assertFalse(core.same_process(child.pid, started - 60))
+        finally:
+            child.communicate(b'\n')
+        self.assertIsNone(core.process_started(child.pid))
+        self.assertFalse(core.same_process(child.pid, started))
+        self.assertLess(core.process_started(os.getpid()), now)
+        for wrong in (0, -1, '4', None):
+            self.assertIsNone(core.process_started(wrong))
+
+
 class LauncherInteractionTests(unittest.TestCase):
     def setUp(self):
         self.app = object.__new__(gui.LauncherApp)

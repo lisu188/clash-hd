@@ -268,6 +268,39 @@ def launcher_in_front() -> bool:
     return owner.value == os.getpid()
 
 
+def window_of(pid: int, title: str) -> int | None:
+    """The visible main window of another launcher of the same user."""
+    if os.name != "nt":
+        return None
+    void = ctypes.c_void_p
+    owner_of = _windows("user32", "GetWindowThreadProcessId", ctypes.c_uint32, void, void)
+    visible = _windows("user32", "IsWindowVisible", ctypes.c_int, void)
+    text_of = _windows("user32", "GetWindowTextW", ctypes.c_int, void, ctypes.c_wchar_p, ctypes.c_int)
+    found = []
+
+    @ctypes.WINFUNCTYPE(ctypes.c_int, void, void)
+    def each(window, _):
+        owner = ctypes.c_uint32()
+        owner_of(window, ctypes.byref(owner))
+        if owner.value == pid and visible(window):
+            text = ctypes.create_unicode_buffer(len(title) + 2)
+            text_of(window, text, len(text))
+            if text.value == title:
+                found.append(window)
+        return 1
+
+    _windows("user32", "EnumWindows", ctypes.c_int, void, void)(each, None)
+    return found[0] if found else None
+
+
+def raise_window(window: int) -> None:
+    """Works only while this program has the foreground, for example after a click."""
+    void = ctypes.c_void_p
+    if _windows("user32", "IsIconic", ctypes.c_int, void)(window):
+        _windows("user32", "ShowWindow", ctypes.c_int, void, ctypes.c_int)(window, 9)
+    _windows("user32", "SetForegroundWindow", ctypes.c_int, void)(window)
+
+
 def allow_foreground(pid: int) -> None:
     """Let the given process bring its window to the front. Harmless if denied."""
     if os.name == "nt":

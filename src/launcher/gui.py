@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from queue import Empty, SimpleQueue
 import sys
-from time import monotonic
+from time import monotonic, sleep
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, ttk
 
@@ -47,6 +47,7 @@ WRAPPER_HELP = (
 )
 
 
+TITLE = "Clash HD Launcher"
 PROFILE_NAMES = {"classic": "Classic", "framed": "Framed + minimap", "completehd": "Complete HD (experimental)",
                  "modalwidgets": "Modal widgets HD (experimental)"}
 TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
@@ -172,7 +173,7 @@ class LauncherApp:
         self._close_requested = False
         self._plan_valid = False
         self.ui_scale = float(root.tk.call("tk", "scaling")) / (96 / 72)
-        root.title("Clash HD Launcher")
+        root.title(TITLE)
         self._configure_style()
         root.geometry(f"{self._px(730)}x{self._px(590)}")
         root.minsize(self._px(710), self._px(590))
@@ -941,10 +942,35 @@ class LauncherApp:
         self.root.destroy()
 
 
+def tell_already_open() -> None:
+    """The shortcut has no console, so a second start needs a window to say why it ends."""
+    owner, window = settings_mod.lock_owner(), None
+    for _ in range(10):
+        # The first launcher may still be starting after a double click.
+        window = core.window_of(owner, TITLE)
+        if window:
+            break
+        sleep(0.2)
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        messagebox.showinfo("Clash HD is already open", "Clash HD is already open. Click OK to see its window." if window else
+            "Clash HD is already open, but its window is hidden.\n\n"
+            "The window hides when you close it during a 200 × 200 game or while files are being prepared. "
+            "Your saves are kept when the game ends. Then the launcher closes by itself and you can start it again.",
+            parent=root)
+        if window:
+            core.raise_window(window)
+    finally:
+        root.destroy()
+
+
 def start_gui(initial_profile: str | None = None, *, initial_stage: str | None = None,
               initial_resolution: str | None = None) -> int:
-    if not settings_mod.acquire_lock(pid_alive=core.pid_alive):
+    lock = settings_mod.lock_path()
+    if not settings_mod.acquire_lock(pid_alive=lambda pid: core.wrote_file(pid, lock)):
         print("Another Clash95 HD launcher instance is already running.")
+        tell_already_open()
         return 1
     try:
         root = tk.Tk()
