@@ -25,9 +25,11 @@ of the Keep build `2735900f`.
 Run `python -B tools/test_complete_center_map_menu.py` with Unicorn. Seventeen
 hidden Windows scenarios with relative pointer steps ran beside the original
 game. The windows differed only below the pointer, and the action buttons and
-the caption matched. A tabulated report and the longer 200x200 routes on this
-parent are still open, as are physical input and promotion. The battle
-lightning of a cursed player (`0x42C1D0`) still strikes at its 640×480 place.
+the caption matched. The
+[report](../../reports/completehd-map-menu-1080-20261223.json) tabulates them
+with the clicked castle and Keep under CDB. Physical input and promotion are
+still open. The battle lightning of a cursed player (`0x42C1D0`) still
+strikes at its 640×480 place.
 
 ## Leaving a Keep at 1920×1080 on 2026-12-23
 
@@ -87,9 +89,8 @@ The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
 
 The 200x200 mode now extends `a694dd9b`, the same build that the 1080p
 launcher selects. Its stage is
-`complete-hd-landscape-1920x1080-world200-validation`: new games use generator
-v4 since candidate recipe v6. The hidden seed-13 runs below used the preceding
-parent `2735900f` and the layouts before v4. They
+`complete-hd-landscape-1920x1080-world200-validation`. New games use generator
+v4 since candidate recipe v6. Hidden seed-13 runs on the layout before v4
 covered map navigation, a clicked castle, a Keep, the save dialogs, computer
 turns, 36 scout orders, a return order and a field battle from a save of the
 first parent. See the [run table](WORLD200.md#repaired-1080p-parent-on-23-december-2026).

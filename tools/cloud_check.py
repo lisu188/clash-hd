@@ -43,6 +43,7 @@ def main() -> int:
         ("world200 expanded native allocation", [py, "-B", "tools/test_world200_native_memory.py"]),
         ("world200 movement cost adapters", [py, "-B", "tools/test_world200_native_costs.py"]),
         ("world200 neighbor and placement bounds", [py, "-B", "tools/test_world200_native_neighbors.py"]),
+        ("world200 map scan coverage", [py, "-B", "tools/test_world200_native_coverage.py"]),
         ("world200 native route engine", [py, "-B", "tools/test_world200_native_routes.py"]),
         ("world200 native draw and minimap", [py, "-B", "tools/test_world200_native_draw.py"]),
         ("world200 native planes", [py, "-B", "tools/test_world200_native_planes.py"]),

@@ -144,3 +144,12 @@ last valid army and building slots and rejects 500 and 100 respectively.
 The hiding test enters at the native scan and stops before speech and
 redraw. The port landing test checks which cells the game reads when all
 neighboring tiles are occupied. Reinforcement creation remains untested.
+
+Run `python -B tools/test_world200_native_coverage.py` with the same
+optional `--parent` argument. It records every access to the four large
+planes while the installed code runs. The castle facts, the army search,
+the harbour search and the ageing of the roads have to visit every cell.
+Harbour pictures, the animations in the view, sight, traps, the exit of a
+castle and the search for an enemy under its walls have to stay at their
+place, also at the edges of the map. The unpatched parent has to fail the
+same check.
