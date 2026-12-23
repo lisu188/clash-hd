@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import json
 from pathlib import Path
 import secrets
+import struct
 import sys
 import tempfile
 
@@ -16,7 +17,7 @@ import large_world_assets as assets
 import package_resources
 import settings
 import skirmish_sessions as sessions
-from src.world200 import candidate, live_slots, persistence, publication
+from src.world200 import candidate, generator, landscape, live_slots, persistence, publication
 
 MODE = "large200"
 RESOLUTION = candidate.RESOLUTION
@@ -29,8 +30,72 @@ WARNING = ("Experimental 200 × 200 skirmish at 1920 × 1080. "
            "HD saves are separate from campaign saves.")
 
 
+LAYOUTS = {generator.GENERATOR_REVISION: "2 (older)", landscape.REVISION: "3"}
+# Day counter of the native game state, in front of the current player's flags.
+_DAY = 0x222F6
+
+
 def save_folder() -> Path:
     return settings.settings_dir() / "saves" / "world200"
+
+
+@dataclass(frozen=True)
+class SavedGame:
+    """One line of the Resume list. A problem says why the file cannot be used."""
+
+    path: Path
+    name: str
+    saved: float
+    day: int | None = None
+    seed: int | None = None
+    layout: str = ""
+    problem: str = ""
+
+
+def _reason(exc: Exception) -> str:
+    text = str(exc)
+    if isinstance(exc, FileNotFoundError) or "save missing" in text or "parent does not exist" in text:
+        return "The file no longer exists."
+    if isinstance(exc, OSError):
+        return "Windows could not read the file. Another program may be using it."
+    if "must end in" in text:
+        return "Only Clash HD saves with the ending .chdsav can be resumed."
+    if "magic or version" in text or "generator revision" in text:
+        return "It is not a 200 × 200 save, or a newer Clash HD wrote it."
+    if "digest differs" in text or "save size" in text or "header" in text:
+        return "The file is damaged or incomplete."
+    return f"Its contents are not valid ({text})."
+
+
+def _load(path: Path) -> persistence.SaveSnapshot:
+    try:
+        return persistence.load_save(path)
+    except (ValueError, OSError) as exc:
+        raise ValueError(f"{Path(path).name} cannot be resumed. {_reason(exc)}") from exc
+
+
+def saved_game(path: Path) -> SavedGame:
+    """Describe a save after the same complete check that a resume makes."""
+    path = Path(path)
+    try:
+        saved = path.stat().st_mtime
+    except OSError:
+        saved = 0.0
+    try:
+        item = _load(path)
+    except ValueError as exc:
+        return SavedGame(path, path.name, saved, problem=str(exc))
+    label = item.label.split(b"\0")[0].decode("cp1250", "replace")
+    name = "".join(char if char.isprintable() else " " for char in label).strip()
+    day, = struct.unpack_from("<H", item.native_state, _DAY)
+    return SavedGame(path, name or path.name, saved, day, item.seed, LAYOUTS[item.generator_revision])
+
+
+def saved_games() -> tuple[SavedGame, ...]:
+    """All HD saves of this player, the most recent first."""
+    folder = save_folder()
+    games = [saved_game(path) for path in folder.glob("*.chdsav")] if folder.is_dir() else []
+    return tuple(sorted(games, key=lambda game: (game.saved, game.path.name), reverse=True))
 
 
 def parse_seed(value: str) -> int:
@@ -84,7 +149,7 @@ def request(*, clash_dir: Path, candidates_root: Path, scaling_mode: str,
     if resume_save is not None:
         if seed is not None:
             raise ValueError("A resumed map uses the seed stored in the save.")
-        snapshot = persistence.load_save(resume_save)
+        snapshot = _load(resume_save)
         seed = snapshot.seed
     elif seed is None:
         seed = secrets.randbits(32)

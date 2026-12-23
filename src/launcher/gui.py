@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from queue import Empty, SimpleQueue
 import sys
-from time import monotonic, sleep
+from time import localtime, monotonic, sleep, strftime
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, ttk
 
@@ -56,9 +56,11 @@ TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
 class SkirmishDialog:
     """Keep skirmish choices separate from the normal HD profile and size."""
 
-    def __init__(self, app):
-        import large_world
-        self.app, self.result = app, None
+    COLUMNS = (("name", "Name", 150), ("day", "Day", 45), ("saved", "Saved", 125),
+               ("seed", "Map seed", 90), ("layout", "Layout", 70))
+
+    def __init__(self, app, games=()):
+        self.app, self.result, self.games = app, None, {}
         top = self.window = tk.Toplevel(app.root)
         top.withdraw()
         top.title("200 × 200 skirmish")
@@ -66,6 +68,7 @@ class SkirmishDialog:
         top.resizable(False, False)
         top.bind("<Escape>", lambda _event: top.destroy())
         gap = app._px(10)
+        width = sum(app._px(size) for _, _, size in self.COLUMNS)
         body = ttk.Frame(top, padding=gap * 2)
         body.pack(fill="both", expand=True)
         body.columnconfigure(1, weight=1)
@@ -75,65 +78,116 @@ class SkirmishDialog:
             row=1, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
         self.mode = tk.StringVar(top, "new")
         self.seed = tk.StringVar(top)
-        self.path = tk.StringVar(top)
         self.new_radio = ttk.Radiobutton(body, text="New map", value="new", variable=self.mode)
         self.new_radio.grid(row=2, column=0, padx=(0, gap), sticky="w")
+        ttk.Label(body, text="Map seed").grid(row=2, column=1, padx=(0, gap), sticky="e")
         self.seed_entry = ttk.Entry(body, textvariable=self.seed, width=15)
-        self.seed_entry.grid(row=2, column=1, sticky="ew")
-        ttk.Label(body, text="Seed").grid(row=2, column=2, padx=(gap, 0), sticky="w")
-        ttk.Label(body, text="Leave blank for a random map. Use the same seed to replay a layout.",
-                  wraplength=app._px(380)).grid(row=3, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
-        self.resume_radio = ttk.Radiobutton(body, text="Resume", value="resume", variable=self.mode)
-        self.resume_radio.grid(row=4, column=0, sticky="w")
-        self.save_entry = ttk.Entry(body, textvariable=self.path, width=28)
-        self.save_entry.grid(row=4, column=1, sticky="ew")
-        self.browse = ttk.Button(body, text="Browse…", command=self._browse)
-        self.browse.grid(row=4, column=2, padx=(gap, 0))
-        ttk.Separator(body).grid(row=5, column=0, columnspan=3, sticky="ew", pady=gap)
-        ttk.Label(body, text="HD saves (.chdsav) are separate from campaign saves. "
-                  "Keep the launcher running until the game exits to finish saving.",
-                  wraplength=app._px(390)).grid(row=6, column=0, columnspan=3, sticky="w")
-        ttk.Label(body, text=str(large_world.save_folder()), wraplength=app._px(390)).grid(
-            row=7, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
+        self.seed_entry.grid(row=2, column=2, sticky="e")
+        ttk.Label(body, text="Leave the seed blank for a random map. The same seed gives the same map again.",
+                  wraplength=width).grid(row=3, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
+        self.resume_radio = ttk.Radiobutton(body, text="Resume a saved game", value="resume", variable=self.mode)
+        self.resume_radio.grid(row=4, column=0, columnspan=2, sticky="w", pady=(0, gap // 2))
+        self.browse = ttk.Button(body, text="Other file…", command=self._browse)
+        self.browse.grid(row=4, column=2, sticky="e", pady=(0, gap // 2))
+        holder = ttk.Frame(body)
+        holder.grid(row=5, column=0, columnspan=3, sticky="ew")
+        self.list = ttk.Treeview(holder, columns=[key for key, _, _ in self.COLUMNS], show="headings",
+                                 height=6, selectmode="browse", style="Saves.Treeview")
+        for key, text, size in self.COLUMNS:
+            self.list.heading(key, text=text, anchor="w")
+            self.list.column(key, width=app._px(size), anchor="w", stretch=key == "name")
+        self.list.tag_configure("unusable", foreground="#8c959f")
+        scroll = ttk.Scrollbar(holder, command=self.list.yview)
+        self.list.configure(yscrollcommand=scroll.set)
+        self.list.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        self.about = ttk.Label(body, wraplength=width)
+        self.about.grid(row=6, column=0, columnspan=3, sticky="w", pady=(gap // 2, 0))
+        ttk.Separator(body).grid(row=7, column=0, columnspan=3, sticky="ew", pady=gap)
+        ttk.Label(body, text="Save inside the game as usual. When the game ends, its saves appear in this list. "
+                  "They are separate from campaign saves.", wraplength=width).grid(
+            row=8, column=0, columnspan=3, sticky="w", pady=(0, gap))
         actions = ttk.Frame(body)
-        actions.grid(row=8, column=0, columnspan=3, sticky="e")
+        actions.grid(row=9, column=0, columnspan=3, sticky="e")
         ttk.Button(actions, text="Cancel", command=top.destroy).pack(side="left")
         self.prepare = ttk.Button(actions, text="Prepare only", command=lambda: self._choose(False))
         self.prepare.pack(side="left", padx=gap)
         self.play = ttk.Button(actions, text="Play", command=lambda: self._choose(True))
         self.play.pack(side="left")
+        for game in games:
+            self._add(game, "end")
         self.mode.trace_add("write", self._sync)
-        self._sync()
+        self.list.bind("<<TreeviewSelect>>", self._select)
+        self.list.bind("<Double-1>", lambda event: self._choose(True) if self.list.identify_row(event.y) else None)
+        # A returning player usually wants the latest game.
+        self.mode.set("resume" if any(not game.problem for game in games) else "new")
+
+    def _add(self, game, position):
+        date = strftime("%Y-%m-%d %H:%M", localtime(game.saved)) if game.saved else ""
+        row = self.list.insert("", position, values=(game.name, "" if game.day is None else game.day, date,
+                               "" if game.seed is None else game.seed, game.layout or "Cannot be used"),
+                               tags=("unusable",) if game.problem else ())
+        self.games[row] = game
+        return row
+
+    def _game(self):
+        return next((self.games[row] for row in self.list.selection()), None)
+
+    def _select(self, _event=None):
+        game = self._game()
+        if game is not None and self.mode.get() != "resume":
+            self.mode.set("resume")
+        self._describe()
 
     def _sync(self, *_):
         new = self.mode.get() == "new"
         self.seed_entry.configure(state="normal" if new else "disabled")
-        self.save_entry.configure(state="disabled" if new else "normal")
+        if new:
+            self.list.selection_set(())
+        elif self._game() is None:
+            usable = [row for row in self.list.get_children() if not self.games[row].problem]
+            if usable:
+                self.list.selection_set(usable[0])
+                self.list.see(usable[0])
+        self._describe()
+
+    def _describe(self):
+        game = self._game()
+        if game is not None:
+            text = game.problem or f"File: {game.path.name}"
+        elif self.games:
+            text = "Choose a line to resume that game."
+        else:
+            text = "There are no saved 200 × 200 games yet."
+        self.about.configure(text=text)
 
     def _browse(self):
         import large_world
         path = filedialog.askopenfilename(parent=self.window, title="Resume a 200 × 200 skirmish",
                     initialdir=str(large_world.save_folder()), filetypes=[("Clash HD saves", "*.chdsav")])
         if path:
-            self.path.set(path)
-            self.mode.set("resume")
-            self.save_entry.xview_moveto(1)
+            path = Path(path)
+            row = next((row for row, game in self.games.items() if game.path == path), None)
+            row = row or self._add(large_world.saved_game(path), 0)
+            self.list.selection_set(row)
+            self.list.see(row)
+            self._select()
 
     def _choose(self, play):
         import large_world
+        resume, game = self.mode.get() == "resume", self._game()
         try:
-            resume = self.mode.get() == "resume"
-            if resume and not self.path.get().strip():
-                self._browse()
-                if not self.path.get().strip():
-                    return
+            if resume and game is None:
+                raise ValueError("Choose a saved game in the list first, or start a new map.")
+            if resume and game.problem:
+                raise ValueError(game.problem)
             seed = self.seed.get().strip()
             request = large_world.request(
                 clash_dir=Path(self.app.settings["clash_dir"]),
                 candidates_root=Path(self.app.settings["candidates_root"]),
                 scaling_mode=self.app.scaling_var.get(),
                 seed=large_world.parse_seed(seed) if not resume and seed else None,
-                resume_save=Path(self.path.get().strip()) if resume else None)
+                resume_save=game.path if resume else None)
         except (ValueError, OSError) as exc:
             messagebox.showerror("Check the skirmish settings", str(exc), parent=self.window)
             return
@@ -143,7 +197,7 @@ class SkirmishDialog:
     def show(self):
         self.window.deiconify()
         self.window.grab_set()
-        self.seed_entry.focus_set()
+        (self.list if self.mode.get() == "resume" else self.seed_entry).focus_set()
         self.app.root.wait_window(self.window)
         return self.result
 
@@ -223,6 +277,7 @@ class LauncherApp:
         family = tkfont.nametofont("TkDefaultFont").actual("family")
         self.style.configure("Play.TButton", font=(family, 9, "bold"))
         self.style.configure("Heading.TLabel", font=(family, 10, "bold"))
+        self.style.configure("Saves.Treeview", rowheight=self._px(21))
         self.root.configure(background="#efefed")
 
     def _draw_banner(self, event=None) -> None:
@@ -767,7 +822,8 @@ class LauncherApp:
         self.collect_earlier()
         if self._close_requested:
             return
-        selection = SkirmishDialog(self).show()
+        games = self._with_progress(lambda log: large_world.saved_games())
+        selection = SkirmishDialog(self, games).show()
         if not selection:
             return
         request, play = selection

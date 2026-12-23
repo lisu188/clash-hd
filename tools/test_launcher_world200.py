@@ -285,6 +285,62 @@ class EarlierGames(unittest.TestCase):
                 sessions.update(folder, state="started")
 
 
+class ResumeList(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        folder = patch.object(settings, "settings_dir", return_value=self.root)
+        folder.start()
+        self.addCleanup(folder.stop)
+
+    def write(self, name, when, **changes):
+        path = world.save_folder() / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        persistence.save_atomic(path, replace(synthetic_snapshot(), **changes))
+        os.utime(path, (when, when))
+        return path
+
+    def test_list_shows_name_day_seed_date_and_layout_newest_first(self):
+        self.assertEqual(world.saved_games(), ())
+        native = bytearray(synthetic_snapshot().native_state)
+        native[world._DAY:world._DAY + 2] = (51).to_bytes(2, "little")
+        # An old container without native orders and with the first layout.
+        self.write("3.chdsav", 100, label="Zamek ś".encode("cp1250").ljust(16, b"\0"), native_state=bytes(native))
+        current = live_slots._for_game(synthetic_snapshot())
+        self.write("7.chdsav", 200, label=bytes(16), seed=0xFFFFFFFF, native_state=current.native_state,
+                   routes=current.routes, native_routes=current.native_routes,
+                   generator_revision=world.landscape.REVISION)
+        newest, oldest = world.saved_games()
+        self.assertEqual((oldest.name, oldest.day, oldest.saved, oldest.layout, oldest.problem),
+                         ("Zamek ś", 51, 100, "2 (older)", ""))
+        self.assertEqual((newest.name, newest.seed, newest.layout), ("7.chdsav", 0xFFFFFFFF, "3"))
+        for game in (newest, oldest):
+            r = world.request(clash_dir=self.root, candidates_root=self.root, scaling_mode="integer", resume_save=game.path)
+            self.assertEqual((r.seed, r.snapshot.seed), (game.seed, game.seed))
+            # Every listed layout must reach the slot that a new game starts from.
+            stage = self.root / game.path.stem
+            live_slots.prepare_slots(stage, world.save_folder(), external=r.snapshot)
+            self.assertEqual(live_slots.read_slot(stage, world.RESUME_SLOT).generator_revision, r.snapshot.generator_revision)
+
+    def test_unusable_saves_say_why_in_plain_words(self):
+        data = self.write("0.chdsav", 100).read_bytes()
+        cases = {"1.chdsav": (data[:-1], "damaged"), "2.chdsav": (data[:-40] + bytes(40), "damaged"),
+                 "3.chdsav": (b"CLHD200\0" + b"\x09" + data[9:], "newer Clash HD"), "4.chdsav": (b"", "damaged"),
+                 "5.sav": (data, "ending .chdsav")}
+        for name, (content, words) in cases.items():
+            path = world.save_folder() / name
+            path.write_bytes(content)
+            with self.subTest(name=name):
+                game = world.saved_game(path)
+                self.assertTrue(game.problem.startswith(f"{name} cannot be resumed. "), game.problem)
+                self.assertIn(words, game.problem)
+                with self.assertRaisesRegex(ValueError, words):
+                    world.request(clash_dir=self.root, candidates_root=self.root, scaling_mode="integer", resume_save=path)
+        self.assertIn("no longer exists", world.saved_game(self.root / "gone.chdsav").problem)
+        self.assertEqual([bool(game.problem) for game in world.saved_games()].count(False), 1)
+
+
 class PrivateResources(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
