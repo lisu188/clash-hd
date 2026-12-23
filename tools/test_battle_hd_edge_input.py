@@ -40,7 +40,8 @@ from src.patcher import battle_hd_complete_entry_footer as previous_entry
 from src.patcher import battle_hd_complete_controls as previous_controls
 from src.patcher import battle_hd_complete_backdrop as previous_backdrop
 from src.patcher import battle_hd_complete_trim as previous_trim
-from src.patcher import battle_hd_complete_castle_click as current_tactical
+from src.patcher import battle_hd_complete_castle_click as previous_click
+from src.patcher import battle_hd_complete_keep_return as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -61,6 +62,8 @@ class BattleSelection(unittest.TestCase):
                 army = run.build_plan(run.parse_args(["--stage", previous_army.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 polished = run.build_plan(run.parse_args(["--stage", previous_polish.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                clicked_castle = run.build_plan(run.parse_args(["--stage", previous_click.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 framed_castle = run.build_plan(run.parse_args(["--stage", previous_trim.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -129,7 +132,13 @@ class BattleSelection(unittest.TestCase):
                          ("completehd", "1920x1080", current_tactical.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", current_tactical.REVISION,
+                          "bundle-" + run.multires.KEEP_RETURN_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(clicked_castle.candidate_dir.relative_to(clicked_castle.candidates_root).parts,
+                         ("battle", previous_click.REVISION,
                           "bundle-" + run.multires.CASTLE_CLICK_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(clicked_castle).recipe_revision, previous_click.REVISION)
+        self.assertEqual(run.multires._builder("completehd", clicked_castle.stage).build_candidate,
+                         previous_click.build_candidate)
         self.assertEqual(framed_castle.candidate_dir.relative_to(framed_castle.candidates_root).parts,
                          ("battle", previous_trim.REVISION,
                           "bundle-" + run.multires.TRIM_METADATA_SHA256[:16], "1920x1080"))
@@ -156,7 +165,7 @@ class BattleSelection(unittest.TestCase):
                          previous_entry.build_candidate)
         self.assertEqual(run.core.display_for_plan(complete).recipe_revision, current_tactical.REVISION)
         for plan, warning in ((controls, "last map row"), (backdrop, "Clicking a castle"),
-                              (framed_castle, "Clicking a castle")):
+                              (framed_castle, "Clicking a castle"), (clicked_castle, "Leaving a Keep")):
             self.assertIn(warning, run.multires.profile_layout("completehd", plan.stage)[2])
             self.assertNotIn(warning, run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertEqual(army.candidate_dir.relative_to(army.candidates_root).parts,

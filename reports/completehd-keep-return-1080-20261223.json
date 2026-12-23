@@ -1,0 +1,569 @@
+{
+  "schema": "completehd_keep_return_diagnostics_v1",
+  "date": "2026-12-23",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "recipe_revision": "complete_hd_tactical_keep_return_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-keep-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "d803d70dc02787a7c15f9614af098c301b41633dcd570631b7aed2b9914b522a",
+  "candidate_sha256": "2735900fe991a6953c479ff5986d89889906bc8103759555ea11f05a68e19880",
+  "probe_sha256": "b16e5c2f007525c6b2620ca63859872cc54c1d2dadfe29f963c354e0cae6fa6b",
+  "launcher_metadata_sha256": "44f7eb6f376710c75365fdb4374f2435e0ab74cc4ab79688b54b00f76bf7cfbd",
+  "launcher_sources": 143,
+  "patch_records": 14433,
+  "stage_edits": 3,
+  "changed_bytes": 15,
+  "cpu_tests": "tools/test_complete_center_keep_return.py",
+  "validation_stage_only": true,
+  "finding": "A building of kind 0 opens as a Keep, a window on the map without a canvas. When it closes, the call at 0x4411F4 paints the map while the Keep's redraw routine 0x440BB0 is the active renderer. The HD painter serves only the map renderer 0x40AD40, so its native fallback ran. It drew parts of the frame again in the wrong place and wiped all but the last 24 rows of the action buttons.",
+  "repair": "The castle repair's code at 0x5A9FD0 paints as the map renderer and hands back the previous one. It is now a subroutine, and the ways out of the castle and of the Keep both call it.",
+  "former_call": {
+    "at": "0x4411F4",
+    "bytes": "e80775fdff",
+    "original_game": true
+  },
+  "new_call": {
+    "at": "0x4411F4",
+    "bytes": "e8d78d1600",
+    "target": "0x5A9FD0"
+  },
+  "scope": {
+    "host": "hidden Windows desktop with x86 CDB",
+    "wrapper": "non-presenting memory proxy",
+    "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+    "keep_route": "The debugger calls the map click handler 0x4084A0 from the map loop and answers its button and coordinate reads. It sets the building's kind to 0 just before the click and restores it when it asks the window to close. The game itself walks from the click to the building, into the Keep and back.",
+    "music": false,
+    "effects": false,
+    "live_saves_unchanged": true,
+    "cleanup_verified": true,
+    "os_input_injected": false,
+    "manual_input_proof": false
+  },
+  "keep_runs": {
+    "preceding_build": {
+      "candidate_sha256": "d803d70dc02787a7c15f9614af098c301b41633dcd570631b7aed2b9914b522a",
+      "camera": [
+        0,
+        12
+      ],
+      "renderer_when_leaving": "0x440BB0",
+      "window_bounds_inclusive": [
+        200,
+        100,
+        459,
+        351
+      ],
+      "map_changed_while_open": {
+        "backing": 0,
+        "frame_edges": 0,
+        "action_buttons": 0
+      },
+      "right_after_leaving": {
+        "backing": {
+          "differences": 43853,
+          "bounds_inclusive": [
+            0,
+            0,
+            1919,
+            1079
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 19000,
+            "bottom": 488,
+            "left": 17718,
+            "right": 0
+          },
+          "action_buttons": [
+            1860,
+            1811,
+            1683,
+            434,
+            434,
+            425
+          ]
+        },
+        "primary": {
+          "differences": 44117,
+          "bounds_inclusive": [
+            0,
+            0,
+            1919,
+            1079
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 19000,
+            "bottom": 488,
+            "left": 17718,
+            "right": 0
+          },
+          "action_buttons": [
+            1860,
+            1811,
+            1683,
+            434,
+            434,
+            425
+          ]
+        }
+      },
+      "map_after_against_before": {
+        "backing": {
+          "differences": 37270,
+          "bounds_inclusive": [
+            0,
+            0,
+            1919,
+            1079
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 19000,
+            "bottom": 488,
+            "left": 17718,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 43917,
+          "bounds_inclusive": [
+            0,
+            0,
+            1919,
+            1079
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 19000,
+            "bottom": 488,
+            "left": 17718,
+            "right": 0
+          },
+          "action_buttons": [
+            1860,
+            1811,
+            1683,
+            434,
+            434,
+            425
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 0,
+      "session_sha256": "6d869e3bb55bab2426739d7ff9c97733b9f5d055f574dc2914b042c74f98b3f3"
+    },
+    "this_build": {
+      "candidate_sha256": "2735900fe991a6953c479ff5986d89889906bc8103759555ea11f05a68e19880",
+      "camera": [
+        0,
+        12
+      ],
+      "renderer_when_leaving": "0x440BB0",
+      "window_bounds_inclusive": [
+        200,
+        100,
+        459,
+        351
+      ],
+      "map_changed_while_open": {
+        "backing": 0,
+        "frame_edges": 0,
+        "action_buttons": 0
+      },
+      "right_after_leaving": {
+        "backing": {
+          "differences": 0,
+          "bounds_inclusive": null,
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 0,
+          "bounds_inclusive": null,
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "map_after_against_before": {
+        "backing": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            605,
+            996,
+            616
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            605,
+            996,
+            616
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 0,
+      "session_sha256": "3a4da54cf55b57408ad88f4082b2e6464a84c02b5a1af7e5a41e46f7c668289d"
+    },
+    "this_build_explored_row": {
+      "candidate_sha256": "2735900fe991a6953c479ff5986d89889906bc8103759555ea11f05a68e19880",
+      "camera": [
+        0,
+        9
+      ],
+      "renderer_when_leaving": "0x440BB0",
+      "window_bounds_inclusive": [
+        200,
+        100,
+        459,
+        351
+      ],
+      "map_changed_while_open": {
+        "backing": 0,
+        "frame_edges": 0,
+        "action_buttons": 0
+      },
+      "right_after_leaving": {
+        "backing": {
+          "differences": 0,
+          "bounds_inclusive": null,
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 0,
+          "bounds_inclusive": null,
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "map_after_against_before": {
+        "backing": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 11983,
+      "session_sha256": "e156e0d87770272bc4e7a2b0802ea29e4f90ca5fc73c397739ad4a83de7e159d"
+    }
+  },
+  "clicked_castle_runs": {
+    "this_build": {
+      "candidate_sha256": "2735900fe991a6953c479ff5986d89889906bc8103759555ea11f05a68e19880",
+      "camera": [
+        0,
+        12
+      ],
+      "map_after_against_before": {
+        "backing": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            605,
+            996,
+            616
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            605,
+            996,
+            616
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 0,
+      "session_sha256": "32aaaa85fc7e28659e9f91fe38cbe8f724a302282b879481b21e26d54f3716e0"
+    },
+    "this_build_explored_row": {
+      "candidate_sha256": "2735900fe991a6953c479ff5986d89889906bc8103759555ea11f05a68e19880",
+      "camera": [
+        0,
+        9
+      ],
+      "map_after_against_before": {
+        "backing": {
+          "differences": 64,
+          "bounds_inclusive": [
+            988,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 64,
+          "bounds_inclusive": [
+            988,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 11983,
+      "session_sha256": "f685a277b9ec60eb583594f8509a2d81f9c6c3871f35f9ebe0f608d1adede348"
+    }
+  },
+  "castle_canvas_differences_against_original_game": 0,
+  "forced_runs": {
+    "army": {
+      "session_sha256": "4edc64565c5061b06e624789a0814a37282d39809c7aa43fcc3a28d1b2a068c1",
+      "differences_against_preceding_build": {
+        "army-after-redraw-backing": 0,
+        "army-after-redraw-primary": 0,
+        "army-later-backing": 0,
+        "army-later-primary": 0,
+        "army-map-before-backing": 0,
+        "army-map-before-primary": 0,
+        "army-poll-backing": 0,
+        "army-poll-primary": 0,
+        "army-portraits-backing": 0,
+        "army-portraits-primary": 0
+      }
+    },
+    "barracks": {
+      "session_sha256": "623c6bf9fed320875faba39e9470f7fc7e679cc716397c65da884527ea1d4b96",
+      "differences_against_preceding_build": {
+        "barracks-backing640": 0,
+        "barracks-primary": 0
+      }
+    },
+    "overview": {
+      "session_sha256": "4b5f1e0e26a210a3e25423a1dee8c4c89275f5769ab8f630862828c20d864255",
+      "differences_against_preceding_build": {
+        "overview-backing640": 0,
+        "overview-loop2-backing640": 0,
+        "overview-loop2-primary": 32,
+        "overview-loop40-backing640": 0,
+        "overview-loop40-primary": 0,
+        "overview-primary": 0
+      }
+    },
+    "return": {
+      "session_sha256": "022c4bab242cc77f46525658faa6961738f31787566f332603e4442b28a73905",
+      "differences_against_preceding_build": {
+        "return-before-render-backing640": 0,
+        "return-before-render-primary": 0,
+        "return-map-before-backing": 0,
+        "return-map-before-primary": 0,
+        "return-overview-backing640": 0,
+        "return-overview-primary": 0,
+        "return-redraw1-backing": 0,
+        "return-redraw1-primary": 0,
+        "return-redraw4-backing": 0,
+        "return-redraw4-primary": 0,
+        "return-restored-backing": 0,
+        "return-restored-primary": 0
+      }
+    }
+  },
+  "limits": [
+    "No retained save contains a Keep. One castle borrowed the building kind for the visit.",
+    "The window keeps its original position in the upper left. This build does not center it.",
+    "Its unit cards and buttons were not operated.",
+    "Visual buffer checks do not establish physical input, visible wrapper behavior, endurance or release qualification."
+  ],
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}

@@ -150,7 +150,7 @@ def _modal_audit(run, result, minimum, palette, test_tear, sprites, borders):
                     if test_tear:
                         evidence[name]["tear_advisory"] = _tear(raw, palette)
         evidence["label"] = menu_label(*primary, result["save_slot"])
-    if result.get("castle"):
+    if result.get("castle") and not result.get("keep"):
         receipts = result["castle_captures"]
         entries = surface.plain(run / "castle-palette.bin").read_bytes()
         surface.check(len(entries) == 1024 and surface.digest(entries) == result["castle_palette_sha256"],
@@ -320,7 +320,7 @@ def audit(run, test_tear):
                                       home=result.get("return_home", False),
                                       slot_menu=result.get("slot_menu", False),
                                       autoplay=result.get("autoplay", False),
-                                      reveal=result.get("reveal", False),
+                                      reveal=result.get("reveal", False), keep=result.get("keep", False),
                                       legacy_scout="generator_revision" not in result and
                                       meta["generator_revision"] == "world200_generator_v2")
         # Older receipts predate optional routes. Every recorded field must agree.
@@ -345,7 +345,7 @@ def audit(run, test_tear):
     views = surface.requested_views(result["pan"], result["turns"],
                                     result.get("navigate", False), result.get("castle", False),
                                     result.get("scout", False), result.get("slot_menu", False),
-                                    result.get("reveal", False))
+                                    result.get("reveal", False), result.get("keep", False))
     captures, pixels = {}, {}
     check(result.get("captures"), "No complete captures")
     for stem, receipt in result["captures"].items():

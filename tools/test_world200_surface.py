@@ -516,6 +516,35 @@ class TestWorld200Surface(unittest.TestCase):
         self.assertEqual(audit.rows_after_castle(ground, after)["mismatches"], 1664)
         self.assertFalse(audit.rows_after_castle(ground, after)["exact"])
 
+    def test_keep_visit_borrows_the_building_kind_until_the_window_closes(self):
+        run = Path("C:/private/keep")
+        castle = surface.commands(run, {0: 1024}, castle=True)
+        body = surface.commands(run, {0: 1024}, castle=True, keep=True)
+        for site in (b"0x4120f)", b"0x411f9)", b"0x1ed00)"):
+            self.assertIn(b"bp (@$t19+" + site, body)
+            self.assertNotIn(b"bp (@$t19+" + site, castle)
+        for site in (b"0x2239f)", b"0x223cb)", b"0x224b7)", b"0x1ed6f)"):
+            self.assertIn(b"bp (@$t19+" + site, castle)
+            self.assertNotIn(b"bp (@$t19+" + site, body)
+        self.assertNotIn(b"eb @$t1+4", castle)
+        self.assertNotIn(b"castle.indexed8", body)
+        self.assertLess(body.index(b"eb @$t1+4 0; "), body.index(b"r eip=@$t19+84a0"))
+        self.assertLess(body.index(b"/keep-primary.indexed8"),
+                        body.index(b"eb @$t1+4 2; ed @$t19+143c84 1"))
+        with self.assertRaises(ValueError):
+            surface.commands(run, {0: 1024}, keep=True)
+        steps = (*surface.KEEP_EVENTS, frame(1), "VIEW returned", "DONE")
+        log = synthetic().replace("W200_DONE", "\n".join("W200_" + line for line in steps))
+        self.assertEqual(surface.observations(log, False, 0, castle=True, keep=True)["views"],
+                         ["start", "keep", "returned"])
+        for bad, options in ((log, {}), (log, dict(keep=True, reveal=True)),
+                             (log.replace("W200_KEEP_REPAINT", ""), dict(keep=True)),
+                             (log.replace("KEEP_BACK", "CASTLE_BACK"), dict(keep=True))):
+            with self.assertRaises(ValueError):
+                surface.observations(bad, False, 0, castle=True, **options)
+        self.assertEqual(surface.requested_views(False, 0, castle=True, reveal=True, keep=True),
+                         ("start", "revealed", "keep", "returned"))
+
     def test_castle_center_and_outer_pixels_are_separate_from_map_cells(self):
         import audit_world200_surface as audit
         scene = bytearray(1920 * 1080)
