@@ -177,14 +177,13 @@ def _json_bytes(value: dict[str, Any]) -> bytes:
 # This pin covers the *raw* candidate JSON including every patch record and
 # source hash. It lives outside the recipe to avoid hashing itself. A future
 # recipe, or another valid serialization, simply takes the full build path.
-_REPLAY_1080 = ("complete_hd_tactical_entry_footer_1080_v1",
-                "b70058ba5327b197d56f8cb54bf45169b59eafb60420a4a419bb673c8a962abd")
+_REPLAY_1080 = multires.REPLAY_1080_HASHES.copy()
 
 
 def _recipe_1080(plan, revision):
-    if (plan.renderer, plan.resolution, revision) != (PROFILE, "1920x1080", _REPLAY_1080[0]):
+    if (plan.renderer, plan.resolution) != (PROFILE, "1920x1080") or revision not in _REPLAY_1080:
         return None
-    recipe = importlib.import_module("src.patcher.battle_hd_complete_entry_footer")
+    recipe = importlib.import_module("src.patcher." + multires.REPLAY_1080_MODULES[revision])
     if plan.stage != recipe.STAGE or revision != recipe.REVISION:
         return None
     return recipe
@@ -206,7 +205,7 @@ def _replay_1080(plan, original, revision):
             data = stream.read(limit + 1)
         return data if len(data) <= limit and core.sha256_bytes(data) == digest else None
 
-    raw = snapshot(details, 16 << 20, _REPLAY_1080[1])
+    raw = snapshot(details, 16 << 20, _REPLAY_1080[revision])
     if raw is None:
         return None
     image = snapshot(exe, 4 << 20, recipe.CANDIDATE_SHA256)

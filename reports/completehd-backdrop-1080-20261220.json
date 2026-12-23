@@ -1,0 +1,223 @@
+{
+  "schema": "completehd_backdrop_diagnostics_v1",
+  "date": "2026-12-20",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "recipe_revision": "complete_hd_tactical_backdrop_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "53e25676ed1489883048b5dd38d23e2d698765fe2b33e17059ff16efbe56e517",
+  "candidate_sha256": "3d94bb0925d30eebc40170cede79d0726c63915de346578bce7fa289f4f399f7",
+  "probe_sha256": "8a90a7b0aa754102cba958b638a7c85d64356463d79a883b32bd016f46ea46a8",
+  "launcher_metadata_sha256": "2eaa8310cedcf2b714589410ba7fd91263c420534c831aaf5e31389a4f6093da",
+  "qualification_metadata_sha256": "edd46b6fbbbf516c131a9bf78daf979dfebafa02575fdc302ef8d55f598ceae0",
+  "source_closure_sha256": "ac1959e80fa79d0252d19338c64d560d0ced81f9f9db02f846d708902b8da7fc",
+  "launcher_sources": 137,
+  "qualification_sources": 138,
+  "patch_records": 14432,
+  "stage_edits": 9,
+  "cpu_tests": "tools/test_complete_center_backdrop.py",
+  "validation_stage_only": true,
+  "initial_image": {
+    "report_sha256": "4d865d6fcdbe4ba5ae2ed2a2647420ac5df5dcb5734ec6744d7bce658f8e3541",
+    "checked_bytes": 1815532,
+    "required_chunks": 19677,
+    "verified": true
+  },
+  "scope": {
+    "host": "hidden Windows desktop with x86 CDB",
+    "wrapper": "non-presenting memory proxy",
+    "proxy_sha256": "cda0854f04196a600366af116728523910774600df5c90fe2f0fbfaa33ac2da7",
+    "input": "Debugger-forced calls. No desktop input. Menu actions were cancelled or left without applying options.",
+    "music": false,
+    "effects": false,
+    "wave_devices": 0,
+    "live_saves_unchanged": true,
+    "private_saves_unchanged": true,
+    "cleanup_verified": true
+  },
+  "menu_regression": {
+    "previous_candidate_sha256": "2ac1615f5ec79a43b5ec3c1d7391b8651967b072c3730bfcb1b4a3fbf73ddc2d",
+    "audit_sha256": "98a273aa0773eb396181d17d946a482fa2dce19baa983e63994018cd60a932e4",
+    "area_inclusive": [
+      32,
+      1040,
+      1695,
+      1063
+    ],
+    "shaded_pixels_remaining_before": 39891,
+    "shaded_pixels_remaining_after": 0
+  },
+  "measurements": {
+    "window_xywh": [
+      640,
+      300,
+      640,
+      480
+    ],
+    "method": "Nearest indexed color after shading the captured map in the active palette. All pixels outside the centered window are compared.",
+    "exterior_pixels": 1766400,
+    "edge_checks_per_ordinary_map": 4,
+    "action_buttons_per_ordinary_map": 6,
+    "comparison_on_return": "Compare the last 24 terrain rows and the frame with the map before opening. Account for the cursor and live overlays separately."
+  },
+  "runs": {
+    "opening_castle": {
+      "slot": 0,
+      "camera": [
+        0,
+        9
+      ],
+      "session_sha256": "bd1946c2f56380f0c48662ea6000bc10ac575d08ce397cbb66fa7a3dcb680bc6",
+      "frame_audit_sha256": "bf68e17b4094efb4f78dd8cfa5f855e6f6b3c3ad7fe12703003ae83f351e8755",
+      "surfaces": 12,
+      "ordinary_map_surfaces": 8,
+      "exterior_mismatches": {
+        "castle": 0
+      },
+      "exit_checked": true
+    },
+    "explored_castle": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "bda139743b64d6d24b303488153d0f39ab21069eaf7dc8d89161f0ca18fb71cd",
+      "frame_audit_sha256": "37260691311858570024286d71d3becdb243fdfd7308794874dc978145286550",
+      "surfaces": 12,
+      "ordinary_map_surfaces": 8,
+      "exterior_mismatches": {
+        "castle": 0
+      },
+      "exit_checked": true
+    },
+    "map_menu": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "dfb9c5415efd0b90c8d1fee20f38d155e155accf914d42fcd4cb99fbbd8e3bc4",
+      "frame_audit_sha256": "439a8e20757247d10aadc32d6b6be8bbb3313b6924cc7e4b03c5bcac801a63ac",
+      "surfaces": 16,
+      "ordinary_map_surfaces": 10,
+      "exterior_mismatches": {
+        "options": 0,
+        "save": 0,
+        "load": 0
+      },
+      "exit_checked": true
+    },
+    "school": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "38ba0caf5f75913f3efe331cbf0e795896c978007c263dd714d5d25c03a9bef9",
+      "frame_audit_sha256": "75ddc18ab9819d6c8043f3316519cd9f242e1c79781a0c918646ad72e9b99fb4",
+      "surfaces": 4,
+      "ordinary_map_surfaces": 2,
+      "exterior_mismatches": {
+        "school": 0
+      },
+      "exit_checked": false
+    },
+    "barracks": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "aa2ae8444c5334fa76026e6b1a38100c20b2bdb36f5bcfebf74c30779e399d2c",
+      "frame_audit_sha256": "f917078d0dd6f6e96cc3eb9117aef4601332b1ae88e64edf242eec68d0fc6cc3",
+      "surfaces": 4,
+      "ordinary_map_surfaces": 2,
+      "exterior_mismatches": {
+        "barracks": 0
+      },
+      "exit_checked": false
+    },
+    "hospital": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "c4d5fa11dfeae04178450fee81f458162dbf28188639de7467989d6af673bfe5",
+      "frame_audit_sha256": "a56318d0d095cb00485095ccef2f7ad8ddc64f21d86552ba2f512664010c73c5",
+      "surfaces": 4,
+      "ordinary_map_surfaces": 2,
+      "exterior_mismatches": {
+        "hospital": 0
+      },
+      "exit_checked": false
+    },
+    "smith": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "f2f042e57a4cff9512c4296b0944eafd627e68ffc93568d36f7b767655308987",
+      "frame_audit_sha256": "33e8c29b9773ccfaca554162aa4bd4273edc0c15e71dac120d19161a6c6d1a20",
+      "surfaces": 4,
+      "ordinary_map_surfaces": 2,
+      "exterior_mismatches": {
+        "smith": 0
+      },
+      "exit_checked": false
+    },
+    "workshop": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "5ee4597df533e07266a2c3bafd081eae98b29d9af02f773ceff5b1720634b46f",
+      "frame_audit_sha256": "b6cc8581a0b956b52c648654721ad629f6dc617b84a3be4c5e7ffbd81748f490",
+      "surfaces": 4,
+      "ordinary_map_surfaces": 2,
+      "exterior_mismatches": {
+        "workshop": 0
+      },
+      "exit_checked": false
+    },
+    "peasants": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "c50aa79e178fd5d8284cbd8d6ac0245433798d06d685cb68929f85473fee765c",
+      "frame_audit_sha256": "1964ac73b1c228275371aba1d03f004096e0dcfdbe1063ae96d57d7219d94229",
+      "surfaces": 4,
+      "ordinary_map_surfaces": 2,
+      "exterior_mismatches": {
+        "peasants": 0
+      },
+      "exit_checked": false
+    }
+  },
+  "same_save_before_shading": {
+    "previous_build": "53e25676ed1489883048b5dd38d23e2d698765fe2b33e17059ff16efbe56e517",
+    "peasants": {
+      "previous_session_sha256": "2e150f663a43c267430c6b4f909398dba8c36aa9f45d607fa8c898bd096e1e7b",
+      "visible_panel_differences": 0,
+      "backing_differences": 0
+    },
+    "barracks": {
+      "previous_session_sha256": "96419d07b89b585312947d437c9c3ee1d25388d98a4c73e45ec271a812420a4d",
+      "visible_panel_differences": 5398,
+      "backing_differences": 5398,
+      "location": "Two rows of six unit pictures. The difference masks of the primary and backing surfaces coincide. The currency and lower panel match."
+    }
+  },
+  "limitations": [
+    "Forced facility entries stop at the facility screen.",
+    "No physical input, visible wrapper, user acceptance, endurance or release qualification is inferred."
+  ],
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}

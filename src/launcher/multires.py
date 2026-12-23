@@ -21,9 +21,28 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION,
     BATTLE_COMPLETE_WALK_BATCH_REVISION,
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION,
+    BATTLE_COMPLETE_CONTROLS_REVISION,
+    BATTLE_COMPLETE_BACKDROP_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
+
+# Raw candidate JSON for the entry-footer build from the fixed checkout.
+# Keep the old 1080p directory intact when the source hashes or records change.
+# The path distinguishes bundles. Replay authenticates the full digest.
+ENTRY_FOOTER_METADATA_SHA256 = "bb20c0bee5de8682a5aa83adfeb2aabbe1a5a18a46d594d35b65ce88fc53aa03"
+CONTROLS_METADATA_SHA256 = "b08ffa71116a4d9d0a6d0d907727c502f87214a1e3a29e7d52ae9133be07c7a1"
+BACKDROP_METADATA_SHA256 = "2eaa8310cedcf2b714589410ba7fd91263c420534c831aaf5e31389a4f6093da"
+REPLAY_1080_MODULES = {
+    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer",
+    BATTLE_COMPLETE_CONTROLS_REVISION: "battle_hd_complete_controls",
+    BATTLE_COMPLETE_BACKDROP_REVISION: "battle_hd_complete_backdrop",
+}
+REPLAY_1080_HASHES = {
+    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: ENTRY_FOOTER_METADATA_SHA256,
+    BATTLE_COMPLETE_CONTROLS_REVISION: CONTROLS_METADATA_SHA256,
+    BATTLE_COMPLETE_BACKDROP_REVISION: BACKDROP_METADATA_SHA256,
+}
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
            "establish rendering, controls, save/load, endurance or release acceptance.")
@@ -93,7 +112,12 @@ def profile_layout(profile, stage=None):
             description += " Some AI turns can take several minutes while animating the map."
         if revision == BATTLE_COMPLETE_CENTER_REVISION:
             description += " The footer text can lose its background and the army meter can appear on the map."
-        return str(Path("battle") / revision), stage, description
+        if revision == BATTLE_COMPLETE_ENTRY_FOOTER_REVISION:
+            description += " Older mouse handling can lose input or read outside a castle picture."
+        directory = Path("battle") / revision
+        if revision in REPLAY_1080_HASHES:
+            directory /= "bundle-" + REPLAY_1080_HASHES[revision][:16]
+        return str(directory), stage, description
     revision = multires_revision(profile, stage)
     return str(Path("multires") / revision / profile), stage or multires_stage(profile), WARNING
 
@@ -142,7 +166,7 @@ def _builder(profile, stage=None):
                   BATTLE_COMPLETE_MENU_BACKING_REVISION: "battle_hd_complete_menu_backing",
                   BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION: "battle_hd_complete_briefing_footer",
                   BATTLE_COMPLETE_WALK_BATCH_REVISION: "battle_hd_complete_walk_batch",
-                  BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer"}[expected]
+                  **REPLAY_1080_MODULES}[expected]
         component = importlib.import_module("src.patcher." + module)
         resolutions = (component.RESOLUTION,) if expected == BATTLE_COMPLETE_LOAD_ROWS_REVISION else component.RESOLUTIONS
         if component.REVISION != expected or component.STAGE != stage or resolutions != (size,):

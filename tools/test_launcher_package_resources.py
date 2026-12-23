@@ -18,6 +18,25 @@ import package_resources as resources
 import bootstrap
 
 
+class CheckoutBytesTests(unittest.TestCase):
+    @unittest.skipUnless((ROOT / ".git").exists(), "Git checkout required to inspect checkout rules")
+    def test_git_pins_every_launcher_resource_and_the_battle_adapter(self):
+        # The launcher hashes the raw resource bytes. The local qualification
+        # tool also records its own battle adapter alongside those sources.
+        paths = (*resources.RESOURCE_FILES, "tools/hd_multires_battle_recipe.py")
+        result = subprocess.run(
+            ["git", "check-attr", "-z", "--stdin", "text", "eol"], cwd=ROOT, check=True,
+            input=b"".join(name.encode("utf-8") + b"\0" for name in paths), stdout=subprocess.PIPE,
+        )
+        fields = result.stdout.decode("utf-8").split("\0")
+        self.assertEqual(len(fields), 6 * len(paths) + 1)
+        for i, name in enumerate(paths):
+            with self.subTest(path=name):
+                a, text, treatment, b, eol, ending = fields[6 * i:6 * i + 6]
+                self.assertEqual((a, text, b, eol), (name, "text", name, "eol"))
+                self.assertIn((treatment, ending), {("unset", "unspecified"), ("set", "lf"), ("set", "crlf")})
+
+
 class BundleResourcesTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="clash-hd-package-fixture-")

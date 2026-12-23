@@ -2,6 +2,50 @@
 
 This file intentionally contains only source-level project state.
 
+## Shaded map behind centered windows at 1920×1080 on 2026-12-20
+
+The automatic 1080p selection uses validation build `3d94bb09`.
+[Map backdrop results](../../reports/completehd-backdrop-1080-20261220.json)
+identify the executable, source, probe and private evidence. The patch
+keeps one clean map snapshot per owned canvas. It remaps only the margins
+when the active palette changes. The original 640×480 castle or menu
+continues to draw in the center. The map menu path handles Save, Load
+and Options. Tooltips and turn handoffs do not enter that path.
+
+Two castle routes, six facilities and all three map menus passed the
+exterior pixel check. All tested returns preserved the bottom 24 rows
+of terrain, four frame edges and six action buttons. The earlier preview
+left 39,891 shaded pixels beside the buttons after closing a menu.
+Run `python -B tools/test_complete_center_backdrop.py` with Unicorn
+for the isolated CPU checks. The Windows tests used hidden software
+surfaces and forced callbacks. They do not prove physical input, natural
+entry, facility exit, save writes, endurance or release readiness.
+Keep the stable stage unchanged.
+
+## Relative mouse and castle exit at 1920×1080 on 2026-12-20
+
+The preceding 1080p control build was `53e25676`.
+[Claude’s input findings](https://github.com/lisu188/clash-hd/pull/221#issuecomment-7764036993)
+identified the difference between scripted cursor placement and a real
+DirectInput mouse. The successor uses relative movement and a per-monitor
+DPI manifest. It keeps both devices available for another acquisition,
+discards all 256 stale key bytes on a failed read and bounds picture
+lookups before touching castle pixels.
+
+The original and patched pointer routines agreed on 517 movements with
+the same speed and bounds. All 17 speed settings scale by the picture
+width. See the [CPU checks and exact build](../../reports/completehd-controls-1080-20261220.json).
+Run `python -B tools/check_completehd_controls_cpu.py --original <retail> --candidate <controls>`
+only with the authenticated local files and Unicorn installed.
+
+On a forced, muted Windows route from slot 0 at camera (0, 9), the
+immediate return from the castle matched the entire previous map on
+both surfaces. The first and fourth redraws retained the last 24 terrain
+rows left of the action bar. The earlier build lost 11,983 pixels there.
+All four borders and all six action buttons passed. Repeating preparation
+reused the executable, patch metadata and probe. This evidence applies
+to the build above. Physical input and promotion remain open.
+
 ## World200 private validation on 2026-12-20
 
 The separate `complete-hd-army-1920x1080-world200-validation` stage starts
@@ -92,7 +136,7 @@ See [World200 implementation and native frontier](WORLD200.md).
 
 ## First 1080p map and consecutive turns on 2026-12-15
 
-The automatic 1080p selection prepares validation build `40283216`.
+These earlier checks used the then-current 1080p validation build `40283216`.
 The [entry and turn checks](../../reports/completehd-entry-footer-1080-20261215.json)
 cover two paths into the same four-player map. The previous build cleared
 the caption before a terrain label was ready. With no pending briefing,

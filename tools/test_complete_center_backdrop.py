@@ -1,0 +1,216 @@
+"""Source-only backdrop execution. All maps and palettes here are synthetic."""
+from pathlib import Path
+import struct
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from src.patcher import battle_hd_complete_backdrop as recipe
+from src.patcher import complete_center_backdrop as hd
+
+try:
+    import unicorn as uc
+    from unicorn import x86_const as x86
+except ImportError:
+    uc = x86 = None
+
+
+def dword(value):
+    return struct.pack("<I", value)
+
+
+def reference(source, target):
+    """Nearest destination RGB index, resolving ties by the lowest index."""
+    colors = [tuple(target[i:i+3]) for i in range(0, 1024, 4)]
+    result = []
+    for i in range(0, 1024, 4):
+        r, g, b = source[i:i+3]
+        fog = ((4*r + 3*g + b) // 16 + 8, (2*r + 5*g + b) // 16 + 12,
+               (2*r + 3*g + 3*b) // 16 + 16)
+        result.append(min(range(256), key=lambda k: sum((a - b)**2 for a, b in zip(colors[k], fog))))
+    return bytes(result)
+
+
+def palette(factor):
+    return bytes(v for i in range(256) for v in (i, factor * i % 256, 255 - i, 0))
+
+
+class Layout(unittest.TestCase):
+    def test_adapter_and_coverage(self):
+        code, labels = hd.emit()
+        self.assertLess(hd.CODE + len(code), hd.LIMIT)
+        self.assertEqual(len(code), len(hd.emit()[0]))
+        self.assertIn("fade", labels)
+        touched = set()
+        for _, changes in hd.backdrop_edits():
+            for va, old, new, purpose in changes:
+                self.assertEqual(len(old), len(new))
+                self.assertNotEqual(old, new)
+                self.assertTrue(purpose)
+                span = set(range(va, va + len(old)))
+                self.assertFalse(touched & span)
+                touched |= span
+        self.assertEqual(sum((r-l+1)*(b-t+1) for l, t, r, b in hd.EXTERIOR),
+                         hd.PIXELS - 640 * 480)
+        self.assertEqual(hd.END - hd.SNAPSHOT, 2 * hd.PIXELS)
+        self.assertTrue(recipe.STAGE.endswith("-haze-validation"))
+        self.assertNotEqual(recipe.parent.CANDIDATE_SHA256, recipe.CANDIDATE_SHA256)
+
+    def test_unrecognized_inputs_rejected(self):
+        with self.assertRaises(ValueError):
+            recipe._install(b"unknown")
+        with self.assertRaises(ValueError):
+            recipe.build_candidate(b"unknown", "1920x1080")
+
+
+@unittest.skipUnless(uc, "Unicorn is required for 32-bit instruction execution")
+class Backdrop(unittest.TestCase):
+    SP, STOP, HEADER, DATA, PALETTE = 0x2020000, 0x2000000, 0x2010000, 0x2100000, 0x2004000
+
+    def initialize(self, delta=0):
+        self.vm = vm = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_32)
+        self.delta = delta
+        vm.mem_map(hd.BASE + delta, (hd.END - hd.BASE + 4095) & ~4095)
+        vm.mem_map(self.STOP, 0x400000)
+        code, self.labels = hd.emit()
+        vm.mem_write(hd.CODE + delta, code)
+        for va in (hd.ENTER_NATIVE, hd.LEAVE_NATIVE, hd.VALID_ACTIVE):
+            vm.mem_write(va + delta, bytes.fromhex("b801000000c3"))
+        vm.mem_write(hd.BLIT + delta, bytes.fromhex("c21000"))
+        vm.mem_write(hd.PUBLISH + delta, b"\xc3")
+        self.blit = []
+        self.published = []
+
+        def observe(vm, address, _size, _):
+            if address == hd.PUBLISH + delta:
+                self.published.append(bytes(vm.mem_read(self.DATA, hd.PIXELS)))
+            else:
+                sp = vm.reg_read(x86.UC_X86_REG_ESP)
+                right, bottom, left, top = struct.unpack("<4I", vm.mem_read(sp + 4, 16))
+                self.assertEqual(vm.reg_read(x86.UC_X86_REG_EAX), self.HEADER)
+                self.assertEqual(vm.reg_read(x86.UC_X86_REG_EDX), hd.PRIMARY + delta)
+                self.assertEqual(vm.reg_read(x86.UC_X86_REG_EBX), left)
+                self.assertEqual(vm.reg_read(x86.UC_X86_REG_ECX), top)
+                self.blit.append((left, top, right, bottom))
+
+        for va in (hd.BLIT, hd.PUBLISH):
+            vm.hook_add(uc.UC_HOOK_CODE, observe, begin=va + delta, end=va + delta)
+        self.source = palette(3)
+        self.original = bytes(range(256)) * (hd.PIXELS // 256)
+        vm.mem_write(self.DATA - 1, b"L" + self.original + b"R")
+        vm.mem_write(self.HEADER, dword(0x04380780) + dword(self.DATA))
+        vm.mem_write(self.HEADER + 0xB8, dword(hd.MEMORY_VTABLE + delta))
+        vm.mem_write(hd.PRIMARY + delta, dword(0x04380780))
+        vm.mem_write(hd.PRIMARY + delta + 0xD4, dword(8))
+        vm.mem_write(hd.PRIMARY + delta + 0xDC, self.source)
+        for va in (hd.PHYSICAL, hd.MAP):
+            vm.mem_write(va + delta, dword(self.HEADER))
+        vm.mem_write(hd.PHYSICAL_PIXELS + delta, dword(self.DATA))
+
+    def call(self, name, callback=0, **kwargs):
+        vm, delta = self.vm, self.delta
+        registers = dict(EAX=0x75, EDX=0x22, ECX=hd.MAP_OWNER + delta, EBX=20,
+                         ESI=7, EDI=self.DATA, EBP=0x4444, ESP=self.SP)
+        registers.update(kwargs)
+        for key, value in registers.items():
+            vm.reg_write(getattr(x86, "UC_X86_REG_" + key), value)
+        vm.mem_write(self.SP, dword(self.STOP) + bytes(8) + dword(callback))
+        stop = hd.FADE + len(hd.FADE_HEAD) + delta if name == "fade" else self.STOP
+        vm.emu_start(self.labels[name] + delta, stop, timeout=15_000_000)
+        self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), stop)
+        registers["ESP"] += -40 if name == "fade" else 4
+        if name in ("enter", "leave"):
+            registers["EAX"] = 1
+        for key, value in registers.items():
+            self.assertEqual(vm.reg_read(getattr(x86, "UC_X86_REG_" + key)), value, key)
+        self.assertEqual(vm.mem_read(self.DATA - 1, 1), b"L")
+        self.assertEqual(vm.mem_read(self.DATA + hd.PIXELS, 1), b"R")
+
+    def test_relocated_castle_and_facility_switch(self):
+        delta = 0x600000
+        self.initialize(delta)
+        vm = self.vm
+        self.call("enter")
+        vm.mem_write(hd.PRIMARY + delta + 0xDC, bytes(1024))
+        for factor in (5, 11, 5):
+            target = palette(factor)
+            vm.mem_write(self.PALETTE, target)
+            before = bytes(vm.mem_read(self.DATA, hd.PIXELS))
+            self.call("fade", EAX=hd.PRIMARY + delta, EDX=self.PALETTE)
+            expected = self.original.translate(reference(self.source, target))
+            self.assertEqual(bytes(vm.mem_read(hd.SHADED + delta, hd.PIXELS)), expected)
+            self.assertEqual(self.blit[-4:], list(hd.EXTERIOR))
+            actual = bytes(vm.mem_read(self.DATA, hd.PIXELS))
+            for y in range(1080):
+                start, end = y * 1920, (y + 1) * 1920
+                row = expected[start:end]
+                if 300 <= y < 780:
+                    row = row[:640] + before[start+640:start+1280] + row[1280:]
+                self.assertEqual(actual[start:end], row, y)
+            self.call("margin")
+            self.assertEqual(bytes(vm.mem_read(self.DATA, hd.PIXELS)), expected)
+        self.call("leave")
+        self.assertEqual(bytes(vm.mem_read(self.DATA, hd.PIXELS)), self.original)
+        self.call("fade", EAX=hd.PRIMARY + delta, EDX=self.PALETTE)
+        self.assertEqual(len(self.blit), 12)
+
+    def test_inactive_or_unrelated_fades_do_not_publish(self):
+        self.initialize()
+        self.call("fade", EAX=hd.PRIMARY, EDX=self.PALETTE)
+        self.call("enter")
+        self.call("fade", EAX=self.HEADER, EDX=self.PALETTE)
+        self.call("fade", EAX=hd.PRIMARY, EDX=0)
+        self.call("fade", EAX=hd.PRIMARY, EDX=self.PALETTE, EBX=0)
+        self.vm.mem_write(hd.VALID_ACTIVE, b"\x31\xc0\xc3")
+        self.call("fade", EAX=hd.PRIMARY, EDX=self.PALETTE)
+        self.assertFalse(self.blit)
+        self.assertEqual(self.vm.mem_read(self.DATA, hd.PIXELS), self.original)
+
+    def test_menu_exit_repaints_only_live_terrain_after_recompose(self):
+        delta = 0x600000
+        self.initialize(delta)
+        vm = self.vm
+        vm.mem_write(hd.PRESENT + delta, b"\xc3")
+        vm.mem_write(hd.RENDERER + delta, dword(hd.MAP_OWNER + delta))
+        calls = []
+
+        def observe(vm, _address, _size, _):
+            names = ("EAX", "EBX", "ECX", "EDX")
+            calls.append(tuple(vm.reg_read(getattr(x86, "UC_X86_REG_" + n)) for n in names))
+
+        vm.hook_add(uc.UC_HOOK_CODE, observe, begin=hd.PRESENT + delta, end=hd.PRESENT + delta)
+        vm.mem_write(hd.RECOMPOSE + delta, b"\xc3")
+        self.call("return", EAX=0)
+        vm.mem_write(hd.RENDERER + delta, dword(0))
+        self.call("return", EAX=1)
+        vm.mem_write(hd.RENDERER + delta, dword(hd.MAP_OWNER + delta))
+        for field in (hd.PHASE, hd.ACTIVE):
+            vm.mem_write(field + delta, dword(1))
+            self.call("return", EAX=1)
+            vm.mem_write(field + delta, dword(0))
+        self.assertFalse(calls)
+        self.call("return", EAX=1)
+        self.assertEqual(calls, [(32, 1040, 1695, 1063)])
+        self.assertEqual(vm.mem_read(self.DATA, hd.PIXELS), self.original)
+
+    def test_menu_callback_owner_and_flags(self):
+        self.initialize()
+        expected = self.original.translate(reference(self.source, self.source))
+        self.call("menu", 0)
+        self.assertTrue(self.vm.reg_read(x86.UC_X86_REG_EFLAGS) & 64)
+        self.call("menu", 0x400000)
+        self.assertFalse(self.vm.reg_read(x86.UC_X86_REG_EFLAGS) & 64)
+        self.call("menu", hd.ACTIONS[0], ECX=0)
+        self.assertFalse(self.published)
+        for action in hd.ACTIONS:
+            self.call("menu", action)
+            self.assertFalse(self.vm.reg_read(x86.UC_X86_REG_EFLAGS) & 64)
+            self.assertEqual(self.vm.mem_read(self.DATA, hd.PIXELS), self.original)
+        self.assertEqual(len(self.published), 3)
+        for published in self.published:
+            self.assertEqual(published, expected)
+
+
+if __name__ == "__main__":
+    unittest.main()
