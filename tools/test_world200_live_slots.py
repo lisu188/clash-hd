@@ -449,9 +449,9 @@ class LiveSlotTests(unittest.TestCase):
         self.assertEqual(tuple(item.read_bytes() for item in (binary, fac, marker)), saved)
 
     def test_disk_reserve_and_interrupted_publication_protect_existing_saves(self):
-        usage = SimpleNamespace(total=100_000_000, free=11_000_000)
+        usage = SimpleNamespace(total=10**12, free=slots.MARGIN + 1000)
         with patch.object(slots.shutil, "disk_usage", return_value=usage):
-            with self.assertRaisesRegex(ValueError, "reserve"):
+            with self.assertRaisesRegex(ValueError, "free disk space"):
                 self.stage()
         self.assertEqual(list(self.directory.iterdir()), [])
         self.stage(replace(self.legacy, seed=4))
@@ -460,7 +460,7 @@ class LiveSlotTests(unittest.TestCase):
         saves.save_atomic(target, self.legacy)
         original = target.read_bytes()
         with patch.object(slots.shutil, "disk_usage", return_value=usage):
-            with self.assertRaisesRegex(ValueError, "reserve"):
+            with self.assertRaisesRegex(ValueError, "free disk space"):
                 slots.collect_slots(self.directory, self.saves)
         with patch.object(saves.os, "replace", side_effect=OSError("interrupted")):
             with self.assertRaisesRegex(ValueError, "interrupted"):

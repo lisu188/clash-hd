@@ -202,7 +202,46 @@ class SkirmishDialog:
         return self.result
 
 
+def ask_choice(root, title: str, text: str, buttons) -> str:
+    """Ask with named buttons, visible above other programs. Closing the window means the last one."""
+    if root.state() == "iconic":
+        root.deiconify()
+    scale = float(root.tk.call("tk", "scaling")) / (96 / 72)
+    gap, answer = round(10 * scale), [buttons[-1][0]]
+    top = tk.Toplevel(root)
+    top.withdraw()
+    top.title(title)
+    top.resizable(False, False)
+    body = ttk.Frame(top, padding=gap * 2)
+    body.pack(fill="both", expand=True)
+    ttk.Label(body, text=text, wraplength=round(360 * scale), justify="left").pack(anchor="w", pady=(0, gap * 2))
+    row = ttk.Frame(body)
+    row.pack(anchor="e")
+
+    def choose(key):
+        answer[0] = key
+        top.destroy()
+
+    for key, label in buttons:
+        button = ttk.Button(row, text=label, command=lambda key=key: choose(key))
+        button.pack(side="left", padx=(gap, 0))
+        button.bind("<Return>", lambda _event, key=key: choose(key))
+        if key == buttons[0][0]:
+            button.focus_set()
+    top.bind("<Escape>", lambda _event: top.destroy())
+    top.update_idletasks()
+    top.geometry(f"+{root.winfo_rootx() + gap * 6}+{root.winfo_rooty() + gap * 6}")
+    top.attributes("-topmost", True)
+    top.deiconify()
+    top.grab_set()
+    root.wait_window(top)
+    return answer[0]
+
+
 class LauncherApp:
+    # Asked once per launcher start, whichever experimental build comes first.
+    experimental_warned = False
+
     def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_stage: str | None = None,
                  initial_resolution: str | None = None) -> None:
         self.settings = settings_mod.load_settings()
@@ -221,7 +260,6 @@ class LauncherApp:
         self.root = root
         self.options = presets.hd_options(self.manifest) if self.automatic else presets.load_options(self.manifest, initial_profile)
         self.environment: core.EnvironmentReport | None = None
-        self.experimental_warned = False
 
         self._busy = False
         self._close_requested = False
@@ -541,7 +579,7 @@ class LauncherApp:
             "running_processes": (
                 "none"
                 if report["running_processes"]["passed"]
-                else f"{len(report['running_processes']['matches'])} found"
+                else ", ".join(sorted({str(row.get("image_name")) for row in report["running_processes"]["matches"]}))
             ),
         }
         for key, label in self.env_labels.items():
@@ -557,8 +595,8 @@ class LauncherApp:
                 status = "Choose a complete GOG installation. See Diagnostics."
             elif not self.environment.candidates_root.passed:
                 status = "Candidate folder check failed. See Diagnostics."
-            elif not self.environment.running_processes.passed:
-                status = "Game or debugger detected. Close it before preparing a candidate."
+            elif core.running_games(self.environment.running_processes):
+                status = "Clash is running: " + ", ".join(core.running_games(self.environment.running_processes)) + "."
             elif not self.environment.wrapper_dll.passed:
                 status = "DirectDraw wrapper missing. Create HD exe is still available."
             else:
@@ -638,7 +676,6 @@ class LauncherApp:
     def refresh_display_plan(self, *_args) -> None:
         if not hasattr(self, "display_label"):
             return
-        self.experimental_warned = False
         if hasattr(self, "custom_row"):
             if self.resolution_var.get() == "custom":
                 self.custom_row.grid()
@@ -766,6 +803,47 @@ class LauncherApp:
         else:
             self.refresh_display_plan()
 
+    def _accept_experimental(self, warning: str) -> bool:
+        if not self.experimental_warned:
+            if not messagebox.askokcancel("Experimental build", warning):
+                self.log("Cancelled the experimental build.")
+                return False
+            self.experimental_warned = True
+        return True
+
+    def _may_continue(self, exe: Path | None, *, play: bool) -> bool:
+        """Name a running game and offer to look again.
+
+        Only a running copy of the same file stands in the way, because its
+        files cannot be replaced. Any other game leaves the choice to the player.
+        """
+        while True:
+            busy = exe is not None and core.in_use(exe)
+            games = core.running_games(self.environment.running_processes) if play else []
+            if busy:
+                text, more = f"{exe.name} is still running. Close this game, then choose Check again.", ()
+            elif games:
+                text = ("Clash is already running: " + ", ".join(games) + ".\n\nClose it and choose Check again. "
+                        "Two games at the same time share the mouse and the sound.")
+                more = (("go", "Start anyway"),)
+            else:
+                return True
+            answer = ask_choice(self.root, "Clash is already running", text,
+                                (("again", "Check again"), *more, ("cancel", "Cancel")))
+            if answer != "again":
+                return answer == "go"
+            self.refresh_environment()
+
+    def _ready_to_start(self) -> bool:
+        """Start only from the front. Windows then lets the game window come to the front too.
+
+        A preparation takes seconds or minutes, and the player may use another
+        program meanwhile. A game that opens behind it would not get the mouse.
+        """
+        return core.launcher_in_front() or ask_choice(
+            self.root, "Clash HD is ready", "The game is ready. Start it now?",
+            (("go", "Start the game"), ("cancel", "Cancel"))) == "go"
+
     def on_prepare(self) -> None:
         if getattr(self, "_busy", False):
             return
@@ -775,12 +853,11 @@ class LauncherApp:
             self.refresh_environment()
             if not self.environment.ready_to_patch:
                 raise core.LauncherError("Check the GOG installation and candidate folder in Diagnostics before preparing HD.")
-            if not self.environment.running_processes.passed:
-                raise core.LauncherError("Close the game or debugger before preparing a candidate.")
             plan = self._selected_plan()
+            if not self._may_continue(plan.candidate_exe, play=False):
+                return
             info = presets.resolution_info(plan.resolution, renderer=plan.renderer, stage=plan.stage, manifest=self.manifest)
-            if info["status"] == "experimental" and not messagebox.askokcancel(
-                    "Experimental candidate", "Create this experimental HD executable? This action will not start the game."):
+            if info["status"] == "experimental" and not self._accept_experimental(EXPERIMENTAL_WARNING):
                 return
             deployment = self._prepare_deployment(plan, for_play=False)
             if self._close_requested:
@@ -831,10 +908,8 @@ class LauncherApp:
         self._set_action_state()
         try:
             self.refresh_environment()
-            if play and not messagebox.askokcancel("Experimental build", large_world.WARNING + " Continue?"):
-                return
-            if play and not self.environment.running_processes.passed and not messagebox.askokcancel(
-                    "Game already running", "A Clash95 or CDB process is already running. Continue anyway?"):
+            if play and not (self._accept_experimental(large_world.WARNING + " Continue?")
+                             and self._may_continue(None, play=True)):
                 return
             self.status_label.configure(text=f"Preparing 200 × 200 skirmish, seed {request.seed}…")
             session = self._with_progress(lambda log: large_world.prepare(request, play=play, progress=log))
@@ -844,6 +919,10 @@ class LauncherApp:
                 return
             if not play:
                 self.status_label.configure(text=f"Prepared seed {request.seed}. No game was launched.")
+                return
+            if not self._ready_to_start():
+                session.finish()
+                self.status_label.configure(text="The game was not started.")
                 return
             session.started()
             process = core.launch_game(session.plan, confirmed=True)
@@ -914,22 +993,13 @@ class LauncherApp:
             warning = EXPERIMENTAL_WARNING
             if not self.automatic and self.profile_var.get() != "classic":
                 warning = self._backend().WARNING + " Continue?"
-            if not messagebox.askokcancel("Experimental build", warning):
-                self.log("Cancelled experimental launch.")
+            if not self._accept_experimental(warning):
                 return
-            self.experimental_warned = True
-
-        if not self.environment.running_processes.passed:
-            if not messagebox.askokcancel(
-                "Game already running",
-                "A Clash95 or CDB process is already running. Starting a second "
-                "instance is usually a mistake. Continue anyway?",
-            ):
-                self.log("Cancelled: game process already running.")
-                return
-
         if plan is None:
             plan = self._selected_plan()
+        if not self._may_continue(plan.candidate_exe, play=True):
+            self.log("Cancelled because a game is running.")
+            return
         self.log(f"Stage: {plan.stage}")
         self.log(f"Resolution: {plan.resolution}  Scaling: {plan.scaling_mode}")
         deploy = self._prepare_deployment(plan, for_play=True)
@@ -941,6 +1011,9 @@ class LauncherApp:
             self.log("Launch blocked: wrapper ddraw.dll missing in C:\\Clash.")
             return
 
+        if not self._ready_to_start():
+            self.status_label.configure(text="The game was not started.")
+            return
         process = core.launch_game(plan, confirmed=True)
         self.status_label.configure(text=f"Started Clash HD at {plan.resolution}.")
         self.log(f"Launched PID {process.pid}: {plan.candidate_exe}")

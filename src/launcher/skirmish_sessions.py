@@ -37,19 +37,7 @@ _FOLDER = re.compile(r"seed-[0-9]{1,10}-[a-z0-9_]{8}")
 _RUN = re.compile(r"[0-9a-f]{12}")
 
 
-def in_use(exe: Path) -> bool:
-    """Whether the game in a private folder still runs.
-
-    The system does not let anybody write to the file of a running program.
-    Opening it changes neither the file nor its date.
-    """
-    try:
-        with exe.open("r+b"):
-            return False
-    except FileNotFoundError:
-        return False
-    except OSError:
-        return True
+in_use = core.in_use
 
 
 def _write(folder: Path, record: dict) -> None:

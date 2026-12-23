@@ -186,6 +186,27 @@ def find_running_clash(
     ]
 
 
+def in_use(exe: Path) -> bool:
+    """Whether the game with this file still runs.
+
+    The system does not let anybody write to the file of a running program.
+    Opening it changes neither the file nor its date.
+    """
+    try:
+        with exe.open("r+b"):
+            return False
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+
+
+def running_games(check: CheckResult) -> list[str]:
+    """File names of running games. A debugger or a failed listing is no game."""
+    names = [] if check.passed else [str(row.get("image_name", "")) for row in check.detail["matches"]]
+    return sorted({name for name in names if name.lower().startswith(PROCESS_PREFIXES)})
+
+
 def pid_alive(pid: int) -> bool:
     rows, returncode, _error = process_hygiene_guard.process_snapshot_rows()
     if returncode != 0:

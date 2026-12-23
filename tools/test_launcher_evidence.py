@@ -155,7 +155,7 @@ class ResolutionEvidenceTests(unittest.TestCase):
             app._play_sequence()
             app.on_prepare()
             self.assertEqual([x.args[0] for x in confirm.call_args_list],
-                             ["Experimental build", "Experimental candidate"])
+                             ["Experimental build", "Experimental build"])
             app._prepare_deployment.assert_not_called()
             launch.assert_not_called()
 

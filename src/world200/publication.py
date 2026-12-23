@@ -10,6 +10,8 @@ import stat
 from . import candidate
 
 OUTPUT = Path("C:/ClashTests")
+# Space that stays free on the drive, whatever its size.
+RESERVE = 1024**3
 REPOSITORY = Path(__file__).resolve().parents[2]
 
 
@@ -42,9 +44,10 @@ def reserve(directory: Path, required: int) -> None:
     path = directory
     while not path.exists() and path.parent != path:
         path = path.parent
-    usage = shutil.disk_usage(path)
-    if (usage.free - required) * 10 <= usage.total:
-        raise ValueError("insufficient free space to retain more than 10% free after World200 preparation")
+    free = shutil.disk_usage(path).free
+    if free - required < RESERVE:
+        raise ValueError(f"Not enough free space on {path.anchor}. This step needs {required / 1024**3:.2f} GB and "
+                         f"{RESERVE / 1024**3:.0f} GB must stay free, but only {free / 1024**3:.2f} GB are free.")
 
 
 def _publish_file(path: Path, data: bytes) -> None:

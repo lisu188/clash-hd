@@ -28,6 +28,7 @@ from .persistence import (ARMY_BASE, ARMY_STRIDE, MAX_FAC_BYTES, MAX_FILE_BYTES,
                           SaveSnapshot, decode_save, encode_save, native_route_summary,
                           save_atomic, validate_snapshot)
 
+MARGIN = 64 * 1024**2
 _RETAIL_SAVE = Path(r"C:\Clash\save") if os.name == "nt" else None
 _BASELINE = ".world200.session"
 _MAGIC = b"W200SL01"
@@ -194,9 +195,10 @@ def _identity(info: os.stat_result) -> tuple:
 
 
 def _reserve(directory: Path, size: int) -> None:
-    usage = shutil.disk_usage(directory)
-    if (usage.free - size - 65536) * 10 <= usage.total:
-        raise ValueError("World200 save would violate the greater-than-10-percent disk reserve")
+    # Preparation keeps a much larger reserve before the game starts. A turn
+    # that the player has already saved must also fit on a nearly full drive.
+    if shutil.disk_usage(directory).free - size < MARGIN:
+        raise ValueError("not enough free disk space for this save")
 
 
 def _files(directory: Path, slot: int) -> tuple[Path, Path, Path]:

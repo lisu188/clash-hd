@@ -106,13 +106,15 @@ class LauncherInteractionTests(unittest.TestCase):
         self.backend.deploy_runtime_files.return_value = {'wrapper': 'copied'}
         self.app._backend = Mock(return_value=self.backend)
         self.app._selected_plan = Mock(return_value=SimpleNamespace(renderer='framed', resolution='1280x720',
-                                                              stage=framed.STAGE, clash_dir=Path('fixture')))
+                                                              stage=framed.STAGE, clash_dir=Path('fixture'),
+                                                              candidate_exe=Path('fixture/clash95_hd_1280x720.exe')))
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         self.confirm = self.stack.enter_context(patch.object(gui.messagebox, 'askokcancel', return_value=True))
         self.error = self.stack.enter_context(patch.object(gui.messagebox, 'showerror'))
         self.launch = self.stack.enter_context(patch.object(core, 'launch_game'))
         self.installation = self.stack.enter_context(patch.object(core, 'require_installation'))
+        self.stack.enter_context(patch.object(core, 'launcher_in_front', return_value=True))
 
     def test_create_hd_exe_uses_existing_backend_without_launching(self):
         self.app.on_prepare()
@@ -191,12 +193,75 @@ class LauncherInteractionTests(unittest.TestCase):
         self.error.assert_called_once()
         self.launch.assert_not_called()
 
-    def test_preparation_refuses_running_game_or_unknown_snapshot(self):
-        self.app.environment.running_processes.passed = False
+    def running(self, *names):
+        self.app.root = Mock()
+        self.app.environment.running_processes = core.CheckResult(
+            'running_processes', False, {'matches': [{'image_name': name, 'pid': '1'} for name in names]})
+
+    def test_running_game_stops_only_the_replacement_of_its_own_files(self):
+        self.running('clash95_hd_1280x720.exe', 'cdb.exe', '<snapshot-error>')
+        build = self.backend.ensure_candidate
+        with patch.object(gui, 'ask_choice') as ask, patch.object(core, 'in_use', return_value=False) as used:
+            self.app.on_prepare()
+            ask.assert_not_called()
+            self.assertEqual(build.call_count, 1)
+            used.side_effect, ask.side_effect = [True, True, False], ['again', 'again']
+            self.app.on_prepare()
+            self.assertEqual((build.call_count, ask.call_count), (2, 2))
+            self.assertIn('clash95_hd_1280x720.exe is still running', ask.call_args.args[2])
+            self.assertEqual([key for key, _ in ask.call_args.args[3]], ['again', 'cancel'])
+            used.side_effect, used.return_value, ask.side_effect = None, True, ['cancel']
+            self.app.on_prepare()
+            self.assertEqual(build.call_count, 2)
+        self.launch.assert_not_called()
+        self.error.assert_not_called()
+
+    def test_another_running_game_is_named_and_a_debugger_is_not_a_game(self):
+        with patch.object(gui, 'ask_choice') as ask:
+            self.running('cdb.exe', '<snapshot-error>')
+            self.assertTrue(self.app._may_continue(None, play=True))
+            ask.assert_not_called()
+            self.running('CLASH95.EXE', 'cdb.exe')
+            ask.side_effect = ['again', 'go', 'cancel']
+            self.assertTrue(self.app._may_continue(None, play=True))
+            self.assertEqual(self.app.refresh_environment.call_count, 1)
+            self.assertIn('running: CLASH95.EXE.', ask.call_args.args[2])
+            self.assertFalse(self.app._may_continue(None, play=True))
+
+    def test_experimental_question_comes_once_per_launcher_start(self):
+        import large_world
+        self.app.root = Mock()
+        self.confirm.side_effect = [False, True]
         self.app.on_prepare()
         self.backend.ensure_candidate.assert_not_called()
-        self.error.assert_called_once()
-        self.launch.assert_not_called()
+        self.app.on_prepare()
+        self.app.on_prepare()
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare:
+            dialog.return_value.show.return_value = SimpleNamespace(seed=1), True
+            prepare.return_value.collect.return_value = large_world.live_slots.Collection()
+            self.launch.return_value.wait.return_value = 0
+            self.app.on_skirmish()
+        self.launch.assert_called_once()
+        self.assertEqual(self.confirm.call_count, 2)
+        self.assertEqual(self.backend.ensure_candidate.call_count, 2)
+
+    def test_game_starts_only_from_the_front_or_after_a_click(self):
+        import large_world
+        self.app.root = Mock()
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare, \
+                patch.object(core, 'launcher_in_front', return_value=False), \
+                patch.object(gui, 'ask_choice', side_effect=['cancel', 'go']) as ask:
+            session = prepare.return_value
+            session.collect.return_value = large_world.live_slots.Collection()
+            self.launch.return_value.wait.return_value = 0
+            dialog.return_value.show.return_value = SimpleNamespace(seed=1), True
+            self.app.on_skirmish()
+            self.launch.assert_not_called()
+            session.started.assert_not_called()
+            session.finish.assert_called_once_with()
+            self.app.on_skirmish()
+            self.launch.assert_called_once_with(session.plan, confirmed=True)
+            self.assertEqual([call.args[1] for call in ask.call_args_list], ['Clash HD is ready'] * 2)
 
     def test_missing_wrapper_is_reported_after_preparation_without_launch(self):
         self.backend.deploy_runtime_files.return_value = {'wrapper': 'missing'}
@@ -437,7 +502,7 @@ class LauncherWidgetTests(unittest.TestCase):
         release = threading.Event()
         started = threading.Event()
         plan = SimpleNamespace(renderer='classic', resolution='800x600', stage='test', scaling_mode='integer',
-                               clash_dir=self.directory)
+                               clash_dir=self.directory, candidate_exe=self.directory / 'clash95_none.exe')
         backend = Mock()
         def prepare(*args, **kwargs):
             started.set()
@@ -586,6 +651,24 @@ class LauncherWidgetTests(unittest.TestCase):
                 self.assertFalse(play)
                 self.assertEqual(request.seed, 0)
                 self.assertIsNone(request.resume_save)
+
+    def test_choice_window_returns_the_named_button_and_closing_means_the_last_one(self):
+        buttons = (('again', 'Check again'), ('go', 'Start anyway'), ('cancel', 'Cancel'))
+        for dpi in (96, 192):
+            self.create_app(dpi)
+            for label, expected in (('Check again', 'again'), ('Start anyway', 'go'), (None, 'cancel')):
+                def press():
+                    top = next(child for child in self.root.winfo_children() if child.winfo_class() == 'Toplevel')
+                    self.root.update_idletasks()
+                    self.assert_visible_bounds(top)
+                    row = top.winfo_children()[0].winfo_children()[1].winfo_children()
+                    self.assertEqual([button.cget('text') for button in row], [text for _, text in buttons])
+                    if label is None:
+                        top.destroy()
+                    else:
+                        row[[text for _, text in buttons].index(label)].invoke()
+                self.root.after(100, press)
+                self.assertEqual(gui.ask_choice(self.root, 'Clash is already running', 'Clash is running. ' * 12, buttons), expected)
 
     def test_minimum_size_and_high_dpi_keep_controls_inside_tabs(self):
         for dpi in (96, 144, 192):

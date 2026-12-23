@@ -48,10 +48,12 @@ class SourceBoundary(unittest.TestCase):
                      publication.REPOSITORY / "run", Path("C:/Clash/world200")):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 publication.checked_directory(path)
-        disk = type("Disk", (), dict(total=1000, free=115))()
+        # A large drive with 1 GiB and 14 bytes left. Its size does not matter.
+        self.assertGreaterEqual(publication.RESERVE, 1024**3)
+        disk = type("Disk", (), dict(total=1024**5, free=publication.RESERVE + 14))()
         with patch.object(publication.shutil, "disk_usage", return_value=disk):
             publication.reserve(Path.cwd(), 14)
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, "Not enough free space"):
                 publication.reserve(Path.cwd(), 15)
 
 
