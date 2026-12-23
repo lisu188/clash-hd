@@ -78,35 +78,34 @@ army handoff and placement bounds.
 
 ## Repaired 1080p parent on 23 December 2026
 
-The runs in this section started from `2735900f`. Seed 13 gives `308d33971852`
-on the present parent `a694dd9b`. Its entry, pan, minimap, castle, Keep, save
-dialog and three-turn routes passed on 23 December 2026. The scout, return and
-battle routes still have to be repeated on it.
-
+New images start from `a694dd9b`, the build that the 1080p launcher selects.
 The images inherit the relative mouse, the frames around the castle panels and the
 repairs for clicked castles and for the way out of a Keep. The first
 `543240de` parent had neither the mouse repair nor the frames.
 
-Seed 13 gives `d728ff82391a` for a new game and `67bd3ab61409` for a resumed
+Seed 13 gives `308d33971852` for a new game and `bc804468b986` for a resumed
 one. The runs used the private desktop, x86 CDB, the non-presenting DirectDraw
 proxy and debugger-supplied input described below.
 
 | Candidate and run | Options | Observation |
 | --- | --- | --- |
-| `d728ff82391a/entry01` | none | Day one with the camera at (29,22). |
-| `d728ff82391a/pan01` | `--pan` | Camera origins (85,92) and (171,184), as on the first parent. |
-| `d728ff82391a/navigate01` | `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
-| `d728ff82391a/castle-reveal01` | `--castle --reveal` | The map click handler opened the castle on its own 640x480 canvas. The partial last row came back unchanged on both surfaces, 39,936 pixels each. |
-| `d728ff82391a/keep-reveal01` | `--castle --keep --reveal` | The same click with a borrowed Keep kind opened the small window on the map. The return restored the frame, the buttons and the last row. |
-| `d728ff82391a/slots01` | `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
-| `d728ff82391a/turns01` | `--turns 3` | Three computer turns. |
-| `d728ff82391a/scout01` | `--scout --turns 18 --save-slot 3` | Under normal fog, 36 orders took the scout from (43,32) to (113,104) on day 19. |
-| `67bd3ab61409/home01` | `--return-home --turns 3 --save-slot 5` with that save | Issued and continued the order to (43,32). |
-| `67bd3ab61409/battle01` | `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save from the first parent and generator v2. The computer attacked, the human side retreated from the field battle and the map came back. |
+| `308d33971852/entry01` | none | Day one with the camera at (29,22). |
+| `308d33971852/pan01` | `--pan` | Camera origins (85,92) and (171,184), as on the first parent. |
+| `308d33971852/navigate01` | `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
+| `308d33971852/castle-reveal01` | `--castle --reveal` | The map click handler opened the castle on its own 640x480 canvas. The partial last row came back unchanged on both surfaces, 39,936 pixels each. |
+| `308d33971852/keep-reveal01` | `--castle --keep --reveal` | The same click with a borrowed Keep kind opened the small window in the middle of the map. The return restored the frame, the buttons and the last row. |
+| `308d33971852/slots01` | `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
+| `308d33971852/turns01` | `--turns 3` | Three computer turns. |
+| `308d33971852/scout01` | `--scout --turns 18 --save-slot 3` | Under normal fog, 36 orders took the scout from (43,32) to (113,104) on day 19. |
+| `bc804468b986/home01` | `--return-home --turns 3 --save-slot 5` with that save | Issued and continued the order to (43,32). |
+| `bc804468b986/battle01` | `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save from the first parent and generator v2. The computer attacked, the human side retreated from the field battle and the map came back. |
 
-The [run record](../../reports/world200-keep-return-20261223.json) lists the
-digests and the pixel counts. An [earlier record](../../reports/world200-repaired-parent-20261223.json)
-covers the same routes except the Keep on `d803d70d`. All map back surfaces match the four
+The [run record](../../reports/world200-map-menu-20261223.json) lists the
+digests and the pixel counts. Earlier records cover the same routes on
+[`2735900f`](../../reports/world200-keep-return-20261223.json) and, except the Keep, on
+[`d803d70d`](../../reports/world200-repaired-parent-20261223.json).
+The audit also subtracts the back surface from the screen after every closed
+window, and nothing but the pointer may remain. All map back surfaces match the four
 frame bands, the footer and the six action buttons. The primary differs only
 below the software cursor and in the footer of an order preview.
 
