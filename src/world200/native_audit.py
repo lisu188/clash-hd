@@ -19,7 +19,9 @@ from src.patcher.pe_extension import ORIGINAL_SHA256, inspect_pe
 
 
 SCHEMA = "clash95_world200_native_inventory_v1"
-CAPSTONE_VERSION = "5.0.6"
+CAPSTONE_VERSION = "5.0.9"
+# The 5.0.9 wheel still identifies its Python API as 5.0.7.
+CAPSTONE_BINDING = "5.0.7"
 GAME_DATA_GLOBAL = 0x5202E4
 
 # Exact values worth reviewing. These are deliberately not replacement rules.
@@ -117,15 +119,26 @@ def authenticate_original(raw: bytes) -> str:
 
 
 def _decoder():
+    from importlib.metadata import PackageNotFoundError, distribution
+    from pathlib import Path
+
     try:
         import capstone
-    except ImportError as error:
+        installed = distribution("capstone")
+    except (ImportError, PackageNotFoundError) as error:
         raise RuntimeError(
-            "Native inventory requires task-local capstone==5.0.6; "
-            "install tools/requirements-world200-audit.txt in an isolated environment."
+            f"Native inventory requires task-local capstone=={CAPSTONE_VERSION}. "
+            "Install tools/requirements-world200-audit.txt in an isolated environment."
         ) from error
-    if capstone.__version__ != CAPSTONE_VERSION:
-        raise RuntimeError(f"Expected capstone=={CAPSTONE_VERSION}, found {capstone.__version__}")
+    if installed.version != CAPSTONE_VERSION or capstone.__version__ != CAPSTONE_BINDING:
+        raise RuntimeError(
+            f"Expected capstone=={CAPSTONE_VERSION} with bindings {CAPSTONE_BINDING}, "
+            f"found {installed.version} with bindings {capstone.__version__}"
+        )
+    # A different installation earlier on sys.path must not borrow this pin.
+    module = installed.locate_file("capstone/__init__.py")
+    if Path(capstone.__file__).resolve() != Path(module).resolve():
+        raise RuntimeError("Capstone module and distribution come from different installations")
     decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     decoder.detail = True
     decoder.skipdata = True
@@ -249,6 +262,7 @@ def audit_original(raw: bytes, *, include_sites: bool = False) -> dict:
     result = {
         "schema": SCHEMA, "status": "inventory_only",
         "original_sha256": digest, "decoder": f"capstone-{CAPSTONE_VERSION}-x86-32",
+        "decoder_binding": CAPSTONE_BINDING,
         "decoded_instruction_records": decoded, "undecodable_bytes": skipped,
         "sections": coverage, "instruction_match_counts": dict(sorted(counts.items())),
         "operand_match_counts": dict(sorted(kinds.items())),

@@ -130,7 +130,9 @@ class WidgetLauncherTests(unittest.TestCase):
         self.assertFalse(self.plan.candidates_root.exists())
 
     def test_prepare_remains_nonexecuting_and_play_requires_both_flags(self):
-        with patch.object(run,"build_plan",return_value=self.plan), \
+        from launcher_gog_fixture import installation
+        with installation(self.game, self.original), \
+             patch.object(run,"build_plan",return_value=self.plan), \
              patch.object(core,"launch_game",side_effect=AssertionError("no process")), \
              redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
             self.assertEqual(run.main(["--profile","modalwidgets","--launch"]),2)

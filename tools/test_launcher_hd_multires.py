@@ -445,5 +445,29 @@ class PreparedBackdropTests(PreparedEntryFooterTests):
         self.assertEqual(self.build.call_count, 1)
 
 
+class PreparedTrimTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_trim as module
+    metadata_hash = multires.TRIM_METADATA_SHA256
+
+    def test_backdrop_bundle_remains_separate(self):
+        older = PreparedBackdropTests.module
+        self.assertNotEqual(self.metadata_hash, PreparedBackdropTests.metadata_hash)
+        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
+        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
+        self.assertEqual(self.build.call_count, 1)
+
+
+class PreparedCastleClickTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_castle_click as module
+    metadata_hash = multires.CASTLE_CLICK_METADATA_SHA256
+
+    def test_framed_bundle_remains_separate(self):
+        older = PreparedTrimTests.module
+        self.assertNotEqual(self.metadata_hash, PreparedTrimTests.metadata_hash)
+        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
+        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
+        self.assertEqual(self.build.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

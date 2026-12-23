@@ -1,0 +1,199 @@
+{
+  "schema": "completehd_narrow_battle_diagnostic_v1",
+  "date": "2026-12-20",
+  "identity": {
+    "cell_id": "completehd/1920x1080",
+    "profile": "completehd",
+    "resolution": "1920x1080",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation",
+    "recipe_revision": "complete_hd_tactical_entry_footer_1080_v1",
+    "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "candidate_sha256": "402832165b99b67caa7af0dc1cdd1790ce696fa35076a78922b9676ddbfc49c2",
+    "probe_sha256": "6d5ac9ba1bdd1ae228ada832ac5418136c2c9d8d79bf8dbe043adf3f83aec99a",
+    "source_closure_sha256": "e1459a2cde2e99130a67eb693eef7e26e24dc952886afa8bee9bb73245a3ada0",
+    "launcher_manifest_sha256": "dc8d4399de7aa08f3f1f3888ce683370c44913fffe5174a708bed69a579f7583"
+  },
+  "source_commit": "2df5f0d8f32eadb337a95b145edbf43b3370d972",
+  "environment": "hidden_cdb_host",
+  "input": "forced debugger route, no OS input",
+  "proxy": "memory only, presentation disabled",
+  "proxy_sha256": "9d280d2f67c6ad531fd427a004123a27d20ee7f19e08273fd9c0cbac953c8ade",
+  "controls": {
+    "audio_disabled": true,
+    "unchanged_live_and_private_saves": true,
+    "loaded_image_checks_per_run": 19671,
+    "process_cleanup_verified": true
+  },
+  "scan": {
+    "method": "Run the original and the HD x86 geometry calculation in isolation on each local battlefield resource.",
+    "members": 109,
+    "mismatched_results": 0,
+    "columns_16": 106,
+    "columns_14": [
+      "HPT0",
+      "HPD0"
+    ],
+    "columns_0": [
+      "VGB1"
+    ],
+    "empty_board_played": false
+  },
+  "terrain_selection": {
+    "HPT0": "The debugger selected the terrain at tile (6,78) and variant zero for a forced encounter.",
+    "HPD0": "Starting with the same HPT0 selection, the debugger changed one character in the in-memory resource name and checked the loaded board against the original HPD0 member."
+  },
+  "diagnostic_producer_sha256": {
+    "HPT0": "c945648d54515c5e044cdbf045b83f1577276dbec1ba01eb95e915756d0be5e7",
+    "HPD0": "bedccd0baac2b1a8b0a15e7657fd5c5d72acd3ea34015092964fc879b579987c"
+  },
+  "runs": [
+    {
+      "board": "HPT0",
+      "route": "return",
+      "local_result_sha256": "a561b260a732125792667ef1dca705d81348ba451fdbc3fff4e8853c443fe408",
+      "command_file_sha256": "3d9cb64fa9b8a4481d55abf42852bd8541efa701bbcbcc4c52c2ad504eec80b8",
+      "log_sha256": "f1f3d5e2b7d5a00e1cf8cff0875fee8f44ec773cfd2c54bf2a1ff15f52969753",
+      "surfaces": 8,
+      "private_file_count": 22,
+      "live_file_count": 23,
+      "markers_in_order": 15
+    },
+    {
+      "board": "HPT0",
+      "route": "ai",
+      "local_result_sha256": "131fe578f2056c19bf1b31fd0e293b345cbf924a1ab0b2fde37705a93fe8a0a6",
+      "command_file_sha256": "ebbbd2c5a6d1a01a510eaab2ffb76c9cc3a465be43b266bdc309bf486fb25557",
+      "log_sha256": "60e98f3af4a4160b26ff1a35ee8e55ad6c59d24ea43ca928a5485eeeae8d548f",
+      "surfaces": 4,
+      "private_file_count": 22,
+      "live_file_count": 23,
+      "markers_in_order": 13,
+      "ai_turn_players": [
+        0,
+        1
+      ],
+      "remaining_groups": [
+        0,
+        1
+      ],
+      "next_player": [
+        0,
+        1
+      ],
+      "day": [
+        1,
+        1
+      ]
+    },
+    {
+      "board": "HPD0",
+      "route": "return",
+      "local_result_sha256": "ec230a3d51b5102ed8600318b5a36e4fe08c53009a12c20539e3df8aa01fdc5c",
+      "command_file_sha256": "96b2133d0c959b0865b71f54658768eed9e4b3ab0bb2af02e3a31b5ca5ad450a",
+      "log_sha256": "5654c6c48111d43fc290507f0d640a968c84158726af47d94a1b3beaba8cc0f8",
+      "surfaces": 8,
+      "private_file_count": 22,
+      "live_file_count": 23,
+      "markers_in_order": 15
+    },
+    {
+      "board": "HPD0",
+      "route": "ai",
+      "local_result_sha256": "5bfa5ad8315d11924564154647c5e74011a05a56105df5e8f5257ff3afa088d7",
+      "command_file_sha256": "7109edf18f1802754db8bdb5661ca6a7852a3e191d85c04135f8f761b35c4f25",
+      "log_sha256": "fbaf3e821b5d400fa27f3394574bdc864d4c84f89e9f03e274d87945e2922b2e",
+      "surfaces": 4,
+      "private_file_count": 22,
+      "live_file_count": 23,
+      "markers_in_order": 13,
+      "ai_turn_players": [
+        0,
+        1,
+        0
+      ],
+      "remaining_groups": [
+        0,
+        1
+      ],
+      "next_player": [
+        0,
+        1
+      ],
+      "day": [
+        1,
+        1
+      ]
+    }
+  ],
+  "measurements": {
+    "size_tiles": [
+      14,
+      7
+    ],
+    "bounds_inclusive": [
+      448,
+      316,
+      1343,
+      763
+    ],
+    "left_and_right_space_in_play_area": 416,
+    "top_and_bottom_space_in_play_area": 300,
+    "changed_indices_between_terrains": 130866,
+    "changed_outside_board": 0,
+    "command_panel_changes_between_widths": 0,
+    "retreat_to_retreat_map_differences": 0,
+    "casualty_to_casualty_map_differences": 0,
+    "retreat_school_differences": 0,
+    "returned_map_frame_edge_differences": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "returned_map_command_differences": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "checked_surfaces": 24,
+    "tear_flags": 0
+  },
+  "casualty_check": {
+    "tool": "tools/completehd_tactical_loss.py",
+    "inputs": "Indexed map backings before cursor composition. Four surviving outcomes across both widths paired with the two attacker losses.",
+    "pairs": 8,
+    "unit": "Light Cavalry",
+    "tile": [
+      14,
+      22
+    ],
+    "camera": [
+      0,
+      12
+    ],
+    "opaque_pixels": 1144,
+    "changed_pixels": 1143,
+    "unchanged_under_sprite": 1,
+    "changed_bounds_inclusive": [
+      945,
+      657,
+      984,
+      719
+    ],
+    "unexplained_pixels_per_pair": 0
+  },
+  "earlier_attempt": {
+    "local_result_sha256": "1d2d186e7036ba209250ae37a23cccd8b05230c9d13b608fb6006e3426639101",
+    "passed": false,
+    "reason": "The first narrow terrain probe stopped at its setup guard. It incorrectly compared adjacent 16-bit fields as one 32-bit value. The failed run was kept."
+  },
+  "limits": [
+    "The terrain and encounter were selected through the debugger. The map redraw and castle call were also requested through the debugger.",
+    "The ordinary same-result comparison correctly rejects differing casualty maps. The loss check requires independently confirmed battle results and camera position.",
+    "These software surfaces cannot verify visible wrapper composition, manual controls, endurance or promotion."
+  ],
+  "release_qualification": false
+}

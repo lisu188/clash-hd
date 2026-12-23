@@ -1,0 +1,172 @@
+{
+  "schema": "completehd_tactical_return_diagnostic_v1",
+  "date": "2026-12-20",
+  "identity": {
+    "cell_id": "completehd/1920x1080",
+    "profile": "completehd",
+    "resolution": "1920x1080",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation",
+    "recipe_revision": "complete_hd_tactical_entry_footer_1080_v1",
+    "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+    "candidate_sha256": "402832165b99b67caa7af0dc1cdd1790ce696fa35076a78922b9676ddbfc49c2",
+    "probe_sha256": "6d5ac9ba1bdd1ae228ada832ac5418136c2c9d8d79bf8dbe043adf3f83aec99a",
+    "source_closure_sha256": "e1459a2cde2e99130a67eb693eef7e26e24dc952886afa8bee9bb73245a3ada0",
+    "launcher_manifest_sha256": "dc8d4399de7aa08f3f1f3888ce683370c44913fffe5174a708bed69a579f7583"
+  },
+  "source_commit": "2df5f0d8f32eadb337a95b145edbf43b3370d972",
+  "scope": "Two independent, muted, debugger-driven runs of one private encounter. The ordinary map redraw and castle call were requested through the debugger.",
+  "environment": "hidden_cdb_host",
+  "input": "forced debugger route, no OS input",
+  "proxy": "memory only, presentation disabled",
+  "proxy_sha256": "9d280d2f67c6ad531fd427a004123a27d20ee7f19e08273fd9c0cbac953c8ade",
+  "diagnostic_producer_sha256": "1e3d103ca0017240369382500c0335f3085980be99d5fedf47cc3a6b92cb4e07",
+  "controls": {
+    "audio_disabled": true,
+    "unchanged_live_and_private_saves": true,
+    "loaded_image_checks_per_run": 19671,
+    "process_cleanup_verified": true
+  },
+  "runs": [
+    {
+      "local_result_sha256": "7b2c55f5e7d20567bf3a38120feae31823cd33706b736f71df5d2ec9f5bf2ce7",
+      "command_file_sha256": "e402db929858d4e705b8a30489a21ecd714f296e64d91885c1b494a95eee9831",
+      "route": "return",
+      "surfaces": 8,
+      "log_sha256": "c3ab2098ff78953ec94c29cd043d73b82722ae902dd91ad3a1afe2f61124d04c",
+      "private_file_count": 22,
+      "live_file_count": 23
+    },
+    {
+      "local_result_sha256": "74a6333105e9ca122ae899c0f78a63642f5520ae1da558a35fd0767ceb38db98",
+      "command_file_sha256": "654eb43bb6ffeb68c997a3da769859148ca4c2f4e24af9f55739d6ebfc13a434",
+      "route": "ai",
+      "surfaces": 4,
+      "log_sha256": "e45ad4c1e686af925a8710851668d95bbe2383be3d1a4ad0f63f1be685b03a04",
+      "private_file_count": 22,
+      "live_file_count": 23
+    }
+  ],
+  "retreat": {
+    "markers_in_order": 15,
+    "command_attack_when_disabled": 0,
+    "command_attack_when_enabled": 1,
+    "retreat_confirmation_result": 1,
+    "results_return": 1,
+    "return_published": 1,
+    "map_poll": true,
+    "redraw_return": true,
+    "castle_overview": true,
+    "school_present": true
+  },
+  "ai": {
+    "markers_in_order": 13,
+    "initial_groups": [
+      1,
+      1
+    ],
+    "turn_players": [
+      0,
+      1,
+      0
+    ],
+    "final_groups": [
+      1,
+      0
+    ],
+    "result": 0,
+    "controller_restore": true,
+    "map_poll": true,
+    "redraw_return": true,
+    "next_player": [
+      0,
+      1
+    ],
+    "day": [
+      1,
+      1
+    ]
+  },
+  "paired_comparison": {
+    "tool": "tools/completehd_tactical_frames.py",
+    "board_tiles": [
+      16,
+      7
+    ],
+    "bounds_inclusive": [
+      384,
+      316,
+      1407,
+      763
+    ],
+    "playable_center": [
+      896,
+      540
+    ],
+    "cursor_positions": [
+      [
+        896,
+        540
+      ],
+      [
+        960,
+        466
+      ]
+    ],
+    "sword_opaque": 282,
+    "map_pointer_opaque": 265,
+    "lower_battle_command_pixels": 11936,
+    "battle_caption_changes_vs_backing": 615,
+    "caption_differences_between_runs": 0,
+    "outside_caption_after_composition": 0,
+    "return_commands": 6,
+    "returned_map_backings_identical": true,
+    "repeat_primary_identical_in_each_run": true,
+    "unexplained_return_pixels": 0
+  },
+  "independent_comparisons": {
+    "earlier_battle_primary_sha256": "dec02434ec5172e6a4f7e0db5b8f0007c17b63dc3263899e38ce4ba1fd1799fe",
+    "earlier_comparison": "All four battle edges match the earlier primary when the backing supplies the lower border. The current text changes 615 indices inside the lower caption. The 144-pixel side panel and right border matched the earlier primary on both runs.",
+    "top_hud_sprite_differences": 158,
+    "top_hud_difference_bounds_inclusive": [
+      1785,
+      24,
+      1812,
+      29
+    ],
+    "school_native_size": [
+      640,
+      480
+    ],
+    "school_offset": [
+      640,
+      300
+    ],
+    "school_mirror_differences": 0,
+    "school_nonzero_outside": 0,
+    "school_visible_cursor_changes": 264,
+    "school_unexplained_after_cursor": 0,
+    "returned_primary_map_edge_differences_per_side": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "returned_command_differences_per_cell": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "tear_flags": 0,
+    "surfaces_checked": 12,
+    "palettes": "The retreat battle and map previews use the gameplay palette from a separate same-build reload. Its hash also matched the AI run. The school used its own recorded palette. The paired tool reads unconverted indices."
+  },
+  "exclusions": [
+    "The first retreat attempt failed in the local receipt reader. The corrected reader rejected ten damaged or reordered fixtures before the two new runs. The failed run is retained separately.",
+    "Only the lower five battle buttons are reconstructed from the buttons resource. The top panel includes drawn values.",
+    "A debugger-selected encounter and software surfaces do not establish normal input, wrapper composition, endurance or promotion."
+  ],
+  "release_qualification": false
+}

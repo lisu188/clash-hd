@@ -4,6 +4,12 @@
 
 Clash95 HD is an unofficial compatibility patch and launcher. It gives you a wider view of the adventure map and moves menus, army controls and battle panels into position for the selected resolution. It builds a separate HD executable on your PC. The source download contains no game executable, graphics wrapper or game assets.
 
+<!-- hd-cover:start -->
+
+[![Explored terrain across the adventure map, with the minimap and six action buttons](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/adventure-map-2ac1615f.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/adventure-map-2ac1615f.png)
+
+<!-- hd-cover:end -->
+
 ## Install on Windows
 
 1. **Install the original game** from your GOG library. Keep `clash95.exe`, `goggame-2056790662.info`, the complete `DATA` folder and `ddraw.dll` together. Close the game and back up your saves.
@@ -26,6 +32,28 @@ Start later sessions through the launcher. The original executable stays in plac
 | Other sizes | Experimental. See the [resolution table](docs/hd/LAUNCHER.md#one-hd-setup). |
 
 See the **[installation and troubleshooting guide](docs/hd/INSTALL.md)** for the supported file hash, a no-launch check and how to return to the original game. The optional [200 × 200 skirmish](docs/hd/LAUNCHER.md#play-on-a-200--200-map) uses a separate HD save format.
+
+## In the game
+
+Select an image to open it at 1920×1080. The sequence shows an army inspection, a move, an encounter, a tactical field and two framed castle views.
+
+<!-- hd-gallery:start -->
+
+| Inspect a unit | Move west |
+| :---: | :---: |
+| [![Light Cavalry statistics beside the selected army on the adventure map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/cavalry-inspection-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/cavalry-inspection-40283216.png) | [![The same army one tile west with the minimap in the upper right](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/map-movement-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/map-movement-40283216.png) |
+
+| Meet an opponent | Lead a battle |
+| :---: | :---: |
+| [![Two opposing armies and the Lead and Auto choices in the Valley](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png) | [![Centered tactical field with the command panel on the right](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/tactical-field-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/tactical-field-40283216.png) |
+
+| Enter a castle | Visit the Barracks |
+| :---: | :---: |
+| [![Centered castle in a carved frame over the dimmed adventure map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-frame-730d9ebc.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/castle-frame-730d9ebc.png) | [![Two rows of troops in the framed Barracks with the minimap still visible](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/barracks-730d9ebc.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/barracks-730d9ebc.png) |
+
+<!-- hd-gallery:end -->
+
+The [preview gallery](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images) holds the full set of 11 approved screenshots. These automated captures come from different experimental builds. The castle and Barracks show the frame being tested in [the window frame update](https://github.com/lisu188/clash-hd/pull/284). Colors can differ with the installed graphics wrapper.
 
 ## If setup stops
 

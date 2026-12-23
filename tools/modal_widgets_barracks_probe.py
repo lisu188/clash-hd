@@ -24,7 +24,7 @@ REVISION = context_reader.REVISION
 SCHEMA = 'clash95_modal_widgets_barracks_probe_packet_v1'
 PROTOCOL = 'widgets_barracks_owned_canvas_v1'
 PINS = {
-    'patch_clash95_hd.py': 'b2d8af4caf3fef1de0e3902b638be3c6bfba731bca7cd8d10c85c93e12424093',
+    'patch_clash95_hd.py': 'a26f52171d96a9008e25b7466937c6e9116e75e749e7e26fd839ebd2ef03ca2c',
     'tools/modal_primary_barracks_probe.py': '70bfb222077599af69f405346ccf285afd41ba5fcc50631ec75631f2b189002a',
     'tools/modal_slots_barracks_probe.py': '2d82a009fa38e33bcc74483d2b9b479934f8a5ce20e37a6e99c7c5e84efb32f3',
     'tools/modal_widgets_context.py': 'fd211a1eaee64622c02e370adb5e1326d3f27ae0ad3f36fa56801b6177ab3d42',

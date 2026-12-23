@@ -26,7 +26,9 @@ def main() -> int:
     py = sys.executable
     checks = [
         ("public boundary", [py, "tools/check-public-boundary.py"]),
+        ("public boundary fixtures", [py, "-B", "tools/test_public_boundary.py"]),
         ("launcher core", [py, "tools/test_launcher_core.py"]),
+        ("GOG installation", [py, "-B", "tools/test_launcher_gog.py"]),
         ("launcher policy", [py, "tools/test_launcher_policy_guard.py"]),
         ("launcher 200x200 skirmish", [py, "-B", "tools/test_launcher_world200.py"]),
         ("patch resolution", [py, "tools/test_patch_resolution.py"]),

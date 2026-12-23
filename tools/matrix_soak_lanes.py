@@ -58,7 +58,9 @@ SESSION_SCHEMA = "hd_multires_hidden_session_v1"
 PRODUCER_V2 = "tools/hd_multires_hidden_session_v2.py"
 SESSION_SCHEMA_V2 = "hd_multires_hidden_session_v2"
 V2_SAMPLER = "dedicated_thread_fixed_1s_grid"
-PRODUCERS = {PRODUCER: SESSION_SCHEMA, PRODUCER_V2: SESSION_SCHEMA_V2}
+PRODUCER_MUTED = "tools/completehd_muted_session.py"
+SESSION_SCHEMA_MUTED = "completehd_muted_session_v1"
+PRODUCERS = {PRODUCER: SESSION_SCHEMA, PRODUCER_V2: SESSION_SCHEMA_V2, PRODUCER_MUTED: SESSION_SCHEMA_MUTED}
 LANE_KEYS = frozenset({"schema", "lane", "identity", "evidence_class", "producer", "steps", "checks",
                        "passed", "failures", "stable_stage_should_change"})
 STEP_KEYS = frozenset({"tier", "route", "duration_sec", "session_report", "cdb_log"})
@@ -213,13 +215,17 @@ def _extra_files(files: Any, spec: dict) -> bool:
                                                  for name in names))
 
 
-def producer_bound(session: dict, producer: str, producer_sha: str, repo_root: Path) -> bool:
-    """The run names exactly the pinned producer; a v2 run also pins the frozen v1 module it runs on."""
+def producer_bound(session: dict, producer: str, producer_sha: str, repo_root: Path, *,
+                   step=None, log=None, read=None, run=None, marker=None) -> bool:
+    """Bind the selected producer and verify the evidence required by its schema."""
     hashes = session.get("producer_source_hashes")
     if producer not in PRODUCERS or type(hashes) is not dict:
         return False
     if session.get("schema") != PRODUCERS[producer] or hashes.get(producer) != producer_sha:
         return False
+    if producer == PRODUCER_MUTED:
+        import completehd_muted_replay as muted
+        return muted.verified(session, step, log, read, repo_root, run, marker)
     if producer == PRODUCER_V2:
         frozen = repo_root / PRODUCER
         if not frozen.is_file() or frozen.stat().st_size > 4 * 1024 * 1024:
@@ -272,7 +278,9 @@ def _step(row: Any, expected: tuple, base: Path, identity: dict, read: Reader, p
     retained = session.get("retained_log")
     hashes = session.get("producer_source_hashes")
     completed = (
-        producer_bound(session, producer, producer_sha, repo_root) and session.get("executed") is True
+        producer_bound(session, producer, producer_sha, repo_root, step=f"{route}-{seconds}",
+                       log=log_raw, read=read, run=run_resolved, marker=marker)
+        and session.get("executed") is True
         and session.get("route") == route and session.get("duration_sec") == seconds
         and session.get("environment") == "hidden_cdb_host"
         and session.get("input_responsiveness") == "not_applicable_hidden"

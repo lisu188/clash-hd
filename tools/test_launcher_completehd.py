@@ -140,7 +140,9 @@ class CompleteHdLauncherTests(unittest.TestCase):
             completehd.verify_launch(self.plan)
 
     def test_cli_prepare_does_not_launch_and_double_flag_is_preserved(self):
-        with patch.object(run, "build_plan", return_value=self.plan), \
+        from launcher_gog_fixture import installation
+        with installation(self.game, self.original), \
+             patch.object(run, "build_plan", return_value=self.plan), \
              patch.object(core, "launch_game", side_effect=AssertionError("unexpected runtime")), \
              redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             self.assertEqual(run.main(["--profile", "completehd", "--launch"]), 2)

@@ -38,7 +38,9 @@ from src.patcher import battle_hd_complete_briefing_footer as previous_briefing
 from src.patcher import battle_hd_complete_walk_batch as previous_walk
 from src.patcher import battle_hd_complete_entry_footer as previous_entry
 from src.patcher import battle_hd_complete_controls as previous_controls
-from src.patcher import battle_hd_complete_backdrop as current_tactical
+from src.patcher import battle_hd_complete_backdrop as previous_backdrop
+from src.patcher import battle_hd_complete_trim as previous_trim
+from src.patcher import battle_hd_complete_castle_click as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -59,6 +61,10 @@ class BattleSelection(unittest.TestCase):
                 army = run.build_plan(run.parse_args(["--stage", previous_army.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 polished = run.build_plan(run.parse_args(["--stage", previous_polish.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                framed_castle = run.build_plan(run.parse_args(["--stage", previous_trim.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                backdrop = run.build_plan(run.parse_args(["--stage", previous_backdrop.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 controls = run.build_plan(run.parse_args(["--stage", previous_controls.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -123,7 +129,19 @@ class BattleSelection(unittest.TestCase):
                          ("completehd", "1920x1080", current_tactical.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", current_tactical.REVISION,
+                          "bundle-" + run.multires.CASTLE_CLICK_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(framed_castle.candidate_dir.relative_to(framed_castle.candidates_root).parts,
+                         ("battle", previous_trim.REVISION,
+                          "bundle-" + run.multires.TRIM_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(framed_castle).recipe_revision, previous_trim.REVISION)
+        self.assertEqual(run.multires._builder("completehd", framed_castle.stage).build_candidate,
+                         previous_trim.build_candidate)
+        self.assertEqual(backdrop.candidate_dir.relative_to(backdrop.candidates_root).parts,
+                         ("battle", previous_backdrop.REVISION,
                           "bundle-" + run.multires.BACKDROP_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(backdrop).recipe_revision, previous_backdrop.REVISION)
+        self.assertEqual(run.multires._builder("completehd", backdrop.stage).build_candidate,
+                         previous_backdrop.build_candidate)
         self.assertEqual(controls.candidate_dir.relative_to(controls.candidates_root).parts,
                          ("battle", previous_controls.REVISION,
                           "bundle-" + run.multires.CONTROLS_METADATA_SHA256[:16], "1920x1080"))
@@ -137,6 +155,10 @@ class BattleSelection(unittest.TestCase):
         self.assertEqual(run.multires._builder("completehd", entry.stage).build_candidate,
                          previous_entry.build_candidate)
         self.assertEqual(run.core.display_for_plan(complete).recipe_revision, current_tactical.REVISION)
+        for plan, warning in ((controls, "last map row"), (backdrop, "Clicking a castle"),
+                              (framed_castle, "Clicking a castle")):
+            self.assertIn(warning, run.multires.profile_layout("completehd", plan.stage)[2])
+            self.assertNotIn(warning, run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertEqual(army.candidate_dir.relative_to(army.candidates_root).parts,
                          ("battle", previous_army.REVISION, "1920x1080"))
         self.assertEqual(run.core.display_for_plan(army).recipe_revision, previous_army.REVISION)

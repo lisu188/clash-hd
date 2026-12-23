@@ -27,10 +27,16 @@ The boundary check screens tracked working files. The history check examines the
 
 Public CI must use authored or synthetic inputs. Never supply the game to a public job, fetch a retail runtime, run a game capture or upload private diagnostics. The [development guide](DEVELOPMENT.md) separates local, original-backed checks from public tests.
 
+## Approved screenshot gallery
+
+The exception covers the eleven existing PNGs on the [preview release](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images). The [gallery list](../../tools/update_readme_screenshots.py) records the release ID, tag, filenames and SHA-256 values. Compare each attachment with that list before publication. Leave the preview as a separate prerelease. A new or modified image needs a separate rights review and explicit authorization.
+
+The README displays seven images by link. The other four stay on the preview page for comparison. Regenerate the links with `python -B tools/update_readme_screenshots.py`. Use `--check` to verify the two image sections offline. The history check accepts those exact sections only in the root README and still checks the surrounding text. These checks do not contact GitHub or verify remote content. Keep all image bytes out of Git.
+
 ## What stays private
 
 - Original or patched executables, the generated HD folder, wrapper binaries, game archives, saves and installer media.
-- Extracted graphics, audio, text, manuals, game screenshots or recordings.
+- Extracted graphics, audio, text, manuals, recordings and all screenshots outside the approved gallery.
 - Memory or debugger dumps, raw traces, decompiler output, disassembly exports and reverse-engineering databases.
 - Private asset locations, credentials, personal paths and raw evidence from local testing.
 

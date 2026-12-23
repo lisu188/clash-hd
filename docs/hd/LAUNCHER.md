@@ -17,6 +17,21 @@ a writable **Candidates** folder under `C:\ClashTests` and select **Apply folder
 Use the [setup checks](INSTALL.md#check-setup-without-starting-the-game) if
 the launcher reports a missing file or an unsupported version.
 
+## Required GOG files
+
+Choose the folder from your Windows installation of [Clash on GOG](https://www.gog.com/en/game/clash).
+Keep the original `clash95.exe`, `goggame-2056790662.info`, `DATA` directory and
+your DirectDraw wrapper together. The launcher checks the GOG game ID, the
+supported executable and frame archive hashes, and the presence of the core
+archives. A loose executable cannot be prepared or launched. If the check
+fails, verify the game files with GOG or reinstall from your offline installer.
+
+The check works offline. It reads no account credentials and never runs a
+command from the GOG manifest. Inspection with `--list-resolutions` and
+`--describe-plan` works without a game. The standalone launcher and the
+source launcher use the same local checks, including for a prepared game.
+The root patcher also rejects the legacy unknown-hash override.
+
 ## One HD setup
 
 Open **Main settings** and choose **Play**. If you have already built the
@@ -45,6 +60,14 @@ preferences carry over.
 | 802×602 | Native Modal Widgets with partial edge tiles |
 | 800×600 | Stable Classic layout |
 | Other supported custom sizes | Experimental Framed layout |
+
+For a custom size, enter even numbers for both dimensions. Width can range
+from 800 to 3840 pixels and height from 600 to 2160. The game centers native
+640×480 panels on whole pixels. A size such as 1918×1078 can leave partial
+tiles along the right or bottom edge. The launcher checks the size and the
+patch recipe. Custom sizes remain experimental and require maps at least
+as large as the full tile grid. Use the 1920×1080 preset for the latest
+castle and tactical battle changes.
 
 Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`
@@ -190,16 +213,33 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `3d94bb09`.
+The default 1920×1080 selection prepares experimental build `d803d70d`.
+Castles and their facilities have a carved frame and a soft shadow
+outside the centered window. The frame uses the border on your map.
+Save, Load and Options keep their own shaped outlines.
 When you open a castle, its facilities, Save, Load or Options from
 the adventure map, the map stays visible in the background. The active
 window keeps the game's original colors. Closing the window restores the
 map, including the terrain next to the six action buttons. Unit tooltips
 stay beside the pointer. The effect uses only the map already on screen.
 
+[Frame checks](../../reports/completehd-window-frame-1080-20261220.json)
+on the preceding build `730d9ebc` cover a castle visit, the return to the
+map and the Barracks layout at 1920×1080. The automated test checked the
+border and background against the game buffers and did not click on the map.
+Player input remains unverified.
+
+The earlier framed build `730d9ebc` and the shaded-map build `3d94bb09` drew
+garbage over the map when you clicked a castle. The default build opens a
+clicked castle in its centered window and repaints the whole map when you
+leave. [Click checks](../../reports/completehd-castle-click-1080-20261223.json)
+cover hidden Windows sessions. The framed build remains available by the
+stage ending in `-haze-trim-validation`. The still earlier `53e25676` opens
+a clicked castle correctly but leaves the last map row black afterwards.
+
 [Window and return checks](../../reports/completehd-backdrop-1080-20261220.json)
-cover automated, muted Windows sessions. The previous mouse and castle
-build remains available by the stage ending in `-relative-return-validation`.
+cover automated, muted Windows sessions on the preceding build `3d94bb09`.
+It remains available by the stage ending in `-relative-return-haze-validation`.
 
 The explicit command below prepares the default HD build. Its mouse uses
 relative movement and the game's **Mouse speed** setting. Windows reads the
@@ -405,18 +445,32 @@ guides.
 
 ## Resolution Status Badges
 
-Status is scoped to a recipe and resolution:
+The badge describes one layout. To see the same decision from PowerShell, run
+`python -B src/launcher/run.py --list-resolutions`. Each result includes a
+`status_reason`. Custom sizes use the same check as the presets.
 
-- `stable`: the protected Classic 800x600 reference entry.
-- `validated`: a resolution whose required evidence lane has been accepted in
-  the registry; this is not automatic whole-release promotion.
-- `experimental`: acceptance is incomplete. There may already be source,
-  hidden or failed visible observations; the badge does not mean no tests exist.
+- **Stable** applies to the frozen Classic 800×600 map. Its private checks cover
+  the original input bytes, normal and forced hidden map runs, and the smoke
+  test. The scope excludes other layouts, physical input and release approval.
+- **Validated** is reserved for a reviewed record that meets the required
+  checks for that exact layout. No current entry has this status.
+- **Experimental** means that checks are incomplete or the evidence no longer
+  matches. The launcher asks before preparing or playing an experimental build.
+  The command line prints the reason and requires both launch flags for Play.
 
-At this checkpoint the registry has no `validated` entries. Custom dimensions
-are experimental where a profile permits them. The current handoff records
-which source fixes are integrated and which candidates still lack matching
-runtime, ordinary input, continuity or release evidence.
+The small [reviewed evidence manifest](../../src/launcher/resolution_evidence.json)
+records file digests and capture identifiers. It contains no images, executable
+or save data. The launcher checks the manifest digest, exact renderer, size,
+stage, recipe revision, features, terrain grid, patcher source (LF line endings),
+patch count and patch table digest against the selected plan. The checked
+input and output digests also bind the frozen executable before it is written
+and again before the process starts. Editing the label or pointing a preset at
+another capture cannot promote a layout.
+
+When the manifest is missing, malformed or stale, the launcher shows
+Experimental and withholds the evidence references. A packaging self-test requires the one reviewed
+Classic result. Keep the matching launcher files together when updating.
+A future promotion needs its own record, tests and explicit review.
 
 ## Runtime Policy Carve-Out
 

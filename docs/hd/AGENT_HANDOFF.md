@@ -2,9 +2,61 @@
 
 This file intentionally contains only source-level project state.
 
+## Castles opened with a click at 1920×1080 on 2026-12-23
+
+The 1080p launcher selects validation build `d803d70d`. It changes 40 bytes
+of the framed build `730d9ebc`.
+
+Builds `3d94bb09` and `730d9ebc` refuse every castle that is opened with a
+click on the map. Their snapshot wrapper adds one return address in front of
+the caller check at `0x6437A0`, and that check measures fixed distances up
+the stack. A refused castle draws its 640×480 artwork straight onto the
+1080p map. The records below did not claim natural entry. Their routes and
+CPU tests entered the castle while the map renderer was active, and the
+check accepts that state without looking at the stack.
+
+With the canvas in place a second effect appeared. The castle paints the map
+before its caller makes the map renderer active again, and the HD painter
+then skips the last 24 rows. The build now repaints as the map renderer and
+hands back the previous one.
+
+Run `python -B tools/test_complete_center_castle_click.py` with Unicorn. It
+drives the emitted call chain with the stack of a real click and also shows
+that the former check refuses it. The [click measurements](../../reports/completehd-castle-click-1080-20261223.json)
+cover hidden Windows runs in which the game's own map click handler opened
+the castle. Check later castle changes with such a click as well. The runs
+do not establish physical input, and the stable stage remains unchanged.
+
+The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
+`730d9ebc`. The stage name now has 511 of the 512 characters that the
+loaded-image check accepts, so the next layer needs a shorter base name.
+
+## Framed castle panels at 1920×1080 on 2026-12-20
+
+The preceding framed build was `730d9ebc`. Castle and
+facility views use a centered 640×480 canvas. The renderer reuses strips
+of the clean adventure map border, converts them to the active palette
+and draws a two-pixel inset and a six-pixel shadow on the surrounding
+map. No screen art is bundled. Save, Load and Options keep their original
+shaped edges. The renderer leaves the map footer and minimap alone.
+
+Run `python -B tools/test_complete_center_trim.py` with Unicorn to
+check the relocated patch, every output pixel, menu ownership, repeated
+palette changes and restoration. The checks use synthetic surfaces.
+The stable stage remains unchanged.
+
+[Frame measurements](../../reports/completehd-window-frame-1080-20261220.json)
+cover two muted Windows runs using a hidden desktop and debugger callbacks.
+Both the castle and Barracks matched all 1,766,400 expected exterior pixels.
+The castle exit restored the map backing exactly. The first displayed
+map differed at the cursor. The Barracks run ends inside the facility.
+Separately, a CPU replay over eight earlier views checked the frame writes
+even where drawing a shadow on black leaves the color unchanged. Those
+replays do not establish additional Windows routes or player input.
+
 ## Shaded map behind centered windows at 1920×1080 on 2026-12-20
 
-The automatic 1080p selection uses validation build `3d94bb09`.
+The preceding shaded-map build was `3d94bb09`.
 [Map backdrop results](../../reports/completehd-backdrop-1080-20261220.json)
 identify the executable, source, probe and private evidence. The patch
 keeps one clean map snapshot per owned canvas. It remaps only the margins
@@ -133,6 +185,32 @@ native X-major maps and X/Y entity/path records into the public row-major
 buffers. The earlier seed-13 example is historical. This checkpoint covered
 only source fixtures. The 20 December validation stage above is separate.
 See [World200 implementation and native frontier](WORLD200.md).
+
+## 1080p battle return on 2026-12-20
+
+Two muted hidden Windows runs of `40283216` used the same private
+encounter. The debugger selected the encounter and exercised both a
+disabled and an enabled command, Retreat and its confirmation. After
+the results, the game returned to the map and opened the castle school.
+In a separate run both sides used the native AI. After three turns the
+defender was gone, the original controllers were restored and play passed
+from player zero to player one. These are forced routes with a memory-only
+proxy. They do not establish physical input or a release pass.
+
+The field occupied (384, 316) through (1407, 763), centered beside
+the controls. The 640×480 school was centered on the entire display.
+The two runs placed their pointers in different locations. Comparing the
+live layers against the original artwork accounted for all five lower
+battle controls, both cursors and all six returned map commands.
+
+To compare the same 16×7 encounter locally, run
+`python -B tools/completehd_tactical_frames.py RETREAT AI MINIMUM.RES --columns 16`.
+Both directories must contain `battle-primary.indexed8`, `map-return.indexed8`,
+`map-return-natural-primary.indexed8` and `map-return-primary.indexed8`.
+The first also needs `battle.indexed8`. Use the original local control archive.
+This is a pixel comparison. It requires identical returned backings and
+different, non-overlapping cursor locations. It does not interpret combat
+outcomes or authenticate the process. See the [battle measurements](../../reports/completehd-tactical-return-1080-20261220.json).
 
 ## First 1080p map and consecutive turns on 2026-12-15
 
@@ -378,6 +456,29 @@ briefing retained the previous bottom strip and obscured part of the six
 commands until dismissal. Windows checks covered
 preparation and the loaded image before game entry. The protected stage
 and physical input status are unchanged.
+
+## Narrow 1080p battlefields on 2026-12-20
+
+The original and CompleteHD `40283216` returned the same dimensions for
+all 109 battlefield resources in an isolated x86 check. Two boards have
+14 columns instead of 16. One empty resource returned zero columns and
+was excluded from gameplay checks.
+
+Four muted, debugger-driven runs covered retreat and AI resolution on
+both narrow boards. HPT0 used a forced terrain lookup. HPD0 required a
+one-character change to the in-memory resource name before loading.
+Each 896×448 field had equal margins inside the tactical play area.
+Both retreats led back to the same map. In both AI fights the attacker
+was lost and the next player took control.
+
+When that outcome and the camera have been verified independently, run
+`python tools/completehd_tactical_loss.py <survivor> <casualty> <normal.res> --tile 14 22 --camera 0 12`
+on the two indexed backings before cursor composition. Drawing the original
+Light Cavalry on the loss frame accounted for all 1,143 differing pixels
+in each of eight pairs. The ordinary identical-map check remains strict.
+The [measurements](../../reports/completehd-narrow-battles-1080-20261220.json)
+cover software surfaces and forced routes only. Manual controls, visible
+composition and promotion remain separate.
 
 ## Battle roster inspection at 1920×1080 on 2026-12-14
 

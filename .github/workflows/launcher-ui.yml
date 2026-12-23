@@ -4,12 +4,14 @@ on:
     paths:
       - 'src/launcher/**'
       - 'tools/test_launcher_ui.py'
+      - 'tools/test_launcher_evidence.py'
       - '.github/workflows/launcher-ui.yml'
   push:
     branches: [main]
     paths:
       - 'src/launcher/**'
       - 'tools/test_launcher_ui.py'
+      - 'tools/test_launcher_evidence.py'
       - '.github/workflows/launcher-ui.yml'
 permissions:
   contents: read
@@ -42,6 +44,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends xvfb xauth python3-tk python3-pil
+      - name: Check status, controlled deployment and cancellation
+        run: python -B tools/test_launcher_evidence.py
       - name: Exercise actual widgets and interaction guards without skipped tests
         run: |
           cat > "$RUNNER_TEMP/run_launcher_ui_tests.py" <<'PY'

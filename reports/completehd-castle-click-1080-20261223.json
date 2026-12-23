@@ -1,0 +1,736 @@
+{
+  "schema": "completehd_castle_click_diagnostics_v1",
+  "date": "2026-12-23",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "recipe_revision": "complete_hd_tactical_castle_click_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-trim-tap-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a",
+  "candidate_sha256": "d803d70dc02787a7c15f9614af098c301b41633dcd570631b7aed2b9914b522a",
+  "probe_sha256": "76bb35209cf985b47275afd9fcef4391fe5d0158f123ac5a43f6c309308eb153",
+  "launcher_metadata_sha256": "3e3e6ff0d4daf7596ed0be6226642a3ede5c2089e7a3917c9bb63debaa660e94",
+  "launcher_sources": 141,
+  "patch_records": 14432,
+  "stage_edits": 4,
+  "cpu_tests": "tools/test_complete_center_castle_click.py",
+  "validation_stage_only": true,
+  "findings": {
+    "refused_click": "The snapshot wrapper adds one return address in front of the caller check at 0x6437A0. The check compares fixed stack positions, so it refuses every castle opened with a click. The castle then draws on the 1920x1080 map instead of its 640x480 canvas.",
+    "last_map_rows": "The castle paints the map before its caller makes the map renderer active again. The HD painter then skips the partial tile row at y 1040 to 1063.",
+    "affected_candidates": {
+      "refused_click": [
+        "730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a",
+        "3d94bb0925d30eebc40170cede79d0726c63915de346578bce7fa289f4f399f7"
+      ],
+      "last_map_rows": [
+        "53e25676ed1489883048b5dd38d23e2d698765fe2b33e17059ff16efbe56e517"
+      ],
+      "basis": "Click runs of 730d9ebc and 53e25676 are below. 3d94bb09 was not run. Undoing the two edits of the frame layer in 730d9ebc gives 3d94bb09, and neither edit touches the castle-entry code."
+    },
+    "why_earlier_routes_passed": "They entered the castle while the map renderer 0x40AD40 was active. The check accepts that state without looking at the stack."
+  },
+  "scope": {
+    "host": "hidden Windows desktop with x86 CDB",
+    "wrapper": "non-presenting memory proxy",
+    "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+    "click_route": "The debugger calls the map click handler 0x4084A0 from the map loop, answers its button and coordinate reads and later answers the exit test of the castle loop. The game itself walks from the click to the building, into the castle and back to the map.",
+    "forced_routes": "Debugger-forced calls while the map renderer is active.",
+    "music": false,
+    "effects": false,
+    "live_saves_unchanged": true,
+    "cleanup_verified": true,
+    "os_input_injected": false,
+    "manual_input_proof": false
+  },
+  "click_runs": {
+    "preceding_controls_build": {
+      "candidate_sha256": "53e25676ed1489883048b5dd38d23e2d698765fe2b33e17059ff16efbe56e517",
+      "camera": [
+        0,
+        12
+      ],
+      "canvas_phase": 1,
+      "entered": 1,
+      "castle_surface": [
+        640,
+        480
+      ],
+      "map_after_against_before": {
+        "backing": {
+          "differences": 39980,
+          "bounds_inclusive": [
+            32,
+            605,
+            1695,
+            1063
+          ],
+          "last_24_map_rows": 39936,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 39980,
+          "bounds_inclusive": [
+            32,
+            605,
+            1695,
+            1063
+          ],
+          "last_24_map_rows": 39936,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 0,
+      "session_sha256": "6a62532e85c6e8ac6c29d7bb64118a297c61df72375a6f58c309b23c46d187ea"
+    },
+    "framed_build": {
+      "candidate_sha256": "730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a",
+      "camera": [
+        0,
+        12
+      ],
+      "canvas_phase": 0,
+      "entered": 0,
+      "castle_surface": [
+        1920,
+        1080
+      ],
+      "map_after_against_before": {
+        "backing": {
+          "differences": 77165,
+          "bounds_inclusive": [
+            0,
+            0,
+            1919,
+            1079
+          ],
+          "last_24_map_rows": 39936,
+          "frame_edges": {
+            "top": 19000,
+            "bottom": 488,
+            "left": 17718,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 47095,
+          "bounds_inclusive": [
+            0,
+            0,
+            1919,
+            1079
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 19467,
+            "bottom": 488,
+            "left": 18206,
+            "right": 4558
+          },
+          "action_buttons": [
+            0,
+            1811,
+            1683,
+            0,
+            434,
+            425
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 0,
+      "session_sha256": "1bdcaa13cc8eaffd47df89d38643821540e12103c94ef0bc473cd8147f4ff499"
+    },
+    "this_build": {
+      "candidate_sha256": "d803d70dc02787a7c15f9614af098c301b41633dcd570631b7aed2b9914b522a",
+      "camera": [
+        0,
+        12
+      ],
+      "canvas_phase": 1,
+      "entered": 1,
+      "castle_surface": [
+        640,
+        480
+      ],
+      "map_after_against_before": {
+        "backing": {
+          "differences": 64,
+          "bounds_inclusive": [
+            988,
+            605,
+            996,
+            616
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 64,
+          "bounds_inclusive": [
+            988,
+            605,
+            996,
+            616
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 0,
+      "session_sha256": "591ae38c31f8aa9ee4354ffc618419f067fdc281bd45258a95a885f58c292782"
+    },
+    "this_build_explored_row": {
+      "candidate_sha256": "d803d70dc02787a7c15f9614af098c301b41633dcd570631b7aed2b9914b522a",
+      "camera": [
+        0,
+        9
+      ],
+      "canvas_phase": 1,
+      "entered": 1,
+      "castle_surface": [
+        640,
+        480
+      ],
+      "map_after_against_before": {
+        "backing": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 11983,
+      "session_sha256": "1814edef6424340d849beb646c96187c848c31fe1a38dcea46a05dfc738a425f"
+    }
+  },
+  "castle_picture": {
+    "canvas_against_original_game": {
+      "differences": 0,
+      "bounds_inclusive": null
+    },
+    "exterior_differences_against_forced_route_on_framed_build": 0,
+    "note": "The exterior of that forced route is covered by completehd-window-frame-1080-20261220.json."
+  },
+  "forced_runs": {
+    "army": {
+      "camera": "default",
+      "session_sha256": "99be2a3555e41760646ef88f617db0358dbec3764bb88c340842548a3546c800",
+      "differences_against_framed_build": {
+        "army-after-redraw-backing": 46,
+        "army-after-redraw-primary": 46,
+        "army-later-backing": 44,
+        "army-later-primary": 44,
+        "army-map-before-backing": 46,
+        "army-map-before-primary": 46,
+        "army-poll-backing": 46,
+        "army-poll-primary": 46,
+        "army-portraits-backing": 46,
+        "army-portraits-primary": 46
+      }
+    },
+    "barracks": {
+      "camera": "default",
+      "session_sha256": "b02a0c88051423a9e118e6f0e45f628392fdb928d6f4531ba588bd84744c047d",
+      "canvas_against_original_game": {
+        "differences": 882,
+        "bounds_inclusive": [
+          126,
+          84,
+          221,
+          137
+        ]
+      },
+      "differences_against_framed_build": {
+        "barracks-backing640": 748,
+        "barracks-primary": 748
+      }
+    },
+    "hospital": {
+      "camera": "default",
+      "session_sha256": "8cab3f53fb9ba219694000bbc933c44f2e70a9a68311b19e9550158ee24015b0",
+      "canvas_against_original_game": {
+        "differences": 0,
+        "bounds_inclusive": null
+      }
+    },
+    "overview": {
+      "camera": "default",
+      "session_sha256": "d54e0553e1244cba01387bdc0c80dad93359df6e21e045ccdc287db9e2c233f1",
+      "differences_against_framed_build": {
+        "overview-backing640": 0,
+        "overview-loop2-backing640": 0,
+        "overview-loop2-primary": 0,
+        "overview-loop40-backing640": 0,
+        "overview-loop40-primary": 65,
+        "overview-primary": 0
+      }
+    },
+    "peasants": {
+      "camera": "default",
+      "session_sha256": "26bb5806435bc1993d33f708a8e19a01991fd7e3e7f529a5b06b879438ec058e",
+      "canvas_against_original_game": {
+        "differences": 0,
+        "bounds_inclusive": null
+      }
+    },
+    "return": {
+      "camera": "default",
+      "session_sha256": "ba1791dadd750c5f701933ef8f7d58e72a1c51c3e4b35c9740f779dac13a06f9",
+      "map_after_against_before": {
+        "restored": {
+          "backing": {
+            "differences": 0,
+            "bounds_inclusive": null,
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "primary": {
+            "differences": 0,
+            "bounds_inclusive": null,
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "redraw1": {
+          "backing": {
+            "differences": 23,
+            "bounds_inclusive": [
+              987,
+              605,
+              996,
+              616
+            ],
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "primary": {
+            "differences": 23,
+            "bounds_inclusive": [
+              987,
+              605,
+              996,
+              616
+            ],
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "redraw4": {
+          "backing": {
+            "differences": 68,
+            "bounds_inclusive": [
+              987,
+              605,
+              996,
+              616
+            ],
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "primary": {
+            "differences": 68,
+            "bounds_inclusive": [
+              987,
+              605,
+              996,
+              616
+            ],
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "differences_against_framed_build": {
+        "return-before-render-backing640": 0,
+        "return-before-render-primary": 0,
+        "return-map-before-backing": 46,
+        "return-map-before-primary": 46,
+        "return-overview-backing640": 0,
+        "return-overview-primary": 0,
+        "return-redraw1-backing": 23,
+        "return-redraw1-primary": 23,
+        "return-redraw4-backing": 58,
+        "return-redraw4-primary": 58,
+        "return-restored-backing": 46,
+        "return-restored-primary": 46
+      }
+    },
+    "school": {
+      "camera": "default",
+      "session_sha256": "f8f5d8dd1e47a632791e1de8105c08f3be91e1ea3efb488255e70b3d82dc9aa6",
+      "canvas_against_original_game": {
+        "differences": 0,
+        "bounds_inclusive": null
+      },
+      "differences_against_framed_build": {
+        "school-backing640": 0,
+        "school-primary": 0
+      }
+    },
+    "smith": {
+      "camera": "default",
+      "session_sha256": "cc9c7015220264a087c1f355593ad6989ca995c8fe8aac475d35afff75dfab85",
+      "canvas_against_original_game": {
+        "differences": 0,
+        "bounds_inclusive": null
+      }
+    },
+    "workshop": {
+      "camera": "default",
+      "session_sha256": "2545e573a668153466d0b199be168ac06f4a25e3ad995878b90ed2d29d8410ea",
+      "canvas_against_original_game": {
+        "differences": 0,
+        "bounds_inclusive": null
+      }
+    },
+    "return_explored_row": {
+      "camera": [
+        0,
+        9
+      ],
+      "session_sha256": "5771877f2e1667094e2222f457597b19a898022e8e8061c74b33fcf48ba31400",
+      "map_after_against_before": {
+        "restored": {
+          "backing": {
+            "differences": 0,
+            "bounds_inclusive": null,
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "primary": {
+            "differences": 0,
+            "bounds_inclusive": null,
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "redraw1": {
+          "backing": {
+            "differences": 46,
+            "bounds_inclusive": [
+              986,
+              796,
+              997,
+              808
+            ],
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "primary": {
+            "differences": 46,
+            "bounds_inclusive": [
+              986,
+              796,
+              997,
+              808
+            ],
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "redraw4": {
+          "backing": {
+            "differences": 59,
+            "bounds_inclusive": [
+              986,
+              796,
+              997,
+              808
+            ],
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "primary": {
+            "differences": 59,
+            "bounds_inclusive": [
+              986,
+              796,
+              997,
+              808
+            ],
+            "last_24_map_rows": 0,
+            "frame_edges": {
+              "top": 0,
+              "bottom": 0,
+              "left": 0,
+              "right": 0
+            },
+            "action_buttons": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "differences_against_framed_build": {
+        "return-before-render-backing640": 0,
+        "return-before-render-primary": 0,
+        "return-map-before-backing": 0,
+        "return-map-before-primary": 0,
+        "return-overview-backing640": 0,
+        "return-overview-primary": 0,
+        "return-redraw1-backing": 0,
+        "return-redraw1-primary": 0,
+        "return-redraw4-backing": 0,
+        "return-redraw4-primary": 0,
+        "return-restored-backing": 0,
+        "return-restored-primary": 0
+      }
+    }
+  },
+  "limits": [
+    "One castle on one retained save. Facilities were entered with forced calls only.",
+    "Visual buffer checks do not establish physical input, visible wrapper behavior, endurance or release qualification."
+  ],
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}

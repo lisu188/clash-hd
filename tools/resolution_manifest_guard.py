@@ -356,24 +356,16 @@ def build_legacy_guard(args: argparse.Namespace) -> dict[str, Any]:
         "; ".join(evidence_failures) or "stable/validated entries must be evidence-backed",
     )
 
-    bounds = manifest.get("custom_bounds") or {}
-    bounds = bounds if isinstance(bounds, dict) else {}
-    minimum = bounds.get("min") or []
-    maximum = bounds.get("max") or []
-    bounds_ok = (
-        isinstance(minimum, list) and isinstance(maximum, list)
-        and len(minimum) == 2 and len(maximum) == 2
-        and all(type(value) is int for value in minimum + maximum)
-        and minimum[0] >= 800
-        and minimum[1] >= 600
-        and maximum[0] >= minimum[0]
-        and maximum[1] >= minimum[1]
-    )
-    check_specs["custom_bounds_sane"] = (
-        bounds_ok,
-        {"min": minimum, "max": maximum},
-        "custom bounds must be at least 800x600 and max must not be below min",
-    )
+    try:
+        from src.launcher import presets
+
+        if "custom_bounds" not in manifest:
+            raise ValueError("The audit requires explicit custom_bounds.")
+        low, high = presets.custom_bounds(manifest)
+    except (ImportError, ValueError) as exc:
+        check_specs["custom_bounds_sane"] = (False, {}, str(exc))
+    else:
+        check_specs["custom_bounds_sane"] = (True, {"min": list(low), "max": list(high)}, "")
 
     for name, (passed, summary, failure) in check_specs.items():
         checks[name] = check_record(name, bool(passed), summary)

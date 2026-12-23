@@ -404,7 +404,7 @@ class LauncherApp:
         env_frame.pack(fill="x")
         env_frame.columnconfigure(1, weight=1)
         self.env_labels = {}
-        for row, (key, title) in enumerate((("base_exe", "Game executable"), ("wrapper_dll", "DirectDraw wrapper"),
+        for row, (key, title) in enumerate((("base_exe", "GOG Clash"), ("wrapper_dll", "DirectDraw wrapper"),
                                           ("candidates_root", "Candidates folder"), ("running_processes", "Running game processes"))):
             ttk.Label(env_frame, text=title+":", width=23).grid(row=row, column=0, sticky="nw", pady=2)
             label = ttk.Label(env_frame, text="Checking...", wraplength=self._px(435))
@@ -467,7 +467,8 @@ class LauncherApp:
         report = self.environment.to_dict()
         texts = {
             "base_exe": (
-                "OK (SHA verified)"
+                ("Game and data verified" if report["gog_installation"]["passed"]
+                 else report["gog_installation"]["error"])
                 if report["base_exe"]["passed"]
                 else report["base_exe"].get("error", "SHA-256 mismatch — refusing to patch")
             ),
@@ -488,7 +489,7 @@ class LauncherApp:
             ),
         }
         for key, label in self.env_labels.items():
-            ok = report[key]["passed"]
+            ok = report[key]["passed"] and (key != "base_exe" or report["gog_installation"]["passed"])
             label.configure(
                 text=("✓ " if ok else "✗ ") + texts[key],
                 foreground="#1a7f37" if ok else "#cf222e",
@@ -496,6 +497,8 @@ class LauncherApp:
         if hasattr(self, "status_label"):
             if not self.environment.base_exe.passed:
                 status = "Game executable missing or unrecognized. See Diagnostics."
+            elif not self.environment.gog_installation.passed:
+                status = "Choose a complete GOG installation. See Diagnostics."
             elif not self.environment.candidates_root.passed:
                 status = "Candidate folder check failed. See Diagnostics."
             elif not self.environment.running_processes.passed:
@@ -554,7 +557,7 @@ class LauncherApp:
             if plan.resolution == presets.HD_DEFAULT:
                 hint = "The map opens centered on your saved position, within the map edges."
             elif renderer == "classic":
-                hint = "800 × 600 uses the original stable layout."
+                hint = "800 × 600 uses the original map layout."
             elif renderer == "framed" and not battle:
                 hint = "Custom sizes use a framed map and the original battle screen."
         else:
@@ -570,7 +573,7 @@ class LauncherApp:
         else:
             note = f"Minimum map size is {display.full_tiles[0]} × {display.full_tiles[1]} tiles."
         if info["status"] == "experimental":
-            note += " Some screens and controls are still being tested."
+            note += " " + info["status_reason"]
         self.validation_label.configure(text=note)
         if not display.map_geometry_available:
             self.viewport_label.configure(text="Map dimensions unavailable for this build.")
@@ -689,6 +692,7 @@ class LauncherApp:
         self.status_label.configure(text=f"Preparing Clash HD at {plan.resolution}…")
 
         def prepare(progress):
+            core.require_installation(plan.clash_dir)
             with completehd.preparation(plan):
                 candidate = backend.ensure_candidate(plan, progress=progress)
                 deployment = backend.deploy_runtime_files(plan, candidate, progress=progress)
@@ -714,7 +718,7 @@ class LauncherApp:
         try:
             self.refresh_environment()
             if not self.environment.ready_to_patch:
-                raise core.LauncherError("The original executable and candidate folder must pass their checks before preparation.")
+                raise core.LauncherError("Check the GOG installation and candidate folder in Diagnostics before preparing HD.")
             if not self.environment.running_processes.passed:
                 raise core.LauncherError("Close the game or debugger before preparing a candidate.")
             plan = self._selected_plan()
@@ -815,6 +819,13 @@ class LauncherApp:
 
         option = self._selected_option()
         is_experimental = self.profile_var.get() != "classic" or option is None or option.is_experimental
+        # A cached menu label can outlive a resource change or a stage override.
+        plan = None
+        if not is_experimental:
+            plan = self._selected_plan()
+            info = presets.resolution_info(plan.resolution, renderer=plan.renderer, stage=plan.stage,
+                                           scaling_mode=plan.scaling_mode, manifest=self.manifest)
+            is_experimental = info["status"] == "experimental"
         if is_experimental and not self.experimental_warned:
             warning = EXPERIMENTAL_WARNING
             if not self.automatic and self.profile_var.get() != "classic":
@@ -833,7 +844,8 @@ class LauncherApp:
                 self.log("Cancelled: game process already running.")
                 return
 
-        plan = self._selected_plan()
+        if plan is None:
+            plan = self._selected_plan()
         self.log(f"Stage: {plan.stage}")
         self.log(f"Resolution: {plan.resolution}  Scaling: {plan.scaling_mode}")
         deploy = self._prepare_deployment(plan, for_play=True)

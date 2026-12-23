@@ -1,9 +1,12 @@
 # Archived original-game launch baseline
 
-The original `clash95.exe` now has actual execution evidence on a disposable
-Windows 2022 runner with a private GOG installation.
-This baseline is separate from synthetic CPU fixtures, nonexecuting PE admission,
-and every HD validation recipe. No game or wrapper bytes were changed.
+Two Windows 2022 runs on 20 September 2026 recorded the original game with its
+complete GOG installation. The hosted launch workflow has since been removed.
+Public CI runs source-only checks. Current runtime tests require the player's
+own local game files and follow the [operating guide](WORKING_WITH_THIS_REPO.md).
+
+The results below describe the original executable with unchanged game and
+wrapper bytes. HD candidates have their own verification requirements.
 
 ## Observed runs — 2026-09-20
 
@@ -71,13 +74,8 @@ bounded observation interval. The capture-worker CLI also requires approval.
 A diagnostic zero exit means the attempt and cleanup completed, not that game
 rendering or gameplay passed. The raw report retains `gameplay_verified=false`.
 
-`.github/workflows/original-game-launch.yml` now separates ordinary offline PR
-checks from actual execution. Its source-only matrix launches no game and takes
-no live captures. Actual execution is **workflow_dispatch only**, requires
-supplied approval text, uses the immutable asset commit
-`84a1e4bcf131e6bb75b39fc5e10941dd0b801767`, and uploads only the evidence folder.
-The temporary branch push trigger and current-conversation approval fallback
-used for these two authorized runs are removed from the final workflow.
+The retired `original-game-launch.yml` workflow supplied those historical
+observations. Its approval, assets and artifacts do not authorize a new run.
 
 ## What is not established
 
@@ -86,8 +84,7 @@ Windows environment. It does not prove menu input, a playable campaign, sound
 output quality, save/load continuity, an expanded HD viewport, the widget-stage
 lower-frame correction, modal lifecycle, endurance or stable promotion.
 
-The next runtime checkpoint is a deliberately scoped map-entry/input test and
-then the separate source-authenticated HD candidate with its matching capture
-consumer. Original-stage observations cannot substitute for that candidate's
+Map-entry and input tests require a separately authenticated candidate and
+matching capture consumer. Original-stage observations cannot substitute for its
 loaded-byte, render, input or original-artwork checks. Classic/800x600, protected
 stable-stage recipes and historical HD failure receipts remain unchanged.

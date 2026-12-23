@@ -23,6 +23,8 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION,
     BATTLE_COMPLETE_CONTROLS_REVISION,
     BATTLE_COMPLETE_BACKDROP_REVISION,
+    BATTLE_COMPLETE_TRIM_REVISION,
+    BATTLE_COMPLETE_CASTLE_CLICK_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
@@ -33,15 +35,21 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
 ENTRY_FOOTER_METADATA_SHA256 = "bb20c0bee5de8682a5aa83adfeb2aabbe1a5a18a46d594d35b65ce88fc53aa03"
 CONTROLS_METADATA_SHA256 = "b08ffa71116a4d9d0a6d0d907727c502f87214a1e3a29e7d52ae9133be07c7a1"
 BACKDROP_METADATA_SHA256 = "2eaa8310cedcf2b714589410ba7fd91263c420534c831aaf5e31389a4f6093da"
+TRIM_METADATA_SHA256 = "ef3272954027bf67dba37ee893672273c298472d11a08b788ace36fee46c25f8"
+CASTLE_CLICK_METADATA_SHA256 = "3e3e6ff0d4daf7596ed0be6226642a3ede5c2089e7a3917c9bb63debaa660e94"
 REPLAY_1080_MODULES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer",
     BATTLE_COMPLETE_CONTROLS_REVISION: "battle_hd_complete_controls",
     BATTLE_COMPLETE_BACKDROP_REVISION: "battle_hd_complete_backdrop",
+    BATTLE_COMPLETE_TRIM_REVISION: "battle_hd_complete_trim",
+    BATTLE_COMPLETE_CASTLE_CLICK_REVISION: "battle_hd_complete_castle_click",
 }
 REPLAY_1080_HASHES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: ENTRY_FOOTER_METADATA_SHA256,
     BATTLE_COMPLETE_CONTROLS_REVISION: CONTROLS_METADATA_SHA256,
     BATTLE_COMPLETE_BACKDROP_REVISION: BACKDROP_METADATA_SHA256,
+    BATTLE_COMPLETE_TRIM_REVISION: TRIM_METADATA_SHA256,
+    BATTLE_COMPLETE_CASTLE_CLICK_REVISION: CASTLE_CLICK_METADATA_SHA256,
 }
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
@@ -114,6 +122,10 @@ def profile_layout(profile, stage=None):
             description += " The footer text can lose its background and the army meter can appear on the map."
         if revision == BATTLE_COMPLETE_ENTRY_FOOTER_REVISION:
             description += " Older mouse handling can lose input or read outside a castle picture."
+        if revision == BATTLE_COMPLETE_CONTROLS_REVISION:
+            description += " The last map row can stay black after you leave a castle."
+        if revision in (BATTLE_COMPLETE_BACKDROP_REVISION, BATTLE_COMPLETE_TRIM_REVISION):
+            description += " Clicking a castle can draw garbage over the map."
         directory = Path("battle") / revision
         if revision in REPLAY_1080_HASHES:
             directory /= "bundle-" + REPLAY_1080_HASHES[revision][:16]

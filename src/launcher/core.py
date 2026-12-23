@@ -28,6 +28,7 @@ REPO_ROOT = bootstrap.ensure_repo_paths()
 import patch_clash95_hd  # noqa: E402
 import process_hygiene_guard  # noqa: E402
 
+import gog  # noqa: E402
 import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
 from src.display_plan import DisplayPlan, DisplayPlanError, deployment_identity, resolve_display_plan
@@ -69,19 +70,21 @@ class CheckResult:
 @dataclass(frozen=True)
 class EnvironmentReport:
     base_exe: CheckResult
+    gog_installation: CheckResult
     wrapper_dll: CheckResult
     candidates_root: CheckResult
     running_processes: CheckResult
 
     @property
     def ready_to_patch(self) -> bool:
-        return self.base_exe.passed and self.candidates_root.passed
+        return self.base_exe.passed and self.gog_installation.passed and self.candidates_root.passed
 
     def to_dict(self) -> dict[str, Any]:
         return {
             check.name: {"passed": check.passed, **check.detail}
             for check in (
                 self.base_exe,
+                self.gog_installation,
                 self.wrapper_dll,
                 self.candidates_root,
                 self.running_processes,
@@ -188,6 +191,13 @@ def pid_alive(pid: int) -> bool:
     return any(str(pid) == str(row.get("pid", "")) for row in rows)
 
 
+def require_installation(clash_dir: Path) -> None:
+    try:
+        gog.require_original(Path(clash_dir) / BASE_EXE_NAME, patch_clash95_hd.EXPECTED_SHA256)
+    except gog.InstallationError as exc:
+        raise LauncherError(str(exc)) from exc
+
+
 def check_environment(
     clash_dir: Path = DEFAULT_CLASH_DIR,
     candidates_root: Path = DEFAULT_CANDIDATES_ROOT,
@@ -209,6 +219,13 @@ def check_environment(
             False,
             {"path": str(base), "error": "base game executable not found"},
         )
+
+    try:
+        gog.check_data(Path(clash_dir))
+    except gog.InstallationError as exc:
+        installation = CheckResult("gog_installation", False, {"error": str(exc)})
+    else:
+        installation = CheckResult("gog_installation", True, {"game_id": gog.GAME_ID})
 
     wrapper = Path(clash_dir) / WRAPPER_DLL_NAME
     wrapper_check = CheckResult(
@@ -241,7 +258,7 @@ def check_environment(
     running_check = CheckResult(
         "running_processes", not running, {"matches": running}
     )
-    return EnvironmentReport(base_check, wrapper_check, root_check, running_check)
+    return EnvironmentReport(base_check, installation, wrapper_check, root_check, running_check)
 
 
 def plan_candidate(
@@ -362,6 +379,13 @@ def _manifest_matches(plan: CandidatePlan, output_sha: str) -> bool:
     )
 
 
+def _check_classic_candidate(plan: CandidatePlan, digest: str) -> None:
+    if (plan.renderer == "classic" and plan.stage == patch_clash95_hd.DEFAULT_STAGE
+            and plan.resolution == "800x600" and plan.expected_base_sha == presets.CLASSIC_INPUT
+            and digest != presets.CLASSIC_CANDIDATE):
+        raise LauncherError("The 800 × 600 executable differs from the checked build. Prepare it again.")
+
+
 def ensure_candidate(
     plan: CandidatePlan, progress: Callable[[str], None] | None = None
 ) -> dict[str, Any]:
@@ -394,6 +418,7 @@ def ensure_candidate(
         raise LauncherError(f"Base byte validation failed: {exc}") from exc
     patched = patch_clash95_hd.apply_patches(data, patches)
     output_sha = sha256_bytes(patched)
+    _check_classic_candidate(plan, output_sha)
 
     reused = False
     if plan.candidate_exe.is_file() and _manifest_matches(plan, output_sha):
@@ -509,6 +534,9 @@ def launch_game(
             f"Copy your DirectDraw wrapper {WRAPPER_DLL_NAME} into "
             f"{plan.clash_dir} and retry; the launcher never ships DLLs."
         )
+    require_installation(plan.clash_dir)
+    if plan.renderer == "classic" and plan.resolution == "800x600":
+        _check_classic_candidate(plan, sha256_bytes(plan.candidate_exe.read_bytes()))
     starter = popen if popen is not None else subprocess.Popen
     return starter([str(plan.candidate_exe)], cwd=str(plan.working_directory))
 

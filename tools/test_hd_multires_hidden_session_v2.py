@@ -103,10 +103,13 @@ class PlanTests(unittest.TestCase):
             v2.execute({"schema": v2.SCHEMA, "telemetry_sampler": v2.SAMPLER, "pending": ["pending item"]},
                        None, None, None, [], output_root=Path("."), asset_root=Path("."))
 
-    def test_replays_know_exactly_this_pairing(self):
+    def test_replays_bind_each_producer_to_its_own_schema(self):
+        import completehd_muted as muted
         self.assertEqual(v2.PRODUCER_SOURCES, (*v1.PRODUCER_SOURCES, v2.PRODUCER))
         self.assertEqual(v2.V1, soak.PRODUCER)
-        self.assertEqual(soak.PRODUCERS, {soak.PRODUCER: v1.SCHEMA, v2.PRODUCER: v2.SCHEMA})
+        self.assertEqual(soak.PRODUCERS, {soak.PRODUCER: v1.SCHEMA, v2.PRODUCER: v2.SCHEMA,
+                                          muted.PRODUCER: muted.SCHEMA})
+        self.assertEqual(muted.SOURCES, (*v2.PRODUCER_SOURCES, "tools/completehd_muted.py", muted.PRODUCER))
         self.assertEqual(soak.V2_SAMPLER, v2.SAMPLER)
         self.assertEqual(soak.SESSION_SCHEMA_V2, v2.SCHEMA)
 
