@@ -8,8 +8,9 @@ required before any generated scenario can be called playable.
 Coordinates here are explicit (row, column). The expanded-buffer model uses
 (x=column, y=row), with row-major arrays. Native map files and FAC coordinates
 instead use x first. Export translates these boundaries explicitly. The
-landscape revision also supports woods and blended terrain. No artwork,
-stock map, recovered function body or runtime state is distributed.
+first landscape revision also supports woods and blended terrain. The second
+one draws whole landscapes with overlay and road layers. No artwork, stock
+map, recovered function body or runtime state is distributed.
 """
 from __future__ import annotations
 
@@ -17,11 +18,11 @@ from collections import deque
 from dataclasses import dataclass
 import struct
 
-from . import landscape
+from . import landscape, landscape_v4
 from .model import WorldBuffers, WorldLayout, integer
 
 GENERATOR_REVISION = "world200_generator_v2"
-REVISIONS = (GENERATOR_REVISION, landscape.REVISION)
+REVISIONS = (GENERATOR_REVISION, landscape.REVISION, landscape_v4.REVISION)
 WORLD_SIZE = 200
 MAP_ENVELOPE_BYTES = 280001
 CASTLE_SITE_PAIRS = 6
@@ -120,8 +121,9 @@ class GeneratedWorld:
         validate_world(self)
         layout = WorldLayout(self.width, self.height)
         terrain = bytearray(layout.terrain_size)
-        for index, tile in enumerate(_words(self.terrain)):
-            struct.pack_into("<HHHII", terrain, index * 14, tile, EMPTY, EMPTY, 0, 0)
+        layers = zip(_words(self.terrain), _words(self.overlay), _words(self.roads))
+        for index, (tile, overlay, road) in enumerate(layers):
+            struct.pack_into("<HHHII", terrain, index * 14, tile, overlay, road, 0, 0)
         occupancy = bytearray(b"\xff\xff" * layout.cell_count)
         for building in self.buildings:
             for row, column in building.cells:
@@ -178,6 +180,8 @@ def generate_world(seed: int, *, revision: str = GENERATOR_REVISION) -> Generate
     integer(seed, 0, 0xFFFFFFFF, "seed")
     if type(revision) is not str or revision not in REVISIONS:
         raise ValueError("unsupported generator revision")
+    if revision == landscape_v4.REVISION:
+        return _populate(seed, revision, *landscape_v4.compose(_Random(seed ^ 0x5B1D7C43).below))
     random = _Random(seed)
     start = (24 + random.below(20), 24 + random.below(20))
     opposite = _mirror(*start, extent=2)
@@ -231,7 +235,13 @@ def generate_world(seed: int, *, revision: str = GENERATOR_REVISION) -> Generate
 
     if revision == landscape.REVISION:
         tiles = landscape.decorate(tiles, start, sites, _Random(seed ^ 0xBE6189C5).below)
+    empty = (EMPTY,) * (WORLD_SIZE * WORLD_SIZE)
+    return _populate(seed, revision, start, sites, tiles, empty, empty)
 
+
+def _populate(seed, revision, start, sites, tiles, overlay, roads) -> GeneratedWorld:
+    """Add both castles and their equal rosters to the finished ground."""
+    opposite = _mirror(*start, extent=2)
     players = tuple(PlayerStart(player, "Player" if player == 0 else "Computer" if player == 1 else f"Closed {player + 1}",
                                 player < 2, player == 0) for player in range(5))
     buildings = (BuildingStart(0, 0, *start), BuildingStart(1, 1, *opposite))
@@ -241,8 +251,8 @@ def generate_world(seed: int, *, revision: str = GENERATOR_REVISION) -> Generate
         armies.append(ArmyStart(slot, 0, *position, units))
     for army in tuple(armies):
         armies.append(ArmyStart(army.id + 4, 1, *_mirror(army.row, army.column), army.units))
-    world = GeneratedWorld(200, 200, seed, revision, struct.pack("<40000H", *tiles),
-                           b"\xff\xff" * 40000, b"\xff\xff" * 40000, bytes(40000),
+    world = GeneratedWorld(200, 200, seed, revision,
+                           *(struct.pack("<40000H", *layer) for layer in (tiles, overlay, roads)), bytes(40000),
                            players, buildings, tuple(armies), tuple(sorted(sites)))
     validate_world(world)
     return world
@@ -264,15 +274,22 @@ def validate_world(world: GeneratedWorld) -> dict:
     for name, length in (("terrain", 80000), ("overlay", 80000), ("roads", 80000), ("traps", 40000)):
         value = getattr(world, name)
         require(type(value) is bytes and len(value) == length, f"{name} layer has invalid storage")
-    require(world.overlay == b"\xff\xff" * 40000 and world.roads == b"\xff\xff" * 40000,
+    layered = world.generator_revision == landscape_v4.REVISION
+    require(layered or world.overlay == b"\xff\xff" * 40000 and world.roads == b"\xff\xff" * 40000,
             "generator requires empty overlay and road layers")
     require(world.traps == bytes(40000), "generator requires an empty trap layer")
     tiles = _words(world.terrain)
     decorated = world.generator_revision == landscape.REVISION
-    allowed = _ADMITTED_TILES | landscape.LAND if decorated else _ADMITTED_TILES
+    allowed = (landscape_v4.LAND if layered else
+               _ADMITTED_TILES | landscape.LAND if decorated else _ADMITTED_TILES)
     require(set(tiles) <= allowed, "terrain contains an unadmitted native tile ID")
+    costs = None
     if decorated:
         landscape.validate(tiles)
+    elif layered:
+        roads = _words(world.roads)
+        landscape_v4.validate(tiles, _words(world.overlay), roads)
+        costs = landscape_v4.movement(tiles, roads)
     require(any(tile == 4 for tile in tiles), "seeded desert variation is missing")
 
     require(type(world.players) is tuple and len(world.players) == 5, "five player slots are required")
@@ -343,10 +360,19 @@ def validate_world(world: GeneratedWorld) -> dict:
                 require(cell not in occupied and cell not in site_cells, "castle sites overlap entities or each other")
                 require(tiles[cell[0] * 200 + cell[1]] == pattern[dy][dx], "castle foundation artwork is not a complete oriented 2x2 site")
                 site_cells.add(cell)
-    require(sum(tile >= 707 for tile in tiles) == len(site_cells), "undeclared castle foundation tiles")
-    rotations = {**_ROTATED_TILE, **landscape.ROTATE} if decorated else _ROTATED_TILE
-    require(all(tiles[-1 - index] == rotations.get(tile, tile) for index, tile in enumerate(tiles)),
-            "land topology or castle-site orientation is not mirrored")
+    require(sum(707 <= tile <= 714 for tile in tiles) == len(site_cells), "undeclared castle foundation tiles")
+    if layered:
+        # Rocks, shores and roads have light and shadow, so their pictures
+        # differ. The cost of every step is what has to be equal.
+        require(costs == costs[::-1], "movement costs are not mirrored")
+        ways = landscape_v4.ways(tiles, roads, (first.row, first.column), bridges=False)
+        require(all((row + dy) * 200 + column + dx in ways for dy in (-2, 3) for dx in (-2, 3)
+                    for row, column in ((first.row, first.column), (second.row, second.column), *world.castle_sites)),
+                "a castle or site has no wide land way")
+    else:
+        rotations = {**_ROTATED_TILE, **landscape.ROTATE} if decorated else _ROTATED_TILE
+        require(all(tiles[-1 - index] == rotations.get(tile, tile) for index, tile in enumerate(tiles)),
+                "land topology or castle-site orientation is not mirrored")
 
     # Four-neighbor connectivity with occupied castle cells removed is a
     # conservative topology check. It is not a native path-cost or AI oracle.
@@ -358,10 +384,12 @@ def validate_world(world: GeneratedWorld) -> dict:
         for next_row, next_column in ((row - 1, column), (row + 1, column),
                                       (row, column - 1), (row, column + 1)):
             cell = next_row, next_column
-            if 0 <= next_row < 200 and 0 <= next_column < 200 and cell not in blocked and cell not in visited:
+            if (0 <= next_row < 200 and 0 <= next_column < 200 and cell not in blocked and cell not in visited
+                    and (costs is None or costs[next_row * 200 + next_column])):
                 visited.add(cell)
                 queue.append(cell)
-    require(len(visited) == 40000 - len(blocked), "land is disconnected")
+    land = 40000 if costs is None else sum(cost > 0 for cost in costs)
+    require(len(visited) == land - len(blocked), "land is disconnected")
     require(all(site in visited for site in world.castle_sites), "an expansion is unreachable")
     require(all((army.row, army.column) in visited for army in world.armies), "an army start is isolated")
     return {"generator_revision": world.generator_revision, "seed": world.seed,

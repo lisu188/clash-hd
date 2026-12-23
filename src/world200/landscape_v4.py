@@ -76,13 +76,17 @@ ROCKS = {
     GRASS: {6: 746, 12: 747, 14: 187, 7: 197, 13: 198, 15: 187, 3: 199, 11: 200, 9: 201, 2: 748, 10: 200, 8: 749},
     SAND: {6: 216, 12: 217, 14: 187, 7: 186, 13: 188, 15: 187, 3: 189, 11: 190, 9: 191, 2: 218, 10: 190, 8: 219},
 }
-TALL = {207: 209, 208: 210}
-PEAKS_LEFT, PEAKS_INNER, PEAKS_RIGHT = (214, 211), (211, 212, 213), (215, 213)
+TALL = (207, 208, 209, 210)              # one tall rock of two by two inner cells
+# Peaks stand in the open cell above a rock: the first ones of a row, those
+# which follow another peak, and the last ones after another peak.
+PEAKS_FIRST = (214, 214, 211)
+PEAKS_NEXT = {None: (213, 211, 212), 214: (212, 213), 211: (213, 212), 212: (213, 212), 213: (211,)}
+PEAKS_LAST = {None: (215, 213), 214: (215,), 211: (215, 213), 212: (215, 213), 213: (211,)}
 PEAKS = frozenset(range(211, 216))
 FOUNDATION = {GRASS: (707, 708, 709, 710), SAND: (711, 712, 713, 714)}
 # Per thousand open cells. 752 and 755 hide a treasure for a builder.
-GRASS_DETAIL = ((1, 8), (3, 5), (67, 2), (751, 10), (752, 10), (753, 8))
-SAND_DETAIL = ((5, 12), (6, 8), (754, 9), (755, 10), (756, 6))
+GRASS_DETAIL = ((1, 8), (3, 5), (67, 2), (751, 10), (752, 9), (753, 8))
+SAND_DETAIL = ((5, 12), (6, 8), (754, 9), (755, 9), (756, 6))
 TREASURES = frozenset((752, 755))
 
 
@@ -109,7 +113,7 @@ def _corner_table():
 
 CORNERS, SHORE_CORNERS, ROAD_CORNERS = _corner_table()
 WOOD_CORNERS = {**{tile: mask for mask, tile in WOODS.items()}, **dict.fromkeys(CROWN, 15)}
-ROCK_TILES = frozenset(t for tiles in ROCKS.values() for t in tiles.values()) | set(TALL) | set(TALL.values())
+ROCK_TILES = frozenset(t for tiles in ROCKS.values() for t in tiles.values()) | set(TALL)
 LAND = frozenset(CORNERS) | ROCK_TILES
 OVERLAYS = frozenset(SHORE_CORNERS) | PEAKS
 ROAD_PIECES = frozenset(ROAD_CORNERS) | set(BRIDGE_LINKS)
@@ -252,6 +256,16 @@ def _compact(cells):
         cells = cells | more
 
 
+def _closed(rock, i):
+    """Sides of a rock that show no ground. A notch between two rocks counts."""
+    north, east, south, west = rock[i-SIDE], rock[i+1], rock[i+SIDE], rock[i-1]
+    left, right = rock[i-SIDE-1], rock[i-SIDE+1]
+    north = north or left and not west or right and not east
+    east = east or right and rock[i+SIDE+1]
+    west = west or left and rock[i+SIDE-1]
+    return bool(north) | bool(east) << 1 | bool(south) << 2 | bool(west) << 3
+
+
 class _Plan:
     """One draw. Every change is made at a place and at its half-turn partner."""
 
@@ -261,7 +275,8 @@ class _Plan:
         self.fixed = bytearray(COUNT)       # corners that later steps must keep
         self.near = bytearray(COUNT)        # no room for another obstacle
         self.rock = bytearray(CELLS)
-        self.clear = bytearray(CELLS)       # castles, foundations and their rings
+        self.clear = bytearray(CELLS)       # castles, foundations, their rings and the armies: no road
+        self.bare = bytearray(CELLS)        # the same and the yard of a start: no tree, no detail
         self.links = bytearray(CELLS)
         self.bridges = []
         edge = b"\1" * POINTS
@@ -344,17 +359,19 @@ class _Plan:
             self.paint(points, material)
             self.keep_off(points, 3)
 
-        def ring(place, margin):
-            for y in range(place[0]-margin, place[0]+2+margin):
-                for x in range(place[1]-margin, place[1]+2+margin):
-                    i = y*SIDE + x
-                    self.clear[i] = self.clear[-1-i] = 1
+        def yard(layer, place, before=1, after=2):
+            for y in range(place[0]-before, place[0]+after+1):
+                for x in range(place[1]-before, place[1]+after+1):
+                    layer[y*SIDE + x] = layer[-1 - y*SIDE - x] = 1
 
         zone(self.start, 5, 7, GRASS)
-        ring(self.start, 1)
+        yard(self.clear, self.start)
+        yard(self.clear, (self.start[0]+3, self.start[1]+1), 0, 0)     # the army outside the ring
+        yard(self.bare, self.start, 2, 4)
         for site in self.sites[::2]:
             zone(site, 2, 4, self.ground[(site[0]+1)*POINTS + site[1] + 1])
-            ring(site, 1)
+            yard(self.clear, site)
+            yard(self.bare, site)
 
     def corner(self, along, across):
         return across*POINTS + along if self.turned else along*POINTS + across
@@ -366,7 +383,7 @@ class _Plan:
         around it even if all bridges are lost.
         """
         below, corner = self.below, self.corner
-        relief = _noise(below, (20, 2), (10, 1))
+        relief = _noise(below, (20, 1), (8, 2))
         shape = _noise(below, (10, 2), (5, 1))
         closed = bytearray(self.near)
         for i in range(COUNT):
@@ -377,7 +394,7 @@ class _Plan:
         for first, spread, swing in ((36, 16, 26), (66, 17, 18)):
             for _ in range(80):
                 along, across = first + below(spread), 100 + below(2*swing + 1) - swing
-                ford = {corner(along+a, across+b) for a in range(-3, 5) for b in range(-8, 10)}
+                ford = {corner(along+a, across+b) for a in range(-2, 3) for b in range(-8, 10)}
                 if not any(self.near[i] for i in ford):
                     break
             else:
@@ -398,13 +415,13 @@ class _Plan:
             if along == 100:
                 path += self.stream(last, corner(100, 100), closed, relief)
                 break
-            leg = self.stream(last, corner(along-4, across), closed, relief)
+            leg = self.stream(last, corner(along-3, across), closed, relief)
             path += leg
             if len(leg) > 24 and below(2):
                 pool = divmod(leg[len(leg)//2], POINTS)
                 water |= self.blob(*pool, 3 + below(3), 3 + below(3), shape, closed)
-            path += [corner(a, across) for a in range(along-4, along+5)]
-            last = corner(along+4, across)
+            path += [corner(a, across) for a in range(along-3, along+4)]
+            last = corner(along+3, across)
         for i in path:
             water.update((i, i+1, i+POINTS, i+POINTS+1))
         water |= {COUNT-1-i for i in water}
@@ -421,6 +438,9 @@ class _Plan:
             self.bridges += [line, [CELLS-1-i for i in reversed(line)]]
 
     def stream(self, source, target, closed, relief):
+        """The easiest way through the relief, in steps to all eight sides."""
+        steps = ((-POINTS, 5), (-1, 5), (1, 5), (POINTS, 5),
+                 (-POINTS-1, 7), (-POINTS+1, 7), (POINTS-1, 7), (POINTS+1, 7))
         best, heap = {source: (0, source)}, [(0, source)]
         while heap:
             cost, i = heappop(heap)
@@ -428,10 +448,11 @@ class _Plan:
                 break
             if cost > best[i][0]:
                 continue
-            for k in (i-POINTS, i-1, i+1, i+POINTS):
+            for step, length in steps:
+                k = i + step
                 if closed[k]:
                     continue
-                total = cost + 8 + (relief[k]**2 >> 10)
+                total = cost + length * (3 + (relief[k]**2 >> 10))
                 if k not in best or total < best[k][0]:
                     best[k] = total, i
                     heappush(heap, (total, k))
@@ -439,13 +460,16 @@ class _Plan:
             raise _Retry
         path = [target]
         while path[-1] != source:
-            path.append(best[path[-1]][1])
+            i, k = path[-1], best[path[-1]][1]
+            if abs(i-k) not in (1, POINTS):
+                path.append(i//POINTS*POINTS + k%POINTS)    # no open diagonal in the channel
+            path.append(k)
         return path[::-1]
 
     def patches(self, material, wanted, least, spread):
         """Lakes keep the ground around them; swamps exist only on grass."""
         below = self.below
-        shape = _noise(below, (10, 1), (5, 1))
+        shape = _noise(below, (10, 1), (5, 2))
         for _ in range(wanted * 14):
             if not wanted:
                 break
@@ -453,7 +477,13 @@ class _Plan:
             i = row*POINTS + column
             if self.near[i]:
                 continue
-            points = self.blob(row, column, least + below(spread), least + below(spread), shape, self.near)
+            points = set()
+            y, x = row, column
+            for _ in range(1 + below(3)):
+                high, wide = least + below(spread), least + below(spread)
+                points |= self.blob(y, x, high, wide, shape, self.near)
+                y, x = y + below(2*high + 1) - high, x + below(2*wide + 1) - wide
+            points = _solid(points)
             if len(points) < 3 * least * least or not self.room(points):
                 continue
             base = self.ground[i] if material == WATER else GRASS
@@ -495,7 +525,7 @@ class _Plan:
 
     def hills(self, wanted):
         below = self.below
-        shape = _noise(below, (10, 1), (5, 1))
+        shape = _noise(below, (5, 2), (4, 1))
         for _ in range(wanted * 14):
             if not wanted:
                 break
@@ -507,9 +537,9 @@ class _Plan:
                 row, column = 8 + below(SIDE-15), 8 + below(SIDE-15)
             if not (8 <= row <= SIDE-8 and 8 <= column <= SIDE-8):
                 continue
-            points = self.blob(row, column, 3 + below(4), 3 + below(4), shape, self.fixed)
+            points = self.blob(row, column, 2 + below(4), 2 + below(4), shape, self.fixed)
             ring = _around(points)
-            if (len(points) < 16 or any(self.fixed[i] for i in ring)
+            if (len(points) < 6 or any(self.fixed[i] for i in ring)
                     or any(COUNT-1-i in ring for i in ring)):
                 continue
             self.paint(ring, self.ground[row*POINTS + column])
@@ -564,20 +594,22 @@ class _Plan:
         for i in range(SIDE, CELLS-SIDE):
             if not rock[i]:
                 continue
-            closed = rock[i-SIDE] | rock[i+1] << 1 | rock[i+SIDE] << 2 | rock[i-1] << 3
-            self.terrain[i] = ROCKS[ground[i + i//SIDE]][closed]
-            if not closed & 1:
-                peaks = PEAKS_LEFT if not closed & 8 else PEAKS_RIGHT if not closed & 2 else PEAKS_INNER
-                self.overlay[i-SIDE] = peaks[below(len(peaks))] if len(peaks) > 2 or not below(3) else peaks[0]
+            self.terrain[i] = ROCKS[ground[i + i//SIDE]][_closed(rock, i)]
+            if not rock[i-SIDE]:
+                last = self.overlay[i-SIDE-1]
+                last = last if last in PEAKS else None
+                peaks = (PEAKS_FIRST if not rock[i-1] else PEAKS_LAST[last] if not rock[i+1] else PEAKS_NEXT[last])
+                self.overlay[i-SIDE] = peaks[below(len(peaks))]
         for i in range(SIDE, CELLS-SIDE):
-            if self.terrain[i] == self.terrain[i+SIDE] == 187 and not below(4):
-                self.terrain[i] = tall = 207 + below(2)
-                self.terrain[i+SIDE] = TALL[tall]
+            group = (i, i+1, i+SIDE, i+SIDE+1)
+            if all(self.terrain[k] == 187 for k in group) and not below(3):
+                for k, tile in zip(group, TALL):
+                    self.terrain[k] = tile
 
     def pave(self):
         """One road net joins both starts, all foundations and all bridges."""
         below, ground, links = self.below, self.ground, self.links
-        relief = _noise(below, (20, 1), (10, 1))
+        relief = _noise(below, (10, 1), (5, 2))
         pure, gate, weight = bytearray(CELLS), bytearray(CELLS), [0] * CELLS
         for y in range(3, SIDE-3):
             for x in range(3, SIDE-3):
@@ -587,7 +619,7 @@ class _Plan:
                 if self.clear[i] or self.rock[i] or self.rock[i+SIDE] or self.rock[i-SIDE]:
                     continue
                 a, b, c, d = (ground[k] for k in _cell_corners(i))
-                weight[i] = 10 + (relief[i+y] >> 3)
+                weight[i] = 8 + (relief[i+y]**2 >> 10)
                 if a == b == c == d:
                     pure[i] = a <= SWAMP
                     if a == SWAMP:
@@ -616,7 +648,7 @@ class _Plan:
                 for turn, step in enumerate(steps):
                     if heading < 4 and turn == heading ^ 2:
                         continue
-                    k, total = i+step, cost + (9 if heading not in (turn, 4) else 0)
+                    k, total = i+step, cost + (3 if heading not in (turn, 4) else 0)
                     if not pure[k]:
                         if gate[k] != 1 + turn % 2 or not pure[k+step]:
                             continue
@@ -689,7 +721,7 @@ class _Plan:
         for y in range(1, SIDE-1):
             for x in range(1, SIDE-1):
                 i = y*SIDE + x
-                free[i] = terrain[i] == 0 and not self.clear[i] and not self.links[i]
+                free[i] = terrain[i] == 0 and not self.bare[i] and not self.links[i]
         value = [noise[i + i//SIDE] for i in range(CELLS//2)]
         level = _level([value[i] for i in range(CELLS//2) if free[i]], 22)
         for i in range(SIDE, CELLS//2):
@@ -749,7 +781,7 @@ class _Plan:
                 gap = value[i] - level
                 chance = 480 if region[i] else 12 + max(0, 45 + gap) * 4
                 tile = SINGLES[below(len(SINGLES))] if below(1000) < chance else detail(GRASS_DETAIL)
-            elif terrain[i] == 4 and not self.clear[i] and not self.links[i]:
+            elif terrain[i] == 4 and not self.bare[i] and not self.links[i]:
                 tile = detail(SAND_DETAIL)
             elif 8 <= terrain[i] <= 19 and not self.links[i] and not below(9):
                 a, b, c, d = (ground[k] == SAND for k in _cell_corners(i))
@@ -767,7 +799,7 @@ class _Plan:
         self.patches(WATER, 4, 5, 5)
         self.patches(SWAMP, 7, 4, 5)
         self.mountains(13)
-        self.hills(9)
+        self.hills(15)
         self.mend()
         self.tiles()
         self.pave()
@@ -793,37 +825,52 @@ def compose(below):
 
 
 def validate(terrain, overlay, roads):
+    """Check the whole map: all borders and the two outer rows.
+
+    The renderer continues the last row below the map only for plain ground.
+    """
+    edge = slice(SIDE), slice(CELLS-SIDE, CELLS)
+    if any(set(terrain[part]) - {FULL[GRASS], FULL[SAND]} or set(overlay[part]) | set(roads[part]) != {EMPTY}
+           for part in edge):
+        raise ValueError("first and last row must be plain ground")
+    borders(terrain, overlay, roads)
+
+
+def borders(terrain, overlay, roads):
     """Reject every border, tree, rock, shore, bridge or road that does not fit."""
     def fail(message, i):
         raise ValueError(f"{message} at row {i // SIDE}, column {i % SIDE}")
 
     seen, trees = [None] * COUNT, bytearray(COUNT)
+    rock = bytearray(tile in ROCK_TILES for tile in terrain)
     for i, (tile, cover, road) in enumerate(zip(terrain, overlay, roads)):
         points = _cell_corners(i)
         if tile not in LAND or cover != EMPTY and cover not in OVERLAYS or road != EMPTY and road not in ROAD_PIECES:
             fail("unadmitted native selector", i)
-        rows = i // SIDE
-        if rows in (0, SIDE-1) and (tile not in (0, 4) or cover != EMPTY or road != EMPTY):
-            fail("first and last row must be plain ground", i)
         water = tile in CORNERS and CORNERS[tile][0] == WATER
         joined = 0
         if tile in ROCK_TILES:
             if road != EMPTY or cover != EMPTY and cover not in PEAKS:
                 fail("covered rock", i)
-            closed = sum((terrain[i+step] in ROCK_TILES) << side for side, step in enumerate((-SIDE, 1, SIDE, -1)))
-            grounds = [ground for ground, tiles in ROCKS.items() if tiles.get(closed) == tile]
+            closed = _closed(rock, i)
+            shown = tile
             if tile in TALL:
-                grounds = [GRASS, SAND] * (closed in (14, 15) and terrain[i+SIDE] == TALL[tile])
-            elif tile in TALL.values():
-                grounds = [GRASS, SAND] * (closed == 15 and TALL.get(terrain[i-SIDE]) == tile)
+                part = TALL.index(tile)
+                anchor = i - part // 2 * SIDE - part % 2
+                if tuple(terrain[k] for k in (anchor, anchor+1, anchor+SIDE, anchor+SIDE+1)) != TALL:
+                    fail("incomplete tall rock", i)
+                shown = 187
+            grounds = [ground for ground, tiles in ROCKS.items() if tiles.get(closed) == shown]
             if not grounds:
                 fail("rock piece does not fit its neighbours", i)
             open_sides = [side for side in range(4) if not closed >> side & 1]
             # A piece that serves both grounds shows none of them.
             ground = grounds[0] if len(grounds) == 1 else None
             corners = [ground if k in open_sides or (k-1) % 4 in open_sides else None for k in range(4)]
-            if 0 in open_sides:
-                peaks = PEAKS_LEFT if not closed & 8 else PEAKS_RIGHT if not closed & 2 else PEAKS_INNER
+            if not rock[i-SIDE]:
+                last = overlay[i-SIDE-1]
+                last = last if last in PEAKS else None
+                peaks = (PEAKS_FIRST if not rock[i-1] else PEAKS_LAST[last] if not rock[i+1] else PEAKS_NEXT[last])
                 if overlay[i-SIDE] not in peaks:
                     fail("rock without its peak", i)
         elif road in ROAD_CORNERS:
@@ -836,7 +883,7 @@ def validate(terrain, overlay, roads):
             corners = SHORE_CORNERS[cover]
         else:
             corners = CORNERS[tile]
-        if cover in PEAKS and (terrain[i+SIDE] not in ROCK_TILES or water or tile in WOOD_CORNERS):
+        if cover in PEAKS and (not rock[i+SIDE] or rock[i] or water or tile in WOOD_CORNERS):
             fail("peak without its rock", i)
         if road in BRIDGE_LINKS:
             joined = BRIDGE_LINKS[road]
