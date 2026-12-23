@@ -190,8 +190,38 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `40283216`.
-The explicit command below prepares the same build.
+The default 1920×1080 selection prepares experimental build `730d9ebc`.
+Castles and their facilities have a carved frame and a soft shadow
+outside the centered window. The frame uses the border on your map.
+Save, Load and Options keep their own shaped outlines.
+When you open a castle, its facilities, Save, Load or Options from
+the adventure map, the map stays visible in the background. The active
+window keeps the game's original colors. Closing the window restores the
+map, including the terrain next to the six action buttons. Unit tooltips
+stay beside the pointer. The effect uses only the map already on screen.
+
+[Frame checks](../../reports/completehd-window-frame-1080-20261220.json)
+cover a castle visit, the return to the map and the Barracks layout at
+1920×1080. The automated test checked the border and background against
+the game buffers. Player input remains unverified.
+
+[Window and return checks](../../reports/completehd-backdrop-1080-20261220.json)
+cover automated, muted Windows sessions on the preceding build `3d94bb09`.
+It remains available by the stage ending in `-relative-return-haze-validation`.
+
+The explicit command below prepares the default HD build. Its mouse uses
+relative movement and the game's **Mouse speed** setting. Windows reads the
+per-monitor DPI setting directly from the executable. If input is lost,
+the game discards the old keys and mouse packet and retries acquisition.
+
+Moving outside the centered castle picture should select no building.
+Returning to the map now requests a second paint after restoring the
+map caption so that the last 24 rows of terrain can be drawn. The earlier
+build `40283216` remains available by the exact stage name ending in
+`-entryfooter-validation`. Its scripted jumps did not test hand movement,
+and its castle return could leave a black strip above the bottom border.
+[Controls and return checks](../../reports/completehd-controls-1080-20261220.json)
+distinguish CPU tests from player verification.
 
 The bottom frame now shows the original caption background as soon as
 the map opens, even before you point at any terrain. Selecting an army
@@ -236,14 +266,16 @@ Earlier stages ending in `-grouppreview-validation` and `-leadinfo-validation`
 remain available by their exact names.
 
 The first **Create HD exe** or **Play** builds the selected candidate.
-On one Windows machine, the standalone launcher's first 1080p preparation
+On one Windows machine, an earlier launcher’s first 1080p preparation
 took about 91 seconds and two repeats took 6 to 7 seconds. Times vary
 by machine. Each check still reads the source files. On later runs,
 the default 1080p build can reconstruct the game directly
 from its verified patch records. It checks the original, source files,
 executable, metadata and debugger script before reuse. Missing files
 or an unrecognized metadata hash trigger a full build and comparison.
-Choose a new candidates folder to keep a different build intact.
+The current launcher prepares a separate copy when upgrading from the
+earlier 1080p package. Both launchers keep their own files. If a file
+inside the current folder differs, choose a new candidates folder.
 [Standalone launcher timings](../../reports/completehd-first-prepare-1080-20261215.json)
 · [First and repeat preparations](../../reports/completehd-launcher-repeat-1080-20261214.json)
 · [Earlier timings](../../reports/completehd-launcher-time-1080-20261212.json)
@@ -360,11 +392,13 @@ release eligibility; see [COMPLETE_HD_EVIDENCE.md](COMPLETE_HD_EVIDENCE.md).
    as its working directory only on Play or the explicit CLI launch flags.
    The 200 × 200 skirmish uses its own private session directory.
 
-Default output directories are separate:
+Each recipe uses its own folder. The default 1080p build includes the
+first 16 characters of its metadata hash in the path.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
-| Default 1080p and expanded battles | `battle\<revision>\<WxH>\` |
+| Default 1080p | `battle\<revision>\bundle-bb20c0bee5de8682\1920x1080\` |
+| Other expanded battles | `battle\<revision>\<WxH>\` |
 | HD repairs | `multires\<revision>\<profile>\<WxH>\` |
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |

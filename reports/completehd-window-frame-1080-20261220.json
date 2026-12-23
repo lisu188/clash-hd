@@ -1,0 +1,167 @@
+{
+  "schema": "completehd_castle_frame_diagnostics_v1",
+  "date": "2026-12-20",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "recipe_revision": "complete_hd_tactical_trim_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-trim-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "3d94bb0925d30eebc40170cede79d0726c63915de346578bce7fa289f4f399f7",
+  "candidate_sha256": "730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a",
+  "probe_sha256": "ecc60d305b2391da0ad3c8ff72ce738eeda81696fc7d47e39fda7d37670e1806",
+  "launcher_metadata_sha256": "ef3272954027bf67dba37ee893672273c298472d11a08b788ace36fee46c25f8",
+  "qualification_metadata_sha256": "e2039ecfd3a24de07ea3168fe83be41c62047613735917e71d2f455c2611f8c4",
+  "source_closure_sha256": "c6d44ff2147c8efd2f4c2eda01d3d9e4bb4a540f156178f3561b2caf7d5d93d0",
+  "launcher_sources": 139,
+  "qualification_sources": 140,
+  "patch_records": 14432,
+  "stage_edits": 2,
+  "cpu_tests": "tools/test_complete_center_trim.py",
+  "validation_stage_only": true,
+  "initial_image": {
+    "report_sha256": "2f79e48f88222d0d8db9b97b4d3969bd70c0c438d3a029738fbe3750b9781f64",
+    "checked_bytes": 1815532,
+    "required_chunks": 19677,
+    "verified": true,
+    "proxy_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a"
+  },
+  "scope": {
+    "host": "hidden Windows desktop with x86 CDB",
+    "wrapper": "non-presenting memory proxy",
+    "proxy_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+    "input": "Debugger-forced calls. No desktop input.",
+    "music": false,
+    "effects": false,
+    "wave_devices": 0,
+    "live_saves_unchanged": true,
+    "private_saves_unchanged": true,
+    "cleanup_verified": true,
+    "os_input_injected": false,
+    "manual_input_proof": false
+  },
+  "measurements": {
+    "window_xywh": [
+      640,
+      300,
+      640,
+      480
+    ],
+    "method": "Recompute every exterior pixel from the clean map, active palette, native frame strips and shadow.",
+    "exterior_pixels": 1766400,
+    "edge_checks_per_ordinary_map": 4,
+    "action_buttons_per_ordinary_map": 6,
+    "comparison_on_return": "Compare the last 24 terrain rows and the frame with the map before opening. Account for the cursor and live overlays separately.",
+    "border": {
+      "half_open_ltrb": [
+        606,
+        282,
+        1314,
+        798
+      ],
+      "border_pixels": 53632,
+      "inner_rim_pixels": 4496,
+      "shadow_pixels": 14832,
+      "shadow_width": 6
+    },
+    "border_error_order": [
+      "rail",
+      "inner_rim",
+      "shadow"
+    ],
+    "first_return": "The 821 changed RGB pixels (823 changed palette indices) are confined to the two cursor positions. The backing buffer is unchanged."
+  },
+  "runs": {
+    "explored_castle": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "f0998dced30681b7947ee422b9d5b0099cf6f45eca1a9df7122dfab7e1632249",
+      "frame_audit_sha256": "4ce7b4f682c37e512dd561a1b70a465f2a39cbbf487489aa1445112195bd8d73",
+      "surfaces": 12,
+      "ordinary_map_surfaces": 8,
+      "exterior_mismatches": {
+        "castle": 0
+      },
+      "exit_checked": true,
+      "border_errors": [
+        0,
+        0,
+        0
+      ],
+      "first_restored_backing_differences": 0,
+      "first_restored_primary_differences": 821,
+      "cursor_bounds_inclusive": [
+        941,
+        556,
+        988,
+        602
+      ]
+    },
+    "barracks": {
+      "slot": 5,
+      "camera": [
+        11,
+        17
+      ],
+      "session_sha256": "e5942ecb08cab2623cf016dfd1ba32f3fb58657782e7ecb8ef0292065271b8bd",
+      "frame_audit_sha256": "da3b61c26113faeeb9c3c103b98e5bf595105c36d4a9a2a334fc105587c3f4e0",
+      "surfaces": 4,
+      "ordinary_map_surfaces": 2,
+      "exterior_mismatches": {
+        "barracks": 0
+      },
+      "exit_checked": false,
+      "border_errors": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "qualification_bundle_sha256": "d3f83ac8822d388315d110dcc882096b5429cc80b8085aa8024b943878654865",
+  "surface_count": 16,
+  "limits": [
+    "Facility routes stop after drawing the interior.",
+    "Visual buffer checks do not establish physical input, visible wrapper behavior, endurance or release qualification."
+  ],
+  "promotion_ready": false,
+  "stable_stage_should_change": false,
+  "same_save_comparison": {
+    "reference_report": "completehd-backdrop-1080-20261220.json",
+    "reference_sha256": "3d94bb0925d30eebc40170cede79d0726c63915de346578bce7fa289f4f399f7",
+    "castle_window_differences": 0,
+    "barracks_window_differences": 5822,
+    "barracks_backing_differences": 5822,
+    "barracks_difference_masks_match": true,
+    "notes": "Changes in the Barracks are confined to the two rows of six animated troops. The currency and lower controls match."
+  },
+  "offline_replay": {
+    "input": "Recorded map snapshots, destination buffers and palettes from the preceding build. Only the frame routine was executed in 32-bit emulation.",
+    "samples": [
+      "opening_castle",
+      "explored_castle",
+      "school",
+      "barracks",
+      "hospital",
+      "smith",
+      "workshop",
+      "peasants"
+    ],
+    "exterior_pixels_checked_per_sample": 1766400,
+    "frame_write_locations_per_sample": 72960,
+    "inner_window_write_locations": 0,
+    "exterior_differences": 0
+  },
+  "public_examples": [
+    {
+      "asset": "castle-frame-730d9ebc.png",
+      "png_sha256": "99eb380b6a75bd08b6af37ca8cbccdad1e96ba7de938b04350340bc4b868f202"
+    },
+    {
+      "asset": "barracks-730d9ebc.png",
+      "png_sha256": "9f69c74c245a5ce0c58cef16187aa4e9914c7491dfdc8ceb9d0705adace25b89"
+    }
+  ]
+}
