@@ -32,6 +32,7 @@ from tools.test_world200_persistence import synthetic_snapshot
 
 
 MODE = ["--world-mode", "large200"]
+RESOURCES = assets.ARCHIVES + assets.PRIVATE
 
 
 class CommandLine(unittest.TestCase):
@@ -398,6 +399,36 @@ class PrivateResources(unittest.TestCase):
         cached.chmod(stat.S_IREAD)
         with self.assertRaises(ValueError):
             assets.required(self.rows, self.pool, self.pool / self.rows[0].sha256)
+
+    def test_lost_write_protection_is_restored_only_for_right_contents(self):
+        assets.deploy(self.rows, self.pool, self.game, self.run)
+        cached = self.rows[0].pool_file(self.pool)
+        for contents, trusted in ((cached.read_bytes(), True), (b"changed", False)):
+            # Explorer does this to the pool when a play folder is deleted.
+            (self.run / self.archive).chmod(stat.S_IREAD | stat.S_IWRITE)
+            cached.write_bytes(contents)
+            with self.subTest(trusted=trusted):
+                if trusted:
+                    second = self.root / "second"
+                    assets.deploy(self.rows, self.pool, self.game, second)
+                    for path in (cached, second / self.archive):
+                        self.assertFalse(path.stat().st_mode & stat.S_IWRITE)
+                else:
+                    with self.assertRaisesRegex(ValueError, "Delete this file"):
+                        assets.required(self.rows, self.pool, self.game)
+                    self.assertEqual(cached.read_bytes(), b"changed")
+                    self.assertTrue(cached.stat().st_mode & stat.S_IWRITE)
+
+    def test_files_outside_the_gog_package_are_optional(self):
+        self.assertLessEqual(assets.OPTIONAL, set(RESOURCES))
+        (self.game / "CLASH.CFG").unlink()
+        rows = assets.inventory(self.game, "ddraw.dll")
+        self.assertEqual({row.name for row in self.rows} - {row.name for row in rows}, {"CLASH.CFG"})
+        assets.deploy(rows, self.pool, self.game, self.run)
+        self.assertFalse((self.run / "CLASH.CFG").exists())
+        (self.game / self.archive).unlink()
+        with self.assertRaisesRegex(ValueError, "Repair the installation"):
+            assets.inventory(self.game, "ddraw.dll")
 
     def test_changed_resource_stops_deployment(self):
         (self.game / "CLASH.CFG").write_bytes(b"changed")

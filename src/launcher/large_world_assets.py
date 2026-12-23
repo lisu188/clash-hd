@@ -25,6 +25,10 @@ ARCHIVES = tuple("AVI/" + name + ".AVI" for name in (
     "maximum.res", "minimum.res", "normal.res",
 ))
 PRIVATE = ("CLASH.CFG", "STRATEG/CLASH.DAT", "STRATEG/PRIOR", "default.rec", "options.cfg")
+# Copied when present but never demanded. The GOG package does not contain
+# them. The program does not mention two of them, reads the Polish texts only
+# in the Polish version and records default.rec itself.
+OPTIONAL = frozenset(("DATA/INFOPOL.RES", "DATA/IS.RES", "DATA/mainmap3.wav", "CLASH.CFG", "default.rec"))
 CACHE_NAME = re.compile(r"[a-z0-9]{7,8}\.s32", re.ASCII | re.IGNORECASE)
 
 
@@ -43,7 +47,8 @@ def measure(root: Path, name: str) -> Resource:
     path = root / name
     publication._plain(path)
     if not path.is_file():
-        raise ValueError(f"Missing game resource {path}")
+        raise ValueError(f"The game folder has no {name}. Repair the installation in GOG Galaxy, then try again. "
+                         f"Missing game resource {path}")
     digest = hashlib.sha256()
     size = 0
     with path.open("rb") as stream:
@@ -56,7 +61,8 @@ def measure(root: Path, name: str) -> Resource:
 def inventory(game: Path, wrapper: str) -> tuple[Resource, ...]:
     cache = game / "GFX" / "CACHE"
     publication._plain(cache)
-    names = list(ARCHIVES + PRIVATE + (wrapper,))
+    names = [name for name in ARCHIVES + PRIVATE + (wrapper,)
+             if name not in OPTIONAL or os.path.lexists(game / name)]
     if cache.is_dir():
         names.extend("GFX/CACHE/" + item.name for item in sorted(cache.iterdir())
                      if CACHE_NAME.fullmatch(item.name))
@@ -69,9 +75,16 @@ def _cached(row: Resource, pool: Path, game: Path) -> bool:
     if not cached.exists():
         return False
     if (not cached.is_file() or cached.samefile(game / row.name)
-            or cached.stat().st_mode & stat.S_IWRITE
             or measure(pool / row.sha256, row.name) != row):
-        raise ValueError(f"World200 archive cache failed verification. Left untouched at {cached}")
+        raise ValueError(f"World200 archive cache failed verification. Left untouched at {cached}. "
+                         "Delete this file and the launcher copies it from your game again.")
+    if cached.stat().st_mode & stat.S_IWRITE:
+        # Deleting an old play folder in Explorer clears the write protection
+        # of all hard links. The contents are right, so protect them again and
+        # look once more in case something wrote to the file in between.
+        cached.chmod(stat.S_IREAD)
+        if measure(pool / row.sha256, row.name) != row:
+            raise ValueError(f"World200 archive changed while it was checked: {cached}")
     return True
 
 
