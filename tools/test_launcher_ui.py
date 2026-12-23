@@ -132,6 +132,29 @@ class LauncherInteractionTests(unittest.TestCase):
         self.launch.assert_not_called()
         self.error.assert_called_once()
 
+    def test_unreadable_save_folder_still_allows_a_new_map(self):
+        import large_world
+        self.app.root = Mock()
+        with patch.object(gui, 'SkirmishDialog') as dialog, \
+                patch.object(large_world, 'saved_games', side_effect=OSError('access denied')) as listing:
+            dialog.return_value.show.return_value = None
+            self.app.on_skirmish()
+            dialog.assert_called_once_with(self.app, ())
+            self.assertIn('access denied', self.error.call_args.args[1])
+            self.assertFalse(self.app._busy)
+
+            def close(*_):
+                self.assertTrue(self.app._busy)
+                self.app._close_requested = True
+                return ()
+
+            # Closing the window while the list is read ends the launcher instead of opening the dialog.
+            listing.side_effect = close
+            self.app.on_close = Mock()
+            self.app.on_skirmish()
+            dialog.assert_called_once()
+            self.app.on_close.assert_called_once_with()
+
     def test_skirmish_cancel_and_prepare_are_inert_and_play_collects_after_exit(self):
         import large_world
         self.app.root = Mock()

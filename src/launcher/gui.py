@@ -904,7 +904,18 @@ class LauncherApp:
         self.collect_earlier()
         if self._close_requested:
             return
-        games = self._with_progress(lambda log: large_world.saved_games())
+        games = ()
+        self._busy = True
+        try:
+            games = self._with_progress(lambda log: large_world.saved_games())
+        except (ValueError, OSError) as exc:
+            # A new map is still possible.
+            self.log(f"ERROR: {exc}")
+            messagebox.showerror("200 × 200 skirmish", f"The saved games cannot be listed. {exc}")
+        finally:
+            self._finish_action()
+        if self._close_requested:
+            return
         selection = SkirmishDialog(self, games).show()
         if not selection:
             return
