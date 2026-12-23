@@ -55,6 +55,19 @@ class TestWorld200Surface(unittest.TestCase):
             with self.assertRaises(ValueError):
                 surface.observations(log.replace(name+" player=0", name+" player=1", 1), False, 1, autoplay=True)
 
+    def test_castle_name_window_closes_only_while_the_day_changes_to_the_human(self):
+        run = Path("C:/private/duel")
+        self.assertIn("W200_CASTLE_NAME", surface.commands(run, {}, turns=1).decode("ascii"))
+        self.assertNotIn("CASTLE_NAME", surface.commands(run, {}).decode("ascii"))
+        after, window = "W200_NEXT player=0 day=2", "W200_CASTLE_NAME player=0 day=2"
+        log = synthetic(turns=1).replace(after, "\n".join((window, window, after)))
+        self.assertEqual(len(surface.observations(log, False, 1)["castle_names"]), 2)
+        for wrong in (log.replace(window, window.replace("player=0", "player=1"), 1),
+                      log.replace(window, window.replace("day=2", "day=1"), 1),
+                      synthetic(turns=1).replace(after, after + "\n" + window)):
+            with self.assertRaisesRegex(ValueError, "Unexpected castle name window"):
+                surface.observations(wrong, False, 1)
+
     def test_treasure_window_closes_only_in_a_delegated_human_turn(self):
         run = Path("C:/private/duel")
         self.assertIn("W200_TREASURE_ACK", surface.commands(run, {}, turns=1, autoplay=True).decode("ascii"))
