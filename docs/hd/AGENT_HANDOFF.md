@@ -87,8 +87,9 @@ The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
 
 The 200x200 mode now extends `a694dd9b`, the same build that the 1080p
 launcher selects. Its stage is
-`complete-hd-map-menu-1920x1080-world200-validation`. The hidden seed-13 runs below
-used the preceding parent `2735900f`. They
+`complete-hd-landscape-1920x1080-world200-validation`: new games use generator
+v4 since candidate recipe v6. The hidden seed-13 runs below used the preceding
+parent `2735900f` and the layouts before v4. They
 covered map navigation, a clicked castle, a Keep, the save dialogs, computer
 turns, 36 scout orders, a return order and a field battle from a save of the
 first parent. See the [run table](WORLD200.md#repaired-1080p-parent-on-23-december-2026).

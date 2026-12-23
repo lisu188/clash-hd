@@ -18,7 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.world200 import native_start as start
 from src.world200.generator import generate_world
-from src.world200 import landscape
 
 
 GAME = 0x1600000
@@ -282,17 +281,20 @@ class StartCpuTests(unittest.TestCase):
                     self.assertEqual(self.read(base + 23, 12), word(p.human) * 2 + word(p.intelligence))
 
     def test_landscape_start_tags_private_slots_and_copies_native_terrain(self):
-        world = generate_world(13, revision=landscape.REVISION)
-        plan = RecordingPlan(world)
-        start.install(plan)
-        expected = start.transpose_cells(world.to_world_buffers().terrain, 14)
-        for delta in (0, 0x500000):
-            self.prepare(delta, plan)
-            self.execute(0x40155A)
-            self.assertEqual(self.events[-1][0], start.PLAY)
-            self.assertEqual(self.read(GAME + start.TERRAIN, 560000), expected)
-            self.assertEqual(self.read(GAME + start.ROUTES, start.ROUTE_BYTES),
-                             bytes(start.ROUTE_BYTES - 4) + b"W2G3")
+        for revision, tag in start.LAYOUT_TAGS.items():
+            world = generate_world(13, revision=revision)
+            plan = RecordingPlan(world)
+            start.install(plan)
+            expected = start.transpose_cells(world.to_world_buffers().terrain, 14)
+            for delta in (0, 0x500000):
+                with self.subTest(revision=revision, delta=delta):
+                    self.prepare(delta, plan)
+                    self.execute(0x40155A)
+                    self.assertEqual(self.events[-1][0], start.PLAY)
+                    self.assertEqual(self.read(GAME + start.TERRAIN, 560000), expected)
+                    self.assertEqual(self.read(GAME + start.ROUTES, start.ROUTE_BYTES),
+                                     bytes(start.ROUTE_BYTES - 4) + tag)
+        self.assertEqual(list(start.LAYOUT_TAGS.values()), [b"W2G3", b"W2G4"])
 
     def test_failed_or_misplaced_start_skips_play(self):
         for failure in ("unit", "mismatch"):
@@ -379,7 +381,7 @@ class StartCpuTests(unittest.TestCase):
         marker = original["world200\\3.ok"]
         witness = self.read(GAME, start.GAME_BYTES)
         for name, bad in (("bin", binary[:-1]), ("bin", binary + b"x"),
-                          ("bin", binary[:-4] + b"W2G4"),
+                          ("bin", binary[:-4] + b"W2G5"),
                           ("bin", b"\0" * len(binary)), ("bin", b"x" + binary[1:]),
                           ("bin", binary[:140016] + word(100) + binary[140020:]),
                           ("ok", marker[:-1]), ("ok", marker + b"x"),

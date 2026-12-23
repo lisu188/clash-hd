@@ -17,12 +17,11 @@ import stat
 import struct
 import tempfile
 
-from . import landscape
 from .generator import GENERATOR_REVISION
 from .model import WorldBuffers, WorldLayout, integer
 from .native_routes import ARMIES, LEGACY_QUEUE, ROUTE_BYTES, TILE
-from .native_start import (LABEL_BYTES, LANDSCAPE_TAG, MARKER, PLANES, SEED_OFFSET, SLOT_BYTES,
-                           SLOT_COUNT, transpose_cells)
+from .native_start import (LABEL_BYTES, LAYOUT_TAGS, MARKER, PLANES, SEED_OFFSET, SLOT_BYTES,
+                           SLOT_COUNT, TAG_BYTES, transpose_cells)
 from .persistence import (ARMY_BASE, ARMY_STRIDE, MAX_FAC_BYTES, MAX_FILE_BYTES,
                           MAX_HEADER_BYTES, ROUTE_ENTRY, SaveDestinationChanged,
                           SaveSnapshot, decode_save, encode_save, native_route_summary,
@@ -109,8 +108,8 @@ def _pack(snapshot: SaveSnapshot) -> bytes:
     item = _for_game(snapshot)
     world = item.world
     book = item.native_routes
-    if item.generator_revision == landscape.REVISION:
-        book = book[:-len(LANDSCAPE_TAG)] + LANDSCAPE_TAG
+    if item.generator_revision in LAYOUT_TAGS:
+        book = book[:-TAG_BYTES] + LAYOUT_TAGS[item.generator_revision]
     payload = b"".join((item.label, item.native_state, transpose_cells(world.terrain, 14),
                         transpose_cells(world.occupancy, 2), transpose_cells(world.traps, 1),
                         _transpose_visibility(world.visibility), struct.pack("<I", item.seed), book))
@@ -134,9 +133,11 @@ def _unpack(data: bytes, fac: bytes) -> SaveSnapshot:
     seed, = struct.unpack_from("<I", data, SEED_OFFSET)
     book = data[SEED_OFFSET + 4:]
     revision = GENERATOR_REVISION
-    if book.endswith(LANDSCAPE_TAG):
-        revision = landscape.REVISION
-        book = book[:-len(LANDSCAPE_TAG)] + bytes(len(LANDSCAPE_TAG))
+    for layout, tag in LAYOUT_TAGS.items():
+        if book.endswith(tag):
+            revision = layout
+            book = book[:-TAG_BYTES] + bytes(TAG_BYTES)
+            break
     # Unknown tags remain nonzero and fail the route book padding check.
     item = SaveSnapshot(data[:LABEL_BYTES], native, world, fac, seed, revision,
                         routes=native_route_summary(book, native), native_routes=book)

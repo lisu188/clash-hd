@@ -14,7 +14,7 @@ import struct
 from typing import Callable
 
 from src.patcher.partial_tile_clip import _Assembler
-from . import landscape
+from . import landscape, landscape_v4
 from .generator import GeneratedWorld, validate_world
 from .patch_plan import (FIXED_BYTES, FOG, GAME_BYTES, GAME_DATA, OCCUPANCY,
                          ROUTE_BYTES, ROUTES, TERRAIN, TRAPS, PatchPlan)
@@ -29,8 +29,9 @@ SLOT_BYTES = SEED_OFFSET + 4 + ROUTE_BYTES
 # Only the private in-process slot uses the last reserved route DWORD.
 # A zero value identifies the original v2 layout. Public .chdsav files
 # carry the revision in the header and keep all route padding zero.
-LANDSCAPE_TAG = b"W2G3"
-TAG_OFFSET = ROUTES + ROUTE_BYTES - len(LANDSCAPE_TAG)
+LAYOUT_TAGS = {landscape.REVISION: b"W2G3", landscape_v4.REVISION: b"W2G4"}
+TAG_BYTES = 4
+TAG_OFFSET = ROUTES + ROUTE_BYTES - TAG_BYTES
 MARKER = b"W2OK"
 SLOT_COUNT = 11
 PLAYER_BASE, PLAYER_STRIDE = 140024, 1423
@@ -210,9 +211,9 @@ def _start(a: _Body, world: GeneratedWorld, terrain: int, expected: int, names: 
     a.branch("e8", "native_map_tail")
     # The reset at 0044B20A clears the entire route area during the map
     # suffix. Set the private layout tag only after that suffix returns.
-    if world.generator_revision == landscape.REVISION:
+    if world.generator_revision in LAYOUT_TAGS:
         a.imm("c785", TAG_OFFSET)
-        a.code.extend(LANDSCAPE_TAG)
+        a.code.extend(LAYOUT_TAGS[world.generator_revision])
     # The native tail copies a 27-byte local options record verbatim. Some
     # installations contain a directory name in these two boolean fields.
     # Keep real player choices, but do not turn path bytes into debug labels.
@@ -483,12 +484,14 @@ def _load(a: _Body, files: _Files) -> None:
     a.emit("b904000000 f3a7")
     a.branch("0f85", "fail")
     # ESI now points at the fixed game image.
-    a.imm("8b86", SLOT_BYTES - LABEL_BYTES - len(LANDSCAPE_TAG))
+    a.imm("8b86", SLOT_BYTES - LABEL_BYTES - TAG_BYTES)
     a.emit("85c0")
     a.branch("0f84", "revision_ok")
-    a.emit("3d")
-    a.code.extend(LANDSCAPE_TAG)
-    a.branch("0f85", "fail")
+    for tag in LAYOUT_TAGS.values():
+        a.emit("3d")
+        a.code.extend(tag)
+        a.branch("0f84", "revision_ok")
+    a.branch("e9", "fail")
     a.label("revision_ok")
     for offset, value in ((140000, 200), (140004, 200), (140017, -1),
                           (PLAYER_BASE + 27, 1), (PLAYER_BASE + PLAYER_STRIDE + 27, 0),
