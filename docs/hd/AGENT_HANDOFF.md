@@ -115,8 +115,41 @@ four through the top menu. Right-clicking cavalry before and after
 selection showed details by the pointer. Both releases cleared them.
 The filesystem guard stopped the run after the move west. All 45 frames
 were retained. These checks cover automated input and private surfaces.
-The new build still needs separate save, battle, endurance and manual
-Windows evidence. The protected stable stage is unchanged.
+
+The [Valley and save checks](../../reports/completehd-valley-roundtrip-1080-20261215.json)
+also used `40283216`. Both versions finished a Valley turn with four AI
+players and three debugger selections of Auto. The two rosters and the
+Lead and Auto controls matched on every prompt. On day two, player zero
+had the same 160 explored cells. The black mask matched across 245,760
+aligned map pixels, and all six commands returned. The original finished
+with 355 armies and HD with 356. The two final images differed at 7,491
+map pixels. These runs cannot establish deterministic play or speed.
+
+During one AI turn, the camera showed a second group of castles at the
+lower left. All 42 visible tiles there were already explored. The original
+also showed those castles. The two versions agreed on which pixels were
+black in four comparisons of 245,760 aligned map pixels each.
+
+To check a 640×480 or 1920×1080 frame without a pointer or minimap, run
+`python -B tools/completehd_fog_audit.py SAVE FRAME --camera 36 24 --bare-map`
+with the actual camera for that frame. Use a map without a selected group
+or dialog. The lower-right commands or AI banner are allowed. The command
+checks full tiles and skips the feathered border. It cannot verify enemy
+visibility. Three frames fell between different camera readings. Only
+the later reading in each pair matched the terrain. The readings and
+images were sampled separately.
+
+In a separate test, a fresh HD process loaded private slot six and saved
+into slot seven. The camera stayed at (51, 23). All 6,500 exploration
+bytes and the entire FAC file matched. The DAT files differed at 620
+bytes, all within active army and building fact handles. Both processes
+entered the native routines through the debugger. Separate x86 checks
+at two image bases covered 136 map entries, 5,760 army copies and 48
+movement cases with prior saves as fixtures.
+
+The current build still needs tactical battle and return checks, a longer
+stability run and a human Windows playtest. The protected stable stage
+is unchanged.
 
 ## Comparing 1080p turns on 2026-12-15
 

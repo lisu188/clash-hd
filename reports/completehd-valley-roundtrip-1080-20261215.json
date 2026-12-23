@@ -1,0 +1,308 @@
+{
+  "schema": "clash_hd_1080_valley_roundtrip_v1",
+  "revision": "complete_hd_tactical_entry_footer_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation",
+  "resolution": "1920x1080",
+  "original_resolution": "640x480",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "candidate_sha256": "402832165b99b67caa7af0dc1cdd1790ce696fa35076a78922b9676ddbfc49c2",
+  "probe_sha256": "6d5ac9ba1bdd1ae228ada832ac5418136c2c9d8d79bf8dbe043adf3f83aec99a",
+  "input": "Muted private Windows desktops, nonpresenting proxy, x86 CDB. No OS input. Separate processes and private saves. Cleanup verified and live saves unchanged in each session.",
+  "map_entry": {
+    "order": [
+      "valley",
+      "four_player"
+    ],
+    "comparisons": [
+      {
+        "source_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+        "initial": [
+          160,
+          477,
+          195,
+          356,
+          8257
+        ],
+        "loaded": [
+          160,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "matching_fog_bytes": 6500,
+        "dat_bytes_changed": 442,
+        "by_role": {
+          "unexpected": 2,
+          "army_fact_handle": 350,
+          "building_fact_handle": 90
+        },
+        "strict_equal": false,
+        "other_bytes": 2,
+        "camera": [
+          [
+            61,
+            28
+          ],
+          [
+            51,
+            23
+          ]
+        ]
+      },
+      {
+        "source_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+        "initial": [
+          80,
+          10000,
+          10000,
+          10000,
+          0
+        ],
+        "loaded": [
+          80,
+          10000,
+          10000,
+          10000,
+          0
+        ],
+        "matching_fog_bytes": 6500,
+        "dat_bytes_changed": 24,
+        "by_role": {
+          "unexpected": 2,
+          "army_fact_handle": 18,
+          "building_fact_handle": 4
+        },
+        "strict_equal": false,
+        "other_bytes": 2,
+        "camera": [
+          [
+            10,
+            17
+          ],
+          [
+            0,
+            12
+          ]
+        ]
+      }
+    ],
+    "note": "The strict DAT comparisons retain both camera differences at offsets 140024 and 140028. All five exploration banks including padding match on load."
+  },
+  "valley": {
+    "route": "One debugger End Turn request. Four native AI turns, three debugger Auto choices and a debugger acknowledgement of the day banner. Control returned to player zero on day two.",
+    "original": {
+      "receipt_sha256": "efeedb574cc7401ea910b8cdcf8edfcafd1c7f150cbaae70983c4e7924bb721a",
+      "producer_sha256": "869c86bf67c97b999a27fd337ceffbb44e383eec73a4f6e2483aacc995d83423",
+      "proxy_sha256": "28a0218f6e5cb12bc51e998715a51acb6fa5280618d942abd747450b0eb12907",
+      "seconds": 1037.985,
+      "cpp_first_chance_events": 3998,
+      "army_samples": 194,
+      "surviving_armies": 355,
+      "camera": [
+        61,
+        28
+      ],
+      "map_frames": 14
+    },
+    "hd": {
+      "receipt_sha256": "0236f73b4d8cf247d7932602587bd43dd0077a1614c78d3a4e030b75e32a457d",
+      "producer_sha256": "b49b63c69f48b6ce70df521e9f20be10bbd0f421f9407a50b658ade0e6151af6",
+      "proxy_sha256": "9d280d2f67c6ad531fd427a004123a27d20ee7f19e08273fd9c0cbac953c8ade",
+      "seconds": 864.25,
+      "cpp_first_chance_events": 3400,
+      "army_samples": 171,
+      "surviving_armies": 356,
+      "camera": [
+        51,
+        23
+      ],
+      "map_frames": 12
+    },
+    "explored_human": 160,
+    "lead_auto": {
+      "stable_pairs_per_build": 3,
+      "original_origin": [
+        38,
+        67
+      ],
+      "hd_origin": [
+        678,
+        367
+      ],
+      "roster_sizes": [
+        [
+          6,
+          12
+        ],
+        [
+          6,
+          2
+        ],
+        [
+          6,
+          4
+        ]
+      ],
+      "roster_or_control_mismatches": 0,
+      "inner_panel": [
+        547,
+        280
+      ],
+      "differences_per_panel": 265,
+      "all_at_original_cursor_and_matched_at_same_screen_position": true
+    },
+    "during_ai_and_return": {
+      "method": "Count full tiles per frame outside the three command cells. For three camera changes only the second sample within six seconds matched.",
+      "hd": {
+        "boundary_skipped": 431,
+        "dark_checked": 4343,
+        "distinct_explored_cells": 104,
+        "explored_checked": 758,
+        "leaks": 0,
+        "map_samples": 12,
+        "missing": 0,
+        "camera_changes": [{"frame":4,"before":[71,11],"after":[48,19]}]
+      },
+      "original": {
+        "boundary_skipped": 133,
+        "dark_checked": 200,
+        "distinct_explored_cells": 111,
+        "explored_checked": 507,
+        "leaks": 0,
+        "map_samples": 14,
+        "missing": 0,
+        "camera_changes": [{"frame":7,"before":[65,27],"after":[47,33]},{"frame":8,"before":[61,30],"after":[59,25]}]
+      },
+      "southwest": {
+        "black_mask_differences": 0,
+        "hd_samples": [6,7,8,9],
+        "hd_visible_in_region": 42,
+        "nonblack_per_pair": 91461,
+        "original_sample": 7,
+        "rgb_differences": [225,555,555,555],
+        "saved_region_cells": 49,
+        "terrain_pixels_per_pair": 245760
+      },
+      "scope": "Repeated tile samples. Excludes feathered edges and enemy sight."
+    },
+    "return_to_map": {
+      "last_two_by_last_two_comparisons": 4,
+      "shared_map_pixels": 245760,
+      "black_pixels": 16180,
+      "black_mask_differences": 0,
+      "button_pixels_matching": 12288,
+      "caption_pixels_matching": 4860,
+      "final_pair_map_index_differences": 7491,
+      "unexplained_hd_edge_pixels": 0,
+      "original_edge_note": "Seven transient right edge differences on original frames 7 through 11 cleared by the final two samples. All four HD edges matched the reference on 12 map and 3 prompt samples."
+    },
+    "limit": "The final army counts and artwork differ. These independent runs do not establish deterministic turns, tactical input, or a speed comparison."
+  },
+  "save_reload": {
+    "route": "Separate processes loaded the Valley, saved into private slot six, reopened it and saved into slot seven using native routines entered by CDB. No intervening turn.",
+    "proof_sha256": "e4dd156910965c8b77dad673dd8c1e596763d3b1c70ec9c007c4a5160db8945f",
+    "save_receipt_sha256": "3efb842980cf7c5def86192604508ed6853edf809c2ec411b04f2dc67f4a3e16",
+    "reload_receipt_sha256": "0990db77710c46e8ce207ba0da070ef527a9a245283e61f6ba0cc97c586016e8",
+    "producer_sha256": "c85e2c71d2a3bfc9fbbd3c3b26e280bae74c5f0ed203940b9ee99576347db8c9",
+    "periods_seconds": [
+      118.657,
+      118.969
+    ],
+    "cpp_first_chance_events": [
+      472,
+      472
+    ],
+    "camera": [
+      51,
+      23
+    ],
+    "human_tiles": 160,
+    "matching_fog_bytes": 6500,
+    "fac": {
+      "bytes": 9920,
+      "sha256": "bccca5ad7dac00e5cea692c9d064d7edca2e4ace2832ee050f01180bdca58fcd"
+    },
+    "dat_sha256": [
+      "971d6425d08715fa930fec48efc8361f997443d01d5857080ffc3f9fc2a527bc",
+      "9cf1d587bfc192600dd3fecdf70845aaa73a8b8c0a4b4042847320c8a3a558fb"
+    ],
+    "dat_byte_equal": false,
+    "changed_bytes": 620,
+    "by_role": {
+      "army_fact_handle": 440,
+      "building_fact_handle": 180
+    },
+    "changed_fields": {
+      "army_fact_handle": 350,
+      "building_fact_handle": 90
+    },
+    "changes_outside_active_fact_handles": 0,
+    "map_samples": 6,
+    "edge_and_six_cell_checks_passed": 6,
+    "suspected_tears": 0,
+    "coherent_snapshots_verified": false,
+    "map_index_differences": [
+      1005,
+      868,
+      187
+    ],
+    "black_mask_differences": [
+      1,
+      0,
+      0
+    ]
+  },
+  "x86_replay": {
+    "sources_lf_sha256": {
+      "tools/completehd_fog_entry.py": "64de903a204fa46f517c8704599e7677909e440612f72818bf5f2a5871eb075b",
+      "tools/completehd_turn_records.py": "8b5b087bc7512db219a4a890f1445f336c0adad1992e5260eda0e3749fc405a2",
+      "tools/completehd_waypoint_probe.py": "359a0e304b97d1dc09ae0cbc9e4bcaa55f0b1227e05d4692d133283809c5eda1",
+      "tools/world200_native_init_cpu.py": "d4dc4c5cea900e0124d75386698da480bc65e1e21e68f1e7b1fc934df48e96da"
+    },
+    "bases": [
+      "0x400000",
+      "0x10400000"
+    ],
+    "controller_combinations": 32,
+    "entry_cases": 136,
+    "reveal_calls": 348,
+    "synthesized_rosters": 10,
+    "valley_rosters": 350,
+    "army_copies": 5760,
+    "temporary_fills": [
+      0,
+      85,
+      170,
+      255
+    ],
+    "waypoint_cases": 48,
+    "waypoint_fixture_sha256": [
+      "df36f8d4df5760a40b480384b2a9701b77624dba97d3422dc71b91e72d3d5ab3",
+      "2e6bfed9b606de654fa11c0bc2970c1a70ec096bbd34b0a3ab3fd917b91e5d26",
+      "61ff19cc699804841115b62318daf7c300e4aa6a05f510f1d3a46647d3e4c78e",
+      "d78f81a56dd9deba88bf6d5d71ae7786585e2bee1fc8ecbd0b90208a21a559db"
+    ],
+    "allocation_fills": [
+      0,
+      165,
+      90
+    ],
+    "inactive_queue_suffix_bytes": [
+      388,
+      392
+    ],
+    "explored": [
+      161,
+      166,
+      173,
+      173
+    ],
+    "scope": "Original and current x86 routines in memory. Uses earlier, authenticated movement saves as fixtures and models the surrounding calls. No live clicks or graphics observations."
+  },
+  "physical_input_proof": false,
+  "visible_windows_proof": false,
+  "release_endurance_proof": false,
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}

@@ -1,5 +1,16 @@
 # Local release-validation runbook
 
+## Automatic 1080p selection
+
+The [launcher](LAUNCHER.md#one-hd-setup) starts with Complete HD at
+1920×1080 on first use and remembers the selected HD size. The current
+1080p build remains experimental. See the [handoff](AGENT_HANDOFF.md)
+for the current candidate and its local checks. An isolated 1080p
+diagnostic can support a specific finding without satisfying a release
+lane. The matrix below covers all profiles and presets.
+
+## Release matrix
+
 The thirty-two launcher successors (every preset above 800x600) and standalone package
 are described in [MULTIRES_LAUNCHER.md](MULTIRES_LAUNCHER.md). Their construction
 and private source authentication are available, but they do not establish
@@ -133,5 +144,6 @@ candidate under its [candidate-bound evaluator](COMPLETE_HD_EVIDENCE.md).
 A profile or resolution is promoted only when its source-level checks and the
 required local runtime validation have both succeeded for the exact candidate.
 A passing public CI job alone never establishes runtime acceptance.
-The protected stable stage and Classic/800x600 default remain unchanged until
-an explicit promotion decision follows the required evidence.
+Classic 800×600 remains the protected stable reference. Changing the
+launcher's automatic selection does not promote a build. Promotion requires
+an explicit decision after the required evidence is complete.
