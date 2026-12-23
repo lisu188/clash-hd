@@ -2,10 +2,36 @@
 
 This file intentionally contains only source-level project state.
 
+## Leaving a Keep at 1920×1080 on 2026-12-23
+
+The 1080p launcher selects validation build `2735900f`. It changes 15 bytes
+of the castle click build `d803d70d`.
+
+A building of kind 0 is a Keep. It opens as a small window on the map,
+without a canvas. When it closes, `0x4411F4` paints the map while the
+Keep's redraw routine `0x440BB0` is still the active renderer. The HD
+painter serves only the map renderer, so its native fallback ran. It
+changed 37,206 pixels of the frame and wiped all but the last 24 rows of
+the action buttons. The castle repair already contained the code that
+paints as the map renderer and hands back the previous one. Both ways out
+now call it.
+
+Run `python -B tools/test_complete_center_keep_return.py` with Unicorn. The
+[Keep measurements](../../reports/completehd-keep-return-1080-20261223.json)
+cover hidden Windows runs in which the game's own map click handler opened
+the window. No retained save contains a Keep, so the debugger lent a castle
+the building kind for the visit. The window still opens at its original
+position in the upper left. The runs do not establish physical input, and
+the stable stage remains unchanged.
+
+The stage name has 507 of the 512 characters that the loaded-image check
+accepts. This layer replaced the ending `-trim-tap` with `-keep`. The next
+one needs a shorter name too.
+
 ## Castles opened with a click at 1920×1080 on 2026-12-23
 
-The 1080p launcher selects validation build `d803d70d`. It changes 40 bytes
-of the framed build `730d9ebc`.
+The preceding build was `d803d70d`. It changes 40 bytes of the framed
+build `730d9ebc`.
 
 Builds `3d94bb09` and `730d9ebc` refuse every castle that is opened with a
 click on the map. Their snapshot wrapper adds one return address in front of
@@ -28,20 +54,20 @@ the castle. Check later castle changes with such a click as well. The runs
 do not establish physical input, and the stable stage remains unchanged.
 
 The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
-`730d9ebc`. The stage name now has 511 of the 512 characters that the
-loaded-image check accepts, so the next layer needs a shorter base name.
+`730d9ebc`.
 
 ## World200 on the repaired 1080p build on 2026-12-23
 
-The 200x200 mode now extends `d803d70d`, the same build that the 1080p
+The 200x200 mode now extends `2735900f`, the same build that the 1080p
 launcher selects. Its stage is
-`complete-hd-castle-click-1920x1080-world200-validation`. Hidden seed-13 runs
-covered map navigation, a clicked castle, the save dialogs, computer turns,
-36 scout orders, a return order and a field battle from a save of the old
-parent. See the [run table](WORLD200.md#repaired-1080p-parent-on-23-december-2026).
-Run the castle route with `--reveal` again whenever this parent changes. It
-also checks the partial last map row after the visit. Receipts of the older
-recipes remain checkable. Physical input and promotion remain open.
+`complete-hd-keep-return-1920x1080-world200-validation`. Hidden seed-13 runs
+covered map navigation, a clicked castle, a Keep, the save dialogs, computer
+turns, 36 scout orders, a return order and a field battle from a save of the
+first parent. See the [run table](WORLD200.md#repaired-1080p-parent-on-23-december-2026).
+Run the castle route with `--reveal`, with and without `--keep`, whenever
+this parent changes. It also checks the partial last map row after the
+visit. Receipts of the older recipes remain checkable. Physical input and
+promotion remain open.
 
 ## Framed castle panels at 1920×1080 on 2026-12-20
 

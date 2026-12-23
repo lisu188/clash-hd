@@ -27,12 +27,12 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_castle_click.py` (`d803d70d...`), the default
+`src/patcher/battle_hd_complete_keep_return.py` (`2735900f...`), the default
 of the 1080p launcher.
 
 ## Native World200 integration
 
-The `complete-hd-castle-click-1920x1080-world200-validation` successor uses
+The `complete-hd-keep-return-1920x1080-world200-validation` successor uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -42,11 +42,11 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Candidate recipe v3 binds the `d803d70d` parent. Recipe v2 bound the
-`543240de` parent, generator v3 and its extra source file. Verification still
-accepts recipe v2, and recipe v1 with generator v2. Every check regenerates the
-X-major terrain and compares all 560000 bytes against the corresponding
-executable.
+Candidate recipe v4 binds the `2735900f` parent. Recipe v3 bound `d803d70d`.
+Recipe v2 bound the `543240de` parent, generator v3 and its extra source file.
+Verification still accepts both, and recipe v1 with generator v2. Every check
+regenerates the X-major terrain and compares all 560000 bytes against the
+corresponding executable.
 The last four bytes of the private slot's route area carry `W2G3` for the
 new layout and zero for the old layout. A load rejects other tags before
 replacing the game state. The public `.chdsav` header identifies the
@@ -58,7 +58,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local d803d70d parent and the isolated
+Run the following with the exact local 2735900f parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
@@ -77,39 +77,42 @@ army handoff and placement bounds.
 
 ## Repaired 1080p parent on 23 December 2026
 
-New images start from `d803d70d`, the build that the 1080p launcher selects.
+New images start from `2735900f`, the build that the 1080p launcher selects.
 They inherit its relative mouse, the frames around the castle panels and the
-repairs for castles that are opened with a click. The earlier `543240de` parent
-had neither the mouse repair nor the frames.
+repairs for clicked castles and for the way out of a Keep. The first
+`543240de` parent had neither the mouse repair nor the frames.
 
-Seed 13 gives `5ff96c5c6980` for a new game and `c13dfdb1d0dc` for a resumed
+Seed 13 gives `d728ff82391a` for a new game and `67bd3ab61409` for a resumed
 one. The runs used the private desktop, x86 CDB, the non-presenting DirectDraw
 proxy and debugger-supplied input described below.
 
 | Candidate and run | Options | Observation |
 | --- | --- | --- |
-| `5ff96c5c6980/entry01` | none | Day one with the camera at (29,22). |
-| `5ff96c5c6980/pan01` | `--pan` | Camera origins (85,92) and (171,184), as on the old parent. |
-| `5ff96c5c6980/navigate01` | `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
-| `5ff96c5c6980/castle01` | `--castle` | The map click handler opened the castle on its own 640x480 canvas. The return restored the map. |
-| `5ff96c5c6980/castle-reveal01` | `--castle --reveal` | The same visit on a revealed map. The partial last row came back unchanged on both surfaces, 39,936 pixels each. |
-| `5ff96c5c6980/slots01` | `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
-| `5ff96c5c6980/turns01` | `--turns 3` | Three computer turns. |
-| `5ff96c5c6980/scout01` | `--scout --turns 18 --save-slot 3` | Under normal fog, 36 orders took the scout from (43,32) to (113,104) on day 19. |
-| `c13dfdb1d0dc/home01` | `--return-home --turns 3 --save-slot 5` with that save | Issued and continued the order to (43,32). |
-| `c13dfdb1d0dc/battle01` | `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save from the old parent and generator v2. The computer attacked, the human side retreated from the field battle and the map came back. |
+| `d728ff82391a/entry01` | none | Day one with the camera at (29,22). |
+| `d728ff82391a/pan01` | `--pan` | Camera origins (85,92) and (171,184), as on the first parent. |
+| `d728ff82391a/navigate01` | `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
+| `d728ff82391a/castle-reveal01` | `--castle --reveal` | The map click handler opened the castle on its own 640x480 canvas. The partial last row came back unchanged on both surfaces, 39,936 pixels each. |
+| `d728ff82391a/keep-reveal01` | `--castle --keep --reveal` | The same click with a borrowed Keep kind opened the small window on the map. The return restored the frame, the buttons and the last row. |
+| `d728ff82391a/slots01` | `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
+| `d728ff82391a/turns01` | `--turns 3` | Three computer turns. |
+| `d728ff82391a/scout01` | `--scout --turns 18 --save-slot 3` | Under normal fog, 36 orders took the scout from (43,32) to (113,104) on day 19. |
+| `67bd3ab61409/home01` | `--return-home --turns 3 --save-slot 5` with that save | Issued and continued the order to (43,32). |
+| `67bd3ab61409/battle01` | `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save from the first parent and generator v2. The computer attacked, the human side retreated from the field battle and the map came back. |
 
-The [run record](../../reports/world200-repaired-parent-20261223.json) lists the
-digests and the pixel counts. All map back surfaces match the four frame bands,
-the footer and the six action buttons. The primary differs only below the
-software cursor and in the footer of an order preview.
+The [run record](../../reports/world200-keep-return-20261223.json) lists the
+digests and the pixel counts. An [earlier record](../../reports/world200-repaired-parent-20261223.json)
+covers the same routes on `d803d70d`. All map back surfaces match the four
+frame bands, the footer and the six action buttons. The primary differs only
+below the software cursor and in the footer of an order preview.
 
-Repeat `--castle --reveal` after every change of the parent. A trial on
-`730d9ebc` passed the entry, pan, minimap and slot routes and stopped in the
-castle, because that parent refuses a clicked one. On day one the last row is
-still under fog, so the plain castle route cannot show whether it is painted
-again. In a control run the debugger skipped the repaint of the repair, and
-all 39,936 pixels differed on the primary.
+Repeat `--castle --reveal` after every change of the parent, with and without
+`--keep`. A trial on `730d9ebc` passed the entry, pan, minimap and slot routes
+and stopped in the castle, because that parent refuses a clicked one. On day
+one the last row is still under fog, so the plain castle route cannot show
+whether it is painted again. In a control run on `d803d70d` the debugger
+skipped the repaint after the castle, and all 39,936 pixels differed on the
+primary. In a second control it left the Keep through the former call. That
+changed 37,206 frame pixels and all six action buttons.
 
 A minimap click centers its tile on the new parent. The scout probe still aimed
 at the upper left corner of the view and stopped at `scout_camera`. It and the
@@ -438,7 +441,8 @@ visible evidence is claimed.
   94-source parent inventory was refreshed after the in-memory issuer
   change at `dcdce48a`. A full local rebuild matched the 2,093,056-byte
   `543240de` parent and its original probe digest. Recipe v3 binds the 141
-  sources of `d803d70d`. They include those 94 unchanged.
+  sources of `d803d70d`. They include those 94 unchanged. Recipe v4 binds
+  these 141 and the two source files of `2735900f`.
 
 ## Coordinate and format revision 2
 
@@ -749,7 +753,7 @@ Use the existing `--include-sites --output <new-external-path.json>` options
 to retain the full local worklist. Each native entry verifies its original
 bytes by SHA-256, file-backed executable range and complete decoding. It
 records the observed constraint and the change required before expansion.
-The selected parent is `d803d70d...`; all 141 source files in its declared
+The selected parent is `2735900f...`; all 143 source files in its declared
 closure are authenticated before and after the review. Three of the layers
 added since `543240de` test the map size: the camera conversion, the southern
 frame fill and the minimap focus. The first two skip a 200x200 world on

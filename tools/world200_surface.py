@@ -213,6 +213,7 @@ def candidate(folder, expected):
         (0x42239F, "89f231c9b8"), (0x4223CB, "85c00f8407"),
         (0x4224B7, "ff25b6815c"), (0x4094F0, "83c4585d5f"),
         (0x41ED6F, "8b3dd89951"), (0x408594, "85c00f8457"),
+        (0x44120F, "b8d84c5400"), (0x4411F9, "83c4685f5a"), (0x41ED00, "a1d8995100"),
         (0x41D010, "b8dfde4e00"), (0x42D560, "5283ec0ce8"),
         (0x42DAB0, "52ba010000"), (0x42DDDE, "83f803741a"),
         (0x409854, "e817a30100"), (0x409A6C, "e82fad0000"),
@@ -239,7 +240,7 @@ MINIMAP_POINTS = (
 
 
 def requested_views(pan, turns, navigate=False, castle=False, scout=False, slot_menu=False,
-                    reveal=False):
+                    reveal=False, keep=False):
     if slot_menu:
         return ("start", "saved", "returned")
     if scout:
@@ -248,10 +249,8 @@ def requested_views(pan, turns, navigate=False, castle=False, scout=False, slot_
         return ("start", *(name for _, _, name in MINIMAP_POINTS if name))
     if pan:
         return ("start", "crossing", "far")
-    if reveal:
-        return ("start", "revealed", "returned")
     if turns or castle:
-        return ("start", "returned")
+        return ("start", *["revealed"] * reveal, *["keep"] * keep, "returned")
     return ("start",)
 
 
@@ -287,6 +286,8 @@ def _minimap(bp, stop, capture, done):
 
 CASTLE_EVENTS = ("CASTLE_TARGET", "CASTLE_SEEN", "CASTLE_SELECTED", "CASTLE_OVERVIEW",
                  "CASTLE_ESCAPE", "CASTLE_RESTORE", "CASTLE_BACK", "CASTLE_RETURN")
+KEEP_EVENTS = (*CASTLE_EVENTS[:3], "KEEP_OPEN", "VIEW keep", "KEEP_ESCAPE", "KEEP_REPAINT",
+               "KEEP_BACK", "CASTLE_RETURN")
 
 
 def _map_reader(bp, *, during_orders=False):
@@ -362,28 +363,38 @@ def _scout(bp, log, stop, capture, end_turn):
             + stop("scout_start") + ' }')
 
 
-def _castle(bp, stop, capture, done, run, reveal=False):
+def _castle(bp, stop, capture, done, run, reveal=False, keep=False):
     _map_reader(bp)
     bp(0x408594, '.if ((@$t15!=1) | (@eax==0) | (@ebp!=by(@$t1)) | '
        '(poi(@esp+54)!=by(@$t1+1))) { ' + stop("castle_tile")
        + ' }; .echo W200_CASTLE_SEEN; r @$t15=2; gc')
     bp(0x4094EB, '.if ((@$t15!=2) | (@eax!=0)) { ' + stop("castle_selection")
        + ' }; .echo W200_CASTLE_SELECTED; r @$t15=3; gc')
-    bp(0x42239F, '.if ((@$t15!=3) | (poi(@$t19+126a64)!=@$t1) | '
-       '(poi(@esp+0n56)!=(@$t19+1ed6f))) { ' + stop("castle_owner")
-       + ' }; .echo W200_CASTLE_OVERVIEW; r @$t15=4; gc')
-    # Capture while the castle owns its palette. The proxy's palette at process
-    # exit will be the restored map palette.
-    bp(0x4223CB, '.if (@$t15!=4) { ' + stop("castle_escape") + ' }; '
-       + capture("castle", modal=True)
-       + 'r @$t4=poi(poi(poi(@$t19+11d57c)+a4)+1c); .if (@$t4==0) { '
-       + stop("castle_palette") + ' }; '
-       + f'.writemem {(run / "castle-palette.bin").as_posix()} (@$t4+c) L400; '
-       '.echo W200_CASTLE_ESCAPE; r eax=1; r @$t15=5; gc')
-    for phase, address, name in ((5, 0x4224B7, "RESTORE"), (6, 0x41ED6F, "BACK"),
-                                 (7, 0x4094F0, "RETURN")):
+    if keep:
+        # A Keep opens as a small window on the map, without its own canvas or
+        # palette. No generated world starts with one. The home castle borrows
+        # the building kind from the click until the window closes.
+        bp(0x44120F, '.if ((@$t15==3) & (poi(@$t19+143c80)==@$t1)) { .echo W200_KEEP_OPEN; '
+           'r @$t15=4; r @$t4=0 } .elsif (@$t15!=4) { ' + stop("keep_owner")
+           + ' }; r @$t4=@$t4+1; .if (@$t4==0n20) { ' + capture("keep")
+           + '.echo W200_KEEP_ESCAPE; eb @$t1+4 2; ed @$t19+143c84 1; r @$t15=5 }; gc')
+        way_out = (0x4411F9, "KEEP_REPAINT"), (0x41ED00, "KEEP_BACK")
+    else:
+        bp(0x42239F, '.if ((@$t15!=3) | (poi(@$t19+126a64)!=@$t1) | '
+           '(poi(@esp+0n56)!=(@$t19+1ed6f))) { ' + stop("castle_owner")
+           + ' }; .echo W200_CASTLE_OVERVIEW; r @$t15=4; gc')
+        # Capture while the castle owns its palette. The proxy's palette at process
+        # exit will be the restored map palette.
+        bp(0x4223CB, '.if (@$t15!=4) { ' + stop("castle_escape") + ' }; '
+           + capture("castle", modal=True)
+           + 'r @$t4=poi(poi(poi(@$t19+11d57c)+a4)+1c); .if (@$t4==0) { '
+           + stop("castle_palette") + ' }; '
+           + f'.writemem {(run / "castle-palette.bin").as_posix()} (@$t4+c) L400; '
+           '.echo W200_CASTLE_ESCAPE; r eax=1; r @$t15=5; gc')
+        way_out = (0x4224B7, "CASTLE_RESTORE"), (0x41ED6F, "CASTLE_BACK")
+    for phase, (address, name) in enumerate((*way_out, (0x4094F0, "CASTLE_RETURN")), 5):
         bp(address, f'.if (@$t15!={phase}) {{ ' + stop("castle_return")
-           + f' }}; .echo W200_CASTLE_{name}; r @$t15={phase+1}; gc')
+           + f' }}; .echo W200_{name}; r @$t15={phase+1}; gc')
     first = '.if (@$t15==0) { ' + capture("start")
     if reveal:
         # Fog hides the partial last row on day one. Reveal and redraw the map
@@ -400,7 +411,7 @@ def _castle(bp, stop, capture, done, run, reveal=False):
             + ' }; r @$t2=((by(@$t1)-poi(@$t18+222e8))*40)+40; '
             'r @$t3=((by(@$t1+1)-poi(@$t18+222ec))*40)+30; '
             '.if ((@$t2<20) | (@$t2>=0n1674) | (@$t3<10) | (@$t3>=0n1000)) { '
-            + stop("castle_offscreen") + ' }; .echo W200_CASTLE_TARGET; '
+            + stop("castle_offscreen") + ' }; .echo W200_CASTLE_TARGET; ' + 'eb @$t1+4 0; ' * keep +
             'r @$t13=@esp; r @$t15=1; r esp=@esp-8; ed @esp (@$t19+adf0) (@$t19+b0e0); '
             'r eip=@$t19+84a0 } .elsif ((@esp!=@$t13) | (@$t15!=8)) { '
             + stop("castle_dispatch") + ' } .else { ' + capture("returned") + done + ' }; gc')
@@ -458,7 +469,7 @@ def _tactical(bp, stop, capture, run):
 
 def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=False,
              resume_slot=None, conquest=False, tactical=False, navigate=False, castle=False,
-             scout=False, home=False, slot_menu=False, autoplay=False, reveal=False):
+             scout=False, home=False, slot_menu=False, autoplay=False, reveal=False, keep=False):
     """Use the game image base from the x86 PEB for every breakpoint and address."""
     check(re.fullmatch(r"[a-zA-Z0-9_:/.-]+", run.as_posix()) and ".." not in run.parts,
           "Unsafe debugger output path")
@@ -472,7 +483,7 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
     check(not navigate or not (pan or turns or save_slot is not None), "Minimap replay must be isolated")
     check(not castle or not (pan or turns or navigate or save_slot is not None or resume_slot is not None),
           "Castle rehearsal requires the new-game view")
-    check(not reveal or castle, "Only the castle rehearsal starts from a revealed map")
+    check(castle or not (reveal or keep), "Only the castle rehearsal has a revealed map and a Keep")
     check(not slot_menu or (not any((pan, turns, navigate, castle, scout, tactical, conquest))
                             and type(save_slot) is int and 0 <= save_slot < 10 and save_slot != resume_slot),
           "The slot menu needs its own route and a fresh user slot from 0 to 9")
@@ -604,7 +615,7 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
     if slot_menu:
         body = world200_menu.install(bp, log, stop, capture, done, save_slot)
     elif castle:
-        body = _castle(bp, stop, capture, done, run, reveal)
+        body = _castle(bp, stop, capture, done, run, reveal, keep)
     elif navigate:
         body = _minimap(bp, stop, capture, done)
     elif pan:
@@ -768,7 +779,7 @@ def scout_orders(events, day, first, previous, *, legacy=False):
 
 def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False,
                  tactical=False, navigate=False, castle=False, scout=False, home=False,
-                 legacy_scout=False, slot_menu=False, autoplay=False, reveal=False):
+                 legacy_scout=False, slot_menu=False, autoplay=False, reveal=False, keep=False):
     """Compare every native transition, including the day-zero no-op in PlayGame."""
     markers = [line.rstrip()[5:] for line in log.splitlines() if line.startswith("W200_")]
     check(markers and re.fullmatch(r"BASE [0-9a-fA-F]{8}", markers[0])
@@ -836,8 +847,8 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
             check(not field_events or tuple(field_events) == TACTICAL_EVENTS, "Incomplete field battle")
             events.append(marker)
     check(tuple(field_events) == (TACTICAL_EVENTS if tactical else ()), "Unexpected tactical battle route")
-    check(frames and tuple(views) == requested_views(pan, turns, navigate, castle, scout, slot_menu, reveal),
-          "Missing surface markers")
+    check(frames and tuple(views) == requested_views(pan, turns, navigate, castle, scout, slot_menu,
+                                                     reveal, keep), "Missing surface markers")
     orders = []
     outcome = None
     day = frames[0][0]
@@ -850,7 +861,7 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
     elif castle:
         if reveal:
             expected.extend(("REVEAL_HUMAN", f"FRAME {day}", f"FRAME {day}", "VIEW revealed"))
-        expected.extend((*CASTLE_EVENTS, f"FRAME {day}", "VIEW returned"))
+        expected.extend((*(KEEP_EVENTS if keep else CASTLE_EVENTS), f"FRAME {day}", "VIEW returned"))
         check(set(frames) == {frames[0]}, "Castle returned to another camera or day")
     elif navigate:
         expected.extend(("REVEAL_HUMAN", f"FRAME {day}"))
@@ -1041,7 +1052,7 @@ def session(run, result, image, meta, ranges, rows, script, args):
     from owned_hidden_process import OwnedHiddenProcess
 
     views = requested_views(args.pan, args.turns, args.navigate, args.castle, args.scout, args.slot_menu,
-                            args.reveal)
+                            args.reveal, args.keep)
     result["asset_identity"] = stage_assets(rows, run)
     if args.resume_save:
         from src.world200.live_slots import stage_slot
@@ -1097,7 +1108,7 @@ def session(run, result, image, meta, ranges, rows, script, args):
     gate("captures", lambda: previews(run, views))
     if args.tactical:
         gate("arena", lambda: arena_size(run))
-    if args.castle:
+    if args.castle and not args.keep:
         gate("castle_captures", lambda: previews(run, ("castle",)))
         gate("castle_palette_sha256", lambda: file_sha(run / "castle-palette.bin"))
     if args.slot_menu:
@@ -1110,7 +1121,7 @@ def session(run, result, image, meta, ranges, rows, script, args):
                                        resume_slot=meta["resume_slot"], conquest=args.until_conquest,
                                        tactical=args.tactical, navigate=args.navigate, castle=args.castle,
                                        scout=args.scout, home=args.return_home, slot_menu=args.slot_menu,
-                                       autoplay=args.autoplay, reveal=args.reveal))
+                                       autoplay=args.autoplay, reveal=args.reveal, keep=args.keep))
     if args.save_slot is not None:
         gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"], result["generator_revision"],
                                              args.slot_menu))
@@ -1129,7 +1140,7 @@ def session(run, result, image, meta, ranges, rows, script, args):
     if args.slot_menu:
         check(all(result.get("menu_captures", {}).get(k + suffix, {}).get("colors", 0) > 1
                   for k in world200_menu.CAPTURES for suffix in ("", "-primary")), "Missing slot display")
-    if args.castle:
+    if args.castle and not args.keep:
         check(all(result.get("castle_captures", {}).get(k, {}).get("colors", 0) > 1
                   for k in ("castle", "castle-primary")), "Missing or uniform castle surface")
     check(not re.search(r"syntax error|unable to read memory|couldn.t resolve|^W200_(FAIL|AV)",
@@ -1153,6 +1164,8 @@ def main():
                        help="Number of complete native AI turns required (1..50)")
     parser.add_argument("--reveal", action="store_true",
                         help="Reveal the map before --castle, to check the partial last row on return")
+    parser.add_argument("--keep", action="store_true",
+                        help="Open the --castle building as a Keep, a small window on the map")
     parser.add_argument("--save-slot", type=int, choices=range(11), help="Save the final human turn")
     parser.add_argument("--autoplay", action="store_true",
                         help="Ask the game's AI to choose human-side orders on each turn")
@@ -1196,7 +1209,7 @@ def main():
                       trace_footer=args.trace_footer, resume_slot=meta["resume_slot"],
                       conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
                       castle=args.castle, scout=args.scout, home=args.return_home, slot_menu=args.slot_menu,
-                      autoplay=args.autoplay, reveal=args.reveal)
+                      autoplay=args.autoplay, reveal=args.reveal, keep=args.keep)
     rows = assets()
     verify_file(PROXY, PROXY_SHA)
     verify_file(CDB, CDB_SHA)
@@ -1205,7 +1218,7 @@ def main():
     # Include two indexed frames plus PNG per view, loaded-byte evidence,
     # private cache/config, process logs, and headroom for in-game scratch.
     count = (len(requested_views(args.pan, args.turns, args.navigate, args.castle, args.scout, args.slot_menu,
-                                 args.reveal))
+                                 args.reveal, args.keep))
              + 3 * int(args.tactical) + int(args.castle) + len(world200_menu.CAPTURES) * int(args.slot_menu))
     budget = (192 * 1024**2 + 4 * PIXELS * count + 3 * world200_menu.STATE_BYTES * int(args.slot_menu)
               + sum(ranges.values()) + len(image) + sum(r["bytes"] for r in rows if not shared(r)))
@@ -1218,7 +1231,8 @@ def main():
                   turns=args.turns, save_slot=args.save_slot, trace_footer=args.trace_footer,
                   resume_slot=meta["resume_slot"], resume_sha256=resume_sha, generator_revision=revision,
                   until_conquest=args.until_conquest, tactical=args.tactical, navigate=args.navigate,
-                  castle=args.castle, reveal=args.reveal, scout=args.scout, return_home=args.return_home,
+                  castle=args.castle, reveal=args.reveal, keep=args.keep, scout=args.scout,
+                  return_home=args.return_home,
                   home_producer_sha256=file_sha(Path(__file__).with_name("world200_home.py")) if args.return_home else None,
                   execute=args.execute, timed_out=False,
                   timeout_seconds=args.timeout or (1800 if args.turns == 50 else 180),
@@ -1230,7 +1244,7 @@ def main():
                          if args.slot_menu else
                          "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements"
                          if args.scout else "map dispatcher after panel exclusion, substituted coordinate, button and escape reads"
-                         if args.castle else "debugger-invoked reveal with substituted minimap button and coordinate register reads"
+                         + ", borrowed Keep kind" * args.keep if args.castle else "debugger-invoked reveal with substituted minimap button and coordinate register reads"
                          if args.navigate else "debugger-selected end turns, defensive field command and native retreat callbacks"
                          if args.tactical else "debugger-forced end turn, banner and warning acknowledgement, "
                          "proposal rejection and automatic battle selection"

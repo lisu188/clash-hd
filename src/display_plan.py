@@ -35,6 +35,7 @@ BATTLE_COMPLETE_CAMERA_REVISION = "complete_hd_tactical_camera_1080_v1"
 BATTLE_COMPLETE_MAP_POINTER_REVISION = "complete_hd_tactical_map_pointer_1080_v1"
 BATTLE_COMPLETE_SOUTH_REVISION = "complete_hd_tactical_south_frame_1080_v1"
 BATTLE_COMPLETE_FOCUS_REVISION = "complete_hd_tactical_map_focus_1080_v1"
+BATTLE_COMPLETE_KEEP_RETURN_REVISION = "complete_hd_tactical_keep_return_1080_v1"
 BATTLE_COMPLETE_CASTLE_CLICK_REVISION = "complete_hd_tactical_castle_click_1080_v1"
 BATTLE_COMPLETE_TRIM_REVISION = "complete_hd_tactical_trim_1080_v1"
 BATTLE_COMPLETE_BACKDROP_REVISION = "complete_hd_tactical_backdrop_1080_v1"
@@ -52,6 +53,7 @@ _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-load
 _ENTRY_FOOTER_SUFFIX = (_NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation")
 _CONTROLS_SUFFIX = _ENTRY_FOOTER_SUFFIX.removesuffix("-validation") + "-relative-return-validation"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    BATTLE_COMPLETE_CASTLE_CLICK_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-trim-tap-validation",
     BATTLE_COMPLETE_TRIM_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-trim-validation",
     BATTLE_COMPLETE_BACKDROP_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-validation",
     BATTLE_COMPLETE_CONTROLS_REVISION: _CONTROLS_SUFFIX,
@@ -87,8 +89,8 @@ BATTLE_RECIPES = {
     ("framed", "1280x720"): ("-edgecontrols-nativeinput-framedmap-validation", BATTLE_FRAMED_REVISION),
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
-        PREVIOUS_COMPLETE_BATTLE_SUFFIXES[BATTLE_COMPLETE_TRIM_REVISION].removesuffix("-validation")
-        + "-tap-validation", BATTLE_COMPLETE_CASTLE_CLICK_REVISION),
+        PREVIOUS_COMPLETE_BATTLE_SUFFIXES[BATTLE_COMPLETE_BACKDROP_REVISION].removesuffix("-validation")
+        + "-keep-validation", BATTLE_COMPLETE_KEEP_RETURN_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")

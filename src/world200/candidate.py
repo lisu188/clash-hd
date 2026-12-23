@@ -15,7 +15,8 @@ from types import ModuleType
 from typing import NamedTuple
 
 from src.patcher import battle_hd_complete_army as army
-from src.patcher import battle_hd_complete_castle_click as parent
+from src.patcher import battle_hd_complete_castle_click as castle_click
+from src.patcher import battle_hd_complete_keep_return as parent
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
 from . import (landscape, native_costs, native_draw, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
@@ -24,7 +25,7 @@ from .generator import GENERATOR_REVISION, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v3"
+REVISION = "world200_completehd_1080_v4"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
@@ -51,6 +52,9 @@ _ARMY = ("complete-hd-army-1920x1080-world200-validation", army,
 RECIPES = {
     "world200_completehd_1080_v1": Recipe(*_ARMY, GENERATOR_REVISION, _FIRST_SOURCES),
     "world200_completehd_1080_v2": Recipe(*_ARMY, landscape.REVISION, SOURCES),
+    "world200_completehd_1080_v3": Recipe(
+        "complete-hd-castle-click-1920x1080-world200-validation", castle_click,
+        "9cc59b3f7148cae558c593b58cc4a1a9b1f0dc41d90fbfb9a33014e487294022", landscape.REVISION, SOURCES),
     REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape.REVISION, SOURCES),
 }
 

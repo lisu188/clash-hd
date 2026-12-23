@@ -29,9 +29,8 @@ class SourceBoundary(unittest.TestCase):
         *older, current = recipe.RECIPES.values()
         self.assertEqual(list(recipe.RECIPES)[-1], recipe.REVISION)
         self.assertEqual((current.stage, current.parent.CANDIDATE_SHA256), (recipe.STAGE, recipe.PARENT_SHA256))
-        self.assertEqual(len(older), 2)
+        self.assertEqual([old.parent.CANDIDATE_SHA256[:8] for old in older], ["543240de", "543240de", "d803d70d"])
         for old in older:
-            self.assertEqual(old.parent.CANDIDATE_SHA256[:8], "543240de")
             self.assertNotEqual(old.stage, current.stage)
             self.assertEqual(recipe._digest(recipe._json(old.parent.source_hashes())), old.parent_closure)
             self.assertTrue(old.parent.source_hashes().items() <= current.parent.source_hashes().items())
