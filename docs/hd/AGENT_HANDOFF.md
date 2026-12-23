@@ -428,6 +428,29 @@ commands until dismissal. Windows checks covered
 preparation and the loaded image before game entry. The protected stage
 and physical input status are unchanged.
 
+## Narrow 1080p battlefields on 2026-12-20
+
+The original and CompleteHD `40283216` returned the same dimensions for
+all 109 battlefield resources in an isolated x86 check. Two boards have
+14 columns instead of 16. One empty resource returned zero columns and
+was excluded from gameplay checks.
+
+Four muted, debugger-driven runs covered retreat and AI resolution on
+both narrow boards. HPT0 used a forced terrain lookup. HPD0 required a
+one-character change to the in-memory resource name before loading.
+Each 896×448 field had equal margins inside the tactical play area.
+Both retreats led back to the same map. In both AI fights the attacker
+was lost and the next player took control.
+
+When that outcome and the camera have been verified independently, run
+`python tools/completehd_tactical_loss.py <survivor> <casualty> <normal.res> --tile 14 22 --camera 0 12`
+on the two indexed backings before cursor composition. Drawing the original
+Light Cavalry on the loss frame accounted for all 1,143 differing pixels
+in each of eight pairs. The ordinary identical-map check remains strict.
+The [measurements](../../reports/completehd-narrow-battles-1080-20261220.json)
+cover software surfaces and forced routes only. Manual controls, visible
+composition and promotion remain separate.
+
 ## Battle roster inspection at 1920×1080 on 2026-12-14
 
 The earlier validation build `d4aa163d` introduced this behavior.
