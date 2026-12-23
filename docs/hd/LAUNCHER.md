@@ -213,7 +213,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `730d9ebc`.
+The default 1920×1080 selection prepares experimental build `d803d70d`.
 Castles and their facilities have a carved frame and a soft shadow
 outside the centered window. The frame uses the border on your map.
 Save, Load and Options keep their own shaped outlines.
@@ -224,9 +224,18 @@ map, including the terrain next to the six action buttons. Unit tooltips
 stay beside the pointer. The effect uses only the map already on screen.
 
 [Frame checks](../../reports/completehd-window-frame-1080-20261220.json)
-cover a castle visit, the return to the map and the Barracks layout at
-1920×1080. The automated test checked the border and background against
-the game buffers. Player input remains unverified.
+on the preceding build `730d9ebc` cover a castle visit, the return to the
+map and the Barracks layout at 1920×1080. The automated test checked the
+border and background against the game buffers and did not click on the map.
+Player input remains unverified.
+
+The earlier framed build `730d9ebc` and the shaded-map build `3d94bb09` drew
+garbage over the map when you clicked a castle. The default build opens a
+clicked castle in its centered window and repaints the whole map when you
+leave. [Click checks](../../reports/completehd-castle-click-1080-20261223.json)
+cover hidden Windows sessions. The framed build remains available by the
+stage ending in `-haze-trim-validation`. The still earlier `53e25676` opens
+a clicked castle correctly but leaves the last map row black afterwards.
 
 [Window and return checks](../../reports/completehd-backdrop-1080-20261220.json)
 cover automated, muted Windows sessions on the preceding build `3d94bb09`.
