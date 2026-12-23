@@ -1,6 +1,6 @@
 # Silent 1080p diagnostics
 
-Use `tools/completehd_muted_session.py` to check the automatic CompleteHD
+Use `tools/completehd_muted_session.py` to check the CompleteHD
 1920×1080 framed castle build on a private Windows desktop. The runner
 accepts one reviewed command stream per step. It never uses the foreground
 desktop or sends operating system input. Run one step at a time.
@@ -11,6 +11,11 @@ and its canonical probe SHA-256 is `ecc60d305b2391da0ad3c8ff72ce738eeda81696fc7d
 The 12 command hashes include the full probe. Keep older backdrop and
 entry-footer observations with their original producer and source files.
 Always restart the sequence on a different candidate.
+
+The launcher's default has since moved to `d803d70d`. This schedule was not
+moved with it, so prepare its bundle with the exact stage ending in
+`-haze-trim-validation`. The schedule has no castle step and could not show
+that `730d9ebc` refuses a castle opened with a click on the map.
 
 ## Before the first run
 

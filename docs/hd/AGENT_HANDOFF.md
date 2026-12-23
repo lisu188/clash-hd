@@ -2,9 +2,38 @@
 
 This file intentionally contains only source-level project state.
 
+## Castles opened with a click at 1920×1080 on 2026-12-23
+
+The 1080p launcher selects validation build `d803d70d`. It changes 40 bytes
+of the framed build `730d9ebc`.
+
+Builds `3d94bb09` and `730d9ebc` refuse every castle that is opened with a
+click on the map. Their snapshot wrapper adds one return address in front of
+the caller check at `0x6437A0`, and that check measures fixed distances up
+the stack. A refused castle draws its 640×480 artwork straight onto the
+1080p map. The records below did not claim natural entry. Their routes and
+CPU tests entered the castle while the map renderer was active, and the
+check accepts that state without looking at the stack.
+
+With the canvas in place a second effect appeared. The castle paints the map
+before its caller makes the map renderer active again, and the HD painter
+then skips the last 24 rows. The build now repaints as the map renderer and
+hands back the previous one.
+
+Run `python -B tools/test_complete_center_castle_click.py` with Unicorn. It
+drives the emitted call chain with the stack of a real click and also shows
+that the former check refuses it. The [click measurements](../../reports/completehd-castle-click-1080-20261223.json)
+cover hidden Windows runs in which the game's own map click handler opened
+the castle. Check later castle changes with such a click as well. The runs
+do not establish physical input, and the stable stage remains unchanged.
+
+The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
+`730d9ebc`. The stage name now has 511 of the 512 characters that the
+loaded-image check accepts, so the next layer needs a shorter base name.
+
 ## Framed castle panels at 1920×1080 on 2026-12-20
 
-The 1080p launcher selects validation build `730d9ebc`. Castle and
+The preceding framed build was `730d9ebc`. Castle and
 facility views use a centered 640×480 canvas. The renderer reuses strips
 of the clean adventure map border, converts them to the active palette
 and draws a two-pixel inset and a six-pixel shadow on the surrounding
