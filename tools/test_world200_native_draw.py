@@ -1,7 +1,7 @@
 """Public patch contracts and opt-in CPU checks for World200 drawing.
 
-Use --parent PATH with the pinned Complete HD 1920x1080 army predecessor
-to run the additional Unicorn checks. All game objects, pixel buffers and
+Use --parent PATH with the pinned Complete HD 1920x1080 predecessor to run
+the additional Unicorn checks. All game objects, pixel buffers and
 caller frames in those tests are fixtures. No game process or file is created.
 """
 
@@ -82,6 +82,20 @@ class DrawContracts(unittest.TestCase):
                 self.assertEqual(site + 12 + struct.unpack_from("<i", new, 8)[0], deny)
                 self.assertEqual(new[:2], bytes((0x81, old[1])))
                 self.assertEqual(new[2:8], struct.pack("<I", 200) + b"\x0f\x85")
+
+    def test_minimap_focus_keeps_the_parent_ignore_path(self):
+        ignore = 0x63189D
+        for va, dimension, compare, last in ((0x631802, 0x222E0, b"\x81\xfb", 171),
+                                             (0x63183A, 0x222E4, b"\x3d", 184)):
+            old, new = self.edits[va]
+            tile = 16 + len(compare) + 4
+            self.assertEqual(va + 16 + struct.unpack_from("<i", old, 12)[0], ignore)
+            self.assertEqual(new[:10], b"\x81\xbe" + struct.pack("<II", dimension, 200))
+            self.assertEqual(new[16:tile], compare + struct.pack("<I", 200))
+            for at, condition in ((10, 0x85), (tile, 0x83)):
+                self.assertEqual(new[at:at + 2], bytes((0x0F, condition)))
+                self.assertEqual(va + at + 6 + struct.unpack_from("<i", new, at + 2)[0], ignore)
+            self.assertEqual(new[tile + 6:].rstrip(b"\x90"), b"\xba" + struct.pack("<I", last))
 
 
 class AuthenticatedDrawCpu(unittest.TestCase):
@@ -280,7 +294,8 @@ class AuthenticatedDrawCpu(unittest.TestCase):
         for start, end in ((0x40D330, 0x40DDDE), (0x40ED70, 0x40F0C0),
                            (0x411E20, 0x411E5C), (0x415F20, 0x4162E2), (0x416850, 0x418D90),
                            (0x5624C0, 0x562800), (0x564BF2, 0x565101), (0x59726E, 0x597321),
-                           (0x597429, 0x5974C3), (0x5977A7, 0x5979AA), (0x5B7000, 0x5B70B5)):
+                           (0x597429, 0x5974C3), (0x5977A7, 0x5979AA), (0x5B7000, 0x5B70B5),
+                           (0x631800, 0x6318A4)):
             body = image[start - 0x400000:end - 0x400000]
             instructions = list(decoder.disasm(body, start))
             self.assertEqual(sum(ins.size for ins in instructions), len(body))
@@ -563,7 +578,23 @@ class AuthenticatedDrawCpu(unittest.TestCase):
                     cpu.mem_write(0x54512C + self.delta, bytes((shift,)))
                     self.execute(0x40DC45, 0x40DCEC if valid else 0x40DCF1, ESI=GD)
                     self.assertEqual(self.get(GD + 0x222E8, "<II"),
-                                     (min(x, 171), min(y, 184)) if valid else (3, 5))
+                                     (min(171, max(0, x - 14)), min(184, max(0, y - 8))) if valid else (3, 5))
+
+    def test_minimap_click_needs_exact_dimensions_and_a_new_view(self):
+        # 456 and -56 share their low byte with 200.
+        for cpu in self.machines():
+            cpu.mem_write(0x54512C + self.delta, b"\0")
+            self.put(0x544CFC + self.delta, 1681 + 42, 23 + 150)
+            for size in ((200, 200), (100, 100), (100, 200), (200, 100), (199, 200), (200, 201),
+                         (456, 200), (200, 456), (-56, 200), (200, -56), (0, 200), (200, 0)):
+                with self.subTest(size=size):
+                    self.put(GD + 0x222E0, *size, 3, 5)
+                    admitted = size == (200, 200)
+                    self.execute(0x40DC45, 0x40DCEC if admitted else 0x40DCF1, ESI=GD)
+                    self.assertEqual(self.get(GD + 0x222E8, "<II"), (28, 142) if admitted else (3, 5))
+            self.put(GD + 0x222E0, 200, 200, 28, 142)
+            self.execute(0x40DC45, 0x40DCF1, ESI=GD)
+            self.assertEqual(self.get(GD + 0x222E8, "<II"), (28, 142))
 
 
 if __name__ == "__main__":

@@ -25,10 +25,22 @@ class SourceBoundary(unittest.TestCase):
             with self.assertRaises(ValueError):
                 recipe.source_hashes()
 
+    def test_older_receipts_keep_their_own_reviewed_parent(self):
+        *older, current = recipe.RECIPES.values()
+        self.assertEqual(list(recipe.RECIPES)[-1], recipe.REVISION)
+        self.assertEqual((current.stage, current.parent.CANDIDATE_SHA256), (recipe.STAGE, recipe.PARENT_SHA256))
+        self.assertEqual(len(older), 2)
+        for old in older:
+            self.assertEqual(old.parent.CANDIDATE_SHA256[:8], "543240de")
+            self.assertNotEqual(old.stage, current.stage)
+            self.assertEqual(recipe._digest(recipe._json(old.parent.source_hashes())), old.parent_closure)
+            self.assertTrue(old.parent.source_hashes().items() <= current.parent.source_hashes().items())
+
     def test_wrong_original_and_missing_contract_are_rejected(self):
         with self.assertRaises(ValueError):
             recipe.build_candidate(b"MZ", seed=3)
-        for obj in ({}, None, {"stage": recipe.STAGE}):
+        for obj in ({}, None, {"stage": recipe.STAGE}, {"recipe_revision": "world200_completehd_1080_v9"},
+                    {"recipe_revision": [recipe.REVISION]}):
             with self.assertRaises(ValueError):
                 recipe._identity(b"MZ", obj)
 
@@ -57,7 +69,8 @@ class LocalCandidate(unittest.TestCase):
         self.assertEqual(self.meta["generator_revision"], recipe.landscape.REVISION)
         self.assertIn("src/world200/landscape.py", self.meta["source_hashes"])
         for k, bad in [("seed", 14), ("seed", True), ("world_size", [100, 100]),
-                       ("recipe_revision", recipe.LEGACY_REVISION), ("generator_revision", recipe.GENERATOR_REVISION),
+                       *(("recipe_revision", name) for name in recipe.RECIPES if name != recipe.REVISION),
+                       ("generator_revision", recipe.GENERATOR_REVISION),
                        ("resume_slot", 0), ("validation_stage_only", 1), ("runtime_verified", True),
                        ("manual_input_proof", True), ("promotion_ready", True),
                        ("source_hashes", {}), ("stage", "stable"), ("probe_contract", {})]:
@@ -72,13 +85,24 @@ class LocalCandidate(unittest.TestCase):
         with self.assertRaises(ValueError):
             recipe.build_candidate(self.original, seed=13, parent_image=self.parent[:-1])
 
-    def test_v3_terrain_cannot_be_relabelled_as_an_older_seed_layout(self):
-        sources = self.meta["source_hashes"].copy()
-        del sources["src/world200/landscape.py"]
-        forged = dict(self.meta, recipe_revision=recipe.LEGACY_REVISION, source_hashes=sources,
-                      generator_revision=recipe.GENERATOR_REVISION)
-        with self.assertRaisesRegex(ValueError, "terrain differs"):
-            recipe._identity(self.image, forged)
+    def test_image_cannot_carry_a_complete_older_receipt(self):
+        own = {k: v for k, v in self.meta["source_hashes"].items() if k.startswith("src/world200/")}
+        for name, old in list(recipe.RECIPES.items())[:-1]:
+            kept = {f"src/world200/{n}.py" for n in old.sources}
+            forged = dict(self.meta, recipe_revision=name, stage=old.stage, generator_revision=old.generator,
+                          parent_sha256=old.parent.CANDIDATE_SHA256, parent_stage=old.parent.STAGE,
+                          parent_probe_sha256=old.parent.PROBE_SHA256,
+                          source_hashes=old.parent.source_hashes() | {k: v for k, v in own.items() if k in kept},
+                          stage_edits=[edit | {"stage": old.stage} for edit in self.meta["stage_edits"]])
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "recover the authenticated parent"):
+                recipe._identity(self.image, forged)
+
+    def test_terrain_must_match_the_declared_generator(self):
+        generator = recipe.GENERATOR_REVISION
+        other = recipe.RECIPES[recipe.REVISION]._replace(generator=generator)
+        with patch.dict(recipe.RECIPES, {recipe.REVISION: other}):
+            with self.assertRaisesRegex(ValueError, "terrain differs"):
+                recipe._identity(self.image, self.meta | {"generator_revision": generator})
 
     def test_manifest_binds_edits_and_both_appended_sections(self):
         edits = self.meta["stage_edits"]

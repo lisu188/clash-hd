@@ -28,7 +28,7 @@ from src.world200.patch_plan import PARENT_SHA256, STAGE
 from tools import world200_menu
 
 ROOT = Path("C:/ClashTests/world200-20261220")
-ASSETS = Path("C:/ClashTests/hd-continuity-turn-assets")
+ASSETS = Path("C:/ClashTests/hd-multires-runtime-assets-20261025")
 PROXY = Path("C:/ClashTests/battle-completehd-1080-20261204/run01/ddraw.dll")
 CDB = Path("C:/Program Files (x86)/Windows Kits/10/Debuggers/x86/cdb.exe")
 PROXY_SHA = "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619"
@@ -231,7 +231,7 @@ def dump_path(run, rva):
 
 
 MINIMAP_POINTS = (
-    (85, 92, "crossing"),
+    (99, 100, "crossing"),  # centered, so the same (85, 92) origin as --pan
     (-1, 15, None), (200, 15, None), (35, -1, None), (35, 200, None),
     (0, 0, "northwest"), (199, 0, "northeast"),
     (0, 199, "southwest"), (199, 199, "far"),
@@ -842,7 +842,7 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
         for x, y, name in MINIMAP_POINTS:
             expected.extend((f"MAP_POINT {x} {y}", f"FRAME {day}"))
             if name:
-                positions.append((day, min(x, 171), min(y, 184)))
+                positions.append((day, min(max(x - 14, 0), 171), min(max(y - 8, 0), 184)))
                 expected.append(f"VIEW {name}")
             else:
                 positions.append(positions[-1])

@@ -20,10 +20,11 @@ from src.world200.native_audit import authenticate_original, audit_original, dec
 
 SCHEMA = "clash95_world200_consumer_review_v1"
 ROOT = Path(__file__).resolve().parents[2]
-PARENT_CANDIDATE_SHA256 = "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065"
+PARENT_CANDIDATE_SHA256 = "730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a"
 # The private issuer now reuses compiled code by exact input bytes and path.
-# All 94 source identities here use the repository's recorded line endings.
-PARENT_SOURCE_CLOSURE_SHA256 = "4fd9ee412e52203c92d9df062733de0d80ea28d3d5ce2a7b8de550aa7f0c52b2"
+# All 139 source identities here use the repository's recorded line endings.
+# They include the 94 of the previously reviewed 543240de parent, unchanged.
+PARENT_SOURCE_CLOSURE_SHA256 = "d0d9768f1351a9c61411fb79a373f6cb8b8321b57593b0070943c528742bc652"
 DOMAINS = frozenset(("lifetime", "terrain", "occupancy", "traps", "visibility",
                      "pathfinding", "minimap", "persistence", "input", "rendering"))
 
@@ -286,6 +287,19 @@ SOURCE_CONSUMERS = (
                    'src/patcher/partial_tile_clip.py', 'emit_map_composition',
                    "Reads current player and fixed player record stride 1423; dispatches checked terrain cells and retains camera transforms. It clones a native turn-banner prefix with relocation metadata.",
                    "Keep player records at fixed offsets; bind both original and cloned/transitively called code. Audit incremental world-to-screen transforms without treating player flags as fog arrays."),
+    # Of the layers added after the 543240de parent, these three test the map size.
+    SourceConsumer('native_camera_conversion', ('rendering', 'persistence'),
+                   'src/patcher/complete_center_camera.py', 'coordinate_edits',
+                   "Converts the camera between native 9x7 and HD 29x16 origins at map entry, player handoff, end turn and save. Leaves the copied value alone unless both dimensions are 1..100.",
+                   "Keep the skip. World200 stores HD origins, so converting them again would shift every restored view by 10 columns and 5 rows."),
+    SourceConsumer('southern_frame_fill', ('rendering',),
+                   'src/patcher/complete_center_south.py', 'coordinate_edits',
+                   "Fills the 24 pixels below the last row with frame artwork at the southern camera limit. Requires dimensions from one full viewport through 100.",
+                   "Keep the skip. The World200 south edge hook draws the revealed ground there."),
+    SourceConsumer('minimap_focus', ('minimap', 'input'),
+                   'src/patcher/complete_center_map_focus.py', '_focus',
+                   "Centers the HD view on the clicked minimap tile and clamps to the last legal origin. Ignores the click unless both dimensions are 1..100 or when the view would not move.",
+                   "Admit exactly 200 on both axes with last origins 171 and 184. Keep the shared ignore path and redraw."),
 )
 
 
@@ -370,7 +384,7 @@ def _source_records(root, sources, consumers):
 
 
 def audit_parent_sources():
-    from src.patcher import battle_hd_complete_army as parent
+    from src.patcher import battle_hd_complete_trim as parent
 
     if parent.CANDIDATE_SHA256 != PARENT_CANDIDATE_SHA256:
         raise ValueError("World200 parent candidate changed; consumer review is stale")

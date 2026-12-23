@@ -438,7 +438,7 @@ class TestWorld200Surface(unittest.TestCase):
             surface.commands(Path("C:/private/minimap"), {0: 1024}, navigate=True, save_slot=3)
         moves = [("REVEAL_HUMAN", frame(1))]
         for xy, camera, label in (
-                ("85 92", (85, 92), "crossing"), ("-1 15", (85, 92), None),
+                ("99 100", (85, 92), "crossing"), ("-1 15", (85, 92), None),
                 ("200 15", (85, 92), None), ("35 -1", (85, 92), None), ("35 200", (85, 92), None),
                 ("0 0", (0, 0), "northwest"), ("199 0", (171, 0), "northeast"),
                 ("0 199", (0, 184), "southwest"), ("199 199", (171, 184), "far")):

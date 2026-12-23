@@ -16,8 +16,8 @@ from typing import Callable, Iterable
 from src.patcher.pe_extension import _old_relocations, _relocation_blocks, inspect_pe
 from src.world200.generator import GeneratedWorld, generate_world, validate_world
 
-PARENT_SHA256 = "543240dea89e2a85fe5ff280446f348369421ce2e2272739fc46079e53533065"
-STAGE = "complete-hd-army-1920x1080-world200-validation"
+PARENT_SHA256 = "730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a"
+STAGE = "complete-hd-trim-1920x1080-world200-validation"
 GAME_DATA = 0x5202E4
 FIXED_BYTES = 586398
 TERRAIN = 0x90000

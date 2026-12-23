@@ -11,8 +11,11 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+from types import ModuleType
+from typing import NamedTuple
 
-from src.patcher import battle_hd_complete_army as parent
+from src.patcher import battle_hd_complete_army as army
+from src.patcher import battle_hd_complete_trim as parent
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
 from . import (landscape, native_costs, native_draw, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
@@ -21,17 +24,35 @@ from .generator import GENERATOR_REVISION, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-LEGACY_REVISION = "world200_completehd_1080_v1"
-REVISION = "world200_completehd_1080_v2"
+REVISION = "world200_completehd_1080_v3"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
 MANIFEST = "world200.json"
 MODULES = (native_memory, native_costs, native_planes, native_neighbors, native_draw,
            native_start, native_routes)
-LEGACY_SOURCES = ("__init__", "candidate", "consumer_audit", "generator", "model",
+_FIRST_SOURCES = ("__init__", "candidate", "consumer_audit", "generator", "model",
                   "native_audit", "patch_plan", *(m.__name__.rsplit(".", 1)[-1] for m in MODULES))
-SOURCES = (*LEGACY_SOURCES, "landscape")
+SOURCES = (*_FIRST_SOURCES, "landscape")
+
+
+class Recipe(NamedTuple):
+    """Identity that a local receipt of one recipe revision has to declare."""
+    stage: str
+    parent: ModuleType
+    parent_closure: str
+    generator: str
+    sources: tuple[str, ...]
+
+
+_ARMY = ("complete-hd-army-1920x1080-world200-validation", army,
+         "4fd9ee412e52203c92d9df062733de0d80ea28d3d5ce2a7b8de550aa7f0c52b2")
+# New images use only the last recipe. The others keep older local receipts checkable.
+RECIPES = {
+    "world200_completehd_1080_v1": Recipe(*_ARMY, GENERATOR_REVISION, _FIRST_SOURCES),
+    "world200_completehd_1080_v2": Recipe(*_ARMY, landscape.REVISION, SOURCES),
+    REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape.REVISION, SOURCES),
+}
 
 
 def _digest(data: bytes) -> str:
@@ -74,7 +95,7 @@ def _probe(image: bytes) -> dict:
                 runtime_observation_protocol=False)
 
 
-def _check_manifest(image: bytes, metadata: dict) -> None:
+def _check_manifest(image: bytes, metadata: dict, recipe: Recipe) -> None:
     """Reconstruct the pinned parent from the recorded edits in the local receipt."""
     inventory = metadata.get("source_hashes")
     if not isinstance(inventory, dict) or not all(
@@ -82,9 +103,8 @@ def _check_manifest(image: bytes, metadata: dict) -> None:
             and all(c in "0123456789abcdef" for c in v) for k, v in inventory.items()):
         raise ValueError("Invalid World200 source digests")
     parents = {k: v for k, v in inventory.items() if not k.startswith("src/world200/")}
-    sources = LEGACY_SOURCES if metadata["recipe_revision"] == LEGACY_REVISION else SOURCES
-    if (_digest(_json(parents)) != PARENT_SOURCE_CLOSURE_SHA256
-            or inventory.keys() - parents.keys() != {f"src/world200/{n}.py" for n in sources}):
+    if (_digest(_json(parents)) != recipe.parent_closure
+            or inventory.keys() - parents.keys() != {f"src/world200/{n}.py" for n in recipe.sources}):
         raise ValueError("World200 source inventory or parent digest changed")
     pe = inspect_pe(image)
     if [section.name.rstrip(b"\0") for section in pe.sections[-2:]] != [b".w2code", b".w2data"]:
@@ -97,7 +117,7 @@ def _check_manifest(image: bytes, metadata: dict) -> None:
     ranges = []
     appended = []
     for edit in edits:
-        if (type(edit) is not dict or edit.get("stage") != STAGE
+        if (type(edit) is not dict or edit.get("stage") != recipe.stage
                 or not isinstance(edit.get("reason"), str) or not edit["reason"].strip()
                 or any(type(edit.get(n)) is not int for n in ("file_offset", "rva", "va"))
                 or any(type(edit.get(n)) is not str for n in ("old_hex", "new_hex"))):
@@ -124,7 +144,7 @@ def _check_manifest(image: bytes, metadata: dict) -> None:
     if (any(right > left for (_, right), (left, _) in zip(ranges, ranges[1:]))
             or appended != [(section.raw_offset, section.raw_size) for section in (code, data)]
             or data.raw_offset + data.raw_size != len(image)
-            or _digest(recovered) != PARENT_SHA256):
+            or _digest(recovered) != recipe.parent.CANDIDATE_SHA256):
         raise ValueError("World200 edits do not recover the authenticated parent")
 
     seed, slot = metadata.get("seed"), metadata.get("resume_slot")
@@ -165,19 +185,21 @@ def _check_manifest(image: bytes, metadata: dict) -> None:
 def _identity(image: bytes, metadata: dict) -> dict:
     if type(image) is not bytes or type(metadata) is not dict:
         raise ValueError("World200 candidate and metadata are required")
-    legacy = metadata.get("recipe_revision") == LEGACY_REVISION
-    required = dict(schema=SCHEMA, stage=STAGE, recipe_revision=LEGACY_REVISION if legacy else REVISION,
-                    resolution=RESOLUTION,
-                    profile="completehd", parent_sha256=PARENT_SHA256, base_sha256=ORIGINAL_SHA256,
-                    original_sha256=ORIGINAL_SHA256, parent_stage=parent.STAGE,
-                    parent_probe_sha256=parent.PROBE_SHA256,
-                    generator_revision=GENERATOR_REVISION if legacy else landscape.REVISION,
+    revision = metadata.get("recipe_revision")
+    if type(revision) is not str or revision not in RECIPES:
+        raise ValueError("World200 candidate identity mismatch")
+    recipe = RECIPES[revision]
+    required = dict(schema=SCHEMA, stage=recipe.stage, resolution=RESOLUTION,
+                    profile="completehd", parent_sha256=recipe.parent.CANDIDATE_SHA256,
+                    base_sha256=ORIGINAL_SHA256, original_sha256=ORIGINAL_SHA256,
+                    parent_stage=recipe.parent.STAGE, parent_probe_sha256=recipe.parent.PROBE_SHA256,
+                    generator_revision=recipe.generator,
                     world_size=[200, 200], candidate_sha256=_digest(image), candidate_bytes=len(image),
                     validation_stage_only=True, runtime_verified=False, manual_input_proof=False,
                     promotion_ready=False)
     if any(type(metadata.get(k)) is not type(v) or metadata.get(k) != v for k, v in required.items()):
         raise ValueError("World200 candidate identity mismatch")
-    _check_manifest(image, metadata)
+    _check_manifest(image, metadata, recipe)
     contract = _probe(image)
     if (_json(metadata.get("probe_contract")) != _json(contract)
             or metadata.get("probe_sha256") != _digest(_json(contract))):

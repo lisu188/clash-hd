@@ -267,16 +267,35 @@ def _minimap(plan):
              + _branch(0x8C, 0x40D70D, 0x40D7E6),
              "Bound minimap dirty rectangles before cell iteration and presentation", fixups=())
 
-    # Only content pixels [origin+7, origin+206] may pan. The HD parent
-    # already clamps both branches to 29 columns and 16 full rows.
+    # Only content pixels [origin+7, origin+206] may pan. Both checks after
+    # the column test moved to the parent's focus adapter, see _focus.
     _replace(plan, 0x40DC60, "89c20fb63d543f5200c1fa1ff7ff",
              h("803d543f520001") + _branch(0x85, 0x40DC67, 0x40DCF1),
              "Require one pixel per tile before interpreting minimap coordinates", fixups=(2,))
     _replace(plan, 0x40DC87, "c1fa1ff7ff85db7c6185c07c5d",
              h("81fb") + _dword(200) + h("7362"),
              "Exclude both left and right minimap frame pixels from navigation")
-    _replace(plan, 0x40DCA2, "3b82e42202007f47", h("3d") + _dword(200) + h("7348"),
-             "Exclude both top and bottom minimap frame pixels from navigation")
+
+
+def _focus(plan):
+    # A minimap click centers the HD view on its tile. The parent's adapter
+    # accepts worlds of 1 through 100 tiles and otherwise ignores the click.
+    # Require exactly 200 on each axis, compare the whole tile number, and
+    # load the last legal origin that the shared centering code clamps to.
+    ignore = 0x63189D
+    for axis, va, before, dimension, compare, last in (
+        ("column", 0x631802, "8b96e02202004a83fa630f878b00000039d30f878300000083ea1c0f890200000031d2",
+         0x222E0, "81fb", 200 - 29),
+        ("row", 0x63183A, "8b96e42202004a83fa630f875300000039d00f874b00000083ea0f0f890200000031d2",
+         0x222E4, "3d", 200 - 16),
+    ):
+        code = b"\x81\xbe" + _dword(dimension) + _dword(200)
+        code += _branch(0x85, va + len(code), ignore)
+        code += bytes.fromhex(compare) + _dword(200)
+        code += _branch(0x83, va + len(code), ignore)
+        code += b"\xba" + _dword(last)
+        _replace(plan, va, before, code,
+                 f"Center a World200 minimap click on its {axis} and keep the shared ignore path")
 
 
 def _center(plan):
@@ -361,6 +380,7 @@ def install(plan: PatchPlan) -> None:
     _occupancy(plan)
     _fog(plan)
     _minimap(plan)
+    _focus(plan)
     _center(plan)
     _hook(plan, 0x5626EE, "8b45f08b55ec", _south_edge,
           "Continue revealed southern ground beneath the last complete row", resume=True)
