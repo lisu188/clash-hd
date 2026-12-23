@@ -32,6 +32,31 @@ def main() -> None:
         or (value == "--stage" and index + 1 < len(argv) and argv[index + 1] == STAGE)
         for index, value in enumerate(argv)
     )
+    from src.launcher import gog
+
+    if complete_requested:
+        # Match the input selected by the extended builder, including --input=.
+        import argparse
+
+        if "-h" in argv or "--help" in argv:
+            raise SystemExit(complete_main(argv))
+        parser = argparse.ArgumentParser(add_help=False)
+        parser.add_argument("--input", type=Path, required=True)
+        args, _ = parser.parse_known_args(argv)
+    else:
+        args = _IMPL.parse_args()
+        try:
+            _IMPL.parse_resolution(args.resolution)
+        except _IMPL.ResolutionError as exc:
+            raise SystemExit(str(exc)) from exc
+        if not args.input.is_file():
+            raise SystemExit(f"Input file does not exist: {args.input}")
+        if args.allow_unknown_sha:
+            raise SystemExit("The public patcher requires the supported GOG executable.")
+    try:
+        gog.require_original(args.input, EXPECTED_SHA256)
+    except gog.InstallationError as exc:
+        raise SystemExit(str(exc)) from exc
     if complete_requested:
         raise SystemExit(complete_main(argv))
     _IMPL.main()

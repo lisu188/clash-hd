@@ -209,7 +209,13 @@ class PrivateResources(unittest.TestCase):
         with self.assertRaises(PermissionError):
             core.launch_game(plan, confirmed=False, popen=popen)
         popen.assert_not_called()
-        core.launch_game(plan, confirmed=True, popen=popen)
+        from launcher_gog_fixture import installation
+        with self.assertRaisesRegex(core.LauncherError, "GOG"):
+            core.launch_game(plan, confirmed=True, popen=popen)
+        popen.assert_not_called()
+        (self.game / "clash95.exe").write_bytes(b"synthetic original")
+        with installation(self.game, b"synthetic original"):
+            core.launch_game(plan, confirmed=True, popen=popen)
         popen.assert_called_once_with([str(plan.candidate_exe)], cwd=str(self.run))
 
     def test_untrusted_parent_cache_never_launches_or_rebuilds(self):

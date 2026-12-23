@@ -287,7 +287,9 @@ def package_selftest(report_path: Path) -> int:
                         and (profile == "classic" or data["last_resolution"] == previous_classic)})
     import large_world
     skirmish = large_world.source_status()
-    passed = (skirmish["passed"] and all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
+    certified = [(row["renderer"], row["resolution"], row["status"]) for row in automatic
+                 if row["status"] != "experimental"]
+    passed = (certified == [("classic", "800x600", "stable")] and skirmish["passed"] and all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
               and len(repair_cells) == len(cells) and all(item["passed"] for item in repair_cells)
               and len(latest_cells) == len(cells) and all(item["passed"] for item in latest_cells)
               and all(check["passed"] for check in battle_checks.values())
@@ -407,6 +409,8 @@ def _main(args: argparse.Namespace) -> int:
             "write_policy": core.WRITE_POLICY,
         }
         payload["profile"] = args.profile
+        payload["compatibility"] = presets.resolution_info(plan.resolution, renderer=plan.renderer,
+            stage=plan.stage, scaling_mode=plan.scaling_mode)
         if args.profile != "classic" or _experimental_stage(args.profile, plan.stage):
             payload["source_preflight"] = _source_preflight(args.profile, plan.stage)
             payload["warning"] = multires.WARNING if multires.is_plan(plan) else backend.WARNING
@@ -421,12 +425,17 @@ def _main(args: argparse.Namespace) -> int:
             )
             return 2
         plan = build_plan(args)
+        core.require_installation(plan.clash_dir)
+        info = presets.resolution_info(plan.resolution, renderer=plan.renderer, stage=plan.stage,
+                                       scaling_mode=plan.scaling_mode)
+        if info["status"] == "experimental":
+            print("Experimental. " + info["status_reason"])
         with completehd.preparation(plan):
             result = backend.ensure_candidate(plan, progress=print)
             deploy = backend.deploy_runtime_files(plan, result, progress=print)
             if args.prepare:
                 print(json.dumps({"prepared": True, "runtime_deployed": deploy["wrapper"] == "copied",
-                                  "profile": args.profile, "plan": plan.to_dict(), "candidate": result,
+                                  "profile": args.profile, "plan": plan.to_dict(), "candidate": result, "compatibility": info,
                                   "game_runtime_executed": False}, indent=2))
                 return 0
             if deploy["wrapper"] != "copied":

@@ -152,7 +152,9 @@ class ClassicMenuBundleTests(unittest.TestCase):
         self.assertFalse(self.plan.candidate_dir.exists())
 
     def test_prepare_and_unconfirmed_cli_do_not_create_game_process(self):
-        with patch.object(run,'build_plan',return_value=self.plan),patch.object(core,'launch_game',side_effect=AssertionError('no game')),redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
+        from launcher_gog_fixture import installation
+        with installation(self.game, self.original), \
+             patch.object(run,'build_plan',return_value=self.plan),patch.object(core,'launch_game',side_effect=AssertionError('no game')),redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
             self.assertEqual(run.main(['--profile','classic','--prepare']),0)
             self.assertEqual(run.main(['--profile','classic','--launch']),2)
         with self.assertRaises(PermissionError):core.launch_game(self.plan,confirmed=False)

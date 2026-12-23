@@ -579,6 +579,7 @@
 /tools/test_battle_profile_native_adjacent_unit_return_original.py text eol=lf
 /src/launcher/*.py text eol=lf
 /src/launcher/resolutions.json text eol=lf
+/src/launcher/resolution_evidence.json text eol=lf
 /src/display_plan.py text eol=lf
 /src/patcher/hd_multires_*.py text eol=lf
 /tools/hd_multires_*.py text eol=lf
