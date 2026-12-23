@@ -27,12 +27,12 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_keep_return.py` (`2735900f...`), the default
+`src/patcher/battle_hd_complete_map_menu.py` (`a694dd9b...`), the default
 of the 1080p launcher.
 
 ## Native World200 integration
 
-The `complete-hd-keep-return-1920x1080-world200-validation` successor uses
+The `complete-hd-map-menu-1920x1080-world200-validation` successor uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -42,9 +42,10 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Candidate recipe v4 binds the `2735900f` parent. Recipe v3 bound `d803d70d`.
+Candidate recipe v5 binds the `a694dd9b` parent. Recipe v4 bound `2735900f`
+and recipe v3 `d803d70d`.
 Recipe v2 bound the `543240de` parent, generator v3 and its extra source file.
-Verification still accepts both, and recipe v1 with generator v2. Every check
+Verification still accepts them, and recipe v1 with generator v2. Every check
 regenerates the X-major terrain and compares all 560000 bytes against the
 corresponding executable.
 The last four bytes of the private slot's route area carry `W2G3` for the
@@ -58,7 +59,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local 2735900f parent and the isolated
+Run the following with the exact local a694dd9b parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
@@ -77,8 +78,12 @@ army handoff and placement bounds.
 
 ## Repaired 1080p parent on 23 December 2026
 
-New images start from `2735900f`, the build that the 1080p launcher selects.
-They inherit its relative mouse, the frames around the castle panels and the
+The runs in this section started from `2735900f`. Seed 13 gives `308d33971852`
+on the present parent `a694dd9b`. Its entry, pan, minimap, castle, Keep, save
+dialog and three-turn routes passed on 23 December 2026. The scout, return and
+battle routes still have to be repeated on it.
+
+The images inherit the relative mouse, the frames around the castle panels and the
 repairs for clicked castles and for the way out of a Keep. The first
 `543240de` parent had neither the mouse repair nor the frames.
 
@@ -101,7 +106,7 @@ proxy and debugger-supplied input described below.
 
 The [run record](../../reports/world200-keep-return-20261223.json) lists the
 digests and the pixel counts. An [earlier record](../../reports/world200-repaired-parent-20261223.json)
-covers the same routes on `d803d70d`. All map back surfaces match the four
+covers the same routes except the Keep on `d803d70d`. All map back surfaces match the four
 frame bands, the footer and the six action buttons. The primary differs only
 below the software cursor and in the footer of an order preview.
 

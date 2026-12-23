@@ -481,5 +481,17 @@ class PreparedKeepReturnTests(PreparedEntryFooterTests):
         self.assertEqual(self.build.call_count, 1)
 
 
+class PreparedMapMenuTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_map_menu as module
+    metadata_hash = multires.MAP_MENU_METADATA_SHA256
+
+    def test_keep_return_bundle_remains_separate(self):
+        older = PreparedKeepReturnTests.module
+        self.assertNotEqual(self.metadata_hash, PreparedKeepReturnTests.metadata_hash)
+        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
+        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
+        self.assertEqual(self.build.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

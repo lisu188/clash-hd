@@ -2,9 +2,36 @@
 
 This file intentionally contains only source-level project state.
 
+## Menus, small windows and films at 1920×1080 on 2026-12-23
+
+The 1080p launcher selects validation build `a694dd9b`. It changes 533 bytes
+of the Keep build `2735900f`.
+
+- The map menu (All, Buildings, Units, None) painted the map while the menu's
+  renderer was active and damaged the frame, as the Keep did. It now paints as
+  the map renderer.
+- The caption box stayed empty after Save, Load and Options. Its text returns.
+- The build menu has three groups of six buttons: buildings, roads and traps.
+  They lay at their 640×480 places, and each repaint drew the everyday
+  buttons. They now lie on the action bar, and a repaint draws the open group.
+  The word `0x596F48` in `.hdstate` notes that the menu is open.
+- The Keep, the harbour, the question about your own trap, the message about a
+  find, the name of a new castle and a queen's whim opened at the upper left.
+  They and the short films moved by (+640,+300). A film greys the whole screen.
+- The original game can crash in its introduction. A 24-bit film has no colours
+  behind its 40-byte header, but the player copies 1,024 bytes from there. The
+  build reserves them.
+
+Run `python -B tools/test_complete_center_map_menu.py` with Unicorn. Seventeen
+hidden Windows scenarios with relative pointer steps ran beside the original
+game. The windows differed only below the pointer, and the action buttons and
+the caption matched. A tabulated report and the longer 200x200 routes on this
+parent are still open, as are physical input and promotion. The battle
+lightning of a cursed player (`0x42C1D0`) still strikes at its 640×480 place.
+
 ## Leaving a Keep at 1920×1080 on 2026-12-23
 
-The 1080p launcher selects validation build `2735900f`. It changes 15 bytes
+The preceding build was `2735900f`. It changes 15 bytes
 of the castle click build `d803d70d`.
 
 A building of kind 0 is a Keep. It opens as a small window on the map,
@@ -20,7 +47,7 @@ Run `python -B tools/test_complete_center_keep_return.py` with Unicorn. The
 [Keep measurements](../../reports/completehd-keep-return-1080-20261223.json)
 cover hidden Windows runs in which the game's own map click handler opened
 the window. No retained save contains a Keep, so the debugger lent a castle
-the building kind for the visit. The window still opens at its original
+the building kind for the visit. In that build the window opens at its original
 position in the upper left. The runs do not establish physical input, and
 the stable stage remains unchanged.
 
@@ -58,15 +85,18 @@ The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
 
 ## World200 on the repaired 1080p build on 2026-12-23
 
-The 200x200 mode now extends `2735900f`, the same build that the 1080p
+The 200x200 mode now extends `a694dd9b`, the same build that the 1080p
 launcher selects. Its stage is
-`complete-hd-keep-return-1920x1080-world200-validation`. Hidden seed-13 runs
+`complete-hd-map-menu-1920x1080-world200-validation`. The hidden seed-13 runs below
+used the preceding parent `2735900f`. They
 covered map navigation, a clicked castle, a Keep, the save dialogs, computer
 turns, 36 scout orders, a return order and a field battle from a save of the
 first parent. See the [run table](WORLD200.md#repaired-1080p-parent-on-23-december-2026).
 Run the castle route with `--reveal`, with and without `--keep`, whenever
 this parent changes. It also checks the partial last map row after the
-visit. Receipts of the older recipes remain checkable. Physical input and
+visit. The audit grades retained sessions of the older recipes against their
+own stage and parent, and it refuses a window that stays on the screen after
+closing. Physical input and
 promotion remain open.
 
 ## Framed castle panels at 1920×1080 on 2026-12-20

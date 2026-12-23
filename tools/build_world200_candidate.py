@@ -16,7 +16,7 @@ from src.world200.publication import checked_directory, publish, reserve
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--original", required=True, type=Path)
-    parser.add_argument("--parent", type=Path, help="Reuse an exact, previously built 2735900f parent")
+    parser.add_argument("--parent", type=Path, help="Reuse an exact, previously built a694dd9b parent")
     parser.add_argument("--seed", required=True, type=int)
     parser.add_argument("--resume-slot", type=int, choices=range(11))
     parser.add_argument("--output", required=True, type=Path)

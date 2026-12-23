@@ -164,15 +164,17 @@ def checked_ranges(meta, image_size):
     return result
 
 
-def candidate(folder, expected):
+def candidate(folder, expected, *, current=True):
+    """Read a retained build. Its own recipe entry pins its stage and parent."""
     from src.world200.candidate import _identity
 
     image = plain(folder / EXE).read_bytes()
     manifest = plain(folder / "world200.json").read_bytes()
     meta = json.loads(manifest)
     _identity(image, meta)
-    check(digest(image) == meta["candidate_sha256"] == expected and meta["stage"] == STAGE
-          and meta["parent_sha256"] == PARENT_SHA256 and meta["resolution"] == "1920x1080"
+    check(not current or (meta["stage"], meta["parent_sha256"]) == (STAGE, PARENT_SHA256),
+          "A new session needs a build of the newest recipe")
+    check(digest(image) == meta["candidate_sha256"] == expected and meta["resolution"] == "1920x1080"
           and (meta["resume_slot"] is None or
                (type(meta["resume_slot"]) is int and 0 <= meta["resume_slot"] <= 10)),
           "A World200 validation candidate is required")
@@ -180,7 +182,8 @@ def candidate(folder, expected):
     check(pe.image_base == 0x400000 and
           [s.name.rstrip(b"\0") for s in pe.sections[-2:]] == [b".w2code", b".w2data"],
           "Unexpected World200 image layout")
-    for address, signature in (
+    # The breakpoints of a finished session were compared before it began.
+    for address, signature in () if not current else (
         (0x40141E, "e932010000"), (0x401DDA, "2eff1518a44e00"),
         (0x47BD66, "8b4608508b10ff521c85"), (0x47BD73, "c7863401000001000000"),
         (0x47BDAE, "8b4604508b10ff521c85"), (0x47BDBF, "c7863801000001000000"),
@@ -1243,8 +1246,9 @@ def main():
                          if args.autoplay else "debugger-invoked Save and Load callbacks with substituted row, button and key reads"
                          if args.slot_menu else
                          "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements"
-                         if args.scout else "map dispatcher after panel exclusion, substituted coordinate, button and escape reads"
-                         + ", borrowed Keep kind" * args.keep if args.castle else "debugger-invoked reveal with substituted minimap button and coordinate register reads"
+                         if args.scout else "map dispatcher after panel exclusion, substituted coordinate and button reads, "
+                         + ("borrowed Keep kind, debugger-written close flag" if args.keep else "substituted escape read")
+                         if args.castle else "debugger-invoked reveal with substituted minimap button and coordinate register reads"
                          if args.navigate else "debugger-selected end turns, defensive field command and native retreat callbacks"
                          if args.tactical else "debugger-forced end turn, banner and warning acknowledgement, "
                          "proposal rejection and automatic battle selection"

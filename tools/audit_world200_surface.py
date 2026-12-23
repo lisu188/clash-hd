@@ -12,11 +12,16 @@ import capture_tear_check as tear
 import frame_surface_audit as frame
 from hd_layout_asset_composition import resource_member
 import world200_surface as surface
+from src.patcher.complete_center_window_places import KEEP
 from src.patcher.framed_viewport import FramedViewport
 
 LAYOUT = FramedViewport(*surface.SIZE)
 # The Complete HD army parent centers the 324x15 footer on its bottom band.
 FOOTER = ((LAYOUT.width - 324) // 2, LAYOUT.height - 15)
+CAPTION = (FOOTER[0], FOOTER[1], FOOTER[0] + 324, FOOTER[1] + 15)
+POINTER = 32  # The pointer pictures fit into a square of this size.
+KEEP_SIZE = (260, 252)
+EARLY_KEEP = tuple(f"world200_completehd_1080_v{n}" for n in range(1, 5))  # at its 640x480 place
 
 
 def _south_rows(raw, offset=0):
@@ -33,6 +38,47 @@ def rows_after_castle(before, after):
     seen = len(ground) - ground.count(0) - ground.count(1)
     lost = sum(a != b for a, b in zip(ground, returned))
     return dict(pixels=len(ground), revealed=seen, mismatches=lost, exact=seen > 0 and not lost)
+
+
+def screen_only(back, primary, window=None):
+    """Find what the screen shows and the drawing surface does not have.
+
+    The game puts the pointer, the caption and the small windows on the screen
+    only. Behind a window that closed properly, nothing but the pointer stays.
+    """
+    surface.check(len(back) == len(primary) == surface.PIXELS, "Incomplete World200 frame")
+    width, covered, points = LAYOUT.width, 0, []
+    for y in range(LAYOUT.height):
+        row = slice(y * width, (y + 1) * width)
+        if back[row] == primary[row]:
+            continue
+        for x, (a, b) in enumerate(zip(back[row], primary[row])):
+            if a == b or CAPTION[0] <= x < CAPTION[2] and CAPTION[1] <= y < CAPTION[3]:
+                continue
+            if window and window[0] <= x < window[2] and window[1] <= y < window[3]:
+                covered += 1
+            else:
+                points.append((x, y))
+    box = ([min(x for x, _ in points), points[0][1], max(x for x, _ in points) + 1, points[-1][1] + 1]
+           if points else None)
+    result = dict(pixels=len(points), bounds=box,
+                  pointer_only=not box or max(box[2] - box[0], box[3] - box[1]) <= POINTER)
+    if window:
+        # Hardly any pixel of the drawn window may equal the map below it by chance.
+        size = (window[2] - window[0]) * (window[3] - window[1])
+        result.update(window=list(window), window_pixels=covered, window_open=covered * 10 > size * 9)
+    return result
+
+
+def acceptable(captures):
+    """Grade the map on the drawing surface, and the screen by what it adds to that map."""
+    drawn = [c for name, c in captures.items() if not name.endswith("-primary")]
+    shown = [c.get("screen_only", {}) for name, c in captures.items() if name.endswith("-primary")]
+    return bool(drawn and shown) and all(
+        c["all_six_cells_exact"] and c["frame_with_footer_exact"]
+        and c.get("rows_after_castle", {}).get("exact", True) for c in drawn) and all(
+        c.get("destination_cross", {}).get("exact", True) for c in captures.values()) and all(
+        c.get("pointer_only", False) and c.get("window_open", True) for c in shown)
 
 
 def measure_south_strip(raw):
@@ -296,10 +342,12 @@ def audit(run, test_tear):
     result = json.loads(record)
     expected = result["candidate_sha256"]
     check(run.parent == surface.ROOT / expected[:12] and run == Path(result["run"])
-          and result["stage"] == surface.STAGE and result["parent_sha256"] == surface.PARENT_SHA256
           and result["resolution"] == "1920x1080" and result["proxy_sha256"] == surface.PROXY_SHA,
           "Unexpected capture origin")
-    image, meta, manifest_sha, ranges = surface.candidate(run.parent, expected)
+    # A session of an earlier recipe is graded against its own stage and parent.
+    image, meta, manifest_sha, ranges = surface.candidate(run.parent, expected, current=False)
+    check((result["stage"], result["parent_sha256"]) == (meta["stage"], meta["parent_sha256"]),
+          "The session names another recipe than its build")
     check(result["manifest_sha256"] == manifest_sha, "Candidate metadata changed")
     for path, digest in ((surface.EXE, expected), ("ddraw.dll", surface.PROXY_SHA),
                          ("session.cdb", result["command_sha256"]), ("session.log", result["log_sha256"])):
@@ -359,12 +407,18 @@ def audit(run, test_tear):
         if test_tear:
             measured["tear_advisory"] = _tear(raw, palette)
         captures[stem] = dict(raw_sha256=surface.digest(raw), png_sha256=receipt["png_sha256"], **measured)
+    for stem in views:
+        if {stem, stem + "-primary"} <= pixels.keys():
+            place = (200, 100) if meta["recipe_revision"] in EARLY_KEEP else KEEP
+            window = (*place, *(a + b for a, b in zip(place, KEEP_SIZE))) if stem == "keep" else None
+            captures[stem + "-primary"]["screen_only"] = screen_only(
+                pixels[stem], pixels[stem + "-primary"], window)
     if result.get("reveal"):
         for suffix in ("", "-primary"):
             check({"revealed" + suffix, "returned" + suffix} <= pixels.keys(), "Missing castle return views")
             captures["returned" + suffix]["rows_after_castle"] = rows_after_castle(
                 pixels["revealed" + suffix], pixels["returned" + suffix])
-    return dict(candidate_sha256=expected, stage=surface.STAGE, resolution=result["resolution"],
+    return dict(candidate_sha256=expected, stage=meta["stage"], resolution=result["resolution"],
                 run=str(run), receipt_sha256=surface.digest(record), hidden_route_passed=result["passed"],
                 all_requested_views=set(views).issubset(captures), captures=captures, saved=saved, restored=restored,
                 modal_metrics=(_modal_audit(run, result, minimum, palette, test_tear, sprites, borders)
@@ -378,12 +432,9 @@ def main():
     parser.add_argument("--tear", action="store_true", help="Include the advisory tear heuristic")
     args = parser.parse_args()
     result = audit(args.run, args.tear)
+    result["acceptable"] = acceptable(result["captures"])
     print(json.dumps(result, indent=2))
-    exact = all(c["all_six_cells_exact"] and c["frame_with_footer_exact"]
-                and c.get("destination_cross", {}).get("exact", True)
-                and c.get("rows_after_castle", {}).get("exact", True)
-                for c in result["captures"].values())
-    return 0 if exact and result["all_requested_views"] and result["hidden_route_passed"] else 1
+    return 0 if result["acceptable"] and result["all_requested_views"] and result["hidden_route_passed"] else 1
 
 
 if __name__ == "__main__":

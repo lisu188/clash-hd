@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Source-only checks for World200 hidden capture. No game, debugger or asset access."""
 
+import json
 from pathlib import Path
 import struct
 import tempfile
@@ -544,6 +545,70 @@ class TestWorld200Surface(unittest.TestCase):
                 surface.observations(bad, False, 0, castle=True, **options)
         self.assertEqual(surface.requested_views(False, 0, castle=True, reveal=True, keep=True),
                          ("start", "revealed", "keep", "returned"))
+
+    def test_only_the_pointer_may_stay_on_the_screen_after_a_window_closed(self):
+        import audit_world200_surface as audit
+
+        def paint(raw, left, top, right, bottom):
+            raw = bytearray(raw)
+            for y in range(top, bottom):
+                raw[1920*y+left:1920*y+right] = bytes([9]) * (right - left)
+            return bytes(raw)
+
+        back, window, former = bytes([5]) * surface.PIXELS, (840, 400, 1100, 652), (200, 100, 460, 352)
+        self.assertEqual(window, (*audit.KEEP, *(a + b for a, b in zip(audit.KEEP, audit.KEEP_SIZE))))
+        pointer = paint(back, 1, 1, 30, 28)
+        self.assertEqual(audit.screen_only(back, back), dict(pixels=0, bounds=None, pointer_only=True))
+        self.assertEqual(audit.screen_only(back, paint(pointer, *audit.CAPTION)),
+                         dict(pixels=29 * 27, bounds=[1, 1, 30, 28], pointer_only=True))
+        self.assertTrue(audit.screen_only(back, paint(pointer, *window), window)["window_open"])
+        for place in (back, paint(pointer, *former)):
+            self.assertFalse(audit.screen_only(back, place, window)["window_open"])
+        # No repaint at all, a repaint without the last row, and one at the former place.
+        for rest in (window, (840, 651, 1100, 652), former):
+            self.assertFalse(audit.screen_only(back, paint(pointer, *rest))["pointer_only"])
+        with self.assertRaises(ValueError):
+            audit.screen_only(back, back[:-1])
+
+    def test_a_session_passes_only_with_an_intact_map_and_a_clean_screen(self):
+        import audit_world200_surface as audit
+        intact = dict(all_six_cells_exact=True, frame_with_footer_exact=True)
+        clean = dict(screen_only=dict(pointer_only=True))
+        # The pointer may cover the frame on the screen. That is no fault of the map.
+        views = {"start": intact, "start-primary": dict(clean, frame_with_footer_exact=False),
+                 "returned": dict(intact, rows_after_castle=dict(exact=True)), "returned-primary": clean}
+        self.assertTrue(audit.acceptable(views))
+        for name, change in (("start", dict(all_six_cells_exact=False)), ("returned", dict(frame_with_footer_exact=False)),
+                             ("returned", dict(rows_after_castle=dict(exact=False))),
+                             ("returned-primary", dict(screen_only=dict(pointer_only=False))),
+                             ("returned-primary", dict(screen_only=dict(pointer_only=True, window_open=False))),
+                             ("start-primary", dict(destination_cross=dict(exact=False)))):
+            self.assertFalse(audit.acceptable(dict(views, **{name: dict(views[name], **change)})), name)
+        self.assertFalse(audit.acceptable({"start": intact}))
+        self.assertFalse(audit.acceptable({"start": intact, "start-primary": intact}))
+
+    def test_an_earlier_session_is_graded_against_its_own_recipe(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from src.world200 import candidate as recipe
+        image = b"an earlier build"
+        *_, (revision, earlier), _ = recipe.RECIPES.items()
+        meta = dict(candidate_sha256=surface.digest(image), recipe_revision=revision, resolution="1920x1080",
+                    stage=earlier.stage, parent_sha256=earlier.parent.CANDIDATE_SHA256, resume_slot=None)
+        layout = SimpleNamespace(image_base=0x400000, image_size=4096, sections=[
+            SimpleNamespace(name=b".w2code"), SimpleNamespace(name=b".w2data")])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(recipe, "_identity") as identity, \
+                patch.object(surface, "inspect_pe", return_value=layout), \
+                patch.object(surface, "checked_ranges", return_value={}):
+            folder = Path(tmp)
+            (folder / surface.EXE).write_bytes(image)
+            (folder / "world200.json").write_text(json.dumps(meta), encoding="ascii")
+            with self.assertRaisesRegex(ValueError, "newest recipe"):
+                surface.candidate(folder, meta["candidate_sha256"])
+            self.assertEqual(surface.candidate(folder, meta["candidate_sha256"], current=False)[:2], (image, meta))
+            self.assertEqual(identity.call_count, 2)  # It checks the recipe entry of the build in both cases.
+            with self.assertRaises(ValueError):
+                surface.candidate(folder, "0" * 64, current=False)
 
     def test_castle_center_and_outer_pixels_are_separate_from_map_cells(self):
         import audit_world200_surface as audit
