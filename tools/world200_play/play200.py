@@ -96,6 +96,7 @@ class World(Game):
                 else:
                     _winapi.CreateJunction(str(item), str(target))
                     self.links.append(target)
+            shutil.copyfile(SESSION / "options.cfg", self.assets / "options.cfg")  # the same scrolling and mouse speed everywhere
         self.source = str(exe)
         self.sha = hashlib.sha256(exe.read_bytes()).hexdigest()
         self.exe = self.folder / exe.name
@@ -372,7 +373,8 @@ class World(Game):
 
     def minimap(self, x, y, wait=0.8):
         """A click on the tile's own minimap pixel."""
-        self.exact(1681 + x, 23 + y)
+        k = 200 // max(self.read(self.data() + 0x222E0, "<i")[0], 1)  # a 100x100 map has two pixels per tile
+        self.exact(1681 + k * x, 23 + k * y)
         at = self.cursor()
         self.press(1, 0.12, wait)
         return at
@@ -442,6 +444,7 @@ def reference():
     if _REFERENCE:
         return _REFERENCE
     cache = HOME / "tools" / "reference-1920x1080.npz"
+    cache.parent.mkdir(parents=True, exist_ok=True)
     if not cache.is_file():
         import action_bar_surface_audit as buttons
         import frame_surface_audit as frame

@@ -24,8 +24,9 @@ LOAD = [["wait", 8], ["key", 1], ["wait", 4], ["click"], ["wait", 4], ["key", 57
 
 def group1(g):
     steps.far(g)
-    steps.split_join(g, 1)
-    steps.crossing(g)
+    who = steps.team(g)
+    steps.split_join(g, who["some"])
+    steps.crossing(g, who["scout"])
 
 
 def group2(g):
@@ -33,9 +34,9 @@ def group2(g):
     steps.builder(g)
 
 
-def road(g, i=2, place=(130, 41)):
+def road(g):
     """Two cells of road, the mode left again with its own button."""
-    x, y = place
+    i, (x, y) = steps.team(g)["pair"], steps.open_ground(g, steps.far_sites(g)[0])
     g.teleport(i, x, y)
     steps.pick(g, i)
     g.button(5)
@@ -51,9 +52,10 @@ def road(g, i=2, place=(130, 41)):
 
 def group3(g):
     steps.castle(g)
-    steps.harbour(g, 128, 46)
-    steps.construct(g, 3, 4, "Keep", (126, 43))
-    fresh = [b for b in g.buildings(0) if b["kind"] == 0]
+    steps.harbour(g)
+    old = {b["id"] for b in g.buildings()}
+    steps.construct(g, steps.team(g)["many"], 4, "Keep", steps.open_ground(g, steps.far_sites(g)[0]))
+    fresh = [b for b in g.buildings() if b["id"] not in old]
     if fresh:
         steps.keep(g, fresh[0]["id"])
 
@@ -84,7 +86,7 @@ def play(label, work, **more):
             steps.verdict(g, f"start {label}", "broken", f"no map after 90 s, alive {g.alive()}")
             return
         work(g)
-        if not g.alive() and "leaving" not in json.loads(steps.BOOK.read_text(encoding="utf-8"))[-1]["step"]:
+        if not g.alive() and not (steps.LAST and "leaving" in steps.LAST[0]):
             steps.verdict(g, f"crash {label}", "broken", "\n".join(g.crashes()[:20]))
     except Exception:
         print(traceback.format_exc(), flush=True)
@@ -95,6 +97,13 @@ def play(label, work, **more):
             g.close()
 
 
+def places(g):
+    n = g.read(g.data() + 0x222E0, "<i")[0]
+    print("PLACES size", n, "team", steps.team(g), "foes", [(f["id"], f["at"], len(f["units"])) for f in steps.foes(g)], "castles", [(b["at"], b["owner"], b["kind"]) for b in g.buildings()])
+    print("PLACES far", [steps.open_ground(g, near, easy=True) for near in ((3 * n // 4, 8 * n // 9), (16 * n // 25, n // 5), (n - 2, n - 2))], "sites", steps.far_sites(g)[:4])
+    print("PLACES across", [steps.open_ground(g, (b, n // 3), column=b, easy=True) for b in (100, 128)], [steps.open_ground(g, (n // 3, b), row=b, easy=True) for b in (100, 128)], "harbour", g.read(g.data() + 0x8F286, "<2i"), flush=True)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe")
@@ -102,9 +111,13 @@ def main():
     p.add_argument("--groups", default="1,2,3,4,5,6,7")
     p.add_argument("--minutes", type=int, default=10)
     p.add_argument("--days", type=int, default=30)
+    p.add_argument("--places", action="store_true", help="only start the game and print the places the steps would use")
     a = p.parse_args()
     same = dict(session=a.session, exe=a.exe)
     begin = time.monotonic()
+    if a.places:
+        play("places", lambda g: places(g), **same)
+        return
     for n, work in (("1", group1), ("2", group2), ("3", group3), ("4", group4), ("5", steps.battles), ("slot", steps.save_load)):
         if n in a.groups.split(","):
             play(f"g{n}", work, **same)

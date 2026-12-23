@@ -11,18 +11,31 @@ import play200
 from play200 import HOME, KEEP, MAP, WINDOWS, audit, clean, np
 
 BOOK = HOME / "catalogue.json"
+LAST = []
 ARMY = 0x511B58
 NONE = 0xFFFFFFFF
 
 
 def verdict(g, step, result, note="", shot=None):
-    rows = json.loads(BOOK.read_text(encoding="utf-8")) if BOOK.is_file() else []
     if shot is None:
         shots = sorted(g.shots.glob("*.png"))
         shot = shots[-1].name if shots else ""
     row = dict(step=step, result=result, note=note, build=g.sha[:12], evidence=f"runs/{g.folder.name}/shots/{shot}")
+    lock, end = BOOK.with_suffix(".lock"), time.monotonic() + 10
+    while time.monotonic() < end:  # two runs may write at the same time
+        try:
+            lock.mkdir()
+            break
+        except FileExistsError:
+            time.sleep(0.05)
+    rows = json.loads(BOOK.read_text(encoding="utf-8")) if BOOK.is_file() else []
     rows = [r for r in rows if (r["step"], r["build"]) != (step, row["build"])] + [row]
     BOOK.write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
+    LAST[:] = [step]
+    try:
+        lock.rmdir()
+    except OSError:
+        pass
     print("VERDICT", step, "=", result.upper(), "|", note, flush=True)
     return result == "works"
 
@@ -191,26 +204,80 @@ def order(g, i, x, y, limit=25):
     return out
 
 
-FAR = {3: ((150, 178), (5, 3)), 2: ((128, 40), (4, 4)), 1: ((198, 198), (-4, -3))}
+PLAIN = (0, 4)  # level grass and level sand; every generated map has them
+try:
+    from src.world200.landscape import LAND, WOODS
+    EASY = tuple(sorted(set(LAND) - set(WOODS)))  # also shores, single trees, puddles: good enough to walk on
+except ImportError:
+    EASY = PLAIN
+
+
+def ground(g):
+    """Tile, overlay and road word of every cell, indexed [x, y]."""
+    return np.frombuffer(g.raw(g.terrain_at(0, 0), 560000), np.uint8).reshape(200, 200, 14)[:, :, :6].copy().view("<u2")
+
+
+def me(g):
+    return g.word(0x5202EC)
+
+
+def foes(g):
+    return [a for a in g.armies() if a["owner"] != me(g)]
+
+
+def their_castles(g):
+    return [b for b in g.buildings() if b["owner"] != me(g)]
+
+
+def team(g):
+    """Own armies by size: scout (smallest), pair, some, many (largest)."""
+    rows = sorted(g.armies(me(g)), key=lambda a: len(a["units"]))
+    if len(rows) < 4:
+        raise ValueError(f"needs a new game with four own armies, found {len(rows)}")
+    return dict(scout=rows[0]["id"], pair=rows[1]["id"], some=rows[-2]["id"], many=rows[-1]["id"])
+
+
+def plain(g, words_ok=PLAIN):
+    """[x, y] is true where the ground is level, without road, and nobody stands."""
+    n = g.read(g.data() + 0x222E0, "<i")[0]
+    words = ground(g)[:n, :n]
+    taken = np.frombuffer(g.raw(g.occupant_at(0, 0), 80000), "<u2").reshape(200, 200)[:n, :n]
+    return np.isin(words[:, :, 0], words_ok) & (words[:, :, 1] == 0xFFFF) & (words[:, :, 2] == 0xFFFF) & (taken == 0xFFFF)
+
+
+def open_ground(g, near, radius=3, column=None, row=None, away=14, easy=False):
+    """The level place nearest to `near`: a square of free plain cells, `away` cells from every foreign army and building."""
+    free = plain(g, EASY if easy else PLAIN)
+    n, k = len(free), 2 * radius + 1
+    total = np.zeros((n + 1, n + 1), int)
+    total[1:, 1:] = free.cumsum(0).cumsum(1)
+    whole = np.zeros((n, n), bool)
+    whole[radius:n - radius, radius:n - radius] = total[k:, k:] - total[:-k, k:] - total[k:, :-k] + total[:-k, :-k] == k * k
+    bad = [t["at"] for t in foes(g) + their_castles(g)]
+    spots = [(x, y) for x, y in np.argwhere(whole).tolist() if (column is None or x == column) and (row is None or y == row)
+             and all(max(abs(x - a), abs(y - b)) >= away for a, b in bad)]
+    return min(spots, key=lambda s: max(abs(s[0] - near[0]), abs(s[1] - near[1])), default=None)
 
 
 def far(g):
-    """Group 1: orders, two days in a row, split and join at three far places."""
+    """Group 1: orders, two days in a row, at three far places; the last one is the south-east corner."""
+    n, who = g.read(g.data() + 0x222E0, "<i")[0], team(g)
     first = {}
-    for i, (place, step) in FAR.items():
+    for role, near in (("many", (3 * n // 4, 8 * n // 9)), ("pair", (16 * n // 25, n // 5)), ("some", (n - 2, n - 2))):
+        i, place = who[role], open_ground(g, near, easy=True)
+        goal = place[0] + 3, place[1] + 2
+        first[i] = place, goal
         g.teleport(i, *place)
         view = g.look_at(*place)
         fine, a = frame_ok(g, f"far-{place[0]}-{place[1]}")
         chosen = pick(g, i)
-        goal = place[0] + step[0], place[1] + step[1]
-        r = first[i] = order(g, i, *goal)
+        r = order(g, i, *goal)
         fine2, a2 = frame_ok(g, f"walked-{i}")
-        print(place, "view", view, "chosen", chosen, r, "stale", stale(g), a if not fine else "", a2 if not fine2 else "", flush=True)
-        ok(g, f"1 order at {place}", chosen and r["ok"] and fine and fine2, f"poke: placed there; plan {r['plan']} cells, walked {r['cells']}, AP {r['ap']}->{r['ap_left']}")
+        print(place, "view", view, "chosen", chosen, r, a if not fine else "", a2 if not fine2 else "", flush=True)
+        ok(g, f"1 order at {place}", chosen and r["ok"] and fine and fine2, f"poke: placed there; plan {r['plan']} cells, walked {r['cells']}, AP {r['ap']}->{r['ap_left']}, stale {stale(g)}")
     deselect(g)
     t = end_turn(g)
-    print("turn", t, flush=True)
-    for i, (place, step) in FAR.items():
+    for i, (place, goal) in first.items():
         chosen = pick(g, i)
         r = order(g, i, *place)
         fine, a = frame_ok(g, f"second-day-{i}")
@@ -225,17 +292,25 @@ def seen_cells(g, player=0):
     return int(np.unpackbits(np.frombuffer(g.raw(first, 5000 if g.kind == "world200" else 1300), np.uint8)).sum())
 
 
-def crossing(g, i=0):
-    """Group 1: ways across column and row 100 and 128, where the game's old tables ended."""
-    for (x, y), (gx, gy) in (((97, 97), (102, 102)), ((125, 60), (131, 60)), ((60, 125), (60, 131)), ((130, 130), (125, 125))):
+def crossing(g, i):
+    """Group 1: straight ways across column and row 100 and 128, where the game's old tables ended, and one across both."""
+    n = g.read(g.data() + 0x222E0, "<i")[0]
+    ways = []
+    for b in [b for b in (100, 128) if b + 4 < n]:
+        for spot, dx, dy in ((open_ground(g, (b, n // 3), column=b, easy=True), 3, 0), (open_ground(g, (n // 3, b), row=b, easy=True), 0, 3)):
+            if spot:
+                ways.append(((spot[0] - dx, spot[1] - dy), (spot[0] + dx, spot[1] + dy)))
+    spot = open_ground(g, (100, 100), easy=True)
+    if spot and max(abs(spot[0] - 100), abs(spot[1] - 100)) <= 2:
+        ways.append(((spot[0] - 3, spot[1] - 3), (spot[0] + 2, spot[1] + 2)))
+    for (x, y), goal in ways:
         g.rest(i)
-        g.teleport(i, x, y)
-        chosen, before = pick(g, i), seen_cells(g)
-        r = order(g, i, gx, gy)
-        fine, a = frame_ok(g, f"cross-{gx}-{gy}")
-        new = seen_cells(g) - before
-        print((x, y), "chosen", chosen, r, "new cells seen", new, "stale", stale(g), a if not fine else "", flush=True)
-        ok(g, f"1 way ({x},{y}) to ({gx},{gy})", chosen and r["ok"] and fine, f"poke: placed there, rested; plan {r['plan']}, walked {r['cells']}, {new} new cells seen")
+        if g.army(i)["at"] != (x, y):
+            g.teleport(i, x, y)
+        chosen = pick(g, i)
+        r = order(g, i, *goal)
+        fine, a = frame_ok(g, f"cross-{goal[0]}-{goal[1]}")
+        ok(g, f"1 way {(x, y)} to {goal}", chosen and r["ok"] and fine, f"poke: placed there, rested; plan {r['plan']}, walked {r['cells']}, AP {r['ap']}->{r['ap_left']}, stale {stale(g)}" + ("" if fine else f" {a}"))
     deselect(g)
 
 
@@ -289,6 +364,9 @@ def windows_away(g, name, first="click", limit=6):
             break
         shot = g.frame(f"{name}-{n}")
         out.append((shot and shot["png"].split("\\")[-1], hex(g.word(0x5199D8)), kind_of(g)))
+        if g.word(0x5199D8) == CASTLE:  # a conquered castle may open by itself
+            inside(g, 69, 455, 2.0)
+            continue
         g.press(1, 0.15, 1.2) if (n % 2 == 0) == (first == "click") else g.key("enter", wait=1.2)
     return out
 
@@ -374,6 +452,9 @@ def menus(g):
         back = g.word(0x5199D8) == MAP
         fine, a = frame_ok(g, f"after-{row}")
         left = stale(g) if back else "window open"
+        if row == "mission":  # shows nothing in a skirmish; group 7 looks at the standard build too
+            ok(g, "4 system menu: mission leaves the map alone", back and fine, f"renderer {opened[0]:#x}, stale {left}")
+            continue
         ok(g, f"4 system menu: {row} opens and closes", opened[0] == WINDOWS and back and fine, f"stale {left}, stack {stack}" + ("" if fine else f" {a}"))
 
 LETTERS = dict(a=30, b=48, c=46, d=32, e=18, t=20, w=17, o=24, n=49, s=31)
@@ -386,15 +467,25 @@ def slot_files(g):
 def state_key(g):
     """What a save must bring back: day, armies with units and movement points, buildings, both players' seen cells, all map planes."""
     import hashlib
-    ground = np.frombuffer(g.raw(g.data() + 0x90000, 560000), np.uint8).reshape(-1, 14)[:, :6].tobytes()  # without the two running timers of a cell
-    planes = {name: hashlib.sha256(ground if name == "terrain" else g.raw(g.data() + at, n)).hexdigest()[:12] for name, at, n in (("terrain", 0, 0), ("occupancy", 0x120000, 80000), ("traps", 0x134000, 40000), ("fog", 0x13E000, 25000))}
+    planes = {name: hashlib.sha256(g.raw(g.data() + at, n)).hexdigest()[:12] for name, at, n in (("occupancy", 0x120000, 80000), ("traps", 0x134000, 40000), ("fog", 0x13E000, 25000))}
     return dict(day=day(g), armies=[(a["id"], a["at"], a["owner"], a["units"], a["ap"]) for a in g.armies()],
                 buildings=[(b["id"], b["at"], b["owner"], b["kind"], b["left"]) for b in g.buildings()], seen=[seen_cells(g, p) for p in (0, 1)], **planes)
 
 
-def ground(g):
-    """Tile, overlay and road word of every cell, indexed [x, y]."""
-    return np.frombuffer(g.raw(g.terrain_at(0, 0), 560000), np.uint8).reshape(200, 200, 14)[:, :, :6].copy().view("<u2")
+def rest_ground(g, seconds=8):
+    """The map's words while nobody plays. The game itself starts and ends small animations in the woods (overlay word 65535 -> about 99..131 -> 65535
+    within two seconds, in the standard build too); such a cell counts with its resting word. Returns the words and the number of such cells."""
+    rest = ground(g)
+    busy = np.zeros(rest.shape[:2], bool)
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        time.sleep(0.4)
+        now = ground(g)
+        change = (now != rest).any(2)
+        busy |= change
+        quiet = change & (now[:, :, 1] == 0xFFFF)
+        rest[quiet] = now[quiet]
+    return rest, int(busy.sum())
 
 
 def save_load(g, row=2, name="twotwo"):
@@ -402,7 +493,7 @@ def save_load(g, row=2, name="twotwo"):
     files = slot_files(g)
     for a in g.armies(0):
         g.rest(a["id"])  # poke
-    kept, map0 = state_key(g), ground(g)
+    kept, (map0, alive) = state_key(g), rest_ground(g)
     choose(g, "system", "save")
     g.aim(968, 448 + 22 * row)
     time.sleep(0.3)
@@ -425,7 +516,7 @@ def save_load(g, row=2, name="twotwo"):
     pick(g, i)
     r = order(g, i, x - 2, y - 2)
     deselect(g)
-    changed, map1 = state_key(g) != kept, ground(g)
+    changed = state_key(g) != kept
     choose(g, "system", "load")
     g.aim(968, 448 + 22 * row)
     time.sleep(0.3)
@@ -440,12 +531,12 @@ def save_load(g, row=2, name="twotwo"):
         seen += windows_away(g, "after-load")
     now = state_key(g)
     wrong = {k: (str(kept[k])[:90], str(now[k])[:90]) for k in kept if kept[k] != now[k]}
-    map2 = ground(g)
-    if "terrain" in wrong:  # which cells: before the save, before the load, after the load
-        cells = np.argwhere((map0 != map2).any(2))
-        wrong["terrain"] = len(cells), [((int(x), int(y)), map0[x, y].tolist(), map1[x, y].tolist(), map2[x, y].tolist()) for x, y in cells[:8]]
+    map2, _ = rest_ground(g)
+    cells = np.argwhere((map0 != map2).any(2))
+    if len(cells):
+        wrong["terrain"] = len(cells), [((int(x), int(y)), map0[x, y].tolist(), map2[x, y].tolist()) for x, y in cells[:8]]
     fine, a = frame_ok(g, "loaded")
-    ok(g, "4 load by hand", changed and not wrong and fine, f"order before {r['ok']}; differences {wrong}; windows {seen}" + ("" if fine else f" {a}"))
+    ok(g, "4 load by hand", changed and not wrong and fine, f"order before {r['ok']}; {alive} woodland cells with the game's own animations; differences {wrong}; windows {seen}" + ("" if fine else f" {a}"))
     pick(g, i)
     r = order(g, i, x + 2, y + 2)
     deselect(g)
@@ -461,8 +552,18 @@ def builders(g, i, n=8):
     g.rest(i)
 
 
-def builder(g, i=3, place=(126, 43), site=(123, 43), second=(137, 72)):
+def far_sites(g):
+    """Foundations of the map, the farthest from the own castle first, not beside a foreign army or building."""
+    home = next(b["at"] for b in g.buildings(me(g)))
+    bad = [t["at"] for t in foes(g) + their_castles(g)]
+    free = [c for c in sites(g) if all(max(abs(c[0] - a), abs(c[1] - b)) >= 14 for a, b in bad) and g.cell(*c)["unit"] == "0xffff"]
+    return sorted(free, key=lambda c: -max(abs(c[0] - home[0]), abs(c[1] - home[1])))
+
+
+def builder(g):
     """Group 2: trap, its question, treasure, Keep, fortress and castle far from the start."""
+    who, (site, second) = team(g), far_sites(g)[:2]
+    i, place = who["many"], open_ground(g, site)
     x, y = place
     deselect(g)
     if g.army(i)["at"] != place:
@@ -483,7 +584,7 @@ def builder(g, i=3, place=(126, 43), site=(123, 43), second=(137, 72)):
         there = place if want else (x - 1, y)  # the army walks onto the pit to cover it
         ok(g, f"2 own trap: {name}", g.cell(x - 1, y)["trap"] == want and fine and g.army(i)["at"] == there, f"trap byte {g.cell(x - 1, y)['trap']}, army at {g.army(i)['at']}, stale {stale(g)} {extra}")
     dig(g, i)
-    for n, name, who, where in ((4, "Keep", i, place), (5, "fortress", 1, site), (6, "castle", 2, second)):
+    for n, name, who, where in ((4, "Keep", i, open_ground(g, place)), (5, "fortress", who["some"], site), (6, "castle", who["pair"], second)):
         construct(g, who, n, name, where)
 
 
@@ -496,6 +597,11 @@ def dig(g, i):
         builders(g, i, 1)
         r = build(g, i, 3, "dig" if tile is None else "find", watch=5)
         fine, a = frame_ok(g, "dug")
+        if tile and not fine:  # the message about the find lies over the map until a click
+            print("message", [hex(v) for v in g.where()[1]][:8], flush=True)
+            r["windows"].append("message")
+            g.press(1, 0.15, 1.5)
+            fine, a = frame_ok(g, "dug")
         ok(g, f"2 treasure: {name}", fine and g.alive() and (tile is None or bool(r["windows"])), f"{r['watched']} windows {r['windows']}, AP {r['ap']}, tile now {g.cell(x, y)['tile']}, units {g.army(i)['units']}")
 
 
@@ -518,18 +624,19 @@ def construct(g, i, n, name, where):
 # --- group 5: battles
 def attack(g, i, goal, mode="auto", name="attack"):
     """Order an army onto an enemy beside it; answer the question; report who is left and how the map looks afterwards."""
-    foes = [(a["id"], a["at"], len(a["units"])) for a in g.armies(1)]
+    before = [(a["id"], a["at"], len(a["units"])) for a in foes(g)]
     pick(g, i)
     mine = g.army(i)
     g.on(*goal, wait=1.5)
     if g.word(0x5199D8) == MAP and kind_of(g) != "battle":
         g.on(*goal, wait=2.0)
-    for _ in range(40):
-        if g.word(0x5199D8) == WINDOWS:
+    kind = None
+    for _ in range(50):  # one look at the stack can miss the window while it is being drawn
+        kind = kind_of(g) if g.word(0x5199D8) == WINDOWS else None
+        if kind == "battle":
             break
         time.sleep(0.2)
     g.frame(f"{name}-question")
-    kind = kind_of(g)
     out = dict(kind=kind, owner=hex(g.word(0x5199D8)), stack=[hex(v) for v in g.where()[1]][:8])
     if kind == "battle":
         g.aim(*{"auto": (996, 461), "led": (916, 461)}[mode])
@@ -540,7 +647,7 @@ def attack(g, i, goal, mode="auto", name="attack"):
             out["led"] = hex(g.word(0x5199D8)), kind_of(g), [hex(v) for v in g.where()[1]][:8]
             return out
         out["windows"] = windows_away(g, name)
-    out.update(mine=(len(mine["units"]), len(g.army(i)["units"]), g.army(i)["at"]), foes=(foes, [(a["id"], a["at"], len(a["units"])) for a in g.armies(1)]))
+    out.update(mine=(len(mine["units"]), len(g.army(i)["units"]), g.army(i)["at"]), foes=(before, [(a["id"], a["at"], len(a["units"])) for a in foes(g)]))
     return out
 
 # --- group 3: castle, Keep, harbour. Places inside a 640x480 window are given in its own pixels.
@@ -572,14 +679,14 @@ def castle_line(g, x, y, sub=None):
     g.frame("castle-menu-chosen")
 
 
-def castle(g, i=0):
+def castle(g):
     """Group 3: the own castle by a real click, its rooms, its menu, troops out of the barracks, the way out."""
-    b = g.building(i)
+    b = next(q for q in g.buildings(me(g)) if q["kind"] == 2)
     x, y = b["at"]
     deselect(g)
     g.look_at(x, y)
     g.on(x, y, wait=3.0)
-    ok(g, "3 castle opens by a click", g.word(0x5199D8) == CASTLE, f"castle {i} at {b['at']}")
+    ok(g, "3 castle opens by a click", g.word(0x5199D8) == CASTLE, f"castle {b['id']} at {b['at']}")
     for name, door, out in (("barracks", (189, 400), (88, 450)), ("court", (318, 140), (41, 78)), ("peasants", (555, 438), (88, 450))):
         inside(g, *door, wait=2.5)
         opened = g.word(0x5199D8)
@@ -637,9 +744,11 @@ def keep(g, i):
     good = opened == KEEP and len(fresh) == 1 and len(fresh[0]["units"]) == 2 and g.read(g.occupant_at(*fresh[0]["at"]), "<H")[0] == fresh[0]["id"]
     ok(g, "3 Keep opens, two units leave, map afterwards", good and fine, f"{held} -> {units()}, new army {[(q['id'], q['at'], q['units']) for q in fresh]}, stale {stale(g)}" + ("" if fine else f" {a}"))
 
-def harbour(g, x, y):
-    """Group 3: a harbour beyond column 100 (poke: the generated map has none); its panel stays while the right button is held."""
+def harbour(g):
+    """Group 3: the map's harbour, or one set beyond column 100 (poke) if it has none; the panel stays while the right button is held."""
     before = g.read(g.data() + 0x8F286, "<2i")
+    n = g.read(g.data() + 0x222E0, "<i")[0]
+    x, y = before if 0 <= before[0] < n else open_ground(g, (16 * n // 25, n // 4))
     g.poke(g.data() + 0x8F286, struct.pack("<2i", x, y))
     g.reveal(g.word(0x5202EC), x - 9, y - 9, x + 9, y + 9)
     g.look_at(x, y)
@@ -673,9 +782,9 @@ def led(g, i, goal):
     side = g.word(0x5202EC)
     first = fighters(g)
     mine = [f for f in first if f["side"] == side]
-    foes = [f for f in first if f["side"] != side]
+    others = [f for f in first if f["side"] != side]
     for f in sorted(mine, key=lambda q: q["kind"] != 1)[:4]:  # some kinds stand still on their first turn
-        step = 2 if foes and foes[0]["at"][0] > f["at"][0] else -2
+        step = 2 if others and others[0]["at"][0] > f["at"][0] else -2
         g.aim(*spot(*f["at"]))
         g.press(1, 0.15, 0.8)
         g.aim(*spot(f["at"][0] + step, f["at"][1]))
@@ -704,7 +813,7 @@ def led(g, i, goal):
     third = fighters(g) if g.word(0x5199D8) != MAP else []
     came = [(q["k"], q["at"]) for q in third if q["side"] != side] != [(q["k"], q["at"]) for q in second if q["side"] != side]
     ok(g, "5 led battle: a unit moves", bool(moved) and moved["at"] != f["at"], f"{f} -> {moved}, buttons {buttons}")
-    ok(g, "5 led battle: the computer's turn", came, f"foes {[(q['k'], q['at']) for q in foes]} -> {[(q['k'], q['at'], q['left']) for q in third if q['side'] != side]}")
+    ok(g, "5 led battle: the computer's turn", came, f"foes {[(q['k'], q['at']) for q in others]} -> {[(q['k'], q['at'], q['left']) for q in third if q['side'] != side]}")
     if g.word(0x5199D8) != MAP:
         g.press(1, 0.15, 1.5)
         x, y = g.widgets(0x514B78, 6)[4]
@@ -721,28 +830,31 @@ def led(g, i, goal):
 
 
 def beside(g, x, y):
-    for dx, dy in ((1, 1), (-1, 1), (1, 0), (0, 1), (-1, 0), (0, -1), (1, -1), (-1, -1)):
-        if g.cell(x + dx, y + dy)["unit"] == "0xffff":
-            return x + dx, y + dy
+    """A free cell next to (x, y), level ground first."""
+    free, n = plain(g), g.read(g.data() + 0x222E0, "<i")[0]
+    around = [(x + dx, y + dy) for dx, dy in ((1, 1), (-1, 1), (1, 0), (0, 1), (-1, 0), (0, -1), (1, -1), (-1, -1)) if 0 <= x + dx < n and 0 <= y + dy < n]
+    return next((c for c in around if free[c]), None) or next(c for c in around if g.cell(*c)["unit"] == "0xffff")
 
 
 def battles(g):
     """Group 5 on a fresh game: automatic attack, led battle, a turn with the computer's attack, the computer's castle."""
-    foe = next(a for a in g.armies(1) if len(a["units"]) == 2)
-    g.teleport(3, *beside(g, *foe["at"]))
-    r = attack(g, 3, foe["at"], "auto", "small")
+    who = team(g)
+    foe = sorted(foes(g), key=lambda a: len(a["units"]))[1]
+    g.teleport(who["many"], *beside(g, *foe["at"]))
+    r = attack(g, who["many"], foe["at"], "auto", "small")
     fine, a = frame_ok(g, "after-small")
-    won = not any(q["id"] == foe["id"] and q["units"] for q in g.armies(1))
+    won = not any(q["id"] == foe["id"] and q["units"] for q in foes(g))
     ok(g, "5 automatic attack on an army", r["kind"] == "battle" and won and fine, f"{r['mine']}, foes {r['foes'][1]}, stale {stale(g)}" + ("" if fine else f" {a}"))
-    foe = next(a for a in g.armies(1) if len(a["units"]) == 4)
-    g.teleport(1, *beside(g, *foe["at"]))
-    led(g, 1, foe["at"])
+    foe = sorted(foes(g), key=lambda a: len(a["units"]))[1]
+    g.teleport(who["some"], *beside(g, *foe["at"]))
+    led(g, who["some"], foe["at"])
     deselect(g)
     t = end_turn(g, 150)
     fine, a = frame_ok(g, "after-turn")
     ok(g, "5 the computer's turn beside its castle", t["ok"] and fine, f"{t['story']}, stale {stale(g)}" + ("" if fine else f" {a}"))
-    x, y = g.building(1)["at"]
-    i = max(g.armies(0), key=lambda q: len(q["units"]))["id"]
+    target = next(q for q in their_castles(g) if q["kind"] == 2)["id"]
+    x, y = g.building(target)["at"]
+    i = max(g.armies(me(g)), key=lambda q: len(q["units"]))["id"]
     unit = bytearray(g.raw(g.army(i)["va"] + 6, 0x1F))
     struct.pack_into("<h", unit, 0, 16)
     for k in range(10):
@@ -750,7 +862,7 @@ def battles(g):
     g.rest(i)
     g.teleport(i, *beside(g, x, y + 1))
     g.look_at(x, y)
-    before = g.building(1)["owner"]
+    before = g.building(target)["owner"]
     r = attack(g, i, (x, y + 1), "auto", "siege")
     seen = windows_away(g, "siege")
     fine, a = frame_ok(g, "after-siege")
@@ -780,7 +892,7 @@ def days(g, n=30, seed=7):
             a = rng.choice(who)
             x, y = a["at"]
             goal = next(((gx, gy) for gx, gy in ((x + rng.randint(-4, 4), y + rng.randint(-3, 3)) for _ in range(20))
-                         if 1 <= gx < 199 and 1 <= gy < 199 and (gx, gy) != (x, y) and g.cell(gx, gy)["unit"] == "0xffff"), None)
+                         if 1 <= gx < 100 * 2 - 1 and 1 <= gy < 100 * 2 - 1 and (gx, gy) != (x, y) and g.cell(gx, gy)["unit"] == "0xffff"), None)
             if goal and pick(g, a["id"]) and g.on_screen(*goal):
                 r = order(g, a["id"], *goal, limit=12)
                 note = r["ok"]
@@ -802,56 +914,69 @@ def days(g, n=30, seed=7):
 
 
 # --- group 7: speed
-def cpu(g):
-    import ctypes
-    t = [ctypes.c_ulonglong() for _ in range(4)]
-    play200.KERNEL.GetProcessTimes(ctypes.c_void_p(g.handle), *(ctypes.byref(v) for v in t))
-    return (t[2].value + t[3].value) / 1e4  # milliseconds
+def polls(g, seconds):
+    """Rounds of the map loop per second (the 1080p parents count them at 0x400048); the loop never rests, so this is the drawing speed."""
+    a, t = g.word(0x400048), time.perf_counter()
+    time.sleep(seconds)
+    return (g.word(0x400048) - a) / (time.perf_counter() - t)
 
 
-def speed(g, rounds=4):
-    """Processor time of one scroll step on seen ground and steps per second while the arrow key is held."""
+def speed(g, rounds=3):
+    """Rounds per second at rest and while an arrow key scrolls over ground that is all seen; scroll steps per second."""
     g.reveal(g.word(0x5202EC))
     n = g.read(g.data() + 0x222E0, "<i")[0]
-    g.aim(900, 700)
-    g.minimap(n // 2, n // 2)
+    for name in ("left", "up"):  # away from the edges
+        g.put("key", play200.SCAN[name])
+        time.sleep(1.2)
+        g.put("key", 0)
+        time.sleep(0.2)
     g.aim(900, 700)
     time.sleep(1)
-    c, t = cpu(g), time.perf_counter()
-    time.sleep(4)
-    idle = (cpu(g) - c) / ((time.perf_counter() - t) * 1000)
-    out = {}
+    out = dict(rest=round(polls(g, 4), 1))
     for pair in (("right", "left"), ("down", "up")):
-        steps = used = lasted = 0
+        steps, rate, lasted = 0, [], 0
         for k in range(rounds * 2):
-            a, c, t = g.scroll(), cpu(g), time.perf_counter()
+            a, t = g.scroll(), time.perf_counter()
             g.put("key", play200.SCAN[pair[k % 2]])
-            time.sleep(0.6)
+            rate.append(polls(g, 0.6))
             g.put("key", 0)
+            lasted += time.perf_counter() - t
             time.sleep(0.15)
-            b, c2, t2 = g.scroll(), cpu(g), time.perf_counter()
-            moved = abs(a[0] - b[0]) + abs(a[1] - b[1])
-            steps, used, lasted = steps + moved, used + c2 - c - idle * (t2 - t) * 1000, lasted + 0.6
-        out[pair[0]] = dict(steps=steps, per_second=round(steps / lasted, 1), cpu_ms_per_step=round(used / max(1, steps), 2))
-    return dict(idle_cpu=round(idle, 3), **out)
+            steps += abs(a[0] - g.scroll()[0]) + abs(a[1] - g.scroll()[1])
+        out[pair[0]] = dict(rounds_per_second=round(sum(rate) / len(rate), 1), steps_per_second=round(steps / lasted, 1))
+    return out
+
 
 # --- comparisons with the standard build
+def hold(g, name):
+    """Hold an arrow key until the view stops."""
+    g.put("key", play200.SCAN[name])
+    last, since, end = g.scroll(), time.monotonic(), time.monotonic() + 40
+    while time.monotonic() - since < 1.0 and time.monotonic() < end:
+        if g.scroll() != last:
+            last, since = g.scroll(), time.monotonic()
+        time.sleep(0.05)
+    g.put("key", 0)
+    time.sleep(0.4)
+
+
 def south(g):
-    """The 24-pixel strip below the last row of the map with the view at the south edge: columns that stay black over seen ground."""
-    n, p = g.read(g.data() + 0x222E0, "<i")[0], g.word(0x5202EC)
-    g.reveal(p, n // 2 - 9, n - 12, n // 2 + 5, n - 1)
-    g.minimap(n // 2, n - 3)
+    """The 24-pixel strip below the last row, view at the south edge, fog on both sides: columns black over ground that was seen."""
+    n, p, out = g.read(g.data() + 0x222E0, "<i")[0], g.word(0x5202EC), []
     g.aim(900, 500)
-    time.sleep(0.8)
-    g.frame("south-edge")
-    (sx, sy), a = g.scroll(), g.look()
-    rows = []
-    for k in range(26):
-        c = g.cell(sx + k, n - 1)
-        black = float((a[1040:1064, 32 + 64 * k:96 + 64 * k] == 0).mean())
-        above = float((a[1016:1040, 32 + 64 * k:96 + 64 * k] == 0).mean())
-        rows.append((sx + k, c["tile"], c["seen"], round(above, 2), round(black, 2)))
-    return dict(view=(sx, sy), size=n, black_below_seen=[r for r in rows if r[2] and r[4] > 0.5], drawn=sum(r[4] < 0.1 for r in rows), seen=sum(r[2] for r in rows))
+    hold(g, "down")
+    for side in ("here", "right"):
+        if side == "right":
+            hold(g, side)
+        sx, sy = g.scroll()
+        g.reveal(p, sx + 5, n - 12, sx + 19, n - 1)
+        g.key("up", 0.05, 0.4)
+        hold(g, "down")
+        a = g.look()
+        g.frame(f"south-edge-{side}")
+        rows = [(sx + k, g.cell(sx + k, n - 1)["tile"], g.cell(sx + k, n - 1)["seen"], round(float((a[1040:1064, 32 + 64 * k:96 + 64 * k] == 0).mean()), 2)) for k in range(26) if sx + k < n]
+        out.append(dict(view=(sx, sy), seen=sum(r[2] for r in rows), black_below_seen=[r[:2] for r in rows if r[2] and r[3] > 0.9], drawn=sum(r[3] < 0.1 for r in rows)))
+    return out
 
 
 def mission(g):
@@ -865,4 +990,4 @@ def mission(g):
 
 
 def compare(g):
-    return dict(speed=speed(g), south=south(g), mission=mission(g))
+    return dict(south=south(g), mission=mission(g), speed=speed(g))
