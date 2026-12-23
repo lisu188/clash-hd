@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
@@ -190,7 +191,7 @@ class EarlierGames(unittest.TestCase):
         self.assertEqual(found.written, [self.saves / "3.chdsav"])
         self.assertEqual(found.sentence(), "Kept 1 save from an earlier 200 × 200 game.")
         self.assertEqual((self.saves / "3.chdsav").stat().st_mtime, 1_700_000_000)
-        self.assertTrue(live_slots.settled(run / "world200", self.saves))
+        self.assertFalse(run.parent.exists())
         self.assertEqual(self.sweep(), sessions.Sweep())
         # The player removes the save on purpose. It must not come back.
         (self.saves / "3.chdsav").unlink()
@@ -271,6 +272,136 @@ class EarlierGames(unittest.TestCase):
         self.assertIn("could not be kept", found.sentence())
         self.assertFalse(live_slots.settled(run / "world200", self.saves))
         self.assertTrue((run / "world200" / "1.bin").exists())
+
+    def archive(self, run, name="DATA/MAPS.RES"):
+        """One read-only pool file with a hard link in the play folder, like a real one."""
+        pool = self.output / "archives" / "digest" / name
+        if not pool.exists():
+            pool.parent.mkdir(parents=True)
+            pool.write_bytes(b"synthetic archive")
+            pool.chmod(stat.S_IREAD)
+        link = run / name
+        link.parent.mkdir(parents=True, exist_ok=True)
+        os.link(pool, link)
+        return pool, link
+
+    def test_finished_folders_go_and_shared_archives_stay_protected(self):
+        saved, unsaved, running = (self.game(name) for name in "abc")
+        for run in (saved, unsaved, running):
+            pool, link = self.archive(run)
+            (run / "GFX" / "CACHE").mkdir(parents=True)
+            (run / "GFX" / "CACHE" / "0571e64b.s32").write_bytes(b"synthetic")
+            (run / "save").mkdir()
+        self.save(saved, 3, 5, 1_700_000_000)
+        with patch.object(sessions, "in_use", side_effect=lambda exe: exe.parent == running):
+            self.assertEqual(self.sweep(), sessions.Sweep(written=[self.saves / "3.chdsav"], running=1, removed=2))
+        self.assertEqual(list((self.output / "sessions").iterdir()), [running.parent])
+        for path in (pool, link):
+            self.assertEqual(path.read_bytes(), b"synthetic archive")
+            self.assertFalse(path.stat().st_mode & stat.S_IWRITE)
+        self.assertEqual(pool.stat().st_nlink, 2)
+        self.assertEqual(self.sweep().removed, 1)
+        self.assertFalse(pool.stat().st_mode & stat.S_IWRITE)
+        pool.chmod(stat.S_IREAD | stat.S_IWRITE)
+
+    def test_a_folder_stays_when_anything_speaks_against_its_removal(self):
+        def stranger(run):
+            (run / "save").mkdir()
+            (run / "save" / "my notes.txt").write_text("synthetic")
+
+        def link(run):
+            target = self.root / "elsewhere"
+            target.mkdir()
+            (target / "keep.txt").write_text("synthetic")
+            if os.name == "nt":
+                import _winapi
+                _winapi.CreateJunction(str(target), str(run / "DATA"))
+            else:
+                (run / "DATA").symlink_to(target, target_is_directory=True)
+
+        def unfinished(run):
+            self.save(run, 3, 5, 1_700_000_000)
+            (run / "world200" / "3.ok").unlink()
+
+        cases = {"file": stranger, "folder": lambda run: (run / "screenshots").mkdir(), "link": link, "save": unfinished,
+                 "record": lambda run: (run.parent / sessions.RECORD).unlink(),
+                 "only": lambda run: sessions._write(run.parent, {**sessions.read(run.parent), "play": False})}
+        for name, change in cases.items():
+            run = self.game(name)
+            change(run)
+            before = sorted(self.output.rglob("*"))
+            with self.subTest(name=name):
+                self.assertEqual(self.sweep(), sessions.Sweep())
+                self.assertEqual(sorted(self.output.rglob("*")), before)
+        self.assertEqual((self.root / "elsewhere" / "keep.txt").read_text(), "synthetic")
+        run = self.game("nosaves")
+        self.saves.rename(self.saves.with_name("moved"))
+        self.assertFalse(sessions.remove(sessions.Earlier(run.parent, run, None), self.saves))
+        self.assertTrue(run.exists())
+
+    def test_interrupted_removal_continues_at_the_next_start(self):
+        run = self.game("a")
+        original, calls = core.unlink_name, []
+
+        def fail_later(path):
+            calls.append(path)
+            if len(calls) == 2:
+                raise OSError("interrupted")
+            original(path)
+
+        with patch.object(core, "unlink_name", side_effect=fail_later):
+            self.assertEqual(self.sweep().removed, 0)
+        self.assertEqual(sessions.read(run.parent)["state"], "removing")
+        self.assertEqual(self.sweep(), sessions.Sweep(removed=1))
+        self.assertFalse(run.parent.exists())
+
+    def test_preparations_without_a_game_go_unless_the_player_asked_for_them(self):
+        early = self.output / "sessions" / "seed-13-early___"
+        early.mkdir(parents=True)
+        sessions.create(early, seed=13, play=True)
+        self.game("ready", state="prepared")
+        asked = self.game("asked", state="prepared")
+        sessions._write(asked.parent, {**sessions.read(asked.parent), "play": False})
+        self.assertEqual(self.sweep(), sessions.Sweep(removed=2))
+        self.assertEqual(list((self.output / "sessions").iterdir()), [asked.parent])
+
+    def test_changed_options_reach_the_next_game_and_nothing_else(self):
+        kept = self.root / "profile" / "world200-options.cfg"
+        first, second = bytes(27), b"\1" * 27
+
+        def game(name, now, when, state="started"):
+            run = self.game(name, state="prepared")
+            sessions.update(run.parent, state=state, options_size=27,
+                            options_sha256=core.sha256_bytes(first))
+            (run / "options.cfg").write_bytes(now)
+            os.utime(run / "options.cfg", (when, when))
+            return run
+
+        for name, now, when, state in (("same", first, 50, "started"), ("cut", b"", 50, "started"),
+                                       ("long", second + b"1", 50, "started"), ("unused", second, 50, "prepared")):
+            game(name, now, when, state)
+        self.assertEqual(sessions.collect(self.output, self.saves, options=kept).removed, 4)
+        self.assertFalse(kept.exists())
+        run = game("new", second, 100)
+        session = world.Session(SimpleNamespace(candidate_dir=run), self.saves, "", (), ())
+        with patch.object(world, "options_file", return_value=kept), \
+                patch.object(world, "save_folder", return_value=self.saves):
+            self.assertEqual(session.collect(), live_slots.Collection())
+            self.assertTrue(session.finish())
+            self.assertFalse(run.exists())
+            self.assertEqual((kept.read_bytes(), kept.stat().st_mtime), (second, 100))
+            # A game that ended earlier but is found later must not win.
+            game("late", b"\2" * 27, 60)
+            self.assertEqual(world.collect_earlier(self.output.parent).removed, 1)
+            self.assertEqual(kept.read_bytes(), second)
+            folder = self.root / "next"
+            folder.mkdir()
+            rows = (assets.Resource("options.cfg", 27, core.sha256_bytes(first)), assets.Resource("CLASH.CFG", 1, "1"))
+            changed = world._with_options(rows, folder)
+            self.assertEqual(changed, (assets.Resource("options.cfg", 27, core.sha256_bytes(second)), rows[1]))
+            self.assertEqual((folder / "options.cfg").read_bytes(), second)
+            other = (assets.Resource("options.cfg", 28, "1"),)
+            self.assertIs(world._with_options(other, folder)[0], other[0])
 
     def test_record_belongs_to_exactly_one_folder(self):
         run = self.game("a")

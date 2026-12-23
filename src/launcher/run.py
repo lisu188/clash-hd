@@ -370,6 +370,7 @@ def _skirmish(args: argparse.Namespace) -> int:
     code = process.wait()
     for line in session.collect().lines():
         print(line)
+    session.finish()
     return code
 
 

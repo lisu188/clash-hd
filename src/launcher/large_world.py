@@ -39,6 +39,11 @@ def save_folder() -> Path:
     return settings.settings_dir() / "saves" / "world200"
 
 
+def options_file() -> Path:
+    """Options of the last 200×200 game. The game's own folder never changes."""
+    return settings.settings_dir() / "world200-options.cfg"
+
+
 @dataclass(frozen=True)
 class SavedGame:
     """One line of the Resume list. A problem says why the file cannot be used."""
@@ -186,6 +191,13 @@ class Session:
         return live_slots.collect(self.plan.candidate_dir / "world200", self.save_directory,
                                   require_baseline=True)
 
+    def finish(self) -> bool:
+        """After the saves: keep changed options, then remove the play folder if it is no longer needed."""
+        run = self.plan.candidate_dir
+        item = sessions.Earlier(run.parent, run, sessions.read(run.parent))
+        sessions.keep_options(item, options_file())
+        return sessions.remove(item, self.save_directory)
+
     def verify(self) -> None:
         plan = self.plan
         core.assert_plan_paths(plan)
@@ -250,7 +262,25 @@ def farewell(code: int, kept: live_slots.Collection) -> str:
 
 def collect_earlier(candidates_root: Path, *, progress=lambda message: None) -> sessions.Sweep:
     """Keep finished saves of earlier games that no launcher has collected yet."""
-    return sessions.collect(Path(candidates_root) / "world200", save_folder(), progress=progress)
+    return sessions.collect(Path(candidates_root) / "world200", save_folder(), options=options_file(),
+                            progress=progress)
+
+
+def _with_options(rows: tuple[assets.Resource, ...], run: Path) -> tuple[assets.Resource, ...]:
+    """Give a new game the options that the player chose in the last 200×200 game."""
+    try:
+        data = options_file().read_bytes()
+    except OSError:
+        return rows
+    result = []
+    for row in rows:
+        if row.name == sessions.OPTIONS and len(data) == row.size:
+            (run / row.name).write_bytes(data)
+            row = assets.measure(run, row.name)
+            if row.sha256 != core.sha256_bytes(data):
+                raise ValueError("The options for the new game could not be written.")
+        result.append(row)
+    return tuple(result)
 
 
 def inspect(r: Request) -> dict:
@@ -314,6 +344,7 @@ def prepare(r: Request, *, play: bool = False, progress=lambda message: None) ->
     core.assert_plan_paths(plan)
     progress(f"Preparing private resources in {run}…")
     assets.deploy(rows, pool, r.clash_dir, run)
+    rows = _with_options(rows, run)
     with plan.dxcfg_target.open("x", encoding="ascii", newline="\r\n") as config:
         config.write(ini.render_dxcfg(r.scaling_mode))
     saves = save_folder()
@@ -326,5 +357,6 @@ def prepare(r: Request, *, play: bool = False, progress=lambda message: None) ->
     result = Session(plan, saves, metadata["candidate_sha256"], staged, files)
     progress("Verifying the skirmish image, private files and HD slots…")
     result.verify()
-    sessions.update(session, state="prepared")
+    options = next(row for row in rows if row.name == sessions.OPTIONS)
+    sessions.update(session, state="prepared", options_size=options.size, options_sha256=options.sha256)
     return result

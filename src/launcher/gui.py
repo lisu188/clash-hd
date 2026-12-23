@@ -853,7 +853,10 @@ class LauncherApp:
             def finish(log):
                 code = process.wait()
                 log(f"Game exited with code {code}. Checking completed HD saves…")
-                return code, session.collect()
+                kept = session.collect()
+                if session.finish():
+                    log("Removed the finished play folder.")
+                return code, kept
 
             code, kept = self._with_progress(finish)
             for line in kept.lines():
