@@ -74,34 +74,59 @@ use the same resolution and builder as the window. An explicit `--resolution`
 overrides the saved size for the command. Use `--list-resolutions` to see
 the concrete renderer and status at each size. Only Classic 800×600 is stable.
 
-## Play on a 200 × 200 map
+## How to play a 200 × 200 map
 
-Open **Main settings** and choose **200 × 200 skirmish…** under **Adventure
-map**. This experimental mode uses Complete HD at 1920 × 1080 for this game
-only. It extends the same build as the normal 1080p game, so both have the
-same mouse handling, castle windows and repairs. Your normal resolution,
-campaigns and retail saves stay as they were.
+This experimental mode is a skirmish between you and one computer opponent on
+a generated map at 1920 × 1080. It uses the same build as the normal 1080p
+game. Your campaigns, their saves and your normal resolution stay as they are.
 
-1. Select **New map** and leave the seed blank for a random layout. Enter a
-   number from 0 to 4294967295 to replay a layout. Seed 13 is a tested example.
-   The map has connected grassland, woods and sand, with mirrored starts for
-   one human and one computer opponent. Most starting units move faster on
-   grass than in the woods. Combat and other game events can vary between runs.
-2. Choose **Play** to start, or **Prepare only** to check and build the game
-   without starting it. The first preparation needs about 1 GB of free space
-   above the 10% reserve, mainly for private copies of the game archives.
-3. Use the in-game save slots. Exit the game normally and let the launcher finish
-   writing the completed slots to `%LOCALAPPDATA%\ClashHD\saves\world200\`.
-4. Choose **Resume** and **Browse…** to select a `.chdsav`. The chosen save
-   supplies its own seed and opens through private slot 10. Earlier 200 × 200
-   saves keep their original terrain, even when a new game with the same seed
-   would use the newer landscape. Only changed slots
-   are exported. If a destination changed during play, the launcher keeps both
-   versions and reports where the recovered turn was written.
+**Start.** Open **Main settings** and choose **200 × 200 skirmish…** under
+**Adventure map**. Leave **Map seed** blank for a random map or enter a number
+from 0 to 4294967295. The same seed gives the same map again. Seed 13 is a
+tested example. Then choose **Play**. The first start builds the 1080p game and
+copies the game archives, which takes a few minutes at most and about 1 GB.
+Another 1 GB must stay free on the drive. Later starts take about 10 to 20
+seconds. If you use another program meanwhile, the launcher asks for one more
+click when the game is ready, because Windows gives the game the mouse only when
+its window opens in front.
 
-The source launcher also accepts these commands from the repository root.
-The first three inspect or prepare the game. The last two start a visible
-game and wait for it to exit so the launcher can collect the saves.
+**Save.** Save in any slot inside the game, as usual. When the game ends, the
+launcher copies your saves to `%LOCALAPPDATA%\ClashHD\saves\world200\`. You may
+close the launcher window during the game. It hides, finishes this work and
+then ends. If the launcher or the PC stopped too early, the next start of the
+launcher finds the saves and keeps them.
+
+**Resume.** Open the same dialog. It lists your saved games with name, day,
+date, map seed and layout, the latest first. Choose a line and then **Play**.
+Your other saves are also in the load window of the game. A save with an older
+layout keeps its terrain. A grey line cannot be used and says why when you
+select it. **Other file…** opens a `.chdsav` from another folder, for example
+a backup.
+
+Options that you change in a 200 × 200 game apply to your next one. They do not
+change the normal game. The launcher keeps them in
+`%LOCALAPPDATA%\ClashHD\world200-options.cfg`. Delete this file to start again
+with the options of your normal game.
+
+| Message | What it means |
+| --- | --- |
+| **Clash HD is already open** | A launcher is already there. If its window is hidden, a game or a preparation has not ended yet. |
+| **Clash is already running** | Close the game that the message names and choose **Check again**, or start a second one anyway. |
+| **Clash HD is ready** | You were in another program. Choose **Start the game**. |
+| A save called `recovered-slot-…` | The numbered save changed in the save folder during the game. Both versions are kept. |
+
+Each game runs in its own folder under
+`C:\ClashTests\launcher\world200\sessions\`. The launcher removes this folder
+when the game has ended and its saves are safe. Explorer shows about 800 MB for
+such a folder, but nearly all of it is shared with the other folders. A folder
+from **Prepare only**, from an older launcher or with a save that could not be
+kept stays there. You can delete it yourself after you have checked its saves.
+
+### 200 × 200 maps from PowerShell
+
+Run these commands from the repository root. The first three inspect or prepare
+the game. The last two start a visible game and wait until it ends, so that
+the launcher can collect the saves.
 
 ```powershell
 python -B src/launcher/run.py --world-mode large200 --seed 13 --describe-plan
@@ -111,13 +136,9 @@ python -B src/launcher/run.py --world-mode large200 --seed 13 --launch --yes-lau
 python -B src/launcher/run.py --world-mode large200 --resume-save "$env:LOCALAPPDATA\ClashHD\saves\world200\3.chdsav" --launch --yes-launch
 ```
 
-Use the slot number you saved in place of `3`. Keep the launcher running until
-the game exits. The game writes intermediate files in a private session under
-`C:\ClashTests\launcher\world200\sessions\`. If collection fails, keep that
-folder and the diagnostics. Launching the generated game executable directly
-bypasses save collection. `--map-size` remains a geometry inspection option.
-See [World200 validation](WORLD200.md) for the tested builds and remaining
-runtime limitations.
+Use the slot number you saved in place of `3`. `--map-size` remains a geometry
+inspection option. See [World200 validation](WORLD200.md) for the tested builds
+and the remaining limitations.
 
 ## Start The Launcher
 
@@ -535,3 +556,22 @@ The selected 1920x1080, 2560x1440 and 3840x2160 modes use a separate experimenta
 recipe; see [the multi-resolution launcher](MULTIRES_LAUNCHER.md). The package
 runs without Python or a checkout. Building it does not certify gameplay or
 release acceptance.
+
+To check a package as a player gets it, copy `ClashHDLauncher.exe` into an empty
+folder outside the checkout and run this there. It prepares a 200 × 200 map from
+the installed game and starts nothing. The package has no console, so the
+messages go to a file.
+
+```powershell
+Start-Process .\ClashHDLauncher.exe -ArgumentList '--world-mode large200 --seed 13 --prepare' -Wait -RedirectStandardOutput result.json -RedirectStandardError messages.txt
+```
+
+The first preparation at 1080p writes the check texts of the recipe with a fast
+function. It accepts a text only if its digest is listed in
+`src/launcher/probe_digests.py`. Renew the list after a new step of the recipe.
+An outdated list never changes a build, it only makes the first preparation
+slower.
+
+```powershell
+python -B tools/list_probe_digests.py C:\path\to\clash95.exe --write
+```

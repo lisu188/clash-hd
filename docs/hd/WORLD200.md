@@ -8,7 +8,7 @@ and resumes private HD saves. The protected stable stage, retail campaigns
 and their 100-tile limits are unchanged. See the [newest hidden runs](#repaired-1080p-parent-on-23-december-2026)
 and the [longer matches](#hidden-skirmishes-on-20-december-2026) on the previous parent.
 
-Use the [launcher skirmish dialog](LAUNCHER.md#play-on-a-200--200-map) or
+Use the [launcher skirmish dialog](LAUNCHER.md#how-to-play-a-200--200-map) or
 `--world-mode large200`. Inspect with `--describe-plan` or `--dry-run` and
 build without a launch using `--prepare`. The launcher verifies the original,
 the exact Complete HD parent and the generated patch records. It uses a fresh

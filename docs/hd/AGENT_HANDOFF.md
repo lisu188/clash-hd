@@ -187,7 +187,7 @@ completed four more orders to (119,112). These are hidden debugger results. See
 storage in this build is owned by one expanded game allocation. The earlier
 standalone bank fixtures below remain historical. Keep stable unchanged.
 
-Use the [launcher skirmish dialog](LAUNCHER.md#play-on-a-200--200-map) or
+Use the [launcher skirmish dialog](LAUNCHER.md#how-to-play-a-200--200-map) or
 `python -B src/launcher/run.py --world-mode large200 --seed 13 --describe-plan`.
 The 200x200 mode has its own private working directory and HD-only collection
 step at process exit. Do not start a prepared executable directly. The normal
