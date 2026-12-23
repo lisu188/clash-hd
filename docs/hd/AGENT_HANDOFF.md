@@ -31,6 +31,18 @@ The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
 `730d9ebc`. The stage name now has 511 of the 512 characters that the
 loaded-image check accepts, so the next layer needs a shorter base name.
 
+## World200 on the repaired 1080p build on 2026-12-23
+
+The 200x200 mode now extends `d803d70d`, the same build that the 1080p
+launcher selects. Its stage is
+`complete-hd-castle-click-1920x1080-world200-validation`. Hidden seed-13 runs
+covered map navigation, a clicked castle, the save dialogs, computer turns,
+36 scout orders, a return order and a field battle from a save of the old
+parent. See the [run table](WORLD200.md#repaired-1080p-parent-on-23-december-2026).
+Run the castle route with `--reveal` again whenever this parent changes. It
+also checks the partial last map row after the visit. Receipts of the older
+recipes remain checkable. Physical input and promotion remain open.
+
 ## Framed castle panels at 1920×1080 on 2026-12-20
 
 The preceding framed build was `730d9ebc`. Castle and

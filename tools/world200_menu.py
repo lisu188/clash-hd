@@ -7,7 +7,7 @@ LABEL = b"200".ljust(16, b"\0")
 STATE_BYTES = ROUTES + ROUTE_BYTES
 CAPTURES = ("save-list", "save-name", "load-list")
 SITES = (
-    (0x409CE0, "b801000000"), (0x409CEA, "e8a19e0100"),
+    (0x409CE0, "b801000000"), (0x409CEA, "e911802200"),
     (0x409D00, "31c0e849b0"), (0x409D07, "a3641b5100"),
     (0x444D50, "5351525657"), (0x444F69, "85c00f84c5"),
     (0x444F7C, "d3f83d7403"), (0x444F9A, "d3fa81eaba"),

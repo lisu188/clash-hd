@@ -222,6 +222,19 @@ class TestWorld200Surface(unittest.TestCase):
             with self.assertRaises(ValueError):
                 surface.observations(bad, False, 1, scout=True)
 
+    def test_minimap_orders_aim_at_the_tile_that_a_click_centers(self):
+        # A click centers its tile. The navigation route reads tile (99, 100)
+        # at (1780, 123), so both unit routes need the same (1681, 23) origin.
+        run = Path("C:/private/run")
+        script = surface.commands(run, {0: 1024}, navigate=True).decode("ascii")
+        self.assertIn("r @$t2=0n1780; r @$t3=0n123; .echo W200_MAP_POINT 99 100", script)
+        scout = surface.commands(run, {0: 1024}, turns=1, scout=True).decode("ascii")
+        home = surface.commands(run, {0: 1024}, turns=1, scout=True, home=True,
+                                resume_slot=10).decode("ascii")
+        for script, count in ((scout, 1), (home, 2)):
+            for origin in (1681, 23):
+                self.assertEqual(script.count(f"+0n{origin})<<by("), count)
+
     def test_scout_can_take_a_cheaper_three_step_woodland_detour(self):
         events = [
             "SCOUT_CENTER 49 40 35 32 0", "SCOUT_SEEN 51 42 -1", "SCOUT_PLAN 49 40 51 42",
@@ -438,7 +451,7 @@ class TestWorld200Surface(unittest.TestCase):
             surface.commands(Path("C:/private/minimap"), {0: 1024}, navigate=True, save_slot=3)
         moves = [("REVEAL_HUMAN", frame(1))]
         for xy, camera, label in (
-                ("85 92", (85, 92), "crossing"), ("-1 15", (85, 92), None),
+                ("99 100", (85, 92), "crossing"), ("-1 15", (85, 92), None),
                 ("200 15", (85, 92), None), ("35 -1", (85, 92), None), ("35 200", (85, 92), None),
                 ("0 0", (0, 0), "northwest"), ("199 0", (171, 0), "northeast"),
                 ("0 199", (0, 184), "southwest"), ("199 199", (171, 184), "far")):
@@ -470,6 +483,38 @@ class TestWorld200Surface(unittest.TestCase):
                     log.replace("W200_CASTLE_SEEN", ""), log.replace("x=12", "x=13", 1)):
             with self.assertRaises(ValueError):
                 surface.observations(bad, False, 0, castle=True)
+
+    def test_revealed_castle_visit_has_to_repaint_the_partial_last_row(self):
+        import audit_world200_surface as audit
+        run = Path("C:/private/castle")
+        plain = surface.commands(run, {0: 1024}, castle=True)
+        body = surface.commands(run, {0: 1024}, castle=True, reveal=True)
+        self.assertNotIn(b"REVEAL_HUMAN", plain)
+        self.assertLess(body.index(b"r eip=@$t19+ed70"), body.index(b"/revealed.indexed8"))
+        self.assertLess(body.index(b"/revealed.indexed8"), body.index(b"r eip=@$t19+84a0"))
+        with self.assertRaises(ValueError):
+            surface.commands(run, {0: 1024}, reveal=True)
+        steps = ("REVEAL_HUMAN", frame(1), frame(1), "VIEW revealed", *surface.CASTLE_EVENTS,
+                 frame(1), "VIEW returned", "DONE")
+        log = synthetic().replace("W200_DONE", "\n".join("W200_" + line for line in steps))
+        self.assertEqual(surface.observations(log, False, 0, castle=True, reveal=True)["views"],
+                         ["start", "revealed", "returned"])
+        with self.assertRaises(ValueError):
+            surface.observations(log, False, 0, castle=True)
+        with self.assertRaises(ValueError):
+            surface.observations(log.replace("W200_REVEAL_HUMAN", ""), False, 0, castle=True, reveal=True)
+
+        ground = bytearray([1]) * surface.PIXELS
+        self.assertFalse(audit.rows_after_castle(ground, ground)["exact"])
+        ground[1920*1040+32:1920*1040+1696] = bytes([7]) * 1664
+        ground[1920*1064+32] = 3  # The bottom frame band is measured elsewhere.
+        after = bytearray(ground)
+        after[1920*1064+32] = 4
+        self.assertEqual(audit.rows_after_castle(ground, after),
+                         dict(pixels=1664*24, revealed=1664, mismatches=0, exact=True))
+        after[1920*1040+32:1920*1040+1696] = bytes(1664)
+        self.assertEqual(audit.rows_after_castle(ground, after)["mismatches"], 1664)
+        self.assertFalse(audit.rows_after_castle(ground, after)["exact"])
 
     def test_castle_center_and_outer_pixels_are_separate_from_map_cells(self):
         import audit_world200_surface as audit

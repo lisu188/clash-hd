@@ -18,7 +18,7 @@ def install(bp, log, stop, capture, end_turn):
     count = "dwo(@$t1+13c)"
     book = "@$t18+150000"
     bp(0x40DC1F, '.if ((@$t0!=1) & (@$t0!=5)) { ' + stop("home_minimap") + ' }; r eax=1; gc')
-    for va, reg, here, goal, origin in ((0x40DC4A, 'eax', x, gx, 1667), (0x40DC74, 'edx', y, gy, 15)):
+    for va, reg, here, goal, origin in ((0x40DC4A, 'eax', x, gx, 1681), (0x40DC74, 'edx', y, gy, 23)):
         bp(va, f'.if (@$t0==1) {{ r {reg}=({here}+0n{origin})<<by(@$t19+14512c) }} '
            f'.else {{ r {reg}=({goal}+0n{origin})<<by(@$t19+14512c) }}; gc')
     bp(0x408594, '.if (@$t0!=0) { ' + log("HOME_SEEN %d %d %d", "@ebp, poi(@esp+54), @eax")
