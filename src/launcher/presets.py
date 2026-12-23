@@ -89,13 +89,17 @@ def _scope(config: dict[str, Any]) -> dict[str, Any]:
 
 
 def _bounds(manifest: dict[str, Any]) -> tuple[tuple[int, int], tuple[int, int]]:
-    data = manifest.get("custom_bounds") or {"min": list(DEFAULT_BOUNDS[0]), "max": list(DEFAULT_BOUNDS[1])}
+    if "custom_bounds" not in manifest and manifest.get("schema") == 1:
+        return DEFAULT_BOUNDS
+    data = manifest.get("custom_bounds")
     if (not isinstance(data, dict) or any(not isinstance(data.get(key), list) or len(data[key]) != 2
             or any(type(n) is not int for n in data[key]) for key in ("min", "max"))):
         raise ManifestError("custom_bounds requires integer min/max dimension pairs.")
     low, high = tuple(data["min"]), tuple(data["max"])
     if any(not DEFAULT_BOUNDS[0][i] <= low[i] <= high[i] <= DEFAULT_BOUNDS[1][i] for i in (0, 1)):
         raise ManifestError("custom_bounds must stay within the 800x600..3840x2160 launcher envelope.")
+    if any(n % 2 for n in low + high):
+        raise ManifestError("custom_bounds must use even dimensions for centered screens.")
     return low, high
 
 
@@ -368,7 +372,13 @@ def hd_resolution(saved: dict[str, Any], manifest: dict[str, Any] | None = None)
     except ManifestError:
         return HD_DEFAULT
     manifest = manifest if manifest is not None else load_manifest()
-    if value not in manifest["resolutions"] and validate_custom_resolution(width, height, manifest):
+    # The compatibility list only contains Classic sizes. A named HD size
+    # such as 802x602 belongs to the profile chosen by the launcher.
+    entries = manifest["resolutions"]
+    if manifest.get("schema") == 2:
+        renderer, _ = hd_recipe(value)
+        entries = manifest["profiles"].get(renderer, {}).get("resolutions", {})
+    if value not in entries and validate_custom_resolution(width, height, manifest):
         return HD_DEFAULT
     return value
 
