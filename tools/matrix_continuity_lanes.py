@@ -150,7 +150,9 @@ def _step(lane: str, index: int, row: Any, expected: tuple, base: Path, identity
         return result
     retained, hashes = session.get("retained_log"), session.get("producer_source_hashes")
     completed = (
-        soak.producer_bound(session, producer, producer_sha, repo_root) and session.get("executed") is True
+        soak.producer_bound(session, producer, producer_sha, repo_root, step=role,
+                            log=log_raw, read=read, run=run_resolved, marker=marker)
+        and session.get("executed") is True
         and session.get("route") == route_extras.ROUTE and session.get("duration_sec") == route_extras.DURATION
         and session.get("environment") == "hidden_cdb_host"
         and session.get("input_responsiveness") == "not_applicable_hidden"
