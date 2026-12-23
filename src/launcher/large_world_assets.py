@@ -69,11 +69,23 @@ def inventory(game: Path, wrapper: str) -> tuple[Resource, ...]:
     return tuple(measure(game, name) for name in names)
 
 
-def _cached(row: Resource, pool: Path, game: Path) -> bool:
+def _identity(path: Path) -> tuple:
+    info = path.stat()
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
+
+
+def _cached(row: Resource, pool: Path, game: Path, checked: dict) -> bool:
+    """Whether the shared pool holds this archive with the right contents.
+
+    ``checked`` belongs to one preparation. It saves repeated reading of an
+    unchanged file. The finished play folder is always read completely again.
+    """
     cached = row.pool_file(pool)
     publication._plain(cached)
     if not cached.exists():
         return False
+    if checked.get(cached) == _identity(cached) and not cached.stat().st_mode & stat.S_IWRITE:
+        return True
     if (not cached.is_file() or cached.samefile(game / row.name)
             or measure(pool / row.sha256, row.name) != row):
         raise ValueError(f"World200 archive cache failed verification. Left untouched at {cached}. "
@@ -85,12 +97,14 @@ def _cached(row: Resource, pool: Path, game: Path) -> bool:
         cached.chmod(stat.S_IREAD)
         if measure(pool / row.sha256, row.name) != row:
             raise ValueError(f"World200 archive changed while it was checked: {cached}")
+    checked[cached] = _identity(cached)
     return True
 
 
-def required(rows: tuple[Resource, ...], pool: Path, game: Path) -> int:
+def required(rows: tuple[Resource, ...], pool: Path, game: Path, checked: dict | None = None) -> int:
+    checked = {} if checked is None else checked
     return sum(row.size for row in rows
-               if row.name not in ARCHIVES or not _cached(row, pool, game))
+               if row.name not in ARCHIVES or not _cached(row, pool, game, checked))
 
 
 def _copy(source: Path, destination: Path, row: Resource) -> None:
@@ -104,8 +118,9 @@ def _copy(source: Path, destination: Path, row: Resource) -> None:
         raise ValueError(f"Resource changed during preparation of {target}")
 
 
-def deploy(rows: tuple[Resource, ...], pool: Path, game: Path, run: Path) -> None:
+def deploy(rows: tuple[Resource, ...], pool: Path, game: Path, run: Path, checked: dict | None = None) -> None:
     """Copy writable files. Hardlink only verified, read-only launcher archives."""
+    checked = {} if checked is None else checked
     for name in ("save", "GFX/CACHE", "DATA", "AVI"):
         (run / name).mkdir(parents=True)
     for row in rows:
@@ -113,12 +128,12 @@ def deploy(rows: tuple[Resource, ...], pool: Path, game: Path, run: Path) -> Non
             _copy(game, run, row)
             continue
         cached = row.pool_file(pool)
-        if not _cached(row, pool, game):
+        if not _cached(row, pool, game, checked):
             _copy(game, pool / row.sha256, row)
             cached.chmod(stat.S_IREAD)
         target = run / row.name
         publication._plain(target)
-        if not _cached(row, pool, game):
+        if not _cached(row, pool, game, checked):
             raise ValueError(f"Missing World200 archive {cached}")
         try:
             os.link(cached, target)

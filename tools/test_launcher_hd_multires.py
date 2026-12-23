@@ -320,8 +320,9 @@ class PreparedEntryFooterTests(unittest.TestCase):
                     changed = replace(self.plan, **{attr: value})
                     self.assertFalse(completehd._construct(changed, self.base, builder, self.revision))
                 self.assertFalse(completehd._construct(self.plan, self.base, builder, "prior"))
+                # A checkout shares the lists of this selection in the same way.
                 with patch.object(sys, "frozen", False):
-                    self.assertFalse(completehd._construct(self.plan, self.base, builder, self.revision))
+                    self.assertTrue(completehd._construct(self.plan, self.base, builder, self.revision))
 
     def test_upgrade_keeps_the_older_deployment_separate(self):
         older = self.plan.candidates_root / "battle" / self.revision / "1920x1080"

@@ -218,7 +218,7 @@ class Session:
             raise ValueError("Unexpected World200 candidate identity.")
 
 
-def _environment(r: Request) -> tuple[dict, tuple[assets.Resource, ...]]:
+def _environment(r: Request, checked: dict) -> tuple[dict, tuple[assets.Resource, ...]]:
     status = source_status()
     if not status["passed"]:
         raise core.LauncherError(status["error"])
@@ -241,7 +241,7 @@ def _environment(r: Request) -> tuple[dict, tuple[assets.Resource, ...]]:
     if not report.candidates_root.passed:
         raise core.LauncherError(f"Check the output folder and free space at {r.candidates_root}.")
     rows = assets.inventory(game, core.WRAPPER_DLL_NAME)
-    required = SESSION_SPACE + assets.required(rows, r.output / "archives", game)
+    required = SESSION_SPACE + assets.required(rows, r.output / "archives", game, checked)
     publication.reserve(r.output, required)
     publication.reserve(saves, live_slots.SLOT_COUNT * persistence.MAX_FILE_BYTES)
     return {"source_preflight": status, "environment": report.to_dict(),
@@ -284,7 +284,7 @@ def _with_options(rows: tuple[assets.Resource, ...], run: Path) -> tuple[assets.
 
 
 def inspect(r: Request) -> dict:
-    return _environment(r)[0]
+    return _environment(r, {})[0]
 
 
 def _parent(r: Request, original: bytes, progress) -> bytes:
@@ -299,9 +299,9 @@ def _parent(r: Request, original: bytes, progress) -> bytes:
         image = cache.read_bytes()
         if core.sha256_bytes(image) != candidate.PARENT_SHA256:
             raise ValueError(f"World200 parent cache failed verification. Left untouched at {cache}")
-        progress("Verified the cached Complete HD parent.")
+        progress("Checked the 1080p game of an earlier start.")
         return image
-    progress("Building the Complete HD parent from the original. This can take a few minutes…")
+    progress("Building the 1080p game from your original. This happens once and can take a few minutes…")
     image, ancestry, probe = candidate.parent.build_candidate(original, RESOLUTION)
     if (core.sha256_bytes(image) != candidate.PARENT_SHA256
             or ancestry["candidate_sha256"] != candidate.PARENT_SHA256
@@ -316,19 +316,20 @@ def _parent(r: Request, original: bytes, progress) -> bytes:
 
 def prepare(r: Request, *, play: bool = False, progress=lambda message: None) -> Session:
     progress(f"Checking files for the 200 × 200 map, seed {r.seed}…")
-    _, rows = _environment(r)
+    checked: dict = {}
+    _, rows = _environment(r, checked)
     # The new game gets a copy of every slot. Bring those up to date first.
     collect_earlier(r.candidates_root, progress=progress)
     original = (r.clash_dir / core.BASE_EXE_NAME).read_bytes()
     with package_resources.checking_1080_sources():
         parent = _parent(r, original, progress)
-        progress("Building the generated skirmish and checking the patch records…")
+        progress("Adding the 200 × 200 map and checking every change…")
         image, metadata = candidate.build_candidate(
             original, seed=r.seed, resume_slot=RESUME_SLOT if r.snapshot is not None else None,
             parent_image=parent)
     root = publication.checked_directory(r.output / "sessions")
     pool = publication.checked_directory(r.output / "archives")
-    publication.reserve(root, SESSION_SPACE + assets.required(rows, pool, r.clash_dir))
+    publication.reserve(root, SESSION_SPACE + assets.required(rows, pool, r.clash_dir, checked))
     root.mkdir(parents=True, exist_ok=True)
     session = Path(tempfile.mkdtemp(dir=root, prefix=f"seed-{r.seed}-"))
     sessions.create(session, seed=r.seed, play=play)
@@ -342,20 +343,20 @@ def prepare(r: Request, *, play: bool = False, progress=lambda message: None) ->
                         wrapper_target=run / core.WRAPPER_DLL_NAME, dxcfg_target=run / core.DXCFG_NAME,
                         manifest_path=run / candidate.MANIFEST)
     core.assert_plan_paths(plan)
-    progress(f"Preparing private resources in {run}…")
-    assets.deploy(rows, pool, r.clash_dir, run)
+    progress(f"Copying the game files. The large archives are copied only once…\n{run}")
+    assets.deploy(rows, pool, r.clash_dir, run, checked)
     rows = _with_options(rows, run)
     with plan.dxcfg_target.open("x", encoding="ascii", newline="\r\n") as config:
         config.write(ini.render_dxcfg(r.scaling_mode))
     saves = save_folder()
-    progress(f"Checking HD save slots in {saves}…")
+    progress(f"Checking your saved games…\n{saves}")
     staged = live_slots.prepare_slots(run / "world200", saves, external=r.snapshot)
     if r.snapshot is not None and RESUME_SLOT not in staged:
         raise ValueError("The selected HD save was not staged.")
     extras = (exe, plan.manifest_path, plan.dxcfg_target, *sorted((run / "world200").iterdir()))
     files = rows + tuple(assets.measure(run, path.relative_to(run).as_posix()) for path in extras)
     result = Session(plan, saves, metadata["candidate_sha256"], staged, files)
-    progress("Verifying the skirmish image, private files and HD slots…")
+    progress("Checking the finished game…")
     result.verify()
     options = next(row for row in rows if row.name == sessions.OPTIONS)
     sessions.update(session, state="prepared", options_size=options.size, options_sha256=options.sha256)

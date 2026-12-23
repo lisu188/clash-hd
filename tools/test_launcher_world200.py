@@ -550,6 +550,23 @@ class PrivateResources(unittest.TestCase):
                     self.assertEqual(cached.read_bytes(), b"changed")
                     self.assertTrue(cached.stat().st_mode & stat.S_IWRITE)
 
+    def test_one_preparation_reads_an_unchanged_archive_once(self):
+        checked = {}
+        with patch.object(assets, "measure", wraps=assets.measure) as measure:
+            assets.deploy(self.rows, self.pool, self.game, self.run, checked)
+            # Copy, first check after the copy, no further reading of the pool.
+            self.assertEqual([call.args[1] for call in measure.call_args_list].count(self.archive), 2)
+            self.assertEqual(assets.required(self.rows[:1], self.pool, self.game, checked), 0)
+            self.assertEqual([call.args[1] for call in measure.call_args_list].count(self.archive), 2)
+            assets.required(self.rows[:1], self.pool, self.game, {})
+            self.assertEqual([call.args[1] for call in measure.call_args_list].count(self.archive), 3)
+        cached = self.rows[0].pool_file(self.pool)
+        cached.chmod(stat.S_IREAD | stat.S_IWRITE)
+        cached.write_bytes(b"changed")
+        cached.chmod(stat.S_IREAD)
+        with self.assertRaisesRegex(ValueError, "failed verification"):
+            assets.required(self.rows, self.pool, self.game, checked)
+
     def test_files_outside_the_gog_package_are_optional(self):
         self.assertLessEqual(assets.OPTIONAL, set(RESOURCES))
         (self.game / "CLASH.CFG").unlink()

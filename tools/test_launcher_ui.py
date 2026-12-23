@@ -97,7 +97,7 @@ class LauncherInteractionTests(unittest.TestCase):
         self.app.prepare_button = Mock()
         self.app.status_label = Mock()
         self.app.log = Mock()
-        self.app._with_progress = lambda operation: operation(self.app.log)
+        self.app._with_progress = lambda operation, show=False: operation(self.app.log)
         self.app.collect_earlier = Mock()
         self.app.refresh_environment = Mock()
         self.app.refresh_display_plan = Mock()
@@ -488,6 +488,15 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertEqual(observed, [(True, 'Elapsed 1:02')])
         self.assertFalse(self.app.activity.winfo_ismapped())
         self.assertFalse(self.root.tk.getboolean(self.root.tk.call('tk', 'busy', 'status', self.root)))
+
+    def test_window_names_the_current_step_only_when_asked(self):
+        def steps(log):
+            log('First step…\nfolder of the step')
+        self.app.status_label.configure(text='Before')
+        self.app._with_progress(steps)
+        self.assertEqual(str(self.app.status_label.cget('text')), 'Before')
+        self.app._with_progress(steps, show=True)
+        self.assertEqual(str(self.app.status_label.cget('text')), 'First step…')
 
     def test_exception_stops_activity_and_unlocks_window(self):
         def fail(progress):

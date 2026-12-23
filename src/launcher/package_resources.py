@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
 import hashlib
+import importlib
 import importlib.abc
 import importlib.machinery
 import importlib.util
@@ -39,6 +40,8 @@ SOURCE_FILES = (
     "src/launcher/large_world_assets.py",
     "src/launcher/skirmish_sessions.py",
     "src/launcher/modalwidgets.py",
+    "src/launcher/probe_digests.py",
+    "src/launcher/probe_text.py",
     "src/launcher/multires.py",
     "src/launcher/package_resources.py",
     "src/launcher/presets.py",
@@ -290,6 +293,8 @@ def verify_resources(root: Path, expected_inventory_sha256: str) -> dict[str, st
 # to discover the same source list. Its private constructor still runs. Scope
 # only the list of inputs to a single build, never the bytes or their validity.
 _ROWS = "src/patcher/battle_hd_complete_castle_load_rows.py"
+# The earlier steps ask this one in the same way.
+_SHARED = (_ROWS, "src/patcher/battle_hd_complete_present_bounds.py")
 _source_lists = ContextVar("launcher_source_lists", default=None)
 
 
@@ -299,13 +304,44 @@ def checking_1080_sources():
     lists = {}
     token = _source_lists.set(lists)
     try:
-        yield
-        for resolve, entries in lists.items():
-            if tuple(resolve().items()) != entries:
-                raise ValueError("Bundled 1080p source list changed during construction.")
+        import probe_text
+        with _checkout_lists(), probe_text.quick():
+            yield
+            for resolve, entries in tuple(lists.items()):
+                if tuple(resolve().items()) != entries:
+                    raise ValueError("Bundled 1080p source list changed during construction.")
     finally:
         _source_lists.reset(token)
         lists.clear()
+
+
+class _CurrentFiles:
+    """A checkout has no build inventory. A list must match the files as they are."""
+
+    def __init__(self, root: Path):
+        self.root = root
+
+    def get(self, name: str) -> str:
+        return sha256(_read(self.root, name))
+
+
+@contextmanager
+def _checkout_lists():
+    """Share the source lists in a checkout exactly like the packaged launcher."""
+    replaced = []
+    try:
+        if not getattr(sys, "frozen", False) and not any(isinstance(finder, _BundledSources) for finder in sys.meta_path):
+            import bootstrap
+            root = bootstrap.ensure_repo_paths()
+            for relative in _SHARED:
+                module = importlib.import_module(relative.removesuffix(".py").replace("/", "."))
+                if not hasattr(module.source_hashes, "__wrapped__"):
+                    replaced.append((module, module.source_hashes))
+                    module.source_hashes = _checked_source_list(root, _CurrentFiles(root), module.source_hashes)
+        yield
+    finally:
+        for module, original in replaced:
+            module.source_hashes = original
 
 
 def _checked_source_list(root, inventory, resolve):
@@ -338,7 +374,7 @@ def _checked_source_list(root, inventory, resolve):
 class _RawSourceLoader(importlib.abc.Loader):
     def __init__(self, root: Path, relative: str, files: dict[str, str]):
         self.root, self.relative, self.digest = root, relative, files[relative]
-        self.inventory = dict(files) if relative == _ROWS else None
+        self.inventory = dict(files) if relative in _SHARED else None
 
     def create_module(self, spec):
         return None
@@ -350,7 +386,7 @@ class _RawSourceLoader(importlib.abc.Loader):
         # Do not consume or create pyc files: source bytes and __file__ are part
         # of the candidate constructors' original authentication contract.
         exec(compile(source, str(self.root / self.relative), "exec", dont_inherit=True), module.__dict__)
-        if self.relative == _ROWS:
+        if self.relative in _SHARED:
             module.source_hashes = _checked_source_list(self.root, self.inventory, module.source_hashes)
 
 

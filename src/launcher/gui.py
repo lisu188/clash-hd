@@ -125,7 +125,7 @@ class SkirmishDialog:
     def _add(self, game, position):
         date = strftime("%Y-%m-%d %H:%M", localtime(game.saved)) if game.saved else ""
         row = self.list.insert("", position, values=(game.name, "" if game.day is None else game.day, date,
-                               "" if game.seed is None else game.seed, game.layout or "Cannot be used"),
+                               "" if game.seed is None else game.seed, game.layout or "Unusable"),
                                tags=("unusable",) if game.problem else ())
         self.games[row] = game
         return row
@@ -742,8 +742,11 @@ class LauncherApp:
 
     # -- actions ----------------------------------------------------------
 
-    def _with_progress(self, operation):
-        """Run candidate work off the Tk thread while keeping its progress on the Tk thread."""
+    def _with_progress(self, operation, *, show=False):
+        """Run candidate work off the Tk thread while keeping its progress on the Tk thread.
+
+        With ``show`` the first line of every message also names the current step in the window.
+        """
         messages = SimpleQueue()
         finished = tk.BooleanVar(master=self.root)
         self.root.tk.call("tk", "busy", "hold", self.root)
@@ -765,6 +768,8 @@ class LauncherApp:
                         except Empty:
                             break
                         self.log(message)
+                        if show:
+                            self.status_label.configure(text=message.partition("\n")[0])
                     if complete:
                         finished.set(True)
                     else:
@@ -912,7 +917,7 @@ class LauncherApp:
                              and self._may_continue(None, play=True)):
                 return
             self.status_label.configure(text=f"Preparing 200 × 200 skirmish, seed {request.seed}…")
-            session = self._with_progress(lambda log: large_world.prepare(request, play=play, progress=log))
+            session = self._with_progress(lambda log: large_world.prepare(request, play=play, progress=log), show=True)
             self.log(f"World200 seed {request.seed}   SHA-256 {session.candidate_sha256}")
             self.log(str(session.plan.candidate_exe))
             if self._close_requested:
