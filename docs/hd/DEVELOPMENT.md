@@ -25,11 +25,20 @@ python -B src/launcher/run.py --profile modalwidgets --resolution 1920x1080 --de
 python -B tools/check-public-boundary.py
 ```
 
+Stage the intended source files and rerun `tools/check-public-boundary.py`.
+It reads the Git index and the corresponding working files, including large
+ones. Keep them as regular UTF-8 text. Screenshots, binaries, runtime data,
+Git LFS pointers and private game downloads have no place in this source tree.
+A clean scan covers the checked paths and the patterns the tool recognizes.
+Review the complete staged diff for ownership, provenance and accidental
+copies of game material before publishing.
+
 ## Focused checks
 
 Use checks proportionate to the change. Typical source-only examples are:
 
 ```powershell
+python -B tools/test_public_boundary.py
 python -B tools/test_launcher_core.py
 python -B tools/test_launcher_policy_guard.py
 python -B tools/test_patch_resolution.py

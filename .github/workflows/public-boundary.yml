@@ -22,3 +22,4 @@ jobs:
       - name: Check the staged snapshot and available Git objects
         run: python -B tools/check-public-history.py --allow-shallow
       - run: python tools/check-public-boundary.py
+      - run: python -B tools/test_public_boundary.py
