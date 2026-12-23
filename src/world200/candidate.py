@@ -15,7 +15,7 @@ from types import ModuleType
 from typing import NamedTuple
 
 from src.patcher import battle_hd_complete_army as army
-from src.patcher import battle_hd_complete_trim as parent
+from src.patcher import battle_hd_complete_castle_click as parent
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
 from . import (landscape, native_costs, native_draw, native_memory, native_neighbors,
                native_planes, native_routes, native_start)

@@ -5,7 +5,8 @@
 **Experimental, 1920x1080 only.** A separate validation build starts a
 200x200 generated adventure map, supports long orders, plays native AI turns
 and resumes private HD saves. The protected stable stage, retail campaigns
-and their 100-tile limits are unchanged. See the [hidden test results](#hidden-skirmishes-on-20-december-2026).
+and their 100-tile limits are unchanged. See the [newest hidden runs](#repaired-1080p-parent-on-23-december-2026)
+and the [longer matches](#hidden-skirmishes-on-20-december-2026) on the previous parent.
 
 Use the [launcher skirmish dialog](LAUNCHER.md#play-on-a-200--200-map) or
 `--world-mode large200`. Inspect with `--describe-plan` or `--dry-run` and
@@ -26,12 +27,13 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_army.py` (`543240de...`).
+`src/patcher/battle_hd_complete_castle_click.py` (`d803d70d...`), the default
+of the 1080p launcher.
 
 ## Native World200 integration
 
-The `complete-hd-army-1920x1080-world200-validation` successor uses the
-game's own allocation and lifetime. The fixed 586398-byte prefix and the
+The `complete-hd-castle-click-1920x1080-world200-validation` successor uses
+the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
 starts at +0x90000 (2800 bytes per column), occupancy at +0x120000 (400),
@@ -40,9 +42,11 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Candidate recipe v2 binds generator v3 and its extra source file. Verification
-still accepts recipe v1 with generator v2. Both checks regenerate the X-major
-terrain and compare all 560000 bytes against the corresponding executable.
+Candidate recipe v3 binds the `d803d70d` parent. Recipe v2 bound the
+`543240de` parent, generator v3 and its extra source file. Verification still
+accepts recipe v2, and recipe v1 with generator v2. Every check regenerates the
+X-major terrain and compares all 560000 bytes against the corresponding
+executable.
 The last four bytes of the private slot's route area carry `W2G3` for the
 new layout and zero for the old layout. A load rejects other tags before
 replacing the game state. The public `.chdsav` header identifies the
@@ -54,7 +58,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local 543240de parent and the isolated
+Run the following with the exact local d803d70d parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
@@ -70,6 +74,49 @@ fixtures. Without a local parent the commands run their source checks only.
 Those fixtures cover allocation and movement costs. The
 [movement implementation](WORLD200_MOVEMENT.md) covers native search,
 army handoff and placement bounds.
+
+## Repaired 1080p parent on 23 December 2026
+
+New images start from `d803d70d`, the build that the 1080p launcher selects.
+They inherit its relative mouse, the frames around the castle panels and the
+repairs for castles that are opened with a click. The earlier `543240de` parent
+had neither the mouse repair nor the frames.
+
+Seed 13 gives `5ff96c5c6980` for a new game and `c13dfdb1d0dc` for a resumed
+one. The runs used the private desktop, x86 CDB, the non-presenting DirectDraw
+proxy and debugger-supplied input described below.
+
+| Candidate and run | Options | Observation |
+| --- | --- | --- |
+| `5ff96c5c6980/entry01` | none | Day one with the camera at (29,22). |
+| `5ff96c5c6980/pan01` | `--pan` | Camera origins (85,92) and (171,184), as on the old parent. |
+| `5ff96c5c6980/navigate01` | `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
+| `5ff96c5c6980/castle01` | `--castle` | The map click handler opened the castle on its own 640x480 canvas. The return restored the map. |
+| `5ff96c5c6980/castle-reveal01` | `--castle --reveal` | The same visit on a revealed map. The partial last row came back unchanged on both surfaces, 39,936 pixels each. |
+| `5ff96c5c6980/slots01` | `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
+| `5ff96c5c6980/turns01` | `--turns 3` | Three computer turns. |
+| `5ff96c5c6980/scout01` | `--scout --turns 18 --save-slot 3` | Under normal fog, 36 orders took the scout from (43,32) to (113,104) on day 19. |
+| `c13dfdb1d0dc/home01` | `--return-home --turns 3 --save-slot 5` with that save | Issued and continued the order to (43,32). |
+| `c13dfdb1d0dc/battle01` | `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save from the old parent and generator v2. The computer attacked, the human side retreated from the field battle and the map came back. |
+
+The [run record](../../reports/world200-repaired-parent-20261223.json) lists the
+digests and the pixel counts. All map back surfaces match the four frame bands,
+the footer and the six action buttons. The primary differs only below the
+software cursor and in the footer of an order preview.
+
+Repeat `--castle --reveal` after every change of the parent. A trial on
+`730d9ebc` passed the entry, pan, minimap and slot routes and stopped in the
+castle, because that parent refuses a clicked one. On day one the last row is
+still under fog, so the plain castle route cannot show whether it is painted
+again. In a control run the debugger skipped the repaint of the repair, and
+all 39,936 pixels differed on the primary.
+
+A minimap click centers its tile on the new parent. The scout probe still aimed
+at the upper left corner of the view and stopped at `scout_camera`. It and the
+return probe now aim at the unit and the destination themselves.
+
+These are hidden debugger results. A hand-moved mouse, the visible window and
+promotion remain open.
 
 ## Woodland map checks on 20 December 2026
 
@@ -390,7 +437,8 @@ visible evidence is claimed.
   and checks the entry mode and seed against the actual image. The
   94-source parent inventory was refreshed after the in-memory issuer
   change at `dcdce48a`. A full local rebuild matched the 2,093,056-byte
-  `543240de` parent and its original probe digest.
+  `543240de` parent and its original probe digest. Recipe v3 binds the 141
+  sources of `d803d70d`. They include those 94 unchanged.
 
 ## Coordinate and format revision 2
 
@@ -691,7 +739,7 @@ consumer audit cannot be replaced by literal substitution or a report flag.
 ## Reviewed native and HD consumers
 
 The optional consumer review adds **35 authenticated native spans** and
-**12 Complete HD source obligations** to the literal inventory:
+**15 Complete HD source obligations** to the literal inventory:
 
 ```powershell
 python -B tools/audit_world200_native.py --original C:\Clash\clash95.exe --consumer-contracts
@@ -701,9 +749,12 @@ Use the existing `--include-sites --output <new-external-path.json>` options
 to retain the full local worklist. Each native entry verifies its original
 bytes by SHA-256, file-backed executable range and complete decoding. It
 records the observed constraint and the change required before expansion.
-The selected parent remains `543240de...`; all 94 source files in its declared
-closure are authenticated before and after the review. Named source functions
-also receive hashes of their complete physical lines, including decorators and
+The selected parent is `d803d70d...`; all 141 source files in its declared
+closure are authenticated before and after the review. Three of the layers
+added since `543240de` test the map size: the camera conversion, the southern
+frame fill and the minimap focus. The first two skip a 200x200 world on
+purpose. World200 admits the third with last origins 171 and 184. Named source
+functions also receive hashes of their complete physical lines, including decorators and
 original line endings. Hashes bind the reviewed material, not its completeness.
 Changing the parent or any bound source makes this optional review fail as
 stale until it is reviewed again. The original inventory command is unchanged.

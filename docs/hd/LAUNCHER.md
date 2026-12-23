@@ -78,7 +78,9 @@ the concrete renderer and status at each size. Only Classic 800×600 is stable.
 
 Open **Main settings** and choose **200 × 200 skirmish…** under **Adventure
 map**. This experimental mode uses Complete HD at 1920 × 1080 for this game
-only. Your normal resolution, campaigns and retail saves stay as they were.
+only. It extends the same build as the normal 1080p game, so both have the
+same mouse handling, castle windows and repairs. Your normal resolution,
+campaigns and retail saves stay as they were.
 
 1. Select **New map** and leave the seed blank for a random layout. Enter a
    number from 0 to 4294967295 to replay a layout. Seed 13 is a tested example.

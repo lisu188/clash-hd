@@ -19,26 +19,33 @@ LAYOUT = FramedViewport(*surface.SIZE)
 FOOTER = ((LAYOUT.width - 324) // 2, LAYOUT.height - 15)
 
 
+def _south_rows(raw, offset=0):
+    """The 24 clipped rows below the last whole tile, left of the action bar."""
+    surface.check(len(raw) == surface.PIXELS, "Incomplete World200 frame")
+    top = LAYOUT.terrain.top + 16 * 64
+    return b"".join(raw[y * LAYOUT.width + LAYOUT.terrain.left:y * LAYOUT.width + LAYOUT.action_bar.left]
+                    for y in range(top + offset, LAYOUT.terrain.bottom + offset + 1))
+
+
+def rows_after_castle(before, after):
+    """Leaving a castle has to paint the revealed ground in the partial row again."""
+    ground, returned = _south_rows(before), _south_rows(after)
+    seen = len(ground) - ground.count(0) - ground.count(1)
+    lost = sum(a != b for a, b in zip(ground, returned))
+    return dict(pixels=len(ground), revealed=seen, mismatches=lost, exact=seen > 0 and not lost)
+
+
 def measure_south_strip(raw):
     """Compare the far view's extra 24 pixels to the last row's ground.
 
     This is diagnostic only. A unit, terrain overlay or tooltip may change
     the reference pixels, and unseen ground must retain the solid fog fill.
     """
-    surface.check(len(raw) == surface.PIXELS, "Incomplete World200 frame")
-    left = LAYOUT.terrain.left
-    stop = LAYOUT.action_bar.left
-    bottom = LAYOUT.terrain.bottom
-    top = LAYOUT.terrain.top + 16 * 64
-
-    def samples(offset):
-        return b"".join(raw[y * LAYOUT.width + left:y * LAYOUT.width + stop]
-                        for y in range(top + offset, bottom + offset + 1))
-
-    strip = samples(0)
-    return dict(rect=[left, top, stop - 1, bottom], pixels=len(strip),
+    strip = _south_rows(raw)
+    return dict(rect=[LAYOUT.terrain.left, LAYOUT.terrain.top + 16 * 64,
+                      LAYOUT.action_bar.left - 1, LAYOUT.terrain.bottom], pixels=len(strip),
                 palette_indices=len(set(strip)), index_one_pixels=strip.count(1),
-                differences_from_last_row=sum(a != b for a, b in zip(strip, samples(-64))))
+                differences_from_last_row=sum(a != b for a, b in zip(strip, _south_rows(raw, -64))))
 
 
 def inspect_pixels(raw, sprites, borders):
@@ -313,6 +320,7 @@ def audit(run, test_tear):
                                       home=result.get("return_home", False),
                                       slot_menu=result.get("slot_menu", False),
                                       autoplay=result.get("autoplay", False),
+                                      reveal=result.get("reveal", False),
                                       legacy_scout="generator_revision" not in result and
                                       meta["generator_revision"] == "world200_generator_v2")
         # Older receipts predate optional routes. Every recorded field must agree.
@@ -336,12 +344,13 @@ def audit(run, test_tear):
     borders = frame.load_native_frame(surface.plain(run / "DATA/GFX3.RES").read_bytes())
     views = surface.requested_views(result["pan"], result["turns"],
                                     result.get("navigate", False), result.get("castle", False),
-                                    result.get("scout", False), result.get("slot_menu", False))
-    captures = {}
+                                    result.get("scout", False), result.get("slot_menu", False),
+                                    result.get("reveal", False))
+    captures, pixels = {}, {}
     check(result.get("captures"), "No complete captures")
     for stem, receipt in result["captures"].items():
         check(stem in views or stem in tuple(name + "-primary" for name in views), "Unexpected view")
-        raw = _read_capture(run, stem, receipt, palette)
+        raw = pixels[stem] = _read_capture(run, stem, receipt, palette)
         measured = inspect_pixels(raw, sprites, borders)
         if result.get("return_home") and stem in ("ordered", "ordered-primary"):
             measured["destination_cross"] = destination_cross(raw, minimum)
@@ -350,6 +359,11 @@ def audit(run, test_tear):
         if test_tear:
             measured["tear_advisory"] = _tear(raw, palette)
         captures[stem] = dict(raw_sha256=surface.digest(raw), png_sha256=receipt["png_sha256"], **measured)
+    if result.get("reveal"):
+        for suffix in ("", "-primary"):
+            check({"revealed" + suffix, "returned" + suffix} <= pixels.keys(), "Missing castle return views")
+            captures["returned" + suffix]["rows_after_castle"] = rows_after_castle(
+                pixels["revealed" + suffix], pixels["returned" + suffix])
     return dict(candidate_sha256=expected, stage=surface.STAGE, resolution=result["resolution"],
                 run=str(run), receipt_sha256=surface.digest(record), hidden_route_passed=result["passed"],
                 all_requested_views=set(views).issubset(captures), captures=captures, saved=saved, restored=restored,
@@ -367,6 +381,7 @@ def main():
     print(json.dumps(result, indent=2))
     exact = all(c["all_six_cells_exact"] and c["frame_with_footer_exact"]
                 and c.get("destination_cross", {}).get("exact", True)
+                and c.get("rows_after_castle", {}).get("exact", True)
                 for c in result["captures"].values())
     return 0 if exact and result["all_requested_views"] and result["hidden_route_passed"] else 1
 
