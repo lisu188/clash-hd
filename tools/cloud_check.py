@@ -56,6 +56,7 @@ def main() -> int:
         ("world200 route segments", [py, "-B", "tools/test_world200_pathfinding.py"]),
         ("world200 seeded scenarios", [py, "-B", "tools/test_world200_generator.py"]),
         ("world200 landscape", [py, "-B", "tools/test_world200_landscape.py"]),
+        ("world200 landscape v4", [py, "-B", "tools/test_world200_landscape_v4.py"]),
         ("world200 HD save container", [py, "-B", "tools/test_world200_persistence.py"]),
         ("world200 native inventory fixtures", [py, "-B", "tools/test_world200_native_audit.py"]),
         ("world200 direct transition caller fixtures", [py, "-B", "tools/test_world200_transition_callers.py"]),
