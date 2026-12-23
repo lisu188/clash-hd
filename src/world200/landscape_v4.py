@@ -190,7 +190,7 @@ def _around(points, reach=1):
 
 
 def _solid(points):
-    """Drop thin parts and stray pieces, then close holes and open diagonals."""
+    """Drop thin parts and stray pieces, then close holes, slits and open diagonals."""
     kept = set()
     for i in points:
         block = (i, i+1, i+POINTS, i+POINTS+1)
@@ -214,16 +214,22 @@ def _solid(points):
     kept = set(best)
     while kept:
         rows, columns = [i // POINTS for i in kept], [i % POINTS for i in kept]
-        top, bottom, left, right = min(rows)-1, max(rows)+1, min(columns)-1, max(columns)+1
-        outside, work = {top*POINTS + left}, [(top, left)]
+        top, bottom, left, right = min(rows)-2, max(rows)+1, min(columns)-2, max(columns)+1
+        # Walk around the patch over whole cells. Corners which this walk
+        # cannot touch lie in a hole or in a slit too narrow for a cell.
+        seen, work = {(top, left)}, [(top, left)]
+        outside = set()
         while work:
             y, x = work.pop()
+            k = y*POINTS + x
+            outside.update((k, k+1, k+POINTS, k+POINTS+1))
             for ny, nx in ((y-1, x), (y+1, x), (y, x-1), (y, x+1)):
                 k = ny*POINTS + nx
-                if top <= ny <= bottom and left <= nx <= right and k not in kept and k not in outside:
-                    outside.add(k)
+                if (top <= ny <= bottom and left <= nx <= right and (ny, nx) not in seen
+                        and k not in kept and k+1 not in kept and k+POINTS not in kept and k+POINTS+1 not in kept):
+                    seen.add((ny, nx))
                     work.append((ny, nx))
-        more = {y*POINTS + x for y in range(top, bottom+1) for x in range(left, right+1)} - outside - kept
+        more = {y*POINTS + x for y in range(top, bottom+2) for x in range(left, right+2)} - outside - kept
         if not more:
             # All open diagonals of one round are closed together, so the
             # result does not depend on an order and stays symmetric.
@@ -323,7 +329,7 @@ class _Plan:
         below = self.below
         # The starts face each other across the shorter axis of the river.
         self.turned = below(2)
-        close, wide = 44 + below(15), 66 + below(23)
+        close, wide = 48 + below(13), 66 + below(23)
         self.start = row, column = (close, wide) if self.turned else (wide, close)
         self.sites = []
         taken = [self.start, _opposite(self.start)]
@@ -473,7 +479,7 @@ class _Plan:
         for _ in range(wanted * 14):
             if not wanted:
                 break
-            row, column = 8 + below(SIDE-15), 8 + below(SIDE-15)
+            row, column = 14 + below(SIDE-27), 14 + below(SIDE-27)
             i = row*POINTS + column
             if self.near[i]:
                 continue
@@ -798,12 +804,23 @@ class _Plan:
         self.river()
         self.patches(WATER, 4, 5, 5)
         self.patches(SWAMP, 7, 4, 5)
-        self.mountains(13)
+        self.mountains(20)
         self.hills(15)
         self.mend()
         self.tiles()
         self.pave()
         self.plant()
+        costs = movement(self.terrain, self.roads)
+        first = (self.start[0]-2)*SIDE + self.start[1]
+        reached, work = {first}, [first]
+        while work:
+            i = work.pop()
+            for k in (i-SIDE, i-1 if i % SIDE else -1, i+1 if (i+1) % SIDE else -1, i+SIDE):
+                if 0 <= k < CELLS and costs[k] and k not in reached:
+                    reached.add(k)
+                    work.append(k)
+        if len(reached) != sum(cost > 0 for cost in costs):
+            raise _Retry
 
 
 def _cell_corners(i):
