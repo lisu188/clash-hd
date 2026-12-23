@@ -37,6 +37,7 @@ SOURCE_FILES = (
     "src/launcher/ini.py",
     "src/launcher/large_world.py",
     "src/launcher/large_world_assets.py",
+    "src/launcher/skirmish_sessions.py",
     "src/launcher/modalwidgets.py",
     "src/launcher/multires.py",
     "src/launcher/package_resources.py",

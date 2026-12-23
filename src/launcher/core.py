@@ -11,11 +11,13 @@ part of the evidence refresh.
 
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import json
 import os
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -189,6 +191,113 @@ def pid_alive(pid: int) -> bool:
     if returncode != 0:
         return True
     return any(str(pid) == str(row.get("pid", "")) for row in rows)
+
+
+def _windows(library: str, name: str, result, *arguments):
+    function = getattr(ctypes.WinDLL(library, use_last_error=True), name)
+    function.restype, function.argtypes = result, arguments
+    return function
+
+
+def process_started(pid: int) -> float | None:
+    """Unix time at which a process of this user started. None if it is gone.
+
+    Windows reuses process numbers, above all after a restart. The number and
+    the start time together identify one process.
+    """
+    if type(pid) is not int or pid <= 0:
+        return None
+    if os.name != "nt":
+        try:
+            fields = Path(f"/proc/{pid}/stat").read_text(encoding="utf-8", errors="replace").rsplit(")", 1)[-1].split()
+            boot = next(int(line.split()[1]) for line in Path("/proc/stat").read_text(encoding="ascii").splitlines()
+                        if line.startswith("btime "))
+            return None if fields[0] in "ZX" else boot + int(fields[19]) / os.sysconf("SC_CLK_TCK")
+        except (OSError, ValueError, IndexError, StopIteration):
+            return None
+    void, dword = ctypes.c_void_p, ctypes.c_uint32
+    close = _windows("kernel32", "CloseHandle", ctypes.c_int, void)
+    # Query limited information and wait. Another account's process refuses
+    # this. It cannot be a launcher that shares this user's profile folder.
+    handle = _windows("kernel32", "OpenProcess", void, dword, ctypes.c_int, dword)(0x00101000, 0, pid)
+    if not handle:
+        return None
+    try:
+        if _windows("kernel32", "WaitForSingleObject", dword, void, dword)(handle, 0) == 0:
+            return None
+        times = (ctypes.c_uint64 * 4)()
+        pointers = [ctypes.byref(times, 8 * n) for n in range(4)]
+        if not _windows("kernel32", "GetProcessTimes", ctypes.c_int, void, *[void] * 4)(handle, *pointers):
+            return None
+        return (times[0] - 116444736000000000) / 1e7
+    finally:
+        close(handle)
+
+
+def same_process(pid: int, started: float) -> bool:
+    now = process_started(pid)
+    return now is not None and abs(now - started) < 2
+
+
+def wrote_file(pid: int, path: Path) -> bool:
+    """Whether the process that left its number in a lock file still runs.
+
+    A younger process with the same number did not write the file.
+    """
+    try:
+        written = Path(path).stat().st_mtime
+    except OSError:
+        return pid_alive(pid)
+    started = process_started(pid)
+    return started is not None and started <= written + 2
+
+
+def launcher_in_front() -> bool:
+    """Windows gives the foreground to a new game only if its launcher has it.
+
+    Without the foreground the original game does not receive the mouse.
+    An unknown state counts as in front and starts the game as usual.
+    """
+    if os.name != "nt":
+        return True
+    window = _windows("user32", "GetForegroundWindow", ctypes.c_void_p)()
+    owner = ctypes.c_uint32()
+    if not window or not _windows("user32", "GetWindowThreadProcessId", ctypes.c_uint32, ctypes.c_void_p,
+                                  ctypes.c_void_p)(window, ctypes.byref(owner)):
+        return True
+    return owner.value == os.getpid()
+
+
+def allow_foreground(pid: int) -> None:
+    """Let the given process bring its window to the front. Harmless if denied."""
+    if os.name == "nt":
+        _windows("user32", "AllowSetForegroundWindow", ctypes.c_int, ctypes.c_uint32)(pid)
+
+
+def unlink_name(path: Path) -> None:
+    """Remove one name of a file. Read-only hard links elsewhere stay read-only.
+
+    All names of a file share the read-only flag. Clearing it here would make
+    the archives of other play folders writable too.
+    """
+    path = Path(path)
+    if os.name != "nt" or path.lstat().st_mode & 0o200:
+        path.unlink()
+        return
+    void, dword = ctypes.c_void_p, ctypes.c_uint32
+    # DELETE access, all sharing, existing file, never through a link.
+    handle = _windows("kernel32", "CreateFileW", void, ctypes.c_wchar_p, dword, dword, void, dword, dword, void)(
+        str(path), 0x10000, 7, None, 3, 0x00200000, None)
+    if handle in (None, void(-1).value):
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        # Delete, POSIX semantics and ignore the read-only flag (Windows 10 1809).
+        flags = dword(0x13)
+        if not _windows("kernel32", "SetFileInformationByHandle", ctypes.c_int, void, ctypes.c_int, void, dword)(
+                handle, 21, ctypes.byref(flags), 4):
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        _windows("kernel32", "CloseHandle", ctypes.c_int, void)(handle)
 
 
 def require_installation(clash_dir: Path) -> None:
@@ -537,8 +646,25 @@ def launch_game(
     require_installation(plan.clash_dir)
     if plan.renderer == "classic" and plan.resolution == "800x600":
         _check_classic_candidate(plan, sha256_bytes(plan.candidate_exe.read_bytes()))
-    starter = popen if popen is not None else subprocess.Popen
+    starter = popen if popen is not None else _start
     return starter([str(plan.candidate_exe)], cwd=str(plan.working_directory))
+
+
+def _start(argv: list[str], cwd: str) -> subprocess.Popen:
+    """Start the game exactly as a double click on its file would."""
+    packaged = os.name == "nt" and getattr(sys, "frozen", False) and getattr(sys, "_MEIPASS", None)
+    if packaged:
+        # The packaged launcher searches its own folder for 64-bit DLLs and a
+        # child inherits that. The 32-bit game must only see its usual folders.
+        search = _windows("kernel32", "SetDllDirectoryW", ctypes.c_int, ctypes.c_wchar_p)
+        search(None)
+    try:
+        process = subprocess.Popen(argv, cwd=cwd)
+    finally:
+        if packaged:
+            search(str(packaged))
+    allow_foreground(process.pid)
+    return process
 
 
 def clean_candidate_dir(plan: CandidatePlan) -> list[str]:

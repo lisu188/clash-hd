@@ -15,6 +15,7 @@ import ini
 import large_world_assets as assets
 import package_resources
 import settings
+import skirmish_sessions as sessions
 from src.world200 import candidate, live_slots, persistence, publication
 
 MODE = "large200"
@@ -112,9 +113,13 @@ class Session:
     staged_slots: tuple[int, ...]
     files: tuple[assets.Resource, ...]
 
-    def collect(self) -> tuple[Path, ...]:
-        return live_slots.collect_slots(self.plan.candidate_dir / "world200", self.save_directory,
-                                        require_baseline=True)
+    def started(self) -> None:
+        """Note the start before the game exists. A later launcher then takes over its saves."""
+        sessions.update(self.plan.candidate_dir.parent, state="started")
+
+    def collect(self) -> live_slots.Collection:
+        return live_slots.collect(self.plan.candidate_dir / "world200", self.save_directory,
+                                  require_baseline=True)
 
     def verify(self) -> None:
         plan = self.plan
@@ -166,6 +171,23 @@ def _environment(r: Request) -> tuple[dict, tuple[assets.Resource, ...]]:
             "resource_count": len(rows), "reservation_bytes": required}, rows
 
 
+def farewell(code: int, kept: live_slots.Collection) -> str:
+    """One sentence about the saves when a game has ended."""
+    text = "The game stopped with an error." if code & 0xFFFFFFFF >= 0x80000000 else "The game has ended."
+    count = len(kept.written) + len(kept.recovered)
+    if count:
+        text += f" {count} new {'save is' if count == 1 else 'saves are'} in the Resume list."
+    elif not kept.problems:
+        text += " There is no new save."
+    return text + (" One save could not be kept." if len(kept.problems) == 1 else
+                   " Some saves could not be kept." if kept.problems else "")
+
+
+def collect_earlier(candidates_root: Path, *, progress=lambda message: None) -> sessions.Sweep:
+    """Keep finished saves of earlier games that no launcher has collected yet."""
+    return sessions.collect(Path(candidates_root) / "world200", save_folder(), progress=progress)
+
+
 def inspect(r: Request) -> dict:
     return _environment(r)[0]
 
@@ -197,9 +219,11 @@ def _parent(r: Request, original: bytes, progress) -> bytes:
     return image
 
 
-def prepare(r: Request, *, progress=lambda message: None) -> Session:
+def prepare(r: Request, *, play: bool = False, progress=lambda message: None) -> Session:
     progress(f"Checking files for the 200 × 200 map, seed {r.seed}…")
     _, rows = _environment(r)
+    # The new game gets a copy of every slot. Bring those up to date first.
+    collect_earlier(r.candidates_root, progress=progress)
     original = (r.clash_dir / core.BASE_EXE_NAME).read_bytes()
     with package_resources.checking_1080_sources():
         parent = _parent(r, original, progress)
@@ -212,6 +236,7 @@ def prepare(r: Request, *, progress=lambda message: None) -> Session:
     publication.reserve(root, SESSION_SPACE + assets.required(rows, pool, r.clash_dir))
     root.mkdir(parents=True, exist_ok=True)
     session = Path(tempfile.mkdtemp(dir=root, prefix=f"seed-{r.seed}-"))
+    sessions.create(session, seed=r.seed, play=play)
     exe = publication.publish(session, image, metadata)
     run = exe.parent
     plan = SkirmishPlan(stage=STAGE, resolution=RESOLUTION, scaling_mode=r.scaling_mode,
@@ -236,4 +261,5 @@ def prepare(r: Request, *, progress=lambda message: None) -> Session:
     result = Session(plan, saves, metadata["candidate_sha256"], staged, files)
     progress("Verifying the skirmish image, private files and HD slots…")
     result.verify()
+    sessions.update(session, state="prepared")
     return result

@@ -742,10 +742,30 @@ class LauncherApp:
         finally:
             self._finish_action()
 
+    def collect_earlier(self) -> None:
+        """Keep the saves of games that ended while no launcher was watching."""
+        import large_world
+        root = Path(self.settings["candidates_root"])
+        if self._busy or not (root / "world200" / "sessions").is_dir():
+            return
+        self._busy = True
+        self._set_action_state()
+        try:
+            found = self._with_progress(lambda log: large_world.collect_earlier(root, progress=log))
+            if found.sentence():
+                self.status_label.configure(text=found.sentence())
+        except (ValueError, OSError) as exc:
+            self.log(f"Earlier 200 × 200 games were not checked. {exc}")
+        finally:
+            self._finish_action()
+
     def on_skirmish(self) -> None:
         if self._busy:
             return
         import large_world
+        self.collect_earlier()
+        if self._close_requested:
+            return
         selection = SkirmishDialog(self).show()
         if not selection:
             return
@@ -760,7 +780,7 @@ class LauncherApp:
                     "Game already running", "A Clash95 or CDB process is already running. Continue anyway?"):
                 return
             self.status_label.configure(text=f"Preparing 200 × 200 skirmish, seed {request.seed}…")
-            session = self._with_progress(lambda log: large_world.prepare(request, progress=log))
+            session = self._with_progress(lambda log: large_world.prepare(request, play=play, progress=log))
             self.log(f"World200 seed {request.seed}   SHA-256 {session.candidate_sha256}")
             self.log(str(session.plan.candidate_exe))
             if self._close_requested:
@@ -768,8 +788,9 @@ class LauncherApp:
             if not play:
                 self.status_label.configure(text=f"Prepared seed {request.seed}. No game was launched.")
                 return
+            session.started()
             process = core.launch_game(session.plan, confirmed=True)
-            self.status_label.configure(text=f"Playing seed {request.seed}. HD saves will finish on exit.")
+            self.status_label.configure(text=f"Playing seed {request.seed}. Your saves are kept when the game ends.")
             self.log(f"Playing 200 × 200 skirmish, PID {process.pid}.")
 
             def finish(log):
@@ -777,10 +798,13 @@ class LauncherApp:
                 log(f"Game exited with code {code}. Checking completed HD saves…")
                 return code, session.collect()
 
-            code, saves = self._with_progress(finish)
-            for path in saves:
-                self.log(f"Wrote HD save to {path}")
-            self.status_label.configure(text=f"Game exited with code {code}. Saved {len(saves)} HD slots.")
+            code, kept = self._with_progress(finish)
+            for line in kept.lines():
+                self.log(line)
+            text = large_world.farewell(code, kept)
+            self.status_label.configure(text=text)
+            if (kept.recovered or kept.problems) and not self._close_requested:
+                messagebox.showwarning("200 × 200 skirmish", "\n\n".join((text, *kept.lines())))
         except (ValueError, core.LauncherError, ImportError, OSError) as exc:
             self.log(f"ERROR: {exc}")
             if not self._close_requested:
@@ -927,6 +951,7 @@ def start_gui(initial_profile: str | None = None, *, initial_stage: str | None =
         app = LauncherApp(root, initial_profile=initial_profile, initial_stage=initial_stage,
                           initial_resolution=initial_resolution)
         root.protocol("WM_DELETE_WINDOW", app.on_close)
+        root.after(200, app.collect_earlier)
         root.mainloop()
     finally:
         settings_mod.release_lock()

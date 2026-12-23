@@ -36,6 +36,7 @@ class LauncherInteractionTests(unittest.TestCase):
         self.app.status_label = Mock()
         self.app.log = Mock()
         self.app._with_progress = lambda operation: operation(self.app.log)
+        self.app.collect_earlier = Mock()
         self.app.refresh_environment = Mock()
         self.app.refresh_display_plan = Mock()
         self.app.manifest = presets.load_manifest()
@@ -87,10 +88,15 @@ class LauncherInteractionTests(unittest.TestCase):
             self.confirm.return_value = True
             events = []
             self.launch.return_value.wait.side_effect = lambda: events.append('exit') or 0
-            prepare.return_value.collect.side_effect = lambda: events.append('save') or ()
+            prepare.return_value.started.side_effect = lambda: events.append('record')
+            kept = large_world.live_slots.Collection((Path('3.chdsav'),))
+            prepare.return_value.collect.side_effect = lambda: events.append('save') or kept
             self.app.on_skirmish()
             self.launch.assert_called_once_with(prepare.return_value.plan, confirmed=True)
-            self.assertEqual(events, ['exit', 'save'])
+            self.assertEqual(events, ['record', 'exit', 'save'])
+            self.assertIn('1 new save is in the Resume list', self.app.status_label.configure.call_args.kwargs['text'])
+            self.assertEqual([call.kwargs['play'] for call in prepare.call_args_list], [False, True])
+            self.assertEqual(self.app.collect_earlier.call_count, 4)
             self.assertFalse(self.app._busy)
             self.error.assert_not_called()
 

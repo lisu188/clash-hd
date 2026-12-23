@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
+from dataclasses import replace
 import io
 import json
+import os
 from pathlib import Path
+import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -22,7 +26,8 @@ import large_world as world
 import large_world_assets as assets
 import run
 import settings
-from src.world200 import persistence
+import skirmish_sessions as sessions
+from src.world200 import live_slots, persistence
 from tools.test_world200_persistence import synthetic_snapshot
 
 
@@ -124,15 +129,160 @@ class CommandLine(unittest.TestCase):
         sequence = []
         session = self.prepare.return_value
         self.launch.return_value.wait.side_effect = lambda: sequence.append("exit") or 23
-        session.collect.side_effect = lambda: sequence.append("collect") or (file,)
+        session.started.side_effect = lambda: sequence.append("record")
+        session.collect.side_effect = lambda: sequence.append("collect") or live_slots.Collection((file,))
         code, output = self.cli(["--resume-save", str(file), "--launch", "--yes-launch"])
-        self.assertEqual((code, sequence), (23, ["exit", "collect"]))
+        self.assertEqual((code, sequence), (23, ["record", "exit", "collect"]))
+        self.assertTrue(self.prepare.call_args.kwargs["play"])
         self.assertIn(str(file), output)
         self.launch.assert_called_once_with(session.plan, confirmed=True)
         request = self.prepare.call_args.args[0]
         self.assertEqual(request.snapshot.seed, item.seed)
         self.assertEqual(request.seed, item.seed)
         self.assertEqual(request.describe()["resume_slot"], 10)
+
+
+class EarlierGames(unittest.TestCase):
+    """Saves of games whose launcher was killed or whose computer lost power."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.item = synthetic_snapshot()
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+        self.output, self.saves = self.root / "out" / "world200", self.root / "profile" / "saves"
+        trusted = patch.object(sessions.publication, "checked_directory", side_effect=lambda path: path)
+        trusted.start()
+        self.addCleanup(trusted.stop)
+
+    def game(self, name, *, record=True, state="started", saves=None):
+        folder = self.output / "sessions" / f"seed-13-{name:_<8}"
+        run = folder / "0123456789ab"
+        run.mkdir(parents=True)
+        (run / world.candidate.FILENAME).write_bytes(b"synthetic program")
+        if record:
+            sessions.create(folder, seed=13, play=True)
+            sessions.update(folder, state=state)
+        live_slots.prepare_slots(run / "world200", saves or self.saves)
+        return run
+
+    def save(self, run, slot, seed, when):
+        item = replace(self.item, seed=seed)
+        for name, data in (("bin", live_slots._pack(item)), ("fac", item.fac), ("ok", item.label + b"W2OK")):
+            path = run / "world200" / f"{slot}.{name}"
+            path.write_bytes(data)
+            os.utime(path, (when, when))
+
+    def sweep(self):
+        return sessions.collect(self.output, self.saves)
+
+    def seeds(self):
+        return {path.name: persistence.load_save(path).seed for path in self.saves.glob("*.chdsav")}
+
+    def test_next_start_keeps_a_finished_save_once_with_its_own_date(self):
+        run = self.game("a")
+        self.save(run, 3, 5, 1_700_000_000)
+        found = self.sweep()
+        self.assertEqual(found.written, [self.saves / "3.chdsav"])
+        self.assertEqual(found.sentence(), "Kept 1 save from an earlier 200 × 200 game.")
+        self.assertEqual((self.saves / "3.chdsav").stat().st_mtime, 1_700_000_000)
+        self.assertTrue(live_slots.settled(run / "world200", self.saves))
+        self.assertEqual(self.sweep(), sessions.Sweep())
+        # The player removes the save on purpose. It must not come back.
+        (self.saves / "3.chdsav").unlink()
+        self.assertEqual(self.sweep(), sessions.Sweep())
+        self.assertEqual(self.seeds(), {})
+
+    def test_newest_save_gets_the_number_and_older_ones_stay_separate_once(self):
+        for name, seed, when in (("a", 20, 1_700_000_200), ("b", 30, 1_700_000_300), ("c", 10, 1_700_000_100)):
+            self.save(self.game(name), 3, seed, when)
+        found = self.sweep()
+        self.assertEqual((len(found.written), len(found.recovered), found.problems), (1, 2, []))
+        seeds = self.seeds()
+        self.assertEqual(seeds.pop("3.chdsav"), 30)
+        self.assertEqual(sorted(seeds.values()), [10, 20])
+        self.assertTrue(all(name.startswith("recovered-slot-3-") for name in seeds))
+        self.assertEqual(self.sweep(), sessions.Sweep())
+        self.assertEqual(len(self.seeds()), 3)
+
+    def test_a_newer_save_in_the_save_folder_is_never_replaced(self):
+        run = self.game("a")
+        self.save(run, 3, 5, 1_700_000_000)
+        persistence.save_atomic(self.saves / "3.chdsav", replace(self.item, seed=77))
+        self.assertEqual(len(self.sweep().recovered), 1)
+        self.assertEqual(self.seeds()["3.chdsav"], 77)
+        self.assertIn(5, self.seeds().values())
+
+    def test_running_game_and_living_launcher_keep_their_folders(self):
+        run = self.game("a")
+        self.save(run, 3, 5, 1_700_000_000)
+        with patch.object(sessions, "in_use", return_value=True):
+            self.assertEqual(self.sweep(), sessions.Sweep(running=1))
+        record = json.loads((run.parent / sessions.RECORD).read_text())
+        sessions._write(run.parent, {**record, "launcher_pid": os.getpid() + 1})
+        with patch.object(core, "same_process", return_value=True) as alive:
+            self.assertEqual(self.sweep(), sessions.Sweep(running=1))
+        alive.assert_called_once_with(os.getpid() + 1, record["launcher_started"])
+        self.assertEqual(self.seeds(), {})
+        with patch.object(core, "same_process", return_value=False):
+            self.assertEqual(len(self.sweep().written), 1)
+
+    @unittest.skipUnless(os.name == "nt", "A running program keeps its file on Windows")
+    def test_program_file_shows_that_the_game_runs(self):
+        program = self.root / world.candidate.FILENAME
+        shutil.copyfile(Path(os.environ["SystemRoot"]) / "System32" / "PING.EXE", program)
+        self.assertFalse(sessions.in_use(program))
+        process = subprocess.Popen([program, "-n", "30", "127.0.0.1"], stdout=subprocess.DEVNULL,
+                                   creationflags=subprocess.CREATE_NO_WINDOW)
+        try:
+            self.assertTrue(sessions.in_use(program))
+        finally:
+            process.kill()
+            process.wait()
+        self.assertFalse(sessions.in_use(program))
+        self.assertFalse(sessions.in_use(self.root / "missing.exe"))
+
+    def test_folders_of_older_launchers_count_but_foreign_ones_do_not(self):
+        older = self.game("a", record=False)
+        self.save(older, 1, 5, 1_700_000_000)
+        elsewhere = self.game("b", saves=self.root / "other profile")
+        self.save(elsewhere, 2, 6, 1_700_000_000)
+        broken = self.game("c")
+        self.save(broken, 4, 7, 1_700_000_000)
+        (broken / "world200" / ".world200.session").write_bytes(b"synthetic")
+        stranger = self.game("d")
+        self.save(stranger, 5, 8, 1_700_000_000)
+        stranger.parent.rename(self.output / "sessions" / "my copy")
+        self.assertEqual(self.sweep(), sessions.Sweep(written=[self.saves / "1.chdsav"]))
+        self.assertFalse((self.root / "other profile" / "2.chdsav").exists())
+
+    def test_interrupted_and_damaged_saves_stay_where_they_are(self):
+        run = self.game("a")
+        for slot in (1, 2, 3):
+            self.save(run, slot, slot, 1_700_000_000)
+        (run / "world200" / "1.ok").write_bytes(b"")
+        (run / "world200" / "2.bin").write_bytes(b"synthetic")
+        found = self.sweep()
+        self.assertEqual((self.seeds(), len(found.problems)), ({"3.chdsav": 3}, 1))
+        self.assertIn("could not be kept", found.sentence())
+        self.assertFalse(live_slots.settled(run / "world200", self.saves))
+        self.assertTrue((run / "world200" / "1.bin").exists())
+
+    def test_record_belongs_to_exactly_one_folder(self):
+        run = self.game("a")
+        folder = run.parent
+        self.assertEqual(sessions.read(folder)["state"], "started")
+        copy = folder.with_name("seed-13-copied__")
+        shutil.copytree(folder, copy)
+        self.assertIsNone(sessions.read(copy))
+        for text in ("[]", "{}", "x", json.dumps({**sessions.read(folder), "seed": "13"})):
+            (folder / sessions.RECORD).write_text(text)
+            self.assertIsNone(sessions.read(folder))
+            with self.assertRaisesRegex(ValueError, "record"):
+                sessions.update(folder, state="started")
 
 
 class PrivateResources(unittest.TestCase):

@@ -356,18 +356,20 @@ def _skirmish(args: argparse.Namespace) -> int:
         return 0
     if not (args.prepare or args.launch):
         raise core.LauncherError("Choose how to prepare or inspect the 200x200 map.")
-    session = large_world.prepare(request, progress=lambda message: print(message, file=sys.stderr, flush=True))
+    session = large_world.prepare(request, play=args.launch,
+                                  progress=lambda message: print(message, file=sys.stderr, flush=True))
     if args.prepare:
         payload.update(prepared=True, runtime_deployed=True, candidate=session.plan.to_dict(),
                        candidate_sha256=session.candidate_sha256, staged_slots=session.staged_slots)
         print(json.dumps(payload, indent=2))
         return 0
+    session.started()
     process = core.launch_game(session.plan, confirmed=True)
     print(f"Playing seed {request.seed} (PID {process.pid}). Leave this launcher running to collect HD saves.",
           flush=True)
     code = process.wait()
-    for path in session.collect():
-        print(f"HD save written to {path}")
+    for line in session.collect().lines():
+        print(line)
     return code
 
 
