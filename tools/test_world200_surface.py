@@ -55,6 +55,23 @@ class TestWorld200Surface(unittest.TestCase):
             with self.assertRaises(ValueError):
                 surface.observations(log.replace(name+" player=0", name+" player=1", 1), False, 1, autoplay=True)
 
+    def test_treasure_window_closes_only_in_a_delegated_human_turn(self):
+        run = Path("C:/private/duel")
+        self.assertIn("W200_TREASURE_ACK", surface.commands(run, {}, turns=1, autoplay=True).decode("ascii"))
+        self.assertNotIn("TREASURE", surface.commands(run, {}, turns=1).decode("ascii"))
+        end, window = "W200_END_TURN player=0 day=1", "W200_TREASURE_ACK player=0 day=1"
+        call, back = (f"W200_DELEGATE_{name} player=0 day=1" for name in ("CALL", "RETURN"))
+        log = synthetic(turns=1).replace(end, "\n".join((call, window, window, back, end)))
+        route = surface.observations(log, False, 1, autoplay=True)
+        self.assertEqual((len(route["treasures"]), route["delegated_turns"]), (2, 1))
+        for wrong in (log.replace(window, window.replace("player=0", "player=1"), 1),
+                      log.replace(window, window.replace("day=1", "day=2"), 1),
+                      synthetic(turns=1).replace(end, "\n".join((call, back, window, end)))):
+            with self.assertRaisesRegex(ValueError, "Unexpected treasure window"):
+                surface.observations(wrong, False, 1, autoplay=True)
+        with self.assertRaises(ValueError):
+            surface.observations(log, False, 1)
+
     def test_low_morale_notice_requires_the_native_caller_and_day_rollover(self):
         notice = "W200_NOTICE_ACK caller=00011748 player=0 day=2"
         log = synthetic(turns=1).replace("W200_NEXT player=0", notice + "\nW200_NEXT player=0")
