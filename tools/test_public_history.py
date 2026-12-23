@@ -101,6 +101,97 @@ class HistoryChecks(unittest.TestCase):
             history.check(self.root)
         self.assertEqual(history.check(self.root, allow_shallow=True)[1], set())
 
+    @staticmethod
+    def gallery():
+        return history.gallery.render(
+            "# Clash95 HD\n\n<!-- hd-cover:start -->\n<!-- hd-cover:end -->\n\n"
+            "## In the game\n\n<!-- hd-gallery:start -->\n<!-- hd-gallery:end -->\n"
+        )
+
+    def test_only_the_two_readme_sections_are_allowed(self):
+        page = self.root / "README.md"
+        page.write_text(self.gallery(), encoding="utf-8")
+        self.git("add", "README.md")
+        self.assertEqual(self.violations(), "")
+        self.git("write-tree")
+        self.assertEqual(self.violations(), "")
+        self.commit()
+        self.assertEqual(self.violations(), "")
+        page.write_text("# Updated instructions\n", encoding="utf-8")
+        self.commit()
+        self.assertEqual(self.violations(), "")
+        self.git("tag", "-a", "preview", "-m", history.gallery.PREVIEW + history.gallery.VIEWS[0][2])
+        self.assertIn(history.EXTERNAL, self.violations())
+
+    def test_copied_readme_does_not_authorize_another_path(self):
+        data = self.gallery().encode()
+        (self.root / "README.md").write_bytes(data)
+        self.commit()
+        (self.root / "copy.md").write_bytes(data)
+        self.git("add", "copy.md")
+        self.assertIn("outside the root README", self.violations())
+        self.commit()
+        (self.root / "copy.md").unlink()
+        self.commit()
+        self.assertIn("outside the root README", self.violations())
+
+    def test_nested_alias_of_a_whole_approved_tree_is_blocked(self):
+        (self.root / "README.md").write_text(self.gallery(), encoding="utf-8")
+        self.commit()
+        self.git("read-tree", "--prefix=nested/", "HEAD")
+        self.git("commit", "-m", "Nested root")
+        self.assertIn("outside the root README", self.violations())
+
+    def test_links_outside_the_gallery_and_unapproved_destinations_stay_blocked(self):
+        page = self.gallery()
+        url = history.gallery.PREVIEW + history.gallery.VIEWS[0][2]
+        raw = page.encode()
+        self.assertIn(history.EXTERNAL, history.inspect_blob(io.BytesIO(raw), len(raw)))
+        for broken in (page + url, page + "\n" + url + "?v=1", page.replace(url, url + "/extra"),
+                       page.replace(url, url + "#fragment"), page.replace(url, url.upper(), 1),
+                       page.replace(url, history.gallery.PREVIEW + "other.png"),
+                       page.replace(url, history.gallery.PREVIEW + next(iter(history.gallery.ARCHIVE))),
+                       page.replace("<!-- hd-cover:start -->", ""), page + page,
+                       page + "\nhttps://github.com/" + "user-attachments/assets/other"):
+            with self.subTest(end=broken[-28:]):
+                clean = history.gallery.review_copy(broken.encode())
+                self.assertIn(history.EXTERNAL, history.inspect_blob(io.BytesIO(clean), len(clean)))
+        (self.root / "README.md").write_text(page + url, encoding="utf-8")
+        self.commit()
+        self.assertIn(history.EXTERNAL, self.violations())
+
+    def test_unrelated_data_is_scanned_after_the_approved_images(self):
+        raw = self.gallery().encode()
+        page = self.root / "README.md"
+        page.write_bytes(raw + b"iVBORw0KGgo" + b"z" * 100)
+        self.commit()
+        self.assertIn("possible encoded PE or PNG", self.violations())
+
+    def test_exact_gallery_requires_a_real_root_entry(self):
+        self.git("hash-object", "-w", "--stdin", data=self.gallery().encode())
+        self.assertIn("outside the root README", self.violations())
+
+    def test_receipts_and_readme_refresh(self):
+        gallery = history.gallery
+        self.assertEqual((gallery.RELEASE_ID, len(gallery.VIEWS), len(gallery.APPROVED)), (489974355, 7, 11))
+        self.assertEqual(len(set(gallery.APPROVED.values())), 11)
+        for name, digest in gallery.APPROVED.items():
+            self.assertRegex(name, r"^[a-z][a-z0-9-]+-[0-9a-f]{8}\.png$")
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+        title, alt, name, sha = gallery.VIEWS[0]
+        with self.assertRaises(ValueError):
+            gallery.panel((title, alt, name, "0" * 64))
+        with self.assertRaises(ValueError):
+            gallery.panel((title, alt, "../" + name, sha))
+        expected = self.gallery().replace("\n", "\r\n").encode()
+        page = self.root / "README.md"
+        page.write_bytes(expected.replace(name.encode(), b"removed.png"))
+        self.assertEqual(gallery.update(page, check=False), 0)
+        self.assertEqual(page.read_bytes(), expected)
+        self.assertEqual(gallery.update(page, check=True), 0)
+        with self.assertRaises(ValueError):
+            gallery.render("<!-- hd-cover:start -->")
+
 
 class StreamTests(unittest.TestCase):
     def test_index_path_components_and_conflicts(self):

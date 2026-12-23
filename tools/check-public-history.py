@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import codecs
 from collections import Counter
+import io
 import os
 from pathlib import Path
 import re
@@ -12,6 +13,13 @@ import subprocess
 import sys
 from typing import BinaryIO
 
+
+if __package__:
+    from . import update_readme_screenshots as gallery
+elif str(Path(__file__).resolve().parent) in sys.path:
+    import update_readme_screenshots as gallery
+else:
+    from tools import update_readme_screenshots as gallery
 
 ROOT = Path(__file__).resolve().parents[1]
 SUFFIXES = tuple("." + ext for ext in """
@@ -29,6 +37,7 @@ ENCODED = re.compile(r"(?:TVq[A-Za-z0-9+/]|TVp[A-Za-z0-9+/]|iVBORw0KGgo)[A-Za-z0
 BLOCKED_TEXT = ("/releases/download/" + "hd-1080p-preview-images/",
                 "github.com/" + "user-attachments/assets/",
                 "repository: lisu188/" + "clash-assets", "git lfs pull --include='runtime/" + "gog-32003")
+EXTERNAL = "external game dependency or capture link"
 CHUNK = 65536
 
 
@@ -54,7 +63,7 @@ def inspect_blob(reader: BinaryIO, size: int) -> str | None:
         if first and folded.startswith(POINTERS):
             problem = "Git LFS pointer"
         elif any(marker in folded for marker in BLOCKED_TEXT):
-            problem = "external game dependency or capture link"
+            problem = EXTERNAL
         elif ENCODED.search(text):
             problem = "possible encoded PE or PNG"
         first, tail = False, text[-128:]
@@ -73,7 +82,31 @@ def inspect_entry(mode: bytes, name: str, problems: set[str]) -> None:
         problems.add(f"restricted file {name!r}")
 
 
-def inspect_index(entries: bytes, needed: set[bytes], problems: set[str]) -> None:
+class PreviewPaths:
+    """Track every name, including aliases of an entire root tree."""
+
+    def __init__(self) -> None:
+        self.parents: dict[bytes, set[bytes]] = {}
+        self.other: set[bytes] = set()
+        self.nested: set[bytes] = set()
+
+    def record(self, mode: bytes, raw: bytes, oid: bytes, parent: bytes = b"") -> None:
+        if mode == b"40000":
+            self.nested.add(oid)
+        elif mode == b"100644" and raw == b"README.md":
+            self.parents.setdefault(oid, set()).add(parent)
+        else:
+            self.other.add(oid)
+
+    def root_readme_only(self, oid: bytes, roots: set[bytes]) -> bool:
+        # The index has full paths and uses the empty parent marker.
+        parents = self.parents.get(oid, set())
+        return (bool(parents) and oid not in self.other and parents.isdisjoint(self.nested)
+                and any(not parent or parent in roots for parent in parents))
+
+
+def inspect_index(entries: bytes, needed: set[bytes], problems: set[str],
+                  paths: PreviewPaths | None = None) -> None:
     for entry in entries.split(b"\0"):
         if not entry:
             continue
@@ -82,6 +115,8 @@ def inspect_index(entries: bytes, needed: set[bytes], problems: set[str]) -> Non
         if stage != b"0":
             raise ValueError("Unmerged index entries need review")
         needed.add(oid)
+        if paths is not None:
+            paths.record(mode, raw, oid)
         parts = raw.decode("utf-8").casefold().split("/")
         for i, folder in enumerate(parts[:-1]):
             inspect_entry(b"40000", folder, problems)
@@ -91,7 +126,7 @@ def inspect_index(entries: bytes, needed: set[bytes], problems: set[str]) -> Non
 
 
 def inspect_tree(data: bytes, hash_size: int, cloud_trees: set[bytes],
-                 fixture_parents: set[bytes], oid: bytes, problems: set[str]) -> None:
+                 fixture_parents: set[bytes], oid: bytes, problems: set[str], paths: PreviewPaths) -> None:
     # Each entry appears even when another name or an earlier commit uses
     # the same blob. The single name chosen by rev-list --objects can miss it.
     start = 0
@@ -104,6 +139,7 @@ def inspect_tree(data: bytes, hash_size: int, cloud_trees: set[bytes],
         start = end + 1 + hash_size
         name = raw.decode("utf-8").casefold()
         inspect_entry(mode, name, problems)
+        paths.record(mode, raw, child.hex().encode("ascii"), oid)
         if mode == b"40000":
             if name == "cloud":
                 cloud_trees.add(child.hex().encode("ascii"))
@@ -126,8 +162,10 @@ def check(root: Path, *, allow_shallow: bool = False) -> tuple[Counter, set[str]
     read("fsck", "--full", "--strict", "--no-reflogs", "--no-dangling")
     needed = set(read("rev-list", "--objects", "--no-object-names", "--all", "HEAD").splitlines())
     problems: set[str] = set()
+    paths = PreviewPaths()
+    review: set[bytes] = set()
     if read("rev-parse", "--is-bare-repository").strip() == b"false":
-        inspect_index(read("ls-files", "--stage", "--full-name", "-z"), needed, problems)
+        inspect_index(read("ls-files", "--stage", "--full-name", "-z"), needed, problems, paths)
     counts: Counter = Counter()
     cloud_trees: set[bytes] = set()
     fixture_parents: set[bytes] = set()
@@ -143,13 +181,15 @@ def check(root: Path, *, allow_shallow: bool = False) -> tuple[Counter, set[str]
             counts[kind.decode("ascii")] += 1
             if kind in (b"blob", b"commit", b"tag"):
                 problem = inspect_blob(proc.stdout, int(raw_size))
-                if problem:
+                if kind == b"blob" and problem == EXTERNAL and int(raw_size) <= CHUNK:
+                    review.add(oid)
+                elif problem:
                     problems.add(f"{kind.decode()} {oid[:12].decode()} contains {problem}")
             elif kind == b"tree":
                 data = proc.stdout.read(int(raw_size))
                 if len(data) != int(raw_size):
                     raise OSError("Truncated Git tree")
-                inspect_tree(data, hash_size, cloud_trees, fixture_parents, oid, problems)
+                inspect_tree(data, hash_size, cloud_trees, fixture_parents, oid, problems, paths)
             else:
                 raise ValueError("Unsupported Git object")
             if proc.stdout.read(1) != b"\n":
@@ -160,6 +200,17 @@ def check(root: Path, *, allow_shallow: bool = False) -> tuple[Counter, set[str]
         raise ValueError("Incomplete local object inventory")
     if cloud_trees.intersection(fixture_parents):
         problems.add("restricted directory 'cloud/fixtures'")
+    if review:
+        roots = set(read("log", "--all", "--format=%T").splitlines())
+        for oid in review:
+            # Git can encounter a blob before its tree. Only decide once all
+            # paths are known. Rescan the full text outside the seven panels.
+            problem = "preview link outside the root README or unreferenced blob"
+            if paths.root_readme_only(oid, roots):
+                data = gallery.review_copy(read("cat-file", "blob", oid.decode("ascii")))
+                problem = inspect_blob(io.BytesIO(data), len(data))
+            if problem:
+                problems.add(f"blob {oid[:12].decode()} contains {problem}")
     return counts, problems
 
 
