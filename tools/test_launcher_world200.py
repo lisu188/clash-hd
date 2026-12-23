@@ -550,6 +550,10 @@ class PrivateResources(unittest.TestCase):
                     self.assertEqual(cached.read_bytes(), b"changed")
                     self.assertTrue(cached.stat().st_mode & stat.S_IWRITE)
 
+    def test_a_newer_layout_shows_its_number_in_the_list(self):
+        self.assertEqual(world._layout("world200_generator_v2"), "2 (older)")
+        self.assertEqual(world._layout("world200_generator_v9"), "9")
+
     def test_one_preparation_reads_an_unchanged_archive_once(self):
         checked = {}
         with patch.object(assets, "measure", wraps=assets.measure) as measure:

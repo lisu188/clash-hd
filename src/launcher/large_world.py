@@ -31,6 +31,11 @@ WARNING = ("Experimental 200 × 200 skirmish at 1920 × 1080. "
 
 
 LAYOUTS = {generator.GENERATOR_REVISION: "2 (older)", landscape.REVISION: "3"}
+
+
+def _layout(revision: str) -> str:
+    """The number of a map layout. One without an entry above shows its plain number."""
+    return LAYOUTS.get(revision) or revision.rpartition("_v")[2]
 # Day counter of the native game state, in front of the current player's flags.
 _DAY = 0x222F6
 
@@ -93,7 +98,7 @@ def saved_game(path: Path) -> SavedGame:
     label = item.label.split(b"\0")[0].decode("cp1250", "replace")
     name = "".join(char if char.isprintable() else " " for char in label).strip()
     day, = struct.unpack_from("<H", item.native_state, _DAY)
-    return SavedGame(path, name or path.name, saved, day, item.seed, LAYOUTS[item.generator_revision])
+    return SavedGame(path, name or path.name, saved, day, item.seed, _layout(item.generator_revision))
 
 
 def saved_games() -> tuple[SavedGame, ...]:
