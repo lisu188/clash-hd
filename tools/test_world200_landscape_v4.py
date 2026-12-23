@@ -44,7 +44,7 @@ def digest(world):
 def march(costs, start, goal):
     """Cheapest way between two castles in movement points and in steps.
 
-    A diagonal step costs one and a half times the entered cell, as in the game.
+    A diagonal step costs 23/16 of the entered cell, rounded down, as in the game.
     """
     def ring(place):
         return [y * SIDE + x for y in range(place[0]-1, place[0]+3) for x in range(place[1]-1, place[1]+3)
@@ -58,13 +58,13 @@ def march(costs, start, goal):
         if spent > best[i]:
             continue
         if i in goals:
-            return spent / 2, steps
+            return spent, steps
         y, x = divmod(i, SIDE)
         for ny in range(max(0, y-1), min(SIDE, y+2)):
             for nx in range(max(0, x-1), min(SIDE, x+2)):
                 k = ny * SIDE + nx
                 if costs[k] and k != i:
-                    total = spent + costs[k] * (3 if ny != y and nx != x else 2)
+                    total = spent + (costs[k] * 23 >> 4 if ny != y and nx != x else costs[k])
                     if total < best.get(k, 1 << 30):
                         best[k] = total
                         heappush(heap, (total, steps+1, k))
