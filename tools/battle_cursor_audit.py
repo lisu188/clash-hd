@@ -39,6 +39,12 @@ def castle_cursor(shape, reference, palette):
 
 def find_cursor(surface, artwork):
     """Verify every opaque source index at the unique complete cursor location."""
+    if len(surface) != WIDTH * HEIGHT or not artwork:
+        raise ValueError("expected a full 1080p surface and a nonempty cursor")
+    # The battle sword is 30x29. The ordinary magnifier occupies 29x27.
+    # A match at the right edge must not wrap its last column into the next row.
+    right = max(x for x, _ in artwork)
+    bottom = max(y for _, y in artwork)
     runs = []
     for (x, y), _ in artwork.items():
         if (x - 1, y) in artwork:
@@ -52,7 +58,7 @@ def find_cursor(surface, artwork):
     at = surface.find(signature)
     while at >= 0:
         x, y = at % WIDTH - left, at // WIDTH - top
-        if 0 <= x <= WIDTH - 29 and 0 <= y <= HEIGHT - 27:
+        if 0 <= x < WIDTH - right and 0 <= y < HEIGHT - bottom:
             pixels = {(y + dy) * WIDTH + x + dx: color for (dx, dy), color in artwork.items()}
             if all(surface[i] == color for i, color in pixels.items()):
                 matches.append(((x, y), pixels))
