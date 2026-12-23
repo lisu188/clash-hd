@@ -54,6 +54,35 @@ class FogTests(unittest.TestCase):
         self.assertEqual(result['leaks'], [])
         self.assertEqual(result['minimap_mismatches'], 1)
 
+    def test_bare_map_checks_the_entire_minimap_corner_and_pointer_area(self):
+        image = Image.new('RGB', (1920, 1080))
+        image.paste('gold', (1696, 1000, 1888, 1064))
+        result, checked = fog.audit_bare_map(self.save, image, (36, 24))
+        self.assertTrue(result['passed'], result)
+        self.assertNotIn('minimap_mismatches', result)
+        self.assertEqual(checked, set())
+        self.assertEqual(result['dark_checked'], 29 * 16 - 3)
+        for pixel in ((400, 400), (1887, 16)):
+            image.putpixel(pixel, (1, 0, 0))
+        result, _ = fog.audit_bare_map(self.save, image, (36, 24))
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['leaks'], [(64, 24), (41, 30)])
+
+    def test_original_ai_banner_and_live_camera(self):
+        image = Image.new('RGB', (640, 480))
+        image.paste('gold', (416, 400, 608, 464))
+        image.paste('green', (32, 16, 96, 144))
+        result, checked = fog.audit_bare_map(self.save, image, (17, 7))
+        self.assertTrue(result['passed'], result)
+        self.assertEqual(checked, {(17, 7), (17, 8)})
+        self.assertEqual(result['dark_checked'] + result['boundary_skipped'], 9 * 7 - 5)
+        self.assertFalse(fog.audit_bare_map(self.save, image, (15, 7))[0]['passed'])
+        for camera in ((-1, 0), (92, 0), (0, 94)):
+            with self.assertRaises(ValueError):
+                fog.audit_bare_map(self.save, image, camera)
+        with self.assertRaises(ValueError):
+            fog.audit_bare_map(self.save, Image.new('RGB', (800, 600)), (0, 0))
+
     def test_unsupported_save_camera_pointer_and_resolution_rejected(self):
         with self.assertRaises(ValueError):
             fog.explored(self.save[:-1])
