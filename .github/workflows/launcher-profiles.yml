@@ -3,7 +3,9 @@ on:
   pull_request:
     paths:
       - 'src/launcher/**'
+      - 'src/world200/**'
       - 'tools/test_launcher*.py'
+      - 'tools/test_world200_*.py'
       - 'tools/launcher_policy_guard.py'
       - 'tools/build_framed_candidate.py'
       - '.github/workflows/launcher-profiles.yml'
@@ -11,7 +13,9 @@ on:
     branches: [main]
     paths:
       - 'src/launcher/**'
+      - 'src/world200/**'
       - 'tools/test_launcher*.py'
+      - 'tools/test_world200_*.py'
       - 'tools/launcher_policy_guard.py'
       - 'tools/build_framed_candidate.py'
       - '.github/workflows/launcher-profiles.yml'
@@ -53,5 +57,11 @@ jobs:
               print(f'Running {suite}', flush=True)
               subprocess.run([sys.executable, str(suite)], check=True, timeout=120)
           PY
+      - name: 200x200 saves, sessions and maps that the launcher reads and writes
+        run: |
+          for suite in live_slots persistence session scenario generator landscape_v4; do
+            echo "Running $suite"
+            python tools/test_world200_$suite.py
+          done
       - name: Preserve the existing user-initiated launch policy
         run: python tools/launcher_policy_guard.py --require-pass

@@ -540,6 +540,20 @@ class LiveSlotTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed between reads"):
                 slots.read_slot(self.directory, 3)
 
+    def test_reads_a_save_although_windows_reports_two_kinds_of_ctime(self):
+        # From Python 3.12 on, lstat reports the time of creation as st_ctime on
+        # Windows and fstat the time of the last change. Emulate both everywhere.
+        self.stage()
+        lstat, fstat = Path.lstat, os.fstat
+
+        def view(info, later):
+            fields = {name: getattr(info, name) for name in dir(info) if name.startswith("st_")}
+            return SimpleNamespace(**{**fields, "st_ctime_ns": 5 + later, "st_birthtime_ns": 5})
+
+        with patch.object(Path, "lstat", lambda path: view(lstat(path), 0)), \
+                patch.object(slots.os, "fstat", lambda handle: view(fstat(handle), 9)):
+            self.assertEqual(slots.read_slot(self.directory, 3).label, self.legacy.label)
+
     def test_linked_directory_is_rejected_before_staging_or_publishing(self):
         self.saves.mkdir()
         alias = self.saves.parent / "alias"

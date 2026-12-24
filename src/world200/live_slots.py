@@ -192,7 +192,11 @@ def _directory(directory: Path, *, create: bool = False) -> Path:
 def _identity(info: os.stat_result) -> tuple:
     if not _plain(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
         raise ValueError("World200 slots require ordinary single-link files")
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    # From Python 3.12 on, st_ctime means two things on Windows: lstat gives the time of
+    # creation, fstat the time of the last change. Both agree about the time of birth.
+    born = getattr(info, "st_birthtime_ns", None)
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+            info.st_ctime_ns if born is None else born)
 
 
 def _reserve(directory: Path, size: int) -> None:
