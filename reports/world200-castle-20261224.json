@@ -42,6 +42,38 @@
       "resume_slot": 10,
       "edits": 762,
       "replay_verified": true
+    },
+    "653233a6a671": {
+      "sha256": "653233a6a67191c241ed6df92d2d4eda4fa0e9e67ddf06b9dc968b0f2af6b105",
+      "bytes": 4117504,
+      "seed": 4242,
+      "resume_slot": null,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "b4bb1f16d250": {
+      "sha256": "b4bb1f16d2504ff4295687cf5c2bbbdde94016a6e0127aedf79d2ad06ef99232",
+      "bytes": 4117504,
+      "seed": 4242,
+      "resume_slot": 10,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "2512c33a1bb5": {
+      "sha256": "2512c33a1bb5cadf4ffdf8addfda7e4eea9762755a47564487e8f4e87f9d9d6e",
+      "bytes": 4117504,
+      "seed": 777,
+      "resume_slot": null,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "c58481a610b4": {
+      "sha256": "c58481a610b46ab770efa1cee2a59a35f721da25860a76bb5afc100e9c6e962b",
+      "bytes": 4117504,
+      "seed": 777,
+      "resume_slot": 10,
+      "edits": 762,
+      "replay_verified": true
     }
   },
   "runs": [
@@ -606,6 +638,308 @@
         "scroll_text_language": "en",
         "scroll_named_this_outcome": true
       }
+    },
+    {
+      "run": "653233a6a671/save25a",
+      "options": "--turns 25 --save-slot 7 --autoplay",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 26,
+      "cameras": [
+        [
+          72,
+          51
+        ],
+        [
+          70,
+          58
+        ],
+        [
+          70,
+          57
+        ],
+        [
+          70,
+          63
+        ],
+        [
+          70,
+          69
+        ],
+        [
+          69,
+          75
+        ],
+        [
+          66,
+          80
+        ],
+        [
+          68,
+          85
+        ],
+        [
+          71,
+          89
+        ],
+        [
+          76,
+          92
+        ],
+        [
+          81,
+          95
+        ],
+        [
+          77,
+          89
+        ]
+      ],
+      "computer_turns": 25,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "fa6c0ac92f044fbcc6cdf1465ffcd6a2e96547006d401e1c56662bec912f1b10",
+      "command_sha256": "876a7abfee50def6b005c2bb0e595eab5a7ec123fcc9a5f1443f8056382fd9af",
+      "receipt_sha256": "2a8ab8bb0cc84326b69660cd9b4442c759e458fc9319fcb1a44fe66476cfb0a0",
+      "saved_sha256": "00e19f25b0efd0473da54799e06401d6a35ba677d42d14d7a0ac3ce8dfcf97d2"
+    },
+    {
+      "run": "b4bb1f16d250/save25b",
+      "options": "--until-conquest --autoplay --resume-save <653233a6a671/save25a/7.chdsav>",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 26,
+      "last_day": 61,
+      "cameras": [
+        [
+          77,
+          89
+        ],
+        [
+          81,
+          94
+        ],
+        [
+          75,
+          109
+        ],
+        [
+          75,
+          116
+        ],
+        [
+          74,
+          124
+        ],
+        [
+          88,
+          122
+        ],
+        [
+          101,
+          129
+        ],
+        [
+          115,
+          134
+        ],
+        [
+          121,
+          143
+        ],
+        [
+          125,
+          150
+        ],
+        [
+          133,
+          157
+        ],
+        [
+          138,
+          164
+        ]
+      ],
+      "computer_turns": 35,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "b883d9070e08c3d53b7a720f87cca0b6bbf7faab44df68399340b9996b5e4b9a",
+      "command_sha256": "53c5177d397a2c826f6fd15701bb09a187d74a6c8828c65c97812333670d3fdb",
+      "receipt_sha256": "47064e608a697c14401d46ab3a319eda044dceb4bbdc172937503b4574dcfa57",
+      "end": {
+        "outcome": "DEFEAT",
+        "day": 61,
+        "delegated_turns": 36,
+        "automatic_battles": 3,
+        "treasures": 0,
+        "scroll_text_language": "en",
+        "scroll_named_this_outcome": true
+      },
+      "resumed_sha256": "00e19f25b0efd0473da54799e06401d6a35ba677d42d14d7a0ac3ce8dfcf97d2"
+    },
+    {
+      "run": "2512c33a1bb5/save25a",
+      "options": "--turns 25 --save-slot 7 --autoplay",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 26,
+      "cameras": [
+        [
+          68,
+          51
+        ],
+        [
+          73,
+          58
+        ],
+        [
+          73,
+          53
+        ],
+        [
+          75,
+          60
+        ],
+        [
+          79,
+          64
+        ],
+        [
+          79,
+          70
+        ],
+        [
+          93,
+          62
+        ],
+        [
+          51,
+          58
+        ],
+        [
+          57,
+          58
+        ],
+        [
+          63,
+          56
+        ],
+        [
+          56,
+          66
+        ],
+        [
+          54,
+          62
+        ]
+      ],
+      "computer_turns": 25,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "611c5d8f0f2c4e6f9634aaa468c19067947e74447ef8a37f4ea80a5b8770472d",
+      "command_sha256": "37cc563ccdfc8fffb974b9b7ae341bbfd54fe5a9c1f4fa9a713caf90c730d9f6",
+      "receipt_sha256": "567661d4be5cdfd656e6b6ee7ed22fd0e4d2baac2022f2cb6ee1a884dc8517dc",
+      "saved_sha256": "35cc5b84a4d5820c4e4773604a9d91292c18bd7fdc64d465ebe3f733f6fd94ea"
+    },
+    {
+      "run": "c58481a610b4/save25b",
+      "options": "--until-conquest --autoplay --resume-save <2512c33a1bb5/save25a/7.chdsav>",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 26,
+      "last_day": 52,
+      "cameras": [
+        [
+          74,
+          54
+        ],
+        [
+          89,
+          59
+        ],
+        [
+          89,
+          62
+        ],
+        [
+          76,
+          59
+        ],
+        [
+          82,
+          59
+        ],
+        [
+          0,
+          36
+        ],
+        [
+          82,
+          62
+        ],
+        [
+          68,
+          62
+        ],
+        [
+          54,
+          57
+        ],
+        [
+          40,
+          52
+        ]
+      ],
+      "computer_turns": 26,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "4c3b81c4213e3fcaced6a2077985fdb3044488bc2b5ca8a96def98d80d175ea4",
+      "command_sha256": "3658564aada8acbeb109790a88691f2e98daa0a5e1fad836719d4fdef2c67c47",
+      "receipt_sha256": "64dff5ce9e1decc312754b904038ebd0df25cd08e12a81f5a586e4f377d57cd5",
+      "end": {
+        "outcome": "DEFEAT",
+        "day": 52,
+        "delegated_turns": 27,
+        "automatic_battles": 3,
+        "treasures": 0,
+        "scroll_text_language": "en",
+        "scroll_named_this_outcome": true
+      },
+      "resumed_sha256": "35cc5b84a4d5820c4e4773604a9d91292c18bd7fdc64d465ebe3f733f6fd94ea"
     }
   ],
   "south_end": {
@@ -655,7 +989,7 @@
     "Software surfaces of a non-presenting proxy. No visible window.",
     "The primary includes the software cursor and, while an order is previewed, its footer.",
     "No generated world starts with a Keep. The home castle borrowed the building kind for the visit.",
-    "In the game that ran to the end the game's own computer player gave the orders of both sides.",
+    "In the games that ran to the end the game's own computer player gave the orders of both sides.",
     "The south end and the endings were played without a debugger, with a stand-in dinput.dll. The state that ends a game was written into its memory, except for the surrender."
   ],
   "physical_input_verified": false,

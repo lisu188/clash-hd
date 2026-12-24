@@ -135,6 +135,10 @@ layout v4.
 | `95960a7d284a/home02` | 13, `--return-home --turns 3 --save-slot 5` with `308d33971852/scout01/3.chdsav` | Opened a save of recipe v5 and layout v3. The order from (113,104) back to (43,32) went on for three days. |
 | `95960a7d284a/battle01` | 13, `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save of recipe v1 and layout v2. The human side retreated from the field battle and the map came back. |
 | `fc4bbbaa3117/castle11-end` | 7, `--until-conquest --autoplay` | A whole game. It ended in a defeat on day 45, and the scroll said so. |
+| `653233a6a671/save25a` | 4242, `--turns 25 --save-slot 7 --autoplay` | Twenty-five days of another game, saved on day 26. |
+| `b4bb1f16d250/save25b` | 4242, `--until-conquest --autoplay` with that save | The game went on after the reload. It ended in a defeat on day 61, and the scroll said so. |
+| `2512c33a1bb5/save25a` | 777, `--turns 25 --save-slot 7 --autoplay` | Twenty-five days, saved on day 26. |
+| `c58481a610b4/save25b` | 777, `--until-conquest --autoplay` with that save | Ended in a defeat on day 52, and the scroll said so. |
 
 The [run record](../../reports/world200-castle-20261224.json) lists the digests
 and the pixel counts. All map back surfaces match the frame bands, the footer and the
