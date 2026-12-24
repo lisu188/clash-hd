@@ -668,6 +668,7 @@
 /src/world200/native_audit.py text eol=lf
 /src/world200/native_costs.py text eol=lf
 /src/world200/native_draw.py text eol=lf
+/src/world200/native_end.py text eol=lf
 /src/world200/native_memory.py text eol=lf
 /src/world200/native_neighbors.py text eol=lf
 /src/world200/native_planes.py text eol=lf

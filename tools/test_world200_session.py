@@ -42,13 +42,13 @@ class SessionContract(unittest.TestCase):
         base = synthetic(turns=2)
         for kind, score in (("DEFEAT", "1 victory=0"), ("VICTORY", "0 victory=1")):
             end = (f"W200_END_TURN player=0 day=3\nW200_{kind} day=3\nW200_VIEW returned\n"
-                   f"W200_{kind}_RETURN\nW200_RESULT defeat={score}\nW200_FREE_GAME\n"
+                   f"W200_ENDING player=0 day=3\nW200_{kind}_RETURN\nW200_RESULT defeat={score}\nW200_FREE_GAME\n"
                    "W200_CLEANUP\nW200_DONE")
             log = base.replace("W200_VIEW returned\nW200_DONE", end)
             result = observations(log, False, 50, conquest=True)
             self.assertEqual(result["human_outcome"], kind)
             self.assertEqual(result["ai_returns"], 2)
-            for before in (kind + " day=3", kind + "_RETURN", "W200_FREE_GAME",
+            for before in (kind + " day=3", "ENDING player=0", kind + "_RETURN", "W200_FREE_GAME",
                            "W200_CLEANUP", "defeat=" + score, "AI_RETURN player=1 day=1"):
                 with self.assertRaises(ValueError):
                     observations(log.replace(before, "missing"), False, 50, conquest=True)
