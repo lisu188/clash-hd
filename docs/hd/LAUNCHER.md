@@ -103,6 +103,12 @@ layout keeps its terrain. A grey line cannot be used and says why when you
 select it. **Other file…** opens a `.chdsav` from another folder, for example
 a backup.
 
+A save that this version cannot read does not stop your other games. Its place
+looks empty in the game, and the launcher never changes the file. This happens
+to a damaged file and to a save from a newer Clash HD. Launchers from before
+24 December 2026 refuse every 200 × 200 game while such a file is in the folder.
+Update the launcher, or move the file to another folder.
+
 Options that you change in a 200 × 200 game apply to your next one. They do not
 change the normal game. The launcher keeps them in
 `%LOCALAPPDATA%\ClashHD\world200-options.cfg`. Delete this file to start again
@@ -113,7 +119,7 @@ with the options of your normal game.
 | **Clash HD is already open** | A launcher is already there. If its window is hidden, a game or a preparation has not ended yet. |
 | **Clash is already running** | Close the game that the message names and choose **Check again**, or start a second one anyway. |
 | **Clash HD is ready** | You were in another program. Choose **Start the game**. |
-| A save called `recovered-slot-…` | The numbered save changed in the save folder during the game. Both versions are kept. |
+| A save called `recovered-slot-…` | The numbered save changed in the save folder during the game, or could not be read. Both versions are kept. |
 
 Each game runs in its own folder under
 `C:\ClashTests\launcher\world200\sessions\`. The launcher removes this folder

@@ -314,12 +314,18 @@ def _output_key(path: Path) -> bytes:
     return hashlib.sha256(os.fsencode(os.path.normcase(Path(path).resolve()))).digest()
 
 
-def prepare_slots(directory: Path, save_directory: Path, *,
-                  external: SaveSnapshot | None = None) -> tuple[int, ...]:
+def prepare_slots(directory: Path, save_directory: Path, *, external: SaveSnapshot | None = None,
+                  skipped: list[tuple[Path, str]] | None = None) -> tuple[int, ...]:
     """Stage all saved slots, recording both sides of the launch transaction.
 
     An external resume occupies private slot 10. Until the game writes different
     bytes to it, collection leaves the user's own slot 10 completely alone.
+
+    One damaged save, or one of a newer version, must not block every game. With
+    a ``skipped`` list its place starts empty and the list gets the file and the
+    reason. The file then counts as unknown to this session. Collection leaves it
+    alone and keeps a turn for the same place separately. Without a list this is
+    an error.
     """
     if external is not None:
         validate_snapshot(external)
@@ -333,9 +339,16 @@ def prepare_slots(directory: Path, save_directory: Path, *,
     # distinguishable from a standalone synthetic slot with no session.
     with (root / _BASELINE).open("xb") as stream:
         for slot in range(SLOT_COUNT):
-            data, _ = _managed(slot_path(output, slot))
-            item = external if slot == 10 and external is not None else (
-                None if data is None else decode_save(data))
+            path, item = slot_path(output, slot), external if slot == 10 else None
+            try:
+                data, _ = _managed(path)
+                if item is None and data is not None:
+                    item = decode_save(data)
+            except (ValueError, OSError) as exc:
+                if skipped is None:
+                    raise ValueError(f"{path} cannot be read ({exc})") from exc
+                skipped.append((path, str(exc)))
+                data = None
             live = None
             if item is not None:
                 live = _stage(root, slot, item)

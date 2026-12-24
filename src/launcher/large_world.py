@@ -17,7 +17,7 @@ import large_world_assets as assets
 import package_resources
 import settings
 import skirmish_sessions as sessions
-from src.world200 import candidate, generator, landscape, live_slots, persistence, publication
+from src.world200 import candidate, generator, landscape, landscape_v4, live_slots, persistence, publication
 
 MODE = "large200"
 RESOLUTION = candidate.RESOLUTION
@@ -30,7 +30,8 @@ WARNING = ("Experimental 200 × 200 skirmish at 1920 × 1080. "
            "HD saves are separate from campaign saves.")
 
 
-LAYOUTS = {generator.GENERATOR_REVISION: "2 (older)", landscape.REVISION: "3"}
+LAYOUTS = {generator.GENERATOR_REVISION: "2 (older)", landscape.REVISION: "3 (older)",
+           landscape_v4.REVISION: "4"}
 
 
 def _layout(revision: str) -> str:
@@ -355,7 +356,11 @@ def prepare(r: Request, *, play: bool = False, progress=lambda message: None) ->
         config.write(ini.render_dxcfg(r.scaling_mode))
     saves = save_folder()
     progress(f"Checking your saved games…\n{saves}")
-    staged = live_slots.prepare_slots(run / "world200", saves, external=r.snapshot)
+    skipped = []
+    staged = live_slots.prepare_slots(run / "world200", saves, external=r.snapshot, skipped=skipped)
+    for path, reason in skipped:
+        progress(f"Left out {path.name}, because this version cannot read it ({reason}). Its place looks empty "
+                 "in the game. The file itself stays as it is.")
     if r.snapshot is not None and RESUME_SLOT not in staged:
         raise ValueError("The selected HD save was not staged.")
     extras = (exe, plan.manifest_path, plan.dxcfg_target, *sorted((run / "world200").iterdir()))

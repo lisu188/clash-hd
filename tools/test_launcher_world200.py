@@ -446,7 +446,7 @@ class ResumeList(unittest.TestCase):
         newest, oldest = world.saved_games()
         self.assertEqual((oldest.name, oldest.day, oldest.saved, oldest.layout, oldest.problem),
                          ("Zamek ś", 51, 100, "2 (older)", ""))
-        self.assertEqual((newest.name, newest.seed, newest.layout), ("7.chdsav", 0xFFFFFFFF, "3"))
+        self.assertEqual((newest.name, newest.seed, newest.layout), ("7.chdsav", 0xFFFFFFFF, "3 (older)"))
         for game in (newest, oldest):
             r = world.request(clash_dir=self.root, candidates_root=self.root, scaling_mode="integer", resume_save=game.path)
             self.assertEqual((r.seed, r.snapshot.seed), (game.seed, game.seed))
@@ -552,6 +552,7 @@ class PrivateResources(unittest.TestCase):
 
     def test_a_newer_layout_shows_its_number_in_the_list(self):
         self.assertEqual(world._layout("world200_generator_v2"), "2 (older)")
+        self.assertEqual(world._layout(world.landscape_v4.REVISION), "4")
         self.assertEqual(world._layout("world200_generator_v9"), "9")
 
     def test_one_preparation_reads_an_unchanged_archive_once(self):

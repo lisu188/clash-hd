@@ -118,6 +118,25 @@ class LiveSlotTests(unittest.TestCase):
         self.assertEqual(self.collect(), (self.saves / "1.chdsav",))
         self.assertEqual(saves.load_save(self.saves / "1.chdsav").seed, 5)
 
+    def test_an_unreadable_save_is_left_out_and_never_overwritten(self):
+        self.saves.mkdir()
+        saves.save_atomic(self.saves / "1.chdsav", self.legacy)
+        broken = self.saves / "3.chdsav"
+        broken.write_bytes(b"not an HD save")
+        with self.assertRaisesRegex(ValueError, r"3\.chdsav cannot be read"):
+            slots.prepare_slots(self.directory.with_name("strict"), self.saves)
+        skipped = []
+        self.assertEqual(slots.prepare_slots(self.directory, self.saves, skipped=skipped), (1,))
+        self.assertEqual([path for path, _ in skipped], [broken])
+        self.assertEqual(self.collect(), ())
+        self.game_save(replace(self.legacy, seed=8), 3)
+        with self.assertRaisesRegex(ValueError, "saved separately"):
+            self.collect()
+        self.assertEqual(broken.read_bytes(), b"not an HD save")
+        recovery, = self.saves.glob("recovered-slot-3-*.chdsav")
+        self.assertEqual(saves.load_save(recovery).seed, 8)
+        self.assertTrue(slots.settled(self.directory, self.saves))
+
     def test_conflicts_keep_existing_new_and_deleted_destinations_and_recover_all_turns(self):
         self.saves.mkdir()
         for n in (1, 2, 4):
