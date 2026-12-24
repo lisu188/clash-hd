@@ -1,0 +1,122 @@
+{
+  "schema": "completehd_lightning_diagnostics_v1",
+  "date": "2026-12-24",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "recipe_revision": "complete_hd_tactical_lightning_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-bolt-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "a694dd9b56dcfbc5acd2a0958b03e09bb2f930cff664cc1a10d0edac614dec05",
+  "candidate_sha256": "fe98e2084778722f87f33276ea7eadcc8b4430035956326782e572c104bd64f8",
+  "probe_sha256": "76d9572885428eb445bbdb4ac29ef7e3de6bc2f80d1116cb2514cc4460692a73",
+  "launcher_metadata_sha256": "bbb3600a1a42e81d6b4c64c509cc6aee2e41209c90f31e2f0e60c8088cd3dd77",
+  "launcher_sources": 148,
+  "changed_bytes": 33,
+  "cpu_tests": "tools/test_complete_center_lightning.py",
+  "validation_stage_only": true,
+  "repair": "A side that gives no order for two rounds of a battle is struck by lightning (0x42C1D0). The bolt went to its 640x480 place at (100,16), on the black ground beside the battlefield. It now strikes the field beside the message, and the ground behind it is copied back at the same place.",
+  "battlefield_exclusive": [
+    384,
+    316,
+    1408,
+    764
+  ],
+  "message_left_edge": 789,
+  "bolt_size": [
+    233,
+    434
+  ],
+  "bolt_place": [
+    470,
+    316
+  ],
+  "scope": {
+    "runs": "Hidden Windows desktop without a debugger. A stand-in dinput.dll delivers relative pointer steps and buttons. The test put one army beside an enemy in memory, attacked, chose to lead the battle and then only ended its turns. The lightning came by the game's own rule.",
+    "pictures": "Software primary surface of a non-presenting display library, read several times a second. The strongest change against the first picture is the bolt.",
+    "os_input_injected": false,
+    "manual_input_proof": false
+  },
+  "runs": {
+    "former_build_200x200": {
+      "executable_sha256": "308d3397185251483ec1f04c11aa6b589392ad0a6dda0a1a0a38a3bb2fc6f0dc",
+      "kind": "world200",
+      "lightning": {
+        "pixels": 18021,
+        "bounds_inclusive": [
+          100,
+          16,
+          331,
+          449
+        ],
+        "pixels_outside_the_battlefield": 18021
+      },
+      "left_behind_after_the_lightning": {
+        "pixels": 0,
+        "bounds_inclusive": null
+      },
+      "exceptions": 0,
+      "closed_by_the_test": true,
+      "pictures_sha256": {
+        "before": "b74fd8c22c561182a95544e52ac903827bb294453e637fb5dc47e265abe38734",
+        "bolt": "63647e13175a6f3d724da15e60f442b3ad9e32aa90c5bac76b67144f399fb6e0",
+        "end": "e88986ea1e64d835644ec7c17ca0ff880e7a19c0cfa8e76e8e64128f19ae3d03"
+      }
+    },
+    "this_build_200x200": {
+      "executable_sha256": "e15af52564d147efd14d7802a8d0b43de7ea1a1ff2804376374c92de08a94f03",
+      "kind": "world200",
+      "lightning": {
+        "pixels": 18020,
+        "bounds_inclusive": [
+          470,
+          316,
+          701,
+          749
+        ],
+        "pixels_outside_the_battlefield": 0
+      },
+      "left_behind_after_the_lightning": {
+        "pixels": 0,
+        "bounds_inclusive": null
+      },
+      "exceptions": 0,
+      "closed_by_the_test": true,
+      "pictures_sha256": {
+        "before": "f2b989f105874b977b9ac3c338bbdfb529d168167dab9eaade184016fa4ad502",
+        "bolt": "5bbef2044c9c113330b14188d854edae89c2288f8df693c13387fcb1fe56e185",
+        "end": "0aae1bff4931fc1f8d209e7481d4cedddc93694cd7edbe19f66ee802fd3d240c"
+      }
+    },
+    "this_build_1920x1080": {
+      "executable_sha256": "fe98e2084778722f87f33276ea7eadcc8b4430035956326782e572c104bd64f8",
+      "kind": "hd",
+      "lightning": {
+        "pixels": 18021,
+        "bounds_inclusive": [
+          470,
+          316,
+          701,
+          749
+        ],
+        "pixels_outside_the_battlefield": 0
+      },
+      "left_behind_after_the_lightning": {
+        "pixels": 0,
+        "bounds_inclusive": null
+      },
+      "exceptions": 0,
+      "closed_by_the_test": true,
+      "pictures_sha256": {
+        "before": "fc91640a1efef32c9d8d1a898fe32625a8c501417b2316bbf8791d2789f6a49f",
+        "bolt": "e2f103e83cffed00e6f579aadd961aa4e682cdd22a911487fc29c2b3bad03459",
+        "end": "c195b871f3ba3e9f73ee8bccc23d452260a75204e68e2d9450224871a0949b5f"
+      }
+    }
+  },
+  "limits": [
+    "The bolt is a short animation. The figures describe its largest picture that the test caught.",
+    "The checks do not establish physical input, visible wrapper behavior, endurance or release qualification."
+  ],
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}

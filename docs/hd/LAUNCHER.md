@@ -242,7 +242,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `a694dd9b`.
+The default 1920×1080 selection prepares experimental build `fe98e208`.
 Castles and their facilities have a carved frame and a soft shadow
 outside the centered window. The frame uses the border on your map.
 Save, Load and Options keep their own shaped outlines.
@@ -265,6 +265,13 @@ leave. [Click checks](../../reports/completehd-castle-click-1080-20261223.json)
 cover hidden Windows sessions. The framed build remains available by the
 stage ending in `-haze-trim-validation`. The still earlier `53e25676` opens
 a clicked castle correctly but leaves the last map row black afterwards.
+
+If you give no order for two rounds of a battle, the angry gods throw
+lightning. It now strikes the battlefield beside its message. In the earlier
+build `a694dd9b` it hit the black ground at the upper left.
+[Lightning checks](../../reports/completehd-lightning-1080-20261224.json)
+cover hidden Windows battles. That build remains available by the stage
+ending in `-haze-menu-validation`.
 
 The earlier build `d803d70d` damages the map frame and hides most of the
 action buttons when you leave a Keep. The default build brings the whole
