@@ -278,6 +278,7 @@ def far(g):
     deselect(g)
     t = end_turn(g)
     for i, (place, goal) in first.items():
+        g.look_at(*place)  # the army may stand at the edge of the former view
         chosen = pick(g, i)
         r = order(g, i, *place)
         fine, a = frame_ok(g, f"second-day-{i}")
@@ -472,15 +473,23 @@ def state_key(g):
                 buildings=[(b["id"], b["at"], b["owner"], b["kind"], b["left"]) for b in g.buildings()], seen=[seen_cells(g, p) for p in (0, 1)], **planes)
 
 
+def still(words):
+    """The map's words with every water cell at the first picture of its cycle: the game steps through eight pictures each, from word 595 on."""
+    words = words.copy()
+    water = (words[:, :, 0] >= 595) & (words[:, :, 0] < 675)
+    words[water, 0] -= (words[water, 0] - 595) % 8
+    return words
+
+
 def rest_ground(g, seconds=8):
     """The map's words while nobody plays. The game itself starts and ends small animations in the woods (overlay word 65535 -> about 99..131 -> 65535
-    within two seconds, in the standard build too); such a cell counts with its resting word. Returns the words and the number of such cells."""
-    rest = ground(g)
+    within two seconds); such a cell counts with its resting word, and water counts as standing still. Returns the words and the number of such cells."""
+    rest = still(ground(g))
     busy = np.zeros(rest.shape[:2], bool)
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         time.sleep(0.4)
-        now = ground(g)
+        now = still(ground(g))
         change = (now != rest).any(2)
         busy |= change
         quiet = change & (now[:, :, 1] == 0xFFFF)

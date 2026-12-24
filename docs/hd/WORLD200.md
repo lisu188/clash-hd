@@ -884,6 +884,30 @@ interaction, castle and tactical battle returns separately. Inspect all four
 frame edges and six map action cells. Physical input, visible composition and
 stable promotion retain their own approval and evidence requirements.
 
+### Play test with a hand-like mouse
+
+`tools/world200_play/` plays the real game without a debugger. A test
+`dinput.dll` hands the game relative mouse steps, buttons and single keys, so the
+pointer takes the way a hand would take. Everything runs on a private desktop, no
+Windows input is sent and nobody moves a real mouse. Where a step needs a prepared
+situation, the tool writes it into the memory of its own game and the note says
+`poke`.
+
+```powershell
+$env:CLASH_PLAY_HOME = 'C:\ClashTests\play'
+$env:CLASH_PLAY_SESSION = '<a 200x200 session folder that the launcher has prepared>'
+.\scripts\build\build_hand_input.ps1 -Out "$env:CLASH_PLAY_HOME\libraries"
+python -B tools\world200_play\catalogue.py --exe <clash95_world200.exe>
+```
+
+The seven groups cover far marches, splitting and joining armies, traps, treasures,
+buildings at the far edge, castles and their rooms, every menu, saving and
+loading, both kinds of battle, computer turns over many days and the bottom edge of
+the map. Every step ends with a verdict and a picture. A verdict needs the right
+values in the game's memory, an undamaged frame and the six exact action buttons.
+Group 7 compares the 200x200 game with the standard 1080p build (`--hd-exe`) and
+also needs `CLASH_PLAY_ASSETS`, a folder with the game data.
+
 
 ## Supplemental direct-call inventory — 14 December 2026
 

@@ -54,3 +54,8 @@ Endurance-road helpers worth knowing:
   surface black-patch regions, with optional map coverage and visibility JSONs
   to separate visibility-zero map cells from render failures.
 - `tools/hd_endurance_release_checklist.py`: aggregates the release-horizon gates.
+
+Hidden play test:
+
+- `tools/world200_play/catalogue.py`: plays a 200x200 build with a hand-like mouse on a private desktop and writes
+  one verdict for each step. The [200x200 guide](../docs/hd/WORLD200.md#play-test-with-a-hand-like-mouse) explains it.

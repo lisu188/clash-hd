@@ -1,10 +1,10 @@
 """Play the whole catalogue on one build and print the verdicts.
 
-usage: catalogue.py [--exe EXE] [--session FOLDER] [--groups 1,2,3,4,5,6,7] [--minutes 10] [--days 30]
+usage: catalogue.py [--exe EXE] [--session FOLDER] [--hd-exe EXE] [--groups 1,2,3,4,5,6,7] [--minutes 10] [--days 30]
 
-Every group gets a fresh hidden game (one at a time; group 6 uses three, group 7 also the standard 1080p build).
+Every group gets a fresh hidden game (one at a time; group 6 uses three, group 7 also the standard 1080p build in --hd-exe).
 Nothing appears on the user's desktop. Pictures and logs: runs\\<label>-<id>; verdicts: catalogue.json.
-Needs PYTHONPATH with numpy and pillow. About 20 minutes without group 6.
+play200.py lists the folders it needs. Needs numpy and pillow. About 20 minutes without group 6.
 """
 import argparse
 import json
@@ -79,7 +79,7 @@ def idle(g, seed, minutes):
 def play(label, work, **more):
     g = None
     try:
-        g = World(label, display="film", **more)
+        g = World(label, **more)
         if g.kind == "hd":
             g.run(LOAD)
         if not g.ready(90):
@@ -108,6 +108,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--exe")
     p.add_argument("--session", default=str(play200.SESSION))
+    p.add_argument("--hd-exe", help="the standard 1920x1080 build; without it group 7 plays only the 200x200 game")
     p.add_argument("--groups", default="1,2,3,4,5,6,7")
     p.add_argument("--minutes", type=int, default=10)
     p.add_argument("--days", type=int, default=30)
@@ -129,7 +130,8 @@ def main():
     if "7" in a.groups.split(","):
         out = {}
         play("speed200", lambda g: out.update(world200=steps.compare(g)), **same)
-        play("speedhd", lambda g: out.update(standard=steps.compare(g)), kind="hd")
+        if a.hd_exe:
+            play("speedhd", lambda g: out.update(standard=steps.compare(g)), kind="hd", exe=a.hd_exe)
         print("\n".join(f"COMPARE {k} {name}: {v}" for k, d in out.items() for name, v in d.items()), flush=True)
     rows = [r for r in json.loads(steps.BOOK.read_text(encoding="utf-8"))]
     print(f"\n--- {round((time.monotonic() - begin) / 60, 1)} minutes; all verdicts in {steps.BOOK}")

@@ -1,0 +1,148 @@
+--- a/ddraw_surfdump_proxy.cpp
++++ b/ddraw_surfdump_proxy.cpp
+@@ -136,6 +136,8 @@
+     return InterlockedIncrement(counter) <= limit;
+ }
+ 
++const void* g_shown_palette = nullptr;
++
+ class FakePalette final : public IDirectDrawPalette {
+ public:
+     FakePalette(DWORD caps, LPPALETTEENTRY entries) : ref_count_(1), caps_(caps) {
+@@ -144,7 +146,7 @@
+         } else {
+             memset(entries_, 0, sizeof(entries_));
+         }
+-        write_palette_file(entries_);
++        if (!g_shown_palette) write_palette_file(entries_);
+         log_line("FakePalette created caps=0x%08lx", caps_);
+     }
+ 
+@@ -198,8 +200,13 @@
+             return DDERR_INVALIDPARAMS;
+         }
+         memcpy(entries_ + base, entries, count * sizeof(PALETTEENTRY));
++        if (!g_shown_palette || g_shown_palette == this) write_palette_file(entries_);
++        return DD_OK;
++    }
++
++    void show() {
++        g_shown_palette = this;
+         write_palette_file(entries_);
+-        return DD_OK;
+     }
+ 
+ private:
+@@ -211,6 +218,18 @@
+     DWORD caps_;
+     PALETTEENTRY entries_[256];
+ };
++
++IUnknown* g_directdraw = nullptr;  // the display object the film player asks a surface for
++
++HRESULT STDMETHODCALLTYPE surface2_display(void*, LPVOID* object) {
++    log_line("Surface2 GetDDInterface");
++    if (!object) return E_POINTER;
++    *object = g_directdraw;
++    if (g_directdraw) g_directdraw->AddRef();
++    return g_directdraw ? DD_OK : DDERR_GENERIC;
++}
++
++HRESULT STDMETHODCALLTYPE surface2_page(void*, DWORD) { return DD_OK; }
+ 
+ class FakeSurface final : public IDirectDrawSurface {
+ public:
+@@ -240,6 +259,21 @@
+     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, LPVOID* object) override {
+         if (!object) {
+             return E_POINTER;
++        }
++        if (is_equal_iid(riid, IID_IDirectDrawSurface2)) {
++            // Same first 36 methods, three more behind them; the entry in front holds the type information.
++            static void* table[40] = {};
++            void** own = *reinterpret_cast<void***>(this);
++            if (own != table + 1) {
++                memcpy(table, own - 1, 37 * sizeof(void*));
++                table[37] = reinterpret_cast<void*>(&surface2_display);
++                table[38] = table[39] = reinterpret_cast<void*>(&surface2_page);
++                *reinterpret_cast<void***>(this) = table + 1;
++            }
++            *object = this;
++            AddRef();
++            log_line("FakeSurface QueryInterface second interface");
++            return S_OK;
+         }
+         if (is_equal_iid(riid, IID_IUnknown) || is_equal_iid(riid, IID_IDirectDrawSurface)) {
+             *object = static_cast<IDirectDrawSurface*>(this);
+@@ -415,7 +449,27 @@
+             return DDERR_INVALIDPARAMS;
+         }
+         *dc = nullptr;
+-        return DDERR_UNSUPPORTED;
++        if (drawing_) return DDERR_DCALREADYCREATED;
++        struct { BITMAPINFOHEADER header; RGBQUAD colors[256]; } info = {};
++        info.header.biSize = sizeof(info.header);
++        info.header.biWidth = static_cast<LONG>(width_);
++        info.header.biHeight = -static_cast<LONG>(height_);
++        info.header.biPlanes = 1;
++        info.header.biBitCount = 8;
++        info.header.biClrUsed = 256;
++        for (int i = 0; i < 256; ++i) {
++            info.colors[i].rgbRed = g_last_palette_entries[i].peRed;
++            info.colors[i].rgbGreen = g_last_palette_entries[i].peGreen;
++            info.colors[i].rgbBlue = g_last_palette_entries[i].peBlue;
++        }
++        drawing_ = CreateCompatibleDC(nullptr);
++        bitmap_ = CreateDIBSection(drawing_, reinterpret_cast<BITMAPINFO*>(&info), DIB_RGB_COLORS, &bits_, nullptr, 0);
++        if (!drawing_ || !bitmap_) return DDERR_GENERIC;
++        former_ = SelectObject(drawing_, bitmap_);
++        for (DWORD row = 0; row < height_; ++row)
++            memcpy(static_cast<BYTE*>(bits_) + row * ((width_ + 3) & ~3u), pixels_.data() + row * pitch_, width_);
++        *dc = drawing_;
++        return DD_OK;
+     }
+ 
+     HRESULT STDMETHODCALLTYPE GetFlipStatus(DWORD) override {
+@@ -496,6 +550,14 @@
+     }
+ 
+     HRESULT STDMETHODCALLTYPE ReleaseDC(HDC) override {
++        if (!drawing_) return DDERR_GENERIC;
++        GdiFlush();
++        for (DWORD row = 0; row < height_; ++row)
++            memcpy(pixels_.data() + row * pitch_, static_cast<BYTE*>(bits_) + row * ((width_ + 3) & ~3u), width_);
++        SelectObject(drawing_, former_);
++        DeleteObject(bitmap_);
++        DeleteDC(drawing_);
++        drawing_ = nullptr;
+         return DD_OK;
+     }
+ 
+@@ -524,6 +586,7 @@
+             palette_->Release();
+         }
+         palette_ = palette;
++        if (palette && (caps_ & DDSCAPS_PRIMARYSURFACE)) static_cast<FakePalette*>(palette)->show();
+         return DD_OK;
+     }
+ 
+@@ -555,6 +618,11 @@
+     }
+ 
+ private:
++    HDC drawing_ = nullptr;
++    HBITMAP bitmap_ = nullptr;
++    HGDIOBJ former_ = nullptr;
++    void* bits_ = nullptr;
++
+     ~FakeSurface() {
+         if (attached_) {
+             attached_->Release();
+@@ -725,6 +793,7 @@
+ class FakeDirectDraw final : public IDirectDraw2 {
+ public:
+     FakeDirectDraw() : ref_count_(1), width_(640), height_(480), bpp_(8) {
++        g_directdraw = this;
+         log_line("FakeDirectDraw created this=%p", this);
+     }
+ 

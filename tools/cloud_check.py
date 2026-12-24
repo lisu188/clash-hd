@@ -53,6 +53,7 @@ def main() -> int:
         ("world200 image contract", [py, "-B", "tools/test_world200_candidate.py"]),
         ("world200 surface route fixtures", [py, "-B", "tools/test_world200_surface.py"]),
         ("world200 skirmish receipts", [py, "-B", "tools/test_world200_session.py"]),
+    ("world200 hidden hand", [py, "-B", "tools/test_world200_play.py"]),
         ("world200 route segments", [py, "-B", "tools/test_world200_pathfinding.py"]),
         ("world200 seeded scenarios", [py, "-B", "tools/test_world200_generator.py"]),
         ("world200 landscape", [py, "-B", "tools/test_world200_landscape.py"]),

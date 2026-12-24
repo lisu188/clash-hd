@@ -7,8 +7,13 @@ process memory is written and the step says so ("poke").
 
 The class works for three kinds of builds:
   world200  a prepared session folder (exe, data, world200\\ slots); starts on the map
-  hd        the standard 1920x1080 build with the test assets; needs the menus first
-  original  the unpatched game at 640x480 with the same assets
+  hd        the standard 1920x1080 build with a copy of the game data; needs the menus first
+  original  the unpatched game at 640x480 with the same data
+
+Settings (environment):
+  CLASH_PLAY_HOME     folder for runs, verdicts and libraries\\ (scripts/build/build_hand_input.ps1 -Out <it>)
+  CLASH_PLAY_SESSION  a 200x200 session folder that the launcher has prepared
+  CLASH_PLAY_ASSETS   for hd and original: a folder with AVI, DATA, GFX, STRATEG, CLASH.CFG and save
 """
 import ctypes
 import hashlib
@@ -22,24 +27,18 @@ import sys
 import time
 import uuid
 
-FAKE = Path(r"C:\ClashTests\input-recovery-20261215\tools\fake_input")
-REPO = next(Path(p) for p in (os.environ.get("CLASH_PLAY_REPO"), *Path(__file__).resolve().parents, *sys.path) if p and (Path(p) / "src" / "patcher").is_dir())
-sys.path[:0] = [str(FAKE), str(REPO / "tools"), str(REPO)]
+REPO = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(REPO / "tools"), str(REPO)]
 import numpy as np
 from PIL import Image
 
-import run_game
 from hd_multires_win32 import HiddenJob
-from run_game import FIELDS, Game
+from hidden_game import FIELDS, Game
 
-HOME = Path(os.environ.get("CLASH_PLAY_HOME") or r"C:\ClashTests\world200-release-20261223\playtest")
-RUNS = HOME / "runs"
-STAND_IN = Path(r"C:\ClashTests\input-recovery-20261215\stand-in-build")
-DISPLAYS = dict(plain=run_game.PROXY, film=STAND_IN / "film" / "ddraw.dll")
-SESSION = Path(r"C:\ClashTests\launcher\world200\sessions\seed-13-j0rhkzjh\d728ff82391a")
-HD_EXE = Path(r"C:\ClashTests\framed-1080-release-20261211\sweep\candidate-a694dd9b\clash95_hd_1920x1080.exe")
-EXE200 = Path(r"C:\ClashTests\world200-20261220\308d33971852\clash95_world200.exe")
-ORIGINAL = Path(r"C:\Clash\clash95.exe")
+HOME = Path(os.environ.get("CLASH_PLAY_HOME") or r"C:\ClashTests\world200-play")
+RUNS, LIBRARIES = HOME / "runs", HOME / "libraries"
+SESSION = Path(os.environ.get("CLASH_PLAY_SESSION") or HOME / "session")
+ASSETS = Path(os.environ.get("CLASH_PLAY_ASSETS") or HOME / "assets")
 KERNEL = ctypes.WinDLL("kernel32", use_last_error=True)
 KERNEL.WriteProcessMemory.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
 
@@ -56,16 +55,16 @@ def small(path):
 
 
 class World(Game):
-    def __init__(self, label, session=SESSION, exe=None, display="plain", kind="world200", env=(), slots=None):
+    def __init__(self, label, session=SESSION, exe=None, kind="world200", env=(), slots=None):
         self.kind = kind
         self.size = (640, 480) if kind == "original" else (1920, 1080)
         self.folder = RUNS / f"{label}-{uuid.uuid4().hex[:6]}"
         self.shots = self.folder / "shots"
         self.shots.mkdir(parents=True)
-        self.links, self.previous, self.x, self.y, self.count = [], None, 0, 0, 0
+        self.links, self.count = [], 0
         if kind == "world200":
             session = Path(session)
-            exe = Path(exe) if exe else EXE200
+            exe = Path(exe) if exe else session / "clash95_world200.exe"
             for item in sorted(session.rglob("*")):
                 target = self.folder / item.relative_to(session)
                 if item.is_dir():
@@ -84,10 +83,10 @@ class World(Game):
             self.assets = self.folder
         else:
             import _winapi
-            exe = Path(exe) if exe else (HD_EXE if kind == "hd" else ORIGINAL)
+            exe = Path(exe)
             self.assets = self.folder / "game"
             self.assets.mkdir()
-            for item in run_game.ASSETS.iterdir():
+            for item in ASSETS.iterdir():
                 target = self.assets / item.name
                 if item.is_file():
                     shutil.copyfile(item, target)
@@ -103,8 +102,8 @@ class World(Game):
         shutil.copyfile(exe, self.exe)
         if Path(str(exe) + ".manifest").is_file():
             shutil.copyfile(str(exe) + ".manifest", str(self.exe) + ".manifest")
-        shutil.copyfile(STAND_IN / "dinput.dll", self.folder / "dinput.dll")
-        shutil.copyfile(DISPLAYS[display], self.folder / "ddraw.dll")
+        for name in ("dinput.dll", "ddraw.dll"):
+            shutil.copyfile(LIBRARIES / name, self.folder / name)
         name = "ClashPlay200-" + uuid.uuid4().hex
         self.map = mmap.mmap(-1, 4 * len(FIELDS), tagname=name)
         self.job = HiddenJob()
@@ -113,7 +112,7 @@ class World(Game):
         self.handle, self.identity = self.job.spawn(self.exe, [], self.assets, full)
         self.begin = time.monotonic()
         self.log = (self.folder / "play.log").open("w", encoding="utf-8")
-        self.say(run=str(self.folder), exe=self.source, sha256=self.sha[:16], kind=kind, display=display)
+        self.say(run=str(self.folder), exe=self.source, sha256=self.sha[:16], kind=kind)
 
     # --- output
     def say(self, **row):
