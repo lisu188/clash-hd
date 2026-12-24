@@ -16,9 +16,10 @@ working directory per session. Static archives can share read-only cached
 copies. All writable files, including the native slots, stay private.
 The launcher waits for the process to exit before collecting completed slots.
 
-New games now use generator v3 with woodland and grass-to-sand transitions.
+New games now use generator v4 with closed woods, rocks and hills, lakes,
+swamps, a river with bridges, dirt roads and treasures.
 Resume loads the saved terrain and generator revision, including earlier
-v2 games. The layout revision and the save format version are independent.
+v2 and v3 games. The layout revision and the save format version are independent.
 Use [the scenario inspector](#inspect-or-generate-scenario-inputs) to compare
 the layouts for the same seed.
 
@@ -32,7 +33,7 @@ of the 1080p launcher.
 
 ## Native World200 integration
 
-The `complete-hd-map-menu-1920x1080-world200-validation` successor uses
+The `complete-hd-landscape-1920x1080-world200-validation` successor uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -42,14 +43,16 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Candidate recipe v5 binds the `a694dd9b` parent. Recipe v4 bound `2735900f`
-and recipe v3 `d803d70d`.
+Candidate recipe v6 binds the `a694dd9b` parent, generator v4 and its source
+file. Recipe v5 (stage `complete-hd-map-menu-1920x1080-world200-validation`)
+bound the same parent and generator v3. Recipe v4 bound `2735900f` and
+recipe v3 `d803d70d`.
 Recipe v2 bound the `543240de` parent, generator v3 and its extra source file.
 Verification still accepts them, and recipe v1 with generator v2. Every check
 regenerates the X-major terrain and compares all 560000 bytes against the
 corresponding executable.
-The last four bytes of the private slot's route area carry `W2G3` for the
-new layout and zero for the old layout. A load rejects other tags before
+The last four bytes of the private slot's route area carry `W2G4` for
+generator v4, `W2G3` for v3 and zero for v2. A load rejects other tags before
 replacing the game state. The public `.chdsav` header identifies the
 generator and its route padding stays zero.
 
@@ -76,37 +79,54 @@ Those fixtures cover allocation and movement costs. The
 [movement implementation](WORLD200_MOVEMENT.md) covers native search,
 army handoff and placement bounds.
 
+## Landscape v4 checks on 23 December 2026
+
+These are private x86 CDB runs of the landscape stage with the non-presenting
+DirectDraw proxy and commands issued by the debugger. Physical input, a visible
+window and promotion remain separate.
+
+| Candidate and run | Observation | Log SHA-256 prefix |
+| --- | --- | --- |
+| `069b115c8d3e/pan01` | Seed 13, three camera positions. In two of them all 916 cells outside the minimap and the action bar equal the offline drawing of the generated layers, water by its animation group. | `3d4e7bb947f71fe4` |
+| `2853b29ce0c2/scout01` | Seed 7. Twelve scout orders in six turns, saved in slot 3. | `17d846eb6f074de1` |
+| `069b115c8d3e/auto01` | Seed 13 with the native AI on both sides. Stopped by hand on day 3: the treasure window of the human side waited for a click that the tool did not give. | `3e50dafc2f8ab491` |
+| `069b115c8d3e/auto02` | The same match with that window answered. Thirty turns of both sides, four battles from day 9 on, saved on day 31. The computer then held the other start castle and two castles on sites. | `2774e9a2eb0bf7ce` |
+
+One match shows that the computer finds its way on this layout. It measures
+neither strength nor balance. Treasures are ordinary native treasure cells: the
+game draws the find when a builder digs, and some draws are empty.
+Not covered are a reload of a v4 save in the game, a conquest and other seeds.
+
 ## Repaired 1080p parent on 23 December 2026
 
-The runs in this section started from `2735900f`. Seed 13 gives `308d33971852`
-on the present parent `a694dd9b`. Its entry, pan, minimap, castle, Keep, save
-dialog and three-turn routes passed on 23 December 2026. The scout, return and
-battle routes still have to be repeated on it.
-
+New images start from `a694dd9b`, the build that the 1080p launcher selects.
 The images inherit the relative mouse, the frames around the castle panels and the
 repairs for clicked castles and for the way out of a Keep. The first
 `543240de` parent had neither the mouse repair nor the frames.
 
-Seed 13 gives `d728ff82391a` for a new game and `67bd3ab61409` for a resumed
-one. The runs used the private desktop, x86 CDB, the non-presenting DirectDraw
+With candidate recipe v5 and layout v3, seed 13 gave `308d33971852` for a new
+game and `bc804468b986` for a resumed one. The runs used the private desktop, x86 CDB, the non-presenting DirectDraw
 proxy and debugger-supplied input described below.
 
 | Candidate and run | Options | Observation |
 | --- | --- | --- |
-| `d728ff82391a/entry01` | none | Day one with the camera at (29,22). |
-| `d728ff82391a/pan01` | `--pan` | Camera origins (85,92) and (171,184), as on the first parent. |
-| `d728ff82391a/navigate01` | `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
-| `d728ff82391a/castle-reveal01` | `--castle --reveal` | The map click handler opened the castle on its own 640x480 canvas. The partial last row came back unchanged on both surfaces, 39,936 pixels each. |
-| `d728ff82391a/keep-reveal01` | `--castle --keep --reveal` | The same click with a borrowed Keep kind opened the small window on the map. The return restored the frame, the buttons and the last row. |
-| `d728ff82391a/slots01` | `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
-| `d728ff82391a/turns01` | `--turns 3` | Three computer turns. |
-| `d728ff82391a/scout01` | `--scout --turns 18 --save-slot 3` | Under normal fog, 36 orders took the scout from (43,32) to (113,104) on day 19. |
-| `67bd3ab61409/home01` | `--return-home --turns 3 --save-slot 5` with that save | Issued and continued the order to (43,32). |
-| `67bd3ab61409/battle01` | `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save from the first parent and generator v2. The computer attacked, the human side retreated from the field battle and the map came back. |
+| `308d33971852/entry01` | none | Day one with the camera at (29,22). |
+| `308d33971852/pan01` | `--pan` | Camera origins (85,92) and (171,184), as on the first parent. |
+| `308d33971852/navigate01` | `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
+| `308d33971852/castle-reveal01` | `--castle --reveal` | The map click handler opened the castle on its own 640x480 canvas. The partial last row came back unchanged on both surfaces, 39,936 pixels each. |
+| `308d33971852/keep-reveal01` | `--castle --keep --reveal` | The same click with a borrowed Keep kind opened the small window in the middle of the map. The return restored the frame, the buttons and the last row. |
+| `308d33971852/slots01` | `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
+| `308d33971852/turns01` | `--turns 3` | Three computer turns. |
+| `308d33971852/scout01` | `--scout --turns 18 --save-slot 3` | Under normal fog, 36 orders took the scout from (43,32) to (113,104) on day 19. |
+| `bc804468b986/home01` | `--return-home --turns 3 --save-slot 5` with that save | Issued and continued the order to (43,32). |
+| `bc804468b986/battle01` | `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save from the first parent and generator v2. The computer attacked, the human side retreated from the field battle and the map came back. |
 
-The [run record](../../reports/world200-keep-return-20261223.json) lists the
-digests and the pixel counts. An [earlier record](../../reports/world200-repaired-parent-20261223.json)
-covers the same routes except the Keep on `d803d70d`. All map back surfaces match the four
+The [run record](../../reports/world200-map-menu-20261223.json) lists the
+digests and the pixel counts. Earlier records cover the same routes on
+[`2735900f`](../../reports/world200-keep-return-20261223.json) and, except the Keep, on
+[`d803d70d`](../../reports/world200-repaired-parent-20261223.json).
+The audit also subtracts the back surface from the screen after every closed
+window, and nothing but the pointer may remain. All map back surfaces match the four
 frame bands, the footer and the six action buttons. The primary differs only
 below the software cursor and in the footer of an order preview.
 
@@ -415,8 +435,8 @@ visible evidence is claimed.
   replacement, stop, destruction, ownership change and split/merge require
   lifecycle integration. This Python reference does not execute native movement
   rules, bridge handling, AI decisions or turn progression.
-- `src/world200/generator.py` and `src/world200/landscape.py` implement
-  deterministic terrain, twelve oriented castle foundations, two equal starting
+- `src/world200/generator.py`, `src/world200/landscape.py` (v3) and
+  `src/world200/landscape_v4.py` implement deterministic terrain, twelve oriented castle foundations, two equal starting
   castles and eight field armies. Both competitors receive the native human
   starting package, including 250 gold and 100 peasants. Castle-site tile IDs
   are minimal metadata; no stock maps or artwork are bundled. Structural
@@ -484,7 +504,8 @@ constructs entities through native routines, then compares the result.
 ## Inspect or generate scenario inputs
 
 The inspection tool defaults to the original generator (v2). Add
-`--landscape` for v3. Both commands work without a game installation.
+`--landscape` for v4 or `--landscape v3` for the layout before it. The
+commands work without a game installation.
 
 ```powershell
 python -B tools/world200_scenario.py --seed 13
@@ -496,6 +517,17 @@ sites at the v2 coordinates. Shared grid corners join grass to sand. A separate
 seeded stream places woods, tree crowns and grass variants. The opposite side
 receives the same movement terrain rotated through 180 degrees. A clear ring
 around every site keeps all four foundation pieces together.
+
+Generator v4 draws the ground on the 201x201 shared corners and looks up every
+tile by its four corners, so woods, shores, sand, swamps and hills always close.
+It chooses its own starts, armies and sites: they differ from v2 and v3 for the
+same seed. The starts face each other across a river. In the first hundred seeds
+they lie 78-102 cells apart along one axis and 22-66 along the other; the way
+between them costs about half as much as in v3. Four bridges cross the river,
+and all sites can also be reached without a bridge. Movement costs are equal
+under a half turn; the pictures are not. No shrine and no port is placed.
+`python -B tools/test_world200_landscape_v4.py --report 20` prints the shares
+of each kind of ground, the ways between the starts and the generation time.
 
 `python -B tools/test_world200_landscape.py --parent <local-parent>` also
 executes the native movement callback for every admitted terrain selector

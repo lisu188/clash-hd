@@ -17,7 +17,7 @@ from src.patcher.pe_extension import _old_relocations, _relocation_blocks, inspe
 from src.world200.generator import GeneratedWorld, generate_world, validate_world
 
 PARENT_SHA256 = "a694dd9b56dcfbc5acd2a0958b03e09bb2f930cff664cc1a10d0edac614dec05"
-STAGE = "complete-hd-map-menu-1920x1080-world200-validation"
+STAGE = "complete-hd-landscape-1920x1080-world200-validation"
 GAME_DATA = 0x5202E4
 FIXED_BYTES = 586398
 TERRAIN = 0x90000

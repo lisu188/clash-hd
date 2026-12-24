@@ -29,7 +29,8 @@ class SourceBoundary(unittest.TestCase):
         *older, current = recipe.RECIPES.values()
         self.assertEqual(list(recipe.RECIPES)[-1], recipe.REVISION)
         self.assertEqual((current.stage, current.parent.CANDIDATE_SHA256), (recipe.STAGE, recipe.PARENT_SHA256))
-        self.assertEqual([old.parent.CANDIDATE_SHA256[:8] for old in older], ["543240de", "543240de", "d803d70d", "2735900f"])
+        self.assertEqual([old.parent.CANDIDATE_SHA256[:8] for old in older], ["543240de", "543240de", "d803d70d", "2735900f", "a694dd9b"])
+        self.assertEqual(len({r.stage for r in recipe.RECIPES.values()}), len(recipe.RECIPES) - 1)  # v1 and v2 share one
         for old in older:
             self.assertNotEqual(old.stage, current.stage)
             self.assertEqual(recipe._digest(recipe._json(old.parent.source_hashes())), old.parent_closure)
@@ -67,8 +68,8 @@ class LocalCandidate(unittest.TestCase):
         cls.pe = inspect_pe(cls.image)
 
     def test_detached_and_embedded_selectors(self):
-        self.assertEqual(self.meta["generator_revision"], recipe.landscape.REVISION)
-        self.assertIn("src/world200/landscape.py", self.meta["source_hashes"])
+        self.assertEqual(self.meta["generator_revision"], recipe.landscape_v4.REVISION)
+        self.assertIn("src/world200/landscape_v4.py", self.meta["source_hashes"])
         for k, bad in [("seed", 14), ("seed", True), ("world_size", [100, 100]),
                        *(("recipe_revision", name) for name in recipe.RECIPES if name != recipe.REVISION),
                        ("generator_revision", recipe.GENERATOR_REVISION),
@@ -95,7 +96,9 @@ class LocalCandidate(unittest.TestCase):
                           parent_probe_sha256=old.parent.PROBE_SHA256,
                           source_hashes=old.parent.source_hashes() | {k: v for k, v in own.items() if k in kept},
                           stage_edits=[edit | {"stage": old.stage} for edit in self.meta["stage_edits"]])
-            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "recover the authenticated parent"):
+            # The former recipe has the same parent, but another map.
+            error = "terrain differs" if old.parent is recipe.parent else "recover the authenticated parent"
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, error):
                 recipe._identity(self.image, forged)
 
     def test_terrain_must_match_the_declared_generator(self):
