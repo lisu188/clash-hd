@@ -117,6 +117,14 @@ def save_settings(data: dict[str, Any], path: Path | None = None) -> None:
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
+def lock_owner(path: Path | None = None) -> int:
+    """Process number in the lock file, 0 if there is none."""
+    try:
+        return int((path if path is not None else lock_path()).read_text(encoding="utf-8").strip() or "0")
+    except (OSError, ValueError):
+        return 0
+
+
 def acquire_lock(
     path: Path | None = None,
     pid: int | None = None,
@@ -135,10 +143,7 @@ def acquire_lock(
     except FileExistsError:
         stale = False
         if pid_alive is not None:
-            try:
-                old_pid = int(path.read_text(encoding="utf-8").strip() or "0")
-            except (OSError, ValueError):
-                old_pid = 0
+            old_pid = lock_owner(path)
             stale = old_pid <= 0 or not pid_alive(old_pid)
         if not stale:
             return False
@@ -155,11 +160,7 @@ def acquire_lock(
 def release_lock(path: Path | None = None, pid: int | None = None) -> None:
     path = path if path is not None else lock_path()
     pid = pid if pid is not None else os.getpid()
-    try:
-        recorded = int(path.read_text(encoding="utf-8").strip() or "0")
-    except (OSError, ValueError):
-        return
-    if recorded == pid:
+    if lock_owner(path) == pid:
         try:
             path.unlink()
         except OSError:

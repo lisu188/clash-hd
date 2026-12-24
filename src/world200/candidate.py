@@ -19,14 +19,14 @@ from src.patcher import battle_hd_complete_castle_click as castle_click
 from src.patcher import battle_hd_complete_keep_return as keep_return
 from src.patcher import battle_hd_complete_map_menu as parent
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
-from . import (landscape, native_costs, native_draw, native_memory, native_neighbors,
+from . import (landscape, landscape_v4, native_costs, native_draw, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
 from .consumer_audit import PARENT_SOURCE_CLOSURE_SHA256
 from .generator import GENERATOR_REVISION, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v5"
+REVISION = "world200_completehd_1080_v6"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
@@ -35,7 +35,8 @@ MODULES = (native_memory, native_costs, native_planes, native_neighbors, native_
            native_start, native_routes)
 _FIRST_SOURCES = ("__init__", "candidate", "consumer_audit", "generator", "model",
                   "native_audit", "patch_plan", *(m.__name__.rsplit(".", 1)[-1] for m in MODULES))
-SOURCES = (*_FIRST_SOURCES, "landscape")
+_WOODLAND_SOURCES = (*_FIRST_SOURCES, "landscape")
+SOURCES = (*_WOODLAND_SOURCES, "landscape_v4")
 
 
 class Recipe(NamedTuple):
@@ -52,14 +53,17 @@ _ARMY = ("complete-hd-army-1920x1080-world200-validation", army,
 # New images use only the last recipe. The others keep older local receipts checkable.
 RECIPES = {
     "world200_completehd_1080_v1": Recipe(*_ARMY, GENERATOR_REVISION, _FIRST_SOURCES),
-    "world200_completehd_1080_v2": Recipe(*_ARMY, landscape.REVISION, SOURCES),
+    "world200_completehd_1080_v2": Recipe(*_ARMY, landscape.REVISION, _WOODLAND_SOURCES),
     "world200_completehd_1080_v3": Recipe(
         "complete-hd-castle-click-1920x1080-world200-validation", castle_click,
-        "9cc59b3f7148cae558c593b58cc4a1a9b1f0dc41d90fbfb9a33014e487294022", landscape.REVISION, SOURCES),
+        "9cc59b3f7148cae558c593b58cc4a1a9b1f0dc41d90fbfb9a33014e487294022", landscape.REVISION, _WOODLAND_SOURCES),
     "world200_completehd_1080_v4": Recipe(
         "complete-hd-keep-return-1920x1080-world200-validation", keep_return,
-        "48d0b1394f1f91446dd6e4fc88430200c3de9f8938bfdaabe2e1ebbfba99957d", landscape.REVISION, SOURCES),
-    REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape.REVISION, SOURCES),
+        "48d0b1394f1f91446dd6e4fc88430200c3de9f8938bfdaabe2e1ebbfba99957d", landscape.REVISION, _WOODLAND_SOURCES),
+    "world200_completehd_1080_v5": Recipe(
+        "complete-hd-map-menu-1920x1080-world200-validation", parent,
+        PARENT_SOURCE_CLOSURE_SHA256, landscape.REVISION, _WOODLAND_SOURCES),
+    REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES),
 }
 
 
@@ -165,7 +169,7 @@ def _check_manifest(image: bytes, metadata: dict, recipe: Recipe) -> None:
     if (not data.rva <= seed_rva <= data.rva + data.raw_size - 4
             or struct.unpack_from("<I", image, pe.file_offset(seed_rva, 4))[0] != seed):
         raise ValueError("World200 seed differs from the executable")
-    # A revision label alone cannot distinguish the two layouts. Recreate
+    # A revision label alone cannot distinguish the layouts. Recreate
     # the complete X-major terrain from the declared generator and seed.
     address = symbols.get("world200_initial_terrain")
     if type(address) is not int:
@@ -267,7 +271,7 @@ def _replay(original: bytes, parent_image: bytes, image: bytes, edits: list[dict
 def build_candidate(original: bytes, *, seed: int, resume_slot: int | None = None,
                     parent_image: bytes | None = None) -> tuple[bytes, dict]:
     authenticate_original(original)
-    world = generate_world(seed, revision=landscape.REVISION)
+    world = generate_world(seed, revision=landscape_v4.REVISION)
     sources = source_hashes()
     if parent_image is None:
         parent_image, ancestry, probe = parent.build_candidate(original, RESOLUTION)

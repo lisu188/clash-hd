@@ -23,6 +23,68 @@ import presets
 import settings
 
 
+class SecondStartTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='clash-launcher-lock-')
+        self.addCleanup(temp.cleanup)
+        self.stack = ExitStack()
+        self.addCleanup(self.stack.close)
+        self.stack.enter_context(patch.object(settings, 'settings_dir', return_value=Path(temp.name)))
+        self.window = self.stack.enter_context(patch.object(gui.tk, 'Tk'))
+        self.app = self.stack.enter_context(patch.object(gui, 'LauncherApp'))
+        self.info = self.stack.enter_context(patch.object(gui.messagebox, 'showinfo'))
+        self.find = self.stack.enter_context(patch.object(core, 'window_of', return_value=77))
+        self.front = self.stack.enter_context(patch.object(core, 'raise_window'))
+        self.stack.enter_context(patch.object(gui, 'sleep'))
+        self.lock = settings.lock_path()
+
+    def test_second_start_shows_a_window_and_the_first_launcher(self):
+        self.assertTrue(settings.acquire_lock())
+        self.assertEqual(gui.start_gui(), 1)
+        self.find.assert_called_once_with(os.getpid(), 'Clash HD Launcher')
+        self.assertEqual(self.info.call_args.args[0], 'Clash HD is already open')
+        self.front.assert_called_once_with(77)
+        self.app.assert_not_called()
+        self.assertEqual(settings.lock_owner(), os.getpid())
+
+    def test_hidden_launcher_is_explained_and_never_raised(self):
+        self.find.return_value = None
+        self.assertTrue(settings.acquire_lock())
+        self.assertEqual(gui.start_gui(), 1)
+        self.assertIn('window is hidden', self.info.call_args.args[1])
+        self.front.assert_not_called()
+
+    def test_lock_from_before_a_restart_does_not_block(self):
+        # The same process number now belongs to a program that started later.
+        for owner in (os.getpid(), 0, 2 ** 22 - 4):
+            self.lock.write_text(f'{owner}\n')
+            os.utime(self.lock, (1_000_000_000, 1_000_000_000))
+            self.assertEqual(gui.start_gui(), 0)
+            self.assertFalse(self.lock.exists())
+        self.info.assert_not_called()
+        self.assertEqual(self.app.call_count, 3)
+
+
+class ProcessIdentityTests(unittest.TestCase):
+    def test_number_and_start_time_identify_a_process(self):
+        import subprocess
+        import time
+        now = time.time()
+        child = subprocess.Popen([sys.executable, '-c', 'input()'], stdin=subprocess.PIPE)
+        try:
+            started = core.process_started(child.pid)
+            self.assertLess(abs(started - now), 5)
+            self.assertTrue(core.same_process(child.pid, started))
+            self.assertFalse(core.same_process(child.pid, started - 60))
+        finally:
+            child.communicate(b'\n')
+        self.assertIsNone(core.process_started(child.pid))
+        self.assertFalse(core.same_process(child.pid, started))
+        self.assertLess(core.process_started(os.getpid()), now)
+        for wrong in (0, -1, '4', None):
+            self.assertIsNone(core.process_started(wrong))
+
+
 class LauncherInteractionTests(unittest.TestCase):
     def setUp(self):
         self.app = object.__new__(gui.LauncherApp)
@@ -35,7 +97,8 @@ class LauncherInteractionTests(unittest.TestCase):
         self.app.prepare_button = Mock()
         self.app.status_label = Mock()
         self.app.log = Mock()
-        self.app._with_progress = lambda operation: operation(self.app.log)
+        self.app._with_progress = lambda operation, show=False: operation(self.app.log)
+        self.app.collect_earlier = Mock()
         self.app.refresh_environment = Mock()
         self.app.refresh_display_plan = Mock()
         self.app.manifest = presets.load_manifest()
@@ -43,13 +106,15 @@ class LauncherInteractionTests(unittest.TestCase):
         self.backend.deploy_runtime_files.return_value = {'wrapper': 'copied'}
         self.app._backend = Mock(return_value=self.backend)
         self.app._selected_plan = Mock(return_value=SimpleNamespace(renderer='framed', resolution='1280x720',
-                                                              stage=framed.STAGE, clash_dir=Path('fixture')))
+                                                              stage=framed.STAGE, clash_dir=Path('fixture'),
+                                                              candidate_exe=Path('fixture/clash95_hd_1280x720.exe')))
         self.stack = ExitStack()
         self.addCleanup(self.stack.close)
         self.confirm = self.stack.enter_context(patch.object(gui.messagebox, 'askokcancel', return_value=True))
         self.error = self.stack.enter_context(patch.object(gui.messagebox, 'showerror'))
         self.launch = self.stack.enter_context(patch.object(core, 'launch_game'))
         self.installation = self.stack.enter_context(patch.object(core, 'require_installation'))
+        self.stack.enter_context(patch.object(core, 'launcher_in_front', return_value=True))
 
     def test_create_hd_exe_uses_existing_backend_without_launching(self):
         self.app.on_prepare()
@@ -66,6 +131,29 @@ class LauncherInteractionTests(unittest.TestCase):
         self.backend.ensure_candidate.assert_not_called()
         self.launch.assert_not_called()
         self.error.assert_called_once()
+
+    def test_unreadable_save_folder_still_allows_a_new_map(self):
+        import large_world
+        self.app.root = Mock()
+        with patch.object(gui, 'SkirmishDialog') as dialog, \
+                patch.object(large_world, 'saved_games', side_effect=OSError('access denied')) as listing:
+            dialog.return_value.show.return_value = None
+            self.app.on_skirmish()
+            dialog.assert_called_once_with(self.app, ())
+            self.assertIn('access denied', self.error.call_args.args[1])
+            self.assertFalse(self.app._busy)
+
+            def close(*_):
+                self.assertTrue(self.app._busy)
+                self.app._close_requested = True
+                return ()
+
+            # Closing the window while the list is read ends the launcher instead of opening the dialog.
+            listing.side_effect = close
+            self.app.on_close = Mock()
+            self.app.on_skirmish()
+            dialog.assert_called_once()
+            self.app.on_close.assert_called_once_with()
 
     def test_skirmish_cancel_and_prepare_are_inert_and_play_collects_after_exit(self):
         import large_world
@@ -87,10 +175,15 @@ class LauncherInteractionTests(unittest.TestCase):
             self.confirm.return_value = True
             events = []
             self.launch.return_value.wait.side_effect = lambda: events.append('exit') or 0
-            prepare.return_value.collect.side_effect = lambda: events.append('save') or ()
+            prepare.return_value.started.side_effect = lambda: events.append('record')
+            kept = large_world.live_slots.Collection((Path('3.chdsav'),))
+            prepare.return_value.collect.side_effect = lambda: events.append('save') or kept
             self.app.on_skirmish()
             self.launch.assert_called_once_with(prepare.return_value.plan, confirmed=True)
-            self.assertEqual(events, ['exit', 'save'])
+            self.assertEqual(events, ['record', 'exit', 'save'])
+            self.assertIn('1 new save is in the Resume list', self.app.status_label.configure.call_args.kwargs['text'])
+            self.assertEqual([call.kwargs['play'] for call in prepare.call_args_list], [False, True])
+            self.assertEqual(self.app.collect_earlier.call_count, 4)
             self.assertFalse(self.app._busy)
             self.error.assert_not_called()
 
@@ -123,12 +216,75 @@ class LauncherInteractionTests(unittest.TestCase):
         self.error.assert_called_once()
         self.launch.assert_not_called()
 
-    def test_preparation_refuses_running_game_or_unknown_snapshot(self):
-        self.app.environment.running_processes.passed = False
+    def running(self, *names):
+        self.app.root = Mock()
+        self.app.environment.running_processes = core.CheckResult(
+            'running_processes', False, {'matches': [{'image_name': name, 'pid': '1'} for name in names]})
+
+    def test_running_game_stops_only_the_replacement_of_its_own_files(self):
+        self.running('clash95_hd_1280x720.exe', 'cdb.exe', '<snapshot-error>')
+        build = self.backend.ensure_candidate
+        with patch.object(gui, 'ask_choice') as ask, patch.object(core, 'in_use', return_value=False) as used:
+            self.app.on_prepare()
+            ask.assert_not_called()
+            self.assertEqual(build.call_count, 1)
+            used.side_effect, ask.side_effect = [True, True, False], ['again', 'again']
+            self.app.on_prepare()
+            self.assertEqual((build.call_count, ask.call_count), (2, 2))
+            self.assertIn('clash95_hd_1280x720.exe is still running', ask.call_args.args[2])
+            self.assertEqual([key for key, _ in ask.call_args.args[3]], ['again', 'cancel'])
+            used.side_effect, used.return_value, ask.side_effect = None, True, ['cancel']
+            self.app.on_prepare()
+            self.assertEqual(build.call_count, 2)
+        self.launch.assert_not_called()
+        self.error.assert_not_called()
+
+    def test_another_running_game_is_named_and_a_debugger_is_not_a_game(self):
+        with patch.object(gui, 'ask_choice') as ask:
+            self.running('cdb.exe', '<snapshot-error>')
+            self.assertTrue(self.app._may_continue(None, play=True))
+            ask.assert_not_called()
+            self.running('CLASH95.EXE', 'cdb.exe')
+            ask.side_effect = ['again', 'go', 'cancel']
+            self.assertTrue(self.app._may_continue(None, play=True))
+            self.assertEqual(self.app.refresh_environment.call_count, 1)
+            self.assertIn('running: CLASH95.EXE.', ask.call_args.args[2])
+            self.assertFalse(self.app._may_continue(None, play=True))
+
+    def test_experimental_question_comes_once_per_launcher_start(self):
+        import large_world
+        self.app.root = Mock()
+        self.confirm.side_effect = [False, True]
         self.app.on_prepare()
         self.backend.ensure_candidate.assert_not_called()
-        self.error.assert_called_once()
-        self.launch.assert_not_called()
+        self.app.on_prepare()
+        self.app.on_prepare()
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare:
+            dialog.return_value.show.return_value = SimpleNamespace(seed=1), True
+            prepare.return_value.collect.return_value = large_world.live_slots.Collection()
+            self.launch.return_value.wait.return_value = 0
+            self.app.on_skirmish()
+        self.launch.assert_called_once()
+        self.assertEqual(self.confirm.call_count, 2)
+        self.assertEqual(self.backend.ensure_candidate.call_count, 2)
+
+    def test_game_starts_only_from_the_front_or_after_a_click(self):
+        import large_world
+        self.app.root = Mock()
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare, \
+                patch.object(core, 'launcher_in_front', return_value=False), \
+                patch.object(gui, 'ask_choice', side_effect=['cancel', 'go']) as ask:
+            session = prepare.return_value
+            session.collect.return_value = large_world.live_slots.Collection()
+            self.launch.return_value.wait.return_value = 0
+            dialog.return_value.show.return_value = SimpleNamespace(seed=1), True
+            self.app.on_skirmish()
+            self.launch.assert_not_called()
+            session.started.assert_not_called()
+            session.finish.assert_called_once_with()
+            self.app.on_skirmish()
+            self.launch.assert_called_once_with(session.plan, confirmed=True)
+            self.assertEqual([call.args[1] for call in ask.call_args_list], ['Clash HD is ready'] * 2)
 
     def test_missing_wrapper_is_reported_after_preparation_without_launch(self):
         self.backend.deploy_runtime_files.return_value = {'wrapper': 'missing'}
@@ -356,6 +512,15 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertFalse(self.app.activity.winfo_ismapped())
         self.assertFalse(self.root.tk.getboolean(self.root.tk.call('tk', 'busy', 'status', self.root)))
 
+    def test_window_names_the_current_step_only_when_asked(self):
+        def steps(log):
+            log('First step…\nfolder of the step')
+        self.app.status_label.configure(text='Before')
+        self.app._with_progress(steps)
+        self.assertEqual(str(self.app.status_label.cget('text')), 'Before')
+        self.app._with_progress(steps, show=True)
+        self.assertEqual(str(self.app.status_label.cget('text')), 'First step…')
+
     def test_exception_stops_activity_and_unlocks_window(self):
         def fail(progress):
             raise core.LauncherError('could not prepare')
@@ -369,7 +534,7 @@ class LauncherWidgetTests(unittest.TestCase):
         release = threading.Event()
         started = threading.Event()
         plan = SimpleNamespace(renderer='classic', resolution='800x600', stage='test', scaling_mode='integer',
-                               clash_dir=self.directory)
+                               clash_dir=self.directory, candidate_exe=self.directory / 'clash95_none.exe')
         backend = Mock()
         def prepare(*args, **kwargs):
             started.set()
@@ -463,19 +628,50 @@ class LauncherWidgetTests(unittest.TestCase):
         for dpi in (96, 144, 192):
             self.create_app(dpi)
             self.assertTrue(self.app.skirmish_button.winfo_ismapped())
+            import large_world
+            good = large_world.SavedGame(Path('3.chdsav'), 'My castle', 1_700_000_000.0, 19, 13, '3')
+            other = large_world.SavedGame(Path('4.chdsav'), 'Older', 1_600_000_000.0, 5, 4294967295, '2 (older)')
+            bad = large_world.SavedGame(Path('5.chdsav'), '5.chdsav', 1_800_000_000.0, problem='5.chdsav is damaged.')
+            box = gui.SkirmishDialog(self.app, (bad, good, other))
+            box.window.deiconify()
+            self.root.update()
+            self.assertEqual((box.mode.get(), box._game()), ('resume', good))
+            rows = box.list.get_children()
+            self.assertEqual(box.list.item(rows[1], 'values')[:2], ('My castle', '19'))
+            with patch.object(gui.messagebox, 'showerror') as error, patch.object(large_world, 'request') as request:
+                box.list.selection_set(rows[0])
+                self.root.update()
+                self.assertEqual(box.about.cget('text'), bad.problem)
+                box.play.invoke()
+                self.assertEqual(error.call_args.args[1], bad.problem)
+                request.assert_not_called()
+            box.window.destroy()
+            with patch.object(large_world, 'request', return_value='map') as request:
+                chosen = gui.SkirmishDialog(self.app, (good, other))
+                chosen.list.selection_set(chosen.list.get_children()[1])
+                chosen.play.invoke()
+                self.assertEqual(chosen.result, ('map', True))
+                self.assertEqual(request.call_args.kwargs['resume_save'], other.path)
+                self.assertIsNone(request.call_args.kwargs['seed'])
             box = gui.SkirmishDialog(self.app)
             box.window.deiconify()
             self.root.update()
             with self.subTest(dpi=dpi):
                 self.assert_visible_bounds(box.window)
                 self.assertTrue(box.seed_entry.instate(['!disabled']))
-                self.assertTrue(box.save_entry.instate(['disabled']))
+                self.assertEqual(box.mode.get(), 'new')
+                self.assertIn('no saved', box.about.cget('text'))
+                with patch.object(gui.messagebox, 'showerror') as error:
+                    box.resume_radio.invoke()
+                    box.play.invoke()
+                    self.assertIn('Choose a saved game', error.call_args.args[1])
                 with patch.object(gui.filedialog, 'askopenfilename', return_value='test.chdsav'):
                     box.browse.invoke()
-                self.assertEqual(box.path.get(), 'test.chdsav')
+                self.assertEqual(box._game().path, Path('test.chdsav'))
+                self.assertIn('no longer exists', box.about.cget('text'))
                 self.assertTrue(box.seed_entry.instate(['disabled']))
-                self.assertTrue(box.save_entry.instate(['!disabled']))
                 box.new_radio.invoke()
+                self.assertIsNone(box._game())
                 with patch.object(gui.messagebox, 'showerror') as error:
                     box.seed.set('4294967296')
                     box.prepare.invoke()
@@ -487,6 +683,24 @@ class LauncherWidgetTests(unittest.TestCase):
                 self.assertFalse(play)
                 self.assertEqual(request.seed, 0)
                 self.assertIsNone(request.resume_save)
+
+    def test_choice_window_returns_the_named_button_and_closing_means_the_last_one(self):
+        buttons = (('again', 'Check again'), ('go', 'Start anyway'), ('cancel', 'Cancel'))
+        for dpi in (96, 192):
+            self.create_app(dpi)
+            for label, expected in (('Check again', 'again'), ('Start anyway', 'go'), (None, 'cancel')):
+                def press():
+                    top = next(child for child in self.root.winfo_children() if child.winfo_class() == 'Toplevel')
+                    self.root.update_idletasks()
+                    self.assert_visible_bounds(top)
+                    row = top.winfo_children()[0].winfo_children()[1].winfo_children()
+                    self.assertEqual([button.cget('text') for button in row], [text for _, text in buttons])
+                    if label is None:
+                        top.destroy()
+                    else:
+                        row[[text for _, text in buttons].index(label)].invoke()
+                self.root.after(100, press)
+                self.assertEqual(gui.ask_choice(self.root, 'Clash is already running', 'Clash is running. ' * 12, buttons), expected)
 
     def test_minimum_size_and_high_dpi_keep_controls_inside_tabs(self):
         for dpi in (96, 144, 192):

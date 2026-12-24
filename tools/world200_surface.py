@@ -657,6 +657,12 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
            f'({player}!=0) | (@$t8>=0n5000)) {{ da poi(@esp+8); ' + stop("notice") + ' }; '
            + log("NOTICE_ACK caller=%08x player=%d day=%d", f"{warning}, {pair}")
            + 'r @$t8=@$t8+1; r eax=1; ' + ('}; ' if tactical else '') + 'gc')
+        # A castle that the human side has finished asks for its name while the
+        # day changes. Press its Done button inside the window's own loop, after
+        # the game has painted it, and keep the name that the game proposes.
+        bp(0x445F64, f'.if ((poi(@esp+4c)-@$t19!=0x1e3da) | ({player}!=0)) {{ '
+           + stop("castle_name") + ' }; ' + log("CASTLE_NAME player=%d day=%d", pair)
+           + capture("castle-name", modal=True) + 'ed @$t19+143d54 1; gc')
         # A player can be attacked during the opposing turn. Branch into
         # the game's second button after it has painted the command dialog.
         # Combat effects, strength and the result remain entirely native.
@@ -684,6 +690,12 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
         end_turn = log("END_TURN player=%d day=%d", pair) + 'r @$t10=@$t10+1; ed @$t19+1202fc 1'
         finish = f'@$t12==0n{turns}'
         if autoplay:
+            # A treasure that the delegated side digs up opens a window that
+            # waits for a click. Answer it inside its own loop, after the game
+            # has painted it. The computer opponent never gets this window.
+            bp(0x440093, f'.if ((poi(@esp+28)-@$t19!=0x43d19) | ({player}!=0)) {{ '
+               + stop("treasure") + ' }; ' + log("TREASURE_ACK player=%d day=%d", pair)
+               + capture("treasure", modal=True) + 'r eax=1; gc')
             # Delegate the human side's orders once per ordinary turn. Preserve
             # the real player flags, world state and both native win predicates.
             # Inspect the stack after six pushes and 0xc8 bytes of locals.
@@ -790,7 +802,7 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
           and markers[-1:] == ["DONE"] and markers.count("DONE") == 1,
           "Incomplete debugger route")
     events, frames, views, proposals, notices, combat = [], [], [], [], [], []
-    field_events, desertions = [], []
+    field_events, desertions, treasures, names = [], [], [], []
     startup = [m for m in markers[2:markers.index("PLAY")] if m not in {
         "BYPASS_MOUSE", "BYPASS_KEYBOARD"}]
     boot = ["RULES_READY", "MAP_SETUP", "ENTER_SCENARIO"]
@@ -830,6 +842,17 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
             check(turns and notice and events[-1:] == [f"NEXT player=0 day={notice[1]}"],
                   "Unexpected castle warning")
             notices.append(marker)
+        elif marker.startswith("CASTLE_NAME "):
+            check(turns and frames and events[-1:] == [f"ADVANCE player=1 day={frames[-1][0]}"]
+                  and marker == f"CASTLE_NAME player=0 day={frames[-1][0]+1}",
+                  "Unexpected castle name window")
+            names.append(marker)
+        elif marker.startswith("TREASURE_ACK "):
+            check(autoplay and frames and len(combat) % 3 == 0
+                  and events[-1:] == [f"DELEGATE_CALL player=0 day={frames[-1][0]}"]
+                  and marker == f"TREASURE_ACK player=0 day={frames[-1][0]}",
+                  "Unexpected treasure window")
+            treasures.append(marker)
         elif marker.startswith("TACTICAL_"):
             check(tactical and turns and frames and events[-1:] == [f"AI_CALL player=1 day={frames[-1][0]}"]
                   and not combat, "Unexpected tactical battle outside the first AI attack")
@@ -923,7 +946,8 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                 delegated_turns=sum(m.startswith("DELEGATE_RETURN ") for m in events),
                 end_turns=sum(m.startswith("END_TURN ") for m in events),
                 banner_acks=markers.count("BANNER_ACK"), declined_proposals=proposals,
-                castle_warnings=notices, desertions=desertions, castle_return=castle, combat=combat, tactical=field_events,
+                castle_warnings=notices, desertions=desertions, treasures=treasures, castle_names=names,
+                castle_return=castle, combat=combat, tactical=field_events,
                 views=views, human_outcome=outcome, scout_orders=orders)
 
 
@@ -1117,8 +1141,9 @@ def session(run, result, image, meta, ranges, rows, script, args):
     if args.slot_menu:
         gate("menu_captures", lambda: previews(run, world200_menu.CAPTURES))
         gate("menu_state", lambda: menu_state(run, args.save_slot))
-    if args.tactical or (run / "decision.indexed8").exists():
-        modals = ("decision", "arena", "retreat") if args.tactical else ("decision",)
+    modals = ("decision", "arena", "retreat") if args.tactical else tuple(
+        name for name in ("decision", "treasure", "castle-name") if (run / f"{name}.indexed8").exists())
+    if modals:
         gate("modal_captures", lambda: previews(run, modals))
     gate("route", lambda: observations(log, args.pan, args.turns, save_slot=args.save_slot,
                                        resume_slot=meta["resume_slot"], conquest=args.until_conquest,

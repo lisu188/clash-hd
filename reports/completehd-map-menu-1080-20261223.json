@@ -1,0 +1,923 @@
+{
+  "schema": "completehd_map_menu_diagnostics_v1",
+  "date": "2026-12-23",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "recipe_revision": "complete_hd_tactical_map_menu_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-menu-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "2735900fe991a6953c479ff5986d89889906bc8103759555ea11f05a68e19880",
+  "candidate_sha256": "a694dd9b56dcfbc5acd2a0958b03e09bb2f930cff664cc1a10d0edac614dec05",
+  "probe_sha256": "68c6593dceabeb918be43dcf6c9b97e7b495b512bb9a0236d56c9c9ba925ef85",
+  "launcher_metadata_sha256": "965d64f53e1efff9832d00c04c48cac4d8e81d445aa7e49c8c79f018e14e9005",
+  "launcher_sources": 146,
+  "patch_records": 14555,
+  "stage_edits": 118,
+  "changed_bytes": 533,
+  "cpu_tests": "tools/test_complete_center_map_menu.py",
+  "validation_stage_only": true,
+  "repairs": [
+    "The map menu painted the map while the menu's renderer 0x4617A0 was active and damaged the frame. It now paints as the map renderer.",
+    "The caption box stayed grey after Save, Load and Options. Its text returns, also the selected army's own line.",
+    "The build menu's three groups of six buttons lay at their 640x480 places and each repaint drew the everyday buttons. They lie on the action bar and a repaint draws the open group.",
+    "The Keep, the harbour, the question about the player's own trap, the message about a find, the name of a new castle and a queen's whim opened at the upper left. They moved by (+640,+300).",
+    "The short films moved by the same distance and grey the whole screen.",
+    "The original game copies 1,024 bytes from behind a 40-byte film header. Six 24-bit films have no colours there, so its introduction can crash. The build reserves the bytes."
+  ],
+  "scope": {
+    "hand_like_runs": "Hidden Windows desktop without a debugger. A stand-in dinput.dll delivers relative pointer steps and buttons. The original game ran the same steps at 640x480.",
+    "debugger_runs": "Hidden Windows desktop with x86 CDB and a non-presenting memory proxy. The debugger answers the button and coordinate reads.",
+    "prepared_situations": "The harbour, the whim and the player's own trap were opened from prepared memory or by calling the window's own function.",
+    "os_input_injected": false,
+    "manual_input_proof": false
+  },
+  "build_menu_against_the_original_game": {
+    "road": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-building": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "03-road": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "04-pointer-away": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-over-north": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "06-north-chosen": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "07-away-again": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "08-road-ended": {
+        "army_panel": 0,
+        "action_buttons": 334,
+        "caption_box": 0
+      },
+      "09-back": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    },
+    "trap": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-trap": {
+        "army_panel": 0,
+        "action_buttons": 291,
+        "caption_box": 0
+      },
+      "03-place-far": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "04-place-near": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-placed": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "06-after-message": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "07-back": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    },
+    "treasure": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-treasure": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "03-message": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "04-after-message": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-back": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    },
+    "keep": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-building": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "03-built": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 34
+      },
+      "04-back": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-after-click": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "06-next-building": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    },
+    "fortress": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-building": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "03-built": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "04-back": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-after-click": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "06-next-building": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    },
+    "castle": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-building": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "03-built": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "04-back": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-after-click": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "06-next-building": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    },
+    "nobuilder": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-refused": {
+        "army_panel": 481,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "03-message": {
+        "army_panel": 481,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "04-after-click": {
+        "army_panel": 481,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-back": {
+        "army_panel": 481,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    },
+    "modes": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-join": {
+        "army_panel": 0,
+        "action_buttons": 170,
+        "caption_box": 34
+      },
+      "03-join-away": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "04-join-off": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-ambush": {
+        "army_panel": 0,
+        "action_buttons": 203,
+        "caption_box": 0
+      },
+      "06-ambush-away": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "07-after-click": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "08-next-army": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "09-map-mode": {
+        "army_panel": null,
+        "action_buttons": 235,
+        "caption_box": 0
+      },
+      "10-map-mode-away": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "11-building-without-army": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "12-join-without-army": {
+        "army_panel": null,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    },
+    "leave": {
+      "01-army-selected": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "02-building": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "03-right-click": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "04-building-again": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      },
+      "05-escape": {
+        "army_panel": 0,
+        "action_buttons": 0,
+        "caption_box": 0
+      }
+    }
+  },
+  "small_windows_against_the_original_game": {
+    "harbour": {
+      "03-open-0": {
+        "window_pixels": 26723,
+        "original_place_exclusive": [
+          100,
+          100,
+          347,
+          234
+        ],
+        "different_at_the_moved_place": 378,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      }
+    },
+    "keepwin": {
+      "04-open": {
+        "window_pixels": 64673,
+        "original_place_exclusive": [
+          200,
+          100,
+          460,
+          352
+        ],
+        "different_at_the_moved_place": 528,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "05-second-unit": {
+        "window_pixels": 64675,
+        "original_place_exclusive": [
+          200,
+          100,
+          460,
+          352
+        ],
+        "different_at_the_moved_place": 242,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "06-ninth-unit": {
+        "window_pixels": 64677,
+        "original_place_exclusive": [
+          200,
+          100,
+          460,
+          352
+        ],
+        "different_at_the_moved_place": 209,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "08-beside-the-buttons": {
+        "window_pixels": 64702,
+        "original_place_exclusive": [
+          200,
+          100,
+          460,
+          357
+        ],
+        "different_at_the_moved_place": 0,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "09-over-the-way-out": {
+        "window_pixels": 64675,
+        "original_place_exclusive": [
+          200,
+          100,
+          460,
+          352
+        ],
+        "different_at_the_moved_place": 0,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      }
+    },
+    "pitfall": {
+      "03-question-left": {
+        "window_pixels": 32977,
+        "original_place_exclusive": [
+          177,
+          172,
+          462,
+          308
+        ],
+        "different_at_the_moved_place": 259,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "04-over-left": {
+        "window_pixels": 33285,
+        "original_place_exclusive": [
+          177,
+          172,
+          462,
+          308
+        ],
+        "different_at_the_moved_place": 231,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "07-question-right": {
+        "window_pixels": 32977,
+        "original_place_exclusive": [
+          177,
+          172,
+          462,
+          308
+        ],
+        "different_at_the_moved_place": 259,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "08-over-right": {
+        "window_pixels": 33325,
+        "original_place_exclusive": [
+          177,
+          172,
+          462,
+          309
+        ],
+        "different_at_the_moved_place": 0,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      }
+    },
+    "whim": {
+      "03-question-left": {
+        "window_pixels": 106668,
+        "original_place_exclusive": [
+          42,
+          150,
+          597,
+          389
+        ],
+        "different_at_the_moved_place": 528,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "04-over-left": {
+        "window_pixels": 106670,
+        "original_place_exclusive": [
+          42,
+          150,
+          597,
+          389
+        ],
+        "different_at_the_moved_place": 230,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "07-question-right": {
+        "window_pixels": 106669,
+        "original_place_exclusive": [
+          42,
+          150,
+          597,
+          389
+        ],
+        "different_at_the_moved_place": 527,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      },
+      "08-over-right": {
+        "window_pixels": 106674,
+        "original_place_exclusive": [
+          42,
+          150,
+          597,
+          389
+        ],
+        "different_at_the_moved_place": 0,
+        "changed_in_frame": 0,
+        "changed_in_action_buttons": 0
+      }
+    }
+  },
+  "top_menu_entries": {
+    "without an army": {
+      "map/all": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "map/buildings": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "map/units": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "map/none": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/mission": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/surrender": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/save": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/load": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/options": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/quit": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      }
+    },
+    "with an army selected": {
+      "map/all": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "map/buildings": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "map/units": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "map/none": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/mission": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/surrender": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      },
+      "system/save": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 1562
+      },
+      "system/load": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 1562
+      },
+      "system/options": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 1562
+      },
+      "system/quit": {
+        "frame_edges_buttons_and_last_map_rows": 0,
+        "caption_pixels_after_the_pointer_moved": 0
+      }
+    }
+  },
+  "starts_with_introduction_films": {
+    "runs": 8,
+    "exceptions": 0
+  },
+  "castle_name": "Typing, deleting and closing work as in the original. The random name differs, so the pixels were not compared.",
+  "find_message": "Chance gave another find, so the pixels were not compared. The window lies at the moved place.",
+  "keep_runs": {
+    "this_build_explored_row": {
+      "candidate_sha256": "a694dd9b56dcfbc5acd2a0958b03e09bb2f930cff664cc1a10d0edac614dec05",
+      "camera": [
+        0,
+        9
+      ],
+      "renderer_when_leaving": "0x440BB0",
+      "window_bounds_inclusive": [
+        840,
+        400,
+        1099,
+        651
+      ],
+      "map_changed_while_open": {
+        "backing": 0,
+        "frame_edges": 0,
+        "action_buttons": 0
+      },
+      "right_after_leaving": {
+        "backing": {
+          "differences": 0,
+          "bounds_inclusive": null,
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 0,
+          "bounds_inclusive": null,
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "map_after_against_before": {
+        "backing": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 11983,
+      "session_sha256": "8faf8173e811b12e2531b5502ce529da136ac8d0554d90375ad11e53b127268b"
+    }
+  },
+  "clicked_castle_runs": {
+    "this_build_explored_row": {
+      "candidate_sha256": "a694dd9b56dcfbc5acd2a0958b03e09bb2f930cff664cc1a10d0edac614dec05",
+      "camera": [
+        0,
+        9
+      ],
+      "map_after_against_before": {
+        "backing": {
+          "differences": 64,
+          "bounds_inclusive": [
+            988,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 64,
+          "bounds_inclusive": [
+            988,
+            797,
+            996,
+            808
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 11983,
+      "session_sha256": "5922419d742f7239b3587caebdb113949cc19d8692a3a8cde19a2b037a663848"
+    },
+    "this_build": {
+      "candidate_sha256": "a694dd9b56dcfbc5acd2a0958b03e09bb2f930cff664cc1a10d0edac614dec05",
+      "camera": [
+        0,
+        12
+      ],
+      "map_after_against_before": {
+        "backing": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            605,
+            996,
+            616
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "primary": {
+          "differences": 68,
+          "bounds_inclusive": [
+            987,
+            605,
+            996,
+            616
+          ],
+          "last_24_map_rows": 0,
+          "frame_edges": {
+            "top": 0,
+            "bottom": 0,
+            "left": 0,
+            "right": 0
+          },
+          "action_buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "explored_pixels_in_last_24_map_rows": 0,
+      "session_sha256": "0859dc440cd3dfc228f56483f260101011577c693e427977d33fb7e9afae65cd"
+    }
+  },
+  "forced_runs": {
+    "overview": {
+      "session_sha256": "fde77ab4eda9f66336d31653033e1403e63d9c8a4032d63cdd650dc2ea41e226",
+      "differences_against_preceding_build": {
+        "overview-backing640": 0,
+        "overview-loop2-backing640": 0,
+        "overview-loop2-primary": 0,
+        "overview-loop40-backing640": 0,
+        "overview-loop40-primary": 29,
+        "overview-primary": 0
+      }
+    },
+    "return": {
+      "session_sha256": "f9907d9feff44cb4646099fb41da377634b20661466053a425a4e34ef52913d5",
+      "differences_against_preceding_build": {
+        "return-before-render-backing640": 0,
+        "return-before-render-primary": 0,
+        "return-map-before-backing": 0,
+        "return-map-before-primary": 0,
+        "return-overview-backing640": 0,
+        "return-overview-primary": 0,
+        "return-redraw1-backing": 0,
+        "return-redraw1-primary": 487,
+        "return-redraw4-backing": 0,
+        "return-redraw4-primary": 487,
+        "return-restored-backing": 0,
+        "return-restored-primary": 0
+      }
+    },
+    "army": {
+      "session_sha256": "ec6bcdaba1eafbbae951d92f769a753f76fbd994fc3b3703c3be1c8b735ce832",
+      "differences_against_preceding_build": {
+        "army-after-redraw-backing": 0,
+        "army-after-redraw-primary": 0,
+        "army-later-backing": 0,
+        "army-later-primary": 0,
+        "army-map-before-backing": 0,
+        "army-map-before-primary": 0,
+        "army-poll-backing": 0,
+        "army-poll-primary": 0,
+        "army-portraits-backing": 0,
+        "army-portraits-primary": 0
+      }
+    },
+    "barracks": {
+      "session_sha256": "d5584d5ec3422efd392758940c8247446e6c8ef47d54742b19f6b8dafee935c7",
+      "differences_against_preceding_build": {
+        "barracks-backing640": 850,
+        "barracks-primary": 850
+      }
+    }
+  },
+  "limits": [
+    "A build-menu row without a selected army has no army panel to compare.",
+    "The remaining differences lie below the pointer, moving flags and see-through shadows.",
+    "The lightning of a cursed player in a field battle (0x42C1D0) still strikes at its 640x480 place.",
+    "Films ran on a test display, not on a retail display wrapper.",
+    "The checks do not establish physical input, visible wrapper behavior, endurance or release qualification."
+  ],
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}

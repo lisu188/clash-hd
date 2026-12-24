@@ -31,7 +31,7 @@ Start later sessions through the launcher. The original executable stays in plac
 | **1920×1080** | First-run default. Experimental Complete HD with expanded battles. Manual input and extended play are still under test. |
 | Other sizes | Experimental. See the [resolution table](docs/hd/LAUNCHER.md#one-hd-setup). |
 
-See the **[installation and troubleshooting guide](docs/hd/INSTALL.md)** for the supported file hash, a no-launch check and how to return to the original game. The optional [200 × 200 skirmish](docs/hd/LAUNCHER.md#play-on-a-200--200-map) uses a separate HD save format.
+See the **[installation and troubleshooting guide](docs/hd/INSTALL.md)** for the supported file hash, a no-launch check and how to return to the original game. The optional [200 × 200 skirmish](docs/hd/LAUNCHER.md#how-to-play-a-200--200-map) uses a separate HD save format.
 
 ## In the game
 

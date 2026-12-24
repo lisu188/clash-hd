@@ -16,7 +16,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from src.world200 import landscape, live_slots as slots
+from src.world200 import landscape, landscape_v4, live_slots as slots
 from src.world200 import persistence as saves
 from src.world200.native_routes import LEGACY_QUEUE, ROUTE_BYTES
 from src.world200.native_start import SLOT_BYTES
@@ -39,17 +39,19 @@ class LiveSlotTests(unittest.TestCase):
         return tuple(self.directory / f"{slot}.{ext}" for ext in ("bin", "fac", "ok"))
 
     def test_revision_transport_uses_private_padding_only(self):
-        current = replace(self.legacy, generator_revision=landscape.REVISION)
+        former = replace(self.legacy, generator_revision=landscape.REVISION)
+        current = replace(self.legacy, generator_revision=landscape_v4.REVISION)
         before = slots._pack(self.legacy)
         after = slots._pack(current)
-        self.assertEqual(after, before[:-4] + b"W2G3")
-        for data, item in ((after, current), (before, self.legacy)):
+        self.assertEqual(slots._pack(former), before[:-4] + b"W2G3")
+        self.assertEqual(after, before[:-4] + b"W2G4")
+        for data, item in ((after, current), (slots._pack(former), former), (before, self.legacy)):
             restored = slots._unpack(data, item.fac)
             self.assertEqual(restored, slots._for_game(item))
             self.assertEqual(restored.native_routes[-4:], bytes(4))
             self.assertEqual(saves.decode_save(saves.encode_save(restored)), restored)
         with self.assertRaisesRegex(ValueError, "padding"):
-            slots._unpack(after[:-4] + b"W2G4", current.fac)
+            slots._unpack(after[:-4] + b"W2G5", current.fac)
         with self.assertRaisesRegex(ValueError, "padding"):
             saves.encode_save(replace(restored, native_routes=after[-ROUTE_BYTES:]))
 
@@ -115,6 +117,25 @@ class LiveSlotTests(unittest.TestCase):
         self.game_save(replace(self.legacy, seed=5), 1)
         self.assertEqual(self.collect(), (self.saves / "1.chdsav",))
         self.assertEqual(saves.load_save(self.saves / "1.chdsav").seed, 5)
+
+    def test_an_unreadable_save_is_left_out_and_never_overwritten(self):
+        self.saves.mkdir()
+        saves.save_atomic(self.saves / "1.chdsav", self.legacy)
+        broken = self.saves / "3.chdsav"
+        broken.write_bytes(b"not an HD save")
+        with self.assertRaisesRegex(ValueError, r"3\.chdsav cannot be read"):
+            slots.prepare_slots(self.directory.with_name("strict"), self.saves)
+        skipped = []
+        self.assertEqual(slots.prepare_slots(self.directory, self.saves, skipped=skipped), (1,))
+        self.assertEqual([path for path, _ in skipped], [broken])
+        self.assertEqual(self.collect(), ())
+        self.game_save(replace(self.legacy, seed=8), 3)
+        with self.assertRaisesRegex(ValueError, "saved separately"):
+            self.collect()
+        self.assertEqual(broken.read_bytes(), b"not an HD save")
+        recovery, = self.saves.glob("recovered-slot-3-*.chdsav")
+        self.assertEqual(saves.load_save(recovery).seed, 8)
+        self.assertTrue(slots.settled(self.directory, self.saves))
 
     def test_conflicts_keep_existing_new_and_deleted_destinations_and_recover_all_turns(self):
         self.saves.mkdir()
@@ -449,9 +470,9 @@ class LiveSlotTests(unittest.TestCase):
         self.assertEqual(tuple(item.read_bytes() for item in (binary, fac, marker)), saved)
 
     def test_disk_reserve_and_interrupted_publication_protect_existing_saves(self):
-        usage = SimpleNamespace(total=100_000_000, free=11_000_000)
+        usage = SimpleNamespace(total=10**12, free=slots.MARGIN + 1000)
         with patch.object(slots.shutil, "disk_usage", return_value=usage):
-            with self.assertRaisesRegex(ValueError, "reserve"):
+            with self.assertRaisesRegex(ValueError, "free disk space"):
                 self.stage()
         self.assertEqual(list(self.directory.iterdir()), [])
         self.stage(replace(self.legacy, seed=4))
@@ -460,7 +481,7 @@ class LiveSlotTests(unittest.TestCase):
         saves.save_atomic(target, self.legacy)
         original = target.read_bytes()
         with patch.object(slots.shutil, "disk_usage", return_value=usage):
-            with self.assertRaisesRegex(ValueError, "reserve"):
+            with self.assertRaisesRegex(ValueError, "free disk space"):
                 slots.collect_slots(self.directory, self.saves)
         with patch.object(saves.os, "replace", side_effect=OSError("interrupted")):
             with self.assertRaisesRegex(ValueError, "interrupted"):

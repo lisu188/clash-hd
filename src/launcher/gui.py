@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from queue import Empty, SimpleQueue
 import sys
-from time import monotonic
+from time import localtime, monotonic, sleep, strftime
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, ttk
 
@@ -47,6 +47,7 @@ WRAPPER_HELP = (
 )
 
 
+TITLE = "Clash HD Launcher"
 PROFILE_NAMES = {"classic": "Classic", "framed": "Framed + minimap", "completehd": "Complete HD (experimental)",
                  "modalwidgets": "Modal widgets HD (experimental)"}
 TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
@@ -55,9 +56,11 @@ TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
 class SkirmishDialog:
     """Keep skirmish choices separate from the normal HD profile and size."""
 
-    def __init__(self, app):
-        import large_world
-        self.app, self.result = app, None
+    COLUMNS = (("name", "Name", 150), ("day", "Day", 45), ("saved", "Saved", 125),
+               ("seed", "Map seed", 90), ("layout", "Layout", 70))
+
+    def __init__(self, app, games=()):
+        self.app, self.result, self.games = app, None, {}
         top = self.window = tk.Toplevel(app.root)
         top.withdraw()
         top.title("200 × 200 skirmish")
@@ -65,6 +68,7 @@ class SkirmishDialog:
         top.resizable(False, False)
         top.bind("<Escape>", lambda _event: top.destroy())
         gap = app._px(10)
+        width = sum(app._px(size) for _, _, size in self.COLUMNS)
         body = ttk.Frame(top, padding=gap * 2)
         body.pack(fill="both", expand=True)
         body.columnconfigure(1, weight=1)
@@ -74,65 +78,116 @@ class SkirmishDialog:
             row=1, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
         self.mode = tk.StringVar(top, "new")
         self.seed = tk.StringVar(top)
-        self.path = tk.StringVar(top)
         self.new_radio = ttk.Radiobutton(body, text="New map", value="new", variable=self.mode)
         self.new_radio.grid(row=2, column=0, padx=(0, gap), sticky="w")
+        ttk.Label(body, text="Map seed").grid(row=2, column=1, padx=(0, gap), sticky="e")
         self.seed_entry = ttk.Entry(body, textvariable=self.seed, width=15)
-        self.seed_entry.grid(row=2, column=1, sticky="ew")
-        ttk.Label(body, text="Seed").grid(row=2, column=2, padx=(gap, 0), sticky="w")
-        ttk.Label(body, text="Leave blank for a random map. Use the same seed to replay a layout.",
-                  wraplength=app._px(380)).grid(row=3, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
-        self.resume_radio = ttk.Radiobutton(body, text="Resume", value="resume", variable=self.mode)
-        self.resume_radio.grid(row=4, column=0, sticky="w")
-        self.save_entry = ttk.Entry(body, textvariable=self.path, width=28)
-        self.save_entry.grid(row=4, column=1, sticky="ew")
-        self.browse = ttk.Button(body, text="Browse…", command=self._browse)
-        self.browse.grid(row=4, column=2, padx=(gap, 0))
-        ttk.Separator(body).grid(row=5, column=0, columnspan=3, sticky="ew", pady=gap)
-        ttk.Label(body, text="HD saves (.chdsav) are separate from campaign saves. "
-                  "Keep the launcher running until the game exits to finish saving.",
-                  wraplength=app._px(390)).grid(row=6, column=0, columnspan=3, sticky="w")
-        ttk.Label(body, text=str(large_world.save_folder()), wraplength=app._px(390)).grid(
-            row=7, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
+        self.seed_entry.grid(row=2, column=2, sticky="e")
+        ttk.Label(body, text="Leave the seed blank for a random map. The same seed gives the same map again.",
+                  wraplength=width).grid(row=3, column=0, columnspan=3, sticky="w", pady=(gap // 2, gap))
+        self.resume_radio = ttk.Radiobutton(body, text="Resume a saved game", value="resume", variable=self.mode)
+        self.resume_radio.grid(row=4, column=0, columnspan=2, sticky="w", pady=(0, gap // 2))
+        self.browse = ttk.Button(body, text="Other file…", command=self._browse)
+        self.browse.grid(row=4, column=2, sticky="e", pady=(0, gap // 2))
+        holder = ttk.Frame(body)
+        holder.grid(row=5, column=0, columnspan=3, sticky="ew")
+        self.list = ttk.Treeview(holder, columns=[key for key, _, _ in self.COLUMNS], show="headings",
+                                 height=6, selectmode="browse", style="Saves.Treeview")
+        for key, text, size in self.COLUMNS:
+            self.list.heading(key, text=text, anchor="w")
+            self.list.column(key, width=app._px(size), anchor="w", stretch=key == "name")
+        self.list.tag_configure("unusable", foreground="#8c959f")
+        scroll = ttk.Scrollbar(holder, command=self.list.yview)
+        self.list.configure(yscrollcommand=scroll.set)
+        self.list.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="right", fill="y")
+        self.about = ttk.Label(body, wraplength=width)
+        self.about.grid(row=6, column=0, columnspan=3, sticky="w", pady=(gap // 2, 0))
+        ttk.Separator(body).grid(row=7, column=0, columnspan=3, sticky="ew", pady=gap)
+        ttk.Label(body, text="Save inside the game as usual. When the game ends, its saves appear in this list. "
+                  "They are separate from campaign saves.", wraplength=width).grid(
+            row=8, column=0, columnspan=3, sticky="w", pady=(0, gap))
         actions = ttk.Frame(body)
-        actions.grid(row=8, column=0, columnspan=3, sticky="e")
+        actions.grid(row=9, column=0, columnspan=3, sticky="e")
         ttk.Button(actions, text="Cancel", command=top.destroy).pack(side="left")
         self.prepare = ttk.Button(actions, text="Prepare only", command=lambda: self._choose(False))
         self.prepare.pack(side="left", padx=gap)
         self.play = ttk.Button(actions, text="Play", command=lambda: self._choose(True))
         self.play.pack(side="left")
+        for game in games:
+            self._add(game, "end")
         self.mode.trace_add("write", self._sync)
-        self._sync()
+        self.list.bind("<<TreeviewSelect>>", self._select)
+        self.list.bind("<Double-1>", lambda event: self._choose(True) if self.list.identify_row(event.y) else None)
+        # A returning player usually wants the latest game.
+        self.mode.set("resume" if any(not game.problem for game in games) else "new")
+
+    def _add(self, game, position):
+        date = strftime("%Y-%m-%d %H:%M", localtime(game.saved)) if game.saved else ""
+        row = self.list.insert("", position, values=(game.name, "" if game.day is None else game.day, date,
+                               "" if game.seed is None else game.seed, game.layout or "Unusable"),
+                               tags=("unusable",) if game.problem else ())
+        self.games[row] = game
+        return row
+
+    def _game(self):
+        return next((self.games[row] for row in self.list.selection()), None)
+
+    def _select(self, _event=None):
+        game = self._game()
+        if game is not None and self.mode.get() != "resume":
+            self.mode.set("resume")
+        self._describe()
 
     def _sync(self, *_):
         new = self.mode.get() == "new"
         self.seed_entry.configure(state="normal" if new else "disabled")
-        self.save_entry.configure(state="disabled" if new else "normal")
+        if new:
+            self.list.selection_set(())
+        elif self._game() is None:
+            usable = [row for row in self.list.get_children() if not self.games[row].problem]
+            if usable:
+                self.list.selection_set(usable[0])
+                self.list.see(usable[0])
+        self._describe()
+
+    def _describe(self):
+        game = self._game()
+        if game is not None:
+            text = game.problem or f"File: {game.path.name}"
+        elif self.games:
+            text = "Choose a line to resume that game."
+        else:
+            text = "There are no saved 200 × 200 games yet."
+        self.about.configure(text=text)
 
     def _browse(self):
         import large_world
         path = filedialog.askopenfilename(parent=self.window, title="Resume a 200 × 200 skirmish",
                     initialdir=str(large_world.save_folder()), filetypes=[("Clash HD saves", "*.chdsav")])
         if path:
-            self.path.set(path)
-            self.mode.set("resume")
-            self.save_entry.xview_moveto(1)
+            path = Path(path)
+            row = next((row for row, game in self.games.items() if game.path == path), None)
+            row = row or self._add(large_world.saved_game(path), 0)
+            self.list.selection_set(row)
+            self.list.see(row)
+            self._select()
 
     def _choose(self, play):
         import large_world
+        resume, game = self.mode.get() == "resume", self._game()
         try:
-            resume = self.mode.get() == "resume"
-            if resume and not self.path.get().strip():
-                self._browse()
-                if not self.path.get().strip():
-                    return
+            if resume and game is None:
+                raise ValueError("Choose a saved game in the list first, or start a new map.")
+            if resume and game.problem:
+                raise ValueError(game.problem)
             seed = self.seed.get().strip()
             request = large_world.request(
                 clash_dir=Path(self.app.settings["clash_dir"]),
                 candidates_root=Path(self.app.settings["candidates_root"]),
                 scaling_mode=self.app.scaling_var.get(),
                 seed=large_world.parse_seed(seed) if not resume and seed else None,
-                resume_save=Path(self.path.get().strip()) if resume else None)
+                resume_save=game.path if resume else None)
         except (ValueError, OSError) as exc:
             messagebox.showerror("Check the skirmish settings", str(exc), parent=self.window)
             return
@@ -142,12 +197,51 @@ class SkirmishDialog:
     def show(self):
         self.window.deiconify()
         self.window.grab_set()
-        self.seed_entry.focus_set()
+        (self.list if self.mode.get() == "resume" else self.seed_entry).focus_set()
         self.app.root.wait_window(self.window)
         return self.result
 
 
+def ask_choice(root, title: str, text: str, buttons) -> str:
+    """Ask with named buttons, visible above other programs. Closing the window means the last one."""
+    if root.state() == "iconic":
+        root.deiconify()
+    scale = float(root.tk.call("tk", "scaling")) / (96 / 72)
+    gap, answer = round(10 * scale), [buttons[-1][0]]
+    top = tk.Toplevel(root)
+    top.withdraw()
+    top.title(title)
+    top.resizable(False, False)
+    body = ttk.Frame(top, padding=gap * 2)
+    body.pack(fill="both", expand=True)
+    ttk.Label(body, text=text, wraplength=round(360 * scale), justify="left").pack(anchor="w", pady=(0, gap * 2))
+    row = ttk.Frame(body)
+    row.pack(anchor="e")
+
+    def choose(key):
+        answer[0] = key
+        top.destroy()
+
+    for key, label in buttons:
+        button = ttk.Button(row, text=label, command=lambda key=key: choose(key))
+        button.pack(side="left", padx=(gap, 0))
+        button.bind("<Return>", lambda _event, key=key: choose(key))
+        if key == buttons[0][0]:
+            button.focus_set()
+    top.bind("<Escape>", lambda _event: top.destroy())
+    top.update_idletasks()
+    top.geometry(f"+{root.winfo_rootx() + gap * 6}+{root.winfo_rooty() + gap * 6}")
+    top.attributes("-topmost", True)
+    top.deiconify()
+    top.grab_set()
+    root.wait_window(top)
+    return answer[0]
+
+
 class LauncherApp:
+    # Asked once per launcher start, whichever experimental build comes first.
+    experimental_warned = False
+
     def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_stage: str | None = None,
                  initial_resolution: str | None = None) -> None:
         self.settings = settings_mod.load_settings()
@@ -166,13 +260,12 @@ class LauncherApp:
         self.root = root
         self.options = presets.hd_options(self.manifest) if self.automatic else presets.load_options(self.manifest, initial_profile)
         self.environment: core.EnvironmentReport | None = None
-        self.experimental_warned = False
 
         self._busy = False
         self._close_requested = False
         self._plan_valid = False
         self.ui_scale = float(root.tk.call("tk", "scaling")) / (96 / 72)
-        root.title("Clash HD Launcher")
+        root.title(TITLE)
         self._configure_style()
         root.geometry(f"{self._px(730)}x{self._px(590)}")
         root.minsize(self._px(710), self._px(590))
@@ -222,6 +315,7 @@ class LauncherApp:
         family = tkfont.nametofont("TkDefaultFont").actual("family")
         self.style.configure("Play.TButton", font=(family, 9, "bold"))
         self.style.configure("Heading.TLabel", font=(family, 10, "bold"))
+        self.style.configure("Saves.Treeview", rowheight=self._px(21))
         self.root.configure(background="#efefed")
 
     def _draw_banner(self, event=None) -> None:
@@ -485,7 +579,7 @@ class LauncherApp:
             "running_processes": (
                 "none"
                 if report["running_processes"]["passed"]
-                else f"{len(report['running_processes']['matches'])} found"
+                else ", ".join(sorted({str(row.get("image_name")) for row in report["running_processes"]["matches"]}))
             ),
         }
         for key, label in self.env_labels.items():
@@ -501,8 +595,8 @@ class LauncherApp:
                 status = "Choose a complete GOG installation. See Diagnostics."
             elif not self.environment.candidates_root.passed:
                 status = "Candidate folder check failed. See Diagnostics."
-            elif not self.environment.running_processes.passed:
-                status = "Game or debugger detected. Close it before preparing a candidate."
+            elif core.running_games(self.environment.running_processes):
+                status = "Clash is running: " + ", ".join(core.running_games(self.environment.running_processes)) + "."
             elif not self.environment.wrapper_dll.passed:
                 status = "DirectDraw wrapper missing. Create HD exe is still available."
             else:
@@ -582,7 +676,6 @@ class LauncherApp:
     def refresh_display_plan(self, *_args) -> None:
         if not hasattr(self, "display_label"):
             return
-        self.experimental_warned = False
         if hasattr(self, "custom_row"):
             if self.resolution_var.get() == "custom":
                 self.custom_row.grid()
@@ -649,8 +742,11 @@ class LauncherApp:
 
     # -- actions ----------------------------------------------------------
 
-    def _with_progress(self, operation):
-        """Run candidate work off the Tk thread while keeping its progress on the Tk thread."""
+    def _with_progress(self, operation, *, show=False):
+        """Run candidate work off the Tk thread while keeping its progress on the Tk thread.
+
+        With ``show`` the first line of every message also names the current step in the window.
+        """
         messages = SimpleQueue()
         finished = tk.BooleanVar(master=self.root)
         self.root.tk.call("tk", "busy", "hold", self.root)
@@ -672,6 +768,8 @@ class LauncherApp:
                         except Empty:
                             break
                         self.log(message)
+                        if show:
+                            self.status_label.configure(text=message.partition("\n")[0])
                     if complete:
                         finished.set(True)
                     else:
@@ -710,6 +808,47 @@ class LauncherApp:
         else:
             self.refresh_display_plan()
 
+    def _accept_experimental(self, warning: str) -> bool:
+        if not self.experimental_warned:
+            if not messagebox.askokcancel("Experimental build", warning):
+                self.log("Cancelled the experimental build.")
+                return False
+            self.experimental_warned = True
+        return True
+
+    def _may_continue(self, exe: Path | None, *, play: bool) -> bool:
+        """Name a running game and offer to look again.
+
+        Only a running copy of the same file stands in the way, because its
+        files cannot be replaced. Any other game leaves the choice to the player.
+        """
+        while True:
+            busy = exe is not None and core.in_use(exe)
+            games = core.running_games(self.environment.running_processes) if play else []
+            if busy:
+                text, more = f"{exe.name} is still running. Close this game, then choose Check again.", ()
+            elif games:
+                text = ("Clash is already running: " + ", ".join(games) + ".\n\nClose it and choose Check again. "
+                        "Two games at the same time share the mouse and the sound.")
+                more = (("go", "Start anyway"),)
+            else:
+                return True
+            answer = ask_choice(self.root, "Clash is already running", text,
+                                (("again", "Check again"), *more, ("cancel", "Cancel")))
+            if answer != "again":
+                return answer == "go"
+            self.refresh_environment()
+
+    def _ready_to_start(self) -> bool:
+        """Start only from the front. Windows then lets the game window come to the front too.
+
+        A preparation takes seconds or minutes, and the player may use another
+        program meanwhile. A game that opens behind it would not get the mouse.
+        """
+        return core.launcher_in_front() or ask_choice(
+            self.root, "Clash HD is ready", "The game is ready. Start it now?",
+            (("go", "Start the game"), ("cancel", "Cancel"))) == "go"
+
     def on_prepare(self) -> None:
         if getattr(self, "_busy", False):
             return
@@ -719,12 +858,11 @@ class LauncherApp:
             self.refresh_environment()
             if not self.environment.ready_to_patch:
                 raise core.LauncherError("Check the GOG installation and candidate folder in Diagnostics before preparing HD.")
-            if not self.environment.running_processes.passed:
-                raise core.LauncherError("Close the game or debugger before preparing a candidate.")
             plan = self._selected_plan()
+            if not self._may_continue(plan.candidate_exe, play=False):
+                return
             info = presets.resolution_info(plan.resolution, renderer=plan.renderer, stage=plan.stage, manifest=self.manifest)
-            if info["status"] == "experimental" and not messagebox.askokcancel(
-                    "Experimental candidate", "Create this experimental HD executable? This action will not start the game."):
+            if info["status"] == "experimental" and not self._accept_experimental(EXPERIMENTAL_WARNING):
                 return
             deployment = self._prepare_deployment(plan, for_play=False)
             if self._close_requested:
@@ -742,11 +880,43 @@ class LauncherApp:
         finally:
             self._finish_action()
 
+    def collect_earlier(self) -> None:
+        """Keep the saves of games that ended while no launcher was watching."""
+        import large_world
+        root = Path(self.settings["candidates_root"])
+        if self._busy or not (root / "world200" / "sessions").is_dir():
+            return
+        self._busy = True
+        self._set_action_state()
+        try:
+            found = self._with_progress(lambda log: large_world.collect_earlier(root, progress=log))
+            if found.sentence():
+                self.status_label.configure(text=found.sentence())
+        except (ValueError, OSError) as exc:
+            self.log(f"Earlier 200 × 200 games were not checked. {exc}")
+        finally:
+            self._finish_action()
+
     def on_skirmish(self) -> None:
         if self._busy:
             return
         import large_world
-        selection = SkirmishDialog(self).show()
+        self.collect_earlier()
+        if self._close_requested:
+            return
+        games = ()
+        self._busy = True
+        try:
+            games = self._with_progress(lambda log: large_world.saved_games())
+        except (ValueError, OSError) as exc:
+            # A new map is still possible.
+            self.log(f"ERROR: {exc}")
+            messagebox.showerror("200 × 200 skirmish", f"The saved games cannot be listed. {exc}")
+        finally:
+            self._finish_action()
+        if self._close_requested:
+            return
+        selection = SkirmishDialog(self, games).show()
         if not selection:
             return
         request, play = selection
@@ -754,13 +924,11 @@ class LauncherApp:
         self._set_action_state()
         try:
             self.refresh_environment()
-            if play and not messagebox.askokcancel("Experimental build", large_world.WARNING + " Continue?"):
-                return
-            if play and not self.environment.running_processes.passed and not messagebox.askokcancel(
-                    "Game already running", "A Clash95 or CDB process is already running. Continue anyway?"):
+            if play and not (self._accept_experimental(large_world.WARNING + " Continue?")
+                             and self._may_continue(None, play=True)):
                 return
             self.status_label.configure(text=f"Preparing 200 × 200 skirmish, seed {request.seed}…")
-            session = self._with_progress(lambda log: large_world.prepare(request, progress=log))
+            session = self._with_progress(lambda log: large_world.prepare(request, play=play, progress=log), show=True)
             self.log(f"World200 seed {request.seed}   SHA-256 {session.candidate_sha256}")
             self.log(str(session.plan.candidate_exe))
             if self._close_requested:
@@ -768,19 +936,30 @@ class LauncherApp:
             if not play:
                 self.status_label.configure(text=f"Prepared seed {request.seed}. No game was launched.")
                 return
+            if not self._ready_to_start():
+                session.finish()
+                self.status_label.configure(text="The game was not started.")
+                return
+            session.started()
             process = core.launch_game(session.plan, confirmed=True)
-            self.status_label.configure(text=f"Playing seed {request.seed}. HD saves will finish on exit.")
+            self.status_label.configure(text=f"Playing seed {request.seed}. Your saves are kept when the game ends.")
             self.log(f"Playing 200 × 200 skirmish, PID {process.pid}.")
 
             def finish(log):
                 code = process.wait()
                 log(f"Game exited with code {code}. Checking completed HD saves…")
-                return code, session.collect()
+                kept = session.collect()
+                if session.finish():
+                    log("Removed the finished play folder.")
+                return code, kept
 
-            code, saves = self._with_progress(finish)
-            for path in saves:
-                self.log(f"Wrote HD save to {path}")
-            self.status_label.configure(text=f"Game exited with code {code}. Saved {len(saves)} HD slots.")
+            code, kept = self._with_progress(finish)
+            for line in kept.lines():
+                self.log(line)
+            text = large_world.farewell(code, kept)
+            self.status_label.configure(text=text)
+            if (kept.recovered or kept.problems) and not self._close_requested:
+                messagebox.showwarning("200 × 200 skirmish", "\n\n".join((text, *kept.lines())))
         except (ValueError, core.LauncherError, ImportError, OSError) as exc:
             self.log(f"ERROR: {exc}")
             if not self._close_requested:
@@ -830,22 +1009,13 @@ class LauncherApp:
             warning = EXPERIMENTAL_WARNING
             if not self.automatic and self.profile_var.get() != "classic":
                 warning = self._backend().WARNING + " Continue?"
-            if not messagebox.askokcancel("Experimental build", warning):
-                self.log("Cancelled experimental launch.")
+            if not self._accept_experimental(warning):
                 return
-            self.experimental_warned = True
-
-        if not self.environment.running_processes.passed:
-            if not messagebox.askokcancel(
-                "Game already running",
-                "A Clash95 or CDB process is already running. Starting a second "
-                "instance is usually a mistake. Continue anyway?",
-            ):
-                self.log("Cancelled: game process already running.")
-                return
-
         if plan is None:
             plan = self._selected_plan()
+        if not self._may_continue(plan.candidate_exe, play=True):
+            self.log("Cancelled because a game is running.")
+            return
         self.log(f"Stage: {plan.stage}")
         self.log(f"Resolution: {plan.resolution}  Scaling: {plan.scaling_mode}")
         deploy = self._prepare_deployment(plan, for_play=True)
@@ -857,6 +1027,9 @@ class LauncherApp:
             self.log("Launch blocked: wrapper ddraw.dll missing in C:\\Clash.")
             return
 
+        if not self._ready_to_start():
+            self.status_label.configure(text="The game was not started.")
+            return
         process = core.launch_game(plan, confirmed=True)
         self.status_label.configure(text=f"Started Clash HD at {plan.resolution}.")
         self.log(f"Launched PID {process.pid}: {plan.candidate_exe}")
@@ -917,16 +1090,42 @@ class LauncherApp:
         self.root.destroy()
 
 
+def tell_already_open() -> None:
+    """The shortcut has no console, so a second start needs a window to say why it ends."""
+    owner, window = settings_mod.lock_owner(), None
+    for _ in range(10):
+        # The first launcher may still be starting after a double click.
+        window = core.window_of(owner, TITLE)
+        if window:
+            break
+        sleep(0.2)
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        messagebox.showinfo("Clash HD is already open", "Clash HD is already open. Click OK to see its window." if window else
+            "Clash HD is already open, but its window is hidden.\n\n"
+            "The window hides when you close it during a 200 × 200 game or while files are being prepared. "
+            "Your saves are kept when the game ends. Then the launcher closes by itself and you can start it again.",
+            parent=root)
+        if window:
+            core.raise_window(window)
+    finally:
+        root.destroy()
+
+
 def start_gui(initial_profile: str | None = None, *, initial_stage: str | None = None,
               initial_resolution: str | None = None) -> int:
-    if not settings_mod.acquire_lock(pid_alive=core.pid_alive):
+    lock = settings_mod.lock_path()
+    if not settings_mod.acquire_lock(pid_alive=lambda pid: core.wrote_file(pid, lock)):
         print("Another Clash95 HD launcher instance is already running.")
+        tell_already_open()
         return 1
     try:
         root = tk.Tk()
         app = LauncherApp(root, initial_profile=initial_profile, initial_stage=initial_stage,
                           initial_resolution=initial_resolution)
         root.protocol("WM_DELETE_WINDOW", app.on_close)
+        root.after(200, app.collect_earlier)
         root.mainloop()
     finally:
         settings_mod.release_lock()

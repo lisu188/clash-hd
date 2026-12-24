@@ -225,8 +225,7 @@ def _construct(plan, original, adapter, revision):
     replay = _replay_1080(plan, original, revision)
     if replay is not None:
         return replay
-    if (getattr(sys, "frozen", False)
-            and _recipe_1080(plan, revision) is not None):
+    if _recipe_1080(plan, revision) is not None:
         import package_resources
         with package_resources.checking_1080_sources():
             return adapter.build_candidate(original, plan.resolution)

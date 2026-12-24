@@ -10,7 +10,7 @@ import sys
 import tempfile
 import subprocess
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src/launcher"))
@@ -193,6 +193,118 @@ class Bundled1080Tests(unittest.TestCase):
                     reader()
                 self.assertEqual(reader(), self.declared)
         self.assertIsNone(resources._source_lists.get())
+
+
+class SharedCheckoutListTests(unittest.TestCase):
+    """A checkout shares the same two source lists as the packaged launcher."""
+
+    def setUp(self):
+        bootstrap.ensure_repo_paths()
+        self.modules = [importlib.import_module(path.removesuffix(".py").replace("/", ".")) for path in resources._SHARED]
+        self.path = "src/patcher/framed_minimap.py"
+        self.declared = {self.path: resources.sha256((ROOT / self.path).read_bytes())}
+        self.providers = [Mock(side_effect=self.declared.copy) for _ in self.modules]
+        for module, provider in zip(self.modules, self.providers):
+            changed = patch.object(module, "source_hashes", provider)
+            changed.start()
+            self.addCleanup(changed.stop)
+
+    def test_lists_are_found_once_checked_on_every_request_and_found_again_at_the_end(self):
+        with patch.object(resources, "_read", wraps=resources._read) as read:
+            with resources.checking_1080_sources():
+                for module in self.modules:
+                    self.assertEqual([module.source_hashes() for _ in range(4)], [self.declared] * 4)
+                for provider in self.providers:
+                    provider.assert_called_once_with()
+                # One comparison with the current file and one read for each request.
+                self.assertEqual(read.call_count, 2 * (1 + 4))
+        for module, provider in zip(self.modules, self.providers):
+            self.assertEqual(provider.call_count, 2)
+            self.assertIs(module.source_hashes, provider)
+
+    def test_changed_source_or_wrong_list_stops_the_build(self):
+        module, original = self.modules[0], resources._read
+        for later in (lambda root, name: b"changed", lambda root, name: original(root, "src/patcher/framed_camera.py")):
+            with self.assertRaisesRegex(ValueError, "source changed"), resources.checking_1080_sources():
+                module.source_hashes()
+                with patch.object(resources, "_read", side_effect=later):
+                    module.source_hashes()
+        self.providers[0].side_effect = [{self.path: "1" * 64}]
+        with self.assertRaisesRegex(ValueError, "inventory"), resources.checking_1080_sources():
+            module.source_hashes()
+        self.assertIs(module.source_hashes, self.providers[0])
+
+    def test_nested_scopes_wrap_once(self):
+        with resources.checking_1080_sources():
+            outer = self.modules[0].source_hashes
+            with resources.checking_1080_sources():
+                self.assertIs(self.modules[0].source_hashes, outer)
+            self.assertIs(self.modules[0].source_hashes, outer)
+
+
+class QuickCheckTextTests(unittest.TestCase):
+    def setUp(self):
+        bootstrap.ensure_repo_paths()
+        import probe_text
+        from src.patcher import hd_multires_candidate as reviewed
+        from test_pe_extension import synthetic_pe
+        self.quick, self.reviewed, self.image = probe_text, reviewed, synthetic_pe()
+        self.metadata = dict(profile="completehd", resolution="1920x1080", stage="synthetic")
+        base = reviewed.pe.inspect_pe(self.image).image_base
+        # Reads inside the headers, inside code and across a relocated operand.
+        self.inherited = " ".join(f"{reader}({base + rva:08x})" for reader, rva in
+                                  (("by", 3), ("wo", 0x1001), ("dwo", 0x1003), ("dwo", 0x1003), ("by", 0x1009)))
+
+    def test_text_and_record_equal_the_reviewed_function(self):
+        import random
+        chance = random.Random(200)
+        for n in range(12):
+            image = bytearray(self.image)
+            for at in range(0x400, len(image)):
+                if n and chance.random() < 0.02:
+                    image[at] ^= chance.randrange(256)
+            for inherited in ("", self.inherited):
+                try:
+                    expected = self.reviewed.render_probe(bytes(image), self.metadata, inherited)
+                except ValueError:
+                    with self.assertRaises(ValueError):
+                        self.quick.render(self.reviewed, bytes(image), self.metadata, inherited)
+                    continue
+                self.assertEqual(self.quick.render(self.reviewed, bytes(image), self.metadata, inherited), expected)
+
+    def test_only_known_results_replace_the_reviewed_function(self):
+        original = self.reviewed.render_probe
+        expected = original(self.image, self.metadata, self.inherited)
+        known = self.quick.digest(expected)
+        other = (expected[0], {**expected[1], "checked_bytes": 1})
+        self.assertNotEqual(self.quick.digest(other), known)
+        for digests, calls in ((frozenset(), 1), (frozenset({known}), 0)):
+            with patch.object(self.reviewed, "render_probe", wraps=original) as slow, \
+                    patch.object(self.quick.probe_digests, "KNOWN", digests), self.quick.quick():
+                self.assertEqual(self.reviewed.render_probe(self.image, self.metadata, self.inherited), expected)
+                self.assertEqual(slow.call_count, calls)
+        self.assertTrue(self.quick.probe_digests.KNOWN)
+        self.assertTrue(all(len(row) == 64 and int(row, 16) >= 0 for row in self.quick.probe_digests.KNOWN))
+        # A broken fast version is never used.
+        with patch.object(self.quick, "render", return_value=other), \
+                patch.object(self.quick.probe_digests, "KNOWN", frozenset({known})), self.quick.quick():
+            self.assertEqual(self.reviewed.render_probe(self.image, self.metadata, self.inherited), expected)
+        self.assertIs(self.reviewed.render_probe, original)
+
+    def test_tool_lists_only_reviewed_texts_that_the_fast_version_reproduces(self):
+        import list_probe_digests as tool
+        original = self.reviewed.render_probe
+        expected = original(self.image, self.metadata, "")
+
+        def build(data, size):
+            for _ in range(2):
+                self.assertEqual(self.reviewed.render_probe(self.image, self.metadata, ""), expected)
+
+        with patch.object(tool.candidate.parent, "build_candidate", side_effect=build):
+            self.assertEqual(tool.render_digests(b""), [self.quick.digest(expected)])
+            with patch.object(self.quick, "render", return_value=None), self.assertRaisesRegex(ValueError, "differs"):
+                tool.render_digests(b"")
+        self.assertIs(self.reviewed.render_probe, original)
 
 
 class ActualSourceClosureTests(unittest.TestCase):

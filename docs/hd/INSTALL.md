@@ -50,7 +50,7 @@ If Windows opens the Store, use `py -3.12` in place of `python` when that interp
 3. In **Main settings**, choose **800×600** for stable Classic or **1920×1080** for the experimental first-run default. Select **Create HD exe** to build without playing, or **Play** to build and start. Confirm the experimental warning if shown.
 4. Wait for the progress indicator to finish. First preparation can take a few minutes. Open **Diagnostics** for details if a check fails.
 
-Always start HD sessions through the launcher. Ordinary games use the installed game directory for data and saves. The optional [200 × 200 skirmish](LAUNCHER.md#play-on-a-200--200-map) uses separate session folders and HD-only saves. Let the launcher finish collecting these saves after the game closes.
+Always start HD sessions through the launcher. Ordinary games use the installed game directory for data and saves. The optional [200 × 200 skirmish](LAUNCHER.md#how-to-play-a-200--200-map) uses separate session folders and HD-only saves. Let the launcher finish collecting these saves after the game closes.
 
 ## Check setup without starting the game
 
