@@ -3,8 +3,8 @@
  "date": "2026-12-24",
  "subject": "200x200 play test with a hand-like mouse",
  "candidate": {
-  "sha256": "e15af52564d147efd14d7802a8d0b43de7ea1a1ff2804376374c92de08a94f03",
-  "recipe": "world200_completehd_1080_v7",
+  "sha256": "7b2c6a66cb91a48cb7114e664d7cce99e5b188fbdc9468ca38134fda5ac1c790",
+  "recipe": "world200_completehd_1080_v8",
   "seed": 13,
   "layout": "v4",
   "resolution": "1920x1080"
@@ -38,12 +38,12 @@
   {
    "step": "1 order at (166, 175)",
    "result": "works",
-   "note": "poke: placed there; plan 3 cells, walked 3, AP 16->2, stale [221, [323, 21, 1128, 1014]]"
+   "note": "poke: placed there; plan 3 cells, walked 3, AP 16->2, stale [274, [409, 20, 1129, 1013]]"
   },
   {
    "step": "1 order at (182, 179)",
    "result": "works",
-   "note": "poke: placed there; plan 3 cells, walked 3, AP 16->2, stale 0"
+   "note": "poke: placed there; plan 3 cells, walked 3, AP 16->2, stale [23, [1509, 541, 1602, 905]]"
   },
   {
    "step": "1 second day at (136, 45)",
@@ -73,12 +73,12 @@
   {
    "step": "1 way (47, 97) to (47, 103)",
    "result": "works",
-   "note": "poke: placed there, rested; plan 6, walked 6, AP 36->10, stale [9945, [314, 16, 1303, 1039]]"
+   "note": "poke: placed there, rested; plan 6, walked 6, AP 36->10, stale [10118, [314, 16, 1292, 769]]"
   },
   {
    "step": "1 way (71, 125) to (71, 131)",
    "result": "works",
-   "note": "poke: placed there, rested; plan 6, walked 6, AP 36->12, stale [24, [315, 372, 400, 1033]]"
+   "note": "poke: placed there, rested; plan 6, walked 6, AP 36->12, stale [16, [315, 240, 335, 841]]"
   },
   {
    "step": "2 build a Keep at (162, 119)",
@@ -93,7 +93,7 @@
   {
    "step": "2 build a castle at (161, 152)",
    "result": "works",
-   "note": "[{'id': 4, 'at': (160, 152), 'owner': 0, 'kind': 2, 'left': 300}], 2 units before, 2 inside, army record [], occupancy [(160, 152, '0x8004'), (160, 153, '0x8004'), (161, 152, '0x8004'), (161, 153, '0x8004')], windows [], stale 0"
+   "note": "[{'id': 4, 'at': (160, 152), 'owner': 0, 'kind': 2, 'left': 300}], 2 units before, 2 inside, army record [], occupancy [(160, 152, '0x8004'), (160, 153, '0x8004'), (161, 152, '0x8004'), (161, 153, '0x8004')], windows [], stale [7, [1458, 865, 1484, 891]]"
   },
   {
    "step": "2 build a fortress at (188, 60)",
@@ -123,7 +123,7 @@
   {
    "step": "2 treasure: a place to dig (poke: tile 752)",
    "result": "works",
-   "note": "[('0x4617a0', False, 0), ('0x4617a0', True, 0)] windows [('015-find-0.png', '0x4617a0', 'film'), 'message'], AP (26, 26), tile now 0, units [17, 17, 17, 17, 17, 17, 17]"
+   "note": "[('0x4617a0', True, 0)] windows [('015-find-0.png', '0x4617a0', 'film'), 'message'], AP (26, 26), tile now 0, units [17, 17, 17, 17, 17, 17, 17]"
   },
   {
    "step": "2 treasure: nothing there",
@@ -173,7 +173,7 @@
   {
    "step": "3 way out of the castle",
    "result": "works",
-   "note": "stale [27, [771, 813, 906, 972]]"
+   "note": "stale [26, [771, 815, 908, 973]]"
   },
   {
    "step": "4 leaving the game",
@@ -213,32 +213,32 @@
   {
    "step": "4 system menu: load opens and closes",
    "result": "works",
-   "note": "stale [27, [771, 815, 910, 969]], stack ['0x4865a5', '0x4741dc', '0x405829', '0x403d02', '0x4741dc', '0x405829', '0x47bffc']"
+   "note": "stale [22, [771, 818, 784, 839]], stack ['0x44503d', '0x444920', '0x40ad40', '0x409d07', '0x40ec3e', '0x40b0ea', '0x40b8b6']"
   },
   {
    "step": "4 system menu: mission leaves the map alone",
    "result": "works",
-   "note": "renderer 0x40ad40, stale [20, [679, 242, 976, 908]]"
+   "note": "renderer 0x40ad40, stale [18, [679, 739, 976, 908]]"
   },
   {
    "step": "4 system menu: options opens and closes",
    "result": "works",
-   "note": "stale [11, [933, 297, 976, 332]], stack ['0x419dd9', '0x451514', '0x451310', '0x419780', '0x40ad40', '0x40ec3e', '0x40b0ea']"
+   "note": "stale [9, [932, 299, 970, 332]], stack ['0x461b58', '0x460a61', '0x4763df', '0x4207d8', '0x4605df', '0x45150d', '0x451310']"
   },
   {
    "step": "4 system menu: quit opens and closes",
    "result": "works",
-   "note": "stale [25, [693, 243, 1168, 713]], stack ['0x460a61', '0x4207c0', '0x4605e4', '0x419dd9', '0x446bd6', '0x40ad40', '0x409cd6']"
+   "note": "stale [31, [646, 235, 1168, 556]], stack ['0x460a61', '0x4207c0', '0x4605e4', '0x419dd9', '0x446bd6', '0x40ad40', '0x409cd6']"
   },
   {
    "step": "4 system menu: save opens and closes",
    "result": "works",
-   "note": "stale [12, [742, 233, 921, 329]], stack ['0x461b58', '0x460a61', '0x4763df', '0x4207d8', '0x4605df', '0x419dd9', '0x444f5f']"
+   "note": "stale [9, [739, 308, 1333, 457]], stack ['0x461b58', '0x460a61', '0x4763df', '0x4207d8', '0x4605df', '0x419dd9', '0x444f5f']"
   },
   {
    "step": "4 system menu: surrender opens and closes",
    "result": "works",
-   "note": "stale 0, stack ['0x460a61', '0x4207c0', '0x4605e4', '0x419dd9', '0x446bd6', '0x40ad40', '0x409d51']"
+   "note": "stale [2, [821, 254, 835, 265]], stack ['0x460a61', '0x4207c0', '0x4605e4', '0x419dd9', '0x446bd6', '0x40ad40', '0x409d51']"
   },
   {
    "step": "4 the loaded game goes on: next day",
@@ -253,12 +253,12 @@
   {
    "step": "5 attack on the computer's castle",
    "result": "works",
-   "note": "poke: ten strong units; owner 1 -> 0, (10, 0, (146, 118)), windows [], stale [1785, [239, 180, 1424, 830]]"
+   "note": "poke: ten strong units; owner 1 -> 0, (10, 0, (146, 118)), windows [], stale [1760, [239, 483, 718, 951]]"
   },
   {
    "step": "5 automatic attack on an army",
    "result": "works",
-   "note": "(8, 8, (144, 115)), foes [(4, (146, 115), 1), (5, (145, 115), 4), (7, (144, 118), 8)], stale [1769, [311, 367, 1547, 894]]"
+   "note": "(8, 8, (144, 115)), foes [(4, (146, 115), 1), (5, (145, 115), 4), (7, (144, 118), 8)], stale [1773, [311, 365, 1547, 894]]"
   },
   {
    "step": "5 led battle: a unit moves",
@@ -278,7 +278,7 @@
   {
    "step": "5 the computer's turn beside its castle",
    "result": "works",
-   "note": "[(4.4, 1, '0x40ad40', 1), (15.9, 0, '0x4617a0', 2), (17.5, 'banner'), (18.8, 0, '0x40ad40', 2)], stale [1107, [314, 51, 1424, 890]]"
+   "note": "[(4.4, 1, '0x40ad40', 1), (16.0, 0, '0x4617a0', 2), (17.5, 'banner'), (18.9, 0, '0x40ad40', 2)], stale [955, [314, 107, 1422, 890]]"
   }
  ]
 }

@@ -1,0 +1,466 @@
+{
+  "schema": "completehd_pages_diagnostics_v1",
+  "date": "2026-12-24",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "recipe_revision": "complete_hd_tactical_pages_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-page-validation",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "predecessor_sha256": "fe98e2084778722f87f33276ea7eadcc8b4430035956326782e572c104bd64f8",
+  "candidate_sha256": "cf7ccf408d6b8f477c1a8659a3e2bffcd703336df2734d24fd28dbf07f0a0532",
+  "probe_sha256": "494b5d161548442fc26455b5ad045cc4240159047c5e38a78fae8410e89e17a1",
+  "launcher_metadata_sha256": "9a8edd2c8d72dcf2f3bfc2e67c0d42899d21e1c7720c1ef3bb3edc558eb857d6",
+  "launcher_sources": 151,
+  "changed_bytes": 315,
+  "cpu_tests": "tools/test_complete_center_pages.py",
+  "validation_stage_only": true,
+  "repairs": {
+    "menu_after_a_game": "A game replaces the 640x480 main picture by one of 1920x1080 pixels. The build keeps the small one and puts it back when the game ends, so the menu and the title pages of later missions stand once in the middle.",
+    "second_title_and_players_page": "Both pages opened at the upper left. They stand in the middle now, with their click areas.",
+    "square_beside_a_window": "The pointer is lifted while Save, Load and Options shade the map, so the bright piece below it does not come back.",
+    "team_picture": "The screen is cleared before the picture and the map comes back whole.",
+    "water": "The game moves water, fires and flags in the partial 17th map row too.",
+    "camera": "The next castle and an event come to column 14 and row 8 of the view, except at the edge of the map."
+  },
+  "scope": {
+    "runs": "Hidden Windows desktop without a debugger. A stand-in dinput.dll delivers relative pointer steps, buttons and keys. The original game ran the same way and gives the pictures to compare with.",
+    "pages": "Main menu, title pages of the first two missions of one campaign, picture of the team, page for several players, and the menu after a surrender. Each page is compared with the original's 640x480 picture. The pointer is left out, and on the page for several players also the four random names.",
+    "event_view": "The test let the game call its own view function for four rectangles.",
+    "pictures": "Software primary surface of a non-presenting display library, with the palette of the game.",
+    "os_input_injected": false,
+    "manual_input_proof": false
+  },
+  "pages": {
+    "former_build": {
+      "menu": {
+        "different_pixels": 0,
+        "colour_around_the_page": [
+          0,
+          0,
+          0
+        ],
+        "other_pixels_around_the_page": 0
+      },
+      "first-0": {
+        "different_pixels": 106039,
+        "colour_around_the_page": [
+          236,
+          217,
+          208
+        ],
+        "other_pixels_around_the_page": 1764943
+      },
+      "second-0": {
+        "different_pixels": 302440,
+        "colour_around_the_page": [
+          216,
+          193,
+          184
+        ],
+        "other_pixels_around_the_page": 1762904
+      },
+      "team": {
+        "different_pixels": 302154,
+        "colour_around_the_page": [
+          20,
+          20,
+          20
+        ],
+        "other_pixels_around_the_page": 1759865
+      },
+      "menu-after-a-game": {
+        "different_pixels": 277796,
+        "colour_around_the_page": [
+          29,
+          29,
+          34
+        ],
+        "other_pixels_around_the_page": 1686290
+      },
+      "players": {
+        "different_pixels": 7850,
+        "colour_around_the_page": [
+          0,
+          0,
+          0
+        ],
+        "other_pixels_around_the_page": 43566,
+        "pixels_of_random_names": 2195
+      }
+    },
+    "this_build": {
+      "menu": {
+        "different_pixels": 0,
+        "colour_around_the_page": [
+          0,
+          0,
+          0
+        ],
+        "other_pixels_around_the_page": 0
+      },
+      "first-0": {
+        "different_pixels": 0,
+        "colour_around_the_page": [
+          0,
+          0,
+          0
+        ],
+        "other_pixels_around_the_page": 0
+      },
+      "second-0": {
+        "different_pixels": 0,
+        "colour_around_the_page": [
+          0,
+          0,
+          0
+        ],
+        "other_pixels_around_the_page": 0
+      },
+      "team": {
+        "different_pixels": 0,
+        "colour_around_the_page": [
+          7,
+          7,
+          7
+        ],
+        "other_pixels_around_the_page": 0
+      },
+      "menu-after-a-game": {
+        "different_pixels": 0,
+        "colour_around_the_page": [
+          0,
+          0,
+          0
+        ],
+        "other_pixels_around_the_page": 0
+      },
+      "players": {
+        "different_pixels": 0,
+        "colour_around_the_page": [
+          0,
+          0,
+          0
+        ],
+        "other_pixels_around_the_page": 0,
+        "pixels_of_random_names": 2581
+      }
+    }
+  },
+  "bright_pixels_left_beside_a_window": {
+    "former_build": {
+      "save": {
+        "pointer_stood_at": [
+          706,
+          105
+        ],
+        "still_bright_pixels": 783,
+        "renderer": "0x4617a0"
+      },
+      "load": {
+        "pointer_stood_at": [
+          706,
+          127
+        ],
+        "still_bright_pixels": 783,
+        "renderer": "0x4617a0"
+      },
+      "options": {
+        "pointer_stood_at": [
+          706,
+          149
+        ],
+        "still_bright_pixels": 783,
+        "renderer": "0x4617a0"
+      }
+    },
+    "this_build": {
+      "save": {
+        "pointer_stood_at": [
+          706,
+          105
+        ],
+        "still_bright_pixels": 0,
+        "renderer": "0x4617a0"
+      },
+      "load": {
+        "pointer_stood_at": [
+          706,
+          127
+        ],
+        "still_bright_pixels": 0,
+        "renderer": "0x4617a0"
+      },
+      "options": {
+        "pointer_stood_at": [
+          706,
+          149
+        ],
+        "still_bright_pixels": 0,
+        "renderer": "0x4617a0"
+      }
+    }
+  },
+  "water_and_camera": {
+    "former_build": {
+      "water": {
+        "map": [
+          100,
+          100
+        ],
+        "view": [
+          57,
+          58
+        ],
+        "sixteen_full_rows": {
+          "water_cells": 24,
+          "moving": 24
+        },
+        "partial_last_row": {
+          "water_cells": 20,
+          "moving": 0
+        }
+      },
+      "event_view": [
+        {
+          "cells": [
+            50,
+            50,
+            50,
+            50
+          ],
+          "view": [
+            47,
+            47
+          ]
+        },
+        {
+          "cells": [
+            40,
+            40,
+            50,
+            48
+          ],
+          "view": [
+            42,
+            41
+          ]
+        },
+        {
+          "cells": [
+            3,
+            2,
+            3,
+            2
+          ],
+          "view": [
+            0,
+            0
+          ]
+        },
+        {
+          "cells": [
+            98,
+            97,
+            98,
+            97
+          ],
+          "view": [
+            70,
+            83
+          ]
+        }
+      ],
+      "next_castle": [
+        {
+          "cell": [
+            85,
+            67
+          ],
+          "place_in_the_view": [
+            15,
+            3
+          ],
+          "view": [
+            70,
+            64
+          ]
+        }
+      ]
+    },
+    "this_build": {
+      "water": {
+        "map": [
+          100,
+          100
+        ],
+        "view": [
+          57,
+          58
+        ],
+        "sixteen_full_rows": {
+          "water_cells": 24,
+          "moving": 24
+        },
+        "partial_last_row": {
+          "water_cells": 20,
+          "moving": 20
+        }
+      },
+      "event_view": [
+        {
+          "cells": [
+            50,
+            50,
+            50,
+            50
+          ],
+          "view": [
+            36,
+            42
+          ]
+        },
+        {
+          "cells": [
+            40,
+            40,
+            50,
+            48
+          ],
+          "view": [
+            31,
+            36
+          ]
+        },
+        {
+          "cells": [
+            3,
+            2,
+            3,
+            2
+          ],
+          "view": [
+            0,
+            0
+          ]
+        },
+        {
+          "cells": [
+            98,
+            97,
+            98,
+            97
+          ],
+          "view": [
+            70,
+            83
+          ]
+        }
+      ],
+      "next_castle": [
+        {
+          "cell": [
+            85,
+            67
+          ],
+          "place_in_the_view": [
+            15,
+            8
+          ],
+          "view": [
+            70,
+            59
+          ]
+        }
+      ]
+    }
+  },
+  "exceptions": {
+    "pages/original": 0,
+    "pages/former": 0,
+    "pages/this": 0,
+    "players/original": 0,
+    "players/former": 0,
+    "players/this": 0,
+    "square/former": 0,
+    "square/this": 0,
+    "water/former": 0,
+    "water/this": 0
+  },
+  "pictures_sha256": {
+    "pages": {
+      "original": {
+        "menu": "08fb15efe5f20c81e6e7e0ad24cba9442391919aac48499e499cc77bce108e51",
+        "first-0": "7d838f9eab7ba6a2f81baa5593ffbe6bf117fcce7a97d60abcafb6284e324fe3",
+        "first-1": "a10fb44b7001fd709bcc389a7c544cc7722b1b6cf8ff6f99f7adc1dc1ad111b7",
+        "second-0": "984e63763c00fa741c6db15cb48d11daf7c8fa46671a913f482e545dadb23d8b",
+        "second-1": "e187e0359cc5a79694df906d39b5220179d7f4ef065ae5389599d0160b65b411",
+        "team": "52f2b6d9bff494821ed7e16116ff7ea0292b10619aed4431f351a3eff84c0d62"
+      },
+      "former": {
+        "menu": "944803f0de2f119a3e243fb008d9b5ba9956f25b98f555bd297cd0f885f3241c",
+        "first-0": "5b98624f31489b78dfdb883232b8d17c84725981c7f112d74bb6e7c91fbad6fd",
+        "first-1": "1a3ee7956328ef6cd14bad2749460077814cc9281286482883e19b4ab439074b",
+        "second-0": "7f549e3e542d6861c52660888488620d995e4fa63d8277419d9a2a54de2843cc",
+        "second-1": "47dcf03d7c6649df5de6cb949bc613a8559830b6e8a3bc2c17172cb7e2b2c428",
+        "team": "2d622a7b9583af4063a0d019c341f77f4743d9d0b145cfe43f651b1073612798",
+        "menu-surrender-line": "befc312e83dd5f75ac6feec92410814764c7be68b85a3bfdb70ce84b01236e05",
+        "menu-after-a-game": "8f7beb554cce3e789cf0393dbdc8e88983783d721193d14347ffc5760fb395ad"
+      },
+      "this": {
+        "menu": "944803f0de2f119a3e243fb008d9b5ba9956f25b98f555bd297cd0f885f3241c",
+        "first-0": "0c027922da6885d58d9b255ae4b2536bf6ab2cc1122727ae8c7ec0c0fcd31537",
+        "first-1": "1a3ee7956328ef6cd14bad2749460077814cc9281286482883e19b4ab439074b",
+        "second-0": "fd22e6514f41dc2319cf49e77fdb54c531c06e1c922335f151f5c09e8100124a",
+        "second-1": "47dcf03d7c6649df5de6cb949bc613a8559830b6e8a3bc2c17172cb7e2b2c428",
+        "team": "63073ed7c25e7238b7064bee26ab9e028923dac271e162a2952242fbfa440bf9",
+        "menu-surrender-line": "69a347a54c4e6b860225131238498b617647068ea86ed7a03e7867a201653046",
+        "menu-after-a-game": "82e38db6aeec87be5ae9bcf93278ad2516bfd9b96c86a4608c09a5980d25ffe6"
+      }
+    },
+    "players": {
+      "original": {
+        "players": "7a450f05834e11fba02a2eea4b9fc301e021cdfc312da3aa414a1d695e466deb"
+      },
+      "former": {
+        "players": "491f3a65652c4eafe1ea74bd9647e27d14acc98250de99db169d30c0cc2aae82"
+      },
+      "this": {
+        "players": "a2847e72b494ea89a86f24af9f8226c657c97b00f8e0650ad527acc4e116da3f"
+      }
+    },
+    "square": {
+      "former": {
+        "menu-save-line": "85a4375fae8044c73c51179f7fc0196c42c641e04baca3ca29d108f799bf401f",
+        "save-moved": "9ba10c75e9b93414bc482b9b9ec16b5a4dfc17c5e43f5d69b9bb54d61f010dc1",
+        "menu-load-line": "94e735ff25498123f362e63dbd39d9e714067e6f62e5c348dca7da5b89993f6d",
+        "load-moved": "0c271153c8923a3f10f49f2a395b0c7049a0a0c564ee2d39c791074cd7aa0885",
+        "menu-options-line": "5dbcb125dfdb60755281b59f85fd22de240f08e7b9ea3696d3f7cc7bc3c3d903",
+        "options-moved": "f1f53f0605605fe85f7317235d88b8352a22397492dd7d54a0b4b6f8352a6717"
+      },
+      "this": {
+        "menu-save-line": "85a4375fae8044c73c51179f7fc0196c42c641e04baca3ca29d108f799bf401f",
+        "save-moved": "f1913b1d8587397126723edc70186cf0304ced865c51dc3f149c75b5724b6d11",
+        "menu-load-line": "94e735ff25498123f362e63dbd39d9e714067e6f62e5c348dca7da5b89993f6d",
+        "load-moved": "032c6c447298e3c20d95df98e23704fc0ffd6de6197a48671bf820a782fd4464",
+        "menu-options-line": "5dbcb125dfdb60755281b59f85fd22de240f08e7b9ea3696d3f7cc7bc3c3d903",
+        "options-moved": "f19a0da2c8efc96131dbac4bff868a19839bd1f75e822317f6195f146de99b98"
+      }
+    },
+    "water": {
+      "former": {
+        "water": "00a626a16151d4539289a6c2a602974a6d9e21783bef7d56bc1e8fa5e0876180",
+        "event": "c99bff25e07df9ac45f19c8cb5c0a691240ce674431a5dec219517185e045f97"
+      },
+      "this": {
+        "water": "33b8f0e135e6fd9d079e047824eaa8b97a07eb76a70b1b58e987d803ef7e42dd",
+        "event": "fe1696e33c39f886b86424b47dab7cd14c6a1cf91ee010507e005c30b5ad2e93"
+      }
+    }
+  },
+  "limits": [
+    "The films before the menu and after a mission are not part of these runs.",
+    "The checks do not establish physical input, visible wrapper behavior, endurance or release qualification."
+  ],
+  "promotion_ready": false,
+  "stable_stage_should_change": false
+}

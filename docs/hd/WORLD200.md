@@ -5,7 +5,7 @@
 **Experimental, 1920x1080 only.** A separate validation build starts a
 200x200 generated adventure map, supports long orders, plays native AI turns
 and resumes private HD saves. The protected stable stage, retail campaigns
-and their 100-tile limits are unchanged. See the [newest hidden runs](#lightning-parent-on-24-december-2026)
+and their 100-tile limits are unchanged. See the [newest hidden runs](#page-parent-on-24-december-2026)
 and the [longer matches](#hidden-skirmishes-on-20-december-2026) on the previous parent.
 
 Use the [launcher skirmish dialog](LAUNCHER.md#how-to-play-a-200--200-map) or
@@ -102,10 +102,50 @@ neither strength nor balance. Treasures are ordinary native treasure cells: the
 game draws the find when a builder digs, and some draws are empty.
 Reloads of v4 saves, conquests and other seeds followed on 24 December.
 
+## Page parent on 24 December 2026
+
+New images start from `cf7ccf40`, the build that the 1080p launcher selects.
+They inherit the even shade behind Save, Load and Options, the moving water in the
+partial last map row and the camera for **next castle** and for events. Candidate
+recipe v8 also names the result of a finished game on a scroll before the program
+closes, in the language of the game.
+
+These runs used recipe v8 on the private desktop with x86 CDB, the non-presenting
+DirectDraw proxy and debugger-supplied input, as described below. New games have
+layout v4.
+
+| Candidate and run | Seed and options | Observation |
+| --- | --- | --- |
+| `7b2c6a66cb91/entry01` | 13 | Day one with the camera at (39,74). |
+| `7b2c6a66cb91/pan01` | 13, `--pan` | Camera origins (85,92) and (171,184). |
+| `7b2c6a66cb91/navigate01` | 13, `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
+| `7b2c6a66cb91/castle-reveal01` | 13, `--castle --reveal` | The map click handler opened the castle. The partial last row came back on both surfaces. |
+| `7b2c6a66cb91/keep-reveal01` | 13, `--castle --keep --reveal` | The same with a borrowed Keep kind. |
+| `7b2c6a66cb91/slots01` | 13, `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
+| `7b2c6a66cb91/turns02` | 13, `--turns 3` | Three computer turns. |
+| `f2ca90a02713/scout02` | 7, `--scout --turns 6 --save-slot 3` | Twelve orders took the scout from (59,75) to (81,99) on day 7. |
+| `2b811008a71d/home03` | 13, `--return-home --turns 3 --save-slot 5` with `308d33971852/scout01/3.chdsav` | Opened a save of recipe v5 and layout v3. The order from (113,104) back to (43,32) went on for three days. |
+| `2b811008a71d/battle02` | 13, `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save of recipe v1 and layout v2. The human side retreated from the field battle and the map came back. |
+| `2b811008a71d/page-carry01` | 13, `--until-conquest --autoplay` with `e15af52564d1/bolt11/7.chdsav` | Opened a save of recipe v7 from day 51. The game ended in a defeat on day 55, and the scroll said so. |
+| `8254bf0567f2/page11-end` | 777, `--until-conquest --autoplay` | A whole game. It ended in a defeat on day 46, and the scroll said so. |
+
+The [run record](../../reports/world200-pages-20261224.json) lists the digests
+and the pixel counts. All map back surfaces match the frame bands, the footer and the
+six action buttons.
+
+Water keeps moving in the partial last row while a castle or a Keep is open. The
+audit therefore draws the eight pictures of each water cell in that row from the game
+data, and the cell must show one of them. All other ground in the row must come
+back unchanged. Recipes before v8 had still water there and keep the strict rule.
+
+A finished game waits until somebody clicks the scroll. The probe keeps its picture
+and its text, answers it, and the audit compares the text with the recipe. A run
+with `--turns` stops there with `game_over_or_exit`.
+
 ## Lightning parent on 24 December 2026
 
-New images start from `fe98e208`, the build that the 1080p launcher selects.
-The images inherit the relative mouse, the frames around the castle panels and the
+Recipe v7 started from `fe98e208`.
+Its images inherited the relative mouse, the frames around the castle panels and the
 repairs for clicked castles, for the way out of a Keep, for menus and small windows
 and for the battle lightning. The first `543240de` parent had neither the mouse
 repair nor the frames.
@@ -943,7 +983,7 @@ Group 7 compares the 200x200 game with the standard 1080p build (`--hd-exe`) and
 also needs `CLASH_PLAY_ASSETS`, a folder with the game data.
 
 On 24 December 2026 all 51 steps of the first five groups worked on candidate
-`e15af52564d1`. The [step record](../../reports/world200-mouse-20261224.json) lists
+`7b2c6a66cb91`. The [step record](../../reports/world200-mouse-20261224.json) lists
 them with their measured values.
 
 
