@@ -16,6 +16,7 @@ exports out of all public distribution channels.
 | [Working with this repo](WORKING_WITH_THIS_REPO.md) | Short operating guide |
 | [Development and verification](DEVELOPMENT.md) | Python setup and source-only checks |
 | [Launcher](LAUNCHER.md) | User workflow, profiles and local candidate preparation |
+| [1080p and 200×200 release notes](RELEASE_1080P_200X200.md) | What the current candidate contains, how it was checked and what a person still has to try |
 | [Resolution release matrix](RESOLUTION_RELEASE_MATRIX.md) | Resolution support and validation status |
 | [Release runbook](FINISH_LINE_RUNBOOK.md) | Local candidate/release requirements |
 

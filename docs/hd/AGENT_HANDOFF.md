@@ -2,10 +2,28 @@
 
 This file intentionally contains only source-level project state.
 
+## The battle lightning at 1920×1080 on 2026-12-24
+
+The 1080p launcher selects validation build `fe98e208`. It changes 33 bytes
+of the menu build `a694dd9b`.
+
+A side that gives no order for two rounds of a battle makes the gods angry.
+`0x42C1D0` shows a human side the message, throws a bolt of 233×434 pixels
+to (100,16) and then copies back what lay behind it. At 1920×1080 that is the
+black ground beside the battlefield. The bolt now strikes at (470,316). It
+crosses the field from its upper edge down, to the left of the message. The
+game takes the ground from a picture without the message, so the part that is
+put back ends in front of the message window.
+
+Run `python -B tools/test_complete_center_lightning.py` with Unicorn. The
+[lightning measurements](../../reports/completehd-lightning-1080-20261224.json)
+come from hidden battles in which the player only ended turns until the
+game's own rule sent the bolt. Physical input and promotion are still open.
+
 ## Menus, small windows and films at 1920×1080 on 2026-12-23
 
-The 1080p launcher selects validation build `a694dd9b`. It changes 533 bytes
-of the Keep build `2735900f`.
+The preceding build was `a694dd9b`. It changes 533 bytes of the Keep build
+`2735900f`.
 
 - The map menu (All, Buildings, Units, None) painted the map while the menu's
   renderer was active and damaged the frame, as the Keep did. It now paints as
@@ -28,8 +46,7 @@ game. The windows differed only below the pointer, and the action buttons and
 the caption matched. The
 [report](../../reports/completehd-map-menu-1080-20261223.json) tabulates them
 with the clicked castle and Keep under CDB. Physical input and promotion are
-still open. The battle lightning of a cursed player (`0x42C1D0`) still
-strikes at its 640×480 place.
+still open.
 
 ## Leaving a Keep at 1920×1080 on 2026-12-23
 
@@ -87,13 +104,14 @@ The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
 
 ## World200 on the repaired 1080p build on 2026-12-23
 
-The 200x200 mode now extends `a694dd9b`, the same build that the 1080p
+The 200x200 mode now extends `fe98e208`, the same build that the 1080p
 launcher selects. Its stage is
-`complete-hd-landscape-1920x1080-world200-validation`. New games use generator
-v4 since candidate recipe v6. Hidden seed-13 runs on the layout before v4
+`complete-hd-lightning-1920x1080-world200-validation` with candidate recipe
+v7. New games use generator v4 since recipe v6. Hidden runs
 covered map navigation, a clicked castle, a Keep, the save dialogs, computer
-turns, 36 scout orders, a return order and a field battle from a save of the
-first parent. See the [run table](WORLD200.md#repaired-1080p-parent-on-23-december-2026).
+turns, scout orders, a return order from a recipe v5 save and a field battle
+from a save of the first parent.
+See the [run table](WORLD200.md#lightning-parent-on-24-december-2026).
 Run the castle route with `--reveal`, with and without `--keep`, whenever
 this parent changes. It also checks the partial last map row after the
 visit. The audit grades retained sessions of the older recipes against their

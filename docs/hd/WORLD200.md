@@ -5,7 +5,7 @@
 **Experimental, 1920x1080 only.** A separate validation build starts a
 200x200 generated adventure map, supports long orders, plays native AI turns
 and resumes private HD saves. The protected stable stage, retail campaigns
-and their 100-tile limits are unchanged. See the [newest hidden runs](#repaired-1080p-parent-on-23-december-2026)
+and their 100-tile limits are unchanged. See the [newest hidden runs](#lightning-parent-on-24-december-2026)
 and the [longer matches](#hidden-skirmishes-on-20-december-2026) on the previous parent.
 
 Use the [launcher skirmish dialog](LAUNCHER.md#how-to-play-a-200--200-map) or
@@ -28,12 +28,12 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_map_menu.py` (`a694dd9b...`), the default
+`src/patcher/battle_hd_complete_lightning.py` (`fe98e208...`), the default
 of the 1080p launcher.
 
 ## Native World200 integration
 
-The `complete-hd-landscape-1920x1080-world200-validation` successor uses
+The `complete-hd-lightning-1920x1080-world200-validation` successor uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -43,9 +43,11 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Candidate recipe v6 binds the `a694dd9b` parent, generator v4 and its source
-file. Recipe v5 (stage `complete-hd-map-menu-1920x1080-world200-validation`)
-bound the same parent and generator v3. Recipe v4 bound `2735900f` and
+Candidate recipe v7 binds the `fe98e208` parent, generator v4 and its source
+file. Recipe v6 (stage `complete-hd-landscape-1920x1080-world200-validation`)
+bound `a694dd9b` and generator v4. Recipe v5
+(stage `complete-hd-map-menu-1920x1080-world200-validation`)
+bound `a694dd9b` and generator v3. Recipe v4 bound `2735900f` and
 recipe v3 `d803d70d`.
 Recipe v2 bound the `543240de` parent, generator v3 and its extra source file.
 Verification still accepts them, and recipe v1 with generator v2. Every check
@@ -62,7 +64,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local a694dd9b parent and the isolated
+Run the following with the exact local fe98e208 parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
@@ -95,18 +97,47 @@ window and promotion remain separate.
 One match shows that the computer finds its way on this layout. It measures
 neither strength nor balance. Treasures are ordinary native treasure cells: the
 game draws the find when a builder digs, and some draws are empty.
-Not covered are a reload of a v4 save in the game, a conquest and other seeds.
+Reloads of v4 saves, conquests and other seeds followed on 24 December.
+
+## Lightning parent on 24 December 2026
+
+New images start from `fe98e208`, the build that the 1080p launcher selects.
+The images inherit the relative mouse, the frames around the castle panels and the
+repairs for clicked castles, for the way out of a Keep, for menus and small windows
+and for the battle lightning. The first `543240de` parent had neither the mouse
+repair nor the frames.
+
+These runs used candidate recipe v7 on the private desktop with x86 CDB, the
+non-presenting DirectDraw proxy and debugger-supplied input, as described below.
+New games have layout v4.
+
+| Candidate and run | Seed and options | Observation |
+| --- | --- | --- |
+| `e15af52564d1/entry01` | 13 | Day one with the camera at (39,74). |
+| `e15af52564d1/pan01` | 13, `--pan` | Camera origins (85,92) and (171,184). |
+| `e15af52564d1/navigate01` | 13, `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
+| `e15af52564d1/castle-reveal01` | 13, `--castle --reveal` | The map click handler opened the castle. The partial last row came back unchanged on both surfaces. |
+| `e15af52564d1/keep-reveal01` | 13, `--castle --keep --reveal` | The same with a borrowed Keep kind. |
+| `e15af52564d1/slots01` | 13, `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
+| `e15af52564d1/turns01` | 13, `--turns 3` | Three computer turns. |
+| `c1f537b87d64/scout01` | 7, `--scout --turns 6 --save-slot 3` | Twelve orders took the scout from (59,75) to (81,99) on day 7. |
+| `d23c0324fb57/home02` | 13, `--return-home --turns 3 --save-slot 5` with `308d33971852/scout01/3.chdsav` | Opened a save of recipe v5 and layout v3. The order from (113,104) back to (43,32) went on for three days. |
+| `d23c0324fb57/battle01` | 13, `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save of recipe v1 and layout v2. The human side retreated from the field battle and the map came back. |
+
+The [run record](../../reports/world200-lightning-20261224.json) lists the digests
+and the pixel counts. All map back surfaces match the frame bands, the footer and the
+six action buttons.
+
+The scout probe walks a straight diagonal. On layout v4 a wood or a lake can
+stop it. Seed 13 ends that way on day 3 with `scout_plan`, so the scout run uses
+seed 7. The return probe needs a goal more than 48 cells away and took the older
+save for that reason.
 
 ## Repaired 1080p parent on 23 December 2026
 
-New images start from `a694dd9b`, the build that the 1080p launcher selects.
-The images inherit the relative mouse, the frames around the castle panels and the
-repairs for clicked castles and for the way out of a Keep. The first
-`543240de` parent had neither the mouse repair nor the frames.
-
-With candidate recipe v5 and layout v3, seed 13 gave `308d33971852` for a new
-game and `bc804468b986` for a resumed one. The runs used the private desktop, x86 CDB, the non-presenting DirectDraw
-proxy and debugger-supplied input described below.
+With candidate recipe v5, parent `a694dd9b` and layout v3, seed 13 gave
+`308d33971852` for a new game and `bc804468b986` for a resumed one. The runs used
+the same private desktop, debugger, proxy and input.
 
 | Candidate and run | Options | Observation |
 | --- | --- | --- |

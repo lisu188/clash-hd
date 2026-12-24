@@ -17,7 +17,8 @@ from typing import NamedTuple
 from src.patcher import battle_hd_complete_army as army
 from src.patcher import battle_hd_complete_castle_click as castle_click
 from src.patcher import battle_hd_complete_keep_return as keep_return
-from src.patcher import battle_hd_complete_map_menu as parent
+from src.patcher import battle_hd_complete_lightning as parent
+from src.patcher import battle_hd_complete_map_menu as map_menu
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
 from . import (landscape, landscape_v4, native_costs, native_draw, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
@@ -26,7 +27,7 @@ from .generator import GENERATOR_REVISION, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v6"
+REVISION = "world200_completehd_1080_v7"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
@@ -48,6 +49,7 @@ class Recipe(NamedTuple):
     sources: tuple[str, ...]
 
 
+_MAP_MENU_CLOSURE = "4b95c8bc281d65a527797d40e003724a3abe9024fac2309f132b9156f928678f"
 _ARMY = ("complete-hd-army-1920x1080-world200-validation", army,
          "4fd9ee412e52203c92d9df062733de0d80ea28d3d5ce2a7b8de550aa7f0c52b2")
 # New images use only the last recipe. The others keep older local receipts checkable.
@@ -61,8 +63,11 @@ RECIPES = {
         "complete-hd-keep-return-1920x1080-world200-validation", keep_return,
         "48d0b1394f1f91446dd6e4fc88430200c3de9f8938bfdaabe2e1ebbfba99957d", landscape.REVISION, _WOODLAND_SOURCES),
     "world200_completehd_1080_v5": Recipe(
-        "complete-hd-map-menu-1920x1080-world200-validation", parent,
-        PARENT_SOURCE_CLOSURE_SHA256, landscape.REVISION, _WOODLAND_SOURCES),
+        "complete-hd-map-menu-1920x1080-world200-validation", map_menu,
+        _MAP_MENU_CLOSURE, landscape.REVISION, _WOODLAND_SOURCES),
+    "world200_completehd_1080_v6": Recipe(
+        "complete-hd-landscape-1920x1080-world200-validation", map_menu,
+        _MAP_MENU_CLOSURE, landscape_v4.REVISION, SOURCES),
     REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES),
 }
 
