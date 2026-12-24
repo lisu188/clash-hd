@@ -593,8 +593,9 @@ def builder(g):
         there = place if want else (x - 1, y)  # the army walks onto the pit to cover it
         ok(g, f"2 own trap: {name}", g.cell(x - 1, y)["trap"] == want and fine and g.army(i)["at"] == there, f"trap byte {g.cell(x - 1, y)['trap']}, army at {g.army(i)['at']}, stale {stale(g)} {extra}")
     dig(g, i)
-    for n, name, who, where in ((4, "Keep", i, open_ground(g, place)), (5, "fortress", who["some"], site), (6, "castle", who["pair"], second)):
-        construct(g, who, n, name, where)
+    left = i if g.army(i)["units"] else who["scout"]  # the curse of an old king's grave kills the diggers
+    for n, name, army, where in ((4, "Keep", left, open_ground(g, place)), (5, "fortress", who["some"], site), (6, "castle", who["pair"], second)):
+        construct(g, army, n, name, where)
 
 
 def dig(g, i):

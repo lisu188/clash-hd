@@ -241,8 +241,9 @@ class NativeCoverage(unittest.TestCase):
             c = self.cpu()
             c.write(GD + 0x222E8, "II", sx, sy)
             _, seen = c.observe(0x406FA0)
-            view = {(x, y) for x in range(sx, sx + VIEW[0]) for y in range(sy, sy + VIEW[1])}
-            self.assertEqual(set(cells(seen, "terrain")), view)
+            # The partial row below the full ones moves too, but nothing behind the last row of the map.
+            rows = range(sy, min(sy + VIEW[1] + 1, SIZE))
+            self.assertEqual(set(cells(seen, "terrain")), {(x, y) for x in range(sx, sx + VIEW[0]) for y in rows})
 
     def test_look_arounds_stay_at_the_place_of_action(self):
         for x, y in PLACES + ((199, 199), (0, 199), (199, 0), (199, 77), (77, 199)):

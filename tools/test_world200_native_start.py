@@ -60,7 +60,7 @@ class RecordingPlan:
     def edit(self, va, before, after, reason, *, fixups=()):
         if len(before) != len(after) or not reason or va in self.chunks:
             raise ValueError("invalid test plan edit")
-        self.chunks[va] = after, tuple(fixups)
+        self.chunks[va] = after, tuple(fixups or ())
 
     def hook(self, va, before, body, reason, *, fixups, resume):
         def assembled(addr):

@@ -2,9 +2,38 @@
 
 This file intentionally contains only source-level project state.
 
+## Castle walls and new buildings at 1920×1080 on 2026-12-24
+
+The 1080p launcher selects validation build `f8017e64`. It changes 133 bytes
+of the page build `cf7ccf40`.
+
+- Pointing at "walls upgrade" in the castle menu ended the game in every castle
+  that could have better walls. The menu's table ends at `0x513E8A`. Its last
+  three words say that this line has no hint in any language. An early HD build
+  had taken the zeros from `0x513E80` on for free room and put code for the
+  map's status panel there, so the game read code as the address of a hint. The
+  Complete HD builds never run that code, because `0x435DA0` jumps over it. Both
+  places have their original bytes again.
+- A new building fades into the castle's picture, and then the bar writes the
+  money that is left. Both steps drew straight on the screen at their 640×480
+  place. They now draw inside the castle window.
+
+Run `python -B tools/test_complete_center_castle_build.py` with Unicorn. The
+[castle measurements](../../reports/completehd-castle-build-1080-20261224.json)
+put hidden runs of this build beside the former one and the original game.
+Physical input and promotion are still open.
+
+**Known problem elsewhere:** the experimental Framed and Complete HD builds of the
+other resolutions still carry the code at `0x513E80`. Their games end at the same
+menu line. The stable stage does not contain it. Before you use zeros in the
+original's data as free room, check that no table ends there.
+
+The stage name again has 507 of 512 characters. This layer replaced the ending
+`-page` with `-wall`.
+
 ## Menu pages, water and camera at 1920×1080 on 2026-12-24
 
-The 1080p launcher selects validation build `cf7ccf40`. It changes 315 bytes
+The preceding build was `cf7ccf40`. It changes 315 bytes
 of the lightning build `fe98e208`.
 
 - For the map a game replaces the 640×480 main picture `[0x5202E0]` by one of
@@ -135,15 +164,17 @@ The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
 
 ## World200 on the repaired 1080p build on 2026-12-23
 
-The 200x200 mode now extends `cf7ccf40`, the same build that the 1080p
+The 200x200 mode now extends `f8017e64`, the same build that the 1080p
 launcher selects. Its stage is
-`complete-hd-pages-1920x1080-world200-validation` with candidate recipe
-v8. New games use generator v4 since recipe v6. When a game ends, a scroll now
-names victory or defeat before the program closes. Hidden runs
+`complete-hd-castle-build-1920x1080-world200-validation` with candidate recipe
+v9. New games use generator v4 since recipe v6. When a game ends, a scroll
+names victory or defeat before the program closes. Recipe v9 words the defeat so
+that it is also true after a surrender, and draws the border of the unknown land in
+the rows below the last tile. Hidden runs
 covered map navigation, a clicked castle, a Keep, the save dialogs, computer
 turns, scout orders, a return order from a recipe v5 save and a field battle
 from a save of the first parent.
-See the [run table](WORLD200.md#page-parent-on-24-december-2026).
+See the [run table](WORLD200.md#castle-parent-on-24-december-2026).
 Run the castle route with `--reveal`, with and without `--keep`, whenever
 this parent changes. It also checks the partial last map row after the
 visit. The audit grades retained sessions of the older recipes against their

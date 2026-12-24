@@ -29,6 +29,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_MAP_MENU_REVISION,
     BATTLE_COMPLETE_LIGHTNING_REVISION,
     BATTLE_COMPLETE_PAGES_REVISION,
+    BATTLE_COMPLETE_CASTLE_BUILD_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
@@ -45,6 +46,7 @@ KEEP_RETURN_METADATA_SHA256 = "44f7eb6f376710c75365fdb4374f2435e0ab74cc4ab79688b
 MAP_MENU_METADATA_SHA256 = "965d64f53e1efff9832d00c04c48cac4d8e81d445aa7e49c8c79f018e14e9005"
 LIGHTNING_METADATA_SHA256 = "bbb3600a1a42e81d6b4c64c509cc6aee2e41209c90f31e2f0e60c8088cd3dd77"
 PAGES_METADATA_SHA256 = "9a8edd2c8d72dcf2f3bfc2e67c0d42899d21e1c7720c1ef3bb3edc558eb857d6"
+CASTLE_BUILD_METADATA_SHA256 = "ff9820e08cf5638cf98d187e87a0730967468ca233bf920e9fbb8d84d3a7a8a0"
 REPLAY_1080_MODULES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer",
     BATTLE_COMPLETE_CONTROLS_REVISION: "battle_hd_complete_controls",
@@ -55,6 +57,7 @@ REPLAY_1080_MODULES = {
     BATTLE_COMPLETE_MAP_MENU_REVISION: "battle_hd_complete_map_menu",
     BATTLE_COMPLETE_LIGHTNING_REVISION: "battle_hd_complete_lightning",
     BATTLE_COMPLETE_PAGES_REVISION: "battle_hd_complete_pages",
+    BATTLE_COMPLETE_CASTLE_BUILD_REVISION: "battle_hd_complete_castle_build",
 }
 REPLAY_1080_HASHES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: ENTRY_FOOTER_METADATA_SHA256,
@@ -66,6 +69,7 @@ REPLAY_1080_HASHES = {
     BATTLE_COMPLETE_MAP_MENU_REVISION: MAP_MENU_METADATA_SHA256,
     BATTLE_COMPLETE_LIGHTNING_REVISION: LIGHTNING_METADATA_SHA256,
     BATTLE_COMPLETE_PAGES_REVISION: PAGES_METADATA_SHA256,
+    BATTLE_COMPLETE_CASTLE_BUILD_REVISION: CASTLE_BUILD_METADATA_SHA256,
 }
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
@@ -151,6 +155,9 @@ def profile_layout(profile, stage=None):
             description += " The lightning of an angry god strikes beside the battlefield."
         if revision == BATTLE_COMPLETE_LIGHTNING_REVISION:
             description += " The main menu after a game and the title of the next mission are garbled."
+        if revision == BATTLE_COMPLETE_PAGES_REVISION:
+            description += (" Pointing at the walls line of a castle's menu can end the game,"
+                            " and a new building first appears at the upper left.")
         directory = Path("battle") / revision
         if revision in REPLAY_1080_HASHES:
             directory /= "bundle-" + REPLAY_1080_HASHES[revision][:16]

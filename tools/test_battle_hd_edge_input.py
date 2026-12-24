@@ -44,7 +44,8 @@ from src.patcher import battle_hd_complete_castle_click as previous_click
 from src.patcher import battle_hd_complete_keep_return as previous_keep
 from src.patcher import battle_hd_complete_map_menu as previous_map_menu
 from src.patcher import battle_hd_complete_lightning as previous_lightning
-from src.patcher import battle_hd_complete_pages as current_tactical
+from src.patcher import battle_hd_complete_pages as previous_pages
+from src.patcher import battle_hd_complete_castle_build as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -69,6 +70,8 @@ class BattleSelection(unittest.TestCase):
                 whole_menus = run.build_plan(run.parse_args(["--stage", previous_map_menu.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 own_lightning = run.build_plan(run.parse_args(["--stage", previous_lightning.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                whole_pages = run.build_plan(run.parse_args(["--stage", previous_pages.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 left_keep = run.build_plan(run.parse_args(["--stage", previous_keep.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -141,6 +144,9 @@ class BattleSelection(unittest.TestCase):
                          ("completehd", "1920x1080", current_tactical.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", current_tactical.REVISION,
+                          "bundle-" + run.multires.CASTLE_BUILD_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(whole_pages.candidate_dir.relative_to(whole_pages.candidates_root).parts,
+                         ("battle", previous_pages.REVISION,
                           "bundle-" + run.multires.PAGES_METADATA_SHA256[:16], "1920x1080"))
         self.assertEqual(own_lightning.candidate_dir.relative_to(own_lightning.candidates_root).parts,
                          ("battle", previous_lightning.REVISION,
@@ -148,6 +154,9 @@ class BattleSelection(unittest.TestCase):
         self.assertEqual(whole_menus.candidate_dir.relative_to(whole_menus.candidates_root).parts,
                          ("battle", previous_map_menu.REVISION,
                           "bundle-" + run.multires.MAP_MENU_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(run.core.display_for_plan(whole_pages).recipe_revision, previous_pages.REVISION)
+        self.assertEqual(run.multires._builder("completehd", whole_pages.stage).build_candidate,
+                         previous_pages.build_candidate)
         self.assertEqual(run.core.display_for_plan(own_lightning).recipe_revision, previous_lightning.REVISION)
         self.assertEqual(run.multires._builder("completehd", own_lightning.stage).build_candidate,
                          previous_lightning.build_candidate)
@@ -194,7 +203,7 @@ class BattleSelection(unittest.TestCase):
         for plan, warning in ((controls, "last map row"), (backdrop, "Clicking a castle"),
                               (framed_castle, "Clicking a castle"), (clicked_castle, "Leaving a Keep"),
                               (left_keep, "build menu are invisible"), (whole_menus, "lightning"),
-                              (own_lightning, "main menu after a game")):
+                              (own_lightning, "main menu after a game"), (whole_pages, "walls line")):
             self.assertIn(warning, run.multires.profile_layout("completehd", plan.stage)[2])
             self.assertNotIn(warning, run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertEqual(army.candidate_dir.relative_to(army.candidates_root).parts,

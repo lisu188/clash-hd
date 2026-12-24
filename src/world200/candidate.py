@@ -15,11 +15,12 @@ from types import ModuleType
 from typing import NamedTuple
 
 from src.patcher import battle_hd_complete_army as army
+from src.patcher import battle_hd_complete_castle_build as parent
 from src.patcher import battle_hd_complete_castle_click as castle_click
 from src.patcher import battle_hd_complete_keep_return as keep_return
 from src.patcher import battle_hd_complete_lightning as lightning
 from src.patcher import battle_hd_complete_map_menu as map_menu
-from src.patcher import battle_hd_complete_pages as parent
+from src.patcher import battle_hd_complete_pages as pages
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
 from . import (landscape, landscape_v4, native_costs, native_draw, native_end, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
@@ -28,7 +29,7 @@ from .generator import GENERATOR_REVISION, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v8"
+REVISION = "world200_completehd_1080_v9"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
@@ -74,6 +75,9 @@ RECIPES = {
     "world200_completehd_1080_v7": Recipe(
         "complete-hd-lightning-1920x1080-world200-validation", lightning,
         "74a67ccf51640219d0052f95cccfe38a776b9f78c65b306ce8b7756bc326003d", landscape_v4.REVISION, _LANDSCAPE_SOURCES),
+    "world200_completehd_1080_v8": Recipe(
+        "complete-hd-pages-1920x1080-world200-validation", pages,
+        "4a5a7e20c6c65eb7834fe791828e9016fa03d1f946db900b96e0b6fa5eec4a83", landscape_v4.REVISION, SOURCES),
     REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES),
 }
 

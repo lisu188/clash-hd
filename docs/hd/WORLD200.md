@@ -5,7 +5,7 @@
 **Experimental, 1920x1080 only.** A separate validation build starts a
 200x200 generated adventure map, supports long orders, plays native AI turns
 and resumes private HD saves. The protected stable stage, retail campaigns
-and their 100-tile limits are unchanged. See the [newest hidden runs](#page-parent-on-24-december-2026)
+and their 100-tile limits are unchanged. See the [newest hidden runs](#castle-parent-on-24-december-2026)
 and the [longer matches](#hidden-skirmishes-on-20-december-2026) on the previous parent.
 
 Use the [launcher skirmish dialog](LAUNCHER.md#how-to-play-a-200--200-map) or
@@ -28,12 +28,12 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_pages.py` (`cf7ccf40...`), the default
+`src/patcher/battle_hd_complete_castle_build.py` (`f8017e64...`), the default
 of the 1080p launcher.
 
 ## Native World200 integration
 
-The `complete-hd-pages-1920x1080-world200-validation` successor uses
+The `complete-hd-castle-build-1920x1080-world200-validation` successor uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -43,9 +43,11 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Candidate recipe v8 binds the `cf7ccf40` parent, generator v4 and
+Candidate recipe v9 binds the `f8017e64` parent, generator v4 and
 `src/world200/native_end.py`. That module names the result on a scroll before
-the program closes, in the language of the game. Recipe v7 (stage
+the program closes, in the language of the game. Recipe v8 (stage
+`complete-hd-pages-1920x1080-world200-validation`) bound `cf7ccf40`, the same
+generator and an earlier text. Recipe v7 (stage
 `complete-hd-lightning-1920x1080-world200-validation`) bound `fe98e208` and
 generator v4. Recipe v6 (stage `complete-hd-landscape-1920x1080-world200-validation`)
 bound `a694dd9b` and generator v4. Recipe v5
@@ -67,7 +69,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local cf7ccf40 parent and the isolated
+Run the following with the exact local f8017e64 parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
@@ -102,13 +104,55 @@ neither strength nor balance. Treasures are ordinary native treasure cells: the
 game draws the find when a builder digs, and some draws are empty.
 Reloads of v4 saves, conquests and other seeds followed on 24 December.
 
+## Castle parent on 24 December 2026
+
+New images start from `f8017e64`, the build that the 1080p launcher selects. They
+inherit the repaired walls line of the castle menu and the new buildings that appear
+inside the castle window. Candidate recipe v9 adds two repairs of its own.
+
+- The scroll for a lost game said that no castles and no troops were left. After a
+  surrender they still stood beside it. It now says that the reign has come to an end.
+  Every text has four lines. The two middle ones are short, because the paper is torn
+  beside them.
+- At the south end of the map the view shows 24 pixel rows below the last tile. Recipe
+  v8 continued only the ground of explored tiles there. The ragged border of the
+  unknown land now runs on to the frame too.
+
+These runs used recipe v9 on the private desktop with x86 CDB, the non-presenting
+DirectDraw proxy and debugger-supplied input, as described below. New games have
+layout v4.
+
+| Candidate and run | Seed and options | Observation |
+| --- | --- | --- |
+| `967ed22ad775/entry01` | 13 | Day one with the camera at (39,74). |
+| `967ed22ad775/pan01` | 13, `--pan` | Camera origins (85,92) and (171,184). |
+| `967ed22ad775/navigate01` | 13, `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
+| `967ed22ad775/castle-reveal01` | 13, `--castle --reveal` | The map click handler opened the castle. The partial last row came back on both surfaces. |
+| `967ed22ad775/keep-reveal01` | 13, `--castle --keep --reveal` | The same with a borrowed Keep kind. |
+| `967ed22ad775/slots01` | 13, `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
+| `967ed22ad775/turns01` | 13, `--turns 3` | Three computer turns. |
+| `fc4bbbaa3117/scout02` | 7, `--scout --turns 6 --save-slot 3` | Twelve orders took the scout from (59,75) to (81,99) on day 7. |
+| `95960a7d284a/home02` | 13, `--return-home --turns 3 --save-slot 5` with `308d33971852/scout01/3.chdsav` | Opened a save of recipe v5 and layout v3. The order from (113,104) back to (43,32) went on for three days. |
+| `95960a7d284a/battle01` | 13, `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save of recipe v1 and layout v2. The human side retreated from the field battle and the map came back. |
+| `fc4bbbaa3117/castle11-end` | 7, `--until-conquest --autoplay` | A whole game. It ended in a defeat on day 45, and the scroll said so. |
+
+The [run record](../../reports/world200-castle-20261224.json) lists the digests
+and the pixel counts. All map back surfaces match the frame bands, the footer and the
+six action buttons.
+
+Hidden games without a debugger covered the two repairs. Thirteen patterns of explored
+land gave 338 cells at the south end. In each cell the rows below the last tile equal
+the upper rows of that tile. A surrender, two victories and a defeat showed the right
+scroll in English, Polish or German, and each program closed after a click. In the
+castle two new buildings and better walls appeared inside the window.
+
 ## Page parent on 24 December 2026
 
-New images start from `cf7ccf40`, the build that the 1080p launcher selects.
-They inherit the even shade behind Save, Load and Options, the moving water in the
-partial last map row and the camera for **next castle** and for events. Candidate
-recipe v8 also names the result of a finished game on a scroll before the program
-closes, in the language of the game.
+Recipe v8 started from `cf7ccf40`.
+Its images inherited the even shade behind Save, Load and Options, the moving water in
+the partial last map row and the camera for **next castle** and for events. It also
+named the result of a finished game on a scroll before the program closed, in the
+language of the game.
 
 These runs used recipe v8 on the private desktop with x86 CDB, the non-presenting
 DirectDraw proxy and debugger-supplied input, as described below. New games have
@@ -983,8 +1027,10 @@ Group 7 compares the 200x200 game with the standard 1080p build (`--hd-exe`) and
 also needs `CLASH_PLAY_ASSETS`, a folder with the game data.
 
 On 24 December 2026 all 51 steps of the first five groups worked on candidate
-`7b2c6a66cb91`. The [step record](../../reports/world200-mouse-20261224.json) lists
+`967ed22ad775`. The [step record](../../reports/world200-mouse-castle-20261224.json) lists
 them with their measured values.
+
+The [record of recipe v8](../../reports/world200-mouse-20261224.json) has the same steps.
 
 
 ## Supplemental direct-call inventory — 14 December 2026

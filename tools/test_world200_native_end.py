@@ -37,6 +37,22 @@ class Texts(unittest.TestCase):
                 self.assertNotIn(b"%", line)
                 self.assertEqual(line.decode("latin-1").translate(back), text)
 
+    def test_every_line_fits_between_the_tears_of_the_paper(self):
+        # The scroll's own font is proportional. On the 2026-12-24 pictures the widest of
+        # these lines keeps clear of both tears, and one more word would touch them.
+        for _site, _before, texts in end.ENDINGS.values():
+            for text in texts:
+                lines = text.split("\n")
+                self.assertEqual(len(lines), 4, text)
+                self.assertLessEqual(max(map(len, lines[1:3])), 19, text)
+                self.assertLessEqual(max(map(len, (lines[0], lines[3]))), 27, text)
+
+    def test_a_defeat_does_not_count_castles_or_troops(self):
+        # After a surrender the map still shows them, so the text has to be true there too.
+        for text in end.ENDINGS["defeat"][2]:
+            for word in ("castle", "troops", "zamk\u00f3w", "wojsk", "Burg", "Truppen"):
+                self.assertNotIn(word, text)
+
     def test_only_the_two_calls_are_replaced(self):
         result = plan()
         self.assertEqual({va for va in result.chunks if va < 0x500000}, {0x451187, 0x4510F3})

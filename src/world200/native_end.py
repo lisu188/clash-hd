@@ -17,16 +17,18 @@ LETTERS = str.maketrans("ąćęłńóśźżäöüß", "\x86\x8d\x91\x92\xa4\xa2\
 MESSAGE, SCROLL = 0x445360, 2                           # EAX=text, EDX=kind. It waits for a click or a key.
 HIDE_POINTER = 0x460F90                                 # The first step of both endings, EAX=pointer.
 TEXT_BYTES = 128
+# The paper is torn beside the second and third line, so these two stay short. A surrender
+# also ends as a defeat. The map may still show the castles then, so no text counts them.
 ENDINGS = {
     # name: the call that hides the pointer, its bytes, and the texts by language.
     "victory": (0x451187, "e804fe0000", (
-        "Zwycięstwo! Wszyscy wrogowie zostali pokonani. Gra zostanie zamknięta.",
-        "Victory! All your enemies have been defeated. The game will now close.",
-        "Sieg! Alle deine Feinde sind besiegt. Das Spiel wird nun beendet.")),
+        "Zwycięstwo!\nTwoi wrogowie\nzostali pokonani.\nGra zostanie zamknięta.",
+        "Victory!\nAll your enemies\nare defeated.\nThe game will now close.",
+        "Sieg!\nAlle deine Feinde\nsind besiegt.\nDas Spiel wird nun beendet.")),
     "defeat": (0x4510F3, "e898fe0000", (
-        "Klęska! Nie masz już zamków ani wojsk. Gra zostanie zamknięta.",
-        "Defeat! You have no castles and no troops left. The game will now close.",
-        "Niederlage! Du hast keine Burgen und keine Truppen mehr. Das Spiel wird nun beendet.")),
+        "Klęska!\nTwoje panowanie\ndobiegło końca.\nGra zostanie zamknięta.",
+        "Defeat!\nYour reign\nhas come to an end.\nThe game will now close.",
+        "Niederlage!\nDeine Herrschaft\nist zu Ende.\nDas Spiel wird nun beendet.")),
 }
 
 

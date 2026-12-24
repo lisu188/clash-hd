@@ -310,23 +310,43 @@ def _center(plan):
                  "Allow the last World200 camera origin in a centered view")
 
 
+def _picture(a: _Body, sheet: int, transparent: int) -> None:
+    # EDX=picture number. Same arguments as 00417AE2 and 004179D2. The
+    # inherited HD vtable intersects them with the map interior before
+    # calling the native blit, which removes its own arguments.
+    a.ptr("a1", sheet)
+    a.emit("85c0")
+    a.branch("0f84", "done")
+    a.transfer(0x405EC0)
+    a.emit("85c0")
+    a.branch("0f84", "done")
+    a.emit("51 89c2 8b45fc 8bb0b8000000 8b5df0 8b4dec")
+    a.emit(f"6a00 6a00 6a{transparent:02x} 6aff 6aff 6aff 6aff ff5634 59")
+
+
 def _south_edge(a: _Body) -> None:
     # At origin Y=184 all 16 complete rows are on the map. The clipped
     # dispatcher has cleared the remaining 24 pixels and installed its
     # sprite clip. Extend ground only, never terrain overlays or actors.
-    # An unexplored, invalid or unavailable source keeps the native clear.
+    # The strip repeats the fog of the last row. Unseen ground stays black,
+    # except beside seen ground: there the game covers it with a border
+    # picture, just as its classifier at 0040F0C0 does on every other cell.
+    # An invalid or unavailable source keeps the native clear.
     a.emit("9c60 817dd8")  # PUSHFD/PUSHAD, CMP world Y,200
     a.u32(200)
     a.branch("0f85", "done")
-    a.emit("8b45dc 3d")  # World X
+    a.emit("8b7ddc 81ff")  # World X in EDI
     a.u32(200)
     a.branch("0f83", "done")
-    a.emit("8b75e0 8b9ec73e0200")  # gameData, viewed player
-    a.imm("ba", 199)
-    a.transfer(0x40F060)
-    a.emit("85c0")
+    a.emit("8b75e0 31c9")  # gameData
+    for step in (-1, 0, 1):
+        a.emit(f"8d47{step & 0xFF:02x} 8b9ec73e0200")  # X+step, viewed player
+        a.imm("ba", 199)
+        a.transfer(0x40F060)  # Ground off the map counts as unseen.
+        a.emit("8d0c48")  # ECX=west seen*4 + seen itself*2 + east seen
+    a.emit("85c9")
     a.branch("0f84", "done")
-    a.imm("6945dc", 2800)
+    a.imm("69c7", 2800)
     a.imm("0fb78406", TERRAIN + 199 * 14)
     # The generated map's two land tiles have native IDs 0 and 4.
     a.emit("85c0")
@@ -335,16 +355,14 @@ def _south_edge(a: _Body) -> None:
     a.branch("0f85", "done")
     a.label("land")
     a.ptr("0fb71445", 0x522B38)
-    a.ptr("a1", 0x5202C0)
-    a.emit("85c0")
-    a.branch("0f84", "done")
-    a.transfer(0x405EC0)
-    a.emit("85c0")
-    a.branch("0f84", "done")
-    # Same opaque sprite arguments as 00417AE2. The inherited HD vtable
-    # intersects them with the map interior before calling the native blit.
-    a.emit("89c2 8b45fc 8bb0b8000000 8b5df0 8b4dec")
-    a.emit("6a00 6a00 6a00 6aff 6aff 6aff 6aff ff5634")
+    _picture(a, 0x5202C0, 0)
+    a.imm("ba", 4)  # Only the ground to the west was seen.
+    a.emit("39d1")
+    a.branch("0f84", "border")
+    a.emit("42 83f901")  # Only the ground to the east, picture 5
+    a.branch("0f85", "done")
+    a.label("border")
+    _picture(a, 0x5202C4, 1)
     a.label("done")
     a.emit("619d 8b45f0 8b55ec")
 

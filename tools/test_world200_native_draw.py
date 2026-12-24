@@ -8,6 +8,8 @@ caller frames in those tests are fixtures. No game process or file is created.
 from __future__ import annotations
 
 import argparse
+from importlib.util import find_spec
+from itertools import product
 from pathlib import Path
 import struct
 import sys
@@ -17,7 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.patcher.pe_extension import _old_relocations, inspect_pe
 from src.world200 import native_draw as draw
+from src.world200.generator import generate_world
 from src.world200.patch_plan import FOG, GAME_BYTES, OCCUPANCY, TERRAIN, TRAPS, PatchPlan
+from tools.test_world200_native_start import RecordingPlan
 
 
 PARENT = None
@@ -63,7 +67,7 @@ class DrawContracts(unittest.TestCase):
         self.assertLessEqual(FOG + 25000, GAME_BYTES)
         self.assertEqual(self.fields, {(0x416AF3, 0x5202EC), (0x40DC62, 0x523F54)})
         self.assertEqual(self.hooks, {
-            0x5626EE: (0x522B38, 0x5202C0),
+            0x5626EE: (0x522B38, 0x5202C0, 0x5202C4),
             0x40B7AE: (0x526EF4, 0x526EF8, 0x526EFC, 0x526F00, 0x526F04),
         })
         self.assertEqual(len(draw._OCCUPANTS), 22)
@@ -96,6 +100,115 @@ class DrawContracts(unittest.TestCase):
                 self.assertEqual(new[at:at + 2], bytes((0x0F, condition)))
                 self.assertEqual(va + at + 6 + struct.unpack_from("<i", new, at + 2)[0], ignore)
             self.assertEqual(new[tile + 6:].rstrip(b"\x90"), b"\xba" + struct.pack("<I", last))
+
+
+def south_pictures(west, own, east):
+    """What the strip shows below a cell of the last row, by the ground that was seen there."""
+    if own or west and east:
+        return ["ground"]
+    return ["ground", 4 if west else 5] if west or east else []
+
+
+@unittest.skipUnless(find_spec("unicorn"), "requires unicorn==2.1.4")
+class SouthEdgeFog(unittest.TestCase):
+    """The hook alone, with the game's fog query, picture lists and blit replaced by recorders."""
+
+    SITE, RESUME, QUERY, LOOKUP, BLIT = 0x5626EE, 0x5626F4, 0x40F060, 0x405EC0, 0x450000
+    FRAME_POINTER, SURFACE, METHODS = SP - 0x1000, FRAME + 0x100, FRAME + 0x200
+    SHEETS = {0x5202C0: FRAME + 0x400, 0x5202C4: FRAME + 0x800}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.plan = RecordingPlan(generate_world(13))
+        draw.install(cls.plan)
+
+    def strip(self, x, seen, *, y=200, tile=4, missing=(), delta=0):
+        import unicorn
+        from unicorn import x86_const as x86
+        cpu = unicorn.Uc(unicorn.UC_ARCH_X86, unicorn.UC_MODE_32)
+        for at, size in ((0x400000 + delta, 0x500000), (GD, GAME_BYTES), (FRAME, 0x1000), (SP - 0x8000, 0x10000)):
+            cpu.mem_map(at, size)
+        chunk, fields = self.plan.chunks[self.plan.symbols[f"hook_{self.SITE:08x}"]]
+        code = bytearray(chunk)
+        for at in fields:
+            struct.pack_into("<I", code, at, struct.unpack_from("<I", code, at)[0] + delta)
+        hook = self.plan.symbols[f"hook_{self.SITE:08x}"] + delta
+        cpu.mem_write(hook, bytes(code))
+        cpu.mem_write(self.SITE + delta, self.plan.chunks[self.SITE][0])
+
+        def put(at, *values):
+            cpu.mem_write(at, struct.pack(f"<{len(values)}I", *values))
+
+        put(self.FRAME_POINTER - 0x28, y, x, GD)
+        put(self.FRAME_POINTER - 0x14, 1040, 416)
+        put(self.FRAME_POINTER - 4, self.SURFACE)
+        put(self.SURFACE + 0xB8, self.METHODS)
+        put(self.METHODS + 0x34, self.BLIT + delta)
+        put(GD + 0x23EC7, 3)
+        if x < 200:
+            cpu.mem_write(GD + TERRAIN + 2800 * x + 14 * 199, struct.pack("<H", tile))
+        cpu.mem_write(0x522B38 + delta + 2 * tile, struct.pack("<H", 7))
+        for pointer, sheet in self.SHEETS.items():
+            put(pointer + delta, 0 if pointer in missing else sheet)
+            put(sheet, *(sheet + 0x10000 * n for n in range(1, 9)))
+        # The replaced callees destroy what the real ones may destroy, never more.
+        cpu.mem_write(self.QUERY + delta, bytes.fromhex("c3"))
+        cpu.mem_write(self.LOOKUP + delta, bytes.fromhex("8b0490c3"))
+        cpu.mem_write(self.BLIT + delta, bytes.fromhex("31c0 31c9 31d2 31db 31f6 31ff c21c00"))
+        ids = {n: getattr(x86, "UC_X86_REG_" + n) for n in
+               ("EAX", "EBX", "ECX", "EDX", "ESI", "EDI", "EBP", "ESP", "EFLAGS")}
+        before = dict(EAX=1, EBX=2, ECX=3, EDX=4, ESI=5, EDI=6, EBP=self.FRAME_POINTER, ESP=SP, EFLAGS=0x246)
+        for name, value in before.items():
+            cpu.reg_write(ids[name], value)
+        queries, pictures = [], []
+
+        def query(cpu, *_):
+            column, row, owner = (cpu.reg_read(ids[n]) for n in ("EAX", "EDX", "EBX"))
+            queries.append((column, row, owner))
+            cpu.reg_write(ids["EAX"], int(column in seen and column < 200))
+            cpu.reg_write(ids["EDX"], 0xDEAD)
+            cpu.reg_write(ids["EBX"], 0xDEAD)
+
+        def blit(cpu, *_):
+            target, picture, left, top = (cpu.reg_read(ids[n]) for n in ("EAX", "EDX", "EBX", "ECX"))
+            arguments = struct.unpack("<7i", cpu.mem_read(cpu.reg_read(ids["ESP"]) + 4, 28))
+            self.assertEqual((target, left, top), (self.SURFACE, 416, 1040))
+            ground = picture == self.SHEETS[0x5202C0] + 8 * 0x10000
+            self.assertEqual(arguments, (-1, -1, -1, -1, 0 if ground else 1, 0, 0))
+            pictures.append("ground" if ground else (picture - self.SHEETS[0x5202C4]) // 0x10000 - 1)
+
+        cpu.hook_add(unicorn.UC_HOOK_CODE, query, begin=self.QUERY + delta, end=self.QUERY + delta)
+        cpu.hook_add(unicorn.UC_HOOK_CODE, blit, begin=self.BLIT + delta, end=self.BLIT + delta)
+        cpu.emu_start(self.SITE + delta, self.RESUME + delta, timeout=5_000_000, count=1000)
+        self.assertEqual(cpu.reg_read(x86.UC_X86_REG_EIP), self.RESUME + delta)
+        # The two replaced loads, everything else as before.
+        self.assertEqual({n: cpu.reg_read(ids[n]) for n in ids}, before | dict(EAX=416, EDX=1040))
+        for query_ in queries:
+            self.assertEqual(query_[1:], (199, 3))
+        return pictures
+
+    def test_the_strip_repeats_the_fog_of_the_last_row(self):
+        for delta in (0, 0x1000000):
+            for x in (0, 1, 100, 198, 199):
+                for west, own, east in product((False, True), repeat=3):
+                    seen = {x + n for n, known in ((-1, west), (0, own), (1, east)) if known}
+                    with self.subTest(x=x, seen=sorted(seen), delta=hex(delta)):
+                        self.assertEqual(self.strip(x, seen, delta=delta),
+                                         south_pictures(west and x > 0, own, east and x < 199))
+
+    def test_other_rows_columns_and_ground_stay_untouched(self):
+        everything = set(range(200))
+        for y in (0, 199, 201, 0xFFFFFFFF):
+            self.assertEqual(self.strip(100, everything, y=y), [])
+        for x in (200, 0xFFFFFFFF):
+            self.assertEqual(self.strip(x, everything), [])
+        self.assertEqual(self.strip(100, everything, tile=0), ["ground"])
+        for tile in (1, 3, 5, 187, 595, 0xFFFF):
+            self.assertEqual(self.strip(100, everything, tile=tile), [])
+
+    def test_a_missing_picture_list_draws_nothing_of_it(self):
+        self.assertEqual(self.strip(100, {99}, missing=(0x5202C0,)), [])
+        self.assertEqual(self.strip(100, {99}, missing=(0x5202C4,)), ["ground"])
 
 
 class AuthenticatedDrawCpu(unittest.TestCase):
@@ -199,19 +312,44 @@ class AuthenticatedDrawCpu(unittest.TestCase):
                 stream = MINI_PIXELS + index * 5000
                 cpu.mem_write(FRAME + 0x500 + index * 16, struct.pack("<HHHII", 64, 64, 0, 0, stream))
                 cpu.mem_write(stream, (b"\x40" + bytes([color]) * 64) * 64)
+            # The game's fog borders 4 and 5 stand in as two more flat pictures.
+            self.put(FRAME + 0x480, *(FRAME + 0x500 + 16 * n for n in (0, 0, 0, 0, 2, 3)))
+            for index, color in ((2, 0x77), (3, 0x88)):
+                stream = MINI_PIXELS + index * 5000
+                cpu.mem_write(FRAME + 0x500 + index * 16, struct.pack("<HHHII", 64, 64, 0, 0, stream))
+                cpu.mem_write(stream, (b"\x40" + bytes([color]) * 64) * 64)
             # Reveal only player zero's final Y bit. Repaint via both HD
             # entry points, including a different player with the same X,Y.
             sentinel = b"\xa0" * (1920 * 1080)
-            for column, tile, owner, bits, resources, color in (
-                (0, 0, 0, 0x80, True, 0x55), (28, 4, 0, 0x80, True, 0x66),
-                (28, 4, 0, 0x7F, True, 1), (28, 4, 1, 0x80, True, 1),
-                (28, 0xFFFF, 0, 0x80, True, 1), (28, 4, 0, 0x80, False, 1),
+            for column, tile, owner, bits, resources, color, beside in (
+                (0, 0, 0, 0x80, True, 0x55, ()), (28, 4, 0, 0x80, True, 0x66, ()),
+                (28, 4, 0, 0x7F, True, 1, ()), (28, 4, 1, 0x80, True, 1, ()),
+                (28, 0xFFFF, 0, 0x80, True, 1, ()), (28, 4, 0, 0x80, False, 1, ()),
+                (9, 4, 0, 0, True, 0x77, (-1,)), (9, 4, 0, 0, True, 0x88, (1,)),
+                (9, 4, 0, 0, True, 0x66, (-1, 1)), (9, 4, 0, 0x80, True, 0x66, (-1, 1)),
+                (9, 4, 1, 0, True, 1, (-1,)), (9, 4, 0, 0x7F, True, 1, ()),
+                (28, 4, 0, 0, True, 0x77, (-1,)), (9, 4, 0, 0, False, 1, (-1,)),
             ):
                 x = 171 + column
                 self.put(GD + 0x23EC7, owner)
                 self.put(GD + TERRAIN + x * 2800 + 199 * 14, tile)
+                cpu.mem_write(GD + FOG, bytes(5 * 5000))
                 cpu.mem_write(GD + FOG + x * 25 + 24, bytes([bits]))
+                for step in beside:
+                    cpu.mem_write(GD + FOG + (x + step) * 25 + 24, b"\x80")
                 self.put(0x5202C0 + d, FRAME + 0x400 if resources else 0)
+                self.put(0x5202C4 + d, FRAME + 0x480)
+                # The strip has to agree with the game's own classifier, asked
+                # about a cell whose upper and lower neighbors know as much.
+                if resources and tile == 4:
+                    for y in (98, 99, 100):
+                        for step in (-1, 0, 1):
+                            known = step in beside or step == 0 and bits & 0x80
+                            if known and x + step < 200:
+                                at = GD + FOG + (x + step) * 25 + y // 8
+                                cpu.mem_write(at, bytes([cpu.mem_read(at, 1)[0] | 1 << y % 8]))
+                    self.execute(0x40F0C0, EAX=x, EDX=99, EBX=owner)
+                    self.assertEqual({0xFFFFFFFF: 0x66, 0: 1, 4: 0x77, 5: 0x88}[self.reg("EAX")], color)
                 expected = bytearray(sentinel)
                 for y in range(1040, 1064):
                     start = 1920 * y + 32 + column * 64

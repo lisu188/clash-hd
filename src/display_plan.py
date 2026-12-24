@@ -37,6 +37,7 @@ BATTLE_COMPLETE_SOUTH_REVISION = "complete_hd_tactical_south_frame_1080_v1"
 BATTLE_COMPLETE_FOCUS_REVISION = "complete_hd_tactical_map_focus_1080_v1"
 BATTLE_COMPLETE_LIGHTNING_REVISION = "complete_hd_tactical_lightning_1080_v1"
 BATTLE_COMPLETE_PAGES_REVISION = "complete_hd_tactical_pages_1080_v1"
+BATTLE_COMPLETE_CASTLE_BUILD_REVISION = "complete_hd_tactical_castle_build_1080_v1"
 BATTLE_COMPLETE_MAP_MENU_REVISION = "complete_hd_tactical_map_menu_1080_v1"
 BATTLE_COMPLETE_KEEP_RETURN_REVISION = "complete_hd_tactical_keep_return_1080_v1"
 BATTLE_COMPLETE_CASTLE_CLICK_REVISION = "complete_hd_tactical_castle_click_1080_v1"
@@ -58,6 +59,7 @@ _CONTROLS_SUFFIX = _ENTRY_FOOTER_SUFFIX.removesuffix("-validation") + "-relative
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
     BATTLE_COMPLETE_MAP_MENU_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-menu-validation",
     BATTLE_COMPLETE_LIGHTNING_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-bolt-validation",
+    BATTLE_COMPLETE_PAGES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-page-validation",
     BATTLE_COMPLETE_KEEP_RETURN_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-keep-validation",
     BATTLE_COMPLETE_CASTLE_CLICK_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-trim-tap-validation",
     BATTLE_COMPLETE_TRIM_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-trim-validation",
@@ -96,7 +98,7 @@ BATTLE_RECIPES = {
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
         PREVIOUS_COMPLETE_BATTLE_SUFFIXES[BATTLE_COMPLETE_BACKDROP_REVISION].removesuffix("-validation")
-        + "-page-validation", BATTLE_COMPLETE_PAGES_REVISION),
+        + "-wall-validation", BATTLE_COMPLETE_CASTLE_BUILD_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
