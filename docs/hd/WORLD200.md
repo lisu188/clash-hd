@@ -939,6 +939,10 @@ values in the game's memory, an undamaged frame and the six exact action buttons
 Group 7 compares the 200x200 game with the standard 1080p build (`--hd-exe`) and
 also needs `CLASH_PLAY_ASSETS`, a folder with the game data.
 
+On 24 December 2026 all 51 steps of the first five groups worked on candidate
+`e15af52564d1`. The [step record](../../reports/world200-mouse-20261224.json) lists
+them with their measured values.
+
 
 ## Supplemental direct-call inventory — 14 December 2026
 
