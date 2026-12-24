@@ -97,13 +97,46 @@ class TestWorld200Surface(unittest.TestCase):
 
     def test_victory_requires_human_win_return_and_free_game_cleanup(self):
         log = synthetic(turns=1).replace("W200_VIEW returned", "\n".join((
-            "W200_END_TURN player=0 day=2", "W200_VICTORY day=2", "W200_VIEW returned",
+            "W200_END_TURN player=0 day=2", "W200_VICTORY day=2", "W200_VIEW returned", "W200_ENDING player=0 day=2",
             "W200_VICTORY_RETURN", "W200_RESULT defeat=0 victory=1", "W200_FREE_GAME", "W200_CLEANUP")))
         route = surface.observations(log, False, 50, conquest=True)
         self.assertEqual(route["human_outcome"], "VICTORY")
-        for token in ("VICTORY day=2", "VICTORY_RETURN", "defeat=0", "victory=1", "FREE_GAME", "CLEANUP"):
+        for token in ("VICTORY day=2", "ENDING player=0 day=2", "VICTORY_RETURN", "defeat=0", "victory=1",
+                      "FREE_GAME", "CLEANUP"):
             with self.assertRaises(ValueError):
                 surface.observations(log.replace(token, "missing"), False, 50, conquest=True)
+        # Recipes before v8 closed without a word. Neither rule accepts the other's log.
+        silent = log.replace("W200_ENDING player=0 day=2\n", "")
+        surface.observations(silent, False, 50, conquest=True, silent_end=True)
+        for text, options in ((silent, {}), (log, dict(silent_end=True))):
+            with self.assertRaises(ValueError):
+                surface.observations(text, False, 50, conquest=True, **options)
+
+    def test_the_end_message_is_kept_and_has_to_name_the_result(self):
+        run = Path("C:/private/end")
+        whole = surface.commands(run, {0: 1024}, turns=50, conquest=True, autoplay=True)
+        turns = surface.commands(run, {0: 1024}, turns=2)
+        for body in (whole, turns):
+            line = next(row for row in body.splitlines() if row.startswith(b"bp (@$t19+0x45424)"))
+            self.assertEqual(line.count(b"{"), line.count(b"}"))
+            ending, ordinary = line.split(b"} .else { ", 1)
+            self.assertIn(b"poi(@esp+34)-@$t19>0x0ec000", ending)
+            self.assertIn(b"NOTICE_ACK", ordinary)
+            self.assertEqual(b"/ending-text.bin poi(@esp+8) L?80" in ending, body is whole)
+            self.assertEqual(b"W200_FAIL game_over_or_exit" in ending, body is turns)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ending-text.bin"
+            for outcome, other in (("VICTORY", "DEFEAT"), ("DEFEAT", "VICTORY")):
+                blob = surface.texts(outcome.lower())
+                for n, language in enumerate(("pl", "en", "de")):
+                    path.write_bytes(blob[n*128:n*128+128])
+                    self.assertEqual(surface.ending_text(Path(tmp), outcome), language)
+                    with self.assertRaises(ValueError):
+                        surface.ending_text(Path(tmp), other)
+                for wrong in (blob[1:129], blob[:127], blob[:256], bytes(128)):
+                    path.write_bytes(wrong)
+                    with self.assertRaises(ValueError):
+                        surface.ending_text(Path(tmp), outcome)
 
     def test_in_game_restore_requires_exact_planes_and_queue_before_and_after(self):
         menu = surface.world200_menu
@@ -546,6 +579,49 @@ class TestWorld200Surface(unittest.TestCase):
         after[1920*1040+32:1920*1040+1696] = bytes(1664)
         self.assertEqual(audit.rows_after_castle(ground, after)["mismatches"], 1664)
         self.assertFalse(audit.rows_after_castle(ground, after)["exact"])
+
+    def test_water_in_the_partial_last_row_shows_one_of_its_own_pictures(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import audit_world200_surface as audit
+
+        def paint(raw, column, value, rows=24):
+            raw = bytearray(raw)
+            for y in range(1040, 1040 + rows):
+                raw[1920*y + 32 + 64*column:1920*y + 96 + 64*column] = bytes([value]) * 64
+            return bytes(raw)
+
+        # Column 3 is water that shows its third picture, column 25 water below an overlay and a road.
+        words = [[4] * 40000, [0xFFFF] * 40000, [0xFFFF] * 40000]
+        for column, tile in ((3, 597), (25, 610), (26, 595)):
+            words[0][(70 + 16) * 200 + 50 + column] = tile
+        words[1][(70 + 16) * 200 + 75], words[2][(70 + 16) * 200 + 75] = 700, 701
+        world = SimpleNamespace(theme=0, width=200, **{name: struct.pack("<40000H", *row) for name, row in
+                                                       zip(("terrain", "overlay", "roads"), words)})
+
+        def picture(sheet, word):
+            self.assertEqual(sheet, b"sheet")
+            half = 64 * 12
+            pixels = {700: (200,) * 64 + (None,) * (64 * 63), 701: (None,) * half + (201,) * half}.get(word, (word % 100,) * 4096)
+            return SimpleNamespace(width=64, height=len(pixels) // 64, pixels=pixels)
+
+        with patch.object(audit, "decode_sprite", picture), \
+                patch.object(audit, "resource_member", lambda data, name: b"sheet" if name == "BACKGR1.S32" else None):
+            water = audit.water_pictures(b"resource", world, 50, 70)
+        self.assertEqual({k: len(v) for k, v in water.items()}, {3: 8, 25: 8})  # Column 26 lies under the buttons.
+        self.assertEqual(water[3], {bytes([n]) * 1536 for n in range(95, 100)} | {bytes([n]) * 1536 for n in range(3)})
+        self.assertEqual({(cell[0], cell[64], cell[-1]) for cell in water[25]}, {(200, n, 201) for n in range(3, 11)})
+
+        before = paint(bytes([7]) * surface.PIXELS, 3, 97)
+        still = {3: water[3]}
+        for n in (95, 97, 2):  # The first, the same and the last picture of the cycle.
+            self.assertEqual(audit.rows_after_castle(before, paint(before, 3, n), still),
+                             dict(pixels=1664*24, revealed=1664*24, exact=True, mismatches=0, water_cells=1, water_cells_right=1))
+        # A picture of another cycle, a cell that was painted in part, and changed ground beside the water.
+        for bad in (paint(before, 3, 3), paint(paint(before, 3, 97), 3, 95, rows=12), paint(before, 4, 8, rows=1)):
+            self.assertFalse(audit.rows_after_castle(before, bad, still)["exact"])
+        self.assertFalse(audit.rows_after_castle(before, paint(before, 3, 95))["exact"])  # recipes before v8
+        self.assertEqual(audit.BEFORE_PAGES[-1], "world200_completehd_1080_v7")
 
     def test_keep_visit_borrows_the_building_kind_until_the_window_closes(self):
         run = Path("C:/private/keep")

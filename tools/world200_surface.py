@@ -24,6 +24,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.patcher.pe_extension import inspect_pe
+from src.world200.native_end import TEXT_BYTES, texts
 from src.world200.patch_plan import PARENT_SHA256, STAGE
 from tools import world200_menu
 
@@ -649,14 +650,21 @@ def commands(run, ranges, pan=False, turns=0, *, save_slot=None, trace_footer=Fa
         # A castle warning can block the human turn before the first map
         # paint. A unit with zero morale can also leave during day rollover.
         warning = "poi(@esp+34)-@$t19"
+        # Only a finished game calls this window from the added code, to name the
+        # result. Keep the picture and the text, then answer it like a click.
+        result = (f'.if (@$t5==0) {{ ' + stop("ending") + ' }; .if (@$t4==0) { r @$t4=1; '
+                  + log("ENDING player=%d day=%d", pair) + capture("ending", modal=True)
+                  + f'.writemem {(run / "ending-text.bin").as_posix()} poi(@esp+8) L?{TEXT_BYTES:x}; }}; r eax=1; gc '
+                  if conquest else stop("game_over_or_exit"))
+        finished = f'.if ({warning}>0x0ec000) {{ {result} }} .else {{ '
         dismissal = ('.if ((' + warning + '==0x2f4e1) & (@$t7==0n10)) { '
                      '.echo W200_TACTICAL_DISMISS; r @$t7=0n11; r eax=1 } .else { '
                      if tactical else '')
-        bp(0x445424, dismissal + f'.if ((({warning}!=0x45974) & ({warning}!=0x45a05) & '
+        bp(0x445424, finished + dismissal + f'.if ((({warning}!=0x45974) & ({warning}!=0x45a05) & '
            f'({warning}!=0x11748)) | '
            f'({player}!=0) | (@$t8>=0n5000)) {{ da poi(@esp+8); ' + stop("notice") + ' }; '
            + log("NOTICE_ACK caller=%08x player=%d day=%d", f"{warning}, {pair}")
-           + 'r @$t8=@$t8+1; r eax=1; ' + ('}; ' if tactical else '') + 'gc')
+           + 'r @$t8=@$t8+1; r eax=1; ' + ('}; ' if tactical else '') + 'gc }')
         # A castle that the human side has finished asks for its name while the
         # day changes. Press its Done button inside the window's own loop, after
         # the game has painted it, and keep the name that the game proposes.
@@ -794,7 +802,8 @@ def scout_orders(events, day, first, previous, *, legacy=False):
 
 def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=False,
                  tactical=False, navigate=False, castle=False, scout=False, home=False,
-                 legacy_scout=False, slot_menu=False, autoplay=False, reveal=False, keep=False):
+                 legacy_scout=False, slot_menu=False, autoplay=False, reveal=False, keep=False,
+                 silent_end=False):
     """Compare every native transition, including the day-zero no-op in PlayGame."""
     markers = [line.rstrip()[5:] for line in log.splitlines() if line.startswith("W200_")]
     check(markers and re.fullmatch(r"BASE [0-9a-fA-F]{8}", markers[0])
@@ -935,6 +944,7 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
             if autoplay:
                 expected.extend((f"DELEGATE_CALL player=0 day={day}", f"DELEGATE_RETURN player=0 day={day}"))
             expected.extend((f"END_TURN player=0 day={day}", f"{outcome} day={day}", "VIEW returned",
+                             *(() if silent_end else (f"ENDING player=0 day={day}",)),
                              f"{outcome}_RETURN", f"RESULT {score}", "FREE_GAME", "CLEANUP"))
         else:
             expected.append("VIEW returned")
@@ -949,6 +959,15 @@ def observations(log, pan, turns, *, save_slot=None, resume_slot=None, conquest=
                 castle_warnings=notices, desertions=desertions, treasures=treasures, castle_names=names,
                 castle_return=castle, combat=combat, tactical=field_events,
                 views=views, human_outcome=outcome, scout_orders=orders)
+
+
+def ending_text(run, outcome):
+    """Compare the text that the game showed with the texts of this result. Return its language."""
+    raw = plain(run / "ending-text.bin").read_bytes()
+    rows = texts(outcome.lower())
+    check(len(raw) == TEXT_BYTES and rows.find(raw) % TEXT_BYTES == 0,
+          "The end message does not name this result")
+    return ("pl", "en", "de")[rows.find(raw) // TEXT_BYTES]
 
 
 def arena_size(run):
@@ -1142,7 +1161,7 @@ def session(run, result, image, meta, ranges, rows, script, args):
         gate("menu_captures", lambda: previews(run, world200_menu.CAPTURES))
         gate("menu_state", lambda: menu_state(run, args.save_slot))
     modals = ("decision", "arena", "retreat") if args.tactical else tuple(
-        name for name in ("decision", "treasure", "castle-name") if (run / f"{name}.indexed8").exists())
+        name for name in ("decision", "treasure", "castle-name", "ending") if (run / f"{name}.indexed8").exists())
     if modals:
         gate("modal_captures", lambda: previews(run, modals))
     gate("route", lambda: observations(log, args.pan, args.turns, save_slot=args.save_slot,
@@ -1150,6 +1169,8 @@ def session(run, result, image, meta, ranges, rows, script, args):
                                        tactical=args.tactical, navigate=args.navigate, castle=args.castle,
                                        scout=args.scout, home=args.return_home, slot_menu=args.slot_menu,
                                        autoplay=args.autoplay, reveal=args.reveal, keep=args.keep))
+    if args.until_conquest:
+        gate("ending_language", lambda: ending_text(run, result["route"]["human_outcome"]))
     if args.save_slot is not None:
         gate("saved_turn", lambda: saved_turn(run, args.save_slot, meta["seed"], result["generator_revision"],
                                              args.slot_menu))

@@ -10,10 +10,11 @@ import struct
 import action_bar_surface_audit as buttons
 import capture_tear_check as tear
 import frame_surface_audit as frame
-from hd_layout_asset_composition import resource_member
+from hd_layout_asset_composition import decode_sprite, resource_member
 import world200_surface as surface
 from src.patcher.complete_center_window_places import KEEP
 from src.patcher.framed_viewport import FramedViewport
+from src.world200.generator import generate_world
 
 LAYOUT = FramedViewport(*surface.SIZE)
 # The Complete HD army parent centers the 324x15 footer on its bottom band.
@@ -22,6 +23,10 @@ CAPTION = (FOOTER[0], FOOTER[1], FOOTER[0] + 324, FOOTER[1] + 15)
 POINTER = 32  # The pointer pictures fit into a square of this size.
 KEEP_SIZE = (260, 252)
 EARLY_KEEP = tuple(f"world200_completehd_1080_v{n}" for n in range(1, 5))  # at its 640x480 place
+# No moving water in the partial row, and the program closed after a finished game without a word.
+BEFORE_PAGES = tuple(f"world200_completehd_1080_v{n}" for n in range(1, 8))
+WATER = range(595, 675)  # Tile words in cycles of eight pictures. The game steps the word in the map.
+TILE, ROWS = 64, 24
 
 
 def _south_rows(raw, offset=0):
@@ -32,12 +37,52 @@ def _south_rows(raw, offset=0):
                     for y in range(top + offset, LAYOUT.terrain.bottom + offset + 1))
 
 
-def rows_after_castle(before, after):
-    """Leaving a castle has to paint the revealed ground in the partial row again."""
+def rows_after_castle(before, after, water=None):
+    """Leaving a castle has to paint the revealed ground in the partial row again.
+
+    Water may have moved on in the meantime. Such a cell has to show one of its own
+    pictures, which `water` lists by column. All other ground has to be the same.
+    """
     ground, returned = _south_rows(before), _south_rows(after)
     seen = len(ground) - ground.count(0) - ground.count(1)
-    lost = sum(a != b for a, b in zip(ground, returned))
-    return dict(pixels=len(ground), revealed=seen, mismatches=lost, exact=seen > 0 and not lost)
+    width = LAYOUT.action_bar.left - LAYOUT.terrain.left
+    result = dict(pixels=len(ground), revealed=seen, exact=False)
+    result["mismatches"] = lost = sum(a != b and i % width // TILE not in (water or ())
+                                      for i, (a, b) in enumerate(zip(ground, returned)))
+    right = 0
+    for column, pictures in (water or {}).items():
+        left = column * TILE
+        right += b"".join(returned[y * width + left:y * width + left + TILE] for y in range(ROWS)) in pictures
+    if water is not None:
+        result.update(water_cells=len(water), water_cells_right=right)
+    result["exact"] = seen > 0 and not lost and right == len(water or ())
+    return result
+
+
+def _cell(sheet, words):
+    """Draw the upper rows of a map cell: its ground, then what lies on it."""
+    cell = bytearray(TILE * ROWS)
+    for word in words:
+        if word != 0xFFFF:
+            picture = decode_sprite(sheet, word)
+            for y in range(min(ROWS, picture.height)):
+                for x in range(min(TILE, picture.width)):
+                    value = picture.pixels[y * picture.width + x]
+                    if value is not None:
+                        cell[y * TILE + x] = value
+    return bytes(cell)
+
+
+def water_pictures(resource, world, left, top):
+    """List the eight pictures that each water cell of the partial last row may show."""
+    sheet, cells = resource_member(resource, f"BACKGR{world.theme + 1}.S32"), {}
+    for column in range((LAYOUT.action_bar.left - LAYOUT.terrain.left) // TILE):
+        at = 2 * ((top + 16) * world.width + left + column)
+        tile, *cover = (struct.unpack_from("<H", layer, at)[0] for layer in (world.terrain, world.overlay, world.roads))
+        if tile in WATER:
+            first = tile - (tile - WATER.start) % 8
+            cells[column] = {_cell(sheet, (first + n, *cover)) for n in range(8)}
+    return cells
 
 
 def screen_only(back, primary, window=None):
@@ -370,7 +415,8 @@ def audit(run, test_tear):
                                       autoplay=result.get("autoplay", False),
                                       reveal=result.get("reveal", False), keep=result.get("keep", False),
                                       legacy_scout="generator_revision" not in result and
-                                      meta["generator_revision"] == "world200_generator_v2")
+                                      meta["generator_revision"] == "world200_generator_v2",
+                                      silent_end=meta["recipe_revision"] in BEFORE_PAGES)
         # Older receipts predate optional routes. Every recorded field must agree.
         recorded = result["route"]
         verified = json.loads(json.dumps(actual))
@@ -383,6 +429,9 @@ def audit(run, test_tear):
             restored = _restored_order(run, result, verified)
         if result.get("save_slot") is not None:
             saved = _saved_audit(run, result, verified, meta)
+        if result.get("until_conquest") and meta["recipe_revision"] not in BEFORE_PAGES:
+            check(surface.ending_text(run, verified["human_outcome"]) == result["ending_language"],
+                  "Changed end message")
         if result.get("slot_menu"):
             check(surface.menu_state(run, result["save_slot"]) == result["menu_state"],
                   "Changed in-game reload evidence")
@@ -414,10 +463,15 @@ def audit(run, test_tear):
             captures[stem + "-primary"]["screen_only"] = screen_only(
                 pixels[stem], pixels[stem + "-primary"], window)
     if result.get("reveal"):
+        water = None
+        if meta["recipe_revision"] not in BEFORE_PAGES:
+            water = water_pictures(surface.plain(run / "DATA/normal.res").read_bytes(),
+                                   generate_world(meta["seed"], revision=meta["generator_revision"]),
+                                   *result["route"]["frames"][-1][1:])
         for suffix in ("", "-primary"):
             check({"revealed" + suffix, "returned" + suffix} <= pixels.keys(), "Missing castle return views")
             captures["returned" + suffix]["rows_after_castle"] = rows_after_castle(
-                pixels["revealed" + suffix], pixels["returned" + suffix])
+                pixels["revealed" + suffix], pixels["returned" + suffix], water)
     return dict(candidate_sha256=expected, stage=meta["stage"], resolution=result["resolution"],
                 run=str(run), receipt_sha256=surface.digest(record), hidden_route_passed=result["passed"],
                 all_requested_views=set(views).issubset(captures), captures=captures, saved=saved, restored=restored,

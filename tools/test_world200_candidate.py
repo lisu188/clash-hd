@@ -20,7 +20,7 @@ class SourceBoundary(unittest.TestCase):
     def test_exact_parent_recipe_sources(self):
         actual = recipe.source_hashes()
         self.assertTrue(all(f"src/world200/{n}.py" in actual for n in recipe.SOURCES))
-        self.assertEqual(len(set(recipe.MODULES)), 7)
+        self.assertEqual(len(set(recipe.MODULES)), 8)
         with patch.object(recipe.parent, "source_hashes", return_value={"example": "0"*64}):
             with self.assertRaises(ValueError):
                 recipe.source_hashes()
@@ -29,7 +29,7 @@ class SourceBoundary(unittest.TestCase):
         *older, current = recipe.RECIPES.values()
         self.assertEqual(list(recipe.RECIPES)[-1], recipe.REVISION)
         self.assertEqual((current.stage, current.parent.CANDIDATE_SHA256), (recipe.STAGE, recipe.PARENT_SHA256))
-        self.assertEqual([old.parent.CANDIDATE_SHA256[:8] for old in older], ["543240de", "543240de", "d803d70d", "2735900f", "a694dd9b", "a694dd9b"])
+        self.assertEqual([old.parent.CANDIDATE_SHA256[:8] for old in older], ["543240de", "543240de", "d803d70d", "2735900f", "a694dd9b", "a694dd9b", "fe98e208"])
         self.assertEqual(len({r.stage for r in recipe.RECIPES.values()}), len(recipe.RECIPES) - 1)  # v1 and v2 share one
         for old in older:
             self.assertNotEqual(old.stage, current.stage)

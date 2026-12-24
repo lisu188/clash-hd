@@ -34,17 +34,23 @@ class Game:
         self.put("move_x", self.x)
         self.put("move_y", self.y)
 
-    def aim(self, x, y, patience=3.0):
+    def aim(self, x, y, patience=3.0, limit=40.0):
         """Steer the game's own pointer with relative movement only; returns the final position."""
-        gain, stuck = [1.0, 1.0], time.monotonic()
-        while time.monotonic() - stuck < patience:
+        gain, pause, former = [1.0, 1.0], 0.12, (0, 0)
+        begin = stuck = time.monotonic()
+        while time.monotonic() - stuck < patience and time.monotonic() - begin < limit:
             at = self.cursor()
             error = (x - at[0], y - at[1])
             if max(map(abs, error)) <= 2:
                 return at, True
-            step = [int(max(-60, min(60, e / g))) or (1 if e > 0 else -1 if e < 0 else 0) for e, g in zip(error, gain)]
+            if any(a * b < 0 for a, b in zip(error, former)):
+                pause = min(1.0, 1.5 * pause)  # It went too far: a busy game answers a step late.
+            former = error
+            # Leave a direction alone that is close enough. Else two coarse ones can miss in turns for ever.
+            step = [0 if abs(e) <= 2 else int(max(-60, min(60, e / g))) or (1 if e > 0 else -1)
+                    for e, g in zip(error, gain)]
             self.move(*step)
-            time.sleep(0.12)
+            time.sleep(pause)
             now = self.cursor()
             for i in (0, 1):
                 if step[i] and now[i] != at[i]:

@@ -2,9 +2,40 @@
 
 This file intentionally contains only source-level project state.
 
+## Menu pages, water and camera at 1920×1080 on 2026-12-24
+
+The 1080p launcher selects validation build `cf7ccf40`. It changes 315 bytes
+of the lightning build `fe98e208`.
+
+- For the map a game replaces the 640×480 main picture `[0x5202E0]` by one of
+  1920×1080 pixels, and nobody put the small one back. After a game the main
+  menu, its pages and the title page of each later mission lay three times side
+  by side. The build keeps the small picture in the word `0x596F4C` of
+  `.hdstate` and puts it back when the game ends.
+- The second title page of a mission and the page for several players opened at
+  the upper left, and on the latter nobody could choose a head, a name or a map.
+  Both now stand in the middle, and the clicks went with them.
+- Save, Load and Options shade the map behind them. The pointer still held the
+  bright piece that it had covered and left it behind as a square. The build
+  lifts the pointer while the map gets darker.
+- The picture of the team, which a hidden word opens on the map, left the map
+  standing around it. The screen is now cleared first and comes back whole.
+- The game moves water, fires and flags only in the rows that it counts. The
+  loops at `0x406FE1` and `0x4072EF` now count the partial 17th row too.
+- "Next castle" and the view of an event put their target three cells from the
+  upper left corner. It now stands in column 14 and row 8, like an army.
+
+Run `python -B tools/test_complete_center_pages.py` with Unicorn. The
+[page measurements](../../reports/completehd-pages-1080-20261224.json) put hidden
+runs of this build beside the former one and the original game. Physical input
+and promotion are still open.
+
+The stage name again has 507 of 512 characters. This layer replaced the ending
+`-bolt` with `-page`.
+
 ## The battle lightning at 1920×1080 on 2026-12-24
 
-The 1080p launcher selects validation build `fe98e208`. It changes 33 bytes
+The preceding build was `fe98e208`. It changes 33 bytes
 of the menu build `a694dd9b`.
 
 A side that gives no order for two rounds of a battle makes the gods angry.
@@ -104,14 +135,15 @@ The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
 
 ## World200 on the repaired 1080p build on 2026-12-23
 
-The 200x200 mode now extends `fe98e208`, the same build that the 1080p
+The 200x200 mode now extends `cf7ccf40`, the same build that the 1080p
 launcher selects. Its stage is
-`complete-hd-lightning-1920x1080-world200-validation` with candidate recipe
-v7. New games use generator v4 since recipe v6. Hidden runs
+`complete-hd-pages-1920x1080-world200-validation` with candidate recipe
+v8. New games use generator v4 since recipe v6. When a game ends, a scroll now
+names victory or defeat before the program closes. Hidden runs
 covered map navigation, a clicked castle, a Keep, the save dialogs, computer
 turns, scout orders, a return order from a recipe v5 save and a field battle
 from a save of the first parent.
-See the [run table](WORLD200.md#lightning-parent-on-24-december-2026).
+See the [run table](WORLD200.md#page-parent-on-24-december-2026).
 Run the castle route with `--reveal`, with and without `--keep`, whenever
 this parent changes. It also checks the partial last map row after the
 visit. The audit grades retained sessions of the older recipes against their

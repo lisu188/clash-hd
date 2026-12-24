@@ -17,27 +17,30 @@ from typing import NamedTuple
 from src.patcher import battle_hd_complete_army as army
 from src.patcher import battle_hd_complete_castle_click as castle_click
 from src.patcher import battle_hd_complete_keep_return as keep_return
-from src.patcher import battle_hd_complete_lightning as parent
+from src.patcher import battle_hd_complete_lightning as lightning
 from src.patcher import battle_hd_complete_map_menu as map_menu
+from src.patcher import battle_hd_complete_pages as parent
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
-from . import (landscape, landscape_v4, native_costs, native_draw, native_memory, native_neighbors,
+from . import (landscape, landscape_v4, native_costs, native_draw, native_end, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
 from .consumer_audit import PARENT_SOURCE_CLOSURE_SHA256
 from .generator import GENERATOR_REVISION, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v7"
+REVISION = "world200_completehd_1080_v8"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
 MANIFEST = "world200.json"
-MODULES = (native_memory, native_costs, native_planes, native_neighbors, native_draw,
-           native_start, native_routes)
+_FIRST_MODULES = (native_memory, native_costs, native_planes, native_neighbors, native_draw,
+                  native_start, native_routes)
+MODULES = (*_FIRST_MODULES, native_end)
 _FIRST_SOURCES = ("__init__", "candidate", "consumer_audit", "generator", "model",
-                  "native_audit", "patch_plan", *(m.__name__.rsplit(".", 1)[-1] for m in MODULES))
+                  "native_audit", "patch_plan", *(m.__name__.rsplit(".", 1)[-1] for m in _FIRST_MODULES))
 _WOODLAND_SOURCES = (*_FIRST_SOURCES, "landscape")
-SOURCES = (*_WOODLAND_SOURCES, "landscape_v4")
+_LANDSCAPE_SOURCES = (*_WOODLAND_SOURCES, "landscape_v4")
+SOURCES = (*_LANDSCAPE_SOURCES, "native_end")
 
 
 class Recipe(NamedTuple):
@@ -67,7 +70,10 @@ RECIPES = {
         _MAP_MENU_CLOSURE, landscape.REVISION, _WOODLAND_SOURCES),
     "world200_completehd_1080_v6": Recipe(
         "complete-hd-landscape-1920x1080-world200-validation", map_menu,
-        _MAP_MENU_CLOSURE, landscape_v4.REVISION, SOURCES),
+        _MAP_MENU_CLOSURE, landscape_v4.REVISION, _LANDSCAPE_SOURCES),
+    "world200_completehd_1080_v7": Recipe(
+        "complete-hd-lightning-1920x1080-world200-validation", lightning,
+        "74a67ccf51640219d0052f95cccfe38a776b9f78c65b306ce8b7756bc326003d", landscape_v4.REVISION, _LANDSCAPE_SOURCES),
     REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES),
 }
 

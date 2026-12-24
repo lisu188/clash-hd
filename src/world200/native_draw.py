@@ -299,16 +299,15 @@ def _focus(plan):
 
 
 def _center(plan):
-    # Native rectangle and point centering use a different camera path
-    # from minimap panning. Use full-tile counts, including the last origin.
+    # Native rectangle and point centering use a different camera path from
+    # minimap panning. The parent centers both. Only its clamp stops one cell
+    # before the last origin, because a standard map ends in a partial row.
     for va, before, after in (
-        (0x418C2F, "83e803", "83e80e"), (0x418C4A, "83e803", "83e808"),
         (0x418C85, "8d43ef", "8d43f0"), (0x418CC0, "8d41e2", "8d41e3"),
-        (0x418CE8, "83e803", "83e80e"), (0x418CF6, "83ea03", "83ea08"),
         (0x418D2F, "8d53ef", "8d53f0"), (0x418D61, "8d51e2", "8d51e3"),
     ):
         _replace(plan, va, before, bytes.fromhex(after),
-                 "Center on the HD viewport and allow the last World200 camera origin")
+                 "Allow the last World200 camera origin in a centered view")
 
 
 def _south_edge(a: _Body) -> None:

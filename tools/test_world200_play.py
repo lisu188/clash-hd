@@ -50,6 +50,21 @@ class Screen(Game):
         self.said.append(row)
 
 
+class LateScreen(Screen):
+    """A busy game: a step moves the pointer only after a while."""
+
+    def __init__(self, speed, clock, delay):
+        super().__init__(speed)
+        self.clock, self.delay, self.steps = clock, delay, [(0.0, 0, 0)]
+
+    def move(self, dx, dy):
+        super().move(dx, dy)
+        self.steps.append((self.clock.now + self.delay, self.x, self.y))
+
+    def get(self, name):
+        return [row for row in self.steps if row[0] <= self.clock.now][-1][1 + ("move_x", "move_y").index(name)]
+
+
 class Hand(unittest.TestCase):
     def setUp(self):
         self.clock = Clock()
@@ -63,6 +78,19 @@ class Hand(unittest.TestCase):
                     at, reached = Screen(speed).aim(*goal)
                     self.assertTrue(reached)
                     self.assertLessEqual(max(abs(a - b) for a, b in zip(at, goal)), 2)
+
+    def test_the_hand_waits_for_a_pointer_that_answers_late(self):
+        for speed in (0.5, 1, 2, 3.5):
+            for delay in (0.1, 0.25, 0.4, 0.8):
+                for goal in ((1071, 567), (0, 0), (1696, 1000)):
+                    with self.subTest(speed=speed, delay=delay, goal=goal):
+                        self.assertTrue(LateScreen(speed, self.clock, delay).aim(*goal)[1])
+
+    def test_a_goal_between_two_steps_ends_at_the_time_limit(self):
+        at, reached = Screen(8, start=(960, 540)).aim(964, 540)
+        self.assertFalse(reached)
+        self.assertIn(at[0], range(944, 985))
+        self.assertLess(self.clock.now, 45)
 
     def test_a_dead_pointer_is_reported(self):
         at, reached = Screen(1, dead=True).aim(100, 100)
