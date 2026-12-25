@@ -28,12 +28,12 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_castle_build.py` (`f8017e64...`), the default
+`src/patcher/battle_hd_complete_unit_table.py` (`fa27547b...`), the default
 of the 1080p launcher.
 
 ## Native World200 integration
 
-The `complete-hd-castle-build-1920x1080-world200-validation` successor uses
+The `complete-hd-unit-table-1920x1080-world200-validation` successor uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -43,9 +43,11 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Candidate recipe v9 binds the `f8017e64` parent, generator v4 and
+Candidate recipe v10 binds the `fa27547b` parent, generator v4 and
 `src/world200/native_end.py`. That module names the result on a scroll before
-the program closes, in the language of the game. Recipe v8 (stage
+the program closes, in the language of the game. Recipe v9 (stage
+`complete-hd-castle-build-1920x1080-world200-validation`) bound `f8017e64` with the
+same sources. Recipe v8 (stage
 `complete-hd-pages-1920x1080-world200-validation`) bound `cf7ccf40`, the same
 generator and an earlier text. Recipe v7 (stage
 `complete-hd-lightning-1920x1080-world200-validation`) bound `fe98e208` and
@@ -69,7 +71,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local f8017e64 parent and the isolated
+Run the following with the exact local fa27547b parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
@@ -104,11 +106,47 @@ neither strength nor balance. Treasures are ordinary native treasure cells: the
 game draws the find when a builder digs, and some draws are empty.
 Reloads of v4 saves, conquests and other seeds followed on 24 December.
 
+## Unit table parent on 25 December 2026
+
+New images start from `fa27547b`, the build that the 1080p launcher selects. They
+inherit its repair of the barracks. A new castle with fresh barracks used to offer three
+units that do not exist, and the third click on the list's lower arrow ended the game.
+
+These runs used recipe v10 on the private desktop with x86 CDB, the non-presenting
+DirectDraw proxy and debugger-supplied input, as described below. New games have
+layout v4.
+
+| Candidate and run | Seed and options | Observation |
+| --- | --- | --- |
+| `73cee21b83fe/entry01` | 13 | Day one with the camera at (39,74). |
+| `73cee21b83fe/pan01` | 13, `--pan` | Camera origins (85,92) and (171,184). |
+| `73cee21b83fe/navigate01` | 13, `--navigate` | Minimap clicks reached the center and all four corners. Four outside clicks were ignored. |
+| `73cee21b83fe/castle-reveal01` | 13, `--castle --reveal` | The map click handler opened the castle. The partial last row came back on both surfaces. |
+| `73cee21b83fe/keep-reveal01` | 13, `--castle --keep --reveal` | The same with a borrowed Keep kind. |
+| `73cee21b83fe/slots01` | 13, `--slot-menu --save-slot 0` | Saved and reopened day one through the in-game dialogs. |
+| `73cee21b83fe/turns01` | 13, `--turns 3` | Three computer turns. |
+| `174a643f804e/scout02` | 7, `--scout --turns 6 --save-slot 3` | Twelve orders took the scout from (59,75) to (81,99) on day 7. |
+| `7b1df1a95e99/home02` | 13, `--return-home --turns 3 --save-slot 5` with `308d33971852/scout01/3.chdsav` | Opened a save of recipe v5 and layout v3. The order from (113,104) back to (43,32) went on for three days. |
+| `7b1df1a95e99/battle01` | 13, `--turns 2 --tactical` with `ae9479b77d18/day34/3.chdsav` | Opened a save of recipe v1 and layout v2. The human side retreated from the field battle and the map came back. |
+| `6f0c755c5ed7/unitsa` | 777, `--turns 25 --save-slot 7 --autoplay` | Twenty-five days, saved on day 26. |
+| `98c6e216baef/unitsb` | 777, `--until-conquest --autoplay` with that save | The game went on after the reload. It ended in a defeat on day 30, and the scroll said so. |
+| `f226a2889851/unitsa` | 4242, `--turns 25 --save-slot 7 --autoplay` | Twenty-five days, saved on day 26. |
+| `e34451942116/unitsb` | 4242, `--until-conquest --autoplay` with that save | Ended in a defeat on day 55, and the scroll said so. |
+
+The [run record](../../reports/world200-unit-table-20261225.json) lists the digests
+and the pixel counts. All map back surfaces match the frame bands, the footer and the
+six action buttons. A further game on seed 7 had no winner after 50 days, where the probe
+stops. It is not in the record.
+
+In a hidden game without a debugger the test built barracks in the first castle of seed 13
+and went down the list by mouse. It offers peasants, light infantry, pikemen, highlanders
+and builders, stops at the last one, and the game goes on.
+
 ## Castle parent on 24 December 2026
 
-New images start from `f8017e64`, the build that the 1080p launcher selects. They
-inherit the repaired walls line of the castle menu and the new buildings that appear
-inside the castle window. Candidate recipe v9 adds two repairs of its own.
+Recipe v9 started from `f8017e64`. Its images
+inherited the repaired walls line of the castle menu and the new buildings that appear
+inside the castle window. The recipe added two repairs of its own.
 
 - The scroll for a lost game said that no castles and no troops were left. After a
   surrender they still stood beside it. It now says that the reign has come to an end.
@@ -1029,6 +1067,10 @@ the map. Every step ends with a verdict and a picture. A verdict needs the right
 values in the game's memory, an undamaged frame and the six exact action buttons.
 Group 7 compares the 200x200 game with the standard 1080p build (`--hd-exe`) and
 also needs `CLASH_PLAY_ASSETS`, a folder with the game data.
+
+On 25 December 2026 all 51 steps of the first five groups worked on candidate
+`73cee21b83fe`. The [step record](../../reports/world200-mouse-unit-table-20261225.json) lists
+them with their measured values.
 
 On 24 December 2026 all 51 steps of the first five groups worked on candidate
 `967ed22ad775`. The [step record](../../reports/world200-mouse-castle-20261224.json) lists

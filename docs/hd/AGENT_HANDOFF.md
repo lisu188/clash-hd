@@ -2,9 +2,38 @@
 
 This file intentionally contains only source-level project state.
 
+## Units in the barracks at 1920×1080 on 2026-12-25
+
+The 1080p launcher selects validation build `fa27547b`. It changes 246 bytes
+of the castle build `f8017e64`, all of them back to the original's values.
+
+- The barracks offered up to three units that do not exist. Scrolling the list down
+  to one of them ended the game. The unit table at `0x512568` has room for 40 records
+  of 88 bytes, and the game has 35 kinds of units. The list takes every record
+  whose first field is not zero (`0x4359B0`). An early HD build had taken the five empty
+  records for free room and put its castle code there.
+- In the Complete HD builds later layers had already taken away the ways into three of
+  the four pieces. The last one, from `0x4352B3`, copied a strip to a place
+  beside the castle's own 640×480 picture, so nothing is lost with it.
+
+Run `python -B tools/test_complete_center_unit_table.py`. The
+[barracks measurements](../../reports/completehd-unit-table-1080-20261225.json) put
+the list of this build beside the former one and the original game. All other
+bytes that this build changes in the original's data were checked for the same mistake.
+Physical input and promotion are still open.
+
+**Known problem elsewhere:** the experimental Framed and Complete HD builds of the
+other resolutions still carry this code, and the code at `0x513E80` of the next section.
+Their games end in the barracks and at the walls line. The stable stage contains neither.
+Before you use zeros in the original's data as free room, find every loop that
+reads the table in front of them, and see how far it reads.
+
+The stage name again has 507 of 512 characters. This layer replaced the ending
+`-wall` with `-unit`.
+
 ## Castle walls and new buildings at 1920×1080 on 2026-12-24
 
-The 1080p launcher selects validation build `f8017e64`. It changes 133 bytes
+The preceding build was `f8017e64`. It changes 133 bytes
 of the page build `cf7ccf40`.
 
 - Pointing at "walls upgrade" in the castle menu ended the game in every castle
@@ -22,14 +51,6 @@ Run `python -B tools/test_complete_center_castle_build.py` with Unicorn. The
 [castle measurements](../../reports/completehd-castle-build-1080-20261224.json)
 put hidden runs of this build beside the former one and the original game.
 Physical input and promotion are still open.
-
-**Known problem elsewhere:** the experimental Framed and Complete HD builds of the
-other resolutions still carry the code at `0x513E80`. Their games end at the same
-menu line. The stable stage does not contain it. Before you use zeros in the
-original's data as free room, check that no table ends there.
-
-The stage name again has 507 of 512 characters. This layer replaced the ending
-`-page` with `-wall`.
 
 ## Menu pages, water and camera at 1920×1080 on 2026-12-24
 
@@ -164,17 +185,17 @@ The [silent 1080p schedule](COMPLETEHD_MUTED_TESTS.md) still targets
 
 ## World200 on the repaired 1080p build on 2026-12-23
 
-The 200x200 mode now extends `f8017e64`, the same build that the 1080p
+The 200x200 mode now extends `fa27547b`, the same build that the 1080p
 launcher selects. Its stage is
-`complete-hd-castle-build-1920x1080-world200-validation` with candidate recipe
-v9. New games use generator v4 since recipe v6. When a game ends, a scroll
+`complete-hd-unit-table-1920x1080-world200-validation` with candidate recipe
+v10. New games use generator v4 since recipe v6. When a game ends, a scroll
 names victory or defeat before the program closes. Recipe v9 words the defeat so
 that it is also true after a surrender, and draws the border of the unknown land in
 the rows below the last tile. Hidden runs
 covered map navigation, a clicked castle, a Keep, the save dialogs, computer
 turns, scout orders, a return order from a recipe v5 save and a field battle
 from a save of the first parent.
-See the [run table](WORLD200.md#castle-parent-on-24-december-2026).
+See the [run table](WORLD200.md#unit-table-parent-on-25-december-2026).
 Run the castle route with `--reveal`, with and without `--keep`, whenever
 this parent changes. It also checks the partial last map row after the
 visit. The audit grades retained sessions of the older recipes against their

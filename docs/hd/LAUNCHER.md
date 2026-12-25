@@ -242,7 +242,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `f8017e64`.
+The default 1920×1080 selection prepares experimental build `fa27547b`.
 Castles and their facilities have a carved frame and a soft shadow
 outside the centered window. The frame uses the border on your map.
 Save, Load and Options keep their own shaped outlines.

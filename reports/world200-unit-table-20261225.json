@@ -1,0 +1,815 @@
+{
+  "schema": "clash95_world200_hidden_parent_change_v2",
+  "date": "2026-12-25",
+  "stage": "complete-hd-unit-table-1920x1080-world200-validation",
+  "recipe_revision": "world200_completehd_1080_v10",
+  "display": [
+    1920,
+    1080
+  ],
+  "tiles": [
+    200,
+    200
+  ],
+  "parent_sha256": "fa27547b07bd98f6b1758c40764ba93a4a65937ec886819fbf15cd33d7c48852",
+  "previous_parent_sha256": "f8017e6426e5b70e9153212c19371ad7381c1b1ba5b0785262cff2296f0075d8",
+  "launch": "private desktop / x86 CDB / non-presenting DirectDraw software proxy",
+  "cdb_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8",
+  "wrapper_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
+  "producer_sha256": "85445c34a7a270f8ed143944c282e925dcfcd08df888ecab9d4bff0c1839824d",
+  "producer_reproduces_every_debugger_script": true,
+  "candidates": {
+    "73cee21b83fe": {
+      "sha256": "73cee21b83fec537cc8b61e7f357fb662ba32419053ee608b063a597216dc701",
+      "bytes": 4117504,
+      "seed": 13,
+      "resume_slot": null,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "174a643f804e": {
+      "sha256": "174a643f804e6d14b8ddfffbb3acc4285727850bd30ea99f549b89a0aa6ac530",
+      "bytes": 4117504,
+      "seed": 7,
+      "resume_slot": null,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "7b1df1a95e99": {
+      "sha256": "7b1df1a95e997bc4fa86621dbb69485ac9808b60060c276e9d11c60464e7dad4",
+      "bytes": 4117504,
+      "seed": 13,
+      "resume_slot": 10,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "6f0c755c5ed7": {
+      "sha256": "6f0c755c5ed7e17795837fa8d16afd9fa7eeabcaa1247109524d483b4a5596ce",
+      "bytes": 4117504,
+      "seed": 777,
+      "resume_slot": null,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "98c6e216baef": {
+      "sha256": "98c6e216baef6dfa6a706c1eb0b110b24d3e320e95b459fb5eeca58978571781",
+      "bytes": 4117504,
+      "seed": 777,
+      "resume_slot": 10,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "f226a2889851": {
+      "sha256": "f226a28898514dbe6980dddc4c2a288288c758c96726b5ff0b578dbd7d947925",
+      "bytes": 4117504,
+      "seed": 4242,
+      "resume_slot": null,
+      "edits": 762,
+      "replay_verified": true
+    },
+    "e34451942116": {
+      "sha256": "e34451942116f51f2d1ab018b2524c51e99c448982e352740f981d7157d92037",
+      "bytes": 4117504,
+      "seed": 4242,
+      "resume_slot": 10,
+      "edits": 762,
+      "replay_verified": true
+    }
+  },
+  "runs": [
+    {
+      "run": "73cee21b83fe/entry01",
+      "options": "",
+      "input": "ordinary entry with acquisition bypass",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 1,
+      "cameras": [
+        [
+          39,
+          74
+        ]
+      ],
+      "computer_turns": 0,
+      "views": [
+        "start"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "a3ed0b3ed75136a1e066b415e904013f2015d271b8a87bdab2ed26790d5ec149",
+      "command_sha256": "1cf50c969bc897957ba33c5c9a7d0bc68f61fa2ccf9dc3790436d3ea87d608b1",
+      "receipt_sha256": "171df56e1637365aaadd1dbbe05b9873a0a1b13ba49710dd07bbe13bbd80cdd7"
+    },
+    {
+      "run": "73cee21b83fe/pan01",
+      "options": "--pan",
+      "input": "debugger-invoked reveal and camera redraws",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 1,
+      "cameras": [
+        [
+          39,
+          74
+        ],
+        [
+          85,
+          92
+        ],
+        [
+          171,
+          184
+        ]
+      ],
+      "computer_turns": 0,
+      "views": [
+        "start",
+        "crossing",
+        "far"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/crossing-primary/bands/top": 190,
+        "captures/crossing-primary/bands/left": 75,
+        "captures/far-primary/bands/top": 190,
+        "captures/far-primary/bands/left": 75,
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "6940febd506e232daf39186c090e90238b186f0c30c90c4e4d7ddf98f678a968",
+      "command_sha256": "4757047299829dcc2c5f755cf81a0957e88620997f7beea3f9f5d2bfc325f2c4",
+      "receipt_sha256": "d3a524d3f5b77f23534d341f1cf3522ed038bda73427951c377083c7a2180f53"
+    },
+    {
+      "run": "73cee21b83fe/navigate01",
+      "options": "--navigate",
+      "input": "debugger-invoked reveal with substituted minimap button and coordinate register reads",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 1,
+      "cameras": [
+        [
+          39,
+          74
+        ],
+        [
+          85,
+          92
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          171,
+          0
+        ],
+        [
+          0,
+          184
+        ],
+        [
+          171,
+          184
+        ]
+      ],
+      "computer_turns": 0,
+      "views": [
+        "start",
+        "crossing",
+        "northwest",
+        "northeast",
+        "southwest",
+        "far"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/crossing-primary/bands/top": 190,
+        "captures/crossing-primary/bands/left": 75,
+        "captures/far-primary/bands/top": 190,
+        "captures/far-primary/bands/left": 75,
+        "captures/northeast-primary/bands/top": 190,
+        "captures/northeast-primary/bands/left": 75,
+        "captures/northwest-primary/bands/top": 190,
+        "captures/northwest-primary/bands/left": 75,
+        "captures/southwest-primary/bands/top": 190,
+        "captures/southwest-primary/bands/left": 75,
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "5ef857c9e379b7fc7976b3a587257115f0ded1c32494b85bd08870ac8ef3c414",
+      "command_sha256": "cc32158b1a6369c903e3bbc9b95802187f4e6074b85abb3b89e61f51e9bfc287",
+      "receipt_sha256": "f67b35b70234b57e1361dd485e67a5ab1db12a280d5b4139523d056423c7fb17"
+    },
+    {
+      "run": "73cee21b83fe/castle-reveal01",
+      "options": "--castle --reveal",
+      "input": "map dispatcher after panel exclusion, substituted coordinate and button reads, substituted escape read",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 1,
+      "cameras": [
+        [
+          39,
+          74
+        ]
+      ],
+      "computer_turns": 0,
+      "views": [
+        "start",
+        "revealed",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/returned-primary/bands/left": 137,
+        "captures/revealed-primary/bands/top": 190,
+        "captures/revealed-primary/bands/left": 75,
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "4e64be5a2a37a43cac15912e09e62cf0ec1212822b2654c86955f449b598fa67",
+      "command_sha256": "899876f324637832f48fa17d2dde75fa49395fbb2b7caab8589f92ab8d7859e8",
+      "receipt_sha256": "a04a057f74524431251cc2d5323ccffb5e60b6097364943890a88550ae45b7f0",
+      "castle_opened_and_closed_from_map_click": true,
+      "partial_last_row_after_castle": {
+        "back": {
+          "pixels": 39936,
+          "revealed": 39909,
+          "exact": true,
+          "mismatches": 0,
+          "water_cells": 1,
+          "water_cells_right": 1
+        },
+        "primary": {
+          "pixels": 39936,
+          "revealed": 39909,
+          "exact": true,
+          "mismatches": 0,
+          "water_cells": 1,
+          "water_cells_right": 1
+        }
+      }
+    },
+    {
+      "run": "73cee21b83fe/keep-reveal01",
+      "options": "--castle --keep --reveal",
+      "input": "map dispatcher after panel exclusion, substituted coordinate and button reads, borrowed Keep kind, debugger-written close flag",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 1,
+      "cameras": [
+        [
+          39,
+          74
+        ]
+      ],
+      "computer_turns": 0,
+      "views": [
+        "start",
+        "revealed",
+        "keep",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/keep-primary/bands/left": 137,
+        "captures/returned-primary/bands/left": 137,
+        "captures/revealed-primary/bands/top": 190,
+        "captures/revealed-primary/bands/left": 75,
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "b46d76a04fd83dabfb89e8824be506e3fe1aac628237fd262a73eaa80314a4d6",
+      "command_sha256": "51be3500d284120518a4820eb230659248173a1b4701042693abcace35e412ef",
+      "receipt_sha256": "2c2bd4b98965afb33f92381133f3f091279d5744d1338bcf197875c26be6af37",
+      "keep_opened_and_closed_from_map_click": true,
+      "partial_last_row_after_castle": {
+        "back": {
+          "pixels": 39936,
+          "revealed": 39909,
+          "exact": true,
+          "mismatches": 0,
+          "water_cells": 1,
+          "water_cells_right": 1
+        },
+        "primary": {
+          "pixels": 39936,
+          "revealed": 39909,
+          "exact": true,
+          "mismatches": 0,
+          "water_cells": 1,
+          "water_cells_right": 1
+        }
+      }
+    },
+    {
+      "run": "73cee21b83fe/slots01",
+      "options": "--slot-menu --save-slot 0",
+      "input": "debugger-invoked Save and Load callbacks with substituted row, button and key reads",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 1,
+      "cameras": [
+        [
+          39,
+          74
+        ]
+      ],
+      "computer_turns": 0,
+      "views": [
+        "start",
+        "saved",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/returned-primary/bands/top": 190,
+        "captures/returned-primary/bands/left": 75,
+        "captures/saved-primary/bands/top": 190,
+        "captures/saved-primary/bands/left": 75,
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75,
+        "modal_metrics/save-list-primary/bands/top": 190,
+        "modal_metrics/save-list-primary/bands/left": 75,
+        "modal_metrics/save-name-primary/bands/top": 190,
+        "modal_metrics/save-name-primary/bands/left": 75,
+        "modal_metrics/load-list-primary/bands/top": 190,
+        "modal_metrics/load-list-primary/bands/left": 75
+      },
+      "log_sha256": "9f5967d6a3b152c4b7b0d4c988f2f7861a8e34054cc564c81601bade84a18638",
+      "command_sha256": "0c1452f3b94c6da2e5e1edc3f7a36435539b8d8179ce6a7add11522fca8c06d5",
+      "receipt_sha256": "c646b193640fced7a08e0efc779879be29bc0260e90b41fcbada809acc580f3d",
+      "saved_sha256": "56a01e0936fa02ccf526ffed467f3c1d77d358a33ee512b0dd9f34f99a3cf62c"
+    },
+    {
+      "run": "73cee21b83fe/turns01",
+      "options": "--turns 3",
+      "input": "debugger-forced end turn, banner and warning acknowledgement, proposal rejection and automatic battle selection",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 4,
+      "cameras": [
+        [
+          39,
+          74
+        ]
+      ],
+      "computer_turns": 3,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "3b3c272ca234e4437f7bfd39aff0065327e9399e25d0294b5df272ef26d78edb",
+      "command_sha256": "a6192a7a4ec744c5572b250a0152470aaab23626bd16948579d043ada5119aab",
+      "receipt_sha256": "ba9ab316116e109b457489128f14841d42bb35b3486704518676c104eabc2284"
+    },
+    {
+      "run": "174a643f804e/scout02",
+      "options": "--scout --turns 6 --save-slot 3",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 7,
+      "cameras": [
+        [
+          45,
+          65
+        ],
+        [
+          45,
+          67
+        ],
+        [
+          47,
+          71
+        ],
+        [
+          51,
+          75
+        ],
+        [
+          55,
+          79
+        ],
+        [
+          59,
+          83
+        ],
+        [
+          63,
+          87
+        ]
+      ],
+      "computer_turns": 6,
+      "views": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/ordered-primary/bands/top": 134,
+        "captures/ordered-primary/bands/left": 147,
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75,
+        "captures/ordered-primary/footer": 1523
+      },
+      "log_sha256": "372e3e52a53f72722089c2b6d976029f977b1a6422dfcddbd1261dcc4fd06032",
+      "command_sha256": "eff7c004e745035a50ae97b981e741fe18368a810bf51aceed363212ded015e0",
+      "receipt_sha256": "839d80feac94bcd6bc0ad8fa47781eccb65d0ba528833f5728b2b60e63ce5262",
+      "orders": {
+        "count": 12,
+        "start": [
+          59,
+          75
+        ],
+        "last": [
+          81,
+          99
+        ]
+      },
+      "saved_sha256": "1f82fe8072d186011870e079efd2c41dbaf8e36f1783b9e6fbc7473eb05513cb"
+    },
+    {
+      "run": "7b1df1a95e99/home02",
+      "options": "--return-home --turns 3 --resume-save <308d33971852/scout01/3.chdsav> --save-slot 5",
+      "input": "native minimap and map with substituted button and coordinate reads, end turn and acknowledgements",
+      "generator_revision": "world200_generator_v3",
+      "loaded_bytes": 4039168,
+      "first_day": 19,
+      "last_day": 22,
+      "cameras": [
+        [
+          95,
+          92
+        ],
+        [
+          99,
+          96
+        ],
+        [
+          93,
+          81
+        ],
+        [
+          93,
+          80
+        ]
+      ],
+      "computer_turns": 3,
+      "views": [
+        "start",
+        "ordered",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/ordered-primary/bands/top": 134,
+        "captures/ordered-primary/bands/left": 147,
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75,
+        "captures/ordered-primary/footer": 1523
+      },
+      "log_sha256": "624aa0289e25a9c77a355983fa55115c70814e9ec0d46155ec9a47dee2bdfd28",
+      "command_sha256": "d2b5a4af17a381d3b16f37cdddf6c1a1f8b17e379f02cf0d4b00a17d5f8b7e69",
+      "receipt_sha256": "395be0b053c3e9f8551b91c4f0d717c37cdd709c02d71191c04112547069ebd1",
+      "orders": {
+        "count": 3,
+        "start": [
+          113,
+          104
+        ],
+        "last": [
+          100,
+          81
+        ],
+        "goal": [
+          43,
+          32
+        ],
+        "remaining": 25
+      },
+      "saved_sha256": "bb0c1fa45675bb290b9d72f6e5f24ed326ecec2250167ffd595fb454c915c9fd",
+      "resumed_sha256": "f1ae8bb98095ca964cf7281b91e36bd2bc30c497e247f67fab2cac31b0b088a4"
+    },
+    {
+      "run": "7b1df1a95e99/battle01",
+      "options": "--turns 2 --resume-save <ae9479b77d18/day34/3.chdsav> --tactical",
+      "input": "debugger-selected end turns, defensive field command and native retreat callbacks",
+      "generator_revision": "world200_generator_v2",
+      "loaded_bytes": 4039168,
+      "first_day": 34,
+      "last_day": 36,
+      "cameras": [
+        [
+          29,
+          22
+        ]
+      ],
+      "computer_turns": 2,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75,
+        "modal_metrics/arena/static_control_comparison/5": 158,
+        "modal_metrics/retreat/static_control_comparison/0": 1,
+        "modal_metrics/retreat/static_control_comparison/1": 64,
+        "modal_metrics/retreat/static_control_comparison/2": 32,
+        "modal_metrics/retreat/static_control_comparison/3": 32,
+        "modal_metrics/retreat/static_control_comparison/4": 250,
+        "modal_metrics/retreat/static_control_comparison/5": 158
+      },
+      "log_sha256": "45a756fe7dcd6fbf07855610f27b290d55acdcdc39a7b02945406fbdedc20427",
+      "command_sha256": "ac7b53319e0d4f103cddc82fa39e3584dbd99bb39995ae72d3834244272c7fa2",
+      "receipt_sha256": "56d5cadd8710038f811bfd8de298df0d563e8546edfb083febb0d8de0827c05d",
+      "battle_events": [
+        "DECISION",
+        "ENTRY",
+        "PAINT",
+        "COMMAND",
+        "QUESTION",
+        "YES",
+        "RETREAT",
+        "RESULTS",
+        "DISMISS",
+        "RELEASE",
+        "RETURN"
+      ],
+      "resumed_sha256": "e81f7c87651c97cec3d1c0ea521b438caec24bcf0ec5730bde6b9e5904d4a507"
+    },
+    {
+      "run": "6f0c755c5ed7/unitsa",
+      "options": "--turns 25 --save-slot 7 --autoplay",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 26,
+      "cameras": [
+        [
+          68,
+          51
+        ],
+        [
+          73,
+          58
+        ],
+        [
+          73,
+          53
+        ],
+        [
+          75,
+          60
+        ],
+        [
+          79,
+          64
+        ],
+        [
+          79,
+          70
+        ],
+        [
+          93,
+          62
+        ],
+        [
+          68,
+          100
+        ],
+        [
+          71,
+          89
+        ],
+        [
+          71,
+          78
+        ],
+        [
+          71,
+          77
+        ],
+        [
+          79,
+          62
+        ]
+      ],
+      "computer_turns": 25,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "be2928604585b04e1d268e84b642fd831703f20389be1673be2bd75185cbd16e",
+      "command_sha256": "72712c1c6d53c82baf97a67df2ac55dd5f3fc5cae3df6a0a3c91a0f3c67e60ad",
+      "receipt_sha256": "600f21186a50110664e32e1261cdbee2f251b7536f53e2b3a2363fabfd748917",
+      "saved_sha256": "e9b24b8bd66524ac0945e253208b39f1faf87c181d7f5a90e22a6ff73814a5c2"
+    },
+    {
+      "run": "98c6e216baef/unitsb",
+      "options": "--until-conquest --autoplay --resume-save <6f0c755c5ed7/unitsa/7.chdsav>",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 26,
+      "last_day": 30,
+      "cameras": [
+        [
+          89,
+          59
+        ],
+        [
+          76,
+          59
+        ],
+        [
+          74,
+          54
+        ]
+      ],
+      "computer_turns": 4,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "503589d3de66c8cea9a236333c5fab70d9e3401aeae0c530668caad32b243717",
+      "command_sha256": "0d75f1b1825fa981b35432581b3336ee290b414daa165aec4a30958efc4aae39",
+      "receipt_sha256": "7ddd7b6c25bb6a9a1d7670b2c906e67d87f350e59ba1c2a09ecc54a86c440522",
+      "end": {
+        "outcome": "DEFEAT",
+        "day": 30,
+        "delegated_turns": 5,
+        "automatic_battles": 1,
+        "treasures": 0,
+        "scroll_text_language": "en",
+        "scroll_named_this_outcome": true
+      },
+      "resumed_sha256": "e9b24b8bd66524ac0945e253208b39f1faf87c181d7f5a90e22a6ff73814a5c2"
+    },
+    {
+      "run": "f226a2889851/unitsa",
+      "options": "--turns 25 --save-slot 7 --autoplay",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 1,
+      "last_day": 26,
+      "cameras": [
+        [
+          72,
+          51
+        ],
+        [
+          70,
+          58
+        ],
+        [
+          70,
+          57
+        ],
+        [
+          70,
+          63
+        ],
+        [
+          66,
+          57
+        ],
+        [
+          69,
+          75
+        ],
+        [
+          66,
+          80
+        ],
+        [
+          68,
+          85
+        ],
+        [
+          71,
+          89
+        ],
+        [
+          76,
+          92
+        ],
+        [
+          81,
+          95
+        ],
+        [
+          84,
+          98
+        ]
+      ],
+      "computer_turns": 25,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "e7d47cd6b49ba1cd27d7debcd00c85d116b5cf051162fe91b1272dc5b3e61a1f",
+      "command_sha256": "40e989a6e6e3ab51064acac9252b12dad52011e3bdc4f3839f4db36108dbb8b4",
+      "receipt_sha256": "166dc2d9e0692a7adfcad8dc0d63247a6b6bab2ea703b044c4909a1d13b7c4e7",
+      "saved_sha256": "8073c6094b618b2203db0c8eccdd10e07493a5f8ad861e1fbc261efc28ea8dc7"
+    },
+    {
+      "run": "e34451942116/unitsb",
+      "options": "--until-conquest --autoplay --resume-save <f226a2889851/unitsa/7.chdsav>",
+      "input": "debugger-invoked native AI on the human side, end turns, acknowledgements and auto combat",
+      "generator_revision": "world200_generator_v4",
+      "loaded_bytes": 4039168,
+      "first_day": 26,
+      "last_day": 55,
+      "cameras": [
+        [
+          80,
+          99
+        ],
+        [
+          75,
+          106
+        ],
+        [
+          75,
+          113
+        ],
+        [
+          75,
+          120
+        ]
+      ],
+      "computer_turns": 29,
+      "views": [
+        "start",
+        "returned"
+      ],
+      "map_back_surface_differences": 0,
+      "primary_and_modal_differences": {
+        "captures/start-primary/bands/top": 190,
+        "captures/start-primary/bands/left": 75
+      },
+      "log_sha256": "80ab91278dc5962a4b364be1e0f0e9fed7d785d2c609535b445dab5951bf0f79",
+      "command_sha256": "07fb50e41eb7f139dd8e9849962c4f521336ca4bb903cf30fd0b8a2f00d8aa4d",
+      "receipt_sha256": "4acd36d0b85977b7e1dd1a2a6a87f70b1a25b1bf16b76b78e76f0807b64f29e9",
+      "end": {
+        "outcome": "DEFEAT",
+        "day": 55,
+        "delegated_turns": 30,
+        "automatic_battles": 6,
+        "treasures": 1,
+        "scroll_text_language": "en",
+        "scroll_named_this_outcome": true
+      },
+      "resumed_sha256": "8073c6094b618b2203db0c8eccdd10e07493a5f8ad861e1fbc261efc28ea8dc7"
+    }
+  ],
+  "audit": "Each run ended with exit code 0 of tools/audit_world200_surface.py --tear. A closed window left nothing on the screen but the pointer. In the partial last row a water cell may show any picture of its own cycle, all other ground had to stay the same.",
+  "limits": [
+    "Debugger-supplied button and coordinate reads. No system cursor or Windows input.",
+    "Software surfaces of a non-presenting proxy. No visible window.",
+    "The primary includes the software cursor and, while an order is previewed, its footer.",
+    "No generated world starts with a Keep. The home castle borrowed the building kind for the visit.",
+    "In the games that ran to the end the game's own computer player gave the orders of both sides."
+  ],
+  "physical_input_verified": false,
+  "visible_approval": false,
+  "stable_promotion": false
+}

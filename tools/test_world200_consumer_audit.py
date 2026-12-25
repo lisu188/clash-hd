@@ -56,7 +56,7 @@ class ConsumerAuditTests(unittest.TestCase):
                                  source_hashes=Mock(side_effect=snapshots) if snapshots is not None
                                  else Mock(side_effect=lambda: dict(self.sources)))
         with ExitStack() as stack:
-            stack.enter_context(patch.object(patcher, "battle_hd_complete_castle_build", parent, create=True))
+            stack.enter_context(patch.object(patcher, "battle_hd_complete_unit_table", parent, create=True))
             stack.enter_context(patch.object(audit, "ROOT", self.root))
             stack.enter_context(patch.object(audit, "SOURCE_CONSUMERS", (self.source,)))
             stack.enter_context(patch.object(audit, "PARENT_SOURCE_CLOSURE_SHA256",
