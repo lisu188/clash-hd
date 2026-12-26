@@ -19,6 +19,59 @@ import run
 
 
 class ProfileSettingsTests(unittest.TestCase):
+    def test_native_defaults_plan_full_hd_outside_the_checkout(self):
+        from src.world200 import publication
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "settings.json"
+            fresh = settings.load_settings(path)
+            game, output = Path(fresh["clash_dir"]), Path(fresh["candidates_root"])
+            self.assertTrue(game.is_absolute() and output.is_absolute())
+            self.assertEqual((game, output), (run.core.DEFAULT_CLASH_DIR, run.core.DEFAULT_CANDIDATES_ROOT))
+            if os.name == "nt":
+                self.assertEqual((game, output), (Path("C:/Clash"), Path("C:/ClashTests/launcher")))
+            else:
+                self.assertEqual(game, Path.home().resolve() / "GOG Games/Clash")
+                self.assertEqual(output, Path.home().resolve() / ".local/share/ClashHD/builds/launcher")
+            self.assertEqual(output.parent, run.completehd.CANDIDATE_ROOT)
+            self.assertEqual(output.parent, publication.OUTPUT)
+            profile, stage = run.presets.hd_recipe("1920x1080")
+            plan = run.completehd.plan_candidate(profile=profile, stage=stage, resolution="1920x1080",
+                                                  clash_dir=game, candidates_root=output)
+            self.assertTrue(plan.candidate_exe.is_relative_to(output))
+            self.assertFalse(run.core.is_under(plan.candidate_dir, ROOT))
+            self.assertFalse(run.core.is_under(plan.candidate_dir, game))
+            self.assertFalse(path.exists())
+
+    def test_old_default_locations_migrate_independently_without_rewriting_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "settings.json"
+            for game, output in ((r"C:\Clash", r"C:\ClashTests\launcher"),
+                                 ("c:/Clash/", "C:/ClashTests/launcher/"),
+                                 (str(path.parent / "My game"), "C:/ClashTests/launcher"),
+                                 ("C:/Clash", str(path.parent / "My builds")),
+                                 ("D:/Custom", r"D:\ClashTests\launcher")):
+                with self.subTest(game=game, output=output):
+                    saved = dict(settings.defaults(), clash_dir=game, candidates_root=output, hd_resolution="1280x720")
+                    path.write_text(json.dumps(saved), encoding="utf-8")
+                    before = path.read_bytes()
+                    data = settings.load_settings(path)
+                    for key in ("clash_dir", "candidates_root"):
+                        expected = saved[key]
+                        if os.name != "nt" and expected.lower().startswith("c:"):
+                            expected = settings.DEFAULT_SETTINGS[key]
+                        self.assertEqual(data[key], expected)
+                    self.assertEqual(data["hd_resolution"], "1280x720")
+                    self.assertEqual(path.read_bytes(), before)
+
+    def test_checkout_and_game_paths_stay_blocked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            game = Path(directory) / "game"
+            for target in (ROOT / "builds", game / "builds"):
+                with self.subTest(target=target), self.assertRaises(run.core.FolderError) as error:
+                    run.core.plan_candidate(clash_dir=game, candidates_root=target)
+                self.assertNotIn("allow_repo_candidates", str(error.exception))
+                self.assertIn(str(settings.BUILD_ROOT), str(error.exception))
+
     def test_legacy_settings_keep_classic_and_fresh_defaults(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "settings.json"

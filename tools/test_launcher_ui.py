@@ -571,6 +571,36 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertFalse(self.app.environment.base_exe.passed)
         self.assertFalse((self.directory / 'candidates').exists())
 
+    def test_choose_game_with_original_output_default_uses_native_full_hd_plan(self):
+        from launcher_gog_fixture import installation
+        game = self.directory / 'My GOG games' / 'Clash'
+        game.mkdir(parents=True)
+        (game / core.BASE_EXE_NAME).write_bytes(b'synthetic')
+        (game / core.WRAPPER_DLL_NAME).write_bytes(b'wrapper')
+        settings.save_settings(dict(settings.defaults(), clash_dir=str(self.directory / 'missing'),
+                                    candidates_root=r'C:\ClashTests\launcher'))
+        with (patch.object(completehd, 'CANDIDATE_ROOT', core.DEFAULT_CANDIDATES_ROOT.parent),
+              installation(game, b'synthetic'), patch.object(core, 'launch_game') as launch,
+              patch.object(gui.filedialog, 'askdirectory', return_value=str(game)),
+              patch.object(gui.messagebox, 'showerror') as error):
+            self.create_app()
+            self.assertIn('1920 × 1080', self.app.selection_heading.cget('text'))
+            self.app.choose_game_button.invoke()
+            self.root.update()
+            error.assert_not_called()
+            launch.assert_not_called()
+            self.assertEqual(self.app._selected_plan().candidates_root, core.DEFAULT_CANDIDATES_ROOT)
+            self.assertEqual(settings.load_settings()['clash_dir'], str(game))
+            self.assertEqual(settings.load_settings()['candidates_root'], str(core.DEFAULT_CANDIDATES_ROOT))
+            self.assertNotIn('disabled', self.app.play_button.state())
+
+    def test_unsafe_folder_reports_folder_instead_of_bad_resolution(self):
+        self.app.settings['candidates_root'] = str(ROOT / 'unsafe-builds')
+        self.app.refresh_display_plan()
+        self.assertIn('folder', self.app.selection_heading.cget('text'))
+        self.assertIn('inside the repository', self.app.validation_label.cget('text'))
+        self.assertIn('disabled', self.app.play_button.state())
+
     def test_choose_game_cancellation_or_invalid_folder_keeps_existing_settings(self):
         before = settings.settings_path().read_bytes()
         self.assertTrue(self.app.choose_game_button.winfo_ismapped())

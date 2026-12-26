@@ -17,7 +17,7 @@ import multires
 PROFILE = "completehd"
 DIRECTORY = "completehd-validation"
 STAGE = core.patch_clash95_hd.DEFAULT_STAGE + "-completehd-validation"
-CANDIDATE_ROOT = Path("C:/ClashTests")
+CANDIDATE_ROOT = core.DEFAULT_CANDIDATES_ROOT.parent
 WARNING = (
     "Complete HD is experimental at every resolution. The candidate combines the adventure frame, "
     "minimap correction, native modal canvas and army panel, with centered native battles. "
@@ -153,7 +153,7 @@ def _assert_plan(plan: core.CandidatePlan) -> None:
     for target in (plan.candidate_dir, *_paths(plan)):
         if (not core.is_under(target, CANDIDATE_ROOT) or not core.is_under(target, plan.candidates_root)
                 or core.is_under(target, plan.clash_dir) or core.is_under(target, core.REPO_ROOT)):
-            raise core.LauncherError(f"Unsafe complete-HD output path: {target}")
+            raise core.FolderError(f"Unsafe complete-HD output path: {target}. Choose a folder under {CANDIDATE_ROOT}.")
         if target.exists() and target.is_file() and target.stat().st_nlink != 1:
             raise core.LauncherError(f"Complete-HD outputs must not use hard links: {target}")
         if any(path.is_symlink() or getattr(path, "is_junction", lambda: False)()

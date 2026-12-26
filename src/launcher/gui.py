@@ -42,7 +42,7 @@ WRAPPER_HELP = (
     "No DirectDraw wrapper (ddraw.dll) was found in the game directory.\n\n"
     "The launcher never ships or downloads DLLs. Install your preferred "
     "DirectDraw wrapper (for example dgVoodoo2 or a dxcfg-based wrapper) "
-    "into C:\\Clash so the launcher can copy it next to the patched "
+    "into your game folder so the launcher can copy it next to the patched "
     "candidate, then press Refresh."
 )
 
@@ -758,10 +758,13 @@ class LauncherApp:
             self._plan_valid = False
             self.display_label.configure(text=f"Next launch unavailable: {exc}")
             if hasattr(self, "viewport_label"):
-                self.selection_heading.configure(text="Check the selected size")
+                folder_error = isinstance(exc, core.FolderError)
+                self.selection_heading.configure(text="Check the output folder" if folder_error else "Check the selected size")
                 self.component_list.configure(text="")
-                self.profile_label.configure(text="Choose a valid resolution to see the included features.")
-                self.display_hint.configure(text="Select a preset or enter a valid custom size.")
+                self.profile_label.configure(text="Open Launcher settings to change the output folder." if folder_error
+                                             else "Choose a valid resolution to see the included features.")
+                self.display_hint.configure(text="Check the folder in Launcher settings." if folder_error
+                                            else "Select a preset or enter a valid custom size.")
                 self.viewport_label.configure(text="No valid viewport selected.")
                 self.profile_badge.configure(text="Unavailable", foreground="#cf222e")
                 self.validation_label.configure(text=str(exc))
@@ -1073,7 +1076,7 @@ class LauncherApp:
         if deploy["wrapper"] != "copied":
             self.status_label.configure(text="DirectDraw wrapper missing. See Diagnostics.")
             messagebox.showwarning("DirectDraw wrapper missing", WRAPPER_HELP)
-            self.log("Launch blocked: wrapper ddraw.dll missing in C:\\Clash.")
+            self.log("Launch blocked: ddraw.dll is missing from the game folder.")
             return
 
         if not self._ready_to_start():
@@ -1087,11 +1090,9 @@ class LauncherApp:
     def on_open_folder(self) -> None:
         try:
             plan = self._selected_plan()
-        except core.LauncherError as exc:
-            messagebox.showerror("Clash95 HD Launcher", str(exc))
-            return
-        plan.candidate_dir.mkdir(parents=True, exist_ok=True)
-        os.startfile(str(plan.candidate_dir))  # noqa: S606 - user-clicked folder open
+            core.open_build_folder(plan.candidate_dir)
+        except (core.LauncherError, OSError) as exc:
+            messagebox.showerror("Clash HD Launcher", str(exc), parent=self.root)
 
     def on_clean(self) -> None:
         if self._busy:

@@ -15,6 +15,19 @@ from pathlib import Path
 from typing import Any, Callable
 
 
+# A Windows drive name is a relative filename on POSIX. Resolving it from
+# the source checkout would put generated game files inside the repository.
+_WINDOWS_GAME = r"C:\Clash"
+_WINDOWS_OUTPUT = r"C:\ClashTests\launcher"
+if os.name == "nt":
+    DEFAULT_CLASH_DIR = Path(_WINDOWS_GAME)
+    DEFAULT_CANDIDATES_ROOT = Path(_WINDOWS_OUTPUT)
+else:
+    _home = Path.home().resolve()
+    DEFAULT_CLASH_DIR = _home / "GOG Games" / "Clash"
+    DEFAULT_CANDIDATES_ROOT = _home / ".local" / "share" / "ClashHD" / "builds" / "launcher"
+BUILD_ROOT = DEFAULT_CANDIDATES_ROOT.parent
+
 SETTINGS_SCHEMA = 1
 PROFILES = ("classic", "framed", "completehd", "modalwidgets")
 DEFAULT_SETTINGS: dict[str, Any] = {
@@ -25,8 +38,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "profile_resolutions": {profile: "800x600" for profile in PROFILES},
     "battle_resolutions": {},
     "scaling_mode": "integer",
-    "clash_dir": "C:\\Clash",
-    "candidates_root": "C:\\ClashTests\\launcher",
+    "clash_dir": str(DEFAULT_CLASH_DIR),
+    "candidates_root": str(DEFAULT_CANDIDATES_ROOT),
     "window_geometry": "",
 }
 
@@ -93,6 +106,12 @@ def load_settings(path: Path | None = None) -> dict[str, Any]:
     for key in DEFAULT_SETTINGS:
         if not isinstance(DEFAULT_SETTINGS[key], dict) and key in raw and type(raw[key]) is type(DEFAULT_SETTINGS[key]):
             data[key] = raw[key]
+    # Migrate only the previous built-in defaults, independently. Leave the
+    # file untouched until the user actually saves a change.
+    if os.name != "nt":
+        for key, old in (("clash_dir", _WINDOWS_GAME), ("candidates_root", _WINDOWS_OUTPUT)):
+            if data[key].replace("/", "\\").rstrip("\\").casefold() == old.casefold():
+                data[key] = DEFAULT_SETTINGS[key]
     if data["last_profile"] not in PROFILES:
         data["last_profile"] = "classic"
     stored = raw.get("profile_resolutions")
