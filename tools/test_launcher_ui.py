@@ -566,6 +566,7 @@ class LauncherWidgetTests(unittest.TestCase):
     def test_missing_game_disables_create_and_play_without_claiming_readiness(self):
         self.assertIn('disabled', self.app.play_button.state())
         self.assertIn('disabled', self.app.prepare_button.state())
+        self.assertIn('disabled', self.app.skirmish_button.state())
         self.assertIn('missing or unrecognized', self.app.status_label.cget('text'))
         self.assertFalse(self.app.environment.base_exe.passed)
         self.assertFalse((self.directory / 'candidates').exists())
@@ -604,6 +605,8 @@ class LauncherWidgetTests(unittest.TestCase):
             self.assertTrue(self.app.prepare_button.winfo_ismapped())
             self.assertTrue(self.app.folder_button.winfo_ismapped())
             self.assertNotIn('disabled', self.app.play_button.state())
+            self.assertNotIn('disabled', self.app.skirmish_button.state())
+            self.assertIn('Play prepares HD', self.app.status_label.cget('text'))
             self.assertFalse((self.directory / 'candidates').exists())
 
     def test_discovery_only_runs_without_saved_settings(self):
