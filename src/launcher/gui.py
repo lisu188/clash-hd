@@ -271,6 +271,11 @@ class LauncherApp:
         self._plan_valid = False
         self.ui_scale = float(root.tk.call("tk", "scaling")) / (96 / 72)
         root.title(TITLE)
+        if sys.platform == "win32" and getattr(sys, "frozen", False):
+            try:
+                root.iconbitmap(default=sys.executable)
+            except tk.TclError:
+                pass  # The title and controls still work if Tk cannot load the shell icon.
         self._configure_style()
         root.geometry(f"{self._px(730)}x{self._px(590)}")
         root.minsize(self._px(710), self._px(590))
@@ -581,7 +586,7 @@ class LauncherApp:
         if hasattr(self, "choose_game_button"):
             self.choose_game_button.configure(state="disabled" if self._busy else "normal")
         if hasattr(self, "skirmish_button"):
-            self.skirmish_button.configure(state="disabled" if self._busy else "normal")
+            self.skirmish_button.configure(state="normal" if ready and not self._busy else "disabled")
 
     # -- helpers ----------------------------------------------------------
 
@@ -644,7 +649,7 @@ class LauncherApp:
             elif not self.environment.wrapper_dll.passed:
                 status = "Missing ddraw.dll. Repair the GOG installation to enable Play."
             else:
-                status = "Game verified. Select Play to start."
+                status = "Game verified. Play prepares HD and starts the game."
             self.status_label.configure(text=status)
             self._set_action_state()
 
