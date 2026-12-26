@@ -392,6 +392,20 @@ class PreparedEntryFooterTests(unittest.TestCase):
                 self.plan.manifest_path.write_bytes(clean)
         self.inspect.assert_not_called()
 
+    def test_replay_reads_at_most_the_pinned_size_plus_one(self):
+        limits = multires.REPLAY_1080_METADATA_BYTES
+        self.assertEqual(set(limits), set(multires.REPLAY_1080_MODULES))
+        self.assertEqual(set(limits), set(multires.REPLAY_1080_HASHES))
+        self.assertTrue(all(0 < size < 19 << 20 for size in limits.values()))
+        # Keep the fixture small while checking the same size boundary for
+        # every revision. Its digest stays valid for both reads.
+        length = self.details.stat().st_size
+        with patch.dict(limits, {self.revision: length}):
+            self.assertEqual(completehd._replay_1080(self.plan, self.base, self.revision)[0], self.image)
+        with patch.dict(limits, {self.revision: length - 1}):
+            self.assertIsNone(completehd._replay_1080(self.plan, self.base, self.revision))
+        self.assertEqual(self.build.call_count, 1)
+
     def test_unrecognized_metadata_only_permits_a_full_rebuild(self):
         # Even valid, byte-identical inputs need a trusted metadata pin.
         with patch.dict(completehd._REPLAY_1080, {self.revision: "0" * 64}):
