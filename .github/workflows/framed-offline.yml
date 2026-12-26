@@ -65,9 +65,9 @@ jobs:
         run: python tools/test_run_framed_offline_tests.py -v
       - name: Compare facility controls and backgrounds using synthetic artwork
         run: python -B tools/test_castle_facility_artwork.py -v
-      - name: Keep failed refresh inputs and completed results without running the aggregate
+      - name: Check refresh collection and preserve failed inputs
         run: |
-          python -B tools/test_current_evidence_refresh_collection.py
+          python -B tools/test_current_evidence_refresh_collection.py --parallel
           python -B tools/test_current_evidence_refresh.py
       - name: Check source pins and run framed fixtures
         run: python tools/run_framed_offline_tests.py --report-json "$RUNNER_TEMP/framed-offline.json"

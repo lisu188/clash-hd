@@ -88,7 +88,13 @@ installed, downloaded, synthesized as game evidence, or uploaded by this lane.
 The [GitHub workflow](../../.github/workflows/framed-offline.yml) runs
 on Ubuntu 24.04 and Windows Server 2022 with Python 3.12. It installs the
 pinned image libraries and synthetic CPU interpreter, tests the runner,
-checks source pins and runs the framed fixture set. The job summary exposes per-suite outcomes and the completeness
+checks source pins and runs the framed fixture set. It runs the three longest
+battle registration tests in separate Python processes alongside the other
+collection tests. Every process must pass. To reproduce the grouping locally,
+run `python -B tools/test_current_evidence_refresh_collection.py --parallel`.
+Omit `--parallel` for the usual sequential run.
+
+The job summary shows per-suite outcomes and the completeness
 flag. Only the JSON report is uploaded, with seven-day retention. Actions are
 commit-pinned; permissions are read-only and checkout credentials are not
 persisted. No branch protections or existing release gates are changed.
