@@ -10,6 +10,12 @@ import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
+
+if __package__:
+    from . import pack_player_source as package
+else:
+    import pack_player_source as package
 
 
 spec = importlib.util.spec_from_file_location(
@@ -128,6 +134,59 @@ class GitTests(unittest.TestCase):
         oid = self.git("rev-parse", ":" + self.source.name)
         self.git("update-index", "--add", "--cacheinfo", "120000", oid, "link")
         self.assertEqual(boundary.check(self.root), ["expected a resolved regular source file: link"])
+
+    def commit_example(self):
+        for name in (*package.GUIDES, "src/main.py", "docs/hd/DEV.md"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"sample\n")
+        (self.root / "README.md").write_bytes(
+            b"[Start](docs/hd/INSTALL.md) [Dev](docs/hd/DEV.md#step) [Visit](https://example.org)")
+        (self.root / "src/main.py").write_bytes(b"print(1)\r\n")
+        self.git("add", "--", *package.GUIDES, "src/main.py", "docs/hd/DEV.md")
+        self.git("-c", "user.name=Test", "-c", "user.email=example@example.org", "commit", "-qm", "test")
+
+    def test_player_archive_uses_exact_git_bytes_and_only_packaged_paths(self):
+        self.commit_example()
+        (self.root / "private.sav").write_bytes(b"local")
+        head = self.git("rev-parse", "HEAD")
+        payload = package.archive(self.root, ("src/main.py",))
+        self.assertEqual(payload, package.archive(self.root, ("src/main.py",)))
+        with zipfile.ZipFile(io.BytesIO(payload)) as z:
+            self.assertEqual(z.comment, head.encode())
+            self.assertIsNone(z.testzip())
+            self.assertCountEqual(z.namelist(), ["ClashHD/" + p for p in (*package.GUIDES, "src/main.py")])
+            self.assertEqual(z.read("ClashHD/src/main.py"), b"print(1)\r\n")
+            self.assertEqual(z.read("ClashHD/README.md").decode(),
+                             f"[Start](docs/hd/INSTALL.md) [Dev](https://github.com/lisu188/clash-hd/"
+                             f"blob/{head}/docs/hd/DEV.md#step) [Visit](https://example.org)")
+
+    def test_player_archive_rejects_bad_inputs(self):
+        self.commit_example()
+        for names in ((), ("src/missing.py",), ("../main.py",), ("src/main.py", "SRC/MAIN.PY"),
+                      ("src/main.py", "README.md"), ("bad.dll",)):
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                package.archive(self.root, names)
+        (self.root / "src/main.py").write_bytes(b"pending")
+        with self.assertRaisesRegex(ValueError, "tracked changes"):
+            package.archive(self.root, ("src/main.py",))
+        (self.root / "src/main.py").write_bytes(b"MZrenamed")
+        self.git("-c", "user.name=Test", "-c", "user.email=example@example.org", "commit", "-qam", "test")
+        with self.assertRaisesRegex(ValueError, "binary"):
+            package.archive(self.root, ("src/main.py",))
+
+    def test_player_archive_will_not_overwrite_or_write_into_checkout(self):
+        with patch.object(package, "ROOT", self.root):
+            with self.assertRaises(ValueError):
+                package.write_archive(self.root / "inside.zip", b"no")
+            with tempfile.TemporaryDirectory() as output:
+                target = Path(output) / "player.zip"
+                package.write_archive(target, b"old")
+                with self.assertRaises(FileExistsError):
+                    package.write_archive(target, b"new")
+                self.assertEqual(target.read_bytes(), b"old")
+                with self.assertRaises(ValueError):
+                    package.write_archive(target.with_suffix(".exe"), b"no")
 
 
 if __name__ == "__main__":

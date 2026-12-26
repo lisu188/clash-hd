@@ -3,13 +3,11 @@
 
 from __future__ import annotations
 
-import codecs
 import os
 from pathlib import Path
 import stat
 import subprocess
 import sys
-from typing import BinaryIO
 
 
 if __package__:
@@ -21,47 +19,8 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 blocked_path = policy.blocked_path
-ASSETS = "lisu188/" + "clash-assets"
-PROHIBITED = ("repository: " + ASSETS, "git lfs pull --include='runtime/" + "gog-32003")
-CHUNK = 64 * 1024
-
-
-def inspect(stream: BinaryIO, size: int, path: str) -> str | None:
-    """Consume exactly one source file, including the tail of a large blob."""
-    decode = codecs.getincrementaldecoder("utf-8-sig")()
-    first = True
-    tail = ""
-    problem = None
-    while size:
-        block = stream.read(min(size, CHUNK))
-        if not block:
-            raise OSError("Truncated source file")
-        size -= len(block)
-        if problem:
-            # Stay aligned with the next object in git cat-file --batch.
-            continue
-        if first and block.startswith(policy.BINARY):
-            problem = "binary file header"
-        elif b"\x00" in block:
-            problem = "binary data"
-        else:
-            try:
-                text = tail + decode.decode(block, final=not size)
-            except UnicodeDecodeError:
-                problem = "source is not UTF-8"
-                continue
-            folded = text.casefold()
-            if first and folded.startswith(policy.POINTERS):
-                problem = "Git LFS payload pointer"
-            elif policy.ENCODED.search(text):
-                problem = "possible encoded PE or PNG"
-            elif any(marker in folded for marker in PROHIBITED):
-                problem = "blocked public runtime dependency"
-            elif ASSETS in folded and not path.casefold().endswith(".md"):
-                problem = "private game asset dependency"
-            tail = text[-128:]
-        first = False
-    return problem
+CHUNK = policy.CHUNK
+inspect = policy.inspect
 
 
 def check(root: Path) -> list[str]:

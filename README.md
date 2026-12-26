@@ -14,7 +14,7 @@ Clash95 HD is an unofficial compatibility patch and launcher. It gives you a wid
 
 1. **Install the original game** from your GOG library. Keep `clash95.exe`, `goggame-2056790662.info`, the complete `DATA` folder and `ddraw.dll` together. Close the game and back up your saves.
 2. **Install [Python for Windows](https://www.python.org/downloads/windows/)** with Tcl/Tk. Python 3.12 is the version used in CI.
-3. **Extract the HD source ZIP** into its own folder, outside the game installation. On GitHub, use **Code → Download ZIP**. In the extracted folder containing this README and `src`, open PowerShell and run
+3. [**Download the HD source ZIP**](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) and extract it outside the game installation. If you already have the compact source package, extract that instead. Open PowerShell in the folder containing this README and `src`, then run
 
    ```powershell
    python -B .\src\launcher\run.py
@@ -65,14 +65,14 @@ For a bug report, include the resolution, last action and error text. Remove per
 
 ## Development
 
-The following commands inspect plans without installing or starting the game.
+The following commands show the available resolutions and the 1080p plan without starting the game.
 
 ```powershell
 python -B .\src\launcher\run.py --list-resolutions
 python -B .\src\launcher\run.py --resolution 1920x1080 --describe-plan
 ```
 
-Read the [development guide](docs/hd/DEVELOPMENT.md) and [contributor rules](AGENTS.md). Before sharing source, check the [publication checklist](docs/hd/PUBLICATION.md), including the Git history and any separately hosted downloads. The [documentation index](docs/hd/README.md) covers technical details.
+Read the [development guide](docs/hd/DEVELOPMENT.md) and [contributor rules](AGENTS.md). Before sharing source, check the [publication checklist](docs/hd/PUBLICATION.md), including the Git history and any separately hosted downloads. To build a [compact source ZIP](docs/hd/PUBLICATION.md#compact-source-zip), use a clean checkout of the full repository. The [documentation index](docs/hd/README.md) covers technical details.
 
 ## Rights
 

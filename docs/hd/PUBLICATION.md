@@ -27,6 +27,22 @@ The boundary check screens tracked working files. The history check examines the
 
 Public CI must use authored or synthetic inputs. Never supply the game to a public job, fetch a retail runtime, run a game capture or upload private diagnostics. The [development guide](DEVELOPMENT.md) separates local, original-backed checks from public tests.
 
+## Compact source ZIP
+
+Use a clean checkout of the reviewed commit after the checks above. In an
+existing folder outside the checkout, choose a filename that does not exist.
+
+```powershell
+python -B tools/pack_player_source.py C:\ClashTests\launcher\ClashHD-source.zip
+```
+
+The command prints the SHA-256 and records the commit in the ZIP comment.
+It takes only the [launcher inventory](../../src/launcher/package_resources.py),
+license, notice, security policy, README and installation guide from Git.
+Links to omitted documentation open that revision on GitHub. Images stay on
+the separate preview release. Extract the ZIP, follow [INSTALL.md](INSTALL.md)
+and verify that a missing game is rejected before sharing a copy.
+
 ## Approved screenshot gallery
 
 The exception covers the thirteen listed PNGs on the [preview release](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images). The [gallery list](../../tools/update_readme_screenshots.py) records the release ID, tag, filenames and SHA-256 values. Compare each attachment with that list before publication. Leave the preview as a separate prerelease. A new or modified image needs a separate rights review and explicit authorization.
