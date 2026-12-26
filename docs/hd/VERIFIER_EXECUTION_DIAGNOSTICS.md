@@ -1,5 +1,7 @@
 # Synthetic verifier execution diagnostics
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The shared x86 fixture harness in `tools/test_framed_loaded_probe_engine.py`
 retains diagnostics around the existing `IDebugControl.Execute` and
 `ExecuteCommandFile` calls. It runs only marked public synthetic executables,

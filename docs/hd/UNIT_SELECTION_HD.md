@@ -1,7 +1,12 @@
 # Selected-army portraits in HD
 
+In the [1080p release candidate](RELEASE_1080P_200X200.md), left-click
+to select and right-click to inspect an army near the pointer. The
+[December check](../../reports/completehd-map-controls-1080-20261226.json) includes one movement
+and three right-clicks. The older failure below belongs to the named build.
+
 The user's supplied comparison showed selection brackets without the portrait
-row. The [2026-09-06 diagnostic](../../captures/current/framed-unit-selection-diagnostic-current.md)
+row. The 2026-09-06 diagnostic (private `framed-unit-selection-diagnostic-current.md`)
 reproduces that behavior on the prior 1024x768 framed/modalcanvas candidate
 (`c09940fa…c008d18d`):
 native selection succeeds, eight portraits are drawn, and the following map
@@ -34,14 +39,14 @@ index and EAX1, plus actual panel-route observations. Never force those results.
 
 ## Current implementation and bounded result
 
-The [new 1024×768 run](../../captures/current/framed-army-selection-runtime-current.md)
+The new 1024×768 run (private `framed-army-selection-runtime-current.md`)
 passes native selection and software layout on2026-09-06. Candidate
 `9bc99ba5…508c53b5` draws all eight army3 portraits at the new bottom anchor;
 the complete backing remains identical through the map redraw. Every outer
 frame band, all six action cells and all eight portrait body audits pass.
 Source-bound trace and cleanup pass. This is not manual/final-wrapper proof.
 
-The subsequent [six-transition run](../../captures/current/framed-army-transitions-runtime-current.md)
+The subsequent six-transition run (private `framed-army-transitions-runtime-current.md`)
 passes at **2026-09-06T09:51:12.5857021Z** on the same candidate: eight-, four-,
 two- and single-squad selection, reselection, and native Map-mode deselection.
 All six screenshots pass the outer frame and action-bar checks. Empty portrait
@@ -50,7 +55,7 @@ the panel. The first and repeated eight-squad screenshots are pixel-identical.
 See [ARMY_TRANSITION_ROUTES.md](ARMY_TRANSITION_ROUTES.md) for the distinction
 between these controlled native routines and ordinary map/portrait dispatch.
 
-The subsequent [first-portrait toggle](../../captures/current/framed-army-portrait-runtime-current.md)
+The subsequent first-portrait toggle (private `framed-army-portrait-runtime-current.md`)
 passes its complete source-bound trace on the same candidate at
 **2026-09-06T10:20:13.7382740Z**. Two controlled calls to native423860 change
 only the first portrait flag0→1→0, complete both redraws and release polling,
@@ -61,7 +66,7 @@ frame. Marker blend colors, other slots and ordinary/manual dispatch remain
 separate checks. The earlier parser startup-order failure and the disproved
 badge-only pixel hypothesis remain archived in the linked manifest.
 
-The [controlled right-key observation](../../captures/current/framed-army-keypan-observation-20260906.json)
+The controlled right-key observation (private `framed-army-keypan-observation-20260906.json`)
 at **2026-09-06T11:27:53.2184461Z** records native camera `(10,17)` to
 `(11,17)`, unchanged full army records and released keyboard state. Both
 1024x768 captures pass all four frame bands, the footer and all six action
@@ -70,9 +75,9 @@ outline pixels are erased. Host capture and pixel checks pass, but complete
 source-bound trace acceptance remains pending an unfinished validator.
 
 Whole-army movement remains unproved. The
-[first attempt](../../captures/current/framed-army-movement-first-attempt-20260906.json)
+first attempt (private `framed-army-movement-first-attempt-20260906.json`)
 stopped at an incorrect probe mouse-shift bound; the
-[second attempt](../../captures/current/framed-army-movement-second-attempt-20260906.json)
+second attempt (private `framed-army-movement-second-attempt-20260906.json`)
 observed the exact two-step preview queue and stopped at a held-button
 assumption invalidated by native input polling. Both failures remain intact.
 The v3 producer passed ten fixture groups and plan `20260906-114000` passed

@@ -1,5 +1,7 @@
 # Widget-bound validation candidate
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/build_framed_modal_widgets_candidate.py` builds recipe
 `owned_modal_widget_bounds_v1`, stage
 `gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-modalwidgets-validation`.
@@ -80,7 +82,7 @@ The result retains the widget stage and SHA. Its `text_context`, `primary_contex
 metadata for building a new explicit consumer. They do not admit widget logs to
 old primary/text readers. The unchanged text reader rejects a real widget bundle.
 
-The [2026-09-24 source-validation receipt](../../captures/current/modal-widgets-context-source-validation-20260924.json)
+The 2026-09-24 source-validation receipt (private `modal-widgets-context-source-validation-20260924.json`)
 records a fresh original-backed 1024x768 build and exact authentication: 15 PE
 sections, 36 recipe sources, candidate
 `ebea660f885da43896ad5e4303e6e7d7fe112def6c897b4c26312df8505376e5`.

@@ -1,5 +1,7 @@
 # Final bounded-stage loaded-byte verification
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The combined bounded repaint and mouse-input candidate from
 `tools/build_framed_bounded_input_candidate.py` can emit its own debugger
 byte gate with `--probe-cdb`. Probes for earlier camera-only,

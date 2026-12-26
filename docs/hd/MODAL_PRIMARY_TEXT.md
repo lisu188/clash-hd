@@ -4,9 +4,9 @@ The separate `-completehd-modalprimarytext-validation` stage, recipe
 `owned_modal_primary_text_v1`, adds one coordinate adapter above the exact
 `owned_modal_primary_v1` candidate. It preserves the old primary recipe and
 all earlier candidate bytes. The protected stable stage, Complete HD v1 and
-800x600 launcher default remain unchanged.
+then-current 800x600 launcher default remained unchanged in this checkpoint.
 
-The [2026-09-19 source-validation checkpoint](../../captures/current/modal-primary-text-source-validation-20260919.json)
+The 2026-09-19 source-validation checkpoint (private `modal-primary-text-source-validation-20260919.json`)
 binds 46 passing focused tests, all six exact builder resolutions and the three
 prepared 800x600, 1024x768 and 1920x1080 bundles. It also retains the initial
 BSS-predicate failure and distinguishes recovered tool-output receipts from

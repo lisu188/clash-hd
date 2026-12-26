@@ -1,5 +1,7 @@
 # Owned modal primary runtime capture
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The new `scripts/cdb/run_modal_primary_capture.ps1` observes the experimental
 `owned_modal_primary_v1` candidate described in
 [MODAL_PRIMARY_COMPOSITION.md](MODAL_PRIMARY_COMPOSITION.md). It requires the
@@ -77,9 +79,9 @@ Its rejecting operands were not recorded. New probes emit 22 scalar diagnostic
 fields only on that rejection path, before the existing rejection marker and
 quit. The validator retains the fields and always rejects that diagnostic;
 it cannot make a failed route acceptable or change a successful route's event
-requirements. See the [failed attempt](../../captures/current/modal-primary-1024x768-20260919-attempt-a.json)
-and [updated source checks](../../captures/current/modal-primary-runtime-source-validation-20260919-b.json).
-The [second actual attempt](../../captures/current/modal-primary-1024x768-20260919-attempt-b.json)
+requirements. See the failed attempt (private `modal-primary-1024x768-20260919-attempt-a.json`)
+and updated source checks (private `modal-primary-runtime-source-validation-20260919-b.json`).
+The second actual attempt (private `modal-primary-1024x768-20260919-attempt-b.json`)
 retains the diagnostic and fails at the same guard. Its first-checkpoint pixels
 match attempt A exactly. All three PNG receipts now bind the measured empty
 palette correctly, but the bottom-frame artwork defect and incomplete route
@@ -94,7 +96,7 @@ arguments before exact equality. Its regression evaluates the emitted guards
 with both read forms and rejects other DWORD values. B itself did not print
 the upper 32 bits. A and B remain failed, and this source correction still
 requires fresh runtime evidence. See the
-[post-diagnostic checks](../../captures/current/modal-primary-runtime-source-validation-20260919-c.json).
+post-diagnostic checks (private `modal-primary-runtime-source-validation-20260919-c.json`).
 
 ## Preparation and verification
 

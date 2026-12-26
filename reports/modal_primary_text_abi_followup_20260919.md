@@ -1,5 +1,7 @@
 # Text observer cdecl ABI follow-up — 2026-09-19
 
+> Historical report · [Castle and panel checks](../docs/hd/COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 ## Change
 
 PR #98's return predicate checked EBX/ECX/EDX/EBP. It now checks

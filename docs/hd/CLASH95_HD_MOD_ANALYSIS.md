@@ -1,5 +1,7 @@
 # Clash95.exe HD Mod Analysis
 
+[Resolution guide](LAUNCHER.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Analyzed file: `clash95.exe`
 
 - Size: 1,232,384 bytes

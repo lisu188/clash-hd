@@ -1,5 +1,7 @@
 # Primary query ledger, fresh v2 capture contract
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The primary capture host now prepares `slots_cached_primary_v2` packets and v2
 plan, snapshot and triplet receipts. Their required memory observation scheme
 is `primary_virtual_query_ledger_v1`. The game candidate recipe and frozen

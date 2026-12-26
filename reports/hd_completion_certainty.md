@@ -1,5 +1,7 @@
 # HD Completion — Disassembly-Verified Certainty and Procedure
 
+> Historical report · [Current project status](../docs/hd/AGENT_HANDOFF.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Generated: 2026-06-30
 
 This document records the result of an exhaustive cross-check of the HD mod

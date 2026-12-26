@@ -1,11 +1,15 @@
 # Silent 1080p diagnostics
 
+For `de31739e`, see [map and unit checks](../../reports/completehd-map-controls-1080-20261226.json) and
+[the current 1080p handoff](AGENT_HANDOFF.md). Keep this earlier schedule
+bound to its own hashes. The [player ZIP](INSTALL.md) needs no debugger.
+
 Use `tools/completehd_muted_session.py` to check the CompleteHD
 1920×1080 framed castle build on a private Windows desktop. The runner
 accepts one reviewed command stream per step. It never uses the foreground
 desktop or sends operating system input. Run one step at a time.
 
-The current schedule targets `complete_hd_tactical_trim_1080_v1`.
+The schedule in this guide targets `complete_hd_tactical_trim_1080_v1`.
 Its candidate SHA-256 is `730d9ebccecc7ef629301011ae20697ed0f67dac19ee988e8de5b338870fa81a`
 and its canonical probe SHA-256 is `ecc60d305b2391da0ad3c8ff72ce738eeda81696fc7d47e39fda7d37670e1806`.
 The 12 command hashes include the full probe. Keep older backdrop and

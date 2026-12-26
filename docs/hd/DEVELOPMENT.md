@@ -3,9 +3,14 @@
 Run commands from the repository root. Read [AGENTS.md](../../AGENTS.md) and
 [the operating guide](WORKING_WITH_THIS_REPO.md) before changing source.
 
+For play, [install the Windows ZIP](INSTALL.md). The instructions below are for
+contributors. See [Windows player ZIP](PUBLICATION.md#windows-player-zip)
+for build inputs, artifact names, checks and retention.
+
 ## Python
 
-Public CI uses Python 3.12. Source-defined plans, patch metadata, launcher policy,
+Source checks use Python 3.12. The independent Windows packaging job uses
+a pinned Python 3.14.11 distribution. Source-defined plans, patch metadata, launcher policy,
 and synthetic tests do not require a game installation.
 
 For optional image-processing tests that generate their own synthetic inputs,
@@ -16,12 +21,36 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r tools/requirements-framed-offline.txt
 ```
 
+The image fixtures use NumPy and PyPNG. Only a separately authorized
+capture uses MSS. The player launcher needs none of these developer packages.
+
+## GitHub Actions
+
+The [public source boundary](../../.github/workflows/public-boundary.yml)
+and [static analysis](../../.github/workflows/static-analysis.yml) run on
+pull requests and pushes to `main`, including documentation changes.
+Battle suites select changes to their own workflows and shared source inputs.
+When adding an import, script or data file, check the filters for the affected
+workflows. The automated test follows local imports and literal Python paths.
+It cannot discover every dynamically computed filename.
+
+```powershell
+python -B tools/test_actions_inputs.py
+python -B tools/test_pack_player_windows.py
+python -B tools/update_readme_screenshots.py --check
+```
+
+The battle content and adapter jobs run in parallel on both systems.
+A newer run of the same event on the same ref can cancel obsolete work.
+Use **Run workflow** to check a revision independently of path filters.
+Review the completed jobs, skipped tests and published report for that revision.
+
 ## Source-only inspection
 
 ```powershell
 python -B patch_clash95_hd.py --help
 python -B src/launcher/run.py --list-resolutions
-python -B src/launcher/run.py --profile modalwidgets --resolution 1920x1080 --describe-plan
+python -B src/launcher/run.py --resolution 1920x1080 --describe-plan
 python -B tools/check-public-boundary.py
 ```
 
@@ -62,9 +91,9 @@ repository-boundary cleanup.
 
 ## Local runtime validation
 
-There is no distributable game binary build from this repository. The launcher
-or root `patch_clash95_hd.py` wrapper patches a verified user-owned executable
-into an external candidate.
+The Windows ZIP distributes the launcher. Only a local installation supplies
+the game. The launcher or root `patch_clash95_hd.py` wrapper patches a
+verified user-owned executable into an external candidate.
 
 Keep all of the following outside the checkout:
 

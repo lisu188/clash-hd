@@ -1,10 +1,47 @@
-# Install Clash95 HD on Windows
+# Install Clash95 HD
 
-**Start with your own complete, legally obtained [GOG Windows edition of Clash](https://www.gog.com/en/game/clash).** The HD source cannot run the game by itself. It verifies the original `clash95.exe`, builds a separate copy and uses the installed game data. It does not supply or download the game or its DirectDraw wrapper.
+You need a complete, legally obtained [GOG Windows copy of Clash](https://www.gog.com/en/game/clash). The launcher checks your installation and builds a separate HD copy locally. The mod supplies no game files or graphics wrapper.
 
-## 1. Find the game folder
+## Play on Windows
 
-Install the game from GOG Galaxy or your GOG offline installer. Close the game and back up your saved games. The folder name can vary. Choose the folder that contains these items.
+1. **Install Clash** from GOG Galaxy or your GOG offline installer. Close the game and back up your saved games.
+2. **[Download ClashHD-Windows-x64.zip](https://github.com/lisu188/clash-hd/releases/download/v1.0.0-rc.1/ClashHD-Windows-x64.zip)** for 64-bit Windows. On the [release page](https://github.com/lisu188/clash-hd/releases/tag/v1.0.0-rc.1), choose that exact file under **Assets**. The two files called **Source code** are for developers.
+3. In Explorer, right-click the download and choose **Extract All…**. Use a separate folder such as `C:\Games\ClashHD`. Keep the original game in its own folder.
+4. Open the extracted folder and double-click **`ClashHDLauncher.exe`**. You can leave `START HERE.txt` and the `Licenses` folder next to it. No Python installation or command prompt is needed.
+5. If the launcher shows **Choose game folder…**, select your installed GOG folder. You should see `clash95.exe` and the `DATA` folder together. Select their parent folder.
+6. Keep **1920×1080** selected, click **Play** and confirm the experimental build. Wait for the progress indicator. First preparation can take a few minutes.
+
+To play again, open **ClashHDLauncher.exe** and click **Play**. Select **800×600** for the stable Classic layout. Find the version on the **Information** tab. This release candidate is **1.0.0-rc.1**.
+
+The Windows launcher is unsigned. Use the project's release page and check the download against its published SHA-256 if in doubt. Do not disable your security software to run a download.
+
+## Troubleshooting
+
+Open **Diagnostics** in the launcher to check your installation. Use **Refresh** after fixing a problem.
+
+| What you see | What to do |
+| --- | --- |
+| The ZIP contains `src` but no launcher EXE | You downloaded source code. [Get the Windows ZIP](https://github.com/lisu188/clash-hd/releases/download/v1.0.0-rc.1/ClashHD-Windows-x64.zip) and extract it. |
+| **Choose game folder…** stays visible | Select the installed Windows game folder, one level above `DATA`. Repair the installation through GOG if the launcher rejects it. |
+| The game is recognized but **Play** is grey | Check **DirectDraw wrapper** in **Diagnostics**. Restore `ddraw.dll` from your GOG installation. Avoid DLL download sites. |
+| The launcher reports a running game or debugger | Close that program normally and select **Refresh**. |
+| The launcher reports a folder or space error | Free space. Under **Launcher settings**, keep **Candidates** at `C:\ClashTests\launcher` or choose a new writable subfolder of `C:\ClashTests` outside the game and mod folders. Click **Apply folders**. Preserve existing builds and saves. |
+| A preview fails during play | Close the game and choose **800×600** in the launcher. Keep your backups. |
+| Python on Linux reports a Windows folder inside the repository | Update the source and restart the launcher. It recognizes the old Windows defaults. [Check the Linux paths](LAUNCHER.md#python-source-on-linux) if you entered custom folders. |
+
+## Saves and the original game
+
+Ordinary games read and write the installed game's saves. Back them up before trying a new version. The optional [200 × 200 skirmish](LAUNCHER.md#how-to-play-a-200--200-map) uses separate session folders and HD-only saves. Let the launcher finish collecting these saves after the game closes.
+
+## Return to the original game
+
+Close HD and its launcher. Start the unmodified game from GOG as usual. The launcher leaves the original `clash95.exe` in place. Before removing generated files, back up ordinary saves and, if used, `%LOCALAPPDATA%\ClashHD\saves\world200\`. The launcher stores Windows preferences in `%LOCALAPPDATA%\ClashHD\settings.json`.
+
+## Check setup without starting the game
+
+Use **Diagnostics** for a quick check. To prepare the files without playing, choose **Create HD exe** after selecting a valid installation. This writes a separate copy. **Play** handles the same step automatically.
+
+### Files to check
 
 | Installed item | Why to keep it |
 | --- | --- |
@@ -30,34 +67,22 @@ The supported file is **1,232,384 bytes**. Its expected SHA-256 is
 
 Uppercase and lowercase hex digits are equivalent. If the hash differs, stop. Check that you selected the unmodified Windows game, then verify or reinstall it through GOG. Other builds may require different patches. Never disable the check or substitute a downloaded executable.
 
-## 2. Extract the mod and start the launcher
+## Run from source
 
-1. Download the project source ZIP. Extract the **whole ZIP** into a separate folder such as `C:\Games\ClashHD-source`. Keep it outside the game and generated HD folders. Do not copy game files into the source tree.
-2. Install [Python for Windows](https://www.python.org/downloads/windows/) with Tcl/Tk. Python 3.12 is the CI version. The launcher uses the standard library. The source ZIP has no prebuilt `ClashHDLauncher.exe`.
-3. In Explorer, open the extracted folder containing `README.md` and `src`. Open PowerShell there. Verify the interpreter and start the launcher.
+This section is optional. Download the [project source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) or use a compact source package. Extract it outside the game and output folders. Install Python 3 with Tcl/Tk. The source checks use Python 3.12.
+
+On **Linux**, open a terminal in the folder containing `src` and run `python3 -B src/launcher/run.py`. The launcher uses `~/.local/share/ClashHD/builds/launcher` for generated copies. The [Linux launcher notes](LAUNCHER.md#python-source-on-linux) cover Wine and the original Windows game. The Linux tests cover launcher setup. Playing through Wine with the installed wrapper still needs verification.
+
+On **Windows**, open PowerShell in that folder and run
 
 ```powershell
-python --version
 python -B .\src\launcher\run.py --version
 python -B .\src\launcher\run.py
 ```
 
-The second command prints the mod version without starting the launcher window or the game. The same version appears on the **Information** tab. For the first 1.0 release candidate it reads `Clash95 HD 1.0.0-rc.1`.
+If Windows opens the Store, use `py -3.12` in place of `python` when that interpreter is installed. If Tk is missing, modify your Python installation to include Tcl/Tk.
 
-If Windows opens the Store, use `py -3.12` in place of `python` when that interpreter is installed, or invoke the full path to your Python executable. If the launcher reports that Tk is missing, modify your Python installation to include Tcl/Tk.
-
-## 3. Select folders and play
-
-1. Open **Launcher settings**. Under **Game folder**, choose the directory containing `clash95.exe`, one level above `DATA`.
-2. Under **Candidates**, keep `C:\ClashTests\launcher` or use a new, writable subfolder of `C:\ClashTests`. Keep it outside the original game and the extracted source. Choose **Apply folders**.
-3. In **Main settings**, choose **800×600** for stable Classic or **1920×1080** for the experimental first-run default. Select **Create HD exe** to build without playing, or **Play** to build and start. Confirm the experimental warning if shown.
-4. Wait for the progress indicator to finish. First preparation can take a few minutes. Open **Diagnostics** for details if a check fails.
-
-Always start HD sessions through the launcher. Ordinary games use the installed game directory for data and saves. The optional [200 × 200 skirmish](LAUNCHER.md#how-to-play-a-200--200-map) uses separate session folders and HD-only saves. Let the launcher finish collecting these saves after the game closes.
-
-## Check setup without starting the game
-
-Use the same PowerShell window as in step 1 or reset `$Game` to your actual game folder. Run from the extracted source folder.
+To check the installed game from source without creating an HD copy, replace the example folder with yours.
 
 ```powershell
 $Game = 'C:\Clash'
@@ -66,16 +91,4 @@ python -B .\src\launcher\run.py --resolution 1920x1080 --clash-dir "$Game" --can
 
 Look for `passed` under `environment.base_exe`, `environment.wrapper_dll` and `environment.candidates_root`. Check `source_preflight` when present. A successful dry run checks preparation prerequisites. **Play still requires the wrapper and complete game data.** The command does not create an HD executable or test gameplay.
 
-| Symptom | What to do |
-| --- | --- |
-| Python cannot find `src\launcher\run.py` | Extract the whole ZIP. Change to the directory containing `src` and `README.md`. |
-| Wrong executable or missing data | Select the original installation root. Check the SHA-256 above and repair the GOG installation. |
-| Missing `ddraw.dll` | Restore the wrapper from your installation. Avoid DLL download sites. |
-| Folder, space or existing-build error | Free space and choose a new writable subfolder under `C:\ClashTests`. Keep any existing saves and working builds. |
-| A preview fails during play | Close the game and select **800×600** in the launcher. Retain your backups. |
-
-## Return to the original game
-
-Close HD and its launcher. Start the unmodified game from GOG as usual. There is no need to replace or rename `clash95.exe`. Back up ordinary saves and, if used, `%LOCALAPPDATA%\ClashHD\saves\world200\` before removing generated files. The launcher stores preferences in `%LOCALAPPDATA%\ClashHD\settings.json`. Leave the game installation and saves in place.
-
-For support, share the error text with personal paths removed, your resolution and the last action. Do not upload game files, screenshots, saved games, diagnostics dumps or generated folders. See [NOTICE](../../NOTICE.md) for rights and [the launcher guide](LAUNCHER.md) for advanced options.
+For support, share the error text with personal paths removed, your launcher version, resolution and last action. Keep game files, screenshots, saved games, diagnostic dumps and generated folders private. See [NOTICE](../../NOTICE.md) for rights and the [launcher guide](LAUNCHER.md) for advanced options.

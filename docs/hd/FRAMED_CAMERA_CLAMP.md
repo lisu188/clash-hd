@@ -1,5 +1,7 @@
 # Resolution-aware camera recovery (validation only)
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/build_framed_camera_candidate.py` builds an opt-in Framed + minimap
 candidate that clamps camera coordinates before the initial paint and full
 redraw. The launcher and previous builders remain unchanged. This is an actual

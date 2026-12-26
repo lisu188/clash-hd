@@ -13,6 +13,11 @@ patch metadata. Original or patched executables, wrapper DLLs, saves, copied
 game assets, runtime captures and reverse-engineering exports stay outside
 public source control.
 
+For players, the [Windows ZIP](INSTALL.md) contains a standalone launcher.
+It is built and checked [outside Git](PUBLICATION.md#windows-player-zip).
+It still requires the installed GOG game. Keep player instructions separate
+from the following development and validation procedure.
+
 ## The five rules you must not break
 
 1. **Never modify `C:\Clash\clash95.exe`** (the user's original) and never

@@ -1,10 +1,12 @@
 # Expanded tactical battle: 1280x720 validation
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The new `-castlecenter-all-battlehd` suffix selects an expanded tactical battle
 lane. It accepts only `1280x720`; the existing centered battle stages and the
 800x600 stable default remain unchanged. This lane is not promoted.
 
-The [September 24 input repair](../captures/current/battle-hd-input-fix-20260924.md)
+The September 24 input repair (private `battle-hd-input-fix-20260924.md`)
 supersedes the earlier review executable with candidate `99D92EC7…B3C7E87`.
 Its native relative-input and cursor-bounds fixtures pass. Hidden helpers pass
 7/7; the forced lifecycle remains incomplete at 11/14. The user kept visible
@@ -17,15 +19,15 @@ The completed hidden observer sees the relative path during the banner;
 failed device reads still prevent cursor/input acceptance. Source checks and
 the exact candidate are reviewable independently of that missing evidence.
 The earlier `99D92` observations remain in their own
-[headless follow-up](../captures/current/battle-hd-headless-followup-20260924.md).
+headless follow-up (private `battle-hd-headless-followup-20260924.md`).
 
-The [September 19 approved visible attempt](../captures/current/battle-hd-visible-attempt-20260919.md)
+The September 19 approved visible attempt (private `battle-hd-visible-attempt-20260919.md`)
 was reviewed on September 24. It stopped at a startup worker debugger breakpoint
 before battle readiness; cleanup passed, while visible/input acceptance remains
 pending. The new standalone probe preserves native acquisition and the isolated
 controller binds approval, artifacts and exact process ownership.
 
-The [September 24 reruns](../captures/current/battle-hd-visible-rerun-20260924.md)
+The September 24 reruns (private `battle-hd-visible-rerun-20260924.md`)
 subsequently display the real 16x7 battle, observe six native descriptors and
 successful mouse/keyboard acquisition, and retain an automated banner dismissal.
 Their 853x480 logical JPEG captures show the frame/sidebar; the final three
@@ -172,7 +174,7 @@ on **2026-09-08T12:17:37+02:00** has **9/167 failing checks**, with all
 **326 framed fixtures in 32 suites passing and no skips or expected failures**.
 The remaining checks concern missing castle raw evidence, long/manual release
 proof, five inherited Python scanner findings and downstream guards. The
-[battle-specific evidence report](../captures/current/battle-hd-validation-current.md)
+battle-specific evidence report (private `battle-hd-validation-current.md`)
 binds the complete immutable archive and stdout log. This dated run includes
 the geometry fix; it predates later upstream fixture additions and does not
 claim a new aggregate of September 13 main. Global current reports remain
@@ -181,7 +183,7 @@ hidden-diagnostic gaps remain pending.
 
 ## September 19 present and cursor follow-up
 
-The [new evidence report](../captures/current/battle-hd-followup-20260919.md)
+The new evidence report (private `battle-hd-followup-20260919.md`)
 reproduces the exact 283-patch candidate under `C:\ClashTests\battle-hd-20260919`.
 Strict present dispatch/body/return/completion observations now pass all seven
 helper diagnostics. Full redraw still covers the real 16x7 arena and dirty

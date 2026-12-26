@@ -1,5 +1,7 @@
 # Separate outside-world pixel diagnostics
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/framed_world_clear_audit.py` checks a declared before/after pair against
 the existing `FramedViewport.WorldView` geometry. This fills an offline pixel
 oracle gap: current geometry and native worker fixtures already check outside

@@ -1,5 +1,7 @@
 # Final HD Validation Matrix
 
+> Historical report · [Current project status](../docs/hd/AGENT_HANDOFF.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Generated: 2026-05-22
 
 > **UPDATE 2026-07-17 — the battle blocker below is closed.** Real visible

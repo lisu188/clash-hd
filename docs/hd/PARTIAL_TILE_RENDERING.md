@@ -1,5 +1,7 @@
 # Partial map tiles: native evidence and standalone clipping code
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Status on 2026-09-05: `src/patcher/partial_tile_clip.py` emits tested x86
 clipping adapters, full/partial cell dispatch and a map composition tail for
 command sprites and the AI-turn banner. It does not patch an executable,
@@ -9,8 +11,8 @@ false. The separate hook emitter, PE allocator and
 `-combinedui-partialtiles-validation` candidate. A separate initial-paint stage
 now has bounded runtime passes, detailed below; modal-owner support and full
 rendering acceptance remain outstanding. The earlier
-[800x600](../../captures/current/partialtiles-noop-v4-800-action-bar-audit-current.json)
-and [1024x768](../../captures/current/partialtiles-noop-v4-1024-action-bar-audit-current.json)
+800x600 (private `partialtiles-noop-v4-800-action-bar-audit-current.json`)
+and 1024x768 (private `partialtiles-noop-v4-1024-action-bar-audit-current.json`)
 v4b action-bar audits each pass **6/6 complete cells**, matching their source
 sprites exactly. Both runtimes remain **FAIL** on trace integrity and lack a full
 convergence/presentation pair. Each diagnostic PNG is a separate conversion
@@ -22,7 +24,7 @@ manual input or promotion. The protected stable stage is unchanged.
 The [initial map paint implementation](INITIAL_MAP_PAINT.md) adds a first-entry-only
 post-UI native paint in the distinct
 `-combinedui-partialtiles-initialpaint-validation` stage. The
-[2026-09-05 runtime observation](../../captures/current/initial-map-paint-runtime-current.json)
+2026-09-05 runtime observation (private `initial-map-paint-runtime-current.json`)
 records bounded hidden passes for runs `210832` at 800x600 and `211004` at
 1024x768, with candidate SHAs
 `e72a57fd3bb26509179e0b4360fc9134bef804e152ac338fcd755cdfa41c548f` and
@@ -31,8 +33,8 @@ Each passes loaded-byte, partial-status and initial-trace gates: **140 events**,
 one complete initial convergence/presentation pair, 49 incremental calls and
 37 matched native offscreen no-op exits, ending before the four-update
 software capture. Return EAX is recorded without interpreting it as success.
-Both [800x600](../../captures/current/initial-map-paint-800-action-bar-audit-current.json)
-and [1024x768](../../captures/current/initial-map-paint-1024-action-bar-audit-current.json)
+Both 800x600 (private `initial-map-paint-800-action-bar-audit-current.json`)
+and 1024x768 (private `initial-map-paint-1024-action-bar-audit-current.json`)
 action-bar audits pass **6/6 complete source-matching cells**. Neither run
 observed an AV or timeout. The 800x600 receipt verifies absence of recorded
 game/CDB PIDs; 1024x768 verifies exact candidate-path/matching-debugger absence
@@ -46,7 +48,7 @@ or final visible-wrapper composition, every terrain/scroll/world-edge case,
 modal/army support, manual input, endurance or promotion. The new initial-paint
 passes leave the earlier failed traces and their separate pixel results intact.
 
-The [18:26Z screenshot inventory](../../captures/current/action-bar-complete-screenshot-inventory-current.json)
+The 18:26Z screenshot inventory (private `action-bar-complete-screenshot-inventory-current.json`)
 verifies the eight PNGs then present in its resolution capture roots:
 six old failures and two v4b pixel passes. Another 12 saved soak frames
 are separately audited failures. Those **20 screenshots** were checked without
@@ -54,7 +56,7 @@ reclassifying any earlier failure or treating pixel matches as runtime proof.
 The two later initial-paint captures have separate audits linked above.
 
 The first 800x600 run, `20260905-142409`,
-[failed during pre-HD initialization](../../captures/current/partialtiles-800-pre-hd-failure-current.json).
+failed during pre-HD initialization (private `partialtiles-800-pre-hd-failure-current.json`).
 Candidate SHA `B273C16822843D8AA684191E4C2F357E2F7C581BBC3AD7F4175C8D6B057ECAE8`
 encountered a 640x480 surface, owner `004617A0`, and convergence status 0.
 The guarded native fallback was reached before HD map initialization; the
@@ -75,8 +77,8 @@ readiness fails. The final v4b checkpoint passes the
 and [harness's nine fixtures](../../tools/test_partial_tile_surface_harness.py)
 covering 199 log cases, with synthetic evidence and mocked runtime boundaries.
 
-The subsequent [v2 run `20260905-195041`](../../captures/current/partialtiles-latearm-v2-800-failure-20260905-195041.json),
-under its [immutable run plan](../../captures/current/partialtiles-latearm-v2-run-plan-20260905-194900.json),
+The subsequent v2 run `20260905-195041` (private `partialtiles-latearm-v2-800-failure-20260905-195041.json`),
+under its immutable run plan (private `partialtiles-latearm-v2-run-plan-20260905-194900.json`),
 used the same candidate SHA and emitted
 `PTILE_MAP_READY owner=0040ad40 size=(800,600)`. Four incremental status-1
 returns were followed by status 0 and `PTILE_REJECT incremental`; no full
@@ -88,7 +90,7 @@ exact-PID cleanup retrospectively.
 Status 0 has multiple source paths, including an offscreen world-tile
 notification. The v2 log did not record the original world coordinates, so it
 cannot establish that this particular rejection was offscreen or harmless.
-The [v3 run `20260905-195807`](../../captures/current/partialtiles-inputdiag-v3-800-failure-20260905-195807.json)
+The v3 run `20260905-195807` (private `partialtiles-inputdiag-v3-800-failure-20260905-195807.json`)
 records world `(90,7)`, map `(100,100)` and scroll `(10,17)` at the rejected
 status-0 call. That cell lies outside the ceiling viewport, whose world bounds
 are X=10..21 and Y=17..26. This identifies an offscreen notification; it does
@@ -110,9 +112,9 @@ unmatched or malformed events still fail, and a separate full convergence/
 presentation pair remains mandatory. These observations do not change candidate
 bytes or force game state.
 
-The [immutable v4b plan](../../captures/current/partialtiles-noop-v4b-run-plan-current.json)
+The immutable v4b plan (private `partialtiles-noop-v4b-run-plan-current.json`)
 pins source/fixture/probe hashes and the unchanged 800x600 and 1024x768
-candidate SHAs. Its [800x600 run `20260905-201619`](../../captures/current/partialtiles-noop-v4-800-observation-current.json) ended with exit 1 and the
+candidate SHAs. Its 800x600 run `20260905-201619` (private `partialtiles-noop-v4-800-observation-current.json`) ended with exit 1 and the
 strict error `incremental input or native exit lacks its guard and invocation`.
 It recorded 327 incremental inputs, 327 incremental statuses, 244 native
 no-op exits and 326 guards, including repeated/unmatched events and a pending
@@ -122,7 +124,7 @@ not proof that the full redraw hook ran. An 800x600 raw surface was captured,
 with no AV or timeout. Recorded CDB PID 42988 and game PID 38892 were absent
 at **18:21:27Z**. Preserve the original failed summary and all trace rows;
 the separate pixel audit must not deduplicate events or turn runtime green.
-The [1024x768 run `20260905-202225`](../../captures/current/partialtiles-noop-v4-1024-observation-current.json)
+The 1024x768 run `20260905-202225` (private `partialtiles-noop-v4-1024-observation-current.json`)
 also ended with exit 1: `repeated or out-of-order incremental input`. It
 recorded 361 inputs, 361 incremental statuses, 359 guards and 266 native exits, with zero
 full convergence/presentation markers. It captured a 1024x768 raw surface,
@@ -400,7 +402,7 @@ pointers, callbacks, drawing context, text literals and native-call behavior.
 The relocation validator also rejects invalid, duplicate and mismatched fields.
 
 [PE code allocation](PE_CODE_EXTENSION.md) documents the independent allocator.
-The [six-resolution allocation checkpoint](../../captures/current/partial-tile-allocation-current.json)
+The six-resolution allocation checkpoint (private `partial-tile-allocation-current.json`)
 records successful in-memory construction against the earlier source SHA
 `00006c157c35bfefd2e6f464df5e7c63ff00db400075c2afe8e4d9d7ead7d457`.
 That diagnostic predates the nine AI coordinate changes; its payload hashes

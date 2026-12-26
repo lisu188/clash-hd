@@ -1,5 +1,7 @@
 # Battle HD harness geometry-guard compatibility
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The first aggregate after integration with main `326e703a` completed with
 19/167 failing checks. Its 326 framed fixtures passed without skips. Two
 geometry guards rejected the combined extra-probe argument append, producing
@@ -42,7 +44,7 @@ The completed JSON/Markdown reports and their archive manifest are under
 `C:\ClashTests\battle-hd-1280x720\aggregate-final-geometry-compatible-complete\`.
 The stdout log is
 `C:\ClashTests\battle-hd-1280x720\aggregate-final-geometry-compatible.log`.
-The [battle validation report](../captures/current/battle-hd-validation-current.md)
+The battle validation report (private `battle-hd-validation-current.md`)
 binds these artifacts by SHA. This September 8 run predates later upstream
 fixture additions; it does not claim a rerun of September 13 main or replace
 the incoming repository-wide current reports.

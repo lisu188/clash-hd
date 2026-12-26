@@ -2,6 +2,20 @@
 
 This file intentionally contains only source-level project state.
 
+## Launcher distribution and first run on 2026-12-26
+
+Players use [ClashHD-Windows-x64.zip](INSTALL.md). The
+[packaging job](PUBLICATION.md#windows-player-zip) checks the source
+inventory and runs the standalone self-tests separately from the source
+workflows. It contains no retail runtime. Python source on Linux uses
+`~/.local/share/ClashHD/builds/launcher` for generated copies. The first-run
+check uses an empty temporary home and actual Tk widgets on Xvfb.
+Keep Wine gameplay, installed-wrapper testing and manual input open.
+
+The public [frame fixtures](FRAMED_OFFLINE_VALIDATION.md) use PyPNG and
+NumPy. Separately authorized client capture uses MSS. The player ZIP
+requires no image-processing packages.
+
 ## Compact tactical window at 1920×1080 on 2026-12-26
 
 Validation recipe `complete_hd_tactical_window_1080_v1` builds `de31739e`
@@ -32,6 +46,16 @@ World200 v11 resumed a v10 save on day 26. The minimap reached the center,
 all four corners and the saved view. An in-game save restored the five armies,
 five buildings, occupancy, traps, visibility and resting terrain on day 26
 after a computer turn reached day 27. Sound was disabled throughout.
+
+[Map and control checks](../../reports/completehd-map-controls-1080-20261226.json) used the same
+experimental build with private virtual input and audio off. Right-clicking an
+army before selection, while selected and after moving opened its tooltip
+32 pixels right and 16 pixels below the pointer. Moving west cost four
+movement points. Six visits to castle rooms returned to the same map view.
+The 100×100 minimap matched all 10,000 saved visibility bits at the start,
+center, four corners and restored position. The terrain audit excluded
+feathered fog boundaries. All 40 map captures matched the four frame
+edges and six action buttons.
 
 Two more v11 runs used private mouse and keyboard input. A seed 13 save
 restored 41 pending steps and their costs after a turn. A new seed 7 game

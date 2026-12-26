@@ -1,5 +1,7 @@
 # Visible input harness
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `scripts/smoke/run_clash_visual_smoke.ps1` requires fresh explicit approval
 through its existing `-AllowVisibleRuntime` boundary. Repository fixtures do
 not execute the game, capture the desktop, change foreground windows or inject

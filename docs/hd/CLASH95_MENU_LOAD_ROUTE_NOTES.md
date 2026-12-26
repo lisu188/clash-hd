@@ -1,5 +1,7 @@
 # Clash95 Menu Load Route Notes
 
+[1080p release notes](RELEASE_1080P_200X200.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 ## Purpose
 
 Find the smallest deterministic route from the authentic main menu into a
@@ -184,7 +186,7 @@ Expected CDB proof rows in order:
 After capturing a frame, run:
 
 ```powershell
-C:\Users\andrz\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe `
+python `
   .\tools\map_tile_coverage.py `
   .\captures\menu-load-route-frame.png `
   --require-gameplay `

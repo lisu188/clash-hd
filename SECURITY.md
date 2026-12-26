@@ -1,21 +1,29 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Report a security problem privately
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Use [Report a vulnerability](https://github.com/lisu188/clash-hd/security/advisories/new)
+for issues that could affect other players or their files. Avoid posting a
+security report in a public issue or pull request.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+Include the launcher version from **Information**, the operating system,
+where you obtained the download, a short description of the impact and
+steps to reproduce it with synthetic files when possible. A file's SHA-256
+is useful for identifying a build. Remove account details, personal paths,
+credentials and tokens. Keep game executables, DLLs, saves, screenshots,
+memory dumps and generated game folders private.
 
-## Reporting a Vulnerability
+## Which build to check
 
-Use this section to tell people how to report a vulnerability.
+The current release candidate is **1.0.0-rc.1**. For a build from source or
+GitHub Actions, include the commit ID and workflow run link if available.
+A stable display setting refers to gameplay testing. It does not describe
+security support for an old package.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Use the [Windows setup guide](docs/hd/INSTALL.md) to identify the project ZIP.
+The launcher requires a local GOG installation. It never needs a GOG password.
+If a game file or wrapper is missing, repair the installation through GOG.
+Do not replace it with a binary from an issue attachment or DLL site.
+
+For ordinary setup or rendering problems, use [the issue tracker](https://github.com/lisu188/clash-hd/issues/new)
+with redacted error text.

@@ -1,5 +1,7 @@
 # Court and recruitment: native route contracts
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Read-only source audit, 2026-09-06. These routes are pending diagnostics, not
 implemented producer options or completed screenshot evidence. The seven
 existing routes and their preserved results remain separate. No game, debugger,

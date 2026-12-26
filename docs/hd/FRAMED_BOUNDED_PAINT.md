@@ -1,5 +1,7 @@
 # Bounded small-world full repaint (rendering-only validation)
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The opt-in `-bounded-paint-validation` stage adds an actual x86 drawing path
 for worlds smaller than the selected framed viewport. It is not selected by
 the launcher, is not stable, and does not enable the existing small-world

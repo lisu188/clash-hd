@@ -1,5 +1,7 @@
 # Castle Barracks UI CDB Validation
 
+> Historical report · [Castle and panel checks](../docs/hd/COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 ## Evidence Run
 
 - Run: `captures\archive\cdb-surface-dump-20260511-084202`

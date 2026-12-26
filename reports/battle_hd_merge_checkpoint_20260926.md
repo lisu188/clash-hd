@@ -1,5 +1,7 @@
 # Expanded battle source checkpoint, September 26
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The 1280×720 validation candidate is
 `0EDEF38DAC3C5036C6012ADDE248BC57736273CC1BBCBB9FD05E5867A1946CA0`.
 Its completed September 24 hidden run confirms that the turn banner now uses
@@ -61,7 +63,7 @@ acquisition results, route setup, callback invocation and dismissal. All forced
 actions remain listed in the JSON. This is finite diagnostic evidence, not
 natural input or a soak.
 
-The [earlier 99D92 report](../captures/current/battle-hd-headless-followup-20260924.md)
+The earlier 99D92 report (private `battle-hd-headless-followup-20260924.md`)
 separately preserves its camera 7/7 result and banner-branch defect. Those
 measurements are not relabeled as runtime evidence for the new executable.
 

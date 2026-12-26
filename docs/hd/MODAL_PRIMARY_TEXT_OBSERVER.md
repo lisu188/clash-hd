@@ -1,5 +1,7 @@
 # Native quantity observations for the text candidate
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 [`modal_primary_text_observer.py`](../../tools/modal_primary_text_observer.py)
 prepares a read-only debugger fragment for the separate
 `-completehd-modalprimarytext-validation` candidate. Its protocol is

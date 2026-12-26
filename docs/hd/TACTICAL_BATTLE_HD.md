@@ -1,5 +1,10 @@
 # Tactical battle HD: horizontal viewport and edge controls
 
+The [current 1080p launcher](INSTALL.md) uses a compact battle window.
+The field and commands are centered together over the dimmed adventure map.
+See [the 14- and 16-column checks](../../reports/completehd-battle-window-1080-20261226.json).
+The September design below records an earlier approach to the controls.
+
 On **2026-09-06**, the user selected: **“Use more screen width, keep crisp
 native-size sprites, and anchor controls to the edges.”** This is the design
 direction for a new validation stage. It is not stable-stage promotion.

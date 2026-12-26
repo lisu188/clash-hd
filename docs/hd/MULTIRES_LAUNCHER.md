@@ -15,8 +15,9 @@ for the bounded map code instead of extending an existing tail.
 
 ## Using the launcher
 
-Open `ClashHDLauncher.exe` and choose **Create HD exe** to prepare the current
-resolution. The first run selects 1920×1080 with expanded tactical battles. **Play** starts the prepared copy. Preparation
+[Extract the Windows ZIP](INSTALL.md) and open `ClashHDLauncher.exe`.
+Choose the GOG folder if requested. **Play** prepares and launches the
+selected resolution. **Create HD exe** stops after preparation. The first run selects 1920×1080 with expanded tactical battles. **Play** starts the prepared copy. Preparation
 does not start the game or overwrite the original executable. The standalone
 launcher needs neither Python nor a repository checkout; it contains no game,
 wrapper DLL, game assets or saves.

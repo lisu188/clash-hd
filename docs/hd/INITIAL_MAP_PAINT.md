@@ -1,5 +1,7 @@
 # Initial full map paint after UI initialization
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Status, 2026-09-05: **implemented in a distinct validation stage; bounded
 hidden validation passed at 800x600 and 1024x768**. The standalone x86 adapter and complete candidate builder
 passed 11 adapter tests and 4 candidate integration tests. The adapter suite
@@ -270,21 +272,21 @@ The new validation candidate identities are:
 | 1024x768 | `5ebbaf23ad999a97209a5e0ca8883e8d42e31190fb3891f03cfc3c38001bc338` | Bounded hidden validation and 6/6 action-bar audit PASS |
 
 These identities describe the new initial-paint stage. They do not replace the
-earlier [v2 800x600 rejection](../../captures/current/partialtiles-latearm-v2-800-failure-20260905-195041.json)
-or the [v4b 800x600](../../captures/current/partialtiles-noop-v4-800-observation-current.json)
-and [v4b 1024x768](../../captures/current/partialtiles-noop-v4-1024-observation-current.json)
+earlier v2 800x600 rejection (private `partialtiles-latearm-v2-800-failure-20260905-195041.json`)
+or the v4b 800x600 (private `partialtiles-noop-v4-800-observation-current.json`)
+and v4b 1024x768 (private `partialtiles-noop-v4-1024-observation-current.json`)
 failed runtime records. The v4b images' separate six-cell action-bar pixel
 passes do not cure their trace-integrity failures or missing full-paint pairs.
 
 ## Bounded hidden runtime evidence
 
-The [combined runtime observation](../../captures/current/initial-map-paint-runtime-current.json)
+The combined runtime observation (private `initial-map-paint-runtime-current.json`)
 records both runs and their separate trace, image and cleanup claims.
 
 The 800x600 run `cdb-surface-dump-20260905-210832` used the exact new candidate
 above on a hidden desktop with the non-presenting memory proxy
 (`ProxyPresentSetting=0`), slot 0, startup fast-forward and no forced visibility
-edges. Its source-bound [action-bar audit](../../captures/current/initial-map-paint-800-action-bar-audit-current.json)
+edges. Its source-bound action-bar audit (private `initial-map-paint-800-action-bar-audit-current.json`)
 links the original summary, raw surface, PNG, palette and candidate hashes.
 The external run directory is:
 
@@ -317,7 +319,7 @@ Its SHA-256 is
 
 The 1024x768 run `cdb-surface-dump-20260905-211004` used the matching candidate
 above with the same hidden/non-presenting launch class, slot and force settings.
-Its [action-bar audit](../../captures/current/initial-map-paint-1024-action-bar-audit-current.json)
+Its action-bar audit (private `initial-map-paint-1024-action-bar-audit-current.json`)
 verifies every cell against source pixels, including the complete upper row
 at Y=696 and lower row at Y=728, with X anchors 832, 896 and 960. The external
 run directory is:

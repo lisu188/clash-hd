@@ -1,5 +1,7 @@
 # Real-Runtime Per-Screen Visual Audit — 2026-07-12
 
+> Historical report · [Validation runbook](../docs/hd/FINISH_LINE_RUNBOOK.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Independent multi-agent visual audit of the Clash95 HD mod captured from the
 **real visible runtime** (GOG dgVoodoo DirectDraw wrapper on the interactive
 desktop), run after explicit user approval. Six per-screen auditor agents plus

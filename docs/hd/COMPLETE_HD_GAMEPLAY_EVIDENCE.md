@@ -1,5 +1,7 @@
 # Source-bound gameplay evidence for the complete candidate
 
+[1080p release notes](RELEASE_1080P_200X200.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/framed_gameplay_evidence.py --candidate-manifest <candidate.candidate.json>`
 extends the existing framed gameplay evaluator to the integrated validation
 candidate. Supply the original executable, run summary, coverage JSON, log,

@@ -1,5 +1,7 @@
 # PR60 source-binding follow-up
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Merge commit `15c4c96b3245be3d223e19eb3b2279e4117fe8e9` adds the modal-slot validation producer. Its three source files and the complete-HD predecessor remain byte-for-byte identical to that upstream commit. Their new source identities are captured before and after reconstruction; they do not introduce a hardcoded patcher pin that requires replacement.
 
 All 32 existing fixed source pins still match. The prior [source-binding integration report](battle_hd_source_binding_integration.md) is unchanged. The only conflict resolution combines both previously reviewed leaf attributes and all three incoming modal-slot attributes in `.gitattributes`.

@@ -1,7 +1,9 @@
 # Memory-query provenance in the four-checkpoint primary capture
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Read-only review on 2026-09-19 of the separate, concurrently developed
-four-checkpoint implementation in `C:/Users/andrz/git/clash-hd`. The reviewed
+four-checkpoint implementation in `<local-checkout>/clash-hd`. The reviewed
 files and SHA-256 values were:
 
 | Source | SHA-256 |

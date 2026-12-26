@@ -1,5 +1,9 @@
 # Generated 200x200 adventure worlds
 
+To start from the [Windows ZIP](INSTALL.md), open **ClashHDLauncher.exe**,
+select **1920×1080** and choose **200 × 200 skirmish…** on the main tab.
+Use the game's original GOG installation. Keep HD saves separate from campaigns.
+
 ## Current status
 
 **Experimental, 1920x1080 only.** A separate validation build starts a

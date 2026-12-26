@@ -1,5 +1,7 @@
 # HD VM Validation Runbook
 
+[1080p release notes](RELEASE_1080P_200X200.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This runbook describes an approval-gated VM validation lane for the five
 manual-input targets. Automated pulse clicks and captured frames require
 separate human observations and matching evidence before they can support

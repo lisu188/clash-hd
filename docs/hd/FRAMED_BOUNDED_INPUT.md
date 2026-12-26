@@ -1,5 +1,7 @@
 # Mouse admission for bounded small-world rendering
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/build_framed_bounded_input_candidate.py` adds ordinary-map mouse
 admission to the existing bounded repaint candidate. This is an opt-in native
 x86 patch under `-bounded-paint-input-validation`, not a launcher default or a

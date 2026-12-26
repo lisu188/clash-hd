@@ -1,12 +1,10 @@
 # Clash95 HD
 
-**1.0.0-rc.1** · [Download source](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) · [Installation](docs/hd/INSTALL.md) · [Release notes](docs/hd/RELEASE_1080P_200X200.md) · [Screenshots](#in-the-game)
+[**Download Clash95 HD for Windows x64**](https://github.com/lisu188/clash-hd/releases/download/v1.0.0-rc.1/ClashHD-Windows-x64.zip) · [Setup help](docs/hd/INSTALL.md) · [Screenshots](#in-the-game) · [Release notes](docs/hd/RELEASE_1080P_200X200.md)
 
-**Requires [Clash (1998) for Windows from GOG](https://www.gog.com/en/game/clash).** You need your own legally obtained installation with its original executable, data and graphics wrapper.
+**Requires your own [GOG copy of Clash for Windows](https://www.gog.com/en/game/clash).** The ZIP includes the launcher. You don't need Python, a terminal or a separate patching tool.
 
-Clash95 HD is an unofficial launcher and compatibility patch. At 1920×1080 you can see more of the adventure map, inspect an army beside the pointer and fight in a centered window over the shaded map. The launcher builds an HD copy on your PC. The download contains no game, wrapper or game assets.
-
-This is the first **1.0 release candidate**. The launcher defaults to 1920×1080. Complete HD is experimental while we check the installed graphics wrapper and physical mouse. The stable option is 800×600.
+See more of the adventure map at 1920×1080. Inspect a unit beside the pointer, enter a castle or lead a battle in a framed window over the shaded map. The original game supplies the graphics and sound.
 
 <!-- hd-cover:start -->
 
@@ -14,32 +12,23 @@ This is the first **1.0 release candidate**. The launcher defaults to 1920×1080
 
 <!-- hd-cover:end -->
 
-## Install on Windows
+## Start playing
 
-1. **Install the original game** from your GOG library. Keep `clash95.exe`, `goggame-2056790662.info`, the complete `DATA` folder and `ddraw.dll` together. Close the game and back up your saves.
-2. **Install [Python for Windows](https://www.python.org/downloads/windows/)** with Tcl/Tk. Python 3.12 is the version used in CI.
-3. [**Download the HD source ZIP**](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) and extract it outside the game installation. If you already have the compact source package, extract that instead. Open PowerShell in the folder containing this README and `src`, then run
+1. **Install Clash from GOG.** Close the game and back up your saves.
+2. **[Download ClashHD-Windows-x64.zip](https://github.com/lisu188/clash-hd/releases/download/v1.0.0-rc.1/ClashHD-Windows-x64.zip).** Right-click the ZIP in Explorer, choose **Extract All…** and open the extracted folder.
+3. **Double-click `ClashHDLauncher.exe`.** If you see **Choose game folder…**, select the installed folder containing `clash95.exe` and `DATA`.
+4. Leave **1920×1080** selected, click **Play** and confirm the experimental build. The first start can take a few minutes.
 
-   ```powershell
-   python -B .\src\launcher\run.py
-   ```
+Next time, open the launcher and choose **Play**. It builds a separate copy on your PC. Leave your original game folder intact. Ordinary games use the installed game's saves.
 
-4. Open **Launcher settings**. Set **Game folder** to the folder containing `clash95.exe`. Leave **Candidates** at `C:\ClashTests\launcher` or choose another writable subfolder of `C:\ClashTests` outside the game and source folders. Select **Apply folders**.
-5. In **Main settings**, choose a resolution. Select **Create HD exe** to prepare a copy without starting the game, or **Play** to prepare and launch. Confirm the warning if you chose an experimental build. First preparation can take a few minutes.
-
-Start later sessions through the launcher. The original executable stays in place. Normal games still use the installed game's data and save folders.
-
-| Resolution | What to expect |
-| --- | --- |
-| **1920×1080** | Complete HD. Centered castles and battles, a wider map and an optional 200 × 200 skirmish against one computer opponent. |
-| **800×600** | Classic. Use this stable layout if you have trouble with an experimental resolution. |
-| Other sizes | Experimental. See the [resolution table](docs/hd/LAUNCHER.md#one-hd-setup). |
-
-See the **[installation and troubleshooting guide](docs/hd/INSTALL.md)** for the supported file hash, a no-launch check and how to return to the original game. To start a [200 × 200 skirmish](docs/hd/LAUNCHER.md#how-to-play-a-200--200-map), choose **200 × 200 skirmish…** under **Main settings**. It uses separate HD saves. Existing campaigns keep their original maps.
+[**1.0.0-rc.1**](https://github.com/lisu188/clash-hd/releases/tag/v1.0.0-rc.1) is a release candidate. **1920×1080** is the experimental default. Choose **800×600** for the stable Classic layout. The [resolution guide](docs/hd/LAUNCHER.md#one-hd-setup) covers other sizes.
 
 ## In the game
 
-Right-click an army to see its units. Left-click to select it, then choose a destination. When you choose **Lead** in battle, the commands sit beside the field. The window adjusts to the number of columns and each tile keeps its original size.
+- **Press M** to show or hide the minimap. Click it to move the view. Black areas are unexplored.
+- **Right-click an army** to inspect it. Left-click to select it, then choose its destination.
+- **Choose Lead** to command a battle. The controls stay beside the field as its width changes.
+- For a new game against one computer opponent, choose **[200 × 200 skirmish…](docs/hd/LAUNCHER.md#how-to-play-a-200--200-map)** at 1920×1080. This experimental mode has its own HD saves. Campaign maps keep their original size.
 
 Select any screenshot to open it at 1920×1080.
 
@@ -61,25 +50,20 @@ Select any screenshot to open it at 1920×1080.
 
 <!-- hd-gallery:end -->
 
-The [preview gallery](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images) includes all 13 approved screenshots. The two battles show [the compact battle window](https://github.com/lisu188/clash-hd/pull/291) in build `de31739e`. The castle and Barracks show [the earlier framed windows](https://github.com/lisu188/clash-hd/pull/284). These are automated captures of experimental builds. Colors can vary with the installed graphics wrapper.
+The [separate preview gallery](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images) has 13 approved screenshots. The battles show [build `de31739e`](https://github.com/lisu188/clash-hd/pull/291). The castle and Barracks show [an earlier build](https://github.com/lisu188/clash-hd/pull/284). These are automated captures. Colors can vary with the installed graphics wrapper.
 
-## If setup stops
+## If Play is grey
 
-Open **Diagnostics** and check the game folder, original executable and wrapper. If the hash differs or a file is missing, verify or reinstall your GOG copy. Do not download a replacement executable or DLL from a file-sharing site.
+Open **Diagnostics**. Choose the folder one level above `DATA`. If files are missing or the executable differs, repair the installation with GOG. The launcher needs the original files and `ddraw.dll` from your installation. Never download replacement DLLs from a file-sharing site.
 
-[Report a problem](https://github.com/lisu188/clash-hd/issues/new) with the version on the **Information** tab, resolution, last action and error text. Remove personal paths. Keep game files, wrapper DLLs, saves, screenshots, dumps and the entire generated HD folder private.
+[Setup and troubleshooting](docs/hd/INSTALL.md) covers the files to check, save locations and how to return to the original game. To [report a problem](https://github.com/lisu188/clash-hd/issues/new), include the version from **Information**, the resolution, what you clicked and the error text. Remove personal paths. Keep game files, screenshots, saves and generated folders private.
 
-## Development
+## Source and development
 
-The following commands show the available resolutions and the 1080p plan without starting the game.
+The [source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) is for people who want to run the [Python launcher](docs/hd/INSTALL.md#run-from-source) or change the code. For Windows players, choose **ClashHD-Windows-x64.zip** under release assets. The two automatic GitHub source archives do not include the launcher EXE.
 
-```powershell
-python -B .\src\launcher\run.py --list-resolutions
-python -B .\src\launcher\run.py --resolution 1920x1080 --describe-plan
-```
-
-Read the [development guide](docs/hd/DEVELOPMENT.md) and [contributor rules](AGENTS.md). Before sharing source, check the [publication checklist](docs/hd/PUBLICATION.md), including the Git history and any separately hosted downloads. To build a [compact source ZIP](docs/hd/PUBLICATION.md#compact-source-zip), use a clean checkout of the full repository. The [documentation index](docs/hd/README.md) covers technical details.
+[Developer guide](docs/hd/DEVELOPMENT.md) · [Windows build](docs/hd/PUBLICATION.md#windows-player-zip) · [Compact source ZIP](docs/hd/PUBLICATION.md#compact-source-zip) · [Documentation index](docs/hd/README.md) · [Contributor rules](AGENTS.md) · [Report a security issue](SECURITY.md)
 
 ## Rights
 
-Clash was developed by Leryx Longsoft. This project has no affiliation with or endorsement from the game's rightsholders or GOG. The [license](LICENSE) covers the contributors' own work. It grants no rights to the game, its art, music, code or third-party components. Use the patch only where your license and applicable law permit. See [NOTICE](NOTICE.md).
+Clash95 HD is an unofficial compatibility patch for Clash by Leryx Longsoft. The download contains no game, wrapper, game assets or saves. This project has no affiliation with or endorsement from the game's rightsholders or GOG. The [license](LICENSE) covers contributors' own work. Use the patch only where your license and applicable law permit. See [NOTICE](NOTICE.md).

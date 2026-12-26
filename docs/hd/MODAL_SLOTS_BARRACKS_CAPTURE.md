@@ -1,5 +1,7 @@
 # Slots-stage hidden barracks capture
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This separate consumer accepts only `completehd-modalslots-validation`, its
 `owned_barracks_dirty_slots_v1` recipe, and a matching `.candidate.json` bundle.
 It does not broaden the older modal or complete-HD consumers. The builder,
@@ -96,7 +98,7 @@ composition, return and release eligibility remain separate.
 ## Source port and checks
 
 The observer/trace/host retain reviewed portions of these read-only source
-snapshots from `C:/Users/andrz/git/clash-hd`, imported under new filenames:
+snapshots from `<local-checkout>/clash-hd`, imported under new filenames:
 
 - `tools/framed_modal_canvas_probe.py`: `52edf115a5240111a62882069fff548460116ad2d7ee7a06d775f25494c36fe6`.
 - `tools/framed_modal_canvas_trace.py`: `2f0ef571acdbc6892c775cc97698d535b56355c8086080713d3dfec040a6d3ba`.

@@ -1,5 +1,7 @@
 # Additive storage for partial-tile validation code
 
+[Current project status](AGENT_HANDOFF.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Status on 2026-09-05: the offline [builder](../../src/patcher/pe_extension.py)
 and its [fourteen fixtures](../../tools/test_pe_extension.py) pass. It returns
 bytes and exact change records in memory, optionally including explicitly

@@ -1,5 +1,7 @@
 # Clash95 HD Bottom Tooltip Recovery Report
 
+> Historical report · [Army controls](../docs/hd/UNIT_SELECTION_HD.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Date: 2026-04-30
 
 Scope: investigate the next HD-map target, especially the missing/recovered
@@ -9,7 +11,7 @@ patch code. All proposed runtime validation is CDB-only.
 
 Current UI evidence:
 
-![Current HD gameplay UI capture](../captures/map-minimapaction-minimapright-dynvswitch-v2-frame-20260424.png)
+Current HD gameplay UI capture (private `map-minimapaction-minimapright-dynvswitch-v2-frame-20260424.png`)
 
 The current capture shows the widened 800x600 map body and the moved minimap,
 but the lower-right/lower strip remains black or uncomposited. The top and left

@@ -5,7 +5,7 @@ but the three-sample primary audit rejected overlapping memory-region claims.
 Generated PNGs and matching bytes do not establish primary pixel correctness.
 
 The small, candidate-bound record is
-[`captures/current/modal-slots-primary-1920x1080-20260913.json`](../../captures/current/modal-slots-primary-1920x1080-20260913.json).
+`captures/current/modal-slots-primary-1920x1080-20260913.json` (private `modal-slots-primary-1920x1080-20260913.json`).
 It binds the original reports, scripts, packet, source snapshot, captures and
 preservation checks. Raw captures and proprietary files remain outside the
 repository at
@@ -63,4 +63,4 @@ retained exactly four, with no added or missing files. The review rechecked
 The primary triplet remains unaccepted. Primary composition, ordinary/manual
 controls, modal destruction and exit, healthy map return, continuity,
 endurance and release eligibility remain incomplete. The protected stage and
-800x600 launcher default remain unchanged.
+then-current 800x600 launcher default remained unchanged in this checkpoint.

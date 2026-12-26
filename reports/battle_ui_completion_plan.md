@@ -1,5 +1,7 @@
 # Battle UI Completion Plan
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 > **Expanded HD lane, 2026-09-08:** implementation of the separate
 > `-castlecenter-all-battlehd` stage targets 1280x720, up to 17x7 native tiles,
 > and the original right sidebar. See
@@ -9,22 +11,22 @@
 >
 > **September 19 follow-up:** forced present observation now passes 7/7;
 > failed hidden cursor reads are classified, while lifecycle remains 12/14.
-> See the [new evidence](../captures/current/battle-hd-followup-20260919.md)
+> See the new evidence (private `battle-hd-followup-20260919.md`)
 > and [visible-session plan](battle_hd_visible_validation_plan.md).
 >
 > **September 24 review:** the approved September 19 visible attempt stopped
 > at a startup worker breakpoint before battle readiness. Its new isolated
-> controller, source repair and [failed evidence](../captures/current/battle-hd-visible-attempt-20260919.md)
+> controller, source repair and failed evidence (private `battle-hd-visible-attempt-20260919.md`)
 > are separate from the centered baseline. No new visual or input pass is claimed.
 >
-> **September 24 reruns:** the [new expanded-stage report](../captures/current/battle-hd-visible-rerun-20260924.md)
+> **September 24 reruns:** the new expanded-stage report (private `battle-hd-visible-rerun-20260924.md`)
 > records a visible 16x7 battle, six live descriptors, successful native reads,
 > banner dismissal and three identical final logical-resolution captures with
 > advisory clean tear checks. Relative pointer motion exposes an input-mapping
 > defect. Expanded tactical command/movement/attack, map return, manual input
 > and overall acceptance remain unproven; this does not alter the centered proof.
 >
-> **September 24 input repair:** [candidate 99D92E](../captures/current/battle-hd-input-fix-20260924.md)
+> **September 24 input repair:** candidate 99D92E (private `battle-hd-input-fix-20260924.md`)
 > restores native relative motion and tactical cursor bounds. Byte and x86
 > fixtures pass; hidden helpers pass 7/7 and lifecycle checks remain 11/14.
 > The user kept visible validation pending and requested headless operation

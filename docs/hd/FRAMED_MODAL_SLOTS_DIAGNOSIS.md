@@ -1,5 +1,7 @@
 # Barracks dirty-slot diagnosis and separate validation builder
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 ## December 2026 Complete HD multiresolution successor
 
 At 1920×1080, the bounded Complete HD launcher candidate reproduced the stale

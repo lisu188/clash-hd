@@ -1,7 +1,9 @@
 # Imported HD validation foundation
 
+[Current project status](AGENT_HANDOFF.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This task imports the existing local implementation from
-`C:/Users/andrz/git/clash-hd` into the reviewed repository. The source checkout
+`<local-checkout>/clash-hd` into the reviewed repository. The source checkout
 has additional uncommitted work; its Git revision alone does not identify these
 files. The [import manifest](../../reports/hd-foundation-import-manifest.json)
 records the exact source SHA-256, prior destination SHA-256 and batch for every

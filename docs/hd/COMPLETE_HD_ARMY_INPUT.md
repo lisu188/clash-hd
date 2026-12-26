@@ -1,5 +1,7 @@
 # Complete-HD army input validation
 
+[Army controls](UNIT_SELECTION_HD.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The army input lane uses the exact `complete_hd_v1` candidate and keeps its
 protected stable predecessor unchanged. A new controlled selection protocol
 reconstructs the complete manifest and executable before emitting commands.

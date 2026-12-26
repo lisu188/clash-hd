@@ -1,5 +1,7 @@
 # Exact context for the primary-text candidate
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 [`modal_primary_text_context.py`](../../tools/modal_primary_text_context.py)
 authenticates the separate `-completehd-modalprimarytext-validation` stage,
 recipe `owned_modal_primary_text_v1`. It reads an external bundle and rebuilds
@@ -61,7 +63,7 @@ matched the prepared bundle at:
 | Final comparison report | `18643f9b8c2153f1c92d569a5cba33fe24a99a11266a59087860fbbda8d9552b` |
 
 The exact report is
-`C:/Users/andrz/AppData/Local/Temp/clash-text-context-800-final-oidd0a4x/comparison.json`.
+`%TEMP%/clash-text-context-800-final-oidd0a4x/comparison.json`.
 The two corresponding source files are preserved in its sibling `source/`
 directory. The original executable and prepared bundle remained unchanged.
 No game, debugger, input or visible capture was launched.
@@ -70,7 +72,7 @@ An earlier reader, SHA-256
 `81b6ff8ad53b8b8b7643340650dc79d8d9fc869e5637360f7c552931bb0b7998`,
 matched the same bundle before the exact 34-path admission check was added.
 Its report remains at
-`C:/Users/andrz/AppData/Local/Temp/clash-text-context-800-18b_hdiu/comparison.json`,
+`%TEMP%/clash-text-context-800-18b_hdiu/comparison.json`,
 SHA-256 `b7da52b2c8748fee3647d8bde28ede7a6fcf96d7a60f6377d25817fb66fa8d03`.
 Its source and fixture are preserved in `source-before-inventory/` beside that
 report. This earlier receipt does not validate the revised reader.

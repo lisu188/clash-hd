@@ -1,5 +1,7 @@
 # Battle UI Route Inventory
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Generated: 2026-05-15
 Updated: 2026-05-20
 

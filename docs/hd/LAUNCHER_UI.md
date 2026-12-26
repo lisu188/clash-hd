@@ -13,6 +13,18 @@ initial client size is approximately 730x590 at 96 DPI. Layout dimensions and
 the banner scale with Tk's DPI setting. The window remains resizable and
 previously saved window geometry is honored.
 
+## First run
+
+Open [ClashHDLauncher.exe from the player ZIP](INSTALL.md). The launcher checks
+the saved folder and supported GOG installation locations. If it needs a folder,
+**Choose game folder…** appears beside **Play**. Select the directory containing
+`clash95.exe`. A valid selection restores **Create HD exe**. **Play** also needs
+the installed DirectDraw wrapper. **Diagnostics** identifies missing files.
+
+The [Linux source launcher](LAUNCHER.md#python-source-on-linux) resolves its
+default output directory under the user's home. An empty Linux configuration
+should show the same 1920×1080 display plan before any game files are supplied.
+
 ## Main settings
 
 **Resolution** is the only selection needed. It starts at **1920×1080**.
@@ -60,8 +72,11 @@ Linux and Windows, and tests every tab at 96, 144 and 192 DPI. Linux widget
 execution and screenshots use a separate Xvfb display, not a user's desktop.
 Windows tests do not take desktop screenshots.
 
-The Linux job retains actual Tk screenshots and a manifest binding them to the
-source commit and GUI source hash. Each image is verified against a second,
+The Linux capture job starts with an empty temporary home and settings folder.
+It exercises the actual first-run paths and checks that no game or output
+folder appears. Its eight Tk screenshots cover all four tabs at 1920×1080
+and the main tab at 800×600, 802×602, 1280×720 and 1366×768.
+The manifest identifies the source commit and GUI source hash. Each image is verified against a second,
 pixel-identical capture. The capture environment deliberately has no game or
 wrapper installed. These are launcher UI images, not gameplay screenshots,
 manual input evidence, or stable renderer promotion.

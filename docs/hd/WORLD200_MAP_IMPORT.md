@@ -1,5 +1,7 @@
 # World200 native map import
 
+[200 × 200 map guide](WORLD200.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The native map envelope contains three X-major WORD layers, a five-player
 trap-mask byte layer and a theme byte. The expanded destination uses row-major
 terrain records and a separate trap plane.

@@ -64,6 +64,9 @@ Windows game `clash95.exe`. The goal is to support larger render resolutions,
 expanded gameplay viewports, correctly anchored UI, reliable input transforms,
 and reproducible evidence without distributing proprietary game material.
 
+See [player setup](docs/hd/INSTALL.md) for the Windows download and
+[publication](docs/hd/PUBLICATION.md#windows-player-zip) for its contents.
+
 ## Repository boundaries
 
 - Track independently authored source code, scripts, documentation, tests, and

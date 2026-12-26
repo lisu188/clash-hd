@@ -1,8 +1,10 @@
 # Expanded battle visible validation plan
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Status: the prepared controller was exercised in an approved September 19
 session, which stopped before battle readiness. See the
-[retained failed attempt](../captures/current/battle-hd-visible-attempt-20260919.md).
+retained failed attempt (private `battle-hd-visible-attempt-20260919.md`).
 No passing visible, injected-input or manual evidence resulted. The candidate
 is still validation-only; the checklist below remains outstanding.
 
@@ -14,7 +16,7 @@ is still validation-only; the checklist below remains outstanding.
 - Resolution: `1280x720`; record the actual wrapper DLL and configuration hashes.
 - Prerequisites: 283/283 patch records verified, seven helper diagnostics pass,
   and failed hidden cursor polling is classified. See the
-  [September 19 report](../captures/current/battle-hd-followup-20260919.md).
+  September 19 report (private `battle-hd-followup-20260919.md`).
 
 Fresh explicit approval must cover visible launch, foreground/cursor control,
 process-scoped input injection and live captures for this session. Approval

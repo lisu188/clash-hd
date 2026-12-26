@@ -1,5 +1,7 @@
 # Checkpoint326 source-binding follow-up
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The merge of `326e703a6f3b545a18430d973d4c0f5f1a601aae` imports additional framed battle and diagnostic producers. Fifteen imported files now bind the reviewed current producer chain through 21 SHA literal substitutions. Every changed file is exactly the upstream raw bytes with the declared hash substitutions; algorithms, command protocols and source guards remain intact. The prior integration and PR60 reports are unchanged.
 
 The selection probe's renderer pin matched the upstream renderer blob (`7bff05c7...`). It now binds the reviewed renderer with the isolated battle-HD branch (`1cd3103c...`); its dependent hashes were updated in order. Historical runtime manifests, harness pins and independently stale trace bindings were not changed.

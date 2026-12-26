@@ -1,5 +1,7 @@
 # Owned modal primary composition
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This validation implementation addresses primary pixels that the owned native
 canvas and physical-mirror checks cannot prove. It adds a separate
 `-completehd-modalprimary-validation` stage, recipe `owned_modal_primary_v1`,
@@ -87,7 +89,7 @@ register, flag, stack and callback-order checks are offline evidence.
 Independent PE replay/rebase and Windows image-section admission do not launch
 the candidate. Source-byte attributes keep reconstruction stable across clones.
 
-The [2026-09-13 source validation record](../../captures/current/modal-primary-source-validation-20260913.json)
+The 2026-09-13 source validation record (private `modal-primary-source-validation-20260913.json`)
 records 16 executable x86 fixture groups, nine PE fixtures and six candidate
 build fixtures, all passing with no skips. The build checks cover all six
 supported resolutions, including 1920x1080 and the 802x602 regression case.

@@ -1,9 +1,14 @@
 # Expanded battle controls at the top and bottom edges
 
+This guide covers the 1280×720 path. At 1920×1080 the
+[Windows player build](INSTALL.md) places commands beside the field in
+a centered window. Compare the [current battle results](RELEASE_1080P_200X200.md)
+before applying any edge coordinates to a different size.
+
 ## Playable Classic 1280×720 successor
 
-The launcher has an opt-in **Expanded tactical battle** checkbox for Classic
-at 1280×720. The CLI selects the same variant with `--battle-hd`. Preparing
+The launcher selects the Framed map with expanded battles at 1280×720.
+Use `--battle-hd` for the separate Classic variant described here. Preparing
 it builds the candidate and installs the user's local wrapper in its own
 `battle/expanded_battle_edge_native_input_v1/1280x720` directory. The GUI
 Play button or the CLI's explicit launch confirmation starts it.

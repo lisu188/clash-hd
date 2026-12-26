@@ -1,5 +1,7 @@
 # Battle UI Catalog Probe, 2026-05-15
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 ## Scope
 
 This run exercised the probe-first `battlecenter` validation stage on a hidden

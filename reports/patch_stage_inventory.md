@@ -1,5 +1,7 @@
 # Patch Stage Inventory
 
+> Historical report · [Current project status](../docs/hd/AGENT_HANDOFF.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Generated: 2026-05-15
 
 Sources: `patch_clash95_hd.py`, `captures\current\patch-definition-current.json`,

@@ -1,5 +1,7 @@
 # September 24 battle-input source bindings
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The battle-only cursor-bounds and relative-input repair adds seven lines to the canonical patcher's stage dispatcher. The existing 3,048 lines retain their exact bytes. Its source identity changes from `05f31359f93a0eb0b319679ee524b21c05cd3e86e485b7ebb92afc8e6da29f31` to `38021e9a4d21bc9a8bf0c2f9b66379595509446b5177d6f91bab6f677b5e8106`. The dispatcher replaces only the two inherited input hooks for the isolated 1280x720 battle stage.
 
 Thirty-six current producer and consumer files now bind that reviewed source through 54 SHA literal substitutions. Every old pin matched its dependency's actual source identity before this change. The changed files retain their algorithms, command protocols, tests and guard logic. This includes three transitive trace-source identity entries in the Python runtime safety guard; their exemption conditions were not changed. Historical reports and the foundation import manifest retain their pre-edit checkout hashes. Existing Git line-ending conversion means some historical report checkout hashes differ from their Git blob hashes; neither representation was rewritten.

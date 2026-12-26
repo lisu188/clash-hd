@@ -1,5 +1,12 @@
 # Local release-validation runbook
 
+## Release candidate and validation
+
+The [Windows ZIP](INSTALL.md) is a launcher distribution. Check its
+[package record](PUBLICATION.md#windows-player-zip) separately from the
+[1080p gameplay results](RELEASE_1080P_200X200.md). A successful build
+establishes neither physical input nor a change in resolution status.
+
 ## Automatic 1080p selection
 
 The [launcher](LAUNCHER.md#one-hd-setup) starts with Complete HD at

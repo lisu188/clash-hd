@@ -1,5 +1,7 @@
 # Complete candidate hidden capture lane
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `scripts/cdb/run_cdb_surface_dump.ps1 -CompleteHdValidation` selects the shared
 `patch_clash95_hd.py` complete builder. It requires the exact
 `gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-validation`

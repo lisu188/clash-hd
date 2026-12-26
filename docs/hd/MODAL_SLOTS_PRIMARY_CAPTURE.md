@@ -1,5 +1,7 @@
 # Slots-stage cached-primary capture consumer
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This is an additive hidden observation consumer for the separate
 `-completehd-modalslots-validation` candidate. It retains the candidate-bound
 barracks route, native canvas, physical mirror and twelve dirty-copy checks,

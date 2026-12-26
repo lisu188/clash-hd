@@ -1,5 +1,7 @@
 # Castle Overview Gate
 
+> Historical report · [Castle and panel checks](../docs/hd/COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 - Overall: PASS
 - Generated: `2026-05-15T10:58:09+02:00`
 - Run: `captures\archive\cdb-surface-dump-20260515-105041`
@@ -43,4 +45,4 @@
 
 ## Screenshot
 
-![castle overview surface](C:\Users\andrz\OneDrive\Pulpit\git\clash-hd\captures\archive\cdb-surface-dump-20260515-105041\surface.png)
+castle overview surface (private `archive/cdb-surface-dump-20260515-105041/surface.png`)

@@ -1,5 +1,7 @@
 # Correct indexed GDI row stride — 2026-09-20
 
+> Historical report · [1080p release notes](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The diagnostic proxy passed its tightly packed native surface directly to
 `StretchDIBits`. Its own comment assumed every width was divisible by four.
 The launcher's 802 and 1366 pixel widths violate that assumption: uncompressed
