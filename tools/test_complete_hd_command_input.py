@@ -214,7 +214,7 @@ def test_release_lane_replays_raw_callback_and_accepts_disclosed_pulse(root):
 
 
 def test_complete_producer_execution_is_bound_and_passive_with_fake_apis(root):
-    from PIL import Image
+    from frame_image import Frame
     with producer_fixtures.planned(root) as (args, _, plan_path, approval_path, _):
         context = context_fixture(args.candidate)
         args.stage = evidence.STAGE
@@ -265,7 +265,7 @@ def test_complete_producer_execution_is_bound_and_passive_with_fake_apis(root):
                     assert identity["candidate_identity"] == context["identity"]
                     assert identity["input_method"] == "win32_sendinput_relative"
                     state["captures"].append(target)
-                    Image.new("RGB", tuple(identity["resolution"]), (7, 11, 13)).save(target)
+                    Frame.solid(tuple(identity["resolution"]), (7, 11, 13)).save(target)
                     sidecar = target.with_suffix(".json")
                     observer.write_json(sidecar, {"fixture_only": True})
                     return {**legacy.file_ref(target), "sidecar": legacy.file_ref(sidecar)}

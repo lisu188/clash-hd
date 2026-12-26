@@ -68,10 +68,15 @@ visible-runtime evidence.
 
 ## Environment-dependent coverage
 
-The synthetic manual-capture fixtures use pinned Pillow 12.3.0 to create and
-inspect in-memory images. The requirement file and CI install the same version;
-missing Pillow is an environment failure, not a reason to skip those tests.
-No screen capture API runs in the offline fixtures.
+Install [the pinned requirements](../../tools/requirements-framed-offline.txt)
+with Python 3.12. The fixtures use NumPy for unsigned samples and PyPNG for
+single-frame PNGs. Indexed comparisons preserve the palette and each index,
+including duplicate colors. Missing dependencies fail the tests.
+
+The offline fixtures mock the MSS capture boundary. Only approved visible
+sessions can capture a game client. The launcher UI job uses an isolated
+Linux display and synthetic settings. The player launcher uses none of
+these packages.
 
 The existing tests retain their own requirements. Cases that need the
 user-owned original executable, native resource data, or the Windows x86

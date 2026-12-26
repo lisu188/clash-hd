@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from PIL import Image, ImageDraw
+from frame_image import Frame
 
 import castle_ui_center_geometry as geometry
 
@@ -24,14 +24,15 @@ class CenteredNativeScreens(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.native_path = Path(scratch.name) / "native.png"
         self.frame_path = Path(scratch.name) / "canvas.png"
-        self.native = Image.new("RGB", (640, 480), (12, 27, 40))
-        ImageDraw.Draw(self.native).rectangle((31, 57, 300, 204), fill=(31, 95, 4))
+        self.native = Frame.solid((640, 480), (12, 27, 40))
+        self.native.pixels[57:205, 31:301] = (31, 95, 4)
         self.native.save(self.native_path)
 
     def frame(self, size, offset=(0, 0)):
-        screen = Image.new("RGB", size)
+        screen = Frame.solid(size)
         x, y = self.origins[size]
-        screen.paste(self.native, (x + offset[0], y + offset[1]))
+        x, y = x + offset[0], y + offset[1]
+        screen.pixels[y:y+480, x:x+640] = self.native.pixels
         return screen
 
     def compare(self, frame, selected=None):
@@ -51,7 +52,7 @@ class CenteredNativeScreens(unittest.TestCase):
     def test_sparse_corruption_in_each_margin_and_center_counts_pixels(self):
         screen = self.frame((3840, 2160))
         for pt in [(0, 0), (3839, 2159), (1599, 840), (2240, 1319), (1600, 840)]:
-            screen.putpixel(pt, (255, 255, 255))
+            screen.pixels[pt[1], pt[0]] = 255
         result = self.compare(screen)
         self.assertFalse(result["gate"]["passed"])
         self.assertEqual(result["center_pixel_mismatches"], 1)
@@ -63,32 +64,30 @@ class CenteredNativeScreens(unittest.TestCase):
         self.assertGreater(result["center_pixel_mismatches"], 0)
         self.assertEqual(result["margin_pixel_mismatches"]["right"], 480)
         screen = self.frame((3840, 2160))
-        screen.paste(self.native, (0, 0))
+        screen.pixels[:480, :640] = self.native.pixels
         result = self.compare(screen)
         self.assertFalse(result["gate"]["passed"])
         self.assertEqual(result["margin_pixel_mismatches"]["top"], 640 * 480)
 
     def test_flat_reference_and_unobserved_transparent_pixels_do_not_pass(self):
-        self.native = Image.new("RGB", (640, 480), "black")
+        self.native = Frame.solid((640, 480))
         self.native.save(self.native_path)
         result = self.compare(self.frame((800, 600)))
         self.assertFalse(result["gate"]["checks"]["native_reference_has_variation"])
         self.assertFalse(result["gate"]["passed"])
-        self.native.convert("RGBA").save(self.native_path, transparency=None)
-        screen = self.frame((800, 600)).convert("RGBA")
-        screen.putpixel((0, 0), (0, 0, 0, 0))
+        Frame.solid((640, 480), (0, 0, 0, 255)).save(self.native_path)
+        screen = Frame.solid((800, 600), (0, 0, 0, 255))
+        screen.pixels[0, 0] = 0
         with self.assertRaisesRegex(ValueError, "transparent"):
             self.compare(screen)
 
     def test_exact_palette_index_and_separate_rgb_surround(self):
         palette = [6, 5, 5, 6, 5, 5, 222, 30, 17] + [0] * (256 * 3 - 9)
-        native = Image.new("P", (640, 480), 2)
-        native.putpalette(palette)
-        native.putpixel((8, 8), 0)
+        native = Frame.solid((640, 480), 2, palette=palette)
+        native.pixels[8, 8] = 0
         native.save(self.native_path)
-        screen = Image.new("P", (1920, 1080), 0)
-        screen.putpalette(palette)
-        screen.paste(native, (640, 300))
+        screen = Frame.solid((1920, 1080), 0, palette=palette)
+        screen.pixels[300:780, 640:1280] = native.pixels
         report = self.compare(screen)
         self.assertTrue(report["gate"]["passed"])
         self.assertEqual(report["expected_margin_rgb"], [6, 5, 5])
@@ -97,21 +96,21 @@ class CenteredNativeScreens(unittest.TestCase):
         self.assertEqual(literal["pixel_comparison"], "decoded_rgb")
         self.assertEqual(sum(literal["margin_pixel_mismatches"].values()), 1920 * 1080 - 640 * 480)
         # Same RGB as the correct index at both points.
-        screen.putpixel((648, 308), 1)
-        screen.putpixel((1919, 1079), 1)
+        screen.pixels[308, 648] = 1
+        screen.pixels[1079, 1919] = 1
         actual = self.compare(screen)
         self.assertFalse(actual["gate"]["passed"])
         self.assertEqual(actual["center_pixel_mismatches"], 1)
         self.assertEqual(actual["margin_pixel_mismatches"]["bottom"], 1)
         palette[6] -= 1
-        screen.putpalette(palette)
+        screen = Frame(screen.pixels, palette)
         with self.assertRaisesRegex(ValueError, "palettes differ"):
             self.compare(screen)
 
     def test_extent_selected_separately_and_native_extent_required(self):
         with self.assertRaisesRegex(ValueError, "1920x1080"):
             self.compare(self.frame((800, 600)), (1920, 1080))
-        Image.new("RGB", (639, 480)).save(self.native_path)
+        Frame.solid((639, 480)).save(self.native_path)
         with self.assertRaisesRegex(ValueError, "640x480"):
             self.compare(self.frame((800, 600)))
         with self.assertRaisesRegex(ValueError, "unknown matrix"):

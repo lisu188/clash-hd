@@ -127,7 +127,8 @@ def windows_for(user, pid):
 
 
 def capture_window(hwnd, pid, creation, destination, method):
-    from PIL import Image
+    from frame_image import Frame
+    import numpy as np
     kernel, user, gdi = win32()
     handle = require(kernel.OpenProcess(0x1000 | 0x100000, False, pid), 'OpenProcess')
     dc = memory = bitmap = old = None
@@ -151,13 +152,14 @@ def capture_window(hwnd, pid, creation, destination, method):
         ok = user.PrintWindow(hwnd, memory, 0) if method == 'printwindow' else gdi.BitBlt(memory, 0, 0, width, height, dc, 0, 0, 0x00CC0020)
         require(ok, method)
         raw = C.string_at(bits, width * height * 4)
-        image = Image.frombytes('RGB', (width, height), raw, 'raw', 'BGRX')
+        image = Frame.bgrx((width, height), raw)
+        extrema = [(int(ch.min()), int(ch.max())) for ch in image.pixels.transpose(2, 0, 1)]
         if destination.exists():
             raise FileExistsError(destination)
         image.save(destination)
         return dict(path=destination.name, method=method, width=width, height=height, png_sha256=sha(destination),
-                    rgb_sha256=hashlib.sha256(image.tobytes()).hexdigest(), extrema=image.getextrema(),
-                    distinct_colors=len(image.getcolors(width * height) or []), game_rendering_accepted=False)
+                    rgb_sha256=hashlib.sha256(image.tobytes()).hexdigest(), extrema=extrema,
+                    distinct_colors=int(np.unique(image.pixels.reshape(-1, 3), axis=0).shape[0]), game_rendering_accepted=False)
     finally:
         if old and memory: gdi.SelectObject(memory, old)
         if bitmap: gdi.DeleteObject(bitmap)

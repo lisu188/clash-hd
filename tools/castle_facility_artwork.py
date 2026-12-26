@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import io
 import json
 import struct
 from itertools import groupby
 from pathlib import Path
 
-from PIL import Image, ImageChops
+import numpy as np
+
+from frame_image import crop, difference_bounds
 
 from hd_layout_asset_composition import Sprite, decode_sprite
 from modal_primary_surface_audit import MAXIMUM_SHA256, resource_member
@@ -102,6 +103,26 @@ def sprite_matches(raw: bytes, width: int, height: int, sprite: Sprite) -> list[
             matches.append(dict(origin=[x, y], size=[sprite.width, sprite.height], opaque_indices=opaque_indices))
 
 
+def background_indices(data: bytes) -> np.ndarray:
+    """Decode only the 640x480 single-plane, 8-bit PCX stored in verified castle archives."""
+    if (len(data) < 128 + 769 or data[-769] != 12
+            or struct.unpack_from("<4B4H", data) != (10, 5, 1, 8, 0, 0, 639, 479)
+            or struct.unpack_from("<BH", data, 65) != (1, 640)):
+        raise ValueError("unsupported source background format")
+    encoded = iter(memoryview(data)[128:-769])
+    result = bytearray()
+    for value in encoded:
+        count = 1
+        if value >= 192:
+            count, value = value & 63, next(encoded, None)
+        if not count or value is None or len(result) + count > 640 * 480:
+            raise ValueError("invalid PCX run")
+        result.extend(bytes([value]) * count)
+    if len(result) != 640 * 480:
+        raise ValueError("incomplete PCX background")
+    return np.frombuffer(result, np.uint8).reshape(480, 640)
+
+
 def audit(native: bytes, archive: bytes, facility: str, culture: str, *, original: bytes | None = None) -> dict:
     if facility not in BACKGROUNDS or culture not in ("CHR", "POG"):
         raise ValueError("unsupported castle facility or culture")
@@ -111,17 +132,12 @@ def audit(native: bytes, archive: bytes, facility: str, culture: str, *, origina
     directory = ("GFX", "CASTLE." + culture)
     pcx = resource_member(archive, (*directory, stem + ".GFX"))
     sprites = resource_member(archive, (*directory, stem + ".S32"))
-    with Image.open(io.BytesIO(pcx)) as image:
-        if image.mode != "P" or image.size != (640, 480):
-            raise ValueError("unsupported source background format")
-        background = Image.frombytes("L", image.size, image.tobytes())
-    difference = ImageChops.difference(Image.frombytes("L", (640, 480), native), background)
+    difference = np.frombuffer(native, np.uint8).reshape(480, 640) != background_indices(pcx)
     edges = {"top": (0, 0, 640, 1), "bottom": (0, 479, 640, 480),
              "left": (0, 0, 1, 480), "right": (639, 0, 640, 480)}
     differences = {}
     for name, box in edges.items():
-        edge = difference.crop(box)
-        differences[name] = edge.width * edge.height - edge.histogram()[0]
+        differences[name] = int(crop(difference, box).sum())
     offsets = struct.unpack_from("<1024I", sprites)
     count = next((i for i, offset in enumerate(offsets) if offset == 0), len(offsets))
     catalog = {index: decode_sprite(sprites, index) for index in range(count)}
@@ -131,8 +147,8 @@ def audit(native: bytes, archive: bytes, facility: str, culture: str, *, origina
             matches.append(dict(index=index, **placement))
     result = dict(facility=facility, culture=culture, source_background=stem + ".GFX",
         source_background_sha256=hashlib.sha256(pcx).hexdigest(), source_sprite_sha256=hashlib.sha256(sprites).hexdigest(),
-        source_background_indices=640 * 480, native_background_difference_indices=640 * 480 - difference.histogram()[0],
-        native_background_difference_rect_exclusive=difference.getbbox(), native_source_edge_mismatches=differences,
+        source_background_indices=640 * 480, native_background_difference_indices=int(difference.sum()),
+        native_background_difference_rect_exclusive=difference_bounds(difference), native_source_edge_mismatches=differences,
         native_sprite_matches=matches)
     if original is not None:
         result["descriptor_controls"] = control_pixels(native, 640, 480, (0, 0), button_descriptors(original, facility), catalog)

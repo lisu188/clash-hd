@@ -14,7 +14,7 @@ from pathlib import Path
 import struct
 
 import numpy as np
-from PIL import Image
+from frame_image import read_png
 
 
 def explored(save):
@@ -37,7 +37,7 @@ def audit(save, image, camera, pointer):
         raise ValueError('expected 1920x1080 and a bounded 29x16 camera')
     if not (32 <= px < 1674 and 16 <= py < 1000):
         raise ValueError('park the pointer on the map clear of the HUD')
-    visible = np.any(np.asarray(image.convert('RGB')) != 0, axis=2)
+    visible = np.any(image.rgb() != 0, axis=2)
     # A thin viewport line covers at most two of four samples on this route.
     mini = visible[23:223, 1681:1881].reshape(100, 2, 100, 2).sum((1, 3)) >= 3
     uncovered = visible.copy()
@@ -54,7 +54,7 @@ def audit_bare_map(save, image, camera):
     if image.size not in ((640, 480), (1920, 1080)):
         raise ValueError('expected a 640x480 or 1920x1080 map')
     known = explored(save)
-    visible = np.any(np.asarray(image.convert('RGB')) != 0, axis=2)
+    visible = np.any(image.rgb() != 0, axis=2)
     result, checked = _terrain(known, visible, visible, camera, minimap=False)
     result['scope'] = 'terrain only, without minimap or pointer'
     return result, checked
@@ -108,12 +108,12 @@ def main():
     mode.add_argument('--bare-map', action='store_true',
                       help='640x480 or 1920x1080 map without minimap or pointer')
     args = parser.parse_args()
-    with Image.open(args.frame) as image:
-        save = args.save.read_bytes()
-        if args.bare_map:
-            result, _ = audit_bare_map(save, image, args.camera)
-        else:
-            result, _ = audit(save, image, args.camera, args.pointer)
+    image = read_png(args.frame)
+    save = args.save.read_bytes()
+    if args.bare_map:
+        result, _ = audit_bare_map(save, image, args.camera)
+    else:
+        result, _ = audit(save, image, args.camera, args.pointer)
     print(json.dumps(result, indent=2))
     return 0 if result['passed'] else 1
 

@@ -4,7 +4,7 @@
 import struct
 import unittest
 
-from PIL import Image
+from frame_image import Frame, crop
 
 import completehd_fog_audit as fog
 
@@ -13,22 +13,22 @@ class FogTests(unittest.TestCase):
     def setUp(self):
         self.save = bytearray(586414)
         struct.pack_into('<2I', self.save, 16 + 0x222E0, 100, 100)
-        self.image = Image.new('RGB', (1920, 1080))
+        self.image = Frame.solid((1920, 1080))
         for x, y in ((17, 7), (17, 8), (99, 99)):
             self.save[16 + 0x22331 + x*13 + y//8] |= 1 << (y % 8)
             l, t = 1681 + x*2, 23 + y*2
-            self.image.paste('green', (l, t, l+2, t+2))
+            crop(self.image.pixels, (l, t, l+2, t+2))[:] = (0, 128, 0)
         self.save[16 + 0x22331 + 12] = 0xf0
-        self.image.paste('green', (32+7*64, 16+5*64, 32+8*64, 16+7*64))
-        self.image.paste('white', (1681, 23, 1881, 24))
-        self.image.paste('gold', (1696, 1000, 1888, 1064))
-        self.image.putpixel((400, 400), (1, 2, 3))
+        crop(self.image.pixels, (32+7*64, 16+5*64, 32+8*64, 16+7*64))[:] = (0, 128, 0)
+        crop(self.image.pixels, (1681, 23, 1881, 24))[:] = 255
+        crop(self.image.pixels, (1696, 1000, 1888, 1064))[:] = (255, 215, 0)
+        self.image.pixels[400, 400] = (1, 2, 3)
 
     def check_frame(self, camera=(10, 2), pointer=(400, 400)):
         return fog.audit(self.save, self.image, camera, pointer)
 
     def test_column_stride_bit_order_partial_byte_and_hud(self):
-        self.image.putpixel((32+6*64, 16+5*64), (5, 6, 7))
+        self.image.pixels[16+5*64, 32+6*64] = (5, 6, 7)
         result, checked = self.check_frame()
         self.assertTrue(result['passed'], result)
         self.assertEqual(result['explored'], 3)
@@ -38,7 +38,7 @@ class FogTests(unittest.TestCase):
 
     def test_clipped_terrain_and_shifted_camera_fail(self):
         self.assertFalse(self.check_frame(camera=(11, 2))[0]['passed'])
-        self.image.paste('black', (32+7*64, 16+5*64, 32+8*64, 16+6*64))
+        crop(self.image.pixels, (32+7*64, 16+5*64, 32+8*64, 16+6*64))[:] = 0
         result, _ = self.check_frame()
         self.assertFalse(result['passed'])
         self.assertEqual(result['missing'], [(17, 7)])
@@ -48,30 +48,30 @@ class FogTests(unittest.TestCase):
         self.assertFalse(result['passed'])
         self.assertEqual(result['leaks'], [(15, 8)])
         self.assertEqual(result['minimap_mismatches'], 0)
-        self.image.paste('green', (1681, 25, 1683, 27))
+        crop(self.image.pixels, (1681, 25, 1683, 27))[:] = (0, 128, 0)
         result, _ = self.check_frame()
         self.assertFalse(result['passed'])
         self.assertEqual(result['leaks'], [])
         self.assertEqual(result['minimap_mismatches'], 1)
 
     def test_bare_map_checks_the_entire_minimap_corner_and_pointer_area(self):
-        image = Image.new('RGB', (1920, 1080))
-        image.paste('gold', (1696, 1000, 1888, 1064))
+        image = Frame.solid((1920, 1080))
+        crop(image.pixels, (1696, 1000, 1888, 1064))[:] = (255, 215, 0)
         result, checked = fog.audit_bare_map(self.save, image, (36, 24))
         self.assertTrue(result['passed'], result)
         self.assertNotIn('minimap_mismatches', result)
         self.assertEqual(checked, set())
         self.assertEqual(result['dark_checked'], 29 * 16 - 3)
         for pixel in ((400, 400), (1887, 16)):
-            image.putpixel(pixel, (1, 0, 0))
+            image.pixels[pixel[1], pixel[0]] = (1, 0, 0)
         result, _ = fog.audit_bare_map(self.save, image, (36, 24))
         self.assertFalse(result['passed'])
         self.assertEqual(result['leaks'], [(64, 24), (41, 30)])
 
     def test_original_ai_banner_and_live_camera(self):
-        image = Image.new('RGB', (640, 480))
-        image.paste('gold', (416, 400, 608, 464))
-        image.paste('green', (32, 16, 96, 144))
+        image = Frame.solid((640, 480))
+        crop(image.pixels, (416, 400, 608, 464))[:] = (255, 215, 0)
+        crop(image.pixels, (32, 16, 96, 144))[:] = (0, 128, 0)
         result, checked = fog.audit_bare_map(self.save, image, (17, 7))
         self.assertTrue(result['passed'], result)
         self.assertEqual(checked, {(17, 7), (17, 8)})
@@ -81,7 +81,7 @@ class FogTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fog.audit_bare_map(self.save, image, camera)
         with self.assertRaises(ValueError):
-            fog.audit_bare_map(self.save, Image.new('RGB', (800, 600)), (0, 0))
+            fog.audit_bare_map(self.save, Frame.solid((800, 600)), (0, 0))
 
     def test_unsupported_save_camera_pointer_and_resolution_rejected(self):
         with self.assertRaises(ValueError):
@@ -91,7 +91,7 @@ class FogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.check_frame(pointer=(1700, 100))
         with self.assertRaises(ValueError):
-            fog.audit(self.save, Image.new('RGB', (640, 480)), (0, 0), (100, 100))
+            fog.audit(self.save, Frame.solid((640, 480)), (0, 0), (100, 100))
         struct.pack_into('<I', self.save, 16 + 0x222E0, 50)
         with self.assertRaises(ValueError):
             fog.explored(self.save)

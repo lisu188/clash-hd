@@ -4,7 +4,9 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from PIL import Image, ImageChops
+import numpy as np
+
+from frame_image import crop, difference_bounds
 
 from castle_facility_artwork import decode_sprite, resource_member
 from hd_layout_asset_composition import RESOURCE_SHA256
@@ -54,10 +56,9 @@ def map_cursor_background(primary, backing, size, origin, sprite):
 
 
 def measure(observed, expected):
-    difference = ImageChops.difference(observed, expected)
-    total = observed.width * observed.height
-    return dict(pixels=total, different_indices=total - difference.histogram()[0],
-                difference_rect=difference.getbbox())
+    difference = observed != expected
+    return dict(pixels=observed.size, different_indices=int(difference.sum()),
+                difference_rect=difference_bounds(difference))
 
 
 def compare(actual, width, height, before_cursor, after_cursor, mask, cursor_origin, destination_cursor_origin=None):
@@ -75,21 +76,21 @@ def compare(actual, width, height, before_cursor, after_cursor, mask, cursor_ori
         raise ValueError("cursor must have opaque samples within the original capture")
     if any(not (0 <= dest_x + x < width and 0 <= dest_y + y < height) for x, y in points):
         raise ValueError("destination cursor is outside the physical surface")
-    native = Image.frombytes("L", NATIVE, before_cursor)
-    after = Image.frombytes("L", NATIVE, after_cursor)
+    native = np.frombuffer(before_cursor, np.uint8).reshape(480, 640)
+    after = np.frombuffer(after_cursor, np.uint8).reshape(480, 640)
     restored = after.copy()
-    expected = Image.new("L", (width, height))
-    expected.paste(native, (dx, dy))
+    expected = np.zeros((height, width), dtype=np.uint8)
+    expected[dy:dy+480, dx:dx+640] = native
     for x, y in points:
-        pos = (cx + x, cy + y)
-        restored.putpixel(pos, native.getpixel(pos))
-        expected.putpixel((dest_x + x, dest_y + y), after.getpixel(pos))
+        pos = cy + y, cx + x
+        restored[pos] = native[pos]
+        expected[dest_y + y, dest_x + x] = after[pos]
     if restored.tobytes() != before_cursor:
         raise ValueError("original capture phases differ outside the known cursor")
-    observed = Image.frombytes("L", (width, height), actual)
+    observed = np.frombuffer(actual, np.uint8).reshape(height, width)
     center = (dx, dy, dx + 640, dy + 480)
-    cropped = observed.crop(center)
-    expected_center = expected.crop(center)
+    cropped = crop(observed, center)
+    expected_center = crop(expected, center)
     rectangles = {"top": (0, 0, width, dy), "bottom": (0, dy + 480, width, height),
                   "left": (0, dy, dx, dy + 480), "right": (dx + 640, dy, width, dy + 480)}
     edges = {"top": (0, 0, 640, 1), "bottom": (0, 479, 640, 480),
@@ -101,8 +102,8 @@ def compare(actual, width, height, before_cursor, after_cursor, mask, cursor_ori
                 original_before_vs_after=measure(native, after), whole=whole,
                 center_vs_original_before_cursor=measure(cropped, native),
                 center_with_observed_cursor=measure(cropped, expected_center),
-                edges_with_observed_cursor={name: measure(cropped.crop(box), expected_center.crop(box)) for name, box in edges.items()},
-                margins_with_observed_cursor={name: measure(observed.crop(box), expected.crop(box)) for name, box in rectangles.items()},
+                edges_with_observed_cursor={name: measure(crop(cropped, box), crop(expected_center, box)) for name, box in edges.items()},
+                margins_with_observed_cursor={name: measure(crop(observed, box), crop(expected, box)) for name, box in rectangles.items()},
                 passed=whole["different_indices"] == 0)
 
 

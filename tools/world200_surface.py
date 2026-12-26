@@ -1023,7 +1023,7 @@ def loaded_image(run, image, meta, ranges, log):
 
 
 def previews(run, views):
-    from PIL import Image
+    from frame_image import Frame
     from hd_layout_asset_composition import RESOURCE_SHA256, resource_member
 
     archive = plain(run / "DATA/minimum.res").read_bytes()
@@ -1042,11 +1042,10 @@ def previews(run, views):
             if not path.is_file() or path.stat().st_size != size[0] * size[1]:
                 continue
             raw = plain(path).read_bytes()
-            image = Image.frombytes("P", size, raw)
-            image.putpalette(palette)
+            image = Frame.indexed(size, raw, palette)
             png = run / (stem + ".png")
             with png.open("xb") as stream:
-                image.save(stream, format="PNG")
+                image.save(stream)
             captures[stem] = dict(indexed8_sha256=digest(raw), png_sha256=file_sha(png),
                                   colors=len(set(raw)), preview=str(png))
     return captures

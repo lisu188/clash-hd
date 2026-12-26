@@ -114,7 +114,7 @@ separate unfinished requirements for the full mod.
 For any of the nine matrix presets, compare the pixels of a retained
 physical mirror with its matching 640x480 native canvas. Supply both opaque PNGs
 from the same modal checkpoint and palette. The expected resolution comes from
-the selected recipe. With Pillow installed, for example, run
+the selected recipe. Install the [offline requirements](../../tools/requirements-framed-offline.txt), then run
 
 ```powershell
 python -B tools/castle_ui_center_geometry.py physical.png --resolution 1920x1080 --native-reference native.png --require-centered

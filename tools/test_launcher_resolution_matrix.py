@@ -71,21 +71,21 @@ class ResolutionMatrixTests(unittest.TestCase):
 
     def test_clipped_or_wrong_size_window_is_not_full_window_proof(self):
         import numpy as np
-        from PIL import Image
+        from frame_image import Frame
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);w,h=1920,1080;x,y=(w-640)//2,(h-480)//2
             pixels=np.zeros((h,w,3),dtype=np.uint8);pixels[y:y+480,x:x+640]=[123,21,199]
-            Image.fromarray(pixels).save(root/'primary.png')
+            Frame(pixels).save(root/'primary.png')
             snapshots=[dict(width=w,height=h,png='primary.png',raw_sha256='a'*64,nonzero_indices=100000)]*3
-            Image.fromarray(pixels).save(root/'window-01.png')
+            Frame(pixels).save(root/'window-01.png')
             good=tool.image_audit(root,'1920x1080',snapshots)
             self.assertTrue(good['requested_size']);self.assertTrue(good['window_primary_identical'])
             self.assertEqual(good['outer_nonblack_pixels_except_initial_cursor'],0)
-            clipped=pixels.copy();clipped[:,1024:]=0;Image.fromarray(clipped).save(root/'window-01.png')
+            clipped=pixels.copy();clipped[:,1024:]=0;Frame(clipped).save(root/'window-01.png')
             bad=tool.image_audit(root,'1920x1080',snapshots)
             self.assertFalse(bad['window_primary_identical'])
             self.assertEqual(bad['window_mismatches'],0 if x+640<=1024 else (x+640-1024)*480)
-            Image.fromarray(pixels[:,:1000]).save(root/'window-01.png')
+            Frame(pixels[:,:1000]).save(root/'window-01.png')
             self.assertFalse(tool.image_audit(root,'1920x1080',snapshots)['window_primary_identical'])
             self.assertFalse(tool.image_audit(root,'1920x1080',[])['requested_size'])
             changed=copy.deepcopy(snapshots);changed[-1]['width']=1280

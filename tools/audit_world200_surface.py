@@ -2,7 +2,6 @@
 """Read-only pixel audit of retained World200 indexed software surfaces."""
 
 import argparse
-import io
 import json
 from pathlib import Path
 import struct
@@ -158,7 +157,7 @@ def inspect_pixels(raw, sprites, borders):
 
 
 def _read_capture(run, stem, receipt, palette, size=surface.SIZE):
-    from PIL import Image
+    from frame_image import read_png
 
     png_file = surface.plain(run / (stem + ".png"))
     raw = surface.plain(run / (stem + ".indexed8")).read_bytes()
@@ -166,10 +165,8 @@ def _read_capture(run, stem, receipt, palette, size=surface.SIZE):
     surface.check(surface.digest(raw) == receipt["indexed8_sha256"]
                   and surface.digest(png) == receipt["png_sha256"] and Path(receipt["preview"]) == png_file
                   and len(raw) == size[0] * size[1], f"Changed {stem} capture")
-    with Image.open(io.BytesIO(png)) as preview:
-        surface.check(preview.format == "PNG" and preview.mode == "P" and preview.size == size
-                      and preview.tobytes() == raw and bytes(preview.getpalette()) == palette
-                      and "transparency" not in preview.info, f"Unbound {stem} preview")
+    preview = read_png(png, expected=size, no_transparency=True)
+    surface.check(preview.palette == palette and preview.tobytes() == raw, f"Unbound {stem} preview")
     return raw
 
 

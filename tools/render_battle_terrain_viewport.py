@@ -233,14 +233,13 @@ def main():
     original, arena, member, palette = load_inputs(args.game_dir, args.arena, args.theme)
     pixels, report = render(original, arena, member, args.width, args.height, args.scroll_x)
     if args.png:
-        from PIL import Image
+        from frame_image import Frame
         output = args.png.resolve()
         require(output.suffix.lower() == ".png" and not any(output.is_relative_to(root) for root in
                 (ROOT, args.game_dir.resolve())), "use a dedicated external PNG path")
-        img = Image.frombytes("P", (args.width, args.height), pixels)
-        img.putpalette(palette)
+        img = Frame.indexed((args.width, args.height), pixels, palette)
         with output.open("xb") as stream:
-            img.save(stream, format="PNG")
+            img.save(stream)
     print(json.dumps(dict(stage="battle-terrain-viewport-validation", arena=args.arena.upper(), theme=args.theme,
                           preview_palette="GFX/MAP.PAL", attached_runtime_palette_verified=False,
                           arena_sha256=sha(arena), member_sha256=sha(member), **report), indent=2))
