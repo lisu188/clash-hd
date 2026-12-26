@@ -1,0 +1,125 @@
+name: Build Windows ZIP
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Standalone Windows launcher and player ZIP
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the Python distribution and install hash-pinned build tools
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'clashhd-builder'
+          $disk = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($root))
+          if ($disk.AvailableFreeSpace - 1GB -le $disk.TotalSize / 10) { throw 'Insufficient build space.' }
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $zip = Join-Path $root 'python.zip'
+          $runtime = Join-Path $root 'python'
+          $environment = Join-Path $root 'env'
+          $python = Join-Path $runtime 'python.exe'
+          $tool = Join-Path $environment 'Scripts\python.exe'
+          Invoke-WebRequest -Uri 'https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.zip' -OutFile $zip -MaximumRetryCount 3
+          if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne '3cc72b5a42e613a1927f9fcf8c595760164fb488ec86db37bda4d6c6f0e75d6e') { throw 'Unexpected Python distribution.' }
+          [IO.Compression.ZipFile]::ExtractToDirectory($zip, $runtime)
+          if ((Get-FileHash -LiteralPath $python -Algorithm SHA256).Hash -ne 'fc50e7da042c5afdf66de615ddeb8aeea12bbfe098edd81b82340dbd9d8d0da6') { throw 'Unexpected Python executable.' }
+          & $python -I -B -m venv --without-pip $environment
+          if ($LASTEXITCODE) { throw 'Cannot create packaging environment.' }
+          & $python -I -B -m pip --python $tool --disable-pip-version-check install --only-binary=:all: --require-hashes --no-compile -r tools/requirements-launcher-build.txt
+          if ($LASTEXITCODE) { throw 'Cannot install pinned wheels.' }
+          & $tool -I -B tools/test_pack_player_windows.py -v
+          if ($LASTEXITCODE) { throw 'Player archive tests failed.' }
+          "CLASHHD_PYTHON=$tool" >> $env:GITHUB_ENV
+          "PYINSTALLER_CONFIG_DIR=$root\pyinstaller-cache" >> $env:GITHUB_ENV
+      - name: Build the launcher outside the checkout
+        run: |
+          $build = Join-Path $env:RUNNER_TEMP 'clashhd-build'
+          & .\scripts\launcher\build_launcher_exe.ps1 -Python $env:CLASHHD_PYTHON -OutputDir $build -Execute
+          if ($LASTEXITCODE) { throw 'Launcher build failed.' }
+      - name: Test the standalone launcher with no Python on PATH
+        shell: pwsh
+        run: |
+          $taskExe = Get-ChildItem -LiteralPath (Join-Path $env:RUNNER_TEMP 'clashhd-build') -Filter ClashHDLauncher.exe -Recurse -File
+          if (@($taskExe).Count -ne 1) { throw 'Expected one built launcher.' }
+          $taskClean = Join-Path $env:RUNNER_TEMP 'clash-hd-clean-launcher'
+          New-Item -ItemType Directory -Path $taskClean | Out-Null
+          $taskTarget = Join-Path $taskClean 'ClashHDLauncher.exe'
+          Copy-Item -LiteralPath $taskExe.FullName -Destination $taskTarget
+          $taskReport = Join-Path $taskClean 'package-selftest.json'
+          $before = (Get-FileHash -LiteralPath $taskTarget -Algorithm SHA256).Hash
+          $taskSavedPath = $env:PATH
+          $taskSavedPythonPath = $env:PYTHONPATH
+          $taskSavedPythonHome = $env:PYTHONHOME
+          try {
+            $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+            $env:PYTHONPATH = $null
+            $env:PYTHONHOME = $null
+            $taskProcess = Start-Process -FilePath $taskTarget -ArgumentList @('--package-selftest', ('"{0}"' -f $taskReport)) -WorkingDirectory $taskClean -WindowStyle Hidden -Wait -PassThru
+            if ($taskProcess.ExitCode -ne 0) { throw 'Clean launcher self-test failed.' }
+            $gui = Start-Process -FilePath $taskTarget -ArgumentList '--gui-selftest' -WorkingDirectory $taskClean -WindowStyle Hidden -Wait -PassThru
+            if ($gui.ExitCode -ne 0) { throw 'Packaged GUI self-test failed.' }
+          } finally {
+            $env:PATH = $taskSavedPath
+            $env:PYTHONPATH = $taskSavedPythonPath
+            $env:PYTHONHOME = $taskSavedPythonHome
+          }
+          $taskResult = Get-Content -LiteralPath $taskReport -Raw | ConvertFrom-Json
+          if ($taskResult.passed -ne $true -or @($taskResult.cells).Count -ne 32 -or
+              $taskResult.standalone_executable -ne $true -or $taskResult.bundled_sources_verified -ne $true -or
+              $taskResult.default_resolution -ne '1920x1080' -or @($taskResult.automatic_recipes).Count -ne 10 -or
+              @($taskResult.native_800x600).Count -ne 4 -or @($taskResult.native_800x600 | Where-Object { !$_.passed }).Count -ne 0 -or
+              @($taskResult.experimental_repair_cells).Count -ne 32 -or @($taskResult.latest_repair_cells).Count -ne 32 -or
+              $taskResult.experimental_battle.passed -ne $true -or $taskResult.experimental_framed_battle.passed -ne $true -or
+              $taskResult.experimental_framed_battle_1080.passed -ne $true -or
+              $taskResult.experimental_completehd_battle_1080.passed -ne $true -or
+              $taskResult.previous_completehd_battle_1080.passed -ne $true -or
+              $taskResult.previous_completehd_facilities_battle_1080.passed -ne $true -or
+              $taskResult.previous_completehd_mouse_battle_1080.passed -ne $true -or
+              $taskResult.previous_completehd_castle_panel_battle_1080.passed -ne $true -or
+              $taskResult.previous_completehd_load_rows_battle_1080.passed -ne $true -or
+              $taskResult.game_runtime_executed -ne $false) { throw 'Incomplete standalone launcher proof.' }
+          "CLASHHD_TESTED_SHA=$before" >> $env:GITHUB_ENV
+      - name: Verify the embedded files and package exactly the tested executable
+        run: |
+          $clean = Join-Path $env:RUNNER_TEMP 'clash-hd-clean-launcher'
+          $exe = Join-Path $clean 'ClashHDLauncher.exe'
+          $zip = Join-Path $env:RUNNER_TEMP 'ClashHD-Windows-x64.zip'
+          $result = & $env:CLASHHD_PYTHON -I -B tools/pack_player_windows.py $exe $zip --sha256 $env:CLASHHD_TESTED_SHA
+          if ($LASTEXITCODE) { throw 'Windows ZIP audit failed.' }
+          $record = $result | ConvertFrom-Json
+          if ($record.commit -ne $env:GITHUB_SHA -or $record.launcher_sha256 -ne $env:CLASHHD_TESTED_SHA -or
+              $record.zip_sha256 -ne (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash) { throw 'Archive identity mismatch.' }
+          $result | Set-Content -LiteralPath (Join-Path $clean 'package.json') -Encoding utf8
+          "### Clash95 HD $($record.version) for Windows x64" >> $env:GITHUB_STEP_SUMMARY
+          "Download **ClashHD-Windows-x64.zip** under Artifacts. Extract it and open **ClashHDLauncher.exe**." >> $env:GITHUB_STEP_SUMMARY
+          "Requires the original Windows game from GOG. This build did not run the game." >> $env:GITHUB_STEP_SUMMARY
+          "" >> $env:GITHUB_STEP_SUMMARY
+          "SHA-256 of the ZIP is $($record.zip_sha256)" >> $env:GITHUB_STEP_SUMMARY
+      - name: Upload the player ZIP directly
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: ${{ runner.temp }}/ClashHD-Windows-x64.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - name: Keep verification records separate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: launcher-verification
+          path: |
+            ${{ runner.temp }}/clash-hd-clean-launcher/package-selftest.json
+            ${{ runner.temp }}/clash-hd-clean-launcher/package.json
+          retention-days: 7
+          if-no-files-found: error

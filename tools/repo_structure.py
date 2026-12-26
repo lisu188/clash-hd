@@ -260,6 +260,16 @@ def build_output(root: Path = ROOT, include_counts: bool = False) -> str:
 
 
 def is_allowed_root_file(path: Path) -> bool:
+    if path.name == ".git" and path.is_file() and not path.is_symlink():
+        # Linked worktrees keep a Git pointer file where a clone has a directory.
+        # Let Git verify its target instead of accepting arbitrary hidden files.
+        try:
+            return subprocess.run(
+                ["git", "rev-parse", "--resolve-git-dir", ".git"], cwd=path.parent,
+                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+            ).returncode == 0
+        except OSError:
+            return False
     if path.name in APPROVED_ROOT_FILES:
         return True
     lower = path.name.lower()

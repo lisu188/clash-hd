@@ -74,6 +74,15 @@ def main() -> int:
     assert "tools/" in counted and " files)" in counted, counted
 
     with tempfile.TemporaryDirectory() as tmp:
+        separate = Path(tmp) / "linked"
+        subprocess.run(["git", "init", "--quiet", "--separate-git-dir", str(Path(tmp) / "metadata"),
+                        str(separate)], check=True)
+        assert (separate / ".git").is_file()
+        assert repo_structure.check_root_contents(separate).passed
+        broken_tree = Path(tmp) / "broken"
+        write(broken_tree / ".git", "gitdir: missing-directory\n")
+        assert not repo_structure.check_root_contents(broken_tree).passed
+
         fixture = Path(tmp) / "fixture"
         fixture.mkdir()
         make_minimal_repo(fixture)
