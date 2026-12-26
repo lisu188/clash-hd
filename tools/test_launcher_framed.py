@@ -93,6 +93,23 @@ class FramedLauncherTests(unittest.TestCase):
         self.assertFalse(result["manual_input_proof"])
         self.assertFalse(result["promotion_ready"])
 
+    def test_custom_controls_cannot_be_substituted_by_editing_the_local_manifest(self):
+        plan = framed.plan_candidate(resolution="1918x1078", clash_dir=self.game,
+                                     candidates_root=self.root / "candidates")
+        self.metadata.update(stage=framed.CUSTOM_STAGE, resolution=plan.resolution, edits=[])
+        del self.metadata["generated_at"]
+        result = framed.ensure_candidate(plan)
+        framed.deploy_runtime_files(plan, result)
+        framed.verify_launch(plan)
+        modified = b"substituted synthetic build"
+        plan.candidate_exe.write_bytes(modified)
+        record = core.read_candidate_manifest(plan)
+        record["output_sha256"] = core.sha256_bytes(modified)
+        record["artifact_sha256"][plan.candidate_exe.name] = record["output_sha256"]
+        plan.manifest_path.write_text(json.dumps(record), encoding="utf-8")
+        with self.assertRaisesRegex(core.LauncherError, "fresh build"):
+            framed.verify_launch(plan)
+
     def test_builder_is_called_with_explicit_minimap_correction(self):
         builder = SimpleNamespace(build_candidate=Mock(return_value=(b"", {}, "")))
         with patch.object(framed.importlib, "import_module", return_value=builder):

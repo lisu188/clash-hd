@@ -12,7 +12,7 @@ from typing import Any
 
 from src.display_plan import (DEFAULT_BOUNDS, RECIPE_REVISION, HD_MULTIRES_REVISION,
     HD_MULTIRES_RESOLUTIONS, DisplayPlan, DisplayPlanError, battle_stage, latest_repair_stage, multires_stage,
-    parse_dimensions, resolve_display_plan)
+    is_custom_size, parse_dimensions, resolve_display_plan)
 
 
 MANIFEST_PATH = Path(__file__).resolve().parent / "resolutions.json"
@@ -309,6 +309,8 @@ def resolve_plan(*, renderer: str = "classic", resolution: str = "800x600", stag
     successor = config.get("multires_recipe")
     if stage is None and successor and resolution in successor["resolutions"]:
         selected_stage = successor["stage"]
+    elif stage is None and renderer == "framed" and is_custom_size(resolution):
+        selected_stage = None  # The display planner selects the custom validation recipe.
     elif stage is None and renderer == "classic" and config.get("wide_menu_recipe"):
         if parse_dimensions(resolution, _bounds(manifest))[0] >= config["wide_menu_recipe"]["minimum_width"]:
             selected_stage = config["wide_menu_recipe"]["stage"]

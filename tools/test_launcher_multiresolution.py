@@ -155,6 +155,9 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 self.assertFalse(presets.validate_custom_resolution(width, height, self.manifest))
                 plan = presets.resolve_plan(renderer="framed", resolution=key, manifest=self.manifest)
                 self.assertEqual(plan, resolve_display_plan(renderer="framed", resolution=key))
+                self.assertEqual(plan.stage, self.framed.CUSTOM_STAGE)
+                self.assertEqual(plan.recipe_revision, self.framed.framed_custom.REVISION)
+                self.assertTrue(plan.minimap_viewport)
                 self.assertEqual(plan.native_offset, ((width - 640) // 2, (height - 480) // 2))
                 self.assertEqual(plan.terrain, (32, 16, width - 33, height - 17))
                 for axis, pixels in enumerate((width - 64, height - 32)):
@@ -184,6 +187,26 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 with self.assertRaisesRegex(DisplayPlanError, "world tiles"):
                     plan.world_view(1, 1).require_world_rendering()
         self.assertEqual(tails, [set(range(0, 64, 2))] * 2)
+
+    def test_custom_builds_and_frozen_framed_outputs_cannot_collide(self):
+        kwargs = dict(resolution="1918x1078", clash_dir=self.root / "game",
+                      candidates_root=self.root / "builds", manifest=self.manifest)
+        custom = self.framed.plan_candidate(**kwargs)
+        legacy = self.framed.plan_candidate(stage=self.framed.STAGE, **kwargs)
+        self.assertEqual(custom.stage, self.framed.CUSTOM_STAGE)
+        self.assertEqual(legacy.stage, self.framed.STAGE)
+        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-castle/1918x1078")
+        self.assertNotEqual(custom.candidate_dir, legacy.candidate_dir)
+        self.assertEqual(self.core.display_for_plan(custom).stage, custom.stage)
+        with self.assertRaises(self.core.LauncherError):
+            self.framed._assert_plan(replace(legacy, stage=custom.stage))
+        for key in ("800x600", "802x602", "1280x720", "1920x1080"):
+            with self.subTest(key=key), self.assertRaises(DisplayPlanError):
+                resolve_display_plan(renderer="framed", resolution=key, stage=custom.stage)
+        with self.assertRaises(DisplayPlanError):
+            resolve_display_plan(renderer="framed", resolution=custom.resolution,
+                                 stage=custom.stage, minimap_viewport=False)
+        self.assertFalse((self.root / "builds").exists())
 
     def test_profile_plans_use_independent_geometry_and_preserve_paths(self):
         kwargs = dict(resolution="1366x768", clash_dir=self.root / "game", candidates_root=self.root / "candidates")
