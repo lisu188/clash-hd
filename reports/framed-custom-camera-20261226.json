@@ -1,9 +1,9 @@
 {
   "date": "2026-12-26",
   "issue": 43,
-  "recipe": "framed_custom_relative_loadrows_focus_cursor_v2",
-  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-validation",
-  "patch_source_sha256": "93e9d3aae1dea290b4684542f5ae80d59ad6959249b2e7b047418f23858aea6b",
+  "recipe": "framed_custom_relative_loadrows_focus_cursor_castle_v3",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-validation",
+  "patch_source_sha256": "31e20e0c2efd444949e1eab45f40a333cc766db545e1c12eadf0aea7eef71f73",
   "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
   "byte_checks": {
     "sizes": [
@@ -49,13 +49,15 @@
       "900x1182",
       "2050x1082"
     ],
-    "ordered_results_sha256": "18dad7d824ca71f8d790d843dd94a457e535f4e305b32a2f0ba5cf8c3ec8750c",
+    "ordered_results_sha256": "15f8c6a09eac346c5277ce039c84b3cf786825a34cd28c5fef8f8549c8c1dd8c",
     "ordered_results_format": "Python json.dumps of a list of [size, SHA-256, [partial width, partial height]] in the listed order, encoded as UTF-8.",
-    "replayed_records_per_size": 215,
-    "checked_hooks_per_size": 23,
+    "replayed_records_per_size": 233,
+    "checked_hooks_per_size": 29,
     "partial_remainders_per_axis": 32,
     "all_candidates_distinct": true,
-    "original_unchanged": true
+    "original_unchanged": true,
+    "restored_unit_records": 40,
+    "restored_menu_bytes": 130
   },
   "method": "Hidden Windows desktop, isolated save, virtual relative DirectInput, non-presenting DirectDraw, indexed software-surface captures. Audio disabled. No foreground or OS input.",
   "input_shim_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
@@ -91,13 +93,15 @@
     "leaked_terrain_samples": 0,
     "camera": "Load, center the minimap, visit the four corners, restore the original view and close.",
     "cleanup_verified": true,
-    "installed_saves_unchanged": true
+    "installed_saves_unchanged": true,
+    "active_castle_adapters_executed_in_emulation": 6,
+    "emulated_load_addresses": 2
   },
   "runs": [
     {
       "resolution": "1918x1078",
-      "candidate_sha256": "fac5130cc121bd45cbf43735571a40775371acc9504ba400f3b6eb1a1b6eb0e4",
-      "local_session_sha256": "44b503986ee54497417e34d57954687857d1696315e88a5bb38e21de4b99a655",
+      "candidate_sha256": "1d78443bc47a9d00e40532fb41a4382323f844ff5920051bce0d2635fb00c6b8",
+      "local_session_sha256": "b3022532c7643adf411db64a933500fbf6ae24e6b8240e77034585f3b4394f00",
       "full_tiles": [
         28,
         16
@@ -116,12 +120,12 @@
       ],
       "terrain_samples_explored": 112,
       "terrain_samples_dark": 2851,
-      "driver_sha256": "07f5f972a26445c532188fef3b239f6042d6d89631dda8d74f3ee81aa652221f"
+      "driver_sha256": "8d2a51cb8e72e438f25102753c085ce1572a2bd0f0eff54a29fdf5ba758436e3"
     },
     {
       "resolution": "1370x770",
-      "candidate_sha256": "d414ae922ddc736228b4d36267ce19cbd7ea18b6b2e0e44e9ef071c54e86fa04",
-      "local_session_sha256": "9a04c05c77e5d4c7ccb263354dfbd25f640ada9fe9b776b67c00a1f672d9bff4",
+      "candidate_sha256": "21b79739b176b4af010a984c6a2b1f869314372acdcce9b636e0f1a9f47ceaf9",
+      "local_session_sha256": "4ff32e4470cd2da11b9f8816af8870dd1eeb765d780fc40d278f1512dcfcea0d",
       "full_tiles": [
         20,
         11
@@ -140,12 +144,12 @@
       ],
       "terrain_samples_explored": 112,
       "terrain_samples_dark": 1255,
-      "driver_sha256": "8db426a8203b15ca89eb9d376ada4f649c1ec4dd2d93068c907db9e8def55dd2"
+      "driver_sha256": "752e724f3f7fc71d00119d3b6c905d5310033973115edd2ef0b10b870ddf0381"
     },
     {
       "resolution": "900x1182",
-      "candidate_sha256": "937a4669d21e3d8b66e2f4d210f599d5553cadf314cd272e51fe1afc7e7d3951",
-      "local_session_sha256": "dae9cb01fce3d15baf8fc8fcac7d39f4f004254116c7b7e95b130e20f3e277b6",
+      "candidate_sha256": "eeaf926d03a3b6743afac7c2c1063ae660995b484560f354773c23199ab27427",
+      "local_session_sha256": "c7ddd9d8744b71aeb46ebe1deb5523cd9ff1344a79d77d572d1dc89e6d73a58d",
       "full_tiles": [
         13,
         17
@@ -164,12 +168,12 @@
       ],
       "terrain_samples_explored": 112,
       "terrain_samples_dark": 1234,
-      "driver_sha256": "5b5bdfc22a11434e69d4514e8f8c3c6aa141048534fd500dcac6003b099d4172"
+      "driver_sha256": "73b7bb3c1a3fb93c838e11ccb9c14b9cd8183f08ad4c0ddd139492b3eff2f5a8"
     },
     {
       "resolution": "2050x1082",
-      "candidate_sha256": "480dd3055c0794b0a3afd79250e32682e91ccdcd5b24e9cb7647af5cc5215886",
-      "local_session_sha256": "addc716c1ae3b6032d8de2055749186e009c6046cc755579435ac952edc37d9a",
+      "candidate_sha256": "c8a68679c46bf44f2abfc7d05b10d7240f1090e315dfc98f75fcef3b156b2890",
+      "local_session_sha256": "0602514592257651e481bb11a1a6f8fe364af6f0957ada70f7bacbb2128743e8",
       "full_tiles": [
         31,
         16
@@ -188,12 +192,12 @@
       ],
       "terrain_samples_explored": 112,
       "terrain_samples_dark": 3159,
-      "driver_sha256": "b75e331ae5c647cbc7a7c9f3a609286b66a49d40db0228f445d7ac01495e2d35"
+      "driver_sha256": "04917196846164f833ae31ef5b6b04f851b7b210c4578f73c95e5b6df50e2139"
     },
     {
       "resolution": "800x2160",
-      "candidate_sha256": "866f196dc9c55143eb72bb16891eeff98d8822cd40e86ee8a93a6914254b456e",
-      "local_session_sha256": "351e4b58a8b89128d366be7f35b0c90afdb26c3d145239c7cbce413e1c2db7fe",
+      "candidate_sha256": "6e9ddb63ae4c730e3c4a6a82a505d1b74479c4a065a93a9f01d7e1f346e5cc92",
+      "local_session_sha256": "0e5191c0a42d9bd09e88a6ecd59fd36cb21a5c864565d19cd6a54a30cbc3a981",
       "full_tiles": [
         11,
         33
@@ -212,12 +216,12 @@
       ],
       "terrain_samples_explored": 112,
       "terrain_samples_dark": 2251,
-      "driver_sha256": "df3430acfa701c7c85226a873f9a1c0cb2c003cebc26c352d231d74c61d082a8"
+      "driver_sha256": "006a298974a4761a6b0b6c5dd1683591c924411d07df26b50de6bfb0e09f76ad"
     },
     {
       "resolution": "802x604",
-      "candidate_sha256": "548cdb82aee66306675a72f2f58e12d106a796564f70c3b3ff0b2193fc9de18f",
-      "local_session_sha256": "9d54b8a385c5cb1e8f8b681840d3ec24ac9340e461409d5b134a0aa52d0c507e",
+      "candidate_sha256": "cf5521386213e464d1e80d3cce1b7decf8154e4833df6eeffc428d86deab1c9d",
+      "local_session_sha256": "f9c5e7df8586f5ef106ffad0f79fbaf6e43064a3244f6ec28a9214132b211d2c",
       "full_tiles": [
         11,
         8
@@ -236,12 +240,12 @@
       ],
       "terrain_samples_explored": 96,
       "terrain_samples_dark": 381,
-      "driver_sha256": "f7e9e66c755e930f38acbd54108aa9e83d9a5b33cdc2df2f69fbcc703adadc1e"
+      "driver_sha256": "4cc4a7f6cf3bdd19803dfb79e44f49ce328ec89dab10b4fd7b0beb260d4980a0"
     },
     {
       "resolution": "3840x600",
-      "candidate_sha256": "40cfa273c94061fca3c12a0c1e97780a48bd57b4f1ff0a30475b4fb890d87f72",
-      "local_session_sha256": "847346b4ac7a2a8292a160390b81ae6926f87e00e053f92456437b5f4c2a506a",
+      "candidate_sha256": "07e18d2ed77f02e9c21a9804d58f2901d591f6c597118186fa95547d489b4415",
+      "local_session_sha256": "06f24a8cd7123bfa9fcfb8349fbb6dcd31f8246ad587dde890bda7f2d8ee158f",
       "full_tiles": [
         59,
         8
@@ -260,12 +264,12 @@
       ],
       "terrain_samples_explored": 112,
       "terrain_samples_dark": 3011,
-      "driver_sha256": "df07a0898345decc45ca9a2ee0b953728d794ce8ba87b5f18616eb86ae7f1265"
+      "driver_sha256": "b850e663d02bdc4516091011638df1ff970a4ac92bab909b64c42d3d07ce7ffc"
     },
     {
       "resolution": "3838x2158",
-      "candidate_sha256": "fcdcc61efe19c89310153260788a04ad666c5a374dc8ca2075bcf70188595d17",
-      "local_session_sha256": "836dc48cac248e923785b000c0d9365e0cac524e96ea51be34e14103a166c11a",
+      "candidate_sha256": "8301dd0707b8d97a7efdec4dfa11d1b6acd337db83bd82200ce8c4a1cd5d448e",
+      "local_session_sha256": "584aaf82f42d69cd890c22c74aa7390068fd09e5c23de75d4353e47c4ed1637f",
       "full_tiles": [
         58,
         33
@@ -284,15 +288,24 @@
       ],
       "terrain_samples_explored": 144,
       "terrain_samples_dark": 13063,
-      "driver_sha256": "6d75a407503ec758515dca1e250a6c8bd391ecd38da42f6b80b6afbf8ca98e4e"
+      "driver_sha256": "c54724aacf970bf0664bebcf37950ea384bb609e4727ca50802f4dd7b8db2a4b"
     }
   ],
   "scope": [
-    "Counts cover the eight completed runs only. An earlier 900x1182 attempt stopped on the disk guard. An earlier 800x2160 read found an empty surface descriptor. Both were repeated with the same candidates. The interrupted attempts remain private.",
+    "The eight completed runs use the castle repair. Each private session verified both restored tables before game initialization. The separate CPU checks use controlled call returns and synthetic data.",
     "The frame check excludes changing footer text. Terrain samples exclude the feathered fog boundary. The minimap comparison accounts for the camera outline separately.",
     "The test covers startup Load and the adventure map. It does not cover smaller worlds, castle or battle interaction, endurance, the installed display wrapper or physical input."
   ],
   "physical_input_verified": false,
   "installed_wrapper_verified": false,
-  "stable_promotion": false
+  "stable_promotion": false,
+  "castle_source_sha256": "b298f4cc82c4f4815d193729ac4b51653de256313eb6be8aa5f586a45b249e24",
+  "castle_followup": {
+    "resolution": "1918x1078",
+    "candidate_sha256": "1d78443bc47a9d00e40532fb41a4382323f844ff5920051bce0d2635fb00c6b8",
+    "driver_sha256": "00c8380e9f230b4af80ae6df2956661d19ba524c70e0299d7de9562f2e9f01e7",
+    "local_session_sha256": "2e27d1343557fb239428d3ab27d3777790c2dfca3e9d247ec275b12c9f032d45",
+    "passed": false,
+    "details": "Opening the castle left stale map pixels and split the castle art across the screen. The Barracks Back control failed at the centered position. Keep the custom layout experimental."
+  }
 }

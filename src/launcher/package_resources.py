@@ -160,6 +160,7 @@ SOURCE_FILES = (
     "src/patcher/framed_bounded_paint.py",
     "src/patcher/framed_camera.py",
     "src/patcher/framed_custom.py",
+    "src/patcher/castle_tables.py",
     "src/patcher/framed_full_paint.py",
     "src/patcher/framed_input.py",
     "src/patcher/framed_minimap.py",

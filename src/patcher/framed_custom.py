@@ -7,6 +7,7 @@ import struct
 
 from src.display_plan import parse_dimensions
 from .framed_viewport import FramedViewport
+from . import castle_tables
 from . import native_present_bounds as native
 from . import pe_extension as pe
 
@@ -14,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "src/patcher/framed_custom.py"
 NATIVE = "src/patcher/native_present_bounds.py"
 NATIVE_SHA256 = "dd9e2802c5a705512f741c6f3afe9ddcf217fed4f1c2ed228ffbf680a142061d"
-SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-validation"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_v2"
+SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-validation"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_v3"
 GROUP = "framed-relative-mouse-and-centered-load"
 MOUSE, PADDING = 0x460A61, 0x4E9810
 RESTORE, CURSOR = 0x4024E0, 0x460BB0
@@ -23,7 +24,8 @@ RESTORE, CURSOR = 0x4024E0, 0x460BB0
 
 def extra_sources():
     pe._identity((ROOT / NATIVE).read_bytes(), NATIVE_SHA256, "native map presentation guard")
-    return {**native.PINNED, NATIVE: NATIVE_SHA256, SOURCE: pe._sha(Path(__file__).read_bytes())}
+    return {**native.PINNED, NATIVE: NATIVE_SHA256, SOURCE: pe._sha(Path(__file__).read_bytes()),
+            castle_tables.SOURCE: pe._sha(Path(castle_tables.__file__).read_bytes())}
 
 
 # Same calling convention as the pinned CompleteHD startup list. This version
@@ -333,8 +335,13 @@ def build_candidate(original: bytes, resolution: str):
         pe._require(output[edit.offset:edit.offset + len(edit.old)] == edit.old, "overlapping custom edits")
         output[edit.offset:edit.offset + len(edit.new)] = edit.new
     output = bytes(output)
-    hooks = base["hooks"] + bounds["hooks"]
-    probe = _probe(output, hooks, changes, stage, resolution)
+    output, lifted, castle = castle_tables._install(
+        original, output, layout.width, layout.height, pe._sha(output))
+    count = len(castle_tables.SITES)
+    hooks = base["hooks"] + bounds["hooks"] + [entry.metadata() for entry in lifted[:count]]
+    # The RX section and headers are already checked by the probe. Also verify the
+    # restored data at the former adapter positions, outside executable memory.
+    probe = _probe(output, hooks, changes + lifted[count:2 * count], stage, resolution)
     closure = {**inherited, **sources}
     for path, digest in closure.items():
         pe._identity((ROOT / path).read_bytes(), digest, path)
@@ -342,7 +349,9 @@ def build_candidate(original: bytes, resolution: str):
     edits = [dict(e, stage=base["stage"], group="framed") for e in base["edits"]]
     edits += [dict(e, stage=bounds["stage"], group="bounded-map-and-centered-camera") for e in bounds["edits"]]
     edits += [dict(e.metadata(), stage=stage, group=GROUP) for e in changes]
+    edits += [dict(e.metadata(), stage=stage, group=castle_tables.REVISION) for e in lifted]
     metadata = dict(schema=REVISION, stage=stage, resolution=resolution, original_sha256=pe.ORIGINAL_SHA256,
+                    castle_tables=castle,
                     source_sha256=closure, output_sha256=pe._sha(output), probe_sha256=pe._sha(probe.encode()),
                     parent_sha256=pe._sha(image), framed_sha256=base["output_sha256"],
                     selected_patches=base["selected_patches"], edits=edits, hooks=hooks,

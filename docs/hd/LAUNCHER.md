@@ -88,10 +88,15 @@ castle and tactical battle changes.
 In a source build newer than 1.0.0-rc.1, unlisted sizes use the same
 Framed map geometry with a centered **Load** list and relative pointer
 movement. The minimap follows the selected point and clamps the view at
-the map edges. The [custom-size test results](../../reports/framed-custom-camera-20261226.json)
+the map edges. The patcher now leaves the original unit records and castle
+menu hints intact. It moves the six controls that used that space to the
+end of the generated copy and verifies both tables against the GOG game.
+
+The [custom-size test results](../../reports/framed-custom-camera-20261226.json)
 cover eight layouts on a 100×100 map, including 1918×1078 and 3840×600.
-These checks used a virtual mouse on a private display. Keep the 1920×1080
-preset for normal play.
+These checks used a virtual mouse on a private display. A separate castle
+check at 1918×1078 found split artwork and a misplaced Barracks Back
+control. Use 1920×1080 for normal play.
 
 Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`
