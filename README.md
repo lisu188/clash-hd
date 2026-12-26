@@ -35,7 +35,7 @@ See the **[installation and troubleshooting guide](docs/hd/INSTALL.md)** for the
 
 ## In the game
 
-Select an image to open it at 1920×1080. The sequence shows an army inspection, a move, an encounter, a tactical field and two framed castle views.
+Select an image to open it at 1920×1080. Inspect the cavalry, move west and meet a rival army. The two battle views show how the window adjusts to the field while keeping the troops at the same size.
 
 <!-- hd-gallery:start -->
 
@@ -43,9 +43,11 @@ Select an image to open it at 1920×1080. The sequence shows an army inspection,
 | :---: | :---: |
 | [![Light Cavalry statistics beside the selected army on the adventure map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/cavalry-inspection-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/cavalry-inspection-40283216.png) | [![The same army one tile west with the minimap in the upper right](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/map-movement-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/map-movement-40283216.png) |
 
-| Meet an opponent | Lead a battle |
+[![Two opposing armies and the Lead and Auto choices in the Valley](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png)
+
+| Lead a 14-column battle | Lead a 16-column battle |
 | :---: | :---: |
-| [![Two opposing armies and the Lead and Auto choices in the Valley](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/valley-encounter-40283216.png) | [![Centered tactical field with the command panel on the right](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/tactical-field-40283216.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/tactical-field-40283216.png) |
+| [![Fourteen-column battlefield with unit statistics and commands in one frame over the shaded map](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/battle-14x7-de31739e.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/battle-14x7-de31739e.png) | [![Wider battlefield with the same tile size and the command panel beside the troops](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/battle-16x7-de31739e.png)](https://github.com/lisu188/clash-hd/releases/download/hd-1080p-preview-images/battle-16x7-de31739e.png) |
 
 | Enter a castle | Visit the Barracks |
 | :---: | :---: |
@@ -53,7 +55,7 @@ Select an image to open it at 1920×1080. The sequence shows an army inspection,
 
 <!-- hd-gallery:end -->
 
-The [preview gallery](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images) holds the full set of 11 approved screenshots. These automated captures come from different experimental builds. The castle and Barracks show the frame being tested in [the window frame update](https://github.com/lisu188/clash-hd/pull/284). Colors can differ with the installed graphics wrapper.
+The [preview gallery](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images) includes all 13 approved screenshots. The two battles show [the compact battle window](https://github.com/lisu188/clash-hd/pull/291) in build `de31739e`. The castle and Barracks show [the earlier framed windows](https://github.com/lisu188/clash-hd/pull/284). These are automated captures of experimental builds. Colors can vary with the installed graphics wrapper.
 
 ## If setup stops
 

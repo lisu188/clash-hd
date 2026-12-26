@@ -173,8 +173,17 @@ class HistoryChecks(unittest.TestCase):
 
     def test_receipts_and_readme_refresh(self):
         gallery = history.gallery
-        self.assertEqual((gallery.RELEASE_ID, len(gallery.VIEWS), len(gallery.APPROVED)), (489974355, 7, 11))
-        self.assertEqual(len(set(gallery.APPROVED.values())), 11)
+        self.assertEqual((gallery.RELEASE_ID, len(gallery.VIEWS), len(gallery.APPROVED)), (489974355, 8, 13))
+        self.assertEqual(len(set(gallery.APPROVED.values())), 13)
+        self.assertEqual(len(gallery.EARLIER_READMES), 2)
+        self.assertEqual(set(gallery.ARCHIVE).intersection(v[2] for v in gallery.VIEWS), set())
+        page = self.gallery()
+        for width in (14, 16):
+            name = f"battle-{width}x7-de31739e.png"
+            self.assertEqual(page.count(gallery.PREVIEW + name), 2)
+            altered = page.replace(name, "tactical-field-40283216.png")
+            self.assertEqual(gallery.review_copy(altered.encode()), altered.encode())
+        self.assertNotIn("tactical-field-40283216.png", page)
         for name, digest in gallery.APPROVED.items():
             self.assertRegex(name, r"^[a-z][a-z0-9-]+-[0-9a-f]{8}\.png$")
             self.assertRegex(digest, r"^[0-9a-f]{64}$")
