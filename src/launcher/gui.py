@@ -245,6 +245,11 @@ class LauncherApp:
     def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_stage: str | None = None,
                  initial_resolution: str | None = None) -> None:
         self.settings = settings_mod.load_settings()
+        if initial_profile is None and not settings_mod.settings_path().exists():
+            found = core.gog.find_installation(
+                Path(self.settings["clash_dir"]), core.patch_clash95_hd.EXPECTED_SHA256)
+            if found:
+                self.settings["clash_dir"] = str(found)
         self.manifest = presets.load_manifest()
         self.automatic = initial_profile is None
         self.explicit_stage = initial_stage
@@ -371,6 +376,10 @@ class LauncherApp:
         self.prepare_button.grid(row=0, column=2, padx=(0, pad))
         self.play_button = ttk.Button(actions, text="Play", command=self.on_play, width=16, style="Play.TButton")
         self.play_button.grid(row=0, column=3)
+        self.choose_game_button = ttk.Button(actions, text="Choose game folder…",
+                                             command=self.on_choose_game)
+        self.choose_game_button.grid(row=0, column=1, columnspan=2, sticky="ew", padx=(0, pad))
+        self.choose_game_button.grid_remove()
 
         self.notebook = ttk.Notebook(self.shell)
         self.notebook.grid(row=2, column=0, sticky="nsew")
@@ -520,9 +529,33 @@ class LauncherApp:
         if folder:
             variable.set(folder)
 
-    def on_apply_folders(self) -> None:
+    def on_choose_game(self) -> None:
+        """Fix a missing installation without applying unrelated edits or starting the game."""
+        if self._busy:
+            return
+        selected = filedialog.askdirectory(parent=self.root, mustexist=True,
+                                           title="Choose the GOG Clash folder containing clash95.exe")
+        if not selected:
+            return
+        folder = Path(selected)
+        if folder.name.casefold() == "data":
+            folder = folder.parent
         try:
-            game, candidates = self.game_dir_var.get().strip(), self.candidates_dir_var.get().strip()
+            core.require_installation(folder)
+        except core.LauncherError:
+            messagebox.showerror("Choose the GOG Clash folder",
+                                 "Select the folder containing the original clash95.exe and DATA. "
+                                 "If any game files are missing or changed, repair your copy through GOG.",
+                                 parent=self.root)
+            return
+        if self._apply_folders(str(folder), self.settings["candidates_root"]):
+            self.game_dir_var.set(str(folder))
+
+    def on_apply_folders(self) -> None:
+        self._apply_folders(self.game_dir_var.get().strip(), self.candidates_dir_var.get().strip())
+
+    def _apply_folders(self, game: str, candidates: str) -> bool:
+        try:
             if not game or not candidates:
                 raise core.LauncherError("Both folder paths are required.")
             self._selected_plan(clash_dir=Path(game), candidates_root=Path(candidates))
@@ -532,8 +565,10 @@ class LauncherApp:
             self.refresh_display_plan()
             self.refresh_environment()
             self.log("Updated local folder settings.")
+            return True
         except (core.LauncherError, presets.ManifestError, OSError) as exc:
             messagebox.showerror("Clash HD Launcher", str(exc))
+            return False
 
     def _set_action_state(self) -> None:
         valid = self._plan_valid and not getattr(self, "_busy", False)
@@ -543,6 +578,8 @@ class LauncherApp:
         self.play_button.configure(state="normal" if valid and ready and wrapper else "disabled")
         if hasattr(self, "prepare_button"):
             self.prepare_button.configure(state="normal" if valid and ready else "disabled")
+        if hasattr(self, "choose_game_button"):
+            self.choose_game_button.configure(state="disabled" if self._busy else "normal")
         if hasattr(self, "skirmish_button"):
             self.skirmish_button.configure(state="disabled" if self._busy else "normal")
 
@@ -589,18 +626,25 @@ class LauncherApp:
                 foreground="#1a7f37" if ok else "#cf222e",
             )
         if hasattr(self, "status_label"):
-            if not self.environment.base_exe.passed:
-                status = "Game executable missing or unrecognized. See Diagnostics."
-            elif not self.environment.gog_installation.passed:
-                status = "Choose a complete GOG installation. See Diagnostics."
+            missing = not (self.environment.base_exe.passed and self.environment.gog_installation.passed)
+            if missing:
+                self.folder_button.grid_remove()
+                self.prepare_button.grid_remove()
+                self.choose_game_button.grid()
+            else:
+                self.choose_game_button.grid_remove()
+                self.folder_button.grid()
+                self.prepare_button.grid()
+            if missing:
+                status = "Game missing or unrecognized. Choose the GOG folder containing clash95.exe."
             elif not self.environment.candidates_root.passed:
                 status = "Candidate folder check failed. See Diagnostics."
             elif core.running_games(self.environment.running_processes):
                 status = "Clash is running: " + ", ".join(core.running_games(self.environment.running_processes)) + "."
             elif not self.environment.wrapper_dll.passed:
-                status = "DirectDraw wrapper missing. Create HD exe is still available."
+                status = "Missing ddraw.dll. Repair the GOG installation to enable Play."
             else:
-                status = "Installation checks passed."
+                status = "Game verified. Select Play to start."
             self.status_label.configure(text=status)
             self._set_action_state()
 

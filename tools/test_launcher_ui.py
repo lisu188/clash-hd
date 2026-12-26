@@ -570,6 +570,53 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertFalse(self.app.environment.base_exe.passed)
         self.assertFalse((self.directory / 'candidates').exists())
 
+    def test_choose_game_cancellation_or_invalid_folder_keeps_existing_settings(self):
+        before = settings.settings_path().read_bytes()
+        self.assertTrue(self.app.choose_game_button.winfo_ismapped())
+        with (patch.object(gui.filedialog, 'askdirectory', side_effect=['', str(self.directory)]),
+              patch.object(gui.messagebox, 'showerror') as error, patch.object(core, 'launch_game') as launch):
+            self.app.choose_game_button.invoke()
+            error.assert_not_called()
+            self.app.choose_game_button.invoke()
+            error.assert_called_once()
+            launch.assert_not_called()
+        self.assertEqual(settings.settings_path().read_bytes(), before)
+        self.assertIn('disabled', self.app.play_button.state())
+
+    def test_choose_game_accepts_data_subfolder_and_enables_play_without_launching(self):
+        from launcher_gog_fixture import installation
+        game = self.directory / 'My GOG games' / 'Clash'
+        game.mkdir(parents=True)
+        (game / core.BASE_EXE_NAME).write_bytes(b'synthetic')
+        (game / core.WRAPPER_DLL_NAME).write_bytes(b'wrapper')
+        self.app.candidates_dir_var.set(str(self.directory / 'unapplied'))
+        with (installation(game, b'synthetic'), patch.object(core, 'launch_game') as launch,
+              patch.object(gui.filedialog, 'askdirectory', return_value=str(game / 'DATA')),
+              patch.object(gui.messagebox, 'showerror') as error):
+            self.app.choose_game_button.invoke()
+            self.root.update()
+            error.assert_not_called()
+            launch.assert_not_called()
+            self.assertEqual(self.app.game_dir_var.get(), str(game))
+            self.assertEqual(settings.load_settings()['clash_dir'], str(game))
+            self.assertEqual(settings.load_settings()['candidates_root'], str(self.directory / 'candidates'))
+            self.assertFalse(self.app.choose_game_button.winfo_ismapped())
+            self.assertTrue(self.app.prepare_button.winfo_ismapped())
+            self.assertTrue(self.app.folder_button.winfo_ismapped())
+            self.assertNotIn('disabled', self.app.play_button.state())
+            self.assertFalse((self.directory / 'candidates').exists())
+
+    def test_discovery_only_runs_without_saved_settings(self):
+        game = self.directory / 'first-run'
+        with patch.object(core.gog, 'find_installation', return_value=game) as discover:
+            self.create_app()
+            discover.assert_not_called()
+            settings.settings_path().unlink()
+            self.create_app()
+            discover.assert_called_once()
+            self.assertEqual(self.app.game_dir_var.get(), str(game))
+            self.assertFalse(settings.settings_path().exists())
+
     def test_size_alone_changes_labels_geometry_and_components(self):
         self.assertIn('Expanded tactical battles', self.app.component_list.cget('text'))
         self.app.resolution_var.set('1366x768')
