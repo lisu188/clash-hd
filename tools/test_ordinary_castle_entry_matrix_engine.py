@@ -27,6 +27,19 @@ def fixture(aslr=False):
     view=tool.pe.inspect_pe(image)
     # Exercise high-bit DWORD constants without touching the unreachable entry.
     changed=bytearray(image)
+    if aslr:
+        # Windows can legitimately choose the preferred address even with
+        # DYNAMIC_BASE. Put the end of this marked synthetic fixture across
+        # the reserved shared page, so a valid mapping must move. Keep all
+        # HIGHLOW operands relative to the same image as the fixed control.
+        # https://devblogs.microsoft.com/oldnewthing/20221216-00/?p=107598
+        preferred = (0x7FFE0000 - view.image_size + 0x10000) & ~0xFFFF
+        _, fields = tool.pe._old_relocations(image, view)
+        for rva in fields:
+            at = view.file_offset(rva, 4)
+            word, = struct.unpack_from('<I', image, at)
+            struct.pack_into('<I', changed, at, word - view.image_base + preferred)
+        struct.pack_into('<I', changed, view.optional_offset + 28, preferred)
     offset=view.sections[0].raw_offset+0x180
     struct.pack_into('<I',changed,offset,0xF00DCAFE)
     image=bytes(changed)

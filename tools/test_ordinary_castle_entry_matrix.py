@@ -219,6 +219,29 @@ class PortableTests(unittest.TestCase):
         altered=dict(metadata,candidate_sha256='0'*64)
         with self.assertRaises(ValueError):tool.render_probe(image,altered)
 
+    def test_synthetic_relocation_case_requires_a_different_load_address(self):
+        import test_ordinary_castle_entry_matrix_engine as native
+        fixed, _, _, _ = native.fixture()
+        dynamic, script, facts, _ = native.fixture(aslr=True)
+        layout = pe.inspect_pe(dynamic)
+        self.assertEqual(pe.inspect_pe(fixed).image_base, 0x400000)
+        self.assertEqual(layout.image_base % 0x10000, 0)
+        self.assertLessEqual(layout.image_base, 0x7FFE0000)
+        self.assertGreater(layout.image_base + layout.image_size, 0x7FFE0000)
+        self.assertLessEqual(layout.image_base + layout.image_size, 0x80000000)
+        self.assertTrue(facts['relocation_aware'])
+        self.assertIn(f'+@$t19-0x{layout.image_base:x}', script)
+        self.assertEqual(pe._old_relocations(fixed, pe.inspect_pe(fixed)),
+                         pe._old_relocations(dynamic, layout))
+        # Compare independently mapped images including headers and every
+        # relocated operand. The only intentional difference is DYNAMIC_BASE.
+        for base in (0x400000, 0x650000):
+            expected = native.engine.fixtures.mapped(fixed, base)
+            flags = layout.optional_offset + 70
+            self.assertEqual(expected[flags], 0)
+            expected[flags] = 0x40
+            self.assertEqual(native.engine.fixtures.mapped(dynamic, base), expected)
+
     def test_cli_rejects_unsafe_output_before_reading_original(self):
         with patch.object(tool,'build_candidate') as build:
             for target in ('C:/Clash/clash95.exe',str(ROOT/'candidate.exe'),'C:/ClashTests/bad.txt'):
