@@ -33,13 +33,14 @@ import process_hygiene_guard  # noqa: E402
 import gog  # noqa: E402
 import ini as ini_mod  # noqa: E402
 import presets  # noqa: E402
+import settings as settings_mod  # noqa: E402
 from src.display_plan import DisplayPlan, DisplayPlanError, deployment_identity, resolve_display_plan
 from src.display_plan import is_multires_selection
 
 
 LAUNCHER_VERSION = "1.0.0-rc.1"
-DEFAULT_CLASH_DIR = Path("C:/Clash")
-DEFAULT_CANDIDATES_ROOT = Path("C:/ClashTests/launcher")
+DEFAULT_CLASH_DIR = settings_mod.DEFAULT_CLASH_DIR
+DEFAULT_CANDIDATES_ROOT = settings_mod.DEFAULT_CANDIDATES_ROOT
 BASE_EXE_NAME = "clash95.exe"
 WRAPPER_DLL_NAME = "ddraw.dll"
 DXCFG_NAME = "dxcfg.ini"
@@ -60,6 +61,10 @@ PROCESS_PREFIXES = ("clash95",)
 
 class LauncherError(RuntimeError):
     """A launcher precondition failed; the message is user-facing."""
+
+
+class FolderError(LauncherError):
+    """The selected output folder cannot safely hold an HD build."""
 
 
 @dataclass(frozen=True)
@@ -453,13 +458,12 @@ def plan_candidate(
     clash_dir = Path(clash_dir)
     candidates_root = Path(candidates_root)
     if is_under(candidates_root, clash_dir):
-        raise LauncherError(
-            f"Refusing candidates root inside the game directory: {candidates_root}"
+        raise FolderError(
+            f"Cannot save HD builds inside the game directory. Choose a folder under {settings_mod.BUILD_ROOT}."
         )
     if is_under(candidates_root, REPO_ROOT) and not allow_repo_candidates:
-        raise LauncherError(
-            f"Refusing candidates root inside the repository: {candidates_root} "
-            "(allow_repo_candidates is reserved for fixture tests)"
+        raise FolderError(
+            f"Cannot save HD builds inside the repository. Choose a folder under {settings_mod.BUILD_ROOT}."
         )
 
     candidate_dir = candidates_root / resolution
@@ -704,8 +708,31 @@ def launch_game(
     return starter([str(plan.candidate_exe)], cwd=str(plan.working_directory))
 
 
+def _linux_tool(name: str) -> str | None:
+    # Never look in the game or extraction directory for an executable.
+    return shutil.which(name, path="/usr/local/bin:/usr/bin:/bin")
+
+
+def open_build_folder(directory: Path) -> None:
+    directory = directory.resolve()
+    directory.mkdir(parents=True, exist_ok=True)
+    if sys.platform == "win32":
+        os.startfile(str(directory))  # noqa: S606 - explicit Open folder action
+        return
+    opener = _linux_tool("xdg-open") if sys.platform == "linux" else None
+    if not opener:
+        raise LauncherError(f"Open this folder in your file manager: {directory}")
+    subprocess.Popen([opener, str(directory)])
+
+
 def _start(argv: list[str], cwd: str) -> subprocess.Popen:
-    """Start the game exactly as a double click on its file would."""
+    """Start the verified Windows executable after the user has chosen Play."""
+    if sys.platform == "linux":
+        wine = _linux_tool("wine")
+        if not wine:
+            raise LauncherError("To play on Linux, install Wine with 32-bit Windows support. "
+                                "You can still use Create HD exe without Wine.")
+        argv = [wine, str(Path(argv[0]).resolve()), *argv[1:]]
     packaged = os.name == "nt" and getattr(sys, "frozen", False) and getattr(sys, "_MEIPASS", None)
     if packaged:
         # The packaged launcher searches its own folder for 64-bit DLLs and a

@@ -17,6 +17,19 @@ a writable **Candidates** folder under `C:\ClashTests` and select **Apply folder
 Use the [setup checks](INSTALL.md#check-setup-without-starting-the-game) if
 the launcher reports a missing file or an unsupported version.
 
+## Python source on Linux
+
+Run `python3 -B src/launcher/run.py` from the extracted source directory with
+Tk installed. Choose the folder containing the Windows GOG files. Leave the
+output folder at `~/.local/share/ClashHD/builds/launcher`. Earlier versions
+could mistake the Windows default for a path inside the repository. The
+launcher now recognizes both spellings of that default on Linux and keeps
+your other folder choices. You can leave your settings file in place.
+
+**Create HD exe** prepares a Windows executable. **Play** on Linux looks
+for system Wine with 32-bit support. **Open folder** uses `xdg-open`.
+Linux launcher and folder tests do not establish game or wrapper compatibility.
+
 ## Required GOG files
 
 Choose the folder from your Windows installation of [Clash on GOG](https://www.gog.com/en/game/clash).

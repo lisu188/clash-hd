@@ -7,9 +7,11 @@ from pathlib import Path
 import shutil
 import stat
 
+from src.launcher.settings import BUILD_ROOT
+
 from . import candidate
 
-OUTPUT = Path("C:/ClashTests")
+OUTPUT = BUILD_ROOT
 # Space that stays free on the drive, whatever its size.
 RESERVE = 1024**3
 REPOSITORY = Path(__file__).resolve().parents[2]

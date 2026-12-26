@@ -30,6 +30,33 @@ class GOG(unittest.TestCase):
         self.out = self.root / "generated"
         self.expected = core.sha256_bytes(self.raw)
 
+    def test_linux_uses_system_wine_only_for_the_verified_launch(self):
+        target = self.out / "HD Games" / "Clash.exe"
+        with (patch.object(sys, "platform", "linux"),
+              patch.object(core.shutil, "which", return_value="/usr/bin/wine") as which,
+              patch.object(core, "allow_foreground"),
+              patch.object(core.subprocess, "Popen") as start):
+            self.assertIs(core._start([str(target)], cwd=str(self.game)), start.return_value)
+            which.assert_called_once_with("wine", path="/usr/local/bin:/usr/bin:/bin")
+            start.assert_called_once_with(["/usr/bin/wine", str(target.resolve())], cwd=str(self.game))
+            which.return_value = None
+            with self.assertRaisesRegex(core.LauncherError, "Wine"):
+                core._start([str(target)], cwd=str(self.game))
+            start.assert_called_once()
+
+    def test_linux_open_folder_passes_one_absolute_argument_or_shows_the_path(self):
+        with (patch.object(sys, "platform", "linux"),
+              patch.object(core, "_linux_tool", return_value="/usr/bin/xdg-open") as tool,
+              patch.object(core.subprocess, "Popen") as start):
+            core.open_build_folder(self.out)
+            tool.assert_called_once_with("xdg-open")
+            start.assert_called_once_with(["/usr/bin/xdg-open", str(self.out)])
+            tool.return_value = None
+            with self.assertRaisesRegex(core.LauncherError, "file manager") as error:
+                core.open_build_folder(self.out)
+            self.assertIn(str(self.out), str(error.exception))
+            start.assert_called_once()
+
     def report(self):
         return core.check_environment(self.game, self.out, expected_sha=self.expected, snapshot_rows=[])
 
