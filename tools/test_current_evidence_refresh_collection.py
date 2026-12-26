@@ -641,5 +641,77 @@ class CollectionTests(unittest.TestCase):
         self.assertIn("FileNotFoundError: missing manifest retained", output.getvalue())
 
 
+    def test_parallel_collection_preserves_unittest_discovery(self):
+        module = sys.modules[__name__]
+        loader = unittest.TestLoader()
+        original = loader.loadTestsFromModule(module)
+        names = [name for group in registered_batches(original) for name in group]
+        selected = loader.loadTestsFromNames(names, module=module)
+        self.assertFalse(loader.errors)
+        self.assertCountEqual(
+            [case.id() for group in original for case in group],
+            [case.id() for group in selected for case in group],
+        )
+        with self.assertRaises(ValueError):
+            registered_batches(unittest.TestSuite([original, original]))
+        with self.assertRaises(ValueError):
+            registered_batches(unittest.TestSuite([self]))
+
+
+# Give the three longest CPU suites their own process. Discover the rest so a
+# new test always runs, without maintaining a second list of test methods.
+HEAVY_REGISTRATIONS = (
+    "CollectionTests.test_registered_battle_content_replay_actual_entrypoint",
+    "CollectionTests.test_registered_battle_field_loss_actual_entrypoint",
+    "CollectionTests.test_registered_battle_count_body_v2_actual_entrypoint",
+)
+
+
+def registered_batches(suite):
+    def names(group):
+        for test in group:
+            if isinstance(test, unittest.TestSuite):
+                yield from names(test)
+            else:
+                yield test.id().removeprefix(__name__ + ".")
+
+    cases = list(names(suite))
+    if not cases or len(cases) != len(set(cases)):
+        raise ValueError("Empty suite or duplicate test IDs")
+    remaining = list(cases)
+    batches = []
+    for name in HEAVY_REGISTRATIONS:
+        remaining.remove(name)  # A renamed or missing registration fails the build.
+        batches.append([name])
+    if remaining:
+        batches.append(remaining)
+    return batches
+
+
+def run_parallel():
+    from concurrent.futures import ThreadPoolExecutor
+    import subprocess
+
+    def worker(names):
+        return subprocess.run(
+            [sys.executable, "-B", str(Path(__file__).resolve()), *names],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False,
+        )
+
+    suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
+    batches = registered_batches(suite)
+    print(f"Running {suite.countTestCases()} collection tests in {len(batches)} groups", flush=True)
+    failed = False
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for result in pool.map(worker, batches):
+            sys.stdout.buffer.write(result.stdout)
+            sys.stdout.buffer.flush()
+            if result.returncode:
+                failed = True
+    return int(failed)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--parallel"]:
+        sys.exit(run_parallel())
     unittest.main(verbosity=2)
