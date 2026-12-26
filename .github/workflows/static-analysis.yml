@@ -10,6 +10,10 @@ permissions:
   contents: read
   security-events: write
 
+concurrency:
+  group: static-analysis-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   analyze:
     uses: lisu188/jexperiments/.github/workflows/reusable-static-analysis.yml@d3eb3aeadb71bdca8740e182211253b466575e69

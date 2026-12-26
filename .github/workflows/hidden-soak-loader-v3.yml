@@ -2,24 +2,31 @@ name: Joined initial-loader source contracts
 
 on:
   pull_request:
-    paths:
+    paths: &inputs
       - 'tools/**'
+      - '!tools/pack_player*.py'
+      - '!tools/test_pack_player*.py'
+      - '!tools/requirements-launcher-build.txt'
+      - '!tools/*repo_structure.py'
+      - '!tools/*repo_compaction_cleanup.py'
+      - '!tools/update_readme_screenshots.py'
+      - '!tools/*public_boundary.py'
+      - '!tools/check-public-*.py'
+      - '!tools/test_public_history.py'
+      - '!tools/public_source.py'
       - 'src/patcher/**'
       - '.github/workflows/hidden-soak-loader-v3.yml'
   push:
     branches: [main]
-    paths:
-      - 'tools/**'
-      - 'src/patcher/**'
-      - '.github/workflows/hidden-soak-loader-v3.yml'
+    paths: *inputs
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: hidden-soak-loader-v3-${{ github.ref }}
-  cancel-in-progress: false
+  group: hidden-soak-loader-v3-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   contracts:

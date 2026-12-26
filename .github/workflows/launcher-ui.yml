@@ -18,7 +18,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: launcher-ui-${{ github.ref }}
+  group: launcher-ui-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   ui:
@@ -83,17 +83,18 @@ jobs:
           sys.path.insert(0, str(Path.cwd() / 'src/launcher'))
           import bootstrap
           bootstrap.ensure_repo_paths()
-          import completehd
-          import gui
-          import settings
           output = Path(os.environ['SCREENSHOT_ROOT'])
           output.mkdir()
           records = []
           with tempfile.TemporaryDirectory(prefix='launcher-ui-capture-') as temp:
               folder = Path(temp)
               os.environ['LOCALAPPDATA'] = str(folder / 'settings')
-              settings.save_settings(dict(settings.DEFAULT_SETTINGS, clash_dir=str(folder / 'game-not-installed'), candidates_root=str(folder / 'candidates')))
-              completehd.CANDIDATE_ROOT = folder / 'candidates'
+              os.environ['HOME'] = str(folder)
+              import gui
+              import settings
+              assert not settings.settings_path().exists()
+              assert settings.DEFAULT_CANDIDATES_ROOT.is_absolute()
+              assert settings.DEFAULT_CANDIDATES_ROOT.is_relative_to(folder.resolve())
               root = tk.Tk()
               try:
                   root.tk.call('tk', 'scaling', 96 / 72)
@@ -123,8 +124,8 @@ jobs:
                       records.append({'file': name, 'renderer': renderer, 'resolution': resolution, 'stage': plan.stage, 'tab': tab, 'size': [w, h], 'stable_pair': True, 'sha256': hashlib.sha256((output / name).read_bytes()).hexdigest()})
               finally:
                   root.destroy()
-              assert not (folder / 'candidates').exists()
-              assert not (folder / 'game-not-installed').exists()
+              assert not settings.DEFAULT_CANDIDATES_ROOT.exists()
+              assert not settings.DEFAULT_CLASH_DIR.exists()
           report = {'source_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(), 'gui_sha256': hashlib.sha256(Path('src/launcher/gui.py').read_bytes()).hexdigest(), 'capture_method': 'actual Tk widgets on isolated Linux Xvfb at 96 DPI', 'game_installed': False, 'candidate_built': False, 'game_runtime_executed': False, 'manual_input_proof': False, 'screenshots': records}
           (output / 'screenshot-manifest.json').write_text(json.dumps(report, indent=2), encoding='utf-8')
           PY

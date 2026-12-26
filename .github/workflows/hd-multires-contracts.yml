@@ -2,8 +2,12 @@ name: HD contracts and Windows ZIP
 
 on:
   pull_request:
+    paths-ignore: &unrelated
+      - '**.md'
+      - 'tools/update_readme_screenshots.py'
   push:
     branches: [main]
+    paths-ignore: *unrelated
     tags: ['v*']
   workflow_dispatch:
 
@@ -11,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: hd-multires-${{ github.ref }}
+  group: hd-multires-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
