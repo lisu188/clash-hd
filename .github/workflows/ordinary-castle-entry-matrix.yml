@@ -1,21 +1,30 @@
 name: Ordinary castle entry matrix validation
 on:
   pull_request:
-    paths:
+    paths: &inputs
       - 'src/patcher/**'
       - 'tools/**'
+      - '!tools/pack_player*.py'
+      - '!tools/test_pack_player*.py'
+      - '!tools/requirements-launcher-build.txt'
+      - '!tools/*repo_structure.py'
+      - '!tools/*repo_compaction_cleanup.py'
+      - '!tools/update_readme_screenshots.py'
+      - '!tools/*public_boundary.py'
+      - '!tools/check-public-*.py'
+      - '!tools/test_public_history.py'
+      - '!tools/public_source.py'
       - '.github/workflows/ordinary-castle-entry-matrix.yml'
   push:
     branches: [main]
-    paths:
-      - 'src/patcher/**'
-      - 'tools/**'
-      - '.github/workflows/ordinary-castle-entry-matrix.yml'
+    paths: *inputs
+  workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
-  group: ordinary-castle-matrix-${{ github.ref }}
-  cancel-in-progress: false
+  group: ordinary-castle-matrix-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   engine:
     name: Castle matrix actual x86 debugger interpreter
