@@ -10,13 +10,12 @@ from __future__ import annotations
 import argparse
 import copy
 from datetime import datetime
-import io
 import json
 from pathlib import Path
 import struct
 
 import numpy as np
-from PIL import Image
+from frame_image import read_png
 
 import modal_primary_capture as capture
 import hd_layout_asset_composition as assets
@@ -515,7 +514,7 @@ def validate_png(metadata,raw,palette,*,reader,raw_path,palette_path,png_path,lo
     mode,colors,scope=palette_rendering(palette)
     need(metadata['palette_mode']==mode and metadata['raw_sha256']==metadata['used_sha256']==sha(raw),'PNG raw/palette mode differs')
     png=reader.read(png_path,expected=metadata['png_sha256'])
-    rgb=np.array(Image.open(io.BytesIO(png)).convert('RGB'))
+    rgb=read_png(png).rgb()
     expected=colors[image_bytes(raw,width,height)]
     need(rgb.shape==expected.shape and np.array_equal(rgb,expected),'PNG pixels differ from actual raw and attached palette')
     return dict(path=str(path_value(png_path)),sha256=sha(png),raw_sha256=sha(raw),palette_sha256=sha(palette),width=width,height=height,

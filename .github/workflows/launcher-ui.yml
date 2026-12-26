@@ -5,6 +5,7 @@ on:
       - 'src/launcher/**'
       - 'tools/test_launcher_ui.py'
       - 'tools/test_launcher_evidence.py'
+      - 'tools/requirements-framed-offline.txt'
       - '.github/workflows/launcher-ui.yml'
   push:
     branches: [main]
@@ -12,6 +13,7 @@ on:
       - 'src/launcher/**'
       - 'tools/test_launcher_ui.py'
       - 'tools/test_launcher_evidence.py'
+      - 'tools/requirements-framed-offline.txt'
       - '.github/workflows/launcher-ui.yml'
 permissions:
   contents: read
@@ -43,7 +45,8 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends xvfb xauth python3-tk python3-pil
+          sudo apt-get install -y --no-install-recommends xvfb xauth python3-tk libxcb-randr0 libxcb-render0 libxcb-shm0 libxcb-xfixes0
+          python -m pip install --only-binary=:all: --target "$RUNNER_TEMP/capture-deps" -r tools/requirements-framed-offline.txt
       - name: Check status, controlled deployment and cancellation
         run: python -B tools/test_launcher_evidence.py
       - name: Exercise actual widgets and interaction guards without skipped tests
@@ -63,6 +66,7 @@ jobs:
       - name: Capture actual launcher on an isolated Linux display only
         if: runner.os == 'Linux'
         run: |
+          export PYTHONPATH="$RUNNER_TEMP/capture-deps"
           export SCREENSHOT_ROOT="$RUNNER_TEMP/launcher-ui"
           xvfb-run -a -s '-screen 0 1800x1400x24 -nolisten tcp' /usr/bin/python3 - <<'PY'
           import hashlib
@@ -74,7 +78,8 @@ jobs:
           import tempfile
           import time
           import tkinter as tk
-          from PIL import ImageGrab
+          from mss import MSS
+          from mss.tools import to_png
           sys.path.insert(0, str(Path.cwd() / 'src/launcher'))
           import bootstrap
           bootstrap.ensure_repo_paths()
@@ -106,13 +111,15 @@ jobs:
                       root.update()
                       time.sleep(0.1)
                       x, y, w, h = root.winfo_rootx(), root.winfo_rooty(), root.winfo_width(), root.winfo_height()
-                      first = ImageGrab.grab(bbox=(x, y, x+w, y+h), xdisplay=os.environ['DISPLAY'])
-                      time.sleep(0.1)
-                      root.update()
-                      second = ImageGrab.grab(bbox=(x, y, x+w, y+h), xdisplay=os.environ['DISPLAY'])
-                      assert first.tobytes() == second.tobytes(), 'Unstable launcher capture'
+                      with MSS(display=os.environ['DISPLAY']) as capture:
+                          first = capture.grab((x, y, x+w, y+h))
+                          time.sleep(0.1)
+                          root.update()
+                          second = capture.grab((x, y, x+w, y+h))
+                      assert first.size == second.size == (w, h), 'Capture extent changed'
+                      assert first.rgb == second.rgb, 'Unstable launcher capture'
                       name = f"launcher-{renderer}-{resolution}-{tab.lower().replace(' ', '-')}.png"
-                      first.save(output / name)
+                      to_png(first.rgb, (w, h), output=output / name)
                       records.append({'file': name, 'renderer': renderer, 'resolution': resolution, 'stage': plan.stage, 'tab': tab, 'size': [w, h], 'stable_pair': True, 'sha256': hashlib.sha256((output / name).read_bytes()).hexdigest()})
               finally:
                   root.destroy()

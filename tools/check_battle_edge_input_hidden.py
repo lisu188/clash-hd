@@ -65,7 +65,7 @@ def sha(path):
 
 
 def write_previews(run, captures):
-    from PIL import Image
+    from frame_image import Frame
     from hd_layout_asset_composition import RESOURCE_SHA256, resource_member
     archive = (host.GAME / "DATA/minimum.res").read_bytes()
     if hashlib.sha256(archive).hexdigest() != RESOURCE_SHA256:
@@ -75,10 +75,9 @@ def write_previews(run, captures):
         raw = (run / (stem+".indexed8")).read_bytes()
         if hashlib.sha256(raw).hexdigest() != digest or len(raw) != 1280*720:
             raise ValueError("captured surface changed")
-        image = Image.frombytes("P", (1280,720), raw)
-        image.putpalette(palette)
+        image = Frame.indexed((1280,720), raw, palette)
         with (run / (stem+".png")).open("xb") as stream:
-            image.save(stream, format="PNG")
+            image.save(stream)
 
 
 def main():

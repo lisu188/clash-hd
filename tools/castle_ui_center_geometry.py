@@ -112,7 +112,8 @@ def compare_native_screen(path: Path, native_path: Path, resolution: str, *, rgb
     phase. Their provenance belongs to the caller. A primary-only overlay is
     outside the private native-canvas mirror contract.
     """
-    from PIL import Image as PngImage, ImageChops
+    import numpy as np
+    from frame_image import crop, read_png as frame_png
     from resolution_release_matrix import PRESETS
 
     if resolution not in PRESETS:
@@ -121,46 +122,35 @@ def compare_native_screen(path: Path, native_path: Path, resolution: str, *, rgb
     left, top = (width - 640) // 2, (height - 480) // 2
     right, bottom = left + 640, top + 480
 
-    def read_frame(source: Path, size: tuple[int, int]):
-        with PngImage.open(source, formats=("PNG",)) as png:
-            if png.size != size or png.n_frames != 1:
-                raise ValueError(f"{source} must contain one PNG frame of size {size[0]}x{size[1]}")
-            if png.mode not in ("L", "P", "RGB", "RGBA"):
-                raise ValueError(f"{source} must have 8-bit grayscale, palette or RGB samples")
-            if "transparency" in png.info or png.mode == "RGBA":
-                if png.convert("RGBA").getchannel("A").getextrema() != (255, 255):
-                    raise ValueError(f"{source} contains transparent pixels")
-            return png.copy() if png.mode == "P" and not rgb_only else png.convert("RGB")
+    def nonzero_pixels(samples) -> int:
+        # Count a changed pixel once even if all three color samples differ.
+        if samples.ndim == 3:
+            samples = samples.any(axis=2)
+        return int(np.count_nonzero(samples))
 
-    def nonzero_pixels(frame) -> int:
-        if frame.mode == "RGB":
-            # A channel count would count a white mismatch three times.
-            red, green, blue = frame.split()
-            frame = ImageChops.lighter(ImageChops.lighter(red, green), blue)
-        return frame.width * frame.height - frame.histogram()[0]
-
-    physical = read_frame(path, (width, height))
-    native = read_frame(native_path, (640, 480))
-    if physical.mode != native.mode:
+    actual = frame_png(path, expected=(width, height))
+    reference = frame_png(native_path, expected=(640, 480))
+    if not rgb_only and (actual.palette is None) != (reference.palette is None):
         raise ValueError("use an indexed pair with matching palettes or two RGB/grayscale frames")
-    varied = any(low != high for low, high in native.convert("RGB").getextrema())
-    indexed = physical.mode == "P"
+    rgb = reference.rgb()
+    varied = bool(np.any(rgb != rgb[0, 0]))
+    indexed = reference.palette is not None and not rgb_only
     if indexed:
-        palette = native.getpalette("RGB")
-        if not palette or physical.getpalette("RGB") != palette:
+        palette = reference.palette
+        if actual.palette != palette:
             raise ValueError("native and physical PNG palettes differ")
-        # Preserve the actual indices, including those sharing a palette color.
-        # Converting P to L computes brightness and loses index identity.
-        physical = PngImage.frombytes("L", physical.size, physical.tobytes())
-        native = PngImage.frombytes("L", native.size, native.tobytes())
+        # Preserve indices even if two colors share the same RGB value.
+        physical, native = actual.pixels, reference.pixels
+    else:
+        physical, native = actual.rgb(), rgb
     center = (left, top, right, bottom)
-    mismatches = nonzero_pixels(ImageChops.difference(physical.crop(center), native))
+    mismatches = nonzero_pixels(crop(physical, center) != native)
     # These four nonoverlapping strips include every corner and every exterior pixel.
     margins = {
         "top": (0, 0, width, top), "bottom": (0, bottom, width, height),
         "left": (0, top, left, bottom), "right": (right, top, width, bottom),
     }
-    margin_counts = {name: nonzero_pixels(physical.crop(box)) for name, box in margins.items()}
+    margin_counts = {name: nonzero_pixels(crop(physical, box)) for name, box in margins.items()}
     checks = {
         "native_reference_has_variation": varied,
         "center_matches_native_reference": mismatches == 0,
@@ -170,7 +160,7 @@ def compare_native_screen(path: Path, native_path: Path, resolution: str, *, rgb
         "path": str(path), "native_reference": str(native_path), "resolution": resolution,
         "image": {"width": width, "height": height}, "center_rect_exclusive": list(center),
         "pixel_comparison": "palette_indices" if indexed else "decoded_rgb",
-        "expected_margin_rgb": palette[:3] if indexed else [0, 0, 0],
+        "expected_margin_rgb": list(palette[:3]) if indexed else [0, 0, 0],
         "expected_margin_index": 0 if indexed else None,
         "center_pixel_mismatches": mismatches, "margin_pixel_mismatches": margin_counts,
         "gate": {"passed": all(checks.values()), "checks": checks},

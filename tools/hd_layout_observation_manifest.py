@@ -345,7 +345,7 @@ class WindowsSession:
         return matches[0] if matches else None
 
     def capture(self, hwnd: int, proc_id: int, identity: dict, path: Path) -> dict:
-        from PIL import ImageGrab
+        import frame_image
         c, w = self.ctypes, self.w
         width, height = identity.get("resolution", [800, 600])
         value, rect, origin = w.DWORD(), w.RECT(), w.POINT(0, 0)
@@ -364,7 +364,7 @@ class WindowsSession:
                     raise ValueError("candidate border is inaccessible or occluded; expose the complete approved client")
         window_dpi = self.window_dpi_awareness(hwnd)
         captured_at = utc_now()
-        frame = ImageGrab.grab(bbox=(origin.x, origin.y, origin.x + width, origin.y + height), all_screens=True)
+        frame = frame_image.grab(bbox=(origin.x, origin.y, origin.x + width, origin.y + height))
         if frame.size != (width, height) or self.user.WindowFromPoint(w.POINT(origin.x + width // 2, origin.y + height // 2)) != hwnd:
             raise ValueError("capture size/owned visible window changed")
         frame.save(path)
@@ -440,7 +440,7 @@ def state_ready(rows: list[dict], state: str, geometry: tuple[int, int, int, int
 
 def stable_pair(session: Any, hwnd: int, owned: dict, identity: dict, output: Path, state: str, deadline: float, log: Path,
                 expected_selection: tuple[int, int], geometry: tuple[int, int, int, int] = (608, 528, 800, 600)) -> list[dict]:
-    from PIL import Image
+    from frame_image import read_png
     previous = None
     for index in range(12):
         before = read_snapshot(log)
@@ -468,8 +468,9 @@ def stable_pair(session: Any, hwnd: int, owned: dict, identity: dict, output: Pa
         write_json(sidecar, metadata)
         item["sidecar"] = file_ref(sidecar)
         if previous:
-            with Image.open(previous["path"]) as a, Image.open(item["path"]) as b:
-                identical = a.mode == b.mode and a.size == b.size and a.tobytes() == b.tobytes()
+            a, b = read_png(previous["path"]), read_png(item["path"])
+            identical = (a.pixels.shape == b.pixels.shape and a.palette == b.palette
+                         and a.tobytes() == b.tobytes())
             if identical:
                 return [previous, item]
         previous = item

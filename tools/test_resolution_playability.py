@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from PIL import Image
+from frame_image import Frame
 import resolution_playability as tool
 
 
@@ -29,15 +29,15 @@ class PlayabilityTests(unittest.TestCase):
             with self.assertRaises(ValueError):tool.fit_size(*args)
 
     def test_whole_menu_identity_excludes_only_cursor_corner_not_missing_labels(self):
-        native=Image.new('RGB',(640,480),(40,50,60))
+        native=Frame.solid((640,480),(40,50,60))
         raw=bytearray(native.tobytes())
         for y in range(32):raw[y*640*3:(y*640+32)*3]=b'\0'*96
         with patch.object(tool,'MENU_RGB_SHA256',hashlib.sha256(raw).hexdigest()):
-            image=Image.new('RGB',(1920,1080));image.paste(native,(640,300))
+            image=Frame.solid((1920,1080));image.pixels[300:780,640:1280] = native.pixels
             self.assertTrue(tool.menu_identity(image)['matches_original'])
-            image.putpixel((650,310),(99,88,77))
+            image.pixels[310,650] = (99,88,77)
             self.assertTrue(tool.menu_identity(image)['matches_original'])
-            image.putpixel((864,485),(0,0,0))
+            image.pixels[485,864] = (0,0,0)
             self.assertFalse(tool.menu_identity(image)['matches_original'])
 
     def test_primary_conversion_handles_padded_rows_and_requires_complete_palette(self):
@@ -48,7 +48,7 @@ class PlayabilityTests(unittest.TestCase):
             path.with_suffix('.raw').write_bytes(raw)
             pal=path.with_name('primary-00-palette.bin');pal.write_bytes(bytes(v for i in range(256) for v in (i,i,255-i,0)))
             image,tight=tool.indexed_image(path)
-            self.assertEqual(image.size,(w,h));self.assertEqual(image.getpixel((w-1,h-1)),(7,7,248))
+            self.assertEqual(image.size,(w,h));self.assertEqual(tuple(image.pixels[h-1,w-1]),(7,7,248))
             self.assertEqual(tight,bytes([7])*(w*h))
             pal.write_bytes(b'incomplete')
             with self.assertRaises(ValueError):tool.indexed_image(path)
@@ -221,7 +221,7 @@ class PlayabilityTests(unittest.TestCase):
             cells=[dict(cell=i,exact_source_match=True) for i in range(6)]
             with patch.object(frame,'load_native_frame',return_value=object()), \
                  patch.object(bar,'load_sprites',return_value=({},'fixture')), \
-                 patch.object(tool,'indexed_image',return_value=(Image.new('RGB',(1024,768)),b'fixture')), \
+                 patch.object(tool,'indexed_image',return_value=(Frame.solid((1024,768)),b'fixture')), \
                  patch.object(frame,'audit_surface',return_value={'structural_border_exact':True}) as edges, \
                  patch.object(bar,'compare_cells',return_value=cells) as actions:
                 rows=tool.validate_map_pixels(root,root,'framed','1024x768')

@@ -2,23 +2,23 @@
 import unittest
 from types import SimpleNamespace
 
-from PIL import Image
+import numpy as np
 import hd_peasants_primary_reference as reference
 
 
 class PrimaryReferenceTests(unittest.TestCase):
     def setUp(self):
-        self.before = Image.new("L", (640, 480), 7)
+        self.before = np.full((480, 640), 7, np.uint8)
         self.mask = ((0, 0), (1, 0), (1, 1))
 
     def frame(self, width, height, pos):
         after = self.before.copy()
-        expected = Image.new("L", (width, height))
-        expected.paste(self.before, ((width-640)//2, (height-480)//2))
+        expected = np.zeros((height, width), np.uint8)
+        dx, dy = (width-640)//2, (height-480)//2
+        expected[dy:dy+480, dx:dx+640] = self.before
         for i, (x, y) in enumerate(self.mask):
-            point = (pos[0]+x, pos[1]+y)
-            after.putpixel(point, 11+i)
-            expected.putpixel(point, 11+i)
+            point = pos[1]+y, pos[0]+x
+            after[point] = expected[point] = 11+i
         return after, expected
 
     def test_known_cursor_overlap_does_not_hide_unrelated_pixels(self):
@@ -33,7 +33,7 @@ class PrimaryReferenceTests(unittest.TestCase):
                 self.assertTrue(result["passed"])
                 self.assertEqual(result["cursor_samples_inside_center"], inside)
                 self.assertEqual(result["center_vs_original_before_cursor"]["different_indices"], inside)
-                expected.putpixel((size[0]-1,size[1]-1), 1)
+                expected[size[1]-1, size[0]-1] = 1
                 result = check()
                 self.assertFalse(result["passed"])
                 self.assertEqual(result["margins_with_observed_cursor"]["bottom"]["different_indices"], 1)
@@ -41,14 +41,14 @@ class PrimaryReferenceTests(unittest.TestCase):
     def test_rejects_unrelated_change_between_original_cursor_phases(self):
         pos = (320,166)
         after, expected = self.frame(1280,720,pos)
-        after.putpixel((10,20),9)
+        after[20, 10] = 9
         with self.assertRaisesRegex(ValueError, "outside the known cursor"):
             reference.compare(expected.tobytes(),1280,720,self.before.tobytes(),after.tobytes(),self.mask,pos)
 
     def test_requires_the_observed_color_even_inside_the_known_cursor(self):
         pos = (320,166)
         after, expected = self.frame(1280,720,pos)
-        expected.putpixel(pos,99)
+        expected[pos[1], pos[0]] = 99
         result = reference.compare(expected.tobytes(),1280,720,self.before.tobytes(),after.tobytes(),self.mask,pos)
         self.assertFalse(result["passed"])
         self.assertEqual(result["center_with_observed_cursor"]["different_indices"],1)

@@ -291,29 +291,36 @@ def compile_harness(out: Path) -> Path:
 
 
 def render(out: Path) -> list[dict]:
-    from PIL import Image
+    from frame_image import Frame
+    import struct
     results = []
     for meta in sorted(out.glob('primary-*.json')):
         data = json.loads(meta.read_text())
         raw = meta.with_suffix('.raw').read_bytes()
-        image = Image.frombytes('P', (data['width'], data['height']), raw, 'raw', 'P', data['pitch'], 1)
         palette = meta.with_name(meta.stem + '-palette.bin')
         if palette.exists() and any(palette.read_bytes()[i:i+3] != b'\0\0\0' for i in range(0,1024,4)):
             p = palette.read_bytes()
-            image.putpalette(bytes(v for i in range(0,1024,4) for v in p[i:i+3]))
+            colors = bytes(v for i in range(0,1024,4) for v in p[i:i+3])
             data['palette_mode'] = 'paused_diagnostic_proxy_private_palette'
         else:
-            image.putpalette(bytes(v for i in range(256) for v in (i,i,i)))
+            colors = bytes(v for i in range(256) for v in (i,i,i))
             data['palette_mode'] = 'grayscale_index_preview'
         png = meta.with_suffix('.png')
-        image.convert('RGB').save(png)
+        image = Frame.indexed((data['width'], data['height']), raw, colors, pitch=data['pitch'])
+        Frame(image.rgb()).save(png)
         data.update(png=png.name, png_sha256=sha(png), raw_sha256=sha(meta.with_suffix('.raw')),
                     nonzero_indices=sum(pixel != 0 for pixel in image.tobytes()), visual_acceptance=False)
         meta.write_text(json.dumps(data, indent=2)+'\n', encoding='utf-8')
         results.append(data)
     for bmp in out.glob('window-*.bmp'):
-        with Image.open(bmp) as image:
-            image.convert('RGB').save(bmp.with_suffix('.png'))
+        # The local capture harness above emits a top-down, uncompressed BGRX DIB.
+        raw = bmp.read_bytes()
+        if len(raw) < 54 or raw[:2] != b'BM':
+            raise ValueError('Missing window bitmap header')
+        offset, header, w, h, planes, bits, compression = struct.unpack_from('<IIiiHHI', raw, 10)
+        if (offset, header, planes, bits, compression) != (54, 40, 1, 32, 0) or h >= 0:
+            raise ValueError('Unexpected window bitmap format')
+        Frame.bgrx((w, -h), raw[offset:]).save(bmp.with_suffix('.png'))
     return results
 
 

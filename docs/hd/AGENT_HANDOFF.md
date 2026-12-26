@@ -1273,8 +1273,8 @@ Tile clip. EXPL1 made 160 reads before the selected frame's start, all inside
 the same live member. A future provider must therefore retain the complete
 encoded member while such frames draw. Production allocator lifetime,
 interrupted decoding, the remaining ten sprite sites, battle installation and
-return to the map remain open. The local checker uses Unicorn and the existing
-asset reader's NumPy and Pillow dependencies:
+return to the map remain open. The local checker uses Unicorn and the packages in
+`tools/requirements-framed-offline.txt`.
 
 ```powershell
 python -B tools/check_battle_effect_sprite_cpu.py --original-backed C:/Clash/clash95.exe --resource C:/Clash/DATA/minimum.res

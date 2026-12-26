@@ -30,7 +30,7 @@ import uuid
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(REPO / "tools"), str(REPO)]
 import numpy as np
-from PIL import Image
+from frame_image import Frame
 
 from hd_multires_win32 import HiddenJob
 from hidden_game import FIELDS, Game
@@ -309,8 +309,7 @@ class World(Game):
             return None
         self.count += 1
         path = self.shots / f"{self.count:03d}-{name}.png"
-        image = Image.frombytes("P", self.size, pixels)
-        image.putpalette(self.palette())
+        image = Frame.indexed(self.size, pixels, self.palette())
         image.save(path)
         self.last = np.frombuffer(pixels, np.uint8).reshape(self.size[1], self.size[0])
         return dict(png=str(path))

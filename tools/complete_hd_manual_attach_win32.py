@@ -222,14 +222,14 @@ class WindowsAttachment:
                 "targets": [self.pulse.target_accessibility(hwnd, tuple(point), dimensions) for point in points]}
 
     def capture(self, *, before_attempt):
-        # Reuse the original-client ROI and ImageGrab backend, with a single
+        # Reuse the original client rectangle and pixel backend for one
         # attempt. The historical grab_image retry loop cannot enforce this
         # attachment's deadline between retries, so it is not called here.
         x, y, width, height = self.pulse.client_geometry(self.plan["attachment"]["hwnd"])
         if [x, y, width, height] != [*self.plan["attachment"]["client_origin"], *self.plan["client_size"]]:
             raise ValueError("approved client changed at the native capture boundary")
         before_attempt()
-        return self.pulse.ImageGrab.grab(bbox=(x, y, x + width, y + height), all_screens=True).convert("RGB")
+        return self.pulse.frame_image.grab(bbox=(x, y, x + width, y + height))
 
     def close(self) -> bool:
         if self.handle:

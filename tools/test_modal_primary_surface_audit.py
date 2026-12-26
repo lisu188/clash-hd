@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
-from PIL import Image
+from frame_image import Frame
 
 import modal_primary_surface_audit as tool
 import modal_primary_capture as capture
@@ -259,7 +259,7 @@ class AssetAndBindingTests(unittest.TestCase):
         palette=bytes(v for i in range(256) for v in (i,255-i,(i*7)%256,0))
         rgb=np.frombuffer(palette,dtype=np.uint8).reshape(256,4)[:,:3][np.frombuffer(raw,dtype=np.uint8).reshape(height,width)]
         with tempfile.TemporaryDirectory() as folder:
-            root=Path(folder);png=root/'primary.png';Image.fromarray(rgb).save(png)
+            root=Path(folder);png=root/'primary.png';Frame(rgb).save(png)
             meta=dict(raw_path=str(root/'primary.raw'),palette_path=str(root/'palette.bin'),png_path=str(png),log_path=str(root/'prefix.log'),
                 width=width,height=height,pitch=width,raw_bytes=len(raw),used_bytes=len(raw),palette_mode='directdraw-palette',
                 raw_sha256=tool.sha(raw),used_sha256=tool.sha(raw),png_sha256=tool.sha(png.read_bytes()))
@@ -278,7 +278,7 @@ class AssetAndBindingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);png=root/'primary.png'
             indices=np.frombuffer(raw,dtype=np.uint8).reshape(height,width)
-            Image.fromarray(np.repeat(indices[:,:,None],3,axis=2)).save(png)
+            Frame(np.repeat(indices[:,:,None],3,axis=2)).save(png)
             meta=dict(raw_path=str(root/'primary.raw'),palette_path=str(root/'palette.bin'),png_path=str(png),log_path=str(root/'prefix.log'),
                 width=width,height=height,pitch=width,raw_bytes=len(raw),used_bytes=len(raw),palette_mode='grayscale-index-empty-palette',
                 raw_sha256=tool.sha(raw),used_sha256=tool.sha(raw),png_sha256=tool.sha(png.read_bytes()))
@@ -291,7 +291,7 @@ class AssetAndBindingTests(unittest.TestCase):
                 tool.validate_png(dict(meta,palette_mode='directdraw-palette'),raw,palette,**args)
             colored=bytes([1])+palette[1:]
             with self.assertRaisesRegex(ValueError,'palette mode'):tool.validate_png(meta,raw,colored,**args)
-            wrong=indices.copy();wrong[0,0]^=1;Image.fromarray(np.repeat(wrong[:,:,None],3,axis=2)).save(png)
+            wrong=indices.copy();wrong[0,0]^=1;Frame(np.repeat(wrong[:,:,None],3,axis=2)).save(png)
             meta['png_sha256']=tool.sha(png.read_bytes());args['reader']=capture.Artifacts()
             with self.assertRaisesRegex(ValueError,'PNG pixels differ'):tool.validate_png(meta,raw,palette,**args)
 

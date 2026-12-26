@@ -126,7 +126,7 @@ def stage_candidate(profile: str,resolution: str,reference: Path,output: Path) -
 
 
 def image_audit(folder: Path,resolution: str,snapshots: list[dict]) -> dict:
-    from PIL import Image
+    from frame_image import Frame, read_png
     import numpy as np
     width,height=map(int,resolution.split('x'))
     result=dict(primary_count=len(snapshots),requested_size=False,stable_primary=False,
@@ -136,17 +136,17 @@ def image_audit(folder: Path,resolution: str,snapshots: list[dict]) -> dict:
     if not result['requested_size']:return result
     result['stable_primary']=len({s['raw_sha256'] for s in snapshots[-3:]})==1
     result['nonempty_primary']=all(s['nonzero_indices']>10000 for s in snapshots[-3:])
-    primary=np.array(Image.open(folder/snapshots[-1]['png']).convert('RGB'))
+    primary=read_png(folder/snapshots[-1]['png']).rgb()
     ox,oy=(width-640)//2,(height-480)//2
     result['native_menu_bounds']=[ox,oy,ox+640,oy+480]
     mask=np.ones((height,width),dtype=bool);mask[oy:oy+480,ox:ox+640]=False
     mask[:32,:32]=False
     result['outer_nonblack_pixels_except_initial_cursor']=int(np.count_nonzero(np.any(primary!=0,axis=2)&mask))
-    cropped=Image.fromarray(primary[oy:oy+480,ox:ox+640]);cropped.save(folder/'native-menu.png')
+    Frame(primary[oy:oy+480,ox:ox+640]).save(folder/'native-menu.png')
     result['native_menu_png_sha256']=digest(folder/'native-menu.png')
     windows=sorted(folder.glob('window-*.png'))
     if windows:
-        last=np.array(Image.open(windows[-1]).convert('RGB'))
+        last=read_png(windows[-1]).rgb()
         result['window_compared']=True
         result['window_dimensions']=[int(last.shape[1]),int(last.shape[0])]
         if last.shape==primary.shape:

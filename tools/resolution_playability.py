@@ -66,7 +66,7 @@ def fit_size(width: int, height: int, limit_w: int, limit_h: int) -> tuple[int,i
 
 
 def indexed_image(path: Path):
-    from PIL import Image
+    from frame_image import Frame
     meta=json.loads(path.read_text(encoding='utf-8'))
     w,h,pitch=(meta[k] for k in ('width','height','pitch'))
     if any(type(n) is not int for n in (w,h,pitch)) or not (640<=w<=3840 and 480<=h<=2160 and w<=pitch<=8192):
@@ -75,16 +75,16 @@ def indexed_image(path: Path):
     palette=path.with_name(path.stem+'-palette.bin').read_bytes()
     if len(raw)!=pitch*h or len(palette)!=1024 or meta.get('proxy_private_palette') is not True:
         raise ValueError('Primary or palette identity incomplete')
-    image=Image.frombytes('P',(w,h),raw,'raw','P',pitch,1)
-    image.putpalette(bytes(v for i in range(0,1024,4) for v in palette[i:i+3]))
-    return image.convert('RGB'),b''.join(raw[y*pitch:y*pitch+w] for y in range(h))
+    colors = b''.join(palette[i:i+3] for i in range(0, 1024, 4))
+    image = Frame.indexed((w, h), raw, colors, pitch=pitch)
+    return Frame(image.rgb()), image.tobytes()
 
 
 def menu_identity(image) -> dict:
     w,h=image.size
     if w<640 or h<480:raise ValueError('Primary is smaller than the native menu')
     x,y=(w-640)//2,(h-480)//2
-    native=image.convert('RGB').crop((x,y,x+640,y+480))
+    native=image.rgb()[y:y+480, x:x+640]
     raw=bytearray(native.tobytes())
     for row in range(32):raw[row*640*3:(row*640+32)*3]=b'\0'*(32*3)
     digest=hashlib.sha256(raw).hexdigest()

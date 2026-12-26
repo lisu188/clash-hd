@@ -17,7 +17,7 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
-from PIL import Image
+from frame_image import Frame, read_png
 
 import menu_pulse_click as pulse
 
@@ -29,15 +29,15 @@ class GeometryTests(unittest.TestCase):
     def test_requested_resolution_preserves_native_1080_pixels_and_legacy(self):
         for size in ((800, 600), (1920, 1080), (802, 602)):
             self.assertEqual(pulse.parse_resolution(f"{size[0]}x{size[1]}"), size)
-            image = Image.new("RGB", size)
-            image.putpixel((size[0] - 1, size[1] - 1), (30, 80, 190))
+            image = Frame.solid(size)
+            image.pixels[-1, -1] = (30, 80, 190)
             frame = pulse.normalize_frame(image, size)
             self.assertEqual(frame.shape, (size[1], size[0], 3))
             self.assertEqual(frame[-1, -1].tolist(), [30, 80, 190])
-        scaled = pulse.normalize_frame(Image.new("RGB", (1280, 720), (3, 4, 5)), (1920, 1080))
+        scaled = pulse.normalize_frame(Frame.solid((1280, 720), (3, 4, 5)), (1920, 1080))
         self.assertEqual(scaled.shape, (1080, 1920, 3))
         with self.assertRaises(ValueError):
-            pulse.normalize_frame(Image.new("RGB", (800, 600)), (1920, 1080))
+            pulse.normalize_frame(Frame.solid((800, 600)), (1920, 1080))
 
     def test_logical_targets_map_to_measured_client_and_reject_ambiguity(self):
         self.assertEqual(pulse.logical_to_screen((1919, 1079), (-1280, 0, 1280, 720), (1920, 1080)), (-1, 719))
@@ -115,7 +115,7 @@ class InputBoundaryTests(unittest.TestCase):
                                       observe_interval_ms=1000, pid=1, logical_size=(800, 600))
             stack.enter_context(patch.object(pulse, "live_hwnd", return_value=99))
             stack.enter_context(patch.object(pulse, "client_geometry", return_value=(3, 26, 800, 600)))
-            stack.enter_context(patch.object(pulse, "grab_image", side_effect=lambda _: Image.new("RGB", (800, 600), (20, 40, 60))))
+            stack.enter_context(patch.object(pulse, "grab_image", side_effect=lambda _: Frame.solid((800, 600), (20, 40, 60))))
             stack.enter_context(patch.object(pulse, "target_accessibility", return_value={"accessible": True}))
             stack.enter_context(patch.object(pulse.time, "monotonic", side_effect=[0, 0, 2, 2]))
             stack.enter_context(patch.object(pulse.time, "sleep"))
@@ -133,8 +133,7 @@ class InputBoundaryTests(unittest.TestCase):
             self.assertEqual(len(pair["frames"]), 2)
             self.assertNotEqual(pair["frames"][0]["path"], pair["frames"][1]["path"])
             for item in pair["frames"]:
-                with Image.open(item["path"]) as image:
-                    self.assertEqual(image.size, (800, 600))
+                self.assertEqual(read_png(item["path"]).size, (800, 600))
                 self.assertEqual(item["client"], [3, 26, 800, 600])
             self.assertIn("tear_check", pair)
             for mock in forbidden:
