@@ -12,34 +12,18 @@ import sys
 from typing import BinaryIO
 
 
+if __package__:
+    from . import public_source as policy
+elif str(Path(__file__).resolve().parent) in sys.path:
+    import public_source as policy
+else:
+    from tools import public_source as policy
+
 ROOT = Path(__file__).resolve().parents[1]
-BLOCKED_PREFIXES = ("captures/", "cloud/fixtures/", "runtime/", "retail/", "reference/")
-BLOCKED_SUFFIXES = (
-    ".exe", ".dll", ".res", ".avi", ".wav", ".mp3", ".ogg", ".flac",
-    ".iso", ".img", ".dat", ".fac", ".sav", ".sg", ".dmp", ".dump",
-    ".idb", ".i64", ".id0", ".id1", ".nam", ".til", ".gpr", ".rep",
-    ".png", ".bmp", ".pcx", ".gif", ".jpg", ".jpeg", ".webp", ".ico",
-    ".indexed8", ".raw", ".bin", ".zip", ".7z", ".rar", ".gz", ".mp4",
-    ".mkv", ".mov", ".webm", ".tif", ".tiff", ".psd", ".tga", ".mid", ".midi",
-)
-BLOCKED_PATH_MARKERS = ("ghidra-out/", "selected_decompilation")
+blocked_path = policy.blocked_path
 ASSETS = "lisu188/" + "clash-assets"
 PROHIBITED = ("repository: " + ASSETS, "git lfs pull --include='runtime/" + "gog-32003")
-BINARY_HEADERS = (b"MZ", b"\x7fELF", b"PK\x03\x04", b"RIFF", b"GIF87a", b"GIF89a")
 CHUNK = 64 * 1024
-
-
-def blocked_path(path: str) -> str | None:
-    name = path.replace("\\", "/").casefold()
-    if ".." in name.split("/") or name.startswith("/") or ":" in name:
-        return "invalid source path"
-    if name.startswith(BLOCKED_PREFIXES):
-        return "blocked evidence/runtime path"
-    if name.endswith(BLOCKED_SUFFIXES):
-        return "blocked proprietary/rendered payload"
-    if any(marker in name for marker in BLOCKED_PATH_MARKERS):
-        return "blocked reverse-engineering export path"
-    return None
 
 
 def inspect(stream: BinaryIO, size: int, path: str) -> str | None:
@@ -56,22 +40,24 @@ def inspect(stream: BinaryIO, size: int, path: str) -> str | None:
         if problem:
             # Stay aligned with the next object in git cat-file --batch.
             continue
-        if first and block.startswith(BINARY_HEADERS):
+        if first and block.startswith(policy.BINARY):
             problem = "binary file header"
         elif b"\x00" in block:
             problem = "binary data"
         else:
             try:
-                text = tail + decode.decode(block, final=not size).casefold()
+                text = tail + decode.decode(block, final=not size)
             except UnicodeDecodeError:
                 problem = "source is not UTF-8"
                 continue
-            if first and text.startswith(("version https://git-lfs.github.com/spec/",
-                                          "version https://hawser.github.com/spec/")):
+            folded = text.casefold()
+            if first and folded.startswith(policy.POINTERS):
                 problem = "Git LFS payload pointer"
-            elif any(marker in text for marker in PROHIBITED):
+            elif policy.ENCODED.search(text):
+                problem = "possible encoded PE or PNG"
+            elif any(marker in folded for marker in PROHIBITED):
                 problem = "blocked public runtime dependency"
-            elif ASSETS in text and not path.casefold().endswith(".md"):
+            elif ASSETS in folded and not path.casefold().endswith(".md"):
                 problem = "private game asset dependency"
             tail = text[-128:]
         first = False

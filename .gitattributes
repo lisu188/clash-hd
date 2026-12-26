@@ -8,7 +8,6 @@
 /docs/hd/AGENT_HANDOFF.md -text whitespace=cr-at-eol
 /docs/hd/ARMY_PANEL_COMPOSITION.md -text whitespace=cr-at-eol
 /docs/hd/ARMY_TRANSITION_ROUTES.md -text whitespace=cr-at-eol
-/docs/hd/AUTONOMOUS_HD_MOD_CODEX_PROMPT.md -text whitespace=cr-at-eol
 /docs/hd/CLASH95_ENGINE_VIEWPORT_PATCH_NOTES.md -text whitespace=cr-at-eol
 /docs/hd/COMBINED_UI_VALIDATION.md -text whitespace=cr-at-eol
 /docs/hd/CONTINUITY_DAY_DIAGNOSTIC.md -text whitespace=cr-at-eol
@@ -32,7 +31,6 @@
 /probes/cdb/continuity/clash95_continuity_campaign_route_extra.cdb -text whitespace=cr-at-eol
 /probes/cdb/continuity/clash95_continuity_day_diagnostic_extra.cdb -text whitespace=cr-at-eol
 /probes/cdb/render/clash95_surface_dump_probe.cdb -text whitespace=cr-at-eol
-/probes/cdb/render/legacy-root/clash95_surface_dump_probe.cdb -text whitespace=cr-at-eol
 /probes/cdb/soak/clash95_hidden_soak_route_extra.cdb -text whitespace=cr-at-eol
 /probes/cdb/ui/clash95_combined_layout_geometry_extra.cdb -text whitespace=cr-at-eol
 /probes/cdb/ui/clash95_hd_layout_command_input_extra.cdb -text whitespace=cr-at-eol

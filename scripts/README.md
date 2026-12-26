@@ -1,6 +1,6 @@
 # PowerShell script layout
 
-PowerShell entrypoints are grouped by purpose so the repository root stays focused on source, notes, and wiki content.
+Use the launcher script to play. The other scripts support development and testing.
 
 | Directory | Purpose |
 | --- | --- |

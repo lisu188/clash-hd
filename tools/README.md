@@ -14,6 +14,13 @@ and aggregate refresh write evidence reports; review those changes separately
 from source changes. A manual loop that runs each test without checking every
 exit code is not an equivalent failure-propagating validation command.
 
+Run `python -B tools/repo_structure.py --require-pass` to check the layout,
+required notices and report links. Run `python -B tools/repo_compaction_cleanup.py`
+to preview exact local cleanup targets. A preview prints the plan to the console.
+Use `--write-json` or `--write-markdown` with an external path to keep a copy.
+Review the paths and the preservation rules in [AGENTS.md](../AGENTS.md) before
+using `--execute`. Execution records default to the external archive directory.
+
 Find the relevant protocol through the [documentation index](../docs/hd/README.md).
 The tools below describe evidence classes, not a current task queue; the
 [handoff](../docs/hd/AGENT_HANDOFF.md) owns current work.

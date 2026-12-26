@@ -142,6 +142,26 @@ def test_temp_dir_with_nested_git_repo_is_not_deleted(fixture: Path) -> None:
     assert plan["passed"] is True, plan
 
 
+def test_cli_preview_and_external_records(fixture: Path) -> None:
+    init_repo(fixture)
+    sample = "captures/visual-smoke-20250101-000000"
+    write(fixture / sample / "results.json", "{}\n")
+    archive = fixture.parent / "preview-archive"
+    args = ("--archive-root", str(archive), "--require-pass")
+    for mode in ((), ("--dry-run",)):
+        result = run_script(fixture, *args, *mode)
+        assert result.returncode == 0 and sample in result.stdout, result.stdout + result.stderr
+        assert (fixture / sample).exists() and not archive.exists() and not (fixture / "reports").exists()
+    assert run_script(fixture, *args, "--dry-run", "--execute").returncode != 0
+    assert (fixture / sample).exists()
+    result = run_script(fixture, *args, "--execute")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (archive / sample / "results.json").is_file() and not (fixture / "reports").exists()
+    record, = archive.glob("compaction-*.json")
+    assert record.with_suffix(".md").is_file()
+    assert json.loads(record.read_text(encoding="utf-8"))["moved_files"][0]["old_path"] == sample + "/results.json"
+
+
 def test_cli_writes_report_and_requires_pass(fixture: Path) -> None:
     init_repo(fixture)
     write(fixture / "captures" / "visual-smoke-20250101-000000" / "results.json", "{}\n")
@@ -174,6 +194,7 @@ def run_tests() -> None:
         test_cache_dirs_are_delete_candidates_only_when_untracked(fixture / "cache-delete")
         test_forbidden_artifact_outside_archive_candidate_fails(fixture / "forbidden-artifact")
         test_temp_dir_with_nested_git_repo_is_not_deleted(fixture / "nested-git-temp")
+        test_cli_preview_and_external_records(fixture / "preview")
         test_cli_writes_report_and_requires_pass(fixture / "cli")
     finally:
         shutil.rmtree(fixture, ignore_errors=True)
