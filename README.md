@@ -21,7 +21,7 @@ See more of the adventure map at 1920×1080. Inspect a unit beside the pointer, 
 
 Next time, open the launcher and choose **Play**. It builds a separate copy on your PC. Leave your original game folder intact. Ordinary games use the installed game's saves.
 
-[**1.0.0-rc.1**](https://github.com/lisu188/clash-hd/releases/tag/v1.0.0-rc.1) is a release candidate. **1920×1080** is the experimental default. Choose **800×600** for the stable Classic layout. The [resolution guide](docs/hd/LAUNCHER.md#one-hd-setup) covers other sizes.
+[**1.0.0-rc.1**](https://github.com/lisu188/clash-hd/releases/tag/v1.0.0-rc.1) is a release candidate. **1920×1080** is the experimental default. Choose **800×600** for the stable Classic layout. **Use one of these two sizes in RC1.** Other sizes can show invalid recruits or crash in a castle.
 
 ## In the game
 

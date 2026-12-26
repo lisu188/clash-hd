@@ -119,6 +119,46 @@
       "unexplored_tile_leaks": 0,
       "excluded": "Feathered terrain boundary and covered HUD samples. The minimap comparison covers all cells.",
       "closed_minimap_region_pixel_differences": 0
+    },
+    "ordinary_turns": {
+      "result_sha256": "cef39c84c18d2a25227d9896960845487c79d0c56c4bc085196e5084a903f131",
+      "driver_sha256": "45afa456a82e458da0a599d0cd5f6c27b2a3fb6c46650fba5ca3925e3a6bc6c9",
+      "world": [
+        100,
+        100
+      ],
+      "frames": 20,
+      "identical_pairs": 19,
+      "tear_flags": 0,
+      "days_at_human_control": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "observed_computer_turns": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "auto_battles": [
+        1,
+        4
+      ],
+      "turn_seconds_including_dialogs": [
+        153.2,
+        109.6,
+        157.3,
+        67.5
+      ],
+      "camera_origin_after_each_return": [
+        70,
+        59
+      ],
+      "daily_map_frames_with_four_edges_and_six_buttons_exact": 5,
+      "scope": "The daily checks exclude the computer player banner, battle prompts and player handoff. Day 5 had two different consecutive frames. A previous run reached a 106-second timeout while the computer still held control."
     }
   },
   "cleanup_verified": true,
