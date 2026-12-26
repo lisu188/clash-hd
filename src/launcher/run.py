@@ -47,6 +47,7 @@ class _ProfileSelection(argparse.Action):
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"Clash95 HD {core.LAUNCHER_VERSION}")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--describe-plan", action="store_true", help="inspect a display plan without needing game files")
     parser.add_argument("--list-resolutions", action="store_true", help="list recipe eligibility and profile-scoped status")
@@ -172,14 +173,14 @@ def inspect_display(args: argparse.Namespace) -> int:
                     if (profile, stage) not in preflights:
                         preflights[profile, stage] = _source_preflight(profile, stage)
                     checks[option.key] = preflights[profile, stage]
-            payload = {"schema": 1, "profile": "hd", "default": presets.HD_DEFAULT,
+            payload = {"schema": 1, "launcher_version": core.LAUNCHER_VERSION, "profile": "hd", "default": presets.HD_DEFAULT,
                        "resolutions": rows, "source_checks": checks, "game_runtime_executed": False}
             print(json.dumps(payload, indent=2))
             return 0 if all(row["recipe_eligible"] for row in rows) and all(c["passed"] for c in checks.values()) else 1
         resolutions = [presets.resolution_info(option.key, renderer=args.profile, stage=args.stage,
                         scaling_mode=args.scaling or ini_mod.DEFAULT_SCALING_MODE, manifest=manifest)
                        for option in presets.load_options(manifest, args.profile)]
-        payload = {"schema": 1, "profile": args.profile, "default": presets.default_key(manifest, args.profile),
+        payload = {"schema": 1, "launcher_version": core.LAUNCHER_VERSION, "profile": args.profile, "default": presets.default_key(manifest, args.profile),
                    "resolutions": resolutions, "game_runtime_executed": False}
         if args.profile != "classic" or _experimental_stage(args.profile, args.stage):
             payload["source_preflight"] = _source_preflight(args.profile, args.stage)
@@ -188,7 +189,7 @@ def inspect_display(args: argparse.Namespace) -> int:
     saved = settings_mod.load_settings()
     display = presets.resolve_plan(renderer=args.profile, resolution=args.resolution or settings_mod.resolution_for_profile(saved, args.profile),
                                    stage=args.stage, scaling_mode=args.scaling or saved["scaling_mode"], manifest=manifest)
-    payload = {"schema": 1, "inspection_only": True,
+    payload = {"schema": 1, "launcher_version": core.LAUNCHER_VERSION, "inspection_only": True,
                "plan": {"renderer": display.renderer, "resolution": display.resolution, "stage": display.stage,
                         "scaling_mode": display.scaling_mode, "display_plan": display.to_dict()},
                "requested_paths": {"clash_dir": str(args.clash_dir or saved["clash_dir"]),
@@ -300,6 +301,7 @@ def package_selftest(report_path: Path) -> int:
                   ("completehd", "1920x1080", battle_stage("completehd", "1920x1080"))
               and all(row["passed"] for row in settings_checks))
     report = {"schema": "clash_hd_launcher_package_selftest_v1", "passed": passed,
+              "launcher_version": core.LAUNCHER_VERSION,
               "experimental_large200": skirmish,
               "standalone_executable": frozen, "bundled_sources_verified": bundle_verified,
               "default_profile": default_profile, "default_resolution": presets.HD_DEFAULT, "default_stage": default_stage,
@@ -335,7 +337,8 @@ def _skirmish(args: argparse.Namespace) -> int:
                                   candidates_root=args.candidates_root or Path(saved["candidates_root"]),
                                   scaling_mode=args.scaling or saved["scaling_mode"],
                                   seed=args.seed, resume_save=args.resume_save)
-    payload = {"schema": 1, "plan": request.describe(), "game_runtime_executed": False,
+    payload = {"schema": 1, "launcher_version": core.LAUNCHER_VERSION,
+               "plan": request.describe(), "game_runtime_executed": False,
                "warning": large_world.WARNING, "launch_policy": core.LAUNCH_POLICY}
     if args.describe_plan:
         display = core.resolve_display_plan(renderer="completehd", resolution=args.resolution,
@@ -437,7 +440,8 @@ def _main(args: argparse.Namespace) -> int:
             result = backend.ensure_candidate(plan, progress=print)
             deploy = backend.deploy_runtime_files(plan, result, progress=print)
             if args.prepare:
-                print(json.dumps({"prepared": True, "runtime_deployed": deploy["wrapper"] == "copied",
+                print(json.dumps({"prepared": True, "launcher_version": core.LAUNCHER_VERSION,
+                                  "runtime_deployed": deploy["wrapper"] == "copied",
                                   "profile": args.profile, "plan": plan.to_dict(), "candidate": result, "compatibility": info,
                                   "game_runtime_executed": False}, indent=2))
                 return 0

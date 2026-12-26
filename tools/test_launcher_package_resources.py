@@ -321,6 +321,19 @@ class ActualSourceClosureTests(unittest.TestCase):
 
 
 class PackageSelftestTests(unittest.TestCase):
+    def test_version_exits_before_settings_gui_preparation_or_launch(self):
+        import run
+        import core
+        self.assertRegex(core.LAUNCHER_VERSION, r"^\d+\.\d+\.\d+(?:-rc\.\d+)?$")
+        with patch.object(run, "_main", side_effect=AssertionError("launcher invoked")), \
+                patch.object(run.settings_mod, "load_settings", side_effect=AssertionError("settings read")):
+            for args in (["--version"], ["--launch", "--yes-launch", "--version"]):
+                with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as out:
+                    with self.assertRaises(SystemExit) as stopped:
+                        run.main(args)
+                    self.assertEqual(stopped.exception.code, 0)
+                    self.assertEqual(out.getvalue().strip(), f"Clash95 HD {core.LAUNCHER_VERSION}")
+
     def test_actual_successor_plans_need_no_game_wrapper_gui_or_child_process(self):
         import run
         import core
@@ -331,6 +344,7 @@ class PackageSelftestTests(unittest.TestCase):
                 self.assertEqual(run.main(["--package-selftest", str(report)]), 0)
             recorded = json.loads(report.read_text())
             self.assertTrue(recorded["passed"])
+            self.assertEqual(recorded["launcher_version"], core.LAUNCHER_VERSION)
             self.assertEqual(recorded["default_profile"], "completehd")
             self.assertEqual(recorded["default_resolution"], "1920x1080")
             self.assertEqual(recorded["default_stage"], run.battle_stage("completehd", "1920x1080"))

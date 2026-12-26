@@ -34,12 +34,15 @@ Uppercase and lowercase hex digits are equivalent. If the hash differs, stop. Ch
 
 1. Download the project source ZIP. Extract the **whole ZIP** into a separate folder such as `C:\Games\ClashHD-source`. Keep it outside the game and generated HD folders. Do not copy game files into the source tree.
 2. Install [Python for Windows](https://www.python.org/downloads/windows/) with Tcl/Tk. Python 3.12 is the CI version. The launcher uses the standard library. The source ZIP has no prebuilt `ClashHDLauncher.exe`.
-3. In Explorer, open the extracted folder containing `README.md`, `src` and `tools`. Open PowerShell there. Verify the interpreter and start the launcher.
+3. In Explorer, open the extracted folder containing `README.md` and `src`. Open PowerShell there. Verify the interpreter and start the launcher.
 
 ```powershell
 python --version
+python -B .\src\launcher\run.py --version
 python -B .\src\launcher\run.py
 ```
+
+The second command prints the mod version without starting the launcher window or the game. The same version appears on the **Information** tab. For the first 1.0 release candidate it reads `Clash95 HD 1.0.0-rc.1`.
 
 If Windows opens the Store, use `py -3.12` in place of `python` when that interpreter is installed, or invoke the full path to your Python executable. If the launcher reports that Tk is missing, modify your Python installation to include Tcl/Tk.
 

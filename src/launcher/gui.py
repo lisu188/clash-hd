@@ -480,13 +480,13 @@ class LauncherApp:
 
     def _build_information_tab(self) -> None:
         tab, gap = self.tabs["Information"], self._px(8)
-        ttk.Label(tab, text="Clash HD", style="Heading.TLabel").pack(anchor="w", pady=(0, gap))
-        ttk.Label(tab, text="High-resolution patches for the original Clash95 game.", wraplength=self._px(650)).pack(anchor="w")
+        ttk.Label(tab, text=f"Clash95 HD {core.LAUNCHER_VERSION}", style="Heading.TLabel").pack(anchor="w", pady=(0, gap))
+        ttk.Label(tab, text="Release candidate for the GOG Windows edition of Clash.", wraplength=self._px(650)).pack(anchor="w")
         self.profile_label = ttk.Label(tab, wraplength=self._px(650))
         self.profile_label.pack(anchor="w", pady=gap)
         ttk.Label(tab, text="Create HD exe prepares and verifies a local candidate without starting the game. Play is the only game-launch button.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
-        ttk.Label(tab, text="Game files and a compatible DirectDraw wrapper are required locally. The launcher never ships or downloads them.",
+        ttk.Label(tab, text="Keep your original GOG installation and graphics wrapper. The launcher creates a separate HD copy. Include the version and resolution with bug reports.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
         ttk.Separator(tab).pack(fill="x", pady=gap)
         ttk.Label(tab, text="The independent Clash HD project takes layout inspiration from the Heroes III HD Mod launcher. No Heroes artwork is bundled.",

@@ -1,8 +1,12 @@
 # Clash95 HD
 
-**You need your own lawfully obtained Windows installation of [Clash (1998) from GOG](https://www.gog.com/en/game/clash), including the original `clash95.exe`.** Keep the game data and graphics wrapper installed. A loose executable is insufficient for play.
+**1.0.0-rc.1** · [Download source](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) · [Installation](docs/hd/INSTALL.md) · [Release notes](docs/hd/RELEASE_1080P_200X200.md) · [Screenshots](#in-the-game)
 
-Clash95 HD is an unofficial compatibility patch and launcher. It gives you a wider view of the adventure map and moves menus, army controls and battle panels into position for the selected resolution. It builds a separate HD executable on your PC. The source download contains no game executable, graphics wrapper or game assets.
+**Requires [Clash (1998) for Windows from GOG](https://www.gog.com/en/game/clash).** You need your own legally obtained installation with its original executable, data and graphics wrapper.
+
+Clash95 HD is an unofficial launcher and compatibility patch. At 1920×1080 you can see more of the adventure map, inspect an army beside the pointer and fight in a centered window over the shaded map. The launcher builds an HD copy on your PC. The download contains no game, wrapper or game assets.
+
+This is the first **1.0 release candidate**. The launcher defaults to 1920×1080. Complete HD is experimental while we check the installed graphics wrapper and physical mouse. The stable option is 800×600.
 
 <!-- hd-cover:start -->
 
@@ -27,15 +31,17 @@ Start later sessions through the launcher. The original executable stays in plac
 
 | Resolution | What to expect |
 | --- | --- |
-| **800×600** | Stable Classic layout. A good first choice for a new installation. |
-| **1920×1080** | First-run default. Experimental Complete HD keeps the battlefield and commands in one centered window over the dimmed map. Manual input and extended play are still under test. |
+| **1920×1080** | Complete HD. Centered castles and battles, a wider map and an optional 200 × 200 skirmish against one computer opponent. |
+| **800×600** | Classic. Use this stable layout if you have trouble with an experimental resolution. |
 | Other sizes | Experimental. See the [resolution table](docs/hd/LAUNCHER.md#one-hd-setup). |
 
-See the **[installation and troubleshooting guide](docs/hd/INSTALL.md)** for the supported file hash, a no-launch check and how to return to the original game. The optional [200 × 200 skirmish](docs/hd/LAUNCHER.md#how-to-play-a-200--200-map) uses a separate HD save format.
+See the **[installation and troubleshooting guide](docs/hd/INSTALL.md)** for the supported file hash, a no-launch check and how to return to the original game. To start a [200 × 200 skirmish](docs/hd/LAUNCHER.md#how-to-play-a-200--200-map), choose **200 × 200 skirmish…** under **Main settings**. It uses separate HD saves. Existing campaigns keep their original maps.
 
 ## In the game
 
-Select an image to open it at 1920×1080. Inspect the cavalry, move west and meet a rival army. The two battle views show how the window adjusts to the field while keeping the troops at the same size.
+Right-click an army to see its units. Left-click to select it, then choose a destination. When you choose **Lead** in battle, the commands sit beside the field. The window adjusts to the number of columns and each tile keeps its original size.
+
+Select any screenshot to open it at 1920×1080.
 
 <!-- hd-gallery:start -->
 
@@ -61,7 +67,7 @@ The [preview gallery](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-
 
 Open **Diagnostics** and check the game folder, original executable and wrapper. If the hash differs or a file is missing, verify or reinstall your GOG copy. Do not download a replacement executable or DLL from a file-sharing site.
 
-For a bug report, include the resolution, last action and error text. Remove personal paths. Keep game files, wrapper DLLs, saves, screenshots, dumps and the entire generated HD folder private.
+[Report a problem](https://github.com/lisu188/clash-hd/issues/new) with the version on the **Information** tab, resolution, last action and error text. Remove personal paths. Keep game files, wrapper DLLs, saves, screenshots, dumps and the entire generated HD folder private.
 
 ## Development
 
