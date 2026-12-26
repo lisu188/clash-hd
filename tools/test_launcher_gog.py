@@ -33,6 +33,39 @@ class GOG(unittest.TestCase):
     def report(self):
         return core.check_environment(self.game, self.out, expected_sha=self.expected, snapshot_rows=[])
 
+    def test_discovery_skips_invalid_locations_and_rechecks_the_files(self):
+        missing = self.root / "missing"
+        wrapper = self.game / core.WRAPPER_DLL_NAME
+        with installation(self.game, self.raw), patch.object(sys, "platform", "win32"), \
+                patch.object(core.gog, "_registry_folders", return_value=(missing, self.game)), \
+                patch.object(core.gog, "_local_folder", side_effect=lambda path: path == self.game):
+            self.assertIsNone(core.gog.find_installation(missing, self.expected))
+            wrapper.write_bytes(b"fixture")
+            self.assertEqual(core.gog.find_installation(missing, self.expected), self.game)
+            self.exe.write_bytes(b"changed")
+            self.assertIsNone(core.gog.find_installation(missing, self.expected))
+            self.exe.write_bytes(self.raw)
+            self.manifest.write_text('{"gameId": "other"}', encoding="utf-8")
+            self.assertIsNone(core.gog.find_installation(missing, self.expected))
+            self.assertFalse(self.out.exists())
+
+    def test_registry_lookup_reads_only_the_gog_path(self):
+        from unittest.mock import MagicMock
+        registry = MagicMock(KEY_WOW64_32KEY=512, KEY_WOW64_64KEY=256, KEY_QUERY_VALUE=1, REG_SZ=1)
+        registry.QueryValueEx.side_effect = [(str(self.game), 1), ("ignore", 2)]
+        with patch.dict(sys.modules, {"winreg": registry}):
+            self.assertEqual(list(core.gog._registry_folders()), [self.game])
+        self.assertEqual([call.args[1] for call in registry.QueryValueEx.call_args_list], ["path", "path"])
+        for call, mode in zip(registry.OpenKey.call_args_list, (513, 257), strict=True):
+            self.assertEqual(call.args, (registry.HKEY_LOCAL_MACHINE,
+                                        r"SOFTWARE\GOG.com\Games\2056790662", 0, mode))
+
+    def test_discovery_rejects_relative_paths_and_shares_before_file_access(self):
+        for folder in (Path("Clash"), Path("//server/share/game")):
+            with self.subTest(path=folder), patch.object(Path, "lstat") as probe:
+                self.assertFalse(core.gog._local_folder(folder))
+                probe.assert_not_called()
+
     def test_loose_executable_and_wrapper_fail_before_any_prepare(self):
         (self.game / "ddraw.dll").write_bytes(b"fixture")
         status = self.report()

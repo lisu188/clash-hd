@@ -18,6 +18,34 @@ import package_resources as resources
 import bootstrap
 
 
+class WindowsResourceTests(unittest.TestCase):
+    def test_icon_contains_the_six_complete_windows_sizes(self):
+        import struct
+        from prepare_launcher_bundle import launcher_icon
+
+        raw = launcher_icon()
+        self.assertEqual(struct.unpack_from("<HHH", raw), (0, 1, 6))
+        offset = 6 + 16 * 6
+        for i, size in enumerate((16, 32, 48, 64, 128, 256)):
+            w, h, _, _, planes, bits, length, start = struct.unpack_from("<BBBBHHII", raw, 6 + i * 16)
+            self.assertEqual((w or 256, h or 256, planes, bits, start), (size, size, 1, 32, offset))
+            self.assertEqual(struct.unpack_from("<IiiHH", raw, start), (40, size, 2*size, 1, 32))
+            self.assertEqual(length, 40 + size * (size * 4 + ((size + 31) // 32) * 4))
+            offset += length
+        self.assertEqual(offset, len(raw))
+
+    def test_windows_version_and_prerelease_flag(self):
+        from prepare_launcher_bundle import windows_version
+
+        rc = windows_version("1.0.0-rc.1")
+        self.assertIn("ProductVersion', '1.0.0-rc.1'", rc)
+        self.assertIn("flags=2", rc)
+        self.assertIn("flags=0", windows_version("1.0.0"))
+        for bad in ("1.0.0-rc", "1.2.3-rc.77777", "1.0.0'"):
+            with self.assertRaises(ValueError):
+                windows_version(bad)
+
+
 class CheckoutBytesTests(unittest.TestCase):
     @unittest.skipUnless((ROOT / ".git").exists(), "Git checkout required to inspect checkout rules")
     def test_git_pins_every_launcher_resource_and_the_battle_adapter(self):
