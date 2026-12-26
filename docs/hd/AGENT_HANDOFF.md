@@ -33,6 +33,13 @@ all four corners and the saved view. An in-game save restored the five armies,
 five buildings, occupancy, traps, visibility and resting terrain on day 26
 after a computer turn reached day 27. Sound was disabled throughout.
 
+Two more v11 runs used private mouse and keyboard input. A seed 13 save
+restored 41 pending steps and their costs after a turn. A new seed 7 game
+reached day 51 with all 50 computer turns observed and a new save. All
+51 daily map captures matched the frame edges and six controls. The
+[World200 notes](WORLD200.md#battle-window-parent-on-26-december-2026)
+separate these checks from a full conquest win and visible play.
+
 ## Units in the barracks at 1920×1080 on 2026-12-25
 
 The previous 1080p default was validation build `fa27547b`. It changes 246 bytes

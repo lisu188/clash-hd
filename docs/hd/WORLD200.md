@@ -132,6 +132,22 @@ and transient woodland overlays. The two saves held identical route
 data for four routes. In the new save 78 water tiles differed only in
 animation phase. Timer fields were measured separately.
 
+On seed 13, a day-19 save placed the cavalry at (113,104). A minimap click
+and a map order sent it toward (43,32). It spent 34 of 36 movement points
+on seven steps, reaching (107,97). After saving, advancing to day 20 and
+reloading day 19, all 41 remaining step positions and costs matched. The
+occupancy, traps, fog and route table matched too. Only the first part of
+the long order was exercised.
+
+On a fresh v4 map with seed 7, the same private input method completed
+50 consecutive turns. The game switched to the computer and returned to
+the human player on every turn. Twenty short orders took the scout from
+(59,75) to (18,107), reaching row 100 on day 16. The player chose Auto
+on turns 12, 29, 30 and 34. All 51 daily map frames passed the tear check
+and matched the four frame edges and six controls. The game wrote a fresh
+save on day 51. Earlier stationary attempts ended in defeat before the
+target. The successful run stopped before a victory or defeat.
+
 The game runs below used earlier recipes.
 
 ## Unit table parent on 25 December 2026
