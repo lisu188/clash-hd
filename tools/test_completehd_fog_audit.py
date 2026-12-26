@@ -83,6 +83,37 @@ class FogTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             fog.audit_bare_map(self.save, Frame.solid((800, 600)), (0, 0))
 
+    def test_fractional_corner_checks_each_uncovered_pixel_and_the_exact_outline(self):
+        image = Frame.solid((2050, 1082))
+        # At camera zero the 1986 x 1050 terrain projects to 63 x 33 pixels
+        # inside a one-pixel outline. Three of the four samples of (31,16)
+        # are white. The remaining one must be black for this unexplored tile.
+        for x, y in ((17, 7), (17, 8), (99, 99)):
+            l, t = 1811 + x*2, 23 + y*2
+            crop(image.pixels, (l, t, l+2, t+2))[:] = (0, 128, 0)
+        crop(image.pixels, (32+17*64, 16+7*64, 32+18*64, 16+9*64))[:] = (0, 128, 0)
+        image.pixels[[22, 56], 1810:1875] = 255
+        image.pixels[22:57, [1810, 1874]] = 255
+
+        def check():
+            return fog.audit_framed(self.save, image, (0, 0), (400, 400))[0]
+
+        result = check()
+        self.assertTrue(result['passed'], result)
+        self.assertEqual(result['minimum_samples'], 1)
+        image.pixels[55, 1873] = (1, 0, 0)
+        self.assertEqual(check()['minimap_mismatches'], 1)
+        image.pixels[55, 1873] = 0
+        image.pixels[56, 1874] = 0
+        result = check()
+        self.assertFalse(result['passed'])
+        self.assertEqual(result['minimap_mismatches'], 0)
+        self.assertEqual(result['outline_mismatches'], 1)
+        with self.assertRaises(ValueError):
+            fog.audit_framed(self.save, image, (70, 0), (400, 400))
+        with self.assertRaises(ValueError):
+            fog.audit_framed(self.save, image, (69, 84), (1811, 23))
+
     def test_unsupported_save_camera_pointer_and_resolution_rejected(self):
         with self.assertRaises(ValueError):
             fog.explored(self.save[:-1])

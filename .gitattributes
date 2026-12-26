@@ -448,6 +448,7 @@
 /tools/test_modal_widgets_all_presets_candidate.py text eol=lf
 /src/patcher/classic_all_presets_candidate.py text eol=lf
 /src/patcher/framed_all_presets_candidate.py text eol=lf
+/src/patcher/framed_custom.py text eol=lf
 /tools/test_classic_all_presets_candidate.py text eol=lf
 /tools/test_framed_all_presets_candidate.py text eol=lf
 /tools/ordinary_map_read_replay.py text eol=lf

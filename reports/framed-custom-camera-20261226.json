@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-26",
+  "issue": 43,
+  "recipe": "framed_custom_relative_loadrows_focus_cursor_v2",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-validation",
+  "patch_source_sha256": "93e9d3aae1dea290b4684542f5ae80d59ad6959249b2e7b047418f23858aea6b",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "byte_checks": {
+    "sizes": [
+      "800x2160",
+      "3840x600",
+      "802x604",
+      "3838x2158",
+      "1918x1078",
+      "1920x1082",
+      "832x608",
+      "1922x1078",
+      "3012x1548",
+      "1094x1954",
+      "2184x888",
+      "3274x1358",
+      "1356x1764",
+      "2446x698",
+      "3536x1168",
+      "1618x1574",
+      "2708x2044",
+      "3798x978",
+      "1880x1384",
+      "2970x1854",
+      "1052x788",
+      "2142x1194",
+      "3232x1664",
+      "1314x2134",
+      "2404x1004",
+      "3494x1474",
+      "1576x1944",
+      "2666x814",
+      "3756x1284",
+      "1838x1754",
+      "2928x624",
+      "1010x1094",
+      "2100x1564",
+      "3190x1970",
+      "1272x904",
+      "2362x1374",
+      "3452x1780",
+      "1534x714",
+      "1370x770",
+      "900x1182",
+      "2050x1082"
+    ],
+    "ordered_results_sha256": "18dad7d824ca71f8d790d843dd94a457e535f4e305b32a2f0ba5cf8c3ec8750c",
+    "ordered_results_format": "Python json.dumps of a list of [size, SHA-256, [partial width, partial height]] in the listed order, encoded as UTF-8.",
+    "replayed_records_per_size": 215,
+    "checked_hooks_per_size": 23,
+    "partial_remainders_per_axis": 32,
+    "all_candidates_distinct": true,
+    "original_unchanged": true
+  },
+  "method": "Hidden Windows desktop, isolated save, virtual relative DirectInput, non-presenting DirectDraw, indexed software-surface captures. Audio disabled. No foreground or OS input.",
+  "input_shim_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "wrapper_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "checks_per_completed_run": {
+    "source_launcher": "Automatic dry run, prepare, verify before launch and compare the candidate hash with the in-memory build.",
+    "world_tiles": [
+      100,
+      100
+    ],
+    "explored_tiles": 56,
+    "paired_frames": 13,
+    "structural_map_frames": 10,
+    "frame_edge_mismatches": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "action_cell_mismatches": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "minimap_frames": 7,
+    "checked_tiles_per_minimap": 10000,
+    "minimap_mismatches": 0,
+    "outline_mismatches": 0,
+    "missing_terrain_samples": 0,
+    "leaked_terrain_samples": 0,
+    "camera": "Load, center the minimap, visit the four corners, restore the original view and close.",
+    "cleanup_verified": true,
+    "installed_saves_unchanged": true
+  },
+  "runs": [
+    {
+      "resolution": "1918x1078",
+      "candidate_sha256": "fac5130cc121bd45cbf43735571a40775371acc9504ba400f3b6eb1a1b6eb0e4",
+      "local_session_sha256": "44b503986ee54497417e34d57954687857d1696315e88a5bb38e21de4b99a655",
+      "full_tiles": [
+        28,
+        16
+      ],
+      "partial_pixels": [
+        62,
+        22
+      ],
+      "entry_and_return": [
+        70,
+        59
+      ],
+      "center": [
+        36,
+        42
+      ],
+      "terrain_samples_explored": 112,
+      "terrain_samples_dark": 2851,
+      "driver_sha256": "07f5f972a26445c532188fef3b239f6042d6d89631dda8d74f3ee81aa652221f"
+    },
+    {
+      "resolution": "1370x770",
+      "candidate_sha256": "d414ae922ddc736228b4d36267ce19cbd7ea18b6b2e0e44e9ef071c54e86fa04",
+      "local_session_sha256": "9a04c05c77e5d4c7ccb263354dfbd25f640ada9fe9b776b67c00a1f672d9bff4",
+      "full_tiles": [
+        20,
+        11
+      ],
+      "partial_pixels": [
+        26,
+        34
+      ],
+      "entry_and_return": [
+        74,
+        62
+      ],
+      "center": [
+        40,
+        45
+      ],
+      "terrain_samples_explored": 112,
+      "terrain_samples_dark": 1255,
+      "driver_sha256": "8db426a8203b15ca89eb9d376ada4f649c1ec4dd2d93068c907db9e8def55dd2"
+    },
+    {
+      "resolution": "900x1182",
+      "candidate_sha256": "937a4669d21e3d8b66e2f4d210f599d5553cadf314cd272e51fe1afc7e7d3951",
+      "local_session_sha256": "dae9cb01fce3d15baf8fc8fcac7d39f4f004254116c7b7e95b130e20f3e277b6",
+      "full_tiles": [
+        13,
+        17
+      ],
+      "partial_pixels": [
+        4,
+        62
+      ],
+      "entry_and_return": [
+        78,
+        59
+      ],
+      "center": [
+        44,
+        42
+      ],
+      "terrain_samples_explored": 112,
+      "terrain_samples_dark": 1234,
+      "driver_sha256": "5b5bdfc22a11434e69d4514e8f8c3c6aa141048534fd500dcac6003b099d4172"
+    },
+    {
+      "resolution": "2050x1082",
+      "candidate_sha256": "480dd3055c0794b0a3afd79250e32682e91ccdcd5b24e9cb7647af5cc5215886",
+      "local_session_sha256": "addc716c1ae3b6032d8de2055749186e009c6046cc755579435ac952edc37d9a",
+      "full_tiles": [
+        31,
+        16
+      ],
+      "partial_pixels": [
+        2,
+        26
+      ],
+      "entry_and_return": [
+        69,
+        59
+      ],
+      "center": [
+        35,
+        42
+      ],
+      "terrain_samples_explored": 112,
+      "terrain_samples_dark": 3159,
+      "driver_sha256": "b75e331ae5c647cbc7a7c9f3a609286b66a49d40db0228f445d7ac01495e2d35"
+    },
+    {
+      "resolution": "800x2160",
+      "candidate_sha256": "866f196dc9c55143eb72bb16891eeff98d8822cd40e86ee8a93a6914254b456e",
+      "local_session_sha256": "351e4b58a8b89128d366be7f35b0c90afdb26c3d145239c7cbce413e1c2db7fe",
+      "full_tiles": [
+        11,
+        33
+      ],
+      "partial_pixels": [
+        32,
+        16
+      ],
+      "entry_and_return": [
+        79,
+        51
+      ],
+      "center": [
+        45,
+        34
+      ],
+      "terrain_samples_explored": 112,
+      "terrain_samples_dark": 2251,
+      "driver_sha256": "df3430acfa701c7c85226a873f9a1c0cb2c003cebc26c352d231d74c61d082a8"
+    },
+    {
+      "resolution": "802x604",
+      "candidate_sha256": "548cdb82aee66306675a72f2f58e12d106a796564f70c3b3ff0b2193fc9de18f",
+      "local_session_sha256": "9d54b8a385c5cb1e8f8b681840d3ec24ac9340e461409d5b134a0aa52d0c507e",
+      "full_tiles": [
+        11,
+        8
+      ],
+      "partial_pixels": [
+        34,
+        60
+      ],
+      "entry_and_return": [
+        79,
+        63
+      ],
+      "center": [
+        45,
+        46
+      ],
+      "terrain_samples_explored": 96,
+      "terrain_samples_dark": 381,
+      "driver_sha256": "f7e9e66c755e930f38acbd54108aa9e83d9a5b33cdc2df2f69fbcc703adadc1e"
+    },
+    {
+      "resolution": "3840x600",
+      "candidate_sha256": "40cfa273c94061fca3c12a0c1e97780a48bd57b4f1ff0a30475b4fb890d87f72",
+      "local_session_sha256": "847346b4ac7a2a8292a160390b81ae6926f87e00e053f92456437b5f4c2a506a",
+      "full_tiles": [
+        59,
+        8
+      ],
+      "partial_pixels": [
+        0,
+        56
+      ],
+      "entry_and_return": [
+        41,
+        63
+      ],
+      "center": [
+        21,
+        46
+      ],
+      "terrain_samples_explored": 112,
+      "terrain_samples_dark": 3011,
+      "driver_sha256": "df07a0898345decc45ca9a2ee0b953728d794ce8ba87b5f18616eb86ae7f1265"
+    },
+    {
+      "resolution": "3838x2158",
+      "candidate_sha256": "fcdcc61efe19c89310153260788a04ad666c5a374dc8ca2075bcf70188595d17",
+      "local_session_sha256": "836dc48cac248e923785b000c0d9365e0cac524e96ea51be34e14103a166c11a",
+      "full_tiles": [
+        58,
+        33
+      ],
+      "partial_pixels": [
+        62,
+        14
+      ],
+      "entry_and_return": [
+        42,
+        51
+      ],
+      "center": [
+        21,
+        34
+      ],
+      "terrain_samples_explored": 144,
+      "terrain_samples_dark": 13063,
+      "driver_sha256": "6d75a407503ec758515dca1e250a6c8bd391ecd38da42f6b80b6afbf8ca98e4e"
+    }
+  ],
+  "scope": [
+    "Counts cover the eight completed runs only. An earlier 900x1182 attempt stopped on the disk guard. An earlier 800x2160 read found an empty surface descriptor. Both were repeated with the same candidates. The interrupted attempts remain private.",
+    "The frame check excludes changing footer text. Terrain samples exclude the feathered fog boundary. The minimap comparison accounts for the camera outline separately.",
+    "The test covers startup Load and the adventure map. It does not cover smaller worlds, castle or battle interaction, endurance, the installed display wrapper or physical input."
+  ],
+  "physical_input_verified": false,
+  "installed_wrapper_verified": false,
+  "stable_promotion": false
+}

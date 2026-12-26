@@ -168,6 +168,11 @@ def _rect_tuple(rect: Any) -> tuple[int, int, int, int]:
     return tuple(rect.as_tuple())
 
 
+def is_custom_size(resolution: str) -> bool:
+    """Leave every named HD recipe and its evidence identity intact."""
+    return resolution not in ("800x600", "802x602", *HD_MULTIRES_RESOLUTIONS)
+
+
 def multires_stage(renderer: str) -> str:
     _require(renderer in RECIPE_REVISION, "unknown_profile", "Unknown renderer profile.")
     patcher = importlib.import_module("patch_clash95_hd")
@@ -312,6 +317,11 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
         profile = patcher.parse_resolution(resolution)
         if renderer in ("framed", "completehd", "modalwidgets"):
             required_stage = patcher.DEFAULT_STAGE + "-combinedui-partialtiles-initialpaint-framed-validation"
+            if renderer == "framed" and is_custom_size(resolution) and stage != required_stage:
+                _require(minimap, "invalid_feature", "The custom Framed recipe requires the corrected minimap.")
+                custom = importlib.import_module("src.patcher.framed_custom")
+                required_stage = required_stage.removesuffix("-validation") + custom.SUFFIX
+                selected_revision = custom.REVISION
             if renderer in ("completehd", "modalwidgets"):
                 complete = importlib.import_module("src.patcher.complete_hd_candidate" if renderer == "completehd"
                                                   else "tools.build_framed_modal_widgets_candidate")

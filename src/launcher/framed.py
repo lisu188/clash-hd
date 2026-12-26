@@ -8,10 +8,14 @@ from typing import Any, Callable
 
 import core
 import multires
+from src.display_plan import is_custom_size
+from src.patcher import framed_custom
 
 PROFILE = "framed"
 DIRECTORY = "framed-minimap"
 STAGE = core.patch_clash95_hd.DEFAULT_STAGE + "-combinedui-partialtiles-initialpaint-framed-validation"
+CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_custom.SUFFIX
+CUSTOM_DIRECTORY = "framed-custom-focus"
 BUILDER_SHA256 = "fbe2f2c571154312329ab23603d8de45fb8ec5fafcdfd10bad4049876dfb14bc"
 BUILD_REPORT = "framed-build.json"
 PROBE = "framed-probe.cdb"
@@ -23,7 +27,7 @@ WARNING = (
 )
 
 
-def source_status() -> dict[str, Any]:
+def source_status(stage: str = STAGE) -> dict[str, Any]:
     try:
         multires.require_packaged_sources()
     except core.LauncherError as error:
@@ -32,33 +36,53 @@ def source_status() -> dict[str, Any]:
     result = source_preflight(core.REPO_ROOT)
     if result.get("builder_sha256") != BUILDER_SHA256:
         result = dict(result, passed=False, error="The reviewed framed builder source has changed.")
+    if stage == CUSTOM_STAGE:
+        try:
+            sources = framed_custom.extra_sources()
+            for name, digest in sources.items():
+                if core.sha256_bytes((core.REPO_ROOT / name).read_bytes()) != digest:
+                    raise ValueError(f"Custom Framed source verification failed for {name}.")
+        except (OSError, ValueError) as error:
+            return dict(result, passed=False, error=str(error))
+        result = dict(result, custom_sources=sources)
     successor = multires.source_status(PROFILE)
     result = dict(result, passed=result.get("passed") is True and successor["passed"],
                   multires_source_preflight=successor)
     return result
 
 
-def _bindings() -> dict[str, str]:
-    status = source_status()
+def _bindings(stage: str = STAGE) -> dict[str, str]:
+    status = source_status(stage)
     if status.get("passed") is not True:
         failed = ", ".join(name for name, row in status.get("checks", {}).items() if not row.get("passed"))
         raise core.LauncherError(status.get("error") or f"Framed source verification failed: {failed}")
     return {"tools/build_framed_candidate.py": status["builder_sha256"],
-            **{name: row["actual_sha256"] for name, row in status["checks"].items()}}
+            **{name: row["actual_sha256"] for name, row in status["checks"].items()},
+            **status.get("custom_sources", {})}
+
+
+def _directory(plan: core.CandidatePlan) -> Path:
+    if plan.stage == STAGE:
+        name = DIRECTORY
+    elif plan.stage == CUSTOM_STAGE and is_custom_size(plan.resolution):
+        name = CUSTOM_DIRECTORY
+    else:
+        raise core.LauncherError("Framed stage does not match the selected resolution.")
+    return plan.candidates_root / name / plan.resolution
 
 
 def plan_candidate(*, stage: str | None = None, **kwargs: Any) -> core.CandidatePlan:
     if multires.selected(PROFILE, kwargs.get("resolution", "800x600"), stage, kwargs.get("manifest")):
         return multires.plan_candidate(profile=PROFILE, stage=stage, **kwargs)
-    if stage not in (None, STAGE):
+    if stage not in (None, STAGE, CUSTOM_STAGE):
         raise core.LauncherError("The framed profile cannot be combined with another --stage.")
     multires.require_packaged_sources()
-    plan = core.plan_candidate(stage=STAGE, renderer=PROFILE, **kwargs)
+    plan = core.plan_candidate(stage=stage, renderer=PROFILE, **kwargs)
     profile = core.patch_clash95_hd.parse_resolution(plan.resolution)
     if profile.key != plan.resolution:
         raise core.LauncherError("Framed resolution must use canonical WxH spelling.")
-    directory = plan.candidates_root / DIRECTORY / plan.resolution
-    plan = replace(plan, stage=STAGE, candidate_dir=directory,
+    directory = _directory(plan)
+    plan = replace(plan, candidate_dir=directory,
                    candidate_exe=directory / f"clash95_hd_{plan.resolution}.exe",
                    wrapper_target=directory / core.WRAPPER_DLL_NAME,
                    dxcfg_target=directory / core.DXCFG_NAME,
@@ -77,12 +101,12 @@ def _assert_plan(plan: core.CandidatePlan) -> None:
     core.assert_plan_paths(plan)
     if core.patch_clash95_hd.parse_resolution(plan.resolution).key != plan.resolution:
         raise core.LauncherError("Framed resolution must use canonical WxH spelling.")
-    expected_dir = plan.candidates_root / DIRECTORY / plan.resolution
+    expected_dir = _directory(plan)
     expected = (expected_dir / f"clash95_hd_{plan.resolution}.exe",
                 expected_dir / BUILD_REPORT, expected_dir / PROBE,
                 expected_dir / core.WRAPPER_DLL_NAME, expected_dir / core.DXCFG_NAME,
                 expected_dir / core.MANIFEST_NAME)
-    if plan.renderer != PROFILE or plan.stage != STAGE or plan.candidate_dir != expected_dir or _paths(plan) != expected:
+    if plan.renderer != PROFILE or plan.candidate_dir != expected_dir or _paths(plan) != expected:
         raise core.LauncherError("Framed candidate plan does not match its isolated profile.")
     for target in (plan.candidate_dir, *_paths(plan)):
         if (not core.is_under(target, plan.candidates_root)
@@ -107,7 +131,11 @@ def _json_bytes(value: dict[str, Any]) -> bytes:
     return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
-def _build(original: bytes, resolution: str) -> tuple[bytes, dict[str, Any], str]:
+def _build(original: bytes, resolution: str, stage: str = STAGE) -> tuple[bytes, dict[str, Any], str]:
+    if stage == CUSTOM_STAGE and is_custom_size(resolution):
+        return framed_custom.build_candidate(original, resolution)
+    if stage != STAGE:
+        raise core.LauncherError("Unsupported Framed build recipe.")
     builder = importlib.import_module("build_framed_candidate")
     return builder.build_candidate(original, resolution, minimap_viewport=True)
 
@@ -118,12 +146,12 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
     say = progress or (lambda message: None)
     try:
         _assert_plan(plan)
-        bindings = _bindings()
+        bindings = _bindings(plan.stage)
         display = core.display_for_plan(plan)
         original = _original(plan)
-        image, metadata, probe = _build(original, plan.resolution)
+        image, metadata, probe = _build(original, plan.resolution, plan.stage)
         output_sha = core.sha256_bytes(image)
-        if (metadata.get("stage") != STAGE or metadata.get("resolution") != plan.resolution
+        if (metadata.get("stage") != plan.stage or metadata.get("resolution") != plan.resolution
                 or metadata.get("output_sha256") != output_sha
                 or metadata.get("minimap_viewport") is not True
                 or metadata.get("validation_stage_only") is not True
@@ -151,7 +179,8 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
                 "output_sha256": output_sha,
                 "display_plan": display.to_dict(),
                 "build_id": display.build_identity(core.sha256_bytes(original), bindings),
-                "patch_count": len(metadata.get("selected_patches", [])) + len(metadata.get("hooks", [])),
+                "patch_count": len(metadata.get("selected_patches", [])) +
+                               len(metadata["edits"] if plan.stage == CUSTOM_STAGE else metadata.get("hooks", [])),
                 "profile": PROFILE, "minimap_viewport": True, "source_sha256": bindings,
                 "artifact_sha256": {path.name: core.sha256_bytes(content) for path, content in artifacts.items()},
                 "game_runtime_executed": False, "manual_input_proof": False, "promotion_ready": False}
@@ -161,8 +190,9 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
 
 def _verify_artifacts(plan: core.CandidatePlan, record: dict[str, Any], *, deployed: bool) -> None:
     display = core.display_for_plan(plan)
-    bindings = _bindings()
-    original_sha = core.sha256_bytes(_original(plan))
+    bindings = _bindings(plan.stage)
+    original = _original(plan)
+    original_sha = core.sha256_bytes(original)
     if (record.get("profile") != PROFILE or record.get("minimap_viewport") is not True
             or record.get("source_sha256") != bindings
             or record.get("base_sha256") != original_sha
@@ -179,6 +209,12 @@ def _verify_artifacts(plan: core.CandidatePlan, record: dict[str, Any], *, deplo
             raise core.LauncherError(f"Framed artifact changed or is missing: {path}")
     if record.get("output_sha256") != hashes[plan.candidate_exe.name]:
         raise core.LauncherError("Framed output identity does not match its artifact manifest.")
+    if plan.stage == CUSTOM_STAGE:
+        # A local manifest and matching file hashes alone cannot authorize modified code.
+        image, metadata, probe = _build(original, plan.resolution, plan.stage)
+        expected = (image, _json_bytes(metadata), probe.encode("utf-8"))
+        if any(path.read_bytes() != content for path, content in zip(paths[:3], expected, strict=True)):
+            raise core.LauncherError("Custom Framed files differ from a fresh build of the original game.")
     if deployed and record.get("deployment_id") != core.deployment_identity(
             record["build_id"], hashes[core.WRAPPER_DLL_NAME], hashes[core.DXCFG_NAME]):
         raise core.LauncherError("Framed deployment identity does not match its wrapper and configuration.")
@@ -217,7 +253,7 @@ def verify_launch(plan: core.CandidatePlan) -> None:
         _assert_plan(plan)
         manifest = core.read_candidate_manifest(plan)
         if (not isinstance(manifest, dict) or manifest.get("schema") != core.MANIFEST_SCHEMA
-                or manifest.get("stage") != STAGE or manifest.get("resolution") != plan.resolution
+                or manifest.get("stage") != plan.stage or manifest.get("resolution") != plan.resolution
                 or manifest.get("scaling_mode") != plan.scaling_mode):
             raise core.LauncherError("Framed launch requires a matching deployed manifest.")
         _verify_artifacts(plan, manifest, deployed=True)

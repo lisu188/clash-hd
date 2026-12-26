@@ -154,6 +154,8 @@ def _experimental_stage(profile, stage):
 
 
 def _source_preflight(profile, stage):
+    if profile == "framed" and stage == framed.CUSTOM_STAGE:
+        return framed.source_status(stage)
     if _experimental_stage(profile, stage):
         return multires.source_status(profile, stage)
     return {"framed": framed, "completehd": completehd, "modalwidgets": modalwidgets}[profile].source_status()

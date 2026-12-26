@@ -93,6 +93,7 @@ jobs:
           python -B tools/test_complete_center_map_pointer.py -v
           python -B tools/test_complete_center_south.py -v
           python -B tools/test_complete_center_map_focus.py -v
+          python -B tools/test_framed_custom.py -v
           python -B tools/test_complete_center_group_preview.py -v
           python -B tools/test_complete_center_lead_info.py -v
           python -B tools/test_complete_center_map_batch.py -v
