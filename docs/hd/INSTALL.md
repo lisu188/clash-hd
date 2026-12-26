@@ -13,6 +13,8 @@ You need a complete, legally obtained [GOG Windows copy of Clash](https://www.go
 
 To play again, open **ClashHDLauncher.exe** and click **Play**. Select **800×600** for the stable Classic layout. Find the version on the **Information** tab. This release candidate is **1.0.0-rc.1**.
 
+**Stay at 1920×1080 or 800×600 in RC1.** Other resolutions can show invalid recruits or crash when scrolling the Barracks list or pointing at the castle walls upgrade. If you already picked a different resolution, change it in **Main settings** before clicking **Play**.
+
 The Windows launcher is unsigned. Use the project's release page and check the download against its published SHA-256 if in doubt. Do not disable your security software to run a download.
 
 ## Troubleshooting
