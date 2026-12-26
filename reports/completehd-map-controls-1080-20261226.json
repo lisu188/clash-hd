@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-26",
+  "resolution": [
+    1920,
+    1080
+  ],
+  "recipe": "complete_hd_tactical_window_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-validation",
+  "candidate_sha256": "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad",
+  "method": "Hidden Windows desktop, isolated save, virtual relative DirectInput, non-presenting DirectDraw, indexed software-surface captures. Audio disabled. No foreground or OS input.",
+  "input_shim_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "wrapper_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "observations": {
+    "unit": {
+      "result_sha256": "72d4e2e4c80075e5911a31532bd5c51bf53271cd8e4916b60dcc6c73342e64b6",
+      "driver_sha256": "f1e2c06158b68a311d98a5540be5cdede1f30446061f265f173bd639b4a33806",
+      "frames": 14,
+      "identical_pairs": 14,
+      "tear_flags": 0,
+      "map_frames_with_four_edges_and_six_buttons_exact": 11,
+      "right_clicks": [
+        [
+          959,
+          556
+        ],
+        [
+          955,
+          562
+        ],
+        [
+          896,
+          560
+        ]
+      ],
+      "popup_offset": [
+        32,
+        16
+      ],
+      "start_cell": [
+        84,
+        67
+      ],
+      "end_cell": [
+        83,
+        67
+      ],
+      "movement_points": [
+        20,
+        16
+      ]
+    },
+    "castle": {
+      "result_sha256": "134e271f77dedf9026329e7a239fda9dba3b4592052085ad5b4f4568f35655fa",
+      "driver_sha256": "0d516ad8c559390af250a5d0a8d63e6cbe99abe4ca32819f466e59c57855792c",
+      "frames": 40,
+      "identical_pairs": 36,
+      "tear_flags": 0,
+      "map_frames_with_four_edges_and_six_buttons_exact": 19,
+      "visits": [
+        "barracks",
+        "court",
+        "population",
+        "barracks",
+        "court",
+        "population"
+      ],
+      "map_returns_with_unit_selected_then_cleared": 6,
+      "camera_after_each_return": [
+        70,
+        59
+      ]
+    },
+    "minimap": {
+      "result_sha256": "6d4f418d94048aa86ede549fcad0a990e78b85b708a6c59912e9745ffc2bda6d",
+      "driver_sha256": "cb3eb61e6db455bf98a44628477fcba4709b52976ef4e522064237beb87257c4",
+      "frames": 13,
+      "identical_pairs": 13,
+      "tear_flags": 0,
+      "map_frames_with_four_edges_and_six_buttons_exact": 10,
+      "world": [
+        100,
+        100
+      ],
+      "toggle": "M",
+      "camera_origins": [
+        [
+          70,
+          59
+        ],
+        [
+          36,
+          42
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          71,
+          0
+        ],
+        [
+          71,
+          84
+        ],
+        [
+          0,
+          84
+        ],
+        [
+          70,
+          59
+        ]
+      ],
+      "compared_cells_per_stop": 10000,
+      "explored_cells": 56,
+      "minimap_mismatches": 0,
+      "missing_explored_tiles": 0,
+      "unexplored_tile_leaks": 0,
+      "excluded": "Feathered terrain boundary and covered HUD samples. The minimap comparison covers all cells.",
+      "closed_minimap_region_pixel_differences": 0
+    }
+  },
+  "cleanup_verified": true,
+  "installed_saves_unchanged": true,
+  "physical_input_verified": false,
+  "installed_wrapper_verified": false,
+  "stable_promotion": false
+}

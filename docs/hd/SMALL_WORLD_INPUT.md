@@ -1,5 +1,7 @@
 # Small-world input: complete successor and evidence limits
 
+[Minimap controls](MINIMAP_VIEWPORT.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Updated: 2026-09-30. The additive complete successor integrates the bounded
 component into both complete profiles. The historical component evidence and
 September 24 allocation analysis below explain its source dependencies. Source

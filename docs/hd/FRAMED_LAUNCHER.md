@@ -1,17 +1,15 @@
 # Experimental framed launcher profile
 
-The source-tree launcher offers several [renderer profiles](LAUNCHER.md#renderer-profiles).
-**Classic** remains the default; its 800x600 reference stage is unchanged.
-**Framed + minimap correction** uses the reviewed four-sided-frame candidate
-builder with `minimap_viewport=True`. It is experimental at every resolution,
-including 800x600; selecting it does not promote any resolution or patch stage.
+The [Windows launcher](INSTALL.md) chooses a renderer from the selected
+[resolution](LAUNCHER.md#one-hd-setup). It opens at 1920×1080 with
+Complete HD. At 1280×720 it automatically uses the Framed map with
+expanded battles. The stable option is Classic 800×600.
 
-Open `python src/launcher/run.py` and select the renderer profile before Play.
-The GUI relabels all resolution badges as Experimental for the framed profile
-and requests confirmation before preparing and launching it. Profile choice is
-session-only: a subsequent ordinary launcher invocation returns to Classic.
-Use `python src/launcher/run.py --profile framed` to initially select Framed.
-The source-profile choice does not silently change saved Classic defaults.
+Use `--profile framed` for explicit Framed tests. This is a separate
+experimental selection, including at 800×600. A larger preset such as
+1280×720 uses the [multi-resolution successor](MULTIRES_LAUNCHER.md).
+The original four-sided builder enables `minimap_viewport=True`.
+Always check `--describe-plan` for the exact stage.
 
 ## Prepare without playing
 
@@ -43,20 +41,19 @@ python src/launcher/run.py --profile framed --resolution 1280x720 --launch --yes
 
 The experimental profile cannot be combined with an unrelated `--stage`.
 Resolution constraints remain owned by the patcher. Canonical spelling such
-as `1280x720` is required. The framed profile is intentionally unavailable in
-a packaged/frozen launcher because it requires authenticated source files;
-Classic packaging remains unchanged.
+as `1280x720` is required. The standalone Windows launcher includes the authenticated resources
+needed by Framed.
 
 ## Isolation and provenance
 
-Default framed output directory:
+The earlier standalone Framed recipe used this Windows directory.
 
 ```text
 C:\ClashTests\launcher\framed-minimap\1280x720\
 ```
 
-Classic keeps its existing `C:\ClashTests\launcher\1280x720\` directory.
-Cleaning the selected framed candidate does not remove the Classic candidate.
+Current preset successors have separate output paths. Check the dry run for
+the selected recipe before cleaning an old candidate.
 
 The framed directory contains the candidate executable, `framed-build.json`,
 `framed-probe.cdb`, the user's copied `ddraw.dll`, generated `dxcfg.ini`, and

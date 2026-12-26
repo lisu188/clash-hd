@@ -1,5 +1,7 @@
 # Combined UI validation candidate
 
+[1080p release notes](RELEASE_1080P_200X200.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 On 2026-09-05, a new validation stage combined existing patch groups without
 changing the frozen patch table or protected stable default:
 
@@ -24,7 +26,7 @@ part of this candidate.
   `0A75CF35F42EFE1E44FBA1AC4031EAAE5323CDFF51AA19D261C36C5BB84691C2`.
 - Initial candidate resolution: **800x600**. Its exact bytes remain unchanged
   after adding larger-resolution frame-restoration recipes.
-- [Byte report](../../captures/current/combinedui-validation-patch-stage-current.json):
+- Byte report (private `combinedui-validation-patch-stage-current.json`):
   166 patched, zero original, zero unexpected; current HD-map byte gate passes.
 - Static fixtures verify the exact group union, absence of byte-span overlap,
   protected stable selection, and unchanged frozen `PATCHES` table hash
@@ -35,7 +37,7 @@ the isolated candidate. The original was not overwritten.
 
 ## Initial hidden runtime evidence
 
-The [2026-09-05 hidden checks](../../captures/current/combinedui-hidden-validation-current.md)
+The 2026-09-05 hidden checks (private `combinedui-hidden-validation-current.md`)
 passed the existing full-tile geometry/visibility gate at 800x600 and 1024x768,
 with five seconds of post-dump observation, no AV/quit marker, and the exact
 constructed candidate SHAs. They used initialization-preserving startup
@@ -50,19 +52,19 @@ and world indexing need explicit bounds. A clipped partial-cell path is under
 development. Complete rendering, visible composition, input, and promotion
 remain unproven.
 
-The [earlier combined layout run](../../captures/current/combinedui-layout-hidden-current.json)
+The earlier combined layout run (private `combinedui-layout-hidden-current.json`)
 on 2026-09-05 (`cdb-surface-dump-20260905-122508`) also passed the surface
 and 166-record byte checks. It observed all six relocated panel draw routes
-and the tooltip initialization anchor. Its [layout report](../../captures/current/combinedui-layout-summary-current.json) remains **failed**
+and the tooltip initialization anchor. Its layout report (private `combinedui-layout-summary-current.json`) remains **failed**
 because no panel hit-scan was observed; no direct redraw invocation occurred,
 so that run did not prove redraw clipping. Both missing observations depended
 on reaching `0x0040A460`, which the run did not observe. The failed report and
 historical probe remain preserved.
 
-The later [combined geometry run](../../captures/current/combinedui-layout-geometry-hidden-current.json)
+The later combined geometry run (private `combinedui-layout-geometry-hidden-current.json`)
 (`cdb-surface-dump-20260905-124215`, 2026-09-05) uses the same 800x600 candidate
-SHA above. Its [layout report](../../captures/current/combinedui-layout-geometry-summary-current.json)
-**passes**, alongside the surface check and [166-record byte check](../../captures/current/combinedui-layout-geometry-patch-stage-current.json).
+SHA above. Its layout report (private `combinedui-layout-geometry-summary-current.json`)
+**passes**, alongside the surface check and 166-record byte check (private `combinedui-layout-geometry-patch-stage-current.json`).
 The new probe invokes a bounded redraw and list scan after panel setup at
 `0x0040A431`. It observes all six relocated panel draws, the hit-scan anchors
 `(608,528)` and `(736,560)`, the last descriptor accepted at clip width 800,
@@ -75,7 +77,7 @@ occurred. Manual input, visible composition, promotion, and full-game completion
 remain false in the evidence manifest. The pass does not cover the partial-tile
 terrain strips, native startup, or final visible-wrapper composition.
 
-The subsequent [six-screenshot audit](../../captures/current/action-bar-screenshot-audit-current.md)
+The subsequent six-screenshot audit (private `action-bar-screenshot-audit-current.md`)
 finds **zero complete action-bar cells in all five 800×600 captures** and
 **only the lower three cells complete at 1024×768**. This includes the
 geometry-pass screenshot above. Exact indexed source comparisons confirm the
@@ -93,7 +95,7 @@ it never enlarges a source rectangle beyond that artwork. Both backbuffer and
 conditional screen copies preserve the native present flag and caller state.
 The generated 217-byte code fits the existing 256-byte cave at VA `0x51BE00`.
 
-On 2026-09-05, [isolated construction checks](../../captures/current/combinedui-resolution-build-current.md)
+On 2026-09-05, isolated construction checks (private `combinedui-resolution-build-current.md`)
 passed all 166 byte records at 800x600, 1024x768, 1280x720, 1280x960,
 1920x1080, and the partial-tile custom case 802x602. The 800x600 output retains
 the SHA above. Existing parser and immediate-width constraints still apply to

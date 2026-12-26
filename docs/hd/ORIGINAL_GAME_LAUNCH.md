@@ -1,5 +1,9 @@
 # Archived original-game launch baseline
 
+For the current download, follow [Windows setup](INSTALL.md).
+[The Windows packaging workflow](PUBLICATION.md#windows-player-zip) tests
+the launcher without running or acquiring the game.
+
 Two Windows 2022 runs on 20 September 2026 recorded the original game with its
 complete GOG installation. The hosted launch workflow has since been removed.
 Public CI runs source-only checks. Current runtime tests require the player's

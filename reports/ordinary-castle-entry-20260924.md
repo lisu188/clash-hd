@@ -1,5 +1,7 @@
 # Native castle-entry diagnostic — 2026-09-24
 
+> Historical report · [Castle and panel checks](../docs/hd/COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 A hidden controlled call through the game's real Building_GetInto function
 reproduced the castle corruption on the exact candidate used by the failed
 September 21 widget runtime. The native function changes the renderer before

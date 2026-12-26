@@ -1,5 +1,7 @@
 # Primary and cursor checkpoint query ledgers
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 [`modal_primary_checkpoint_ledger.py`](../../tools/modal_primary_checkpoint_ledger.py)
 is an offline reader for a new, explicit text-stage capture contract. It admits
 only `-completehd-modalprimarytext-validation`, recipe

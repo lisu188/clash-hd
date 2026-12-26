@@ -1,5 +1,7 @@
 # Runtime selection for the modal-widget candidate
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/real_exe_smoke.py` selects the exact `modalwidgets` recipe through
 `--complete-hd --hd-recipe modalwidgets --hd-resolution 1024x768 --hd-only`.
 The six canonical builder profiles are accepted. The existing default Complete

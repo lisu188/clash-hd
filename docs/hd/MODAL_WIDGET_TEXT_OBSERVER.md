@@ -1,5 +1,7 @@
 # Widget quantity-text observations
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/modal_widgets_text_observer.py` prepares three disabled, read-only
 breakpoints for the actual widgets-v1 candidate: entry to its inherited quantity
 adapter, entry to the native formatter for that call, and return to the native
@@ -66,7 +68,7 @@ Run its synthetic fixtures with:
 python -B tools/test_modal_widgets_text_observer.py
 ```
 
-The [September 24 source-validation summary](../../captures/current/modal-widgets-observation-preparation-20260924.json)
+The September 24 source-validation summary (private `modal-widgets-observation-preparation-20260924.json`)
 binds 30 new fixtures, 19 unchanged historical regressions and one authentic
 1024x768 preparation using the barracks packet's 76 occupied breakpoints. All
 checks passed; reconstruction took 252 seconds. The actual sites are

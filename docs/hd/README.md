@@ -1,21 +1,26 @@
 # HD documentation index
 
-Public documentation describes the patcher, launcher, source-only validation,
-and the procedure for running optional local compatibility checks against a
-user-supplied game copy. Keep runtime captures and reverse-engineering
-exports out of all public distribution channels.
+**Playing on Windows?** [Download the launcher ZIP](https://github.com/lisu188/clash-hd/releases/download/v1.0.0-rc.1/ClashHD-Windows-x64.zip),
+extract it and open `ClashHDLauncher.exe`. [Setup help](INSTALL.md) covers the
+required GOG installation. For Linux with Python, see
+[the Linux launcher notes](LAUNCHER.md#python-source-on-linux).
+
+The [release notes](RELEASE_1080P_200X200.md) distinguish private automated checks
+from physical play. Keep captures and reverse-engineering exports private.
+Only the [approved gallery](PUBLICATION.md#approved-screenshot-gallery)
+has a narrow exception, outside Git.
 
 ## Entry points
 
 | Document | Purpose |
 | --- | --- |
 | [Installation](INSTALL.md) | Required original game files, Windows setup, troubleshooting and recovery |
-| [Publication](PUBLICATION.md) | Source, history, releases and rights review |
+| [Publication](PUBLICATION.md) | Windows ZIP, source package, approved previews and rights review |
 | [Root README](../../README.md) | Public scope, launcher entry point and repository boundary |
 | [AGENTS.md](../../AGENTS.md) | Contributor rules and local/runtime boundaries |
 | [Working with this repo](WORKING_WITH_THIS_REPO.md) | Short operating guide |
 | [Development and verification](DEVELOPMENT.md) | Python setup and source-only checks |
-| [Launcher](LAUNCHER.md) | User workflow, profiles and local candidate preparation |
+| [Launcher](LAUNCHER.md) | Automatic resolution selection, game folders and the optional 200 × 200 map |
 | [1080p and 200×200 release notes](RELEASE_1080P_200X200.md) | What the current candidate contains, how it was checked and what a person still has to try |
 | [Resolution release matrix](RESOLUTION_RELEASE_MATRIX.md) | Resolution support and validation status |
 | [Release runbook](FINISH_LINE_RUNBOOK.md) | Local candidate/release requirements |
@@ -57,7 +62,7 @@ Public source control may contain the minimal offsets, old-byte signatures,
 new-byte sequences, and structural facts necessary to apply and validate a
 patch. It must not contain:
 
-- original or patched executable files;
+- original or patched game executable files, or a compiled launcher binary;
 - game assets, saves, manuals, audio, video, or CD/ISO data;
 - screenshots or raw captures of the retail game;
 - debugger/memory dumps;

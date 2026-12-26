@@ -4,6 +4,19 @@ This directory contains dependency-light Python helpers for parsing CDB logs,
 building evidence summaries, checking patch manifests, guarding policy, and
 running repo-only tests.
 
+## Distribution tools
+
+| Command or script | Purpose |
+| --- | --- |
+| `tools/pack_player_windows.py` | Verify a tested standalone launcher and write [the player ZIP](../docs/hd/PUBLICATION.md#windows-player-zip). |
+| `tools/pack_player_source.py` | Export a [compact source package](../docs/hd/PUBLICATION.md#compact-source-zip) from a reviewed Git revision. |
+| `tools/update_readme_screenshots.py --check` | Check the approved links without downloading game images. |
+| `tools/test_actions_inputs.py` | Compare automatic battle workflow triggers with the scripts and modules under test. |
+
+For setup without a developer environment, use the [Windows download](../docs/hd/INSTALL.md).
+
+## Verification
+
 Keep tools separate by purpose. Do not merge unrelated validators just to reduce
 file count; the compact structure comes from moving source families into the
 right directories, not from hiding distinct checks inside larger scripts.

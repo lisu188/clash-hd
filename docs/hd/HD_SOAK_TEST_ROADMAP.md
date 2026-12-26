@@ -1,5 +1,7 @@
 # Clash95 HD Soak Test Roadmap
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This roadmap moves HD validation from narrow route proofs toward endurance
 evidence. It does not promote any validation-only patch group and does not
 change the protected stable stage:
@@ -673,15 +675,15 @@ endurance. Manual input, release completion and promotion remain open.
 
 ### Historical checkpoint - 2026-09-05
 
-The [latest aggregate](../../captures/current/current-evidence-refresh-current.json)
+The latest aggregate (private `current-evidence-refresh-current.json`)
 records **164/166 passing checks at 2026-09-05T20:39:17+02:00**. The three short
 planning consumers now reverify all five bound passing reports and guards,
 then return `not_applicable_short_ladder_complete` without commands or runtime
 authorization. Their 20/13/34 focused tests pass; the geometry guards and 19
 long-guard fixtures also pass. Only the long-soak guard and release checklist
 remain failed, for missing representative two-hour and manual/promotion proof.
-The preserved [150/166](../../captures/current/hd-completion-refresh-observation-20260905-195856.json)
-and [161/166](../../captures/current/hd-completion-refresh-observation-20260905-203422.json)
+The preserved 150/166 (private `hd-completion-refresh-observation-20260905-195856.json`)
+and 161/166 (private `hd-completion-refresh-observation-20260905-203422.json`)
 observations document earlier repaired guard failures. Runtime evidence remains
 separate, including both failed two-hour attempts and the failed v4b traces.
 
@@ -689,7 +691,7 @@ Current evidence still shows the right-bottom action/menu lane as
 non-promoting, and manual DirectInput remains a separate release blocker. The
 ordered short ladder reached **5/5** on 2026-09-05, including the corrected
 thirty-minute hidden map-pan pass. Both 2h routes still need passing proof.
-The first [2h hidden map-idle report](../../captures/current/hd-soak-long2h-map-idle-current.json),
+The first 2h hidden map-idle report (private `hd-soak-long2h-map-idle-current.json`),
 run `hidden-soak-20260905-114207-433-map-idle`, failed at **11:42:50Z** on cleanup:
 239 surface/process samples, 383 heartbeats, and an exact 460800-tick
 `SOAK_ROUTE_END` were recorded without an observed AV, but candidate PID 1336's
@@ -702,15 +704,15 @@ debugger-first order while deduplicating processes. The
 [six cleanup fixtures](../../tools/test_hidden_soak_cleanup.py) pass under fully
 mocked process control, retaining the 5000-ms timeout, identity bounds, errors,
 and final presence checks; restoring the old sort reproduces the failure.
-The separately named [120-second cleanup regression](../../captures/current/hd-soak-cleanup-regression-20260905-cdbfirst-01-map-idle.json),
+The separately named 120-second cleanup regression (private `hd-soak-cleanup-regression-20260905-cdbfirst-01-map-idle.json`),
 run `hidden-soak-20260905-140338-409-map-idle`, and its
-[guard](../../captures/current/hd-soak-cleanup-regression-20260905-cdbfirst-01-map-idle-guard.json)
+guard (private `hd-soak-cleanup-regression-20260905-cdbfirst-01-map-idle-guard.json`)
 passed at **12:06:11Z** on 2026-09-05: 13 surface/process samples, both game and
 debugger stopped, no cleanup errors. The stable candidate SHA remains
 `5E162FA81DF59533E0B99A0DCBC9EA24280DBEC46411AE871E968D6536C08B33`.
 
 The second 2h idle run, `hidden-soak-20260905-141501-448-map-idle`, is
-[interrupted without completion artifacts](../../captures/current/hd-soak-long2h-map-idle-interrupted-20260905-141501.json).
+interrupted without completion artifacts (private `hd-soak-long2h-map-idle-interrupted-20260905-141501.json`).
 At **17:41:01Z** on 2026-09-05, session `36110` was unavailable and the
 recorded candidate and CDB were absent. Its last heartbeat has
 `tickdelta=419791`; no `SOAK_ROUTE_END`, final report, final guard, or sample
@@ -721,35 +723,35 @@ report/guard outputs. Neither the cleanup regression nor this incomplete run
 proves the 2h requirement. The recorded “Approve debugger runs” authorization covers the
 active hidden validation work, without visible/manual input or promotion.
 
-Composition remains separate: the v4b action-bar audits at [800x600](../../captures/current/partialtiles-noop-v4-800-action-bar-audit-current.json)
-and [1024x768](../../captures/current/partialtiles-noop-v4-1024-action-bar-audit-current.json)
+Composition remains separate: the v4b action-bar audits at 800x600 (private `partialtiles-noop-v4-800-action-bar-audit-current.json`)
+and 1024x768 (private `partialtiles-noop-v4-1024-action-bar-audit-current.json`)
 each pass **6/6 complete cells** with exact source-pixel matches, while both
 runtimes remain **FAIL** on trace integrity with no full convergence/presentation pair.
 The separately converted diagnostic PNGs retain failed summaries and bind
 raw surfaces, recorded palettes and candidate SHAs. This proves those software
 pixels, not endurance, visible composition, manual input or promotion.
-The [complete screenshot inventory](../../captures/current/action-bar-complete-screenshot-inventory-current.json)
+The complete screenshot inventory (private `action-bar-complete-screenshot-inventory-current.json`)
 checks all eight PNGs in the inventoried current resolution capture roots:
 six old failures and two new pixel passes. The 12 separately audited saved
 soak frames still fail their bar checks, for **20 screenshot checks** in total.
-The earlier [six-screenshot action-bar audit](../../captures/current/action-bar-screenshot-audit-current.md)
+The earlier six-screenshot action-bar audit (private `action-bar-screenshot-audit-current.md`)
 still fails its captured bars, despite terrain/geometry passes. The
 [completion audit](../../reports/hd_completion_audit.md) records the native
 command-list-before-terrain overpaint order and the distinct partial-tile
 validation stage. Its first 800x600 run, `20260905-142409`,
-[failed before HD readiness](../../captures/current/partialtiles-800-pre-hd-failure-current.json):
+failed before HD readiness (private `partialtiles-800-pre-hd-failure-current.json`):
 640x480, owner `004617A0`, convergence status 0, no AV and no screenshot;
 both recorded processes stopped. The probe now waits at native join
 `0040B88A` for owner `0040AD40` and exact requested dimensions before arming
 status checks. The final v4b checkpoint passes 16 builder fixtures and nine
 harness fixtures covering 199 log cases, including the single `PTILE_MAP_READY` after contract and
-before statuses. The subsequent [v2 run `20260905-195041`](../../captures/current/partialtiles-latearm-v2-800-failure-20260905-195041.json)
+before statuses. The subsequent v2 run `20260905-195041` (private `partialtiles-latearm-v2-800-failure-20260905-195041.json`)
 reached valid 800x600 readiness but failed after four incremental status-1
 returns followed by status 0, before full convergence or any screenshot.
 No AV was observed. Matching processes were absent afterward, with no captured
 live PIDs for exact-PID cleanup evidence. The missing saved world coordinates
 leave that run's status-0 cause unresolved. The
-[v3 run `20260905-195807`](../../captures/current/partialtiles-inputdiag-v3-800-failure-20260905-195807.json)
+v3 run `20260905-195807` (private `partialtiles-inputdiag-v3-800-failure-20260905-195807.json`)
 then observed world `(90,7)`, map `(100,100)` and scroll `(10,17)`, outside
 the ceiling viewport. It remains **FAIL**, with no composition-guard return,
 native no-op exit, full convergence/presentation pair or PNG. Recorded CDB
@@ -759,13 +761,13 @@ The final probe/harness now require matching guard, input, raw status and native
 exit to accept a strictly offscreen normal-map notification as a no-op, with no
 draw/present credit. Visible partial cells and full convergence/presentation
 remain required; candidate bytes are unchanged. Under the
-[immutable v4b plan](../../captures/current/partialtiles-noop-v4b-run-plan-current.json),
-[800x600 run `20260905-201619`](../../captures/current/partialtiles-noop-v4-800-observation-current.json) ended with exit 1 because an incremental input
+immutable v4b plan (private `partialtiles-noop-v4b-run-plan-current.json`),
+800x600 run `20260905-201619` (private `partialtiles-noop-v4-800-observation-current.json`) ended with exit 1 because an incremental input
 or native exit lacked its guard/invocation. It captured an 800x600 raw surface,
 but no full convergence/presentation markers; no AV or timeout was observed.
 Recorded CDB PID 42988 and game PID 38892 were absent at **18:21:27Z**.
 Preserve the failed summary and unmatched/repeated trace rows independently
-of the passing pixel audit. The [1024x768 run `20260905-202225`](../../captures/current/partialtiles-noop-v4-1024-observation-current.json)
+of the passing pixel audit. The 1024x768 run `20260905-202225` (private `partialtiles-noop-v4-1024-observation-current.json`)
 also ended with exit 1 on repeated or out-of-order incremental input, with no
 full convergence/presentation markers. It captured a 1024x768 raw surface,
 with no observed AV or timeout; recorded CDB PID 28444 and game PID 35832 were absent at

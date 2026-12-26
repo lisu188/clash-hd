@@ -1,5 +1,7 @@
 # Castle Overview Centered Hitbox Probe
 
+> Historical report · [Castle and panel checks](../docs/hd/COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 - Log: `captures\archive\cdb-surface-dump-20260515-105411\cdb-surface-dump.log`
 - Expected command: `0x86`
 - Expected callback: `0x0044FE70`

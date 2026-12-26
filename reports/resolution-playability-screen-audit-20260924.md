@@ -1,5 +1,7 @@
 # Retained resolution playability evidence: screen ownership
 
+> Historical report · [Resolution guide](../docs/hd/LAUNCHER.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Reviewed 2026-09-24 against source `a1ba36cf8f00c90bbe394aeb010c744e6c8cf015`.
 The latest actual run is [35565038115](https://github.com/lisu188/clash-hd/actions/runs/35565038115),
 from 2026-09-21 at `4019fbcee20cd40cdf404fe9ebafeb53b4d7d8a3`.

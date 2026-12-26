@@ -1,5 +1,7 @@
 # Movement on the experimental 200×200 world
 
+[200 × 200 map guide](WORLD200.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This note covers the dedicated Complete HD World200 patch plan. The protected
 stable stage and its retail 100×100 layout are unchanged.
 

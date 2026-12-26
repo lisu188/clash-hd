@@ -1,5 +1,7 @@
 # Complete-HD evidence evaluation
 
+[1080p release notes](RELEASE_1080P_200X200.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/complete_hd_promotion.py --release-manifest <index.json>
 --candidate-manifest <candidate.candidate.json> --write-json <new-report.json>`
 evaluates the fixed 1920x1080 acceptance set without launching a process,

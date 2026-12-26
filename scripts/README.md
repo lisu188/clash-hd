@@ -1,6 +1,9 @@
 # PowerShell script layout
 
-Use the launcher script to play. The other scripts support development and testing.
+For normal play, [extract the Windows ZIP](../docs/hd/INSTALL.md) and open
+`ClashHDLauncher.exe`. The scripts here support source builds and testing.
+See [packaging](../docs/hd/PUBLICATION.md#windows-player-zip) for the
+difference between a standalone launcher and a locally generated game.
 
 | Directory | Purpose |
 | --- | --- |

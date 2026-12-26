@@ -1,5 +1,7 @@
 # Multiresolution display contracts
 
+[Resolution guide](LAUNCHER.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 ## Shared plan
 
 `src/display_plan.py` resolves Classic and Framed requests through their actual

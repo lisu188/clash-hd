@@ -1,6 +1,11 @@
 # Probe Layout
 
-CDB probes are grouped by runtime domain under `probes/cdb/`:
+The [Windows launcher](../docs/hd/INSTALL.md) needs no debugger. These
+developer probes stay outside the player ZIP. Follow the
+[local validation rules](../docs/hd/WORKING_WITH_THIS_REPO.md) before using
+them with a privately installed game.
+
+CDB probes are grouped by runtime domain under `probes/cdb/`.
 
 - `startup/`: startup, crash, stall, and boot-route probes.
 - `menu/`: menu, load-slot, and route-transition probes.

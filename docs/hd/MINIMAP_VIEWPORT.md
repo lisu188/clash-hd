@@ -1,12 +1,20 @@
 # Framed minimap viewport outline
 
+## Player controls
+
+In the [1080p launcher build](RELEASE_1080P_200X200.md), press **M** to
+toggle the minimap. Click within it to reposition the camera. The globe
+changes map mode. The [100×100 check](../../reports/completehd-map-controls-1080-20261226.json)
+compares the visible cells with the isolated save at seven stops.
+See [World200](WORLD200.md) for the separate 200×200 case.
+
 Implementation and six-resolution evidence: **2026-09-06**. All six optional
 minimap candidates pass exact outline geometry/pixels, all four frame bands,
 the footer and six action cells. **Runtime passes are limited to 800x600,
 1024x768 and 802x602.** Both 1280 cases retain coverage failures; 1920x1080
 retains a strict trace failure. The original stable stage and all earlier
-candidate outcomes remain unchanged. The [runtime matrix](../../captures/current/framed-minimap-runtime-current.md)
-and [hash-bound manifest](../../captures/current/framed-minimap-runtime-current.json)
+candidate outcomes remain unchanged. The runtime matrix (private `framed-minimap-runtime-current.md`)
+and hash-bound manifest (private `framed-minimap-runtime-current.json`)
 keep these claims separate.
 
 ## Problem and installed revision
@@ -83,7 +91,7 @@ RGB color.
 
 ## First actual observation
 
-The [immutable run plan](../../captures/current/framed-minimap-run-plan-20260906-031649.json)
+The immutable run plan (private `framed-minimap-run-plan-20260906-031649.json`)
 binds the first optional candidate and both prepared main-probe hashes.
 Run `cdb-surface-dump-20260906-051740` is under:
 
@@ -97,7 +105,7 @@ Candidate SHA-256:
 69899e07f70dde2094264be694300e00c7a778f1391ac7797b74c59c56ee1ce0
 ```
 
-The [bound viewport audit](../../captures/current/framed-minimap-v1-1024x768-viewport-20260906.json)
+The bound viewport audit (private `framed-minimap-v1-1024x768-viewport-20260906.json`)
 records:
 
 | Observation | Actual result |
@@ -112,14 +120,14 @@ records:
 | Paused binding | READY 624, visibility 625, viewport 638, minimap 639, closure 640 |
 | Original runtime / initial trace | Both passed; retained as separate verdicts |
 
-The separate [frame/action-bar audit](../../captures/current/framed-minimap-v1-1024x768-pixels-20260906.json)
+The separate frame/action-bar audit (private `framed-minimap-v1-1024x768-pixels-20260906.json`)
 also passes all four frame bands, the footer and six complete action cells for
 this same candidate and capture. The minimap audit does not substitute for
 those checks or assert process cleanup.
 
 ## Six-resolution results
 
-The [additional immutable plan](../../captures/current/framed-minimap-run-plan-20260906-032002.json)
+The additional immutable plan (private `framed-minimap-run-plan-20260906-032002.json`)
 binds the other five candidates. All six captures use world 100x100, scroll
 `(10,17)` and scale 2. Each has zero outline mismatches and separate exact
 frame/footer/action-bar passes.
@@ -141,7 +149,7 @@ trace reports line 556: an incremental input/exit lacks a fresh matching guard
 and phase. Its original failed summary and diagnostic PNG remain preserved.
 Exact pixels do not repair any of these runtime failures.
 
-The [process-receipt export](../../captures/current/framed-minimap-process-receipts-20260906.json)
+The process-receipt export (private `framed-minimap-process-receipts-20260906.json`)
 records five actual CDB/game pairs and their later absence. The 802x602 query
 arrived after completion and contains no live pair; it is not exact-PID
 cleanup proof. Private original receipt files were inaccessible to the matrix
@@ -191,14 +199,14 @@ old-outline-erasure proof.** These captures are fixed paused scenes; actual
 scroll transitions, far-world screenshots, scale-4 runtime, visible composition and manual
 input remain separate validation work. No stable promotion is asserted.
 
-The later [controlled-scroll checkpoint](../../captures/current/framed-minimap-scroll-runtime-current.md)
+The later controlled-scroll checkpoint (private `framed-minimap-scroll-runtime-current.md`)
 adds three actual hidden runs on 2026-09-06: an eleven-tile horizontal pan and
 a one-tile vertical pan at 1024x768, plus the native far-world clamp at 802x602.
 Every resulting outline and all 90, 64 and 88 informative old-only pixels,
 respectively, pass their separate geometry/erasure checks. All six captures
 also pass the four frame bands, footer and six action-bar cells. Their exact
 source/candidate, paused native state, backing and process-cleanup bindings are
-in the [manifest](../../captures/current/framed-minimap-scroll-runtime-current.json).
+in the manifest (private `framed-minimap-scroll-runtime-current.json`).
 See [MINIMAP_SCROLL_VALIDATION.md](MINIMAP_SCROLL_VALIDATION.md) for the disclosed
 controlled dispatch and its limits. Scale-4 runtime, a no-op control, final
 visible composition and natural/manual input remain pending.

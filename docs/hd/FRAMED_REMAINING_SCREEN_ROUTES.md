@@ -1,5 +1,7 @@
 # Remaining framed modal routes: native contracts
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Offline source inventory, 2026-09-06, extending the
 [screen inventory](FRAMED_SCREEN_VALIDATION.md). This is not a runnable probe,
 runtime report or input proof. The frozen modal producer/validator files were

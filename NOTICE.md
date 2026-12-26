@@ -14,6 +14,14 @@ The [license](LICENSE) applies only to original contributions that the contribut
 
 The source uses technical information such as addresses, fingerprints, expected instruction bytes and replacement instructions to apply and verify local changes. No rights in any underlying third-party material are granted by the project license.
 
+## Windows launcher distribution
+
+The Windows ZIP contains the project's standalone launcher, a short setup guide
+and license texts in `Licenses`. The launcher bundles a Python interpreter,
+Tcl/Tk and the PyInstaller bootloader. The corresponding terms apply to those
+components. The launcher checks the installed game before it builds an HD copy.
+That local copy and its graphics wrapper belong on the player's computer.
+
 ## Keep game material private
 
 Do not upload an original or modified game executable, the generated HD directory, wrapper binaries, archives, saves, screenshots, recordings, dumps, disassembly or decompiler exports to this project. This applies to issues, pull requests, releases and CI artifacts as well as commits. Share steps to reproduce the problem and redacted error text instead.

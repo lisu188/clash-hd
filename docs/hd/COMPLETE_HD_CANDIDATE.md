@@ -1,5 +1,10 @@
 # Integrated complete-HD candidate
 
+For current play, [install the launcher](INSTALL.md) and leave 1920×1080
+selected. The [release candidate](RELEASE_1080P_200X200.md) uses the newer
+tactical window. This document describes the earlier builder used for
+technical comparisons.
+
 `src/patcher/complete_hd_candidate.py` provides `build_candidate(original,
 resolution)` and exclusive `write_candidate(original_path, output, resolution)`.
 The patcher CLI selects it only for the exact protected stable stage plus
@@ -11,7 +16,7 @@ integration does not include the newer bounded-world/camera experiments or the
 widened-battle experiment, and does not claim to fix inherited runtime failures.
 
 Supported fixture resolutions are 800x600, 1024x768, 1280x720, 1280x960,
-1920x1080 and 802x602. The default is 800x600. Other complete-HD resolutions fail
+1920x1080 and 802x602. The initial builder defaults to 800x600. Other sizes in this recipe fail
 closed until their recipe has been checked; existing other profiles remain separate.
 
 The new bundle consists of an executable, `.candidate.json` and canonical `.cdb`

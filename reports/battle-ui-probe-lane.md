@@ -1,5 +1,7 @@
 # Battle UI Probe Lane
 
+> Historical report · [Battle window](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Generated: 2026-05-15
 
 Battle UI support remains probe-first. The current validation target is safe

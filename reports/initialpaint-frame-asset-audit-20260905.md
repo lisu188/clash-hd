@@ -1,5 +1,7 @@
 # Initial-paint frame artwork audit
 
+> Historical report · [Framed validation](../docs/hd/FRAMED_OFFLINE_VALIDATION.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The saved 800x600 run `20260905-210832` and 1024x768 run `20260905-211004`
 have exact native top/left artwork, including their extensions. **Neither
 contains a complete bottom/right frame.** At 1024x768 the left border continues
@@ -7,7 +9,7 @@ through row 767; the suspected cutoff around row 600 is not present in this
 capture. These findings are separate from the passing action-bar and bounded
 surface gates.
 
-The [machine-readable audit](../captures/current/initialpaint-frame-asset-audit-current.json)
+The machine-readable audit (private `initialpaint-frame-asset-audit-current.json`)
 binds both summaries, raw surfaces, PNGs, recorded palettes and candidate
 identities. Exact in-memory reconstruction verifies each PNG from its raw
 indices and palette. Both saved PNGs were also inspected directly; no image

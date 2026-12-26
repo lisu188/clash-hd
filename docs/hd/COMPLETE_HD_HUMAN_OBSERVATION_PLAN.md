@@ -1,5 +1,7 @@
 # Complete candidate human observation planning
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/complete_hd_manual_plan.py` prepares the five human-operated targets
 against a complete builder `.candidate.json` bundle. It rebuilds the actual
 candidate and canonical probe through the shared context verifier, then pins

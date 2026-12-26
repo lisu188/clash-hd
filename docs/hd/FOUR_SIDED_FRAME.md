@@ -1,5 +1,7 @@
 # Four-sided native map frame
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Source integration updated 2026-09-06; native artwork audit dated 2026-09-05.
 The separate framed builder now integrates geometry, frame drawing, terrain
 clipping, mouse admission, initial/full painting and presentation. Its exact
@@ -9,7 +11,7 @@ validation stage is:
 gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-validation
 ```
 
-The [six-resolution matrix](../../captures/current/framed-map-resolution-matrix-current.md)
+The six-resolution matrix (private `framed-map-resolution-matrix-current.md`)
 now contains bounded hidden runtime passes at **1024x768 and 802x602**, an
 **800x600 runtime trace failure**, and **three wider-resolution gameplay
 coverage heuristic failures**. All six software screenshots match all four
@@ -110,7 +112,7 @@ do not launch the game or provide manual-input observations.
 
 ## Evidence and scope
 
-The [six-resolution manifest](../../captures/current/framed-map-resolution-matrix-current.json),
+The six-resolution manifest (private `framed-map-resolution-matrix-current.json`),
 recorded 2026-09-06T02:52:50Z, binds the complete initial ordinary-map matrix:
 
 | Resolution | Runtime gate | Initial trace | Four borders/footer | Action bar |
@@ -130,25 +132,25 @@ pair. A source-bound fog/coverage decision is under development, without
 reclassification of these failures. The 802x602 run `044603`, candidate SHA
 `dd54a298c4ab8e40db67ffff28672854b062c29554a16556a43f872ab28d4e3c`,
 has an original passing final summary. The
-[additional immutable plan](../../captures/current/framed-map-run-plan-20260906-023937.json)
+additional immutable plan (private `framed-map-run-plan-20260906-023937.json`)
 binds those four candidates and source pins. Live PIDs were not recorded for
 the additional runs; later exact-candidate/matching-CDB absence is the bounded
 cleanup observation recorded in the matrix.
 
-The [first two framed runs](../../captures/current/framed-map-runtime-current.json)
+The first two framed runs (private `framed-map-runtime-current.json`)
 bind the detailed 800/1024 results to all 25 source pins in the
-[immutable plan](../../captures/current/framed-map-run-plan-20260906-023304.json).
+immutable plan (private `framed-map-run-plan-20260906-023304.json`).
 
 | Run | Candidate SHA-256 | Bounded result |
 | --- | --- | --- |
 | 800x600 `043323` | `7fad16f167205fb34ecbc99a6a1ff6180c710807f99b19f25efb48a8b1c8d15b` | Runtime FAIL; diagnostic frame/footer and 6/6 action cells PASS |
 | 1024x768 `043513` | `3e9969a1e9285a9e65290072ea89cb2a3f224bd118ef267794fd1028ac5d7053` | Hidden surface, partial-status and initial-trace PASS; frame/footer and 6/6 action cells PASS |
 
-The [800 frame audit](../../captures/current/framed-v1-800-frame-audit-20260906.json)
+The 800 frame audit (private `framed-v1-800-frame-audit-20260906.json`)
 matches 57,092 structural border pixels plus all 4,860 footer pixels. The
-[1024 audit](../../captures/current/framed-v1-1024-frame-audit-20260906.json)
+1024 audit (private `framed-v1-1024-frame-audit-20260906.json`)
 matches 75,012 plus 4,860. The
-[action-bar audit](../../captures/current/framed-v1-action-bar-audit-20260906.json)
+action-bar audit (private `framed-v1-action-bar-audit-20260906.json`)
 matches every pixel in all six cells at each resolution. The 800 diagnostic
 summary retains `Passed=false` and binds the unchanged failed original summary;
 only its previously captured raw surface was converted to a separate PNG.
@@ -166,10 +168,10 @@ These results do not establish manual input, final wrapper composition,
 far-world visibility or modal/army owner behavior.
 
 The two earlier, unframed initial-paint runs in
-[initial-map-paint-runtime-current.json](../../captures/current/initial-map-paint-runtime-current.json)
+private `initial-map-paint-runtime-current.json`
 prove their recorded hidden route, initial full-paint trace, and software
 action-bar composition. The separate
-[frame asset audit](../../captures/current/initialpaint-frame-asset-audit-current.json)
+frame asset audit (private `initialpaint-frame-asset-audit-current.json`)
 finds the requested right and bottom frame incomplete. This does not invalidate
 the bounded action-bar results, or reopen the resolved July right-bottom
 promotion-gate design question.
@@ -283,13 +285,13 @@ and use the actual runtime backing dimensions for draw and hit exclusion.
 
 The **viewport rectangle has a separate optional correction and six exact
 pixel passes**, documented in [MINIMAP_VIEWPORT.md](MINIMAP_VIEWPORT.md) and
-the [runtime matrix](../../captures/current/framed-minimap-runtime-current.md).
+the runtime matrix (private `framed-minimap-runtime-current.md`).
 Native `0040D560` adds 7 to scroll Y and 9 to scroll X, describing the old
 9x7 window. The opt-in `--minimap-viewport` revision hooks its active path
 after backing repair at `0040D633`, projects actual framed pixels including
 partial tiles, and leaves the unreferenced `0040D450` path unchanged. Candidate
 `69899e07f70dde2094264be694300e00c7a778f1391ac7797b74c59c56ee1ce0`
-has a [bound actual outline](../../captures/current/framed-minimap-v1-1024x768-viewport-20260906.json)
+has a bound actual outline (private `framed-minimap-v1-1024x768-viewport-20260906.json`)
 at `(804,56)..(835,80)`, with **110/110 perimeter pixels** matching index `4C`.
 Its 960x736 terrain pixels project to 30x23 at measured scale 2. All six
 new-revision captures also pass their separate frame/footer/action-bar checks,

@@ -1,5 +1,7 @@
 # Widget-stage barracks probe preparation
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/modal_widgets_barracks_probe.py` prepares an observation packet for the
 actual `-completehd-modalwidgets-validation` candidate. It authenticates the
 external executable, manifest and sibling loaded-image probe through the
@@ -84,7 +86,7 @@ user-owned original executable, reconstructs the candidate and prepares a
 packet without launching the game. Both suites are included in the aggregate
 framed registry; an absent opt-in bundle is a reported skip, never runtime proof.
 
-The [September 24 preparation summary](../../captures/current/modal-widgets-observation-preparation-20260924.json)
+The September 24 preparation summary (private `modal-widgets-observation-preparation-20260924.json`)
 binds the final original-backed 1024x768 check: all 20 tests passed without
 skips, with 23 native spans, 76 expanded breakpoint addresses and four checkpoint
 definitions. The candidate remains `ebea660f885da43896ad5e4303e6e7d7fe112def6c897b4c26312df8505376e5`.

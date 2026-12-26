@@ -1,5 +1,7 @@
 # Framed castle, building and battle screen validation
 
+[Framed validation](FRAMED_OFFLINE_VALIDATION.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 ## Complete HD 1920×1080 facility captures, December 2026
 
 The [source and capture receipts](../../reports/hd-complete-castle-facilities-1080-20261204.json)
@@ -101,7 +103,7 @@ for the exact stage:
 gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-validation
 ```
 
-The [ordinary-map resolution matrix](../../captures/current/framed-map-resolution-matrix-current.json)
+The ordinary-map resolution matrix (private `framed-map-resolution-matrix-current.json`)
 contains two bounded runtime passes and six frame/footer/action-bar pixel
 passes. It does not validate castle or battle owners. The
 [four-sided frame contract](FOUR_SIDED_FRAME.md) defines the map geometry;
@@ -207,7 +209,7 @@ Court, recruitment and battle. It identifies Court's converged first present
 and a specific post-battle message route while keeping unsupported capture
 boundaries explicit. Historical probe labels do not establish a results view.
 
-The [constructed battle save manifest](../../captures/current/battle-constructed-save-fixture-current.json)
+The constructed battle save manifest (private `battle-constructed-save-fixture-current.json`)
 binds the isolated fixture
 `C:/ClashTests/battle-enabled-fixture-20260520-210728/game/save/0.dat`, SHA-256
 `278126f248c5f7a84f396eebf25f37b21948968557571838cf73462edfd39cdc`.
@@ -266,8 +268,8 @@ alone is not a castle defect or an accepted modal-frame test.
 
 ## Current 2026-09-06 evidence
 
-The [compact checkpoint](../../captures/current/framed-modal-runtime-current.md)
-and [bound JSON](../../captures/current/framed-modal-runtime-current.json)
+The compact checkpoint (private `framed-modal-runtime-current.md`)
+and bound JSON (private `framed-modal-runtime-current.json`)
 preserve four attempts on candidate
 `69899e07f70dde2094264be694300e00c7a778f1391ac7797b74c59c56ee1ce0`,
 with the optional minimap viewport fix at 1024x768:
@@ -280,15 +282,15 @@ with the optional minimap viewport fix at 1024x768:
 | `041248` | Hospital / `construct_all` | Bounded runtime and trace PASS | Existing PNG has horizontal corruption, hospital content near native640 coordinates and stale centered castle content below; visual FAIL |
 
 The failed attempts remain in their original summaries and preserved
-[entry](../../captures/current/framed-modal-overview-entry-failure-20260906.json)
-and [host-read](../../captures/current/framed-modal-overview-host-read-failure-20260906.json)
+entry (private `framed-modal-overview-entry-failure-20260906.json`)
+and host-read (private `framed-modal-overview-host-read-failure-20260906.json`)
 observations. The later post-PUSH observer and explicit UIntPtr constructor
 are distinct producer/host revisions; neither changes an earlier verdict.
 All four runs retain matching signaled/closed debugger and game handles plus
 closed hidden desktops. The checkpoint performs no new live process query.
 
-The [overview](../../captures/current/framed-modal-overview-1024x768-pixels-20260906.json)
-and [hospital](../../captures/current/framed-modal-hospital-1024x768-pixels-20260906.json)
+The overview (private `framed-modal-overview-1024x768-pixels-20260906.json`)
+and hospital (private `framed-modal-hospital-1024x768-pixels-20260906.json`)
 audits pass their source, trace and image bindings. Their full-window
 ordinary-map frame/footer comparisons fail and are retained as measurements.
 Both have 0/6 ordinary-map action cells, explicitly inapplicable to modal
@@ -334,8 +336,8 @@ grade a modal image with an ordinary-map terrain heuristic or interpret an
 omitted primary-only layer as final visible composition. Route, draw, visual,
 input and promotion claims remain separate.
 
-Historical [castle overview evidence](../../captures/current/castle-overview-evidence-current.json)
-and [battle UI evidence](../../captures/current/battle-ui-evidence-current.json)
+Historical castle overview evidence (private `castle-overview-evidence-current.json`)
+and battle UI evidence (private `battle-ui-evidence-current.json`)
 remain tied to their older candidates. The resolved July right-bottom gate
 decision and proven battle click-to-callback are not reopened by this new
 matrix. Five-target manual input, final visible composition and explicit

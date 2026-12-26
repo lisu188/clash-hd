@@ -1,5 +1,7 @@
 # Clash95 HD Completion Plan
 
+> Historical report · [Current project status](../docs/hd/AGENT_HANDOFF.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Generated: 2026-05-22
 
 > Update 2026-06-30: the open questions below were resolved by a full

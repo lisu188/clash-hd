@@ -1,5 +1,7 @@
 # Border Frame Recovery Investigation
 
+> Historical report · [Framed validation](../docs/hd/FRAMED_OFFLINE_VALIDATION.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Date: 2026-04-30
 
 Scope: investigate how to recover the Clash95 gameplay border frame for the
@@ -9,7 +11,7 @@ touch proprietary binaries or assets.
 
 Current UI reference:
 
-![current HD UI](../captures/map-minimapaction-minimapright-dynvswitch-v2-frame-20260424.png)
+current HD UI (private `map-minimapaction-minimapright-dynvswitch-v2-frame-20260424.png`)
 
 ## Current Visual Problem
 

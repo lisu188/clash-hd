@@ -1,5 +1,7 @@
 # Border Frame And Bottom Tooltip CDB Validation Plan
 
+> Historical report · [Army controls](../docs/hd/UNIT_SELECTION_HD.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 Date: 2026-04-30
 
 Scope: CDB-only investigation for recovering the Clash95 HD gameplay border
@@ -12,18 +14,18 @@ the repository.
 This report is planning work, so it reuses the latest relevant UI capture as the
 required current UI screenshot artifact:
 
-![current UI screenshot](C:/Users/andrz/OneDrive/Pulpit/git/clash-hd/captures/map-minimapaction-minimapright-dynvswitch-v2-frame-20260424.png)
+current UI screenshot (private `map-minimapaction-minimapright-dynvswitch-v2-frame-20260424.png`)
 
 The freshest CDB/no-popup surface proof for the current HD stage is:
 
-![current no-popup surface](C:/Users/andrz/OneDrive/Pulpit/git/clash-hd/captures/archive/cdb-surface-dump-20260429-140916/surface.png)
+current no-popup surface (private `archive/cdb-surface-dump-20260429-140916/surface.png`)
 
 ## Minimum Runnable Runbook
 
 Use this CDB-only sequence first.
 
 ```powershell
-$PY = 'C:\Users\andrz\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
+$PY = (Get-Command python.exe).Source
 $Stage = 'gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch'
 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\cdb\run_cdb_surface_dump.ps1 `
@@ -107,7 +109,7 @@ These non-destructive measurements were run against existing captures.
 Color UI capture:
 
 ```powershell
-& 'C:\Users\andrz\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' `
+python `
   tools\right_bottom_ui_bounds.py `
   captures\map-minimapaction-minimapright-dynvswitch-v2-frame-20260424.png `
   --region frame_left:0,0,31,599 `
@@ -129,7 +131,7 @@ Observed highlights:
 CDB/no-popup surface:
 
 ```powershell
-& 'C:\Users\andrz\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' `
+python `
   tools\right_bottom_ui_bounds.py `
   captures\archive\cdb-surface-dump-20260429-140916\surface.png `
   --region frame_left:0,0,31,599 `
@@ -278,7 +280,7 @@ Suggested pass criteria for a recovery candidate:
 After any fresh run, measure border and tooltip regions:
 
 ```powershell
-& 'C:\Users\andrz\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' `
+python `
   tools\right_bottom_ui_bounds.py `
   captures\archive\cdb-surface-dump-YYYYMMDD-HHMMSS\surface.png `
   --region frame_left:0,0,31,599 `
@@ -294,7 +296,7 @@ After any fresh run, measure border and tooltip regions:
 Also keep the standard gameplay map gate:
 
 ```powershell
-& 'C:\Users\andrz\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' `
+python `
   tools\map_tile_coverage.py `
   captures\archive\cdb-surface-dump-YYYYMMDD-HHMMSS\surface.png `
   --logical-width 800 `

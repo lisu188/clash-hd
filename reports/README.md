@@ -3,6 +3,10 @@
 This directory records the checks behind the HD builds. Follow the
 [current handoff](../docs/hd/AGENT_HANDOFF.md) for recent results.
 
+For players, start with [Windows setup](../docs/hd/INSTALL.md) and
+[the current 1080p release notes](../docs/hd/RELEASE_1080P_200X200.md).
+For the ZIP contents and build checks, see [publication](../docs/hd/PUBLICATION.md#windows-player-zip).
+
 Keep durable public planning and concise source-level reports here. Raw runtime
 evidence, screenshots and retail-derived captures remain outside source control.
 
@@ -14,6 +18,7 @@ claims. Read the report's date, exact stage/candidate and remaining gates.
 
 | Question | Report or owning guide |
 | --- | --- |
+| How do selection, fog and repeated castle visits behave? | [1080p map checks](completehd-map-controls-1080-20261226.json) |
 | What was checked in the 1080p battle window? | [Frame, input and return checks](completehd-battle-window-1080-20261226.json), [launcher and World200](completehd-window-integration-1080-20261226.json) |
 | What remains for an integrated release? | [Release runbook](../docs/hd/FINISH_LINE_RUNBOOK.md), [candidate-bound evaluator](../docs/hd/COMPLETE_HD_EVIDENCE.md) |
 | What did the latest resolution-screen review establish? | [September 24 screen audit](resolution-playability-screen-audit-20260924.md) |

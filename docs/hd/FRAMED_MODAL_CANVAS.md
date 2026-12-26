@@ -1,6 +1,8 @@
 # Native modal canvas: diagnosis and uninstalled lifecycle adapter
 
-Recorded 2026-09-06. The [bound diagnosis](../../captures/current/framed-modal-packed-loader-diagnosis-20260906.json)
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
+Recorded 2026-09-06. The bound diagnosis (private `framed-modal-packed-loader-diagnosis-20260906.json`)
 preserves existing captures; it does not launch a game, extract assets, repair
 an image, or change either runtime verdict. The current framed candidate is
 `69899e07f70dde2094264be694300e00c7a778f1391ac7797b74c59c56ee1ce0`
@@ -210,8 +212,8 @@ The RX section's `VirtualSize` must cover the complete `0x20000` reservation,
 even though its raw file contains only code and relocations. The first builder
 used the payload length as its virtual extent, leaving a gap before the state
 section; Windows rejected that candidate with error 193. The
-[preserved failure and correction](../../captures/current/framed-modal-canvas-loader-correction-20260906.json)
-and [nonexecuting Windows image-section observations](../../captures/current/framed-modal-canvas-sec-image-20260906.json)
+preserved failure and correction (private `framed-modal-canvas-loader-correction-20260906.json`)
+and nonexecuting Windows image-section observations (private `framed-modal-canvas-sec-image-20260906.json`)
 record the exact four-byte header correction. The allocator now checks
 adjacent virtual extents; its 18-group fixture includes native `SEC_IMAGE`
 admission for all twelve resolution/minimap variants. This is executable-format
@@ -257,7 +259,7 @@ load, the true full-blit and post-render boundaries, physical mirror dimensions,
 and matching lifecycle state. Runtime/pixel/manual/promotion claims remain
 separate. Existing failed images and bounded capture reports remain immutable.
 
-The [2026-09-06 runtime checkpoint](../../captures/current/framed-modal-canvas-runtime-current.md)
+The 2026-09-06 runtime checkpoint (private `framed-modal-canvas-runtime-current.md`)
 has six 1024x768 captures under the complete native-artwork protocol. Overview,
 hospital, school, workshop and smiths pass the exact native/physical comparison.
 Barracks passes its bounded runtime/capture binding but **fails the mirror

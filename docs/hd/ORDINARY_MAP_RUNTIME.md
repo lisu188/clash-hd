@@ -1,5 +1,7 @@
 # Ordinary-map native runtime driver
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 ## Complete HD 1080p mouse read on December 4, 2026
 
 The experimental `hd_multires_mouse_poll_v1` stage clears the 16-byte

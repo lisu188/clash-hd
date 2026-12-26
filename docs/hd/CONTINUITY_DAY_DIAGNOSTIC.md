@@ -1,5 +1,7 @@
 # Bounded native day-transition diagnostic
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Status: **v3 observed a native day increment and banner exit, then timed out
 without the forced call's return or a surface. The v4 run directly observed
 eight held-left-button release tests and stopped at its diagnostic bound.
@@ -40,9 +42,9 @@ tests returning EAX 1, flags 3, and button bytes `D1h/F0h`, then intentionally
 stopped with `DAYDIAG_OBSERVED_RELEASE_INPUT_WAIT`. It did not override the
 queries or return from the native next-player call. This establishes the
 release wait for this run; it does not retroactively classify the July timeout.
-The [v3 report](../../captures/current/continuity-day-v3-observation-current.json)
+The v3 report (private `continuity-day-v3-observation-current.json`)
 retains six input-trace pairing errors and 38 failed-HRESULT observations.
-The [v4 report](../../captures/current/continuity-day-v4-observation-current.json)
+The v4 report (private `continuity-day-v4-observation-current.json`)
 retains 20 failed-HRESULT observations with no parser errors. Both have genuine
 process-identity/cleanup receipts, and neither proves a complete day return.
 
@@ -54,14 +56,14 @@ The release returned with the expected ESP, followed by next-player return 4,
 surface. The outer surface harness and all 166 candidate byte records passed;
 exact game/debugger PIDs 33576/37368 were observed live and then absent.
 
-The [original strict v5 report](../../captures/current/continuity-day-v5-control-current.json)
+The original strict v5 report (private `continuity-day-v5-control-current.json`)
 is preserved as failed. Its raw trace repeats a mouse-call marker after the
 release return; the exact cause is unproven because that trace lacks thread/
 stack identity. The producer left its input breakpoints active beyond the
 release phase. The parser also incorrectly expected mode 2 after release-only
 overrides; only the banner override consumes mode 1 into mode 2. Correcting
 that parser rule cannot remove the real overlapping-call failure.
-The [corrected-parser recheck](../../captures/current/continuity-day-v5-control-recheck-current.json)
+The corrected-parser recheck (private `continuity-day-v5-control-recheck-current.json`)
 recognizes the full controlled-query return/surface sequence but still fails
 on that overlapping input call. All 22 failed-HRESULT observations remain.
 
@@ -72,26 +74,26 @@ marker. This bounds tracing to the investigated phase; it does not deduplicate
 or reinterpret the old log. All sixteen producer fixtures pass. Native call,
 byte checks, and override limits are unchanged.
 The user's subsequent "Approve debugger runs" message authorized the
-[prepared v6 run](../../captures/current/continuity-day-v6-control-run-review-current.md).
+prepared v6 run (private `continuity-day-v6-control-run-review-current.md`).
 Run `20260905-135344` returned native day 1→2, used one left and one right
 release-query override with no banner override, and closed the release trace
 correctly. All 166 bytes and the outer surface gate passed; live game/debugger
 PIDs 33656/11392 were subsequently absent.
-Its [strict report](../../captures/current/continuity-day-v6-control-current.md)
+Its strict report (private `continuity-day-v6-control-current.md`)
 still fails: line 265 repeats the mouse return after call 263 and return 264
 during advance 2. All 21 failed-HRESULT observations remain. Thread/stack
 identity is needed to investigate the duplicate; neither it nor the earlier
-failed trace is discarded. The [screenshot audit](../../captures/current/action-bar-screenshot-audit-current.md)
+failed trace is discarded. The screenshot audit (private `action-bar-screenshot-audit-current.md`)
 also finds no complete action-bar cells in the post-day 800×600 capture.
 
 ## What the archive establishes
 
-The [2026-07-14 raw log](../../captures/archive/cdb-surface-dump-20260714-075917/cdb-surface-dump.log)
+The 2026-07-14 raw log (private `archive/cdb-surface-dump-20260714-075917/cdb-surface-dump.log`)
 records player returns `0→1→2→3`, then a fourth `TURN_CALL` without a return.
-Its [summary](../../captures/archive/cdb-surface-dump-20260714-075917/summary.json)
+Its summary (private `archive/cdb-surface-dump-20260714-075917/summary.json`)
 records a 900-second timeout on stable SHA
 `5E162FA81DF59533E0B99A0DCBC9EA24280DBEC46411AE871E968D6536C08B33`.
-The [timeout sample](../../captures/archive/cdb-surface-dump-20260714-075917/timeout-stack.log)
+The timeout sample (private `archive/cdb-surface-dump-20260714-075917/timeout-stack.log`)
 has main-thread EIP `0047BFD1`, inside the routine labeled `Time_Sleep`;
 the raw log ends at its entry `0047BFD0`. The debugger explicitly reports
 unreliable stack unwinding. Neither artifact records a day increment or the
@@ -131,7 +133,7 @@ marker explicitly declares that external identity prerequisite.
 
 The combined 800x600 reference is SHA
 `0A75CF35F42EFE1E44FBA1AC4031EAAE5323CDFF51AA19D261C36C5BB84691C2`
-from the [166-record byte report](../../captures/current/combinedui-validation-patch-stage-current.json).
+from the 166-record byte report (private `combinedui-validation-patch-stage-current.json`).
 The historical stable SHA above remains a separate comparison, not evidence
 for the combined candidate. Read-only inspection of the known original SHA
 `500055D77D03D514E8D3168506BD10F67CD8569BCC450604FF8192F46CDAF3AE`
@@ -200,7 +202,7 @@ $diagStage = 'gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-p
     -WorkDir 'C:\ClashTests\hd-completion\continuity-daydiag-combined-observe\workdir' `
     -CandidateDir 'C:\ClashTests\hd-completion\continuity-daydiag-combined-observe\candidate' `
     -OutRoot 'C:\ClashCaptures\hd-completion\continuity-daydiag-combined-observe' `
-    -Python 'C:\Users\andrz\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe' `
+    -Python (Get-Command python.exe).Source `
     -Cdb 'C:\Program Files (x86)\Windows Kits\10\Debuggers\x86\cdb.exe' `
     -Stage $diagStage -Resolution '800x600' -UseDdrawProxy `
     -LoadSlot 0 -FastForwardStartAnims -RequireGameplay -RunSeconds 180 `
@@ -246,9 +248,9 @@ second override for either button. No button, day, player, or visibility
 field is written. The extra scratch dword at `0040034C` holds these flags
 and the bounded right-test count.
 
-The exact prepared [v5 plan](../../captures/current/continuity-day-control-run-plan-current.json)
+The exact prepared v5 plan (private `continuity-day-control-run-plan-current.json`)
 is retained unchanged, including its preparation-time unapproved status.
-The later [approval receipt](../../captures/current/continuity-day-control-approval-current.json)
+The later approval receipt (private `continuity-day-control-approval-current.json`)
 records the user's explicit authorization for this 180-second hidden run.
 It supplies no visible/manual authorization or promotion decision.
 

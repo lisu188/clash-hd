@@ -1,22 +1,27 @@
 # Minimap scroll and old-outline erasure validation
 
+Press **M** to toggle the minimap in the [1080p build](INSTALL.md).
+The [December check](../../reports/completehd-map-controls-1080-20261226.json) covers seven views,
+including all four corners and a return to the initial location.
+The measurements below apply to their earlier candidates.
+
 Updated 2026-09-06 from local source and saved evidence. The controlled
 hidden-CDB producer, strict parser and dedicated host are implemented, tested,
-and have [three bounded runtime passes](../../captures/current/framed-minimap-scroll-runtime-current.md).
+and have three bounded runtime passes (private `framed-minimap-scroll-runtime-current.md`).
 All actual runs began at `(0,17)`: 1024x768 moved to `(11,17)` and 802x602
 requested `(90,93)`, reaching the native far-world clamp `(89,92)`. All 90 and
 88 informative old-only outline pixels, respectively, were repaired correctly.
 A third 1024x768 run moved one tile vertically to `(0,18)` and repaired all
 64 informative old-only border pixels. All six screenshots pass the four
 frame bands, footer and six action-bar cells.
-The [checkpoint](../../captures/current/framed-minimap-scroll-runtime-current.json)
+The checkpoint (private `framed-minimap-scroll-runtime-current.json`)
 binds original artifacts, source/candidate hashes and retained-handle cleanup
 receipts. The 802 far-corner map area is black in the software capture; this
 does not prove unseen terrain contents. The protected stable stage, existing
 probes, parsers, captures and current candidate bytes remain unchanged.
 
 The optional framed minimap candidate already has bounded single-frame outline
-evidence. For example, the [802x602 report](../../captures/current/framed-minimap-v1-802x602-viewport-20260906.json)
+evidence. For example, the 802x602 report (private `framed-minimap-v1-802x602-viewport-20260906.json`)
 records world `(100,100)`, scale 2, scroll `(10,17)`, rectangle
 `(582,56)..(607,75)` and 88/88 matching perimeter pixels. That proves neither
 scroll callback execution nor removal of an earlier rectangle. The new test

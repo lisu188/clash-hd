@@ -1,5 +1,7 @@
 # Measured ordinary-map input plan
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/ordinary_map_input_plan.py` is a pure planner for selecting a measured
 friendly army and attempting one cardinal step. It reads no process memory,
 injects no input and launches nothing. **It is not integrated with the runtime

@@ -1,5 +1,7 @@
 # Actual Clash executable startup — 2026-09-20
 
+> Historical report · [1080p release notes](../docs/hd/RELEASE_1080P_200X200.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 ## Observed result
 
 The original game and the existing Complete HD 1024x768 candidate were actually

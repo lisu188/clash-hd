@@ -1,5 +1,7 @@
 # Complete candidate manual attachment
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/complete_hd_manual_attach.py` is a separate observation adapter for an
 already running, separately approved complete-v1 candidate. It leaves the
 five-target planner and historical visual, map and modal producers unchanged.

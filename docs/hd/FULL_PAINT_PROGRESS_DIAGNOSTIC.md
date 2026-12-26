@@ -1,5 +1,7 @@
 # Full-paint progress observer
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The complete 800x600 run `cdb-surface-dump-20260908-103759` failed its strict
 initial-map trace: PTILE events 97 and 98 reported full convergence at the same
 thread/stack/site, followed by event 99 reporting presentation. The initial

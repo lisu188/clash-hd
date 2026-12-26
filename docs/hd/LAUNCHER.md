@@ -6,14 +6,19 @@ Keep the original `clash95.exe`, `goggame-2056790662.info`, the entire `DATA` fo
 and your local `ddraw.dll` together. The launcher prepares a separate patched copy
 on your PC. It does not include or download the game or wrapper.
 
-For the source ZIP, open PowerShell in the extracted folder containing `src` and run
+For Windows x64, extract [ClashHD-Windows-x64.zip](https://github.com/lisu188/clash-hd/releases/download/v1.0.0-rc.1/ClashHD-Windows-x64.zip)
+and open **ClashHDLauncher.exe**. Select **Choose game folder…** if prompted.
+Choose the folder containing `clash95.exe`. **Play** handles preparation.
+
+For the optional source ZIP, open PowerShell in the extracted folder containing `src` and run
 
 ```powershell
 python -B .\src\launcher\run.py
 ```
 
-Under **Launcher settings**, select the installed **Game folder**, choose
-a writable **Candidates** folder under `C:\ClashTests` and select **Apply folders**.
+The **Launcher settings** tab lets you change **Game folder** and **Candidates**.
+On Windows, keep the default `C:\ClashTests\launcher` or choose another writable
+subfolder of `C:\ClashTests`. Use **Apply folders** to save changes.
 Use the [setup checks](INSTALL.md#check-setup-without-starting-the-game) if
 the launcher reports a missing file or an unsupported version.
 
@@ -47,9 +52,7 @@ The root patcher also rejects the legacy unknown-hash override.
 
 ## One HD setup
 
-Open **Main settings** and choose **Play**. If you have already built the
-[standalone launcher](#local-launcher-packaging), you can open
-`ClashHDLauncher.exe` instead of starting Python. The first launch selects
+Open **Main settings** and choose **Play**. The first launch selects
 **1920×1080** with the framed adventure map, minimap, centered menus and
 castle screens, army controls and expanded tactical battles. The launcher
 asks before starting an experimental build. **Create HD exe** only prepares
@@ -161,8 +164,8 @@ and the remaining limitations.
 
 ## Start The Launcher
 
-Use Python with Tkinter (CI uses Python 3.12), a complete game installation and
-its user-owned DirectDraw wrapper. Run from the repository root:
+Windows players can open **ClashHDLauncher.exe** directly. For a source
+checkout, use Python with Tkinter and run the following from the repository root.
 
 ```powershell
 python -B src/launcher/run.py
@@ -203,15 +206,15 @@ HD preference.
 
 | Profile | Scope and status | Recipe guide |
 | --- | --- | --- |
-| `classic` | 800x600 is the sole stable entry. Other sizes remain experimental. Source-tree presets at least 1144 pixels wide use the separate wide-menu recipe. | [Wide Classic menus](CLASSIC_MENU_LAUNCHER.md) |
+| `classic` | 800x600 is the sole stable entry. Other sizes remain experimental. Larger presets use multi-resolution successors that retain the applicable wide-menu checks. | [Wide Classic menus](CLASSIC_MENU_LAUNCHER.md) |
 | `framed` | Four-sided adventure frame and minimap correction; all sizes experimental. | [Framed launcher](FRAMED_LAUNCHER.md) |
 | `completehd` | Integrated framed adventure map, minimap, owned native modal canvas and army panel; all sizes experimental. | [Complete candidate](COMPLETE_HD_CANDIDATE.md) |
 | `modalwidgets` | Adds primary composition, barracks quantity text and context-bound widget comparisons to the Complete HD foundation; all sizes experimental. | [Modal-widget launcher](MODAL_WIDGET_LAUNCHER.md) |
 
 The profiles cover ten distinct preset sizes. Complete HD and
 Modal Widgets center the native menu, castle and battle screens. At 1280×720,
-Classic and Framed also offer an **Expanded tactical battle** option with
-native battle controls. Select `--battle-hd` for Classic or
+the automatic build includes expanded battles and native controls on the
+Framed map. Classic offers a separate command-line variant. Select `--battle-hd` for Classic or
 `--profile framed --battle-hd` for the Framed adventure map. The two
 selections build into separate candidate folders. Run
 `--profile <name> --list-resolutions` for the selected recipe's eligibility.
@@ -445,16 +448,21 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 ## Complete-HD Validation Profile
 
-Use `--profile <name> --hd-repairs` with one of the eight HD presets to inspect
-or prepare the latest repair candidate for a particular profile.
+For the 1080p player build, omit `--profile` and inspect
+`--resolution 1920x1080 --describe-plan`. Its stage ends in
+`-relative-return-haze-box-validation`. An explicit profile can select a
+different recipe at the same size.
+
+Use `--profile <name> --hd-repairs` with one of the eight HD presets to
+inspect or prepare the corresponding repair candidate.
 All four profiles correct the minimap drawing routine when Windows loads the
 game at a different base address. They also skip redraws wholly below its
 backing. Complete HD copies updated barracks portraits from the centered
 castle canvas to the display. Complete HD and Modal Widgets restore the map
 frame after returning from the castle.
 
-The launcher puts each version in its own directory. For Classic, Framed and
-Complete HD the latest repair revision is `hd_multires_minimap_bounds_v1`.
+The launcher puts each version in its own directory. The earlier Classic,
+Framed and Complete HD repair family uses `hd_multires_minimap_bounds_v1`.
 Modal Widgets uses `hd_multires_modal_widgets_repairs_v2` to combine both
 repairs. To reproduce the earlier `hd_multires_repairs_v1` revision, pass
 its full `-hd-multires-repairs-validation` stage using `--stage`.
@@ -493,7 +501,7 @@ release eligibility; see [COMPLETE_HD_EVIDENCE.md](COMPLETE_HD_EVIDENCE.md).
    overwrites the original.
 3. Copies the user's `ddraw.dll` when available and renders `dxcfg.ini` from
    [the tracked wrapper template](../../dxcfg_windowed.ini). The launcher
-   never ships or downloads DLLs or executable game binaries.
+   never ships or downloads the game's wrapper or executable.
 4. For ordinary sessions, starts the prepared copy with the game installation
    as its working directory only on Play or the explicit CLI launch flags.
    The 200 × 200 skirmish uses its own private session directory.
@@ -582,8 +590,11 @@ alone does not make it disposable. Follow [the disk and artifact policy](../../A
 
 ## Local launcher packaging
 
-The [packaging helper](../../scripts/launcher/build_launcher_exe.ps1) prints a
-dry-run plan by default:
+For a complete ZIP with the setup guide and runtime notices, use the
+[Windows packaging workflow](PUBLICATION.md#windows-player-zip). Developers
+can build an executable separately with the
+[packaging helper](../../scripts/launcher/build_launcher_exe.ps1).
+Its default command prints a plan.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\launcher\build_launcher_exe.ps1 -Python C:\path\to\python.exe

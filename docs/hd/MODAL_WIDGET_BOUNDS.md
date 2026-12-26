@@ -1,5 +1,7 @@
 # Owned native modal widget bounds
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The additive `framed_modal_widget_bounds.py` emitter prepares two uninstalled
 six-byte CMP replacements at `00419D63` (single descriptor) and `00419D8C`
 (descriptor list). The input is reconstructed from the exact frozen

@@ -1,5 +1,10 @@
 # Mandatory resolution release matrix
 
+For player setup, see [Install Clash95 HD](INSTALL.md). The
+[release candidate](RELEASE_1080P_200X200.md) defaults to experimental
+1920×1080. Packaging a working launcher does not satisfy this matrix.
+Only Classic 800×600 carries the stable status.
+
 The October 1 release target is all four launcher profiles at all nine presets:
 Classic, Framed, Complete HD and Modal Widgets at 800x600, 1024x768, 1280x720,
 1280x960, 1366x768, 1920x1080, 2560x1440, 3440x1440 and 3840x2160.

@@ -1,5 +1,7 @@
 # Inherited primary blitter regression coverage
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The primary adapter fixture now executes the exact inherited `4E9920`
 instruction stream from its authenticated predecessor candidate. An independent
 native partial-copy leaf models its inclusive bounds and `RET 16` calling

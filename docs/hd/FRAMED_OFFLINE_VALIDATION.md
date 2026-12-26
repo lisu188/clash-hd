@@ -85,9 +85,10 @@ fixtures compile and execute synthetic ABI helpers in temporary directories;
 these are not the game or a visible runtime session. No retail material is
 installed, downloaded, synthesized as game evidence, or uploaded by this lane.
 
-The GitHub workflow runs on Ubuntu 24.04 and Windows Server 2022 with Python
-3.12. It installs the image fixture dependency, tests the runner, then checks source pins and runs the framed
-fixture set. The job summary exposes per-suite outcomes and the completeness
+The [GitHub workflow](../../.github/workflows/framed-offline.yml) runs
+on Ubuntu 24.04 and Windows Server 2022 with Python 3.12. It installs the
+pinned image libraries and synthetic CPU interpreter, tests the runner,
+checks source pins and runs the framed fixture set. The job summary exposes per-suite outcomes and the completeness
 flag. Only the JSON report is uploaded, with seven-day retention. Actions are
 commit-pinned; permissions are read-only and checkout credentials are not
 persisted. No branch protections or existing release gates are changed.
@@ -99,7 +100,7 @@ that tool's historical runtime reports or reclassify known failures.
 
 After the offline baseline, follow the exact complete-HD candidate and current
 validation frontier in `AGENT_HANDOFF.md`. The release target is 1920x1080,
-1024x768 is the intermediate regression target, and 800x600 remains the launcher
-default. Keep the slots and primary-composition diagnostics separate until their
+1024x768 is the intermediate regression target, and 800x600 remains the stable
+Classic fallback. The [player launcher](INSTALL.md) opens at 1920×1080 on first use. Keep the slots and primary-composition diagnostics separate until their
 fixes and evidence are integrated into a reviewed release recipe. Visible capture
 and manual input still require fresh approval.

@@ -1,5 +1,7 @@
 # Actual modal-widget candidate startup — 2026-09-20
 
+> Historical report · [Castle and panel checks](../docs/hd/COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The `owned_modal_widget_bounds_v1` candidates were actually built and executed
 on isolated Windows 2022 runners with 60 original runtime files from a
 private installation at revision `84a1e4bcf131e6bb75b39fc5e10941dd0b801767`.

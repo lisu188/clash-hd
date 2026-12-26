@@ -1,5 +1,7 @@
 # Route wide Classic presets through the verified menu correction
 
+> Historical report · [Resolution guide](../docs/hd/LAUNCHER.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The manifest-driven real-EXE sweep reproduced missing button labels in wide
 Classic menu captures. A nonempty, stable framebuffer was insufficient to catch
 this defect. The menu-only builder in PR #108 now has a source-launcher route:

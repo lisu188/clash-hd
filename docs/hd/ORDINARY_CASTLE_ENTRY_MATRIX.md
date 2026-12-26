@@ -1,5 +1,7 @@
 # Native castle-entry resolution matrix
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The additive `owned_ordinary_castle_entry_matrix_v1` recipe admits the native
 Building_GetInto caller into the inherited owned castle canvas. It supports
 `completehd` and `modalwidgets` at 800x600, 1024x768, 1280x720, 1280x960,
@@ -118,7 +120,7 @@ matches its recorded hash, explicitly distinct from an original source capture.
 
 ```powershell
 python -B tools/test_ordinary_castle_entry_matrix_inherited.py PortableTests -v
-python -B tools/test_ordinary_castle_entry_matrix_inherited.py --source-exe C:/Clash/clash95.exe --toolchain C:/Users/andrz/git/clash-hd/.codex-loop/toolchain/unicorn-2.1.4 --require-machine-tools -v
+python -B tools/test_ordinary_castle_entry_matrix_inherited.py --source-exe C:/Clash/clash95.exe --toolchain ./.codex-loop/toolchain/unicorn-2.1.4 --require-machine-tools -v
 ```
 
 The toolchain argument selects an existing local installation; it does not

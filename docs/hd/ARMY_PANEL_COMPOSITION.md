@@ -1,5 +1,7 @@
 # Army panel: bounded cache and integration contract
 
+[Army controls](UNIT_SELECTION_HD.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Historical design diagnostic. The 2026-09-06 implementation frontier is
 [UNIT_SELECTION_HD.md](UNIT_SELECTION_HD.md): a source-bound draw-only suffix
 for the player's own army, anchored inside all four frame bands. The cache,

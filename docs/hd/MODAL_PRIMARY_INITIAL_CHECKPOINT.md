@@ -1,6 +1,8 @@
 # Primary publication works; a later quantity label remains uncentered
 
-The [1024x768 checkpoint](../../captures/current/modal-primary-initial-1024x768-20260919.json)
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
+The 1024x768 checkpoint (private `modal-primary-initial-1024x768-20260919.json`)
 records the first completed bounded capture of recipe `owned_modal_primary_v1`,
 stage `-completehd-modalprimary-validation`, on 2026-09-19. Candidate SHA-256 is
 `bee7db23414bc7831d32af05ad03d04f800aa795c7af66db1bc1e7b4c9ad11b8`.
@@ -8,7 +10,7 @@ The host, complete initial/final traces and primary memory-query audit pass.
 **Primary composition still fails:** the quantity text `250` is drawn in the
 top margin, outside the centered native screen.
 
-The [1920x1080 checkpoint](../../captures/current/modal-primary-initial-1920x1080-20260919.json)
+The 1920x1080 checkpoint (private `modal-primary-initial-1920x1080-20260919.json`)
 independently passes the same bounded capture checks with candidate
 `042e1681aa24d8a42f8391e2c8c7faf68fa32f47ab94551dfb52e164ab240b13`.
 Its native canvas is centered at `(640,300)`, but the quantity text remains at
@@ -48,7 +50,7 @@ canvas and cleared margins exactly. Primary contains all twelve portrait slots,
 the correctly centered placeholder wall and five modal button artworks. Those
 artworks do not prove button callbacks or manual controls.
 
-The [1024x768 pixel diagnostic](../../captures/current/modal-primary-text-placement-1024x768-20260919.json)
+The 1024x768 pixel diagnostic (private `modal-primary-text-placement-1024x768-20260919.json`)
 measures 231 nonzero palette indices in the top margin, within the exclusive
 rectangle `[564,53,593,64)`. Of these, 227 render nonblack and four use a black
 palette entry. No pixels were excluded as cursor pixels. The physical mirror
@@ -91,7 +93,7 @@ validation path. The old failed D/F primary runs remain unchanged.
 
 ## Aggregate checkpoint
 
-The [2026-09-19 aggregate receipt](../../captures/current/aggregate-refresh-20260919.json)
+The 2026-09-19 aggregate receipt (private `aggregate-refresh-20260919.json`)
 preserves the completed run against source commit
 `b39f9bd3d4ecf566eaa80aa7798cb36ef4fe6282`: **154 of 167 checks passed**,
 with exit 2 and all thirteen failures retained. Its framed batch reports 620

@@ -1,5 +1,7 @@
 # Barracks cached-primary diagnosis: retained D, 1024x768
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The controlled hidden run `slots-primary-1024x768-20260913-d` reached the
 barracks first-present checkpoint with three byte-identical capture sets.
 Its cached-primary buffer retains the outer adventure map and has the first
@@ -8,7 +10,7 @@ physical mirror contain all twelve portrait interiors. These are retained-file
 diagnostic observations, not an accepted runtime or primary-composition pass.
 
 The durable identities and measurements are in
-[`modal-slots-primary-1024x768-20260913.json`](../../captures/current/modal-slots-primary-1024x768-20260913.json).
+private `modal-slots-primary-1024x768-20260913.json`.
 All binaries, game artwork, raw buffers and PNGs remain external. No captured
 producer, existing recipe, evaluator or original artifact was changed by this
 diagnosis.

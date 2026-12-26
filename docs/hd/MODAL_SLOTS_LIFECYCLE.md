@@ -1,5 +1,7 @@
 # Slots canvas lifecycle: controlled boundary protocol
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This is an additive, source-only diagnostic interface for the separate
 `-completehd-modalslots-validation` stage. It prepares the unchanged barracks
 first-present probe and a separate continuation. No lifecycle runtime host is
@@ -165,5 +167,5 @@ passed at 1024x768 and 1920x1080. The candidates were respectively
 Both had 35 prepared event boundaries and command lines below CDB's 4096-byte
 limit. Those checks reconstructed source and inspected bytes in memory; they
 did not execute either candidate. Source-only preparation diagnostics are at
-`C:/Users/andrz/AppData/Local/Temp/clash-lifecycle-prepare-srju77ch` on the preparing
+`%TEMP%/clash-lifecycle-prepare-srju77ch` on the preparing
 host; the checked-in source and fixtures are the durable interface.

@@ -1,5 +1,7 @@
 # Ordinary-map paused observations
 
+[Validation runbook](FINISH_LINE_RUNBOOK.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 The observation components provide bounded read transactions for the
 [measured input planner](ORDINARY_MAP_INPUT_PLAN.md). Their original component
 checkpoint below establishes synthetic pause/decoder behavior, with no game

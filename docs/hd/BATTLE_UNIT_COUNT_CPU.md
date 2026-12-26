@@ -1,5 +1,7 @@
 # Native Unit to Count CPU slice
 
+[Battle window](RELEASE_1080P_200X200.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/test_battle_profile_native_unit_count_original.py` supplies a separate,
 explicitly opted-in CPU comparison of one bounded native route. The default
 command runs five stdlib authoring checks. It opens no game file and constructs

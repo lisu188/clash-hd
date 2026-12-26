@@ -1,11 +1,14 @@
 # Experimental modal-widget launcher profile
 
-The source-tree launcher exposes **Modal widgets HD (experimental)** in the
-renderer selector and as `--profile modalwidgets` on the command line. It uses
-the exact `owned_modal_widget_bounds_v1` builder and a separate output tree:
-`C:/ClashTests/launcher/modalwidgets-validation/<resolution>/` by default.
-Classic/800x600 remains the global default. The older Complete HD profile is
-still available and keeps its own directory, recipe and saved metadata.
+The [Windows launcher](INSTALL.md) chooses automatically from the
+[resolution table](LAUNCHER.md#one-hd-setup). The first run uses Complete HD
+at 1920×1080. For an explicit Modal Widgets test, use `--profile modalwidgets`
+and check the stage with `--describe-plan`.
+
+This page describes the `owned_modal_widget_bounds_v1` builder. Its Windows
+output tree is `C:/ClashTests/launcher/modalwidgets-validation/<resolution>/`.
+The [larger preset successors](MULTIRES_LAUNCHER.md) have separate recipes.
+Classic 800×600 is the stable fallback.
 
 This profile inherits the Complete HD adventure frame, clipped edge tiles,
 minimap correction, owned native modal canvas and army panel, then adds modal
@@ -24,9 +27,9 @@ modified executable or sidecar does not bypass reconstruction. Source preflight
 also checks the frozen primary-text source identities. Output collisions,
 symlinks, hard links, unknown originals and mixed-profile paths remain errors.
 
-The packaged launcher still exposes Classic only; these experimental recipes
-require their complete source tree. Use a separate installed working copy of
-the original game, not an immutable asset-reference checkout.
+The standalone Windows launcher includes the verified source resources for
+all four profiles. The following examples use a source checkout and an
+independent GOG installation. Keep reference copies of game files untouched.
 
 ```powershell
 python src/launcher/run.py --profile modalwidgets

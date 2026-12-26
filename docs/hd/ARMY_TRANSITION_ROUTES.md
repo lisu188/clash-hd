@@ -1,5 +1,7 @@
 # Native army transition routes
 
+[Army controls](UNIT_SELECTION_HD.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Source audit, 2026-09-06. These are bounded diagnostic contracts, not new runtime,
 ordinary mouse-dispatch, manual-input, or promotion evidence. Native instructions
 were read with x86 `dumpbin /disasm:bytes`; save fields were read without changing

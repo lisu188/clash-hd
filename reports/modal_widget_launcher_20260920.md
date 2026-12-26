@@ -1,5 +1,7 @@
 # Modal-widget launcher integration — 2026-09-20
 
+> Historical report · [Castle and panel checks](../docs/hd/COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 The source launcher now exposes `modalwidgets` through its renderer selector,
 CLI, resolution manifest and shared display plan. The thin adapter uses the
 existing isolated Complete HD preparation/deployment/launch-verification path,

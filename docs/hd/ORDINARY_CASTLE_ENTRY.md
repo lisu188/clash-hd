@@ -1,5 +1,7 @@
 # Ordinary castle entry successor
 
+[Castle and panel checks](COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 This validation-only 1024x768 successor addresses the native map-to-castle
 admission mismatch. It does not change the protected stable stage, any
 predecessor source/recipe, or the user's original executable.

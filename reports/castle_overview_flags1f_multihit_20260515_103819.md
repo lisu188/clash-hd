@@ -1,5 +1,7 @@
 # Castle Overview Multi-Hitbox Probe
 
+> Historical report · [Castle and panel checks](../docs/hd/COMPLETE_HD_GAMEPLAY_EVIDENCE.md) · [Report index](README.md) · [Player setup](../docs/hd/INSTALL.md)
+
 - Log: `captures\archive\cdb-surface-dump-20260515-103819\cdb-surface-dump.log`
 - All targets ok: True
 - Access violations: 0

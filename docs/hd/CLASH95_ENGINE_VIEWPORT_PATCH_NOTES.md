@@ -1,5 +1,7 @@
 # Engine viewport patch notes
 
+[Resolution guide](LAUNCHER.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 Public patch documentation is intentionally limited to information necessary to
 understand and maintain the independently authored patcher.
 

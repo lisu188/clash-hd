@@ -1,5 +1,7 @@
 # HD-layout completion evidence
 
+[Current project status](AGENT_HANDOFF.md) · [Player setup](INSTALL.md) · [Engineering guides](README.md#engineering-guides)
+
 `tools/hd_layout_completion_decision.py` is an additive, repo-only evaluator for
 new layout evidence. It leaves the historical
 `tools/hd_layout_promotion_decision.py` unchanged. The historical tool records
