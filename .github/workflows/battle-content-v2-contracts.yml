@@ -2,24 +2,33 @@ name: Fresh battle content source contracts
 
 on:
   pull_request:
-    paths:
+    paths: &inputs
+      - '.gitattributes'
+      - 'patch_clash95_hd.py'
       - 'src/patcher/**'
-      - 'tools/**'
+      - 'src/display_plan.py'
+      - 'src/launcher/gog.py'
+      - 'tools/*battle*.py'
+      - 'tools/build_*.py'
+      - 'tools/partial_tile*.py'
+      - 'tools/hd_map_smoke_matrix.py'
+      - 'tools/modal_primary_text_context.py'
+      - 'tools/patch_stage_report.py'
+      - 'tools/post_owner_evidence_matrix.py'
+      - 'tools/test_patch_resolution.py'
+      - 'probes/cdb/map/clash95_post_owner_tile_visibility_extra.cdb'
       - '.github/workflows/battle-content-v2-contracts.yml'
   push:
     branches: [main]
-    paths:
-      - 'src/patcher/**'
-      - 'tools/**'
-      - '.github/workflows/battle-content-v2-contracts.yml'
+    paths: *inputs
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: battle-content-v2-${{ github.ref }}
-  cancel-in-progress: false
+  group: battle-content-v2-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   contracts:
@@ -76,6 +85,39 @@ jobs:
           PY
       - name: Verify the uninstalled fresh post-Tile loss join without skips
         run: python -B tools/test_battle_profile_field_loss.py
+      - name: Record evidence limits
+        if: always()
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as output:
+              output.write('The fresh content successor reconstructs the pinned fresh field and lease and checks complete typed operands and 28 actual body receipts. It installs no hook, section, provider record or candidate.\n\n')
+              output.write('The required seventeen-method source and CPU suite covers all 36 geometries at two synthetic bases, five modeled native content families, value/status/flags/stack observations, bounded arrays and rejection paths. This describes scope, not a pass receipt; all methods must pass without skips. Original-backed RAM reconstruction remains a separate optional private lane.\n\n')
+              output.write('Complete fixed/tail/pointer/control and descriptor-shadow checks surround modeled callbacks. Every captured ancestry span excludes the complete RX/RW/modal allocations before its first read. Unknown private-control corruption reaches an unsafe terminal, which proves no healthy native unwind.\n\n')
+              output.write('The separate fresh field-loss join replaces only two post-Tile receipt CALLs in a synthetic emitted field. It consumes modeled lease loss before the next Tile, not within native Tile/provider bodies. Frozen content and field producers remain unchanged and the joined field is not installed.\n\n')
+
+  adapters:
+    name: Tile, content and count adapters (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install pinned synthetic CPU interpreter and instruction decoder
+        run: >-
+          python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4 capstone==5.0.6
       - name: Verify eleven uninstalled native Tile scalar adapters without skips
         run: python -B tools/test_battle_profile_tile_replay.py
       - name: Verify seventeen uninstalled native content scalar adapters without skips
@@ -93,10 +135,6 @@ jobs:
           import os
           from pathlib import Path
           with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as output:
-              output.write('The fresh content successor reconstructs the pinned fresh field and lease and checks complete typed operands and 28 actual body receipts. It installs no hook, section, provider record or candidate.\n\n')
-              output.write('The required seventeen-method source and CPU suite covers all 36 geometries at two synthetic bases, five modeled native content families, value/status/flags/stack observations, bounded arrays and rejection paths. This describes scope, not a pass receipt; all methods must pass without skips. Original-backed RAM reconstruction remains a separate optional private lane.\n\n')
-              output.write('Complete fixed/tail/pointer/control and descriptor-shadow checks surround modeled callbacks. Every captured ancestry span excludes the complete RX/RW/modal allocations before its first read. Unknown private-control corruption reaches an unsafe terminal, which proves no healthy native unwind.\n\n')
-              output.write('The separate fresh field-loss join replaces only two post-Tile receipt CALLs in a synthetic emitted field. It consumes modeled lease loss before the next Tile, not within native Tile/provider bodies. Frozen content and field producers remain unchanged and the joined field is not installed.\n\n')
               output.write('The separate Tile replay successor emits eleven MOVSX destination/scalar-tail adapters after that fresh join. Authored scalar CPU oracles check native register/flag outcomes; denial/fault reaches UD2, not a native cleanup epilogue. No native game body or installed hook is executed.\n\n')
               output.write('The following content replay successor emits the remaining seventeen Vertical/Unit/Adjacent/Count destination adapters. Partial AX/BL/DL retain unaffected bits; exact scalar tails use bounded captured table/self-owner/draw-only Count authority. These late hooks do not protect earlier Count reads, and non-draw/sentinel admission remains unproved.\n\n')
               output.write('Exact-original static audits additionally exclude the two current Count and five Unit body hooks from installation: genuine Count live EBP is neighbor-Y, and the final Adjacent-to-Unit caller saves negative motion EBP rather than TileY. Authored model passes do not repair these inherited admission contracts.\n\n')

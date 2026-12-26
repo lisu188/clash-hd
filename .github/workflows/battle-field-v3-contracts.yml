@@ -2,24 +2,33 @@ name: Fresh battle field source contracts
 
 on:
   pull_request:
-    paths:
+    paths: &inputs
+      - '.gitattributes'
+      - 'patch_clash95_hd.py'
       - 'src/patcher/**'
-      - 'tools/**'
+      - 'src/display_plan.py'
+      - 'src/launcher/gog.py'
+      - 'tools/*battle*.py'
+      - 'tools/build_*.py'
+      - 'tools/partial_tile*.py'
+      - 'tools/hd_map_smoke_matrix.py'
+      - 'tools/modal_primary_text_context.py'
+      - 'tools/patch_stage_report.py'
+      - 'tools/post_owner_evidence_matrix.py'
+      - 'tools/test_patch_resolution.py'
+      - 'probes/cdb/map/clash95_post_owner_tile_visibility_extra.cdb'
       - '.github/workflows/battle-field-v3-contracts.yml'
   push:
     branches: [main]
-    paths:
-      - 'src/patcher/**'
-      - 'tools/**'
-      - '.github/workflows/battle-field-v3-contracts.yml'
+    paths: *inputs
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: battle-field-v3-${{ github.ref }}
-  cancel-in-progress: false
+  group: battle-field-v3-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   contracts:

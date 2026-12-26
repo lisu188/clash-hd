@@ -2,15 +2,28 @@ name: Framed offline validation
 
 on:
   pull_request:
+    paths-ignore: &unrelated
+      - '**.md'
+      - 'tools/update_readme_screenshots.py'
+      - 'tools/pack_player*.py'
+      - 'tools/test_pack_player*.py'
+      - 'tools/requirements-launcher-build.txt'
+      - 'tools/*repo_structure.py'
+      - 'tools/*repo_compaction_cleanup.py'
+      - 'tools/*public_boundary.py'
+      - 'tools/check-public-*.py'
+      - 'tools/test_public_history.py'
+      - 'tools/public_source.py'
   push:
     branches: [main]
+    paths-ignore: *unrelated
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: framed-offline-${{ github.workflow }}-${{ github.ref }}
+  group: framed-offline-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

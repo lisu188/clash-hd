@@ -2,25 +2,32 @@ name: Ordinary map paused observation
 
 on:
   pull_request:
-    paths:
+    paths: &inputs
       # The synthetic engine imports the shared PE/probe fixture chain.
       - 'tools/**'
+      - '!tools/pack_player*.py'
+      - '!tools/test_pack_player*.py'
+      - '!tools/requirements-launcher-build.txt'
+      - '!tools/*repo_structure.py'
+      - '!tools/*repo_compaction_cleanup.py'
+      - '!tools/update_readme_screenshots.py'
+      - '!tools/*public_boundary.py'
+      - '!tools/check-public-*.py'
+      - '!tools/test_public_history.py'
+      - '!tools/public_source.py'
       - 'src/patcher/**'
       - 'docs/hd/ORDINARY_MAP*.md'
       - '.github/workflows/ordinary-map-observation.yml'
   push:
     branches: [main]
-    paths:
-      - 'tools/**'
-      - 'src/patcher/**'
-      - 'docs/hd/ORDINARY_MAP*.md'
-      - '.github/workflows/ordinary-map-observation.yml'
+    paths: *inputs
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ordinary-map-observation-${{ github.ref }}
+  group: ordinary-map-observation-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
