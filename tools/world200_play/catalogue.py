@@ -4,7 +4,7 @@ usage: catalogue.py [--exe EXE] [--session FOLDER] [--hd-exe EXE] [--groups 1,2,
 
 Every group gets a fresh hidden game (one at a time; group 6 uses three, group 7 also the standard 1080p build in --hd-exe).
 Nothing appears on the user's desktop. Pictures and logs: runs\\<label>-<id>; verdicts: catalogue.json.
-play200.py lists the folders it needs. Needs numpy and pillow. About 20 minutes without group 6.
+play200.py lists the folders it needs. Install tools/requirements-framed-offline.txt. About 20 minutes without group 6.
 """
 import argparse
 import json

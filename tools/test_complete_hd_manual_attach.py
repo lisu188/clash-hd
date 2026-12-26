@@ -15,7 +15,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from PIL import Image
+from frame_image import Frame
 
 import complete_hd_manual_attach as attach
 import complete_hd_manual_attach_win32 as native
@@ -97,7 +97,7 @@ class FakeSession:
     def capture(self, *, before_attempt):
         before_attempt()
         self.captured += 1
-        return Image.new('RGB', tuple(self.plan['client_size']), (10, 20, 30))
+        return Frame.solid(tuple(self.plan['client_size']), (10, 20, 30))
     def close(self): self.closed = True; return True
 
 
@@ -275,7 +275,7 @@ class AttachmentTests(unittest.TestCase):
         class Pulse:
             @staticmethod
             def client_geometry(hwnd): return (0, 0, 800, 600)
-            class ImageGrab:
+            class frame_image:
                 @staticmethod
                 def grab(**kwargs): raise AssertionError('expired capture must not start')
         session.pulse = Pulse()

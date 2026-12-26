@@ -35,6 +35,8 @@ jobs:
       - name: Install synthetic image fixture dependency
         run: |
           python -m pip install --only-binary=:all: -r tools/requirements-framed-offline.txt
+      - name: Verify the frame codec and mocked client rectangle
+        run: python -B tools/test_frame_image.py -v
       - name: Install pinned synthetic CPU interpreter
         # Aggregate-registration tests execute the real strict CPU-model suite.
         # Match the pinned interpreter used by the dedicated battle workflows.

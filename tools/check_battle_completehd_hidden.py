@@ -340,18 +340,17 @@ def main():
     for stem in facility_stems:
         if stem not in captures:
             continue
-        from PIL import Image
+        from frame_image import Frame
 
         palette = facility_palette.read_bytes()
         pe._require(len(palette) == 1024, "live palette size differs")
-        pic = Image.frombytes(
-            "P",
+        pic = Frame.indexed(
             (640, 480) if stem == facility_stems[0] else (1920, 1080),
             (run / (stem + ".indexed8")).read_bytes(),
+            b"".join(palette[i : i + 3] for i in range(0, 1024, 4)),
         )
-        pic.putpalette(b"".join(palette[i : i + 3] for i in range(0, 1024, 4)))
         with (run / (stem + ".png")).open("xb") as stream:
-            pic.save(stream, format="PNG")
+            pic.save(stream)
     result = dict(
         facility=args.facility,
         facility_palette_sha256=palette_sha,

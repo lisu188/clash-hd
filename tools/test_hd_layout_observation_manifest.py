@@ -261,7 +261,7 @@ def test_incomplete_and_unrecognized_state_readiness() -> None:
 
 def test_fake_owned_session_runs_to_receipt_and_stops_only_owned_handles(failure: str = "") -> None:
     """Exercise the orchestrator with fake processes/Win32/captures; never launch."""
-    from PIL import Image
+    from frame_image import Frame
     with tempfile.TemporaryDirectory() as directory, planned(Path(directory)) as (args, plan, path, approval, _):
         state = {"phase": "map", "clock": 0.0, "terminated": False, "closed": [], "captures": []}
         log = args.output_dir / "observation.log"
@@ -313,7 +313,7 @@ def test_fake_owned_session_runs_to_receipt_and_stops_only_owned_handles(failure
                 assert (hwnd, proc_id) == (0x123456, 123)
                 if failure == "capture": raise ValueError("synthetic capture failure")
                 state["captures"].append(target)
-                Image.new("RGB", (800, 600), (30, 70, 20)).save(target)
+                Frame.solid((800, 600), (30, 70, 20)).save(target)
                 sidecar = target.with_suffix(".json")
                 harness.write_json(sidecar, {"fixture_only": True})
                 return {**harness.file_ref(target), "sidecar": harness.file_ref(sidecar)}
@@ -384,8 +384,8 @@ def test_fake_owned_session_runs_to_receipt_and_stops_only_owned_handles(failure
 def test_capture_api_records_measured_metadata_and_rejects_wrong_window() -> None:
     import ctypes
     from ctypes import wintypes as w
-    from PIL import Image
-    from PIL import ImageGrab
+    from frame_image import Frame
+    import frame_image
     state = {"pid": 123, "center": 0x1234}
     def get_pid(hwnd, value): value._obj.value = state["pid"]; return 1
     def get_rect(hwnd, value): value._obj.right = 800; value._obj.bottom = 600; return 1
@@ -398,9 +398,9 @@ def test_capture_api_records_measured_metadata_and_rejects_wrong_window() -> Non
     with tempfile.TemporaryDirectory() as directory:
         path = Path(directory) / "frame.png"
         identity = {"run_id": "fixture-run", "candidate_sha256": "a" * 64, "stage": summary.SUPPORTED_STAGES[-1]}
-        with mock.patch.object(ImageGrab, "grab", return_value=Image.new("RGB", (800, 600), (30, 70, 20))) as grab:
+        with mock.patch.object(frame_image, "grab", return_value=Frame.solid((800, 600), (30, 70, 20))) as grab:
             ref = session.capture(0x1234, 123, identity, path)
-            grab.assert_called_once_with(bbox=(100, 200, 900, 800), all_screens=True)
+            grab.assert_called_once_with(bbox=(100, 200, 900, 800))
             metadata = summary.read_object(Path(ref["sidecar"]["path"]))
             assert metadata["Hash"] == harness.file_ref(path)["sha256"]
             assert metadata["RunId"] == "fixture-run" and metadata["CandidateSha256"] == "a" * 64

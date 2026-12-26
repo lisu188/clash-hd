@@ -1,4 +1,5 @@
-# Synthetic in-memory capture fixtures; no game or native capture is run.
-Pillow==13.0.0
-# Deterministic indexed-surface and cursor-backing fixture arrays.
+# Synthetic surface and cursor fixtures. No game files or display required.
 numpy==2.5.5
+pypng==0.20220715.0
+# Only the separately authorized client capture path opens a display.
+mss==10.2.0

@@ -19,7 +19,7 @@ honest per-step evidence and never claims OS-cursor drift semantics: the
 proof metric is the aimed engine position error plus the observed frame
 transition, with the input proof class kept diagnostic (not manual DI proof).
 
-Dependencies: pillow + numpy (same interpreter that runs the soak harness).
+Install tools/requirements-framed-offline.txt in the soak environment.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image, ImageGrab
+import frame_image
 
 if sys.platform == "win32":
     user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -314,29 +314,34 @@ def send_button(flag: int) -> None:
     _send_one(ev)
 
 
-def grab_image(hwnd: int) -> Image.Image | None:
+def grab_image(hwnd: int) -> frame_image.Frame | None:
     ox, oy, w, h = client_geometry(hwnd)
     if w <= 0 or h <= 0:
         return None
-    # ImageGrab.grab can transiently raise OSError("screen grab failed")
+    # Client capture can raise OSError
     # during wrapper display transitions; retry briefly rather than treating
     # it as a lost window.
     for attempt in range(4):
         try:
-            img = ImageGrab.grab(bbox=(ox, oy, ox + w, oy + h), all_screens=True)
+            img = frame_image.grab(bbox=(ox, oy, ox + w, oy + h))
             break
         except OSError:
             time.sleep(0.25)
     else:
         return None
-    return img.convert("RGB")
+    return img
 
 
-def normalize_frame(img: Image.Image, logical_size: tuple[int, int]) -> np.ndarray:
+def normalize_frame(img: frame_image.Frame, logical_size: tuple[int, int]) -> np.ndarray:
     logical_to_screen((0, 0), (0, 0, *img.size), logical_size)
+    pixels = img.rgb()
     if img.size != logical_size:
-        img = img.resize(logical_size, Image.Resampling.NEAREST)
-    return np.asarray(img.convert("RGB"), dtype=np.int16)
+        # Sample at the center of each destination pixel.
+        w, h = logical_size
+        x = (2 * np.arange(w) + 1) * img.size[0] // (2 * w)
+        y = (2 * np.arange(h) + 1) * img.size[1] // (2 * h)
+        pixels = pixels[y[:, None], x]
+    return pixels.astype(np.int16)
 
 
 def grab(hwnd: int, logical_size: tuple[int, int] = (800, 600)) -> np.ndarray | None:

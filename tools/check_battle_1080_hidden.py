@@ -50,7 +50,7 @@ def commands(run, probe, meta):
 
 
 def write_previews(run, captures):
-    from PIL import Image
+    from frame_image import Frame
     from hd_layout_asset_composition import RESOURCE_SHA256, resource_member
 
     archive = (route.host.GAME / "DATA/minimum.res").read_bytes()
@@ -59,10 +59,9 @@ def write_previews(run, captures):
     for name, digest in captures.items():
         raw = (run / (name + ".indexed8")).read_bytes()
         recipe.pe._identity(raw, digest, "retained surface")
-        image = Image.frombytes("P", (1920, 1080), raw)
-        image.putpalette(palette)
+        image = Frame.indexed((1920, 1080), raw, palette)
         with (run / (name + ".png")).open("xb") as stream:
-            image.save(stream, format="PNG")
+            image.save(stream)
 
 
 def main():
