@@ -1,7 +1,9 @@
 """Publication rules shared by the working tree, index and history checks."""
 from __future__ import annotations
 
+import codecs
 import re
+from typing import BinaryIO
 
 
 SUFFIXES = tuple("." + ext for ext in """
@@ -16,6 +18,49 @@ POINTERS = ("version https://git-lfs.github.com/spec/", "version https://hawser.
 # Also screen for the common inline encodings of Windows executables and PNGs.
 ENCODED = re.compile(r"(?:TVq[A-Za-z0-9+/]|TVp[A-Za-z0-9+/]|iVBORw0KGgo)[A-Za-z0-9+/]{76,}"
                      r"|(?:4[dD]5[aA]|89504[eE]470[dD]0[aA]1[aA]0[aA])[0-9a-fA-F]{76,}")
+
+
+ASSETS = "lisu188/" + "clash-assets"
+PROHIBITED = ("repository: " + ASSETS, "git lfs pull --include='runtime/" + "gog-32003")
+CHUNK = 64 * 1024
+
+
+def inspect(stream: BinaryIO, size: int, path: str) -> str | None:
+    """Consume exactly one source file, including the tail of a large blob."""
+    decode = codecs.getincrementaldecoder("utf-8-sig")()
+    first = True
+    tail = ""
+    problem = None
+    while size:
+        block = stream.read(min(size, CHUNK))
+        if not block:
+            raise OSError("Truncated source file")
+        size -= len(block)
+        if problem:
+            # Stay aligned with the next object in git cat-file --batch.
+            continue
+        if first and block.startswith(BINARY):
+            problem = "binary file header"
+        elif b"\x00" in block:
+            problem = "binary data"
+        else:
+            try:
+                text = tail + decode.decode(block, final=not size)
+            except UnicodeDecodeError:
+                problem = "source is not UTF-8"
+                continue
+            folded = text.casefold()
+            if first and folded.startswith(POINTERS):
+                problem = "Git LFS payload pointer"
+            elif ENCODED.search(text):
+                problem = "possible encoded PE or PNG"
+            elif any(marker in folded for marker in PROHIBITED):
+                problem = "blocked public runtime dependency"
+            elif ASSETS in folded and not path.casefold().endswith(".md"):
+                problem = "private game asset dependency"
+            tail = text[-128:]
+        first = False
+    return problem
 
 
 def inspect_entry(mode: bytes, name: str, problems: set[str]) -> None:
