@@ -1,0 +1,108 @@
+{
+  "schema": "completehd_battle_window_1080_v1",
+  "profile": "completehd",
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-validation",
+  "recipe_revision": "complete_hd_tactical_window_1080_v1",
+  "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "candidate_sha256": "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad",
+  "probe_sha256": "3257c682243ad7f5e0d9ff47c83c71d22ad31729af1c108e7e72e0f4a821232d",
+  "cell_id": "completehd/1920x1080",
+  "source_closure_sha256": "68e067945606a649203837503d669720cc56cbe08d944e7e276e98ff0f0939c0",
+  "launcher_manifest_sha256": "03489429371227924dc21902010ecd83f28431a4ab4abeb035a068bcadc6972e",
+  "predecessor_sha256": "fa27547b07bd98f6b1758c40764ba93a4a65937ec886819fbf15cd33d7c48852",
+  "patch_records": 14581,
+  "checked_stage_edits": 95,
+  "checked_probe_chunks": 19677,
+  "method": "Hidden Windows desktop, x86 CDB, nonpresenting DirectDraw proxy, private slot 0, music and effects disabled, device creation blocked",
+  "proxy_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "input": "Debugger-directed load, attack, command, retreat and school entry. The 14-column case selects an alternate native board in memory.",
+  "reference": "Earlier 730d9ebc captures on the same fixtures, compared as indexed pixels. Exterior compared to the pre-attack map after independent palette and shadow conversion.",
+  "cases": [
+    {
+      "columns": 14,
+      "rows": 7,
+      "window_half_open": [
+        416,
+        300,
+        1504,
+        780
+      ],
+      "result_sha256": "a5176d9bf92f6953f19e8f65f0b1f71d1c71959a510b4e8249144de11824aeb4",
+      "primary_sha256": "72334e9c36ecf33ff0726c6806dbda80ba47b43754cd089b2b9d60520b125472",
+      "map_return_sha256": "c265b62893a984801d78e4e1ea72ad2858efd0c78ca61ecf46b86935a0684271",
+      "school_sha256": "20f0e8b6d82d600acb2389dda9bacb2f3e2244f5f8386243fad8c2e09937ed3c",
+      "unexpected_exterior_pixels": 0,
+      "changed_field_pixels": 0,
+      "changed_sidebar_pixels": 0,
+      "changed_command_pixels": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "map_return_edge_differences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "map_return_button_differences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tear_flag": false,
+      "private_and_live_saves_unchanged": true,
+      "job_cleanup_verified": true
+    },
+    {
+      "columns": 16,
+      "rows": 7,
+      "window_half_open": [
+        352,
+        300,
+        1568,
+        780
+      ],
+      "result_sha256": "a38c982f550a0e144cef7c9a0b086778cc97086d5be43189bb9028b98a37e50c",
+      "primary_sha256": "b345b3dea519015231be9c0a9a1d197d0dfbef99a365ce658158a03dbd8a1dee",
+      "map_return_sha256": "c265b62893a984801d78e4e1ea72ad2858efd0c78ca61ecf46b86935a0684271",
+      "school_sha256": "20f0e8b6d82d600acb2389dda9bacb2f3e2244f5f8386243fad8c2e09937ed3c",
+      "unexpected_exterior_pixels": 0,
+      "changed_field_pixels": 0,
+      "changed_sidebar_pixels": 0,
+      "changed_command_pixels": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "map_return_edge_differences": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "map_return_button_differences": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "tear_flag": false,
+      "private_and_live_saves_unchanged": true,
+      "job_cleanup_verified": true
+    }
+  ],
+  "physical_input_verified": false,
+  "visible_session": false,
+  "stable_promotion": false
+}
