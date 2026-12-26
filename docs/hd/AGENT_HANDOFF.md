@@ -2,6 +2,22 @@
 
 This file intentionally contains only source-level project state.
 
+## Compact tactical window at 1920×1080 on 2026-12-26
+
+Validation recipe `complete_hd_tactical_window_1080_v1` builds `de31739e`
+from the unit table repair below. It keeps the 64-pixel cells and centers
+the field and command panel together over a shaded copy of the previous map.
+The bottom rail has one nameplate. The game supplies its artwork at runtime.
+
+Run `python -B tools/test_complete_center_window.py` with Unicorn installed.
+The [hidden runs](../../reports/completehd-battle-window-1080-20261226.json)
+covered 14×7 and 16×7 boards, a command, retreat, the map redraw and school
+entry. These runs used debugger-directed actions on an isolated desktop.
+The 14-column setup selected a different native board in memory. The field,
+unit card and command pixels matched the earlier captures at their respective
+positions. The map returned with all four edges and six buttons intact.
+Physical input and stable promotion remain open.
+
 ## Units in the barracks at 1920×1080 on 2026-12-25
 
 The 1080p launcher selects validation build `fa27547b`. It changes 246 bytes
