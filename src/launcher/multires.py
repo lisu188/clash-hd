@@ -31,6 +31,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_PAGES_REVISION,
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION,
     BATTLE_COMPLETE_UNIT_TABLE_REVISION,
+    BATTLE_COMPLETE_WINDOW_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
@@ -49,6 +50,7 @@ LIGHTNING_METADATA_SHA256 = "bbb3600a1a42e81d6b4c64c509cc6aee2e41209c90f31e2f0e6
 PAGES_METADATA_SHA256 = "9a8edd2c8d72dcf2f3bfc2e67c0d42899d21e1c7720c1ef3bb3edc558eb857d6"
 CASTLE_BUILD_METADATA_SHA256 = "ff9820e08cf5638cf98d187e87a0730967468ca233bf920e9fbb8d84d3a7a8a0"
 UNIT_TABLE_METADATA_SHA256 = "8fc1c8f82c5fbd4c5902650c3524ba7393c0a05ce46b466d9817cf00dbfe8ba3"
+WINDOW_METADATA_SHA256 = "b538c257a56bed23d5d27c5317579daaae331a31308c67ff70f39f723ada0df1"
 REPLAY_1080_MODULES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer",
     BATTLE_COMPLETE_CONTROLS_REVISION: "battle_hd_complete_controls",
@@ -61,6 +63,7 @@ REPLAY_1080_MODULES = {
     BATTLE_COMPLETE_PAGES_REVISION: "battle_hd_complete_pages",
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION: "battle_hd_complete_castle_build",
     BATTLE_COMPLETE_UNIT_TABLE_REVISION: "battle_hd_complete_unit_table",
+    BATTLE_COMPLETE_WINDOW_REVISION: "battle_hd_complete_window",
 }
 REPLAY_1080_HASHES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: ENTRY_FOOTER_METADATA_SHA256,
@@ -74,6 +77,7 @@ REPLAY_1080_HASHES = {
     BATTLE_COMPLETE_PAGES_REVISION: PAGES_METADATA_SHA256,
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION: CASTLE_BUILD_METADATA_SHA256,
     BATTLE_COMPLETE_UNIT_TABLE_REVISION: UNIT_TABLE_METADATA_SHA256,
+    BATTLE_COMPLETE_WINDOW_REVISION: WINDOW_METADATA_SHA256,
 }
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
@@ -164,6 +168,11 @@ def profile_layout(profile, stage=None):
                             " and a new building first appears at the upper left.")
         if revision == BATTLE_COMPLETE_CASTLE_BUILD_REVISION:
             description += " The barracks offer units that do not exist, and scrolling down to them ends the game."
+        if revision == BATTLE_COMPLETE_UNIT_TABLE_REVISION:
+            description += " The battle commands sit at the edge of the screen."
+        if revision == BATTLE_COMPLETE_WINDOW_REVISION:
+            description = (f"Experimental {size} tactical battle with native units. "
+                           "Battles open in a centered frame with commands beside the field.")
         directory = Path("battle") / revision
         if revision in REPLAY_1080_HASHES:
             directory /= "bundle-" + REPLAY_1080_HASHES[revision][:16]

@@ -12,7 +12,7 @@ The 12 command hashes include the full probe. Keep older backdrop and
 entry-footer observations with their original producer and source files.
 Always restart the sequence on a different candidate.
 
-The launcher's default has since moved to `fa27547b`. This schedule was not
+The launcher's default has since moved to `de31739e`. This schedule was not
 moved with it, so prepare its bundle with the exact stage ending in
 `-haze-trim-validation`. The schedule has no castle step and could not show
 that `730d9ebc` refuses a castle opened with a click on the map.
