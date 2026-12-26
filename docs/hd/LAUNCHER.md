@@ -54,7 +54,7 @@ preferences carry over.
 
 | Resolution | Automatic selection |
 | --- | --- |
-| 1920×1080 | Complete HD with the latest expanded battles and centered controls |
+| 1920×1080 | Complete HD with a framed battle window and centered controls |
 | 1280×720 | Framed map with expanded battles |
 | 1024×768, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Modal Widgets with the latest minimap and castle repairs |
 | 802×602 | Native Modal Widgets with partial edge tiles |
@@ -217,11 +217,11 @@ The debugger triggered the route. Physical selection and command clicks
 still need a player session. [1080p battle measurements](../../reports/battle-framed-1080-20261204.json)
 
 **Complete HD** also offers **Expanded tactical battle** at **1920×1080**.
-The option combines the repaired Complete HD adventure map with the native
-tactical field and command positions. The hidden battle primary showed a
+The window keeps the game's original tactical cells. The following observations
+refer to earlier builds. The hidden battle primary showed a
 clear margin beyond the 16-column arena. Retreat restored all four map
-edges, the footer and all six map buttons on the first frame. The current
-option also draws the castle Peasants panel, its destination list, all ten
+edges, the footer and all six map buttons on the first frame. That
+build also drew the castle Peasants panel, its destination list, all ten
 controls and seven quantity fields at their centered positions. After the
 battle, the complete hidden primary matched the independent retail reference
 with its cursor. [Complete HD battle-to-Peasants measurements](../../reports/battle-completehd-facilities-list-peasants-20261204.json)
@@ -242,7 +242,19 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `fa27547b`.
+The default 1920×1080 selection prepares experimental build `de31739e`.
+The battlefield and unit panel share one centered frame over the shaded map.
+The window adjusts to the field width. Each tile stays 64 pixels across, the
+buttons sit beside the field and the lower frame has one caption. This also
+applies to the 200×200 skirmish. The previous `fa27547b` build remains
+available by the exact stage ending in `-haze-unit-validation`.
+
+[Virtual mouse checks](../../reports/completehd-window-integration-1080-20261226.json)
+cover movement during castle defense and retreat from 14- and 16-column
+fields. These Windows sessions used an isolated display with sound disabled.
+The two retreat cases used a debugger to arrange the encounter. Physical
+input with the player's graphics wrapper is still open.
+
 Castles and their facilities have a carved frame and a soft shadow
 outside the centered window. The frame uses the border on your map.
 Save, Load and Options keep their own shaped outlines.
@@ -253,7 +265,7 @@ map, including the terrain next to the six action buttons. Unit tooltips
 stay beside the pointer. The effect uses only the map already on screen.
 
 [Frame checks](../../reports/completehd-window-frame-1080-20261220.json)
-on the preceding build `730d9ebc` cover a castle visit, the return to the
+on the earlier build `730d9ebc` cover a castle visit, the return to the
 map and the Barracks layout at 1920×1080. The automated test checked the
 border and background against the game buffers and did not click on the map.
 Player input remains unverified.
@@ -373,9 +385,8 @@ player's six commands give way to the current faction banner. The HD
 presenter combines tile updates during pathfinding to reduce the time
 spent copying the map. [Controls and turn checks](../../reports/completehd-overlays-1080-20261212.json)
 
-Save, Load and battle dialogs are centered in the window. The battlefield is centered
-between the left frame and the right sidebar. The map menu opens at the top
-center. Press **M** to show or hide the minimap in the upper-right corner.
+Save, Load and battle dialogs are centered. The battlefield and its sidebar
+move together. The map menu opens at the top center. Press **M** to show or hide the minimap in the upper-right corner.
 Click the minimap to center that location in the expanded view. Near the
 edge, the camera stops at the last full row or column. The game now
 presents animated map tiles together so short minimap clicks register
@@ -479,7 +490,7 @@ first 16 characters of its metadata hash in the path.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
-| Default 1080p | `battle\<revision>\bundle-bb20c0bee5de8682\1920x1080\` |
+| Default 1080p | `battle\<revision>\bundle-b538c257a56bed23\1920x1080\` |
 | Other expanded battles | `battle\<revision>\<WxH>\` |
 | HD repairs | `multires\<revision>\<profile>\<WxH>\` |
 | Classic scalar path | `<WxH>\` |

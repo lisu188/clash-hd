@@ -18,9 +18,24 @@ unit card and command pixels matched the earlier captures at their respective
 positions. The map returned with all four edges and six buttons intact.
 Physical input and stable promotion remain open.
 
+The launcher now selects this experimental recipe at 1920×1080. The earlier
+unit table recipe remains available as `-haze-unit-validation`. The loader
+verifies each bundle with its own metadata. World200 v11 uses the same
+compact window and retains the v10 description for old receipts.
+
+[Integration checks](../../reports/completehd-window-integration-1080-20261226.json)
+used a private relative mouse and non-presenting DirectDraw. Clicking a castle
+opened the barracks, court and population panels. The adventure map returned
+with its four edges and six buttons intact. A castle defender moved two cells.
+Retreat worked in both open-field encounters after debugger-assisted setup.
+World200 v11 resumed a v10 save on day 26. The minimap reached the center,
+all four corners and the saved view. An in-game save restored the five armies,
+five buildings, occupancy, traps, visibility and resting terrain on day 26
+after a computer turn reached day 27. Sound was disabled throughout.
+
 ## Units in the barracks at 1920×1080 on 2026-12-25
 
-The 1080p launcher selects validation build `fa27547b`. It changes 246 bytes
+The previous 1080p default was validation build `fa27547b`. It changes 246 bytes
 of the castle build `f8017e64`, all of them back to the original's values.
 
 - The barracks offered up to three units that do not exist. Scrolling the list down

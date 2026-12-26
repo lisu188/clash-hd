@@ -1,0 +1,362 @@
+{
+  "schema": "completehd_window_integration_1080_v1",
+  "resolution": "1920x1080",
+  "base_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "method": "Hidden Windows desktop, x86 CDB before startup, non-presenting DirectDraw, private relative DirectInput and isolated saves. Sound disabled.",
+  "proxy_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "private_input_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "standard": {
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-validation",
+    "revision": "complete_hd_tactical_window_1080_v1",
+    "predecessor_sha256": "fa27547b07bd98f6b1758c40764ba93a4a65937ec886819fbf15cd33d7c48852",
+    "candidate_sha256": "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad",
+    "probe_sha256": "3257c682243ad7f5e0d9ff47c83c71d22ad31729af1c108e7e72e0f4a821232d",
+    "recipe_source_sha256": "68e067945606a649203837503d669720cc56cbe08d944e7e276e98ff0f0939c0",
+    "launcher_metadata_sha256": "b538c257a56bed23d5d27c5317579daaae331a31308c67ff70f39f723ada0df1",
+    "qualification": {
+      "additional_source": "tools/hd_multires_battle_recipe.py",
+      "metadata_sha256": "b576cc0f52559355942e3981df4ca6e59158be28d0a1255015e4e98f329be677",
+      "source_closure_sha256": "c48df5523faa26261250d66026b84ed4b47b4d09f256f87f8c3fe8c69c14014d",
+      "report_sha256": "d43bff3d4607aa02f27484815fd1e94058db812402e088c5d2461ae794bf4ccb",
+      "scope": "Construction only. Same executable and probe as the private tests."
+    },
+    "castle": {
+      "result_sha256": "5cbe1b4c321ccea4b4a91ab4646d1715f6a9c00a8a2841e272cbbdf0e37fa101",
+      "producer_sha256": "6576f4ecf3e7dd3615e2d7482fe4142718ead0f5e070dadc1e97449c8be8b70a",
+      "commands_sha256": "c69a2dcbad86b9e98d01127c266508ffdd6d8b5542777ae073b9b599b2983df6",
+      "frames": 16,
+      "identical_consecutive_pairs": 12,
+      "path": [
+        "Load",
+        "map",
+        "castle",
+        "barracks",
+        "castle",
+        "court",
+        "castle",
+        "peasants",
+        "castle",
+        "map"
+      ],
+      "map_return_different_pixels": {
+        "edges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "buttons": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "defense": {
+      "result_sha256": "789807ffe8b97ec9e3711232511a24952f716ce33865d67b88a6f13f4bd50833",
+      "producer_sha256": "98f4cee420ee01d9118d1e7630fb98b326c48b6c7234dd286c650b88bd8fad25",
+      "commands_sha256": "c69a2dcbad86b9e98d01127c266508ffdd6d8b5542777ae073b9b599b2983df6",
+      "frames": 16,
+      "identical_consecutive_pairs": 16,
+      "trigger": "End turn on an isolated save",
+      "selected_before": 2,
+      "selected_after": 3,
+      "unit": 3,
+      "start": [
+        1,
+        4
+      ],
+      "finish": [
+        3,
+        4
+      ],
+      "movement_points": [
+        20,
+        10
+      ],
+      "retreat": "Defender could not retreat, matching the original castle rule."
+    },
+    "attacks": [
+      {
+        "board": [
+          14,
+          7
+        ],
+        "result_sha256": "82e42aacccc2d85ba53e320e1e9ae2ba810acd23f39067c40361f4cc2a6037ee",
+        "producer_sha256": "f6de997d15c4d41690381a34cfd7be2431109693a026187854f8e1c1b07cd6ab",
+        "commands_sha256": "cf70bcc43b29152fb58a1036ebc089f1f7a4464f42cd2e508187963fdcb60bf7",
+        "frames": 10,
+        "identical_consecutive_pairs": 10,
+        "setup": "Debugger placed opponents, called the encounter and selected the native 14-column board.",
+        "input": "Virtual mouse chose the battle, dismissed the banner, clicked Retreat, accepted and closed the result.",
+        "retreat_click": [
+          1445,
+          720
+        ],
+        "confirm_click": [
+          859,
+          555
+        ],
+        "restored_map_owner": true,
+        "map_return_different_pixels": {
+          "edges": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      {
+        "board": [
+          16,
+          7
+        ],
+        "result_sha256": "b9dd774c66e57fb472de6058ceb2968effcff1229e9073ccb5281875a94108a3",
+        "producer_sha256": "cf287770c01ed6e0d517639c37c53e1b8519e29e1f918326b3dbc2cf924f9a6e",
+        "commands_sha256": "6721ed141fd046cb40b741f83b0ec513b8dd180c8e73a07a04a272ad086b2e64",
+        "frames": 10,
+        "identical_consecutive_pairs": 10,
+        "setup": "Debugger placed opponents and called the encounter.",
+        "input": "Virtual mouse chose the battle, dismissed the banner, clicked Retreat, accepted and closed the result.",
+        "retreat_click": [
+          1509,
+          720
+        ],
+        "confirm_click": [
+          858,
+          555
+        ],
+        "restored_map_owner": true,
+        "map_return_different_pixels": {
+          "edges": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "buttons": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    ]
+  },
+  "world200": {
+    "stage": "complete-hd-battle-window-1920x1080-world200-validation",
+    "recipe_revision": "world200_completehd_1080_v11",
+    "seed_42": {
+      "v10_sha256": "11e38dff7d5770af2137cdb5a0dc05344f72336891e2ba9c4c65285c2cf2069b",
+      "v11_sha256": "e2b78e0b72d3e693764dea8ed80882d166bb923a315ba7e36ba5b7037e7ba8ee",
+      "changed_bytes": 2549,
+      "all_differences_equal_parent_differences": true,
+      "crossed_metadata_rejected": true
+    },
+    "resume": {
+      "result_sha256": "5ff26cabdab485e52eeeb900f3e22fe622127a9f9bf1f74e00008d3a22c1395f",
+      "producer_sha256": "c813b7af1dc193bfbeee5bb5510646131bf5834dad8a8f3d36f60a5715b07348",
+      "commands_sha256": "16d4483f7b4e389c069e053e3ea85e93b062b6e88878ad27027da265ecf69815",
+      "frames": 7,
+      "identical_consecutive_pairs": 4,
+      "seed": 21,
+      "day": 26,
+      "generator": "world200_generator_v4",
+      "source_recipe": "world200_completehd_1080_v10",
+      "source_candidate_sha256": "3c944bba14c7d50dc05528b6f5427f9576e4f08352be4add9eda2a60a162c157",
+      "candidate_sha256": "56bdbd1ff73a09534d122914a29f7c9f7e57307f92096c5c8ec42de185b74c10",
+      "probe_sha256": "a6809a866a3873bf9c4cf6811c570bd386b5bbed9197ad792fa96d92bd74871f",
+      "verified_initial_image_bytes": 4039168,
+      "launcher_slot": 10,
+      "staged_save_roundtrip_equal": true,
+      "stage_input": "World200 skips normal command-line intro handling. A debugger disabled video at direct startup. No map state was written by the test.",
+      "map_view_origins": [
+        [
+          87,
+          81
+        ],
+        [
+          86,
+          92
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          171,
+          0
+        ],
+        [
+          171,
+          184
+        ],
+        [
+          0,
+          184
+        ],
+        [
+          87,
+          81
+        ]
+      ],
+      "checked_map_frames": 7,
+      "maximum_different_pixels": {
+        "edges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "buttons": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "tear_flag": false
+    },
+    "advance_and_reload": {
+      "result_sha256": "7a41e5a09d7f6591209e64838d09ac9214832b59a2b7f959e3ac0283303e1656",
+      "producer_sha256": "6be61a0bad217d8ed7da6971dcc4e288c2a23d28c87a5249e7afd2c7458662d2",
+      "commands_sha256": "16d4483f7b4e389c069e053e3ea85e93b062b6e88878ad27027da265ecf69815",
+      "candidate_sha256": "56bdbd1ff73a09534d122914a29f7c9f7e57307f92096c5c8ec42de185b74c10",
+      "frames": 14,
+      "identical_consecutive_pairs": 10,
+      "seed": 21,
+      "save_slot": 3,
+      "day_sequence": [
+        26,
+        27,
+        26
+      ],
+      "observed_computer_player": true,
+      "changed_on_turn": [
+        "day",
+        "terrain",
+        "armies",
+        "buildings",
+        "occupancy"
+      ],
+      "restored": {
+        "day": true,
+        "terrain": true,
+        "armies": true,
+        "buildings": true,
+        "occupancy": true,
+        "traps": true,
+        "fog": true
+      },
+      "armies": 5,
+      "buildings": 5,
+      "identical_saved_routes": 4,
+      "cells": 40000,
+      "comparison": "Three terrain words per cell. Sampled animation at rest over 19 observations for each state. Water compared by cycle, woodland overlays only normalized when seen returning to rest. Compared positions, ownership, unit types, points and orders for armies, and location, kind, owner and build countdown for buildings.",
+      "initial_raw_terrain_match": false,
+      "initial_comparison": "The earlier comparison included two timer fields. Saved ground, overlay and road words in that run matched. Timer values differed.",
+      "raw_slot_comparison": {
+        "different_water_phases": 78,
+        "different_water_groups": 0,
+        "different_overlay_words": 0,
+        "different_road_words": 0,
+        "timer1_differences": 660,
+        "timer2_differences": 269
+      },
+      "ordinary_map_frames": 4,
+      "maximum_different_pixels": {
+        "edges": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "buttons": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "tear_flag": false
+    },
+    "led_field": {
+      "seed": 13,
+      "save_recipe": "world200_completehd_1080_v1",
+      "resume_slot": 8,
+      "candidate_sha256": "c952ff666b8b7a07562fb0ec7411ef62d3734dd7a49e19484c39f57e3672d33d",
+      "probe_sha256": "b0f04e2d051d58af12f03f6b14a988596cc7723812a493520a923ab4a8965507",
+      "source_closure_sha256": "1dcedf8fe51a64fe71ab802c1bf836c5252ad38b8906e2a79f7103a3f0692af3",
+      "local_result_sha256": "1031962d5df3df749a640e0b26b844ef33b6b021432820f27cd29ac1c4b83164",
+      "producer_sha256": "e084fd44502cff43c3b04b56d5e539d046ef3c01529d224215215b44575cab9f",
+      "start_day": 34,
+      "ai_attack_day": 35,
+      "board": [16, 7],
+      "unit_slot": 8,
+      "from": [1, 3],
+      "target": [3, 3],
+      "actual": [3, 3],
+      "action_points": [24, 14],
+      "observed_virtual_clicks": {
+        "select": [480, 540],
+        "order": [607, 540],
+        "end_turn": [1451, 306],
+        "retreat": [1509, 720],
+        "confirm": [858, 580]
+      },
+      "opponents_moved": 8,
+      "return_day": 36,
+      "origin_before_and_after": [29, 22],
+      "ordinary_maps": 3,
+      "reference_difference_pixels": {
+        "maximum_edge": 0,
+        "maximum_button": 0
+      },
+      "visible_or_physical": false,
+      "scope": "Two end-turn clicks triggered the AI attack. Private mouse exercised steps.lead_field, including the computer turn and retreat confirmation. Startup and the final two prompts used a separate hidden host. No fixture change to the board or armies."
+    },
+    "consumer_audit": {
+      "report_sha256": "2b3167ea09bab61b01674499727605229501032d1afad0a3737f95ce706be53a",
+      "status": "constraints_reviewed_integration_pending"
+    }
+  },
+  "launcher_package": {
+    "sha256": "39952e2019d0407315b207d2f682d61b449ea7b81f13a4082f3fee500a3cdcbf",
+    "inventory_entries": 210,
+    "pyinstaller_entries": 1212,
+    "tk_images_verified": 12,
+    "packaged_cells": 32,
+    "package_selftest_sha256": "afccc8e55927b0f2020ebc993bbd0007c920d0df802663989ae9b0352b62b289",
+    "dry_run_sha256": "cb58ea2fbec9cd89de52db7aff56969ba8f854fe572cfedecac035efe2414385",
+    "source_and_package_exit_codes": {
+      "empty": 1,
+      "loose_original": 1,
+      "complete_gog": 0
+    },
+    "game_executed_by_launcher": false
+  },
+  "cleanup_verified": true,
+  "installed_saves_unchanged": true,
+  "visible_session": false,
+  "physical_input_verified": false,
+  "stable_promotion": false
+}
