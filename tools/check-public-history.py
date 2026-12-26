@@ -8,32 +8,22 @@ from collections import Counter
 import io
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 from typing import BinaryIO
 
 
 if __package__:
+    from . import public_source as policy
     from . import update_readme_screenshots as gallery
 elif str(Path(__file__).resolve().parent) in sys.path:
+    import public_source as policy
     import update_readme_screenshots as gallery
 else:
+    from tools import public_source as policy
     from tools import update_readme_screenshots as gallery
 
 ROOT = Path(__file__).resolve().parents[1]
-SUFFIXES = tuple("." + ext for ext in """
-exe dll sys ocx msi msp cab zip rar 7z tar gz bz2 xz iso img cue bin vhd vhdx
-sav sg chdsav res dat fac raw indexed8 dmp mdmp dump pml pdb idb i64 id0 id1 id2
-til nam gpr rep ghidra png pcx bmp gif jpg jpeg tga tif tiff webp ico psd pdf
-mp4 m4v webm avi mov mkv smk bik ogg flac mp3 wav mid midi aiff
-""".split())
-BLOCKED_DIRS = {"captures", "retail", "reference", "runtime", "ghidra-out"}
-BINARY = (b"MZ", b"\x7fELF", b"RIFF", b"GIF87a", b"GIF89a", b"PK\x03\x04", b"%PDF-")
-POINTERS = ("version https://git-lfs.github.com/spec/", "version https://hawser.github.com/spec/")
-# Also screen for the common inline encodings of Windows executables and PNGs.
-ENCODED = re.compile(r"(?:TVq[A-Za-z0-9+/]|TVp[A-Za-z0-9+/]|iVBORw0KGgo)[A-Za-z0-9+/]{76,}"
-                     r"|(?:4[dD]5[aA]|89504[eE]470[dD]0[aA]1[aA]0[aA])[0-9a-fA-F]{76,}")
 BLOCKED_TEXT = ("/releases/download/" + "hd-1080p-preview-images/",
                 "github.com/" + "user-attachments/assets/",
                 "repository: lisu188/" + "clash-assets", "git lfs pull --include='runtime/" + "gog-32003")
@@ -51,7 +41,7 @@ def inspect_blob(reader: BinaryIO, size: int) -> str | None:
         size -= len(block)
         if problem:
             continue  # Consume the entire object before reading the next header.
-        if (first and block.startswith(BINARY)) or b"\0" in block:
+        if (first and block.startswith(policy.BINARY)) or b"\0" in block:
             problem = "binary content"
             continue
         try:
@@ -60,26 +50,14 @@ def inspect_blob(reader: BinaryIO, size: int) -> str | None:
             problem = "invalid UTF-8"
             continue
         folded = text.casefold()
-        if first and folded.startswith(POINTERS):
+        if first and folded.startswith(policy.POINTERS):
             problem = "Git LFS pointer"
         elif any(marker in folded for marker in BLOCKED_TEXT):
             problem = EXTERNAL
-        elif ENCODED.search(text):
+        elif policy.ENCODED.search(text):
             problem = "possible encoded PE or PNG"
         first, tail = False, text[-128:]
     return problem
-
-
-def inspect_entry(mode: bytes, name: str, problems: set[str]) -> None:
-    if (mode not in (b"40000", b"100644", b"100755") or name in (".", "..", ".git")
-            or not name or name != name.rstrip(" .") or any(c in name for c in "/\\:")):
-        problems.add(f"non-regular or unsafe entry {name!r}")
-    elif mode == b"40000":
-        if name in BLOCKED_DIRS:
-            problems.add(f"restricted directory {name!r}")
-    elif (name.endswith(SUFFIXES) or name in ("clash95.c", "clash95.asm", "clash95.idc")
-          or "selected_decompilation" in name):
-        problems.add(f"restricted file {name!r}")
 
 
 class PreviewPaths:
@@ -119,10 +97,10 @@ def inspect_index(entries: bytes, needed: set[bytes], problems: set[str],
             paths.record(mode, raw, oid)
         parts = raw.decode("utf-8").casefold().split("/")
         for i, folder in enumerate(parts[:-1]):
-            inspect_entry(b"40000", folder, problems)
+            policy.inspect_entry(b"40000", folder, problems)
             if folder == "cloud" and parts[i + 1] == "fixtures" and i + 2 < len(parts):
                 problems.add("restricted directory 'cloud/fixtures'")
-        inspect_entry(mode, parts[-1], problems)
+        policy.inspect_entry(mode, parts[-1], problems)
 
 
 def inspect_tree(data: bytes, hash_size: int, cloud_trees: set[bytes],
@@ -138,7 +116,7 @@ def inspect_tree(data: bytes, hash_size: int, cloud_trees: set[bytes],
             raise ValueError("Malformed Git tree")
         start = end + 1 + hash_size
         name = raw.decode("utf-8").casefold()
-        inspect_entry(mode, name, problems)
+        policy.inspect_entry(mode, name, problems)
         paths.record(mode, raw, child.hex().encode("ascii"), oid)
         if mode == b"40000":
             if name == "cloud":

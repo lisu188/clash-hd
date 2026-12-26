@@ -32,6 +32,10 @@ class ContentTests(unittest.TestCase):
             "CaPTUrEs/image.txt", "RUNTIME/file", "CLOUD/FIXTURES/manifest.md",
             r"retail\archive", "../test", "C:/file.py", "image.InDeXeD8",
             "art.png", "new.DLL", "ghidra-out/result.md", "movie.WebM",
+            "world/slot.CHDSAV", "local/game.pml", "local/demo.cue", "tools/demo.obj",
+            "dev/CLASH95.asm", "raw/Clash95.c", "local/selected_decompilation/log.py",
+            "local/runtime/readme.md", "sub/cloud/fixtures/game.md", "local/a.gzf",
+            "local/old-ghidra-out/foo.txt", "source/slot.fac.", "local/file.zip ", "./source.py",
         ):
             with self.subTest(path=name):
                 self.assertIsNotNone(boundary.blocked_path(name))
@@ -65,6 +69,13 @@ class ContentTests(unittest.TestCase):
                 self.assertIsNotNone(self.examine(padding + marker.upper(), "guide.md"))
         self.assertIsNotNone(self.examine(padding + PRIVATE_REPOSITORY, "download.yml"))
         self.assertIsNone(self.examine(b"Historic reference to " + PRIVATE_REPOSITORY, "record.md"))
+
+    def test_disguised_assets_crossing_chunk_edges(self):
+        for payload in (b"iVBORw0KGgo" + b"A" * 100, b"4d5a" + b"a" * 100, b"TVqQ" + b"A" * 100):
+            with self.subTest(header=payload[:4]):
+                padding = b"." * (boundary.CHUNK - 2)
+                self.assertIsNotNone(self.examine(padding + payload))
+        self.assertIsNotNone(self.examine(b"%PDF-1.6"))
 
     def test_short_reads_fail(self):
         with self.assertRaises(OSError):

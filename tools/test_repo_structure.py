@@ -43,29 +43,11 @@ def make_minimal_repo(root: Path) -> None:
     write(root / "docs/hd/LAUNCHER.md", "# fixture launcher doc\n")
     for rel_path in repo_structure.REQUIRED_DIRS:
         (root / rel_path).mkdir(parents=True, exist_ok=True)
-    for rel_path in (
-        "docs/hd/README.md",
-        "scripts/README.md",
-        "probes/README.md",
-        "tools/README.md",
-        "reports/README.md",
-        "captures/README.md",
-    ):
-        write(root / rel_path, "# index\n")
-    write(
-        root / "captures/current/hd-map-evidence-current.md",
-        "\n".join(
-            [
-                "captures/current/hd-map-smoke-current.md",
-                "captures/current/post-owner-evidence-current.md",
-                "captures/current/patch-manifest-compare-current-vs-partial12.md",
-            ]
-        ),
-    )
-    write(root / "captures/current/hd-map-smoke-current.md", "# smoke\n")
-    write(root / "captures/current/post-owner-evidence-current.md", "# post owner\n")
-    write(root / "captures/current/patch-manifest-compare-current-vs-partial12.md", "# compare\n")
-    write(root / "captures/current/patch-stage-current-hd-map.json", "{}\n")
+    for rel_path in repo_structure.REQUIRED_FILES:
+        if not (root / rel_path).exists():
+            write(root / rel_path, "# index\n")
+    write(root / "docs/hd/AGENT_HANDOFF.md", "[Test summary](../../reports/result.json)\n")
+    write(root / "reports/result.json", "{}\n")
 
 
 def assert_all_pass(checks: list[repo_structure.Check]) -> None:
@@ -76,12 +58,13 @@ def assert_all_pass(checks: list[repo_structure.Check]) -> None:
 def main() -> int:
     output = repo_structure.build_output(ROOT)
     assert output.startswith("# Compact Repository Structure\n"), output
-    assert "clash-hd/" in output, output
+    assert f"{ROOT.name}/" in output, output
     assert "|-- src/" in output, output
     assert "|-- scripts/" in output, output
     assert "|-- tools/" in output, output
     assert "|-- probes/" in output, output
-    assert "|-- captures/" in output, output
+    assert "|-- captures/" not in output, output
+    assert "world200/" in output and "NOTICE.md" in output, output
     # The raw/, wiki/, and meta/ LLM-knowledge-base sections were removed with the
     # wiki scaffold (a44098ce) and must stay absent from the structure listing.
     for removed in ("raw/", "wiki/", "meta/", "User-owned source material", "Obsidian-compatible"):
@@ -98,6 +81,27 @@ def main() -> int:
 
         write(fixture / ".agents/session.json", "{}\n")
         assert_all_pass(repo_structure.run_checks(fixture))
+
+        report = fixture / "reports/result.json"
+        report.unlink()
+        assert not repo_structure.check_current_evidence(fixture).passed
+        write(report, "{}\n")
+        handoff = fixture / "docs/hd/AGENT_HANDOFF.md"
+        link = handoff.read_text(encoding="utf-8")
+        for broken in ("", "[Invalid](../../reports/../README.md)"):
+            write(handoff, broken)
+            assert not repo_structure.check_current_evidence(fixture).passed
+        write(handoff, link)
+        for private in ("saves/slot.chdsav", "cloud/fixtures/record.md", "captures/current/report.md",
+                        "reports/frame.png", "local/clash95.asm", "reports/game.exe"):
+            write(fixture / private, "fixture")
+            assert not repo_structure.check_forbidden_artifacts(fixture).passed, private
+            (fixture / private).unlink()
+        notice = fixture / "NOTICE.md"
+        notice.unlink()
+        assert not repo_structure.check_required_paths(fixture).passed
+        write(notice, "Fixture notice\n")
+        assert repo_structure.check_current_evidence(fixture).passed
 
         write(fixture / "notes.txt", "not approved at root\n")
         checks = repo_structure.run_checks(fixture)

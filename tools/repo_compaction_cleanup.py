@@ -22,8 +22,6 @@ import capture_corpus_index
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_JSON = Path("reports/repo-compaction-current.json")
-DEFAULT_MD = Path("reports/repo-compaction-current.md")
 RUNTIME_POLICY = (
     "repo-only dry-run by default; execute mode moves stale generated captures "
     "to the requested archive root and deletes only ignored cache directories; "
@@ -604,6 +602,9 @@ def print_plan(plan: dict[str, Any]) -> None:
     print(f"archive-mb: {plan['archive_candidate_bytes'] / (1024 * 1024):.2f}")
     print(f"delete-candidates: {plan['delete_candidate_count']}")
     print(f"delete-mb: {plan['delete_candidate_bytes'] / (1024 * 1024):.2f}")
+    for action in ("archive", "delete"):
+        for candidate in plan[action + "_candidates"]:
+            print(f"  {action} {candidate['path']!r} ({candidate['size']} bytes)")
     if plan["warnings"]:
         print("warnings:")
         for warning in plan["warnings"][:20]:
@@ -690,10 +691,11 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     parser.add_argument("--archive-root", type=Path, default=default_archive_root())
-    parser.add_argument("--dry-run", action="store_true", default=True)
-    parser.add_argument("--execute", action="store_true")
-    parser.add_argument("--write-json", type=Path, default=DEFAULT_JSON)
-    parser.add_argument("--write-markdown", type=Path, default=DEFAULT_MD)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--dry-run", action="store_true", help="list exact targets without moving or deleting anything (default)")
+    mode.add_argument("--execute", action="store_true")
+    parser.add_argument("--write-json", type=Path, help="write a local manifest at this path")
+    parser.add_argument("--write-markdown", type=Path, help="write a local summary at this path")
     parser.add_argument("--require-pass", action="store_true")
     return parser.parse_args()
 
@@ -703,6 +705,12 @@ def main() -> int:
     execute = bool(args.execute)
     plan = build_plan(root=args.root, archive_root=args.archive_root, execute=execute)
     if execute and plan["passed"]:
+        # Keep execution records beside the archived files. A plain preview writes nothing.
+        stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+        if args.write_json is None:
+            args.write_json = args.archive_root / f"compaction-{stamp}.json"
+        if args.write_markdown is None:
+            args.write_markdown = args.archive_root / f"compaction-{stamp}.md"
         try:
             execute_plan(plan)
         except Exception as exc:  # noqa: BLE001 - reported in manifest for cleanup safety

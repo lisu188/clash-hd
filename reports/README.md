@@ -1,19 +1,20 @@
 # Reports
 
-Reports are human-readable plans, inventories, validation matrices, checklists,
-and PR bodies. They are the narrative audit trail for HD work and repository
-maintenance.
+This directory records the checks behind the HD builds. Follow the
+[current handoff](../docs/hd/AGENT_HANDOFF.md) for recent results.
 
 Keep durable public planning and concise source-level reports here. Raw runtime
 evidence, screenshots and retail-derived captures remain outside source control.
 
-Start from the [documentation index](../docs/hd/README.md) and
-[current handoff](../docs/hd/AGENT_HANDOFF.md) before interpreting an older plan.
+The [documentation index](../docs/hd/README.md) explains the test methods.
+The [earlier tree](https://github.com/lisu188/clash-hd/tree/11fb954624258db46bd3393134437542a6631e32/reports)
+preserves the May PR draft and the June cleanup plans and inventories.
 Report filenames and words such as "final" or "complete" are not acceptance
 claims. Read the report's date, exact stage/candidate and remaining gates.
 
 | Question | Report or owning guide |
 | --- | --- |
+| What was checked in the 1080p battle window? | [Frame, input and return checks](completehd-battle-window-1080-20261226.json), [launcher and World200](completehd-window-integration-1080-20261226.json) |
 | What remains for an integrated release? | [Release runbook](../docs/hd/FINISH_LINE_RUNBOOK.md), [candidate-bound evaluator](../docs/hd/COMPLETE_HD_EVIDENCE.md) |
 | What did the latest resolution-screen review establish? | [September 24 screen audit](resolution-playability-screen-audit-20260924.md) |
 | What did controlled ordinary input establish? | [September 26 driver checkpoint](ordinary-map-driver-20260926.json), [native runtime guide](../docs/hd/ORDINARY_MAP_RUNTIME.md) |

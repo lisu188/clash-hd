@@ -25,3 +25,7 @@ jobs:
         run: python -B tools/check-public-history.py --allow-shallow
       - run: python tools/check-public-boundary.py
       - run: python -B tools/test_public_boundary.py
+      - name: Check the source layout and handoff links
+        run: |
+          python -B tools/test_repo_structure.py
+          python -B tools/test_repo_compaction_cleanup.py

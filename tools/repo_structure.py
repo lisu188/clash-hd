@@ -4,32 +4,27 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+
+
+if __package__:
+    from .public_source import blocked_path
+else:
+    from public_source import blocked_path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_POLICY = "repo-only structure guard; uses read-only git inventory and does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
 
 TEXT_SUFFIXES = {".md", ".json", ".py", ".ps1", ".txt", ".csv", ".cdb"}
-FORBIDDEN_SUFFIXES = {
-    ".exe",
-    ".dll",
-    ".dmp",
-    ".dump",
-    ".pml",
-    ".raw",
-    ".iso",
-    ".cue",
-    ".bin",
-    ".sav",
-    ".sg",
-    ".dat",
-}
-
 APPROVED_ROOT_FILES = {
+    ".gitattributes",
     ".gitignore",
+    "NOTICE.md",
+    "SECURITY.md",
     "AGENTS.md",
     "README.md",
     "dxcfg_windowed.ini",
@@ -41,24 +36,24 @@ APPROVED_ROOT_DIRS = {
     ".codex",
     ".codex-loop",
     ".git",
+    ".github",
     "__pycache__",
-    "captures",
     "cloud",
     "docs",
-    "meta",
     "probes",
-    "raw",
     "reports",
     "scripts",
     "src",
     "tools",
-    "wiki",
 }
 
 REQUIRED_DIRS = (
     "src/patcher",
     "src/ddraw_surfdump_proxy",
     "src/launcher",
+    "src/hand_input",
+    "src/world200",
+    ".github/workflows",
     "scripts/build",
     "scripts/capture",
     "scripts/cdb",
@@ -78,9 +73,6 @@ REQUIRED_DIRS = (
     "tools",
     "reports",
     "docs/hd",
-    "captures/current",
-    "captures/archive",
-    "cloud/fixtures",
 )
 
 REQUIRED_FILES = (
@@ -89,7 +81,21 @@ REQUIRED_FILES = (
     "probes/README.md",
     "tools/README.md",
     "reports/README.md",
-    "captures/README.md",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "SECURITY.md",
+    ".gitattributes",
+    ".gitignore",
+    "AGENTS.md",
+    "cloud/README.md",
+    "tools/check-public-boundary.py",
+    "tools/check-public-history.py",
+    "tools/public_source.py",
+    ".github/workflows/public-boundary.yml",
+    "docs/hd/AGENT_HANDOFF.md",
+    "docs/hd/PUBLICATION.md",
+    "docs/hd/INSTALL.md",
     "src/patcher/patch_clash95_hd.py",
     "src/ddraw_surfdump_proxy/ddraw_surfdump_proxy.cpp",
     "src/ddraw_surfdump_proxy/ddraw_surfdump_proxy.def",
@@ -98,11 +104,6 @@ REQUIRED_FILES = (
     "src/launcher/resolutions.json",
     "scripts/launcher/run_launcher.ps1",
     "docs/hd/LAUNCHER.md",
-    "captures/current/hd-map-evidence-current.md",
-    "captures/current/hd-map-smoke-current.md",
-    "captures/current/post-owner-evidence-current.md",
-    "captures/current/patch-manifest-compare-current-vs-partial12.md",
-    "captures/current/patch-stage-current-hd-map.json",
 )
 
 STALE_REFERENCE_PATTERNS = (
@@ -129,11 +130,8 @@ STALE_SCAN_ROOTS = (
     "reports",
     "scripts",
     "tools",
-    "wiki",
-    "captures/current",
 )
 STALE_SCAN_EXCLUDES = {
-    "reports/repository_compaction_plan.md",
     "tools/repo_structure.py",
 }
 
@@ -153,14 +151,19 @@ class Check:
 
 
 ROOT_FILES: tuple[tuple[str, str], ...] = (
-    ("README.md", "Project overview, wiki usage, and HD smoke reproduction notes"),
+    ("README.md", "Player guide, installation and supported resolutions"),
     ("AGENTS.md", "Durable operating instructions for Codex and future agents"),
+    ("LICENSE", "Source license"),
+    ("NOTICE.md", "Rights and ownership"),
+    ("SECURITY.md", "Security reporting"),
+    (".gitattributes", "Source and patch file line endings"),
     (".gitignore", "Local artifact and proprietary-file exclusions"),
     ("patch_clash95_hd.py", "Compatibility wrapper for the HD patcher"),
     ("dxcfg_windowed.ini", "Small wrapper/config file"),
 )
 
 SECTIONS: tuple[Section, ...] = (
+    Section(".github/", "Workflows and contribution settings"),
     Section(
         "src/",
         "Source implementations that are not root compatibility entrypoints",
@@ -168,6 +171,8 @@ SECTIONS: tuple[Section, ...] = (
             ("patcher/", "HD patcher implementation"),
             ("ddraw_surfdump_proxy/", "DirectDraw surface-dump proxy source"),
             ("launcher/", "End-user launcher GUI and core logic"),
+            ("hand_input/", "Isolated input test provider"),
+            ("world200/", "Generated 200 by 200 scenarios and private saves"),
         ),
     ),
     Section(
@@ -194,30 +199,13 @@ SECTIONS: tuple[Section, ...] = (
     ),
     Section(
         "reports/",
-        "Plans, route inventories, matrices, checklists, and PR bodies",
+        "Engineering checks, route inventories and compact results",
     ),
     Section(
         "docs/hd/",
         "Durable HD architecture, stage inventory, release boundary, and validation notes",
     ),
-    Section(
-        "captures/",
-        "Checked-in evidence summaries split into current and archive lanes",
-        (
-            ("current/", "Compact current summaries used by reports and repo-only checks"),
-            ("archive/", "Historical evidence retained for traceability"),
-        ),
-    ),
-    Section(
-        "cloud/",
-        "Cloud-check support files and generated fixtures",
-        (("fixtures/", "Stable offline fixtures used by tests"),),
-    ),
-    # The raw/, wiki/, and meta/ LLM-knowledge-base sections were removed from the
-    # repository with the wiki scaffold (a44098ce "Remove llm wiki", merged in
-    # 33944b53). They are intentionally absent from disk and from git, so they are
-    # no longer declared here; docs_consistency_guard separately enforces that the
-    # scaffold stays absent.
+    Section("cloud/", "Source-only validation guide"),
 )
 
 
@@ -289,7 +277,8 @@ def check_root_contents(root: Path) -> Check:
     unexpected: list[str] = []
     for entry in root.iterdir():
         if entry.is_dir():
-            if entry.name not in APPROVED_ROOT_DIRS:
+            # Locally ignored captures are allowed. The inventory rejects public copies.
+            if entry.name not in APPROVED_ROOT_DIRS and entry.name != "captures":
                 unexpected.append(entry.name + "/")
         elif not is_allowed_root_file(entry):
             unexpected.append(entry.name)
@@ -299,7 +288,8 @@ def check_root_contents(root: Path) -> Check:
 
 
 def check_required_paths(root: Path) -> Check:
-    missing = [path for path in (*REQUIRED_DIRS, *REQUIRED_FILES) if not (root / path).exists()]
+    missing = [path for path in REQUIRED_DIRS if not (root / path).is_dir()]
+    missing.extend(path for path in REQUIRED_FILES if not (root / path).is_file())
     if missing:
         return Check("required_paths", False, "missing: " + ", ".join(missing))
     return Check("required_paths", True, "required compact-layout directories and index files exist")
@@ -363,7 +353,8 @@ def check_forbidden_artifacts(root: Path) -> Check:
     if inventory is None:
         inventory = fallback_inventory(root)
         source = "filesystem fallback"
-    bad = sorted(rel(path, root) for path in inventory if path.suffix.lower() in FORBIDDEN_SUFFIXES)
+    names = (rel(path, root) for path in inventory)
+    bad = sorted(name for name in names if blocked_path(name))
     if bad:
         return Check("forbidden_artifacts", False, "forbidden files in " + source + ": " + ", ".join(bad[:20]))
     return Check("forbidden_artifacts", True, "no forbidden executable, dump, save, image, or raw artifacts in " + source)
@@ -401,39 +392,24 @@ def check_stale_references(root: Path) -> Check:
             break
     if hits:
         return Check("stale_references", False, "stale moved-path references: " + "; ".join(hits))
-    return Check("stale_references", True, "no stale moved-path references in active docs, tools, scripts, or current evidence")
+    return Check("stale_references", True, "no stale moved-path references in active docs, tools, or scripts")
 
 
 def check_current_evidence(root: Path) -> Check:
-    index = root / "captures/current/hd-map-evidence-current.md"
-    if not index.exists():
-        return Check("current_evidence", False, "captures/current/hd-map-evidence-current.md is missing")
+    index = root / "docs/hd/AGENT_HANDOFF.md"
+    if not index.is_file():
+        return Check("current_evidence", False, "missing project handoff")
     text = index.read_text(encoding="utf-8")
-    required_refs: tuple[tuple[str, tuple[str, ...]], ...] = (
-        ("captures/current/hd-map-smoke-current.md", ("captures/current/hd-map-smoke-current.md", "hd-map-smoke-current.md")),
-        (
-            "captures/current/post-owner-evidence-current.md",
-            ("captures/current/post-owner-evidence-current.md", "post-owner-evidence-current.md"),
-        ),
-        (
-            "captures/current/patch-manifest-compare-current-vs-partial12.md",
-            (
-                "captures/current/patch-manifest-compare-current-vs-partial12.md",
-                "patch-manifest-compare-current-vs-partial12.md",
-            ),
-        ),
-    )
-    text_norm = text.replace("\\", "/")
-    missing_refs = [ref for ref, variants in required_refs if not any(variant in text_norm for variant in variants)]
-    missing_files = [ref for ref, _variants in required_refs if not (root / ref).exists()]
-    if missing_refs or missing_files:
-        parts: list[str] = []
-        if missing_refs:
-            parts.append("missing refs: " + ", ".join(missing_refs))
-        if missing_files:
-            parts.append("missing files: " + ", ".join(missing_files))
-        return Check("current_evidence", False, "; ".join(parts))
-    return Check("current_evidence", True, "current HD evidence index points at the compact current summaries")
+    refs = set(re.findall(r"\]\(\.\./\.\./reports/([^#)\s]+)", text))
+    if not refs:
+        return Check("current_evidence", False, "handoff has no links to the public reports")
+    reports = root.resolve() / "reports"
+    for ref in sorted(refs):
+        path = reports / ref
+        if (blocked_path(ref) or path.resolve() != path or not path.is_file()
+                or path.suffix not in {".json", ".md"}):
+            return Check("current_evidence", False, f"invalid handoff report {ref}")
+    return Check("current_evidence", True, f"handoff links to {len(refs)} public reports")
 
 
 def run_checks(root: Path = ROOT) -> list[Check]:
