@@ -334,6 +334,91 @@
       "visible_or_physical": false,
       "scope": "Two end-turn clicks triggered the AI attack. Private mouse exercised steps.lead_field, including the computer turn and retreat confirmation. Startup and the final two prompts used a separate hidden host. No fixture change to the board or armies."
     },
+    "mid_route_reload": {
+      "seed": 13,
+      "resume_slot": 9,
+      "fixture_sha256": "f1ae8bb98095ca964cf7281b91e36bd2bc30c497e247f67fab2cac31b0b088a4",
+      "candidate_sha256": "1bb2b7b9fe37b4f78d3dad557bc60e9fab16623af66575756fd40c320fff9be9",
+      "probe_sha256": "a4746a0fabd49eb94392941f176ee1bf97646730485b1dc5677f417e4c7367c8",
+      "source_closure_sha256": "1dcedf8fe51a64fe71ab802c1bf836c5252ad38b8906e2a79f7103a3f0692af3",
+      "local_result_sha256": "3619643dd4ab0547953a2f9d23673cbf09c091dff7c453d624474720b1862b0d",
+      "producer_sha256": "1517be3205464cad8ff888be68a8351e858ccf3df9127ae9c2533cb15823dd65",
+      "verified_bytes_at_start": 4039168,
+      "start": [113, 104],
+      "requested_goal": [43, 32],
+      "segment_goal": [75, 56],
+      "positions": [
+        [113, 104],
+        [113, 103],
+        [112, 102],
+        [111, 101],
+        [110, 100],
+        [109, 99],
+        [108, 98],
+        [107, 97]
+      ],
+      "action_points": [36, 2],
+      "queued_steps": [48, 41, 41],
+      "minimap_centers": [
+        [113, 104],
+        [43, 32],
+        [107, 97]
+      ],
+      "camera_origins": [
+        [99, 96],
+        [29, 24],
+        [93, 89]
+      ],
+      "days": [19, 20, 19],
+      "save_routes": 3,
+      "ai_turn_seen": true,
+      "changed_on_turn": [
+        "day",
+        "occupancy",
+        "routes"
+      ],
+      "identical_on_load": [
+        "army position",
+        "movement points",
+        "pending step coordinates and costs",
+        "occupancy",
+        "traps",
+        "fog",
+        "route table"
+      ],
+      "ordinary_map_frames": 10,
+      "maximum_edge_difference_pixels": 0,
+      "maximum_button_difference_pixels": 0,
+      "scope": "Existing seed 13 save. Private minimap and map clicks, a new in-game slot, an AI turn and a reload. No entity edits. This run covers the beginning of a long order, through its first save and reload."
+    },
+    "endurance": {
+      "seed": 7,
+      "generator": 4,
+      "candidate_sha256": "e23a6291c6e326014a4a42d099d0373130de6b23467dea1af55480b99a190d41",
+      "probe_sha256": "f751ca900795bd53efd0506988eb061dea230a54ce08e9d81a63de002f8e83d8",
+      "source_closure_sha256": "1dcedf8fe51a64fe71ab802c1bf836c5252ad38b8906e2a79f7103a3f0692af3",
+      "local_result_sha256": "242d3a777578c278dfd7fe8cddb2212990918b0a9c1a0a5f6111db2f7e2d179b",
+      "producer_sha256": "c22267d4f0553b074189a814cdd16e4a52ed238f39824113f4ddccbe831f9bba",
+      "verified_bytes_at_start": 4039168,
+      "from_day": 1,
+      "to_day": 51,
+      "consecutive_turns": 50,
+      "ai_turns_observed": 50,
+      "auto_encounter_turns": [12, 29, 30, 34],
+      "orders": 20,
+      "steps": 50,
+      "scout_start": [59, 75],
+      "scout_end": [18, 107],
+      "ordinary_daily_frames": 51,
+      "stable_daily_pairs": 42,
+      "tear_flags": 0,
+      "maximum_edge_difference_pixels": 0,
+      "maximum_button_difference_pixels": 0,
+      "save_day": 51,
+      "decoded_save_sha256": "ef2b95826d462968efb401170daa7677ceb0788c3e849f1e2a42f0d6b417dc49",
+      "scope": "One fresh skirmish. Moved the scout on days 1 through 20, chose Auto at four encounters and saved on day 51. Every day returned to the human map. No board edits or forced outcomes. The run stopped at the endurance target and does not establish a win.",
+      "first_day_at_y100": 16
+    },
     "consumer_audit": {
       "report_sha256": "2b3167ea09bab61b01674499727605229501032d1afad0a3737f95ce706be53a",
       "status": "constraints_reviewed_integration_pending"
