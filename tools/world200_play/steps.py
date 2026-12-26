@@ -8,6 +8,7 @@ import struct
 import time
 
 import play200
+from tactical import fighters, move as move_fighter, turn_banner
 from play200 import HOME, KEEP, MAP, WINDOWS, audit, clean, np
 
 BOOK = HOME / "catalogue.json"
@@ -774,69 +775,77 @@ def harbour(g):
     ok(g, f"3 harbour panel at ({x},{y})", box is not None and fine, f"the map's own harbour {before}; window {box}, stale {stale(g)}")
     g.poke(g.data() + 0x8F286, struct.pack("<2i", *before))
 
-# --- group 5 again: a battle led by hand. The battle record hangs at [0x532048]: 22 units of 0x1F bytes from +0x354.
-def fighters(g):
-    b = g.word(0x532048)
-    rows = [g.read(b + 0x354 + 0x1F * k, "<h6Bxx") for k in range(22)]
-    raw = [g.raw(b + 0x354 + 0x1F * k, 10) for k in range(22)]
-    return [dict(k=k, kind=r[0], side=w[2], at=(w[4], w[6]), ap=w[8], left=w[9]) for k, (r, w) in enumerate(zip(rows, raw)) if r[0] != -1]
-
-
+# --- group 5 again: a battle led by hand
 def led(g, i, goal):
     """Lead a battle: a unit moves, the turn goes to the computer and comes back, then retreat."""
-    r = attack(g, i, goal, "led", "led")
-    print("led", r, flush=True)
-    g.press(1, 0.2, 1.5)
-    buttons = g.widgets(0x514B78, 6)
-    spot = lambda c, w: (416 + 64 * c, 153 + 64 * w)
     side = g.word(0x5202EC)
+    r = attack(g, i, goal, "led", "led")
+    if r.get("kind") != "battle" or "led" not in r:
+        return ok(g, "5 led battle: a unit moves", False, f"no battle prompt: {r}")
+    if not lead_field(g, side):
+        return False
+    seen = windows_away(g, "led-result")
+    fine, a = frame_ok(g, "led-map")
+    released = not g.word(0x532048) and g.word(0x5199D8) == MAP
+    return ok(g, "5 led battle: retreat, map afterwards", released and fine and g.alive(), f"windows {seen}, stale {stale(g)}" + ("" if fine else f" {a}"))
+
+
+def lead_field(g, side):
+    """Wait for control, move one unit, play through the next AI turn and confirm retreat."""
+    if not g.until(lambda: turn_banner(g, side), 60):
+        return ok(g, "5 led battle: a unit moves", False, "no player turn")
+    g.press(1, 0.2, 1.5)
+    if not g.until(lambda: g.word(0x5199D8) == 0x42E8B0 and g.word(0x5202EC) == side, 6):
+        return ok(g, "5 led battle: a unit moves", False, "battle controls unavailable")
+    buttons = g.widgets(0x514B78, 6)
     first = fighters(g)
     mine = [f for f in first if f["side"] == side]
     others = [f for f in first if f["side"] != side]
+    reached, attempts = False, []
     for f in sorted(mine, key=lambda q: q["kind"] != 1)[:4]:  # some kinds stand still on their first turn
         step = 2 if others and others[0]["at"][0] > f["at"][0] else -2
-        g.aim(*spot(*f["at"]))
-        g.press(1, 0.15, 0.8)
-        g.aim(*spot(f["at"][0] + step, f["at"][1]))
-        time.sleep(0.4)
-        g.press(1, 0.15, 3.0)
-        second = fighters(g)
-        moved = next((q for q in second if q["k"] == f["k"]), None)
-        if moved and moved["at"] != f["at"]:
+        target = f["at"][0] + step, f["at"][1]
+        reached, after = move_fighter(g, f, target)
+        attempts.append((f, target, after))
+        if reached or (after and after["at"] != f["at"]):
             break
+    second = fighters(g)
     g.frame("led-moved")
+    ok(g, "5 led battle: a unit moves", reached, f"unit, target, result {attempts}, buttons {buttons}")
     x, y = buttons[5]
-    g.aim(x + 20, max(3, y + 6))
+    if not g.aim(x + 20, max(3, y + 6))[1]:
+        return ok(g, "5 led battle: the computer's turn", False, "missed end turn")
     time.sleep(0.6)
     g.frame("led-end-turn")
-    g.press(1, 0.2, 1.0)
-    begin = time.monotonic()
-    while time.monotonic() - begin < 40 and g.word(0x5199D8) != MAP:
-        now = fighters(g)
-        if [(q["k"], q["at"]) for q in now if q["side"] != side] != [(q["k"], q["at"]) for q in second if q["side"] != side]:
-            break
-        time.sleep(0.3)
-    back = lambda: g.word(0x5199D8) == MAP or g.word(g.word(0x532048) + 0x344) == side and any(0x42E3C0 <= v <= 0x42E57D for v in g.where(0x1800)[1])
-    g.until(back, 60, 0.3)
+    g.press(1, 0.2, 0.1)
+    started = g.until(lambda: g.word(0x5202EC) != side, 8)
+    back = started and g.until(lambda: turn_banner(g, side), 90, 0.2)
     time.sleep(1.5)
     g.frame("led-computer")
-    third = fighters(g) if g.word(0x5199D8) != MAP else []
-    came = [(q["k"], q["at"]) for q in third if q["side"] != side] != [(q["k"], q["at"]) for q in second if q["side"] != side]
-    ok(g, "5 led battle: a unit moves", bool(moved) and moved["at"] != f["at"], f"{f} -> {moved}, buttons {buttons}")
-    ok(g, "5 led battle: the computer's turn", came, f"foes {[(q['k'], q['at']) for q in others]} -> {[(q['k'], q['at'], q['left']) for q in third if q['side'] != side]}")
-    if g.word(0x5199D8) != MAP:
-        g.press(1, 0.15, 1.5)
-        x, y = g.widgets(0x514B78, 6)[4]
-        g.aim(x + 20, y + 20)
-        time.sleep(0.5)
-        g.press(1, 0.3, 1.5)
-        g.frame("led-retreat")
-        g.aim(858, 555)
-        time.sleep(0.5)
-        g.press(1, 0.3, 4.0)
-    seen = windows_away(g, "led-result")
-    fine, a = frame_ok(g, "led-map")
-    ok(g, "5 led battle: retreat, map afterwards", g.word(0x5199D8) == MAP and fine and g.alive(), f"windows {seen}, stale {stale(g)}" + ("" if fine else f" {a}"))
+    third = fighters(g) if back else []
+    before = [(q["k"], q["at"]) for q in second if q["side"] != side]
+    after = [(q["k"], q["at"]) for q in third if q["side"] != side]
+    ok(g, "5 led battle: the computer's turn", back and before != after, f"foes {before} -> {after}")
+    if not back:
+        return ok(g, "5 led battle: retreat, map afterwards", False, "no return to player's turn")
+    g.press(1, 0.15, 1.5)
+    x, y = g.widgets(0x514B78, 6)[4]
+    if not g.aim(x + 20, y + 20)[1]:
+        return ok(g, "5 led battle: retreat, map afterwards", False, "missed retreat")
+    time.sleep(0.5)
+    field = g.look().copy()
+    g.press(1, 0.3, 1.5)
+    g.frame("led-retreat")
+    # The confirmation stays inside the battle handler. Require the central
+    # dialog to cover both answers before aiming at the checkmark.
+    box = g.opened(field)
+    if not box or not (box[0] <= 858 and box[2] > 1064 and box[1] <= 580 < box[3]) or not g.aim(858, 580)[1]:
+        return ok(g, "5 led battle: retreat, map afterwards", False, f"missing confirmation {box}")
+    time.sleep(0.5)
+    g.press(1, 0.3, 4.0)
+    if not g.until(lambda: not g.word(0x532048) or g.word(0x5199D8) == WINDOWS, 6):
+        return ok(g, "5 led battle: retreat, map afterwards", False, "confirmation did not end battle")
+    return True
 
 
 def beside(g, x, y):
@@ -857,7 +866,8 @@ def battles(g):
     ok(g, "5 automatic attack on an army", r["kind"] == "battle" and won and fine, f"{r['mine']}, foes {r['foes'][1]}, stale {stale(g)}" + ("" if fine else f" {a}"))
     foe = sorted(foes(g), key=lambda a: len(a["units"]))[1]
     g.teleport(who["some"], *beside(g, *foe["at"]))
-    led(g, who["some"], foe["at"])
+    if not led(g, who["some"], foe["at"]):
+        return
     deselect(g)
     t = end_turn(g, 150)
     fine, a = frame_ok(g, "after-turn")

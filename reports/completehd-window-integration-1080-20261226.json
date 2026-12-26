@@ -299,10 +299,60 @@
       },
       "tear_flag": false
     },
+    "led_field": {
+      "seed": 13,
+      "save_recipe": "world200_completehd_1080_v1",
+      "resume_slot": 8,
+      "candidate_sha256": "c952ff666b8b7a07562fb0ec7411ef62d3734dd7a49e19484c39f57e3672d33d",
+      "probe_sha256": "b0f04e2d051d58af12f03f6b14a988596cc7723812a493520a923ab4a8965507",
+      "source_closure_sha256": "1dcedf8fe51a64fe71ab802c1bf836c5252ad38b8906e2a79f7103a3f0692af3",
+      "local_result_sha256": "1031962d5df3df749a640e0b26b844ef33b6b021432820f27cd29ac1c4b83164",
+      "producer_sha256": "e084fd44502cff43c3b04b56d5e539d046ef3c01529d224215215b44575cab9f",
+      "start_day": 34,
+      "ai_attack_day": 35,
+      "board": [16, 7],
+      "unit_slot": 8,
+      "from": [1, 3],
+      "target": [3, 3],
+      "actual": [3, 3],
+      "action_points": [24, 14],
+      "observed_virtual_clicks": {
+        "select": [480, 540],
+        "order": [607, 540],
+        "end_turn": [1451, 306],
+        "retreat": [1509, 720],
+        "confirm": [858, 580]
+      },
+      "opponents_moved": 8,
+      "return_day": 36,
+      "origin_before_and_after": [29, 22],
+      "ordinary_maps": 3,
+      "reference_difference_pixels": {
+        "maximum_edge": 0,
+        "maximum_button": 0
+      },
+      "visible_or_physical": false,
+      "scope": "Two end-turn clicks triggered the AI attack. Private mouse exercised steps.lead_field, including the computer turn and retreat confirmation. Startup and the final two prompts used a separate hidden host. No fixture change to the board or armies."
+    },
     "consumer_audit": {
       "report_sha256": "2b3167ea09bab61b01674499727605229501032d1afad0a3737f95ce706be53a",
       "status": "constraints_reviewed_integration_pending"
     }
+  },
+  "launcher_package": {
+    "sha256": "39952e2019d0407315b207d2f682d61b449ea7b81f13a4082f3fee500a3cdcbf",
+    "inventory_entries": 210,
+    "pyinstaller_entries": 1212,
+    "tk_images_verified": 12,
+    "packaged_cells": 32,
+    "package_selftest_sha256": "afccc8e55927b0f2020ebc993bbd0007c920d0df802663989ae9b0352b62b289",
+    "dry_run_sha256": "cb58ea2fbec9cd89de52db7aff56969ba8f854fe572cfedecac035efe2414385",
+    "source_and_package_exit_codes": {
+      "empty": 1,
+      "loose_original": 1,
+      "complete_gog": 0
+    },
+    "game_executed_by_launcher": false
   },
   "cleanup_verified": true,
   "installed_saves_unchanged": true,

@@ -15,6 +15,7 @@ PLAY = ROOT / "tools/world200_play"
 sys.path.insert(0, str(PLAY))
 
 import hidden_game
+import tactical
 from hidden_game import FIELDS, Game
 
 
@@ -100,6 +101,82 @@ class Hand(unittest.TestCase):
     def test_unknown_steps_are_refused(self):
         with self.assertRaises(ValueError):
             Screen(1).run([["wait", 1], ["jump", 5, 5]])
+
+
+class Tactical(unittest.TestCase):
+    def setUp(self):
+        self.board = 0x10000
+        self.words = {tactical.BOARD: self.board, tactical.SELECTED: 3, 0x5199D8: 0x42E8B0,
+                      0x51D4C0: (1080 << 16) | 1920, self.board + 0x324: 14, self.board + 0x320: 7}
+        self.unit = dict(k=3, kind=9, side=0, at=(1, 5), ap=24, left=100)
+        self.landing = (3, 5)
+        self.clicks = []
+        self.ready = True
+        timer = patch.object(tactical.time, "sleep")
+        timer.start()
+        self.addCleanup(timer.stop)
+
+    def word(self, address):
+        return self.words[address]
+
+    def aim(self, x, y):
+        self.at = x, y
+        return self.at, self.ready
+
+    def press(self, button, hold, wait):
+        self.clicks.append(self.at)
+
+    def raw(self, address, size):
+        if address == self.board + 0x354 + 3 * 0x1F:
+            x, y = self.landing
+            return bytes((9, 0, 0, 0, x, 0, y, 0, 0, 100))
+        return b"\xff" * size
+
+    def test_both_widths_and_outer_cells(self):
+        self.assertEqual(tactical.cell(self, 1, 3), (544, 540))
+        self.assertEqual(tactical.cell(self, 13, 6), (1312, 732))
+        self.words[self.board + 0x324] = 16
+        self.assertEqual(tactical.cell(self, 1, 4), (480, 604))
+        self.assertEqual(tactical.cell(self, 0, 0), (416, 348))
+        self.assertEqual(tactical.cell(self, 15, 6), (1376, 732))
+
+    def test_no_click_outside_live_field(self):
+        for target in ((-1, 5), (14, 5), (1, -1), (1, 7)):
+            with self.assertRaises(ValueError):
+                tactical.move(self, self.unit, target)
+        for word, invalid in ((0x51D4C0, 480 << 16 | 640), (0x5199D8, 0x40AD40), (tactical.BOARD, 0),
+                              (self.board + 0x324, 21), (self.board + 0x320, 8)):
+            with patch.dict(self.words, {word: invalid}), self.assertRaises(ValueError):
+                tactical.move(self, self.unit, (3, 5))
+        self.assertFalse(self.clicks)
+
+    def test_turn_banner_follows_the_player_even_when_the_enemy_attacks(self):
+        self.words.update({self.board + 0x344: 1, 0x5202EC: 0})
+        self.assertFalse(tactical.turn_banner(self, 0))
+        self.words[0x5199D8] = 0x4617A0
+        self.assertTrue(tactical.turn_banner(self, 0))
+        self.assertFalse(tactical.turn_banner(self, 1))
+        self.words[tactical.BOARD] = 0
+        self.assertFalse(tactical.turn_banner(self, 0))
+
+    def test_move_hits_requested_cell(self):
+        self.assertTrue(tactical.move(self, self.unit, (3, 5))[0])
+        self.assertEqual(self.clicks, [(544, 668), (672, 668)])
+
+    def test_wrong_row_is_not_success(self):
+        self.landing = (1, 1)
+        reached, after = tactical.move(self, self.unit, (3, 5))
+        self.assertFalse(reached)
+        self.assertEqual(after["at"], self.landing)
+
+    def test_wrong_unit_and_stalled_mouse_stop_before_order(self):
+        self.ready = False
+        self.assertFalse(tactical.move(self, self.unit, (3, 5))[0])
+        self.assertFalse(self.clicks)
+        self.ready = True
+        self.words[tactical.SELECTED] = 7
+        self.assertFalse(tactical.move(self, self.unit, (3, 5))[0])
+        self.assertEqual(self.clicks, [(544, 668)])
 
 
 class Sources(unittest.TestCase):

@@ -1096,9 +1096,21 @@ values in the game's memory, an undamaged frame and the six exact action buttons
 Group 7 compares the 200x200 game with the standard 1080p build (`--hd-exe`) and
 also needs `CLASH_PLAY_ASSETS`, a folder with the game data.
 
-On 25 December 2026 all 51 steps of the first five groups worked on candidate
-`73cee21b83fe`. The [step record](../../reports/world200-mouse-unit-table-20261225.json) lists
-them with their measured values.
+On 26 December the [combined validation](../../reports/completehd-window-integration-1080-20261226.json)
+resumed a v1 save on day 34 with v11 candidate `c952ff66`. The computer
+attacked on day 35. The private mouse selected unit 8 at (1,3), ordered
+(3,3) and verified that same unit there with 14 of its original 24 points.
+All eight opposing units advanced. The player confirmed retreat and the map
+returned at (29,22) on day 36. All four edges and six ordinary controls
+matched the reference before and after combat. This run used the hidden
+startup debugger and the catalogue's `lead_field` routine. Audio was off.
+
+The [25 December record](../../reports/world200-mouse-unit-table-20261225.json)
+reported 51 passing steps on `73cee21b83fe`. Its movement check accepted any
+change of cell. It recorded (1,5) to (1,1) for a horizontal order. That
+record demonstrates motion only. The driver now reads the live dimensions,
+aims at tile centers, checks the selected unit and requires the requested
+destination. The same limitation applies to earlier results from that check.
 
 On 24 December 2026 all 51 steps of the first five groups worked on candidate
 `967ed22ad775`. The [step record](../../reports/world200-mouse-castle-20261224.json) lists
