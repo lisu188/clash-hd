@@ -28,10 +28,7 @@ def plan_candidate(*, stage=None, **kwargs):
     completehd._builder("classic")
     base = core.plan_candidate(stage=core.patch_clash95_hd.DEFAULT_STAGE, **kwargs)
     directory = base.candidates_root / completehd.CLASSIC_MENU_DIRECTORY / base.resolution
-    plan = replace(base, stage=STAGE, candidate_dir=directory,
-                   candidate_exe=directory / f"clash95_hd_{base.resolution}.exe",
-                   wrapper_target=directory / core.WRAPPER_DLL_NAME, dxcfg_target=directory / core.DXCFG_NAME,
-                   manifest_path=directory / core.MANIFEST_NAME)
+    plan = replace(base, stage=STAGE).in_directory(directory)
     completehd._assert_plan(plan)
     return plan
 

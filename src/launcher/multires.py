@@ -1,7 +1,6 @@
 """Isolated launcher adapter for the versioned HD successor candidates."""
 from __future__ import annotations
 
-from dataclasses import replace
 import importlib
 from pathlib import Path
 from types import SimpleNamespace
@@ -112,6 +111,46 @@ def is_plan(plan):
     return plan.stage is not None and is_multires_selection(plan.renderer, plan.resolution, plan.stage)
 
 
+_BATTLE_NOTES = {
+    BATTLE_COMPLETE_1080_REVISION: " The school can retain map pixels around its panel.",
+    BATTLE_COMPLETE_FACILITIES_REVISION: " The return from Peasants to the adventure map is still under test.",
+    BATTLE_COMPLETE_MOUSE_REVISION: " Four command buttons can disappear after leaving the castle.",
+    BATTLE_COMPLETE_PANEL_REVISION: " The startup Load rows and castle return may display incorrectly.",
+    BATTLE_COMPLETE_LOAD_ROWS_REVISION: " Castle Back uses its old coordinates and saving can interrupt the map frame.",
+    BATTLE_COMPLETE_SAVE_RETURN_REVISION: " In-game dialogs and the tactical field use their earlier positions.",
+    BATTLE_COMPLETE_ARMY_REVISION: " Some castle controls and Options still use their earlier positions.",
+    BATTLE_COMPLETE_POLISH_REVISION: " A cursor fragment can remain after closing Options.",
+    BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION: " Movement can be slow on software displays.",
+    BATTLE_COMPLETE_MENU_BACKING_REVISION: " The first mission can open with a black gap in the caption.",
+    BATTLE_COMPLETE_MAP_CAPTION_REVISION: " Closing a map menu can duplicate terrain in unexplored areas.",
+    BATTLE_COMPLETE_MAP_BATCH_REVISION: " A minimap move can leave the terrain caption stale.",
+    BATTLE_COMPLETE_LEAD_INFO_REVISION: " Short minimap presses can be missed during map animation.",
+    BATTLE_COMPLETE_GROUP_PREVIEW_REVISION: " Battle roster portraits do not show unit names on right-click.",
+    BATTLE_COMPLETE_FOCUS_REVISION: " Temporary group portraits can disappear while right-clicking an army.",
+    BATTLE_COMPLETE_SOUTH_REVISION: " Minimap clicks and map details use the upper-left corner.",
+    BATTLE_COMPLETE_MAP_POINTER_REVISION: " A black strip can appear below the last map row.",
+    BATTLE_COMPLETE_CAMERA_REVISION: " After you select an army, the pointer can jump to the old window edge.",
+    BATTLE_COMPLETE_SLOT_CURSOR_REVISION: " The saved camera can place your army near the upper-left corner.",
+    BATTLE_COMPLETE_TURN_REVISION: " A slot menu fragment can remain after Save or Cancel.",
+    BATTLE_COMPLETE_AI_PRESENT_REVISION: " The player turn picture can repeat across the top of the map.",
+    BATTLE_COMPLETE_CURSOR_REVISION: " Some AI turns can take several minutes while animating the map.",
+    BATTLE_COMPLETE_CENTER_REVISION: " The footer text can lose its background and the army meter can appear on the map.",
+    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: " Older mouse handling can lose input or read outside a castle picture.",
+    BATTLE_COMPLETE_CONTROLS_REVISION: " The last map row can stay black after you leave a castle.",
+    BATTLE_COMPLETE_BACKDROP_REVISION: " Clicking a castle can draw garbage over the map.",
+    BATTLE_COMPLETE_TRIM_REVISION: " Clicking a castle can draw garbage over the map.",
+    BATTLE_COMPLETE_CASTLE_CLICK_REVISION: " Leaving a Keep can damage the map frame and hide action buttons.",
+    BATTLE_COMPLETE_KEEP_RETURN_REVISION: (" The buttons of the build menu are invisible. The map menu can damage the frame,"
+        " and some small windows and films open at the upper left."),
+    BATTLE_COMPLETE_MAP_MENU_REVISION: " The lightning of an angry god strikes beside the battlefield.",
+    BATTLE_COMPLETE_LIGHTNING_REVISION: " The main menu after a game and the title of the next mission are garbled.",
+    BATTLE_COMPLETE_PAGES_REVISION: (" Pointing at the walls line of a castle's menu can end the game,"
+        " and a new building first appears at the upper left."),
+    BATTLE_COMPLETE_CASTLE_BUILD_REVISION: " The barracks offer units that do not exist, and scrolling down to them ends the game.",
+    BATTLE_COMPLETE_UNIT_TABLE_REVISION: " The battle commands sit at the edge of the screen.",
+}
+
+
 def profile_layout(profile, stage=None):
     if profile not in RECIPE_REVISION:
         raise core.LauncherError("Unknown HD multiresolution profile.")
@@ -119,74 +158,7 @@ def profile_layout(profile, stage=None):
     if size:
         revision = battle_revision(profile, size, stage)
         description = f"Experimental {size} tactical battle with native units and edge controls."
-        if revision == BATTLE_COMPLETE_1080_REVISION:
-            description += " The school can retain map pixels around its panel."
-        if revision == BATTLE_COMPLETE_FACILITIES_REVISION:
-            description += " The return from Peasants to the adventure map is still under test."
-        if revision == BATTLE_COMPLETE_MOUSE_REVISION:
-            description += " Four command buttons can disappear after leaving the castle."
-        if revision == BATTLE_COMPLETE_PANEL_REVISION:
-            description += " The startup Load rows and castle return may display incorrectly."
-        if revision == BATTLE_COMPLETE_LOAD_ROWS_REVISION:
-            description += " Castle Back uses its old coordinates and saving can interrupt the map frame."
-        if revision == BATTLE_COMPLETE_SAVE_RETURN_REVISION:
-            description += " In-game dialogs and the tactical field use their earlier positions."
-        if revision == BATTLE_COMPLETE_ARMY_REVISION:
-            description += " Some castle controls and Options still use their earlier positions."
-        if revision == BATTLE_COMPLETE_POLISH_REVISION:
-            description += " A cursor fragment can remain after closing Options."
-        if revision == BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION:
-            description += " Movement can be slow on software displays."
-        if revision == BATTLE_COMPLETE_MENU_BACKING_REVISION:
-            description += " The first mission can open with a black gap in the caption."
-        if revision == BATTLE_COMPLETE_MAP_CAPTION_REVISION:
-            description += " Closing a map menu can duplicate terrain in unexplored areas."
-        if revision == BATTLE_COMPLETE_MAP_BATCH_REVISION:
-            description += " A minimap move can leave the terrain caption stale."
-        if revision == BATTLE_COMPLETE_LEAD_INFO_REVISION:
-            description += " Short minimap presses can be missed during map animation."
-        if revision == BATTLE_COMPLETE_GROUP_PREVIEW_REVISION:
-            description += " Battle roster portraits do not show unit names on right-click."
-        if revision == BATTLE_COMPLETE_FOCUS_REVISION:
-            description += " Temporary group portraits can disappear while right-clicking an army."
-        if revision == BATTLE_COMPLETE_SOUTH_REVISION:
-            description += " Minimap clicks and map details use the upper-left corner."
-        if revision == BATTLE_COMPLETE_MAP_POINTER_REVISION:
-            description += " A black strip can appear below the last map row."
-        if revision == BATTLE_COMPLETE_CAMERA_REVISION:
-            description += " After you select an army, the pointer can jump to the old window edge."
-        if revision == BATTLE_COMPLETE_SLOT_CURSOR_REVISION:
-            description += " The saved camera can place your army near the upper-left corner."
-        if revision == BATTLE_COMPLETE_TURN_REVISION:
-            description += " A slot menu fragment can remain after Save or Cancel."
-        if revision == BATTLE_COMPLETE_AI_PRESENT_REVISION:
-            description += " The player turn picture can repeat across the top of the map."
-        if revision == BATTLE_COMPLETE_CURSOR_REVISION:
-            description += " Some AI turns can take several minutes while animating the map."
-        if revision == BATTLE_COMPLETE_CENTER_REVISION:
-            description += " The footer text can lose its background and the army meter can appear on the map."
-        if revision == BATTLE_COMPLETE_ENTRY_FOOTER_REVISION:
-            description += " Older mouse handling can lose input or read outside a castle picture."
-        if revision == BATTLE_COMPLETE_CONTROLS_REVISION:
-            description += " The last map row can stay black after you leave a castle."
-        if revision in (BATTLE_COMPLETE_BACKDROP_REVISION, BATTLE_COMPLETE_TRIM_REVISION):
-            description += " Clicking a castle can draw garbage over the map."
-        if revision == BATTLE_COMPLETE_CASTLE_CLICK_REVISION:
-            description += " Leaving a Keep can damage the map frame and hide action buttons."
-        if revision == BATTLE_COMPLETE_KEEP_RETURN_REVISION:
-            description += (" The buttons of the build menu are invisible. The map menu can damage the frame,"
-                            " and some small windows and films open at the upper left.")
-        if revision == BATTLE_COMPLETE_MAP_MENU_REVISION:
-            description += " The lightning of an angry god strikes beside the battlefield."
-        if revision == BATTLE_COMPLETE_LIGHTNING_REVISION:
-            description += " The main menu after a game and the title of the next mission are garbled."
-        if revision == BATTLE_COMPLETE_PAGES_REVISION:
-            description += (" Pointing at the walls line of a castle's menu can end the game,"
-                            " and a new building first appears at the upper left.")
-        if revision == BATTLE_COMPLETE_CASTLE_BUILD_REVISION:
-            description += " The barracks offer units that do not exist, and scrolling down to them ends the game."
-        if revision == BATTLE_COMPLETE_UNIT_TABLE_REVISION:
-            description += " The battle commands sit at the edge of the screen."
+        description += _BATTLE_NOTES.get(revision, "")
         if revision == BATTLE_COMPLETE_WINDOW_REVISION:
             description = (f"Experimental {size} tactical battle with native units. "
                            "Battles open in a centered frame with commands beside the field.")
@@ -335,11 +307,7 @@ def plan_candidate(*, profile, stage=None, **kwargs):
     directory_name, selected_stage, _ = profile_layout(profile, stage)
     plan = core.plan_candidate(renderer=profile, stage=selected_stage, **kwargs)
     directory = plan.candidates_root / directory_name / plan.resolution
-    plan = replace(plan, candidate_dir=directory,
-        candidate_exe=directory / f"clash95_hd_{plan.resolution}.exe",
-        wrapper_target=directory / core.WRAPPER_DLL_NAME,
-        dxcfg_target=directory / core.DXCFG_NAME,
-        manifest_path=directory / core.MANIFEST_NAME)
+    plan = plan.in_directory(directory)
     import completehd
     completehd._assert_plan(plan)
     return plan

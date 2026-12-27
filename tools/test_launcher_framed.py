@@ -161,7 +161,9 @@ class FramedLauncherTests(unittest.TestCase):
         self.assertFalse((self.plan.candidate_dir / framed.BUILD_REPORT).exists())
 
     def test_deployment_records_all_five_artifact_hashes(self):
-        self.deploy()
+        with patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened:
+            self.deploy()
+        self.assertEqual(sum(call.args[0] == self.plan.manifest_path for call in opened.call_args_list), 1)
         manifest = core.read_candidate_manifest(self.plan)
         self.assertEqual(len(manifest["artifact_sha256"]), 5)
         self.assertEqual(manifest["profile"], "framed")
