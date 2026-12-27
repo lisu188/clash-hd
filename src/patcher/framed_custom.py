@@ -24,10 +24,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "src/patcher/framed_custom.py"
 NATIVE = "src/patcher/native_present_bounds.py"
 NATIVE_SHA256 = "dd9e2802c5a705512f741c6f3afe9ddcf217fed4f1c2ed228ffbf680a142061d"
-SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-validation"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_v5"
+SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-validation"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_v6"
 PRESETS = CASTLE_PRESETS
-PRESET_REVISION = "modalwidgets_castle_canvas_haze_v1"
+PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_v2"
 GROUP = "framed-relative-mouse-and-centered-load"
 MOUSE, PADDING = 0x460A61, 0x4E9810
 RESTORE, CURSOR = 0x4024E0, 0x460BB0
@@ -521,13 +521,16 @@ def _navigation(original, image, layout, stage, owner):
                   "save the map caption background from the painted memory frame"))
     hit_va = caption_va + len(caption)
     hit = _castle_hit(hit_va, layout)
+    from . import framed_system_menu
+    menu_va = hit_va + len(hit)
+    menu, menu_edits = framed_system_menu.emit_controls(menu_va, layout)
     padding = b"\x90" * (CASTLE_RESULT - CASTLE_HIT - 5)
     sites.append((CASTLE_HIT, _branch(0xE9, CASTLE_HIT, OLD_HIT) + padding,
                   _branch(0xE9, CASTLE_HIT, hit_va) + padding,
                   "ignore the shaded margins outside the castle building mask"))
-    bundle = replace(bundle, code=code + gate + rooms + caption + hit, relocations=relocations, entries={
+    bundle = replace(bundle, code=code + gate + rooms + caption + hit + menu, relocations=relocations, entries={
         **bundle.entries, "repaint": contract["entry_va"], "castle_entry": gate_va, "rooms": rooms_va,
-        "map_caption": caption_va, "castle_hit": hit_va})
+        "map_caption": caption_va, "castle_hit": hit_va, "menu": menu_va})
     hooks = []
     for va, old, new, purpose in sites:
         rva = va - view.image_base
@@ -544,7 +547,7 @@ def _navigation(original, image, layout, stage, owner):
     metadata = dict(stage=stage, candidate_sha256=pe._sha(result), base_candidate_sha256=pe._sha(image),
                     hooks=[e.metadata() for e in edits[:len(hooks)]], edits=[e.metadata() for e in edits],
                     new_highlow_count=added, removed_highlow_rvas=removed, entry_vas=bundle.entries)
-    return result, metadata, _handoff(result, contract), room_edits
+    return result, metadata, _handoff(result, contract), room_edits, menu_edits
 
 
 def _pointer_edits(width, height, switch):
@@ -651,11 +654,13 @@ def _build(original, resolution, *, preset):
     pe._require(capability["guard_count"] == 6 and capability["bounded_small_world_integrated"] is True
                 and capability["small_world_input_enabled"] is True,
                 "incomplete map paint or input guards")
-    image, bounds, handoff, rooms = _navigation(original, parent, layout, stage, layers[0])
+    image, bounds, handoff, rooms, menu = _navigation(original, parent, layout, stage, layers[0])
     pe._require(pe._sha(image) == bounds["candidate_sha256"] and pe._sha(parent) == bounds["base_candidate_sha256"],
                 "unexpected native guard identity")
-    changes = _edits(original, image, base["selected_patches"], dx, dy, rooms)
+    changes = _edits(original, image, base["selected_patches"], dx, dy, [*rooms, *menu])
+    menu_sites = {va for va, *_ in menu}
     room_sites = {va for va, *_ in rooms}
+    pe._require(len(menu_sites) == len(menu) and not room_sites & menu_sites, "overlapping menu edits")
     changes.append(handoff)
     output = bytearray(image)
     for edit in changes:
@@ -691,6 +696,8 @@ def _build(original, resolution, *, preset):
     edits += [dict(e, stage=bounds["stage"], group="bounded-map-and-centered-camera") for e in bounds["edits"]]
     for edit in changes:
         group = "centered-castle-controls" if edit.va in room_sites else GROUP
+        if edit.va in menu_sites:
+            group = "centered-system-menu"
         if edit.purpose.startswith("army AP "):
             group = "selected-army-footer"
         edits.append(dict(edit.metadata(), stage=stage, group="castle-return" if edit is handoff else group))

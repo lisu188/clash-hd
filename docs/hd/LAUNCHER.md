@@ -77,9 +77,9 @@ preferences carry over.
 | --- | --- |
 | 1920×1080 | Complete HD with a framed battle window and centered controls |
 | 1280×720 | Framed map with expanded battles |
-| 802×602, 1024×768, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Centered castle in a carved frame over a shaded map |
+| 802×602, 1024×768, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Framed castle rooms and centered System dialogs over a shaded map |
 | 800×600 | Stable Classic layout |
-| Other supported custom sizes | Experimental framed map and castle window |
+| Other supported custom sizes | Experimental framed map, castle rooms and centered System dialogs |
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
@@ -101,10 +101,15 @@ frame, colors and terrain from your installation. Barracks and Court use
 the same window. Back returns to the previous map position. At small sizes
 the window can cover the dimmed action buttons until you leave the castle.
 
-The [castle checks](../../reports/framed-castle-haze-20261227.json) use a
-100×100 map and muted virtual controls. The other sizes still need more
-testing on small maps, in System menus and during battle. Use 1920×1080 for
-the compact battle window.
+Open **System** at the top of the map and choose **Save**, **Load** or
+**Options**. The map stays visible behind the parchment. Each dialog keeps
+its own illustrated outline. Use the curved arrow on Save or Load, or the
+check mark on Options, to go back to the map.
+
+The [castle checks](../../reports/framed-castle-haze-20261227.json) and
+[System menu checks](../../reports/framed-system-menu-20261227.json) used a
+100×100 map and muted virtual controls. Small maps and battles still need
+more testing at these sizes. Use 1920×1080 for the compact battle window.
 
 Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`
@@ -539,8 +544,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_v1\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_v2\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

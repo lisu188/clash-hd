@@ -259,6 +259,7 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
                     self.assertEqual(plan.renderer, "modalwidgets")
                     self.assertEqual(plan.stage, run.castle_preset_stage())
                     self.assertIn("Shaded map behind the castle", app.component_list.cget("text"))
+                    self.assertIn("Centered Save, Load and Options", app.component_list.cget("text"))
         app.resolution_var.set("1280x720")
         app._save_settings()
         reopened = self.gui.LauncherApp(self.root)

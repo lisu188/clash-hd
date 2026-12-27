@@ -1,4 +1,4 @@
-"""Shade the map around an owned 640x480 castle using the current game palette."""
+"""Shade the map behind castle rooms and parchment dialogs in the live palette."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,7 +6,7 @@ import struct
 from types import SimpleNamespace
 
 from . import complete_center_backdrop as bg, complete_center_trim as trim
-from . import framed_custom as maps, pe_extension as pe
+from . import framed_custom as maps, framed_system_menu as menus, pe_extension as pe
 
 SOURCE = "src/patcher/framed_backdrop.py"
 CODE_RESERVE = 0x3000
@@ -17,7 +17,7 @@ PINS = (
 
 
 def sources():
-    result = {SOURCE: pe._sha(Path(__file__).read_bytes())}
+    result = {**menus.sources(), SOURCE: pe._sha(Path(__file__).read_bytes())}
     for module, digest in PINS:
         path = Path(module.__file__)
         pe._identity(path.read_bytes(), digest, path.name)
@@ -91,6 +91,9 @@ def _rectangle(a, g, name, rect, source=None):
 
 
 def _trim(a, g):
+    # Only the castle borrows a rectangular canvas. The three parchment
+    # dialogs draw their own contours directly over the shaded map.
+    a.check(g.active, 1, "trim.ready")
     lookup = maps._at(trim._lookup, bg=SimpleNamespace(TARGET=g.target))
     lookup(a, "paint", g.source, g.paint, darken=False)
     lookup(a, "dim", g.target, g.dim, darken=True)
@@ -101,6 +104,7 @@ def _trim(a, g):
     a.ref("8d9d", g.paint)
     for i, (sx, sy, x, y, w, h) in enumerate(strips(g)):
         _rectangle(a, g, f"trim.{i}", (x, y, w, h), (sx, sy))
+    a.label("trim.ready")
     a.store(g.ready, 1)
     a.emit("c3")
 
@@ -175,6 +179,8 @@ def emit(g, code_va, entries):
              READY=g.ready, CLEAR=clear, ACTIVE=g.active, PHYSICAL=g.physical, SNAPSHOT=g.snapshot,
              BUFFER=g.buffer, HEADER=g.header, SHADED=g.shaded, PIXELS=g.pixels)(a)
     _fade(a, g, entries["is_active"])
+    menus.emit_shade(a, g)
+    menus.emit_return(a, g)
     maps._at(bg._translate, READY=g.ready, TARGET=g.target, SOURCE=g.source, TABLE=g.table,
              SNAPSHOT=g.snapshot, SHADED=g.shaded, PIXELS=g.pixels)(a)
     # The palette cache skips trim on a repeated draw. Decorate once before
@@ -186,7 +192,7 @@ def emit(g, code_va, entries):
     _trim(a, g)
     code = a.finish()
     pe._require(len(code) <= CODE_RESERVE and not a.relocations, "unbounded castle backdrop")
-    return code, {name: a.address(name) for name in ("enter", "margin", "fade", "leave")}, clear
+    return code, {name: a.address(name) for name in ("enter", "margin", "fade", "leave", "show_menu", "resume_map")}, clear
 
 
 def install(parent, layout, owner, expected):
@@ -223,7 +229,10 @@ def install(parent, layout, owner, expected):
             ("enter", None, entries["root_entry"] + 6, 0xE8),
             ("leave", None, entries["leave_before_map"] + 6, 0xE8),
             ("margin", clear, first + region.index(clear), 0xE8),
-            ("fade", bg.FADE_HEAD, bg.FADE, 0xE9)):
+            ("fade", bg.FADE_HEAD, bg.FADE, 0xE9),
+            ("show_menu", bg.COMPARE, bg.MENU, 0xE8),
+            ("resume_map", maps._branch(0xE8, menus.RESOURCE_CALL, menus.RESTORE_RESOURCE),
+             menus.RESOURCE_CALL, 0xE8)):
         if old is None:
             old = maps._branch(op, va, entries["try_" + name])
         target = labels[name]
@@ -264,5 +273,6 @@ def install(parent, layout, owner, expected):
                 and maps.entry._read(image, start, len(code)) == code
                 and pe._old_relocations(image, after) == (table, fields), "unexpected backdrop PE changes")
     return image, edits, dict(code_va=start, storage_va=storage, storage_bytes=size,
+                              menu_backdrop="shaded-map", menu_frame=False,
                               hook_count=len(hooks), entries=labels,
                               map_owner="castle", original_map_on_leave=True)

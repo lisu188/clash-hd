@@ -2,15 +2,15 @@
 
 This file intentionally contains only source-level project state.
 
-## Castle frames at preset and custom sizes on 2026-12-27
+## Castle frames and parchment dialogs on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_v1` for the
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_v2` for the
 seven presets in `src/display_plan.py` and the same builder for custom
 sizes. Keep the 800×600 Classic, 1280×720 battle and 1920×1080 Complete HD
 paths separate. Explicit earlier profiles and the RC1 download retain
 their previous behavior.
 
-The [validation report](../../reports/framed-castle-haze-20261227.json)
+The [earlier castle report](../../reports/framed-castle-haze-20261227.json)
 covers the loader, map entry, framed rooms, Back and a paid move. The
 first panned test at 1366×768 opened Hospital help on entry. The castle
 mask now accepts only local pixels in the window. The jump occupies the
@@ -18,10 +18,15 @@ full displaced block and removes its four stale HIGHLOW entries.
 The renderer samples its trim from the current map edges, excluding the
 caption. The snapshot and shaded image occupy zero-filled writable memory.
 
-Retest the System menu separately. On the first 1918×1078 test its three
-windows were still at the original position, and the map edges changed
-when the menu closed. This castle test gives no approval for the stable
-stage, visible wrapper, manual input, small maps or tactical play.
+The [System menu report](../../reports/framed-system-menu-20261227.json)
+records a separate retest. The earlier 1918×1078 build placed its dialogs
+at the original coordinates and damaged the map edges on return. The
+current builder centers the top menu, restores its backing pixels and
+moves each dialog with its controls. Only castle rooms receive a frame.
+Save, Load and Options draw their own outlines over the shaded snapshot.
+A successful Load hands control to the incoming map. Cancelling restores
+the previous view. Visible wrapper, physical input, small maps, tactical
+play and stable promotion remain separate checks.
 
 ## Launcher distribution and first run on 2026-12-26
 

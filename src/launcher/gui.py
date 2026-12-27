@@ -681,7 +681,8 @@ class LauncherApp:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in (framed.CUSTOM_STAGE, castle_preset_stage())
         if renderer in ("completehd", "modalwidgets") or castle:
-            features.extend(["Army portraits and unit controls", "Centered menu and castle screens"])
+            features.append("Army portraits and unit controls")
+            features.append("Centered castle and Barracks" if castle else "Centered menu and castle screens")
         if battle:
             features.append("Expanded tactical battles")
             if renderer == "completehd":
@@ -690,7 +691,9 @@ class LauncherApp:
             features.append("Shaded map behind the castle")
         elif renderer in ("completehd", "modalwidgets"):
             features.append("Centered battle screen")
-        if renderer == "modalwidgets" or castle:
+        if castle:
+            features.append("Centered Save, Load and Options")
+        elif renderer == "modalwidgets":
             features.append("Barracks and dialog adjustments")
 
         self.component_list.configure(text="\n".join("•   " + feature for feature in features))

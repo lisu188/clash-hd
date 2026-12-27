@@ -1,4 +1,4 @@
-"""Execute the custom castle backdrop on synthetic surfaces at two image bases."""
+"""Exercise framed castles and unframed parchment dialogs on synthetic displays."""
 from pathlib import Path
 import struct
 import sys
@@ -64,6 +64,52 @@ class Geometry(unittest.TestCase):
         before, previous = bg.emit()
         self.assertEqual(code[:labels["fade"] - bg.CODE], before[:previous["fade"] - bg.CODE])
         self.assertEqual(clear, bg.CLEAR)
+
+    def test_menu_controls_follow_every_admitted_axis(self):
+        for index in range(1521):
+            w, h = 800 + index * 2, 600 + (index % 781) * 2
+            code, edits = mod.menus.emit_controls(0x61A000, FramedViewport(w, h))
+            self.assertLessEqual(len(code), 0x200)
+            rows = {va: (old, new) for va, old, new, _ in edits}
+            self.assertEqual(len(rows), 49)
+            self.assertEqual(len(rows), len(edits))
+            for va in (0x512348, 0x51234C, 0x512354, 0x512358):
+                before, after = (int.from_bytes(b, "little") for b in rows[va])
+                self.assertEqual(after - before, (w - 567) // 2 - 32)
+            x, y = (w - 640) // 2, (h - 480) // 2
+            for va, offset in ((0x517E00, x), (0x517E04, y), (0x517E35, x), (0x517E39, y),
+                               (0x444F7E, x), (0x444F89, x), (0x444F9C, y)):
+                before, after = (int.from_bytes(b[-4:], "little") for b in rows[va])
+                self.assertEqual(after - before, offset)
+            for i in range(6):
+                before, after = (struct.unpack("<II", b) for b in rows[0x519410 + 53 * i])
+                self.assertEqual(after, (before[0]+x, before[1]+y+7))
+            for base, dy in ((0x518600, y), (0x519380, y + 7)):
+                for i in range(3):
+                    before, after = (struct.unpack("<III", b) for b in rows[base + 36*i])
+                    self.assertEqual(after, (before[0]+x, before[0]+x+150, before[2]+dy))
+
+    def test_system_menu_matches_the_1080p_coordinates(self):
+        from src.patcher import complete_center_options as options
+
+        def offset(va, call, base):
+            return va + 5 + struct.unpack("<i", call[1:])[0] - base
+
+        _, edits = mod.menus.emit_controls(mod.menus.top.CODE, FramedViewport(1920, 1080))
+        rows = {va: (old, new) for va, old, new, _ in edits}
+        for va, old, new, _ in options.coordinate_edits()[:-2] + mod.menus.slots.coordinate_edits():
+            if va in (0x444807, 0x444826):
+                # The custom startup list has the same two entry points at a
+                # different address. Compare targets relative to that list.
+                self.assertEqual(rows[va][0], old)
+                self.assertEqual(rows[va][1][:1], b"\xe8")
+                self.assertEqual(offset(va, rows[va][1], mod.maps.PADDING),
+                                 offset(va, new, mod.menus.slots.startup.PADDING))
+            else:
+                self.assertEqual(rows[va], (old, new))
+        reference = mod.menus.top.coordinate_edits()[:-1] + mod.menus.backing.coordinate_edits()[:-1]
+        for va, new in {va: new for va, _, new, _ in reference}.items():
+            self.assertEqual(rows[va][1], new)
 
     def test_every_even_width_and_height(self):
         for index in range(1521):
@@ -228,6 +274,110 @@ class Execution(unittest.TestCase):
             for delta in (0, 0x12000000):
                 with self.subTest(size=size, delta=delta):
                     self.execute(size, delta)
+
+
+@unittest.skipUnless(fixtures.uc, "Unicorn x86 CPU required")
+class Menus(unittest.TestCase):
+    def execute(self, size, delta):
+        from src.patcher import framed_system_menu as menus
+
+        uc, x86 = fixtures.uc, fixtures.x86
+        w, h = size
+        n = w*h
+        g = shape(size)
+        vm = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_32)
+        vm.mem_map(bg.BASE + delta, (g.end - bg.BASE + 4095) & ~4095)
+        vm.mem_map(Execution.STOP, 0xA00000)
+        code, labels, _ = mod.emit(g, bg.CODE, ENTRIES)
+        vm.mem_write(bg.CODE + delta, code)
+        calls, published = [], []
+
+        def observe(vm, address, _length, _context):
+            calls.append(address - delta)
+            if address == bg.PUBLISH + delta:
+                self.assertEqual(vm.reg_read(x86.UC_X86_REG_EAX), Execution.HEADER)
+                published.append(bytes(vm.mem_read(Execution.DATA, n)))
+
+        for va in (bg.PUBLISH, menus.pages.HIDE, menus.pages.SHOW, menus.RESTORE_RESOURCE,
+                   mod.maps.controls.REPAINT, mod.maps.controls.CONTINUE):
+            vm.mem_write(va + delta, b"\xc3")
+            vm.hook_add(uc.UC_HOOK_CODE, observe, begin=va + delta, end=va + delta)
+
+        def put(va, value):
+            vm.mem_write(va + delta, fixtures.dword(value))
+
+        def call(label, callback, owner=bg.MAP_OWNER):
+            calls.clear()
+            published.clear()
+            regs = dict(EAX=7, EBX=8, EDX=9, ESI=10, EDI=11, EBP=12,
+                        ESP=Execution.SP, ECX=owner+delta)
+            for key, value in regs.items():
+                vm.reg_write(getattr(x86, "UC_X86_REG_" + key), value)
+            vm.mem_write(Execution.SP, fixtures.dword(Execution.STOP))
+            vm.mem_write(Execution.SP + 12, fixtures.dword(callback + delta if callback else 0))
+            vm.emu_start(labels[label] + delta, Execution.STOP, timeout=15_000_000)
+            self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), Execution.STOP)
+            regs["ESP"] += 4
+            for key, value in regs.items():
+                self.assertEqual(vm.reg_read(getattr(x86, "UC_X86_REG_" + key)), value, key)
+            if label == "show_menu":
+                self.assertEqual(bool(vm.reg_read(x86.UC_X86_REG_EFLAGS) & 64), not callback)
+            self.assertTrue(vm.mem_read(Execution.DATA - 1, n + 2) == b"L" + original + b"R")
+
+        original = (bytes(range(253)) * (n // 253 + 1))[:n]
+        palette = fixtures.palette(3)
+        vm.mem_write(Execution.DATA - 1, b"L" + original + b"R")
+        vm.mem_write(Execution.HEADER, struct.pack("<HHI", w, h, Execution.DATA))
+        vm.mem_write(Execution.HEADER + 0xB8, fixtures.dword(bg.MEMORY_VTABLE + delta))
+        vm.mem_write(bg.PRIMARY + delta, struct.pack("<HH", w, h))
+        vm.mem_write(bg.PRIMARY + delta + 0xDC, palette)
+        put(bg.MAP, Execution.HEADER)
+        put(bg.PRIMARY + 0xD4, 8)
+        put(menus.pages.VISIBLE, 1)
+        save, load, options = bg.ACTIONS
+        for action in (0, 0x401000):
+            call("show_menu", action)
+            self.assertFalse(calls)
+        for field, rejected, reset in (
+                (Execution.HEADER, (w+2) | h << 16, w | h << 16),
+                (Execution.HEADER + 4, 0, Execution.DATA),
+                (Execution.HEADER + 0xB8, bg.MEMORY_VTABLE + delta + 4, bg.MEMORY_VTABLE + delta)):
+            vm.mem_write(field, fixtures.dword(rejected))
+            call("show_menu", save)
+            self.assertFalse(calls)
+            vm.mem_write(field, fixtures.dword(reset))
+        call("show_menu", save, 0x4617A0)
+        self.assertFalse(calls)
+        for field, rejected, restore in ((g.active, 1, 0), (g.phase, 1, 0), (bg.PRIMARY + 0xD4, 16, 8),
+                                         (bg.MAP, 0, Execution.HEADER)):
+            put(field, rejected)
+            call("show_menu", save)
+            self.assertFalse(calls)
+            put(field, restore)
+        put(bg.RENDERER, bg.MAP_OWNER + delta)
+        put(menus.PENDING_SLOT, 0xFFFFFFFF)
+        # Check the whole surface, including every pixel where a rectangular
+        # frame or an additional shadow would show through the parchment.
+        shaded = original.translate(fixtures.reference(palette, palette))
+        for action in (save, load, options):
+            call("show_menu", action)
+            self.assertEqual(calls, [menus.pages.HIDE, bg.PUBLISH, menus.pages.SHOW])
+            self.assertEqual(len(published), 1)
+            self.assertTrue(published[0] == shaded)
+            self.assertEqual(vm.mem_read(g.active + delta, 8), bytes(8))
+            call("resume_map", action)
+            self.assertEqual(calls, [menus.RESTORE_RESOURCE, menus.pages.HIDE,
+                                     mod.maps.controls.REPAINT, menus.pages.SHOW])
+        put(menus.PENDING_SLOT, 9)
+        call("resume_map", load)
+        self.assertEqual(calls, [menus.RESTORE_RESOURCE])
+        put(bg.RENDERER, 0x4617A0 + delta)
+        call("resume_map", save)
+        self.assertEqual(calls, [menus.RESTORE_RESOURCE])
+
+    def test_parchment_uses_only_the_shaded_map_and_restores_it(self):
+        for size, base in (((802, 602), 0), ((1918, 1078), 0x600000)):
+            self.execute(size, base)
 
 
 if __name__ == "__main__":
