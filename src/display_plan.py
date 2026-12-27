@@ -238,10 +238,13 @@ def battle_resolution(renderer, stage):
 
 
 def is_multires_selection(renderer: str, resolution: str, stage: str | None = None) -> bool:
+    standard = renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
+    if stage is None:
+        return standard
     if renderer == "modalwidgets" and stage == castle_preset_stage():
         return resolution in CASTLE_PRESETS
-    return is_battle_selection(renderer, resolution, stage) or (renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
-            and stage in (None, multires_stage(renderer), multires_repair_stage(renderer), latest_repair_stage(renderer)))
+    return is_battle_selection(renderer, resolution, stage) or (
+        standard and stage in (multires_stage(renderer), multires_repair_stage(renderer), latest_repair_stage(renderer)))
 
 
 @dataclass(frozen=True)

@@ -13,7 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.display_plan import (DisplayPlan, DisplayPlanError, PresentationTransform, SurfaceLayout,
-                              deployment_identity, parse_dimensions, resolve_display_plan)
+                              deployment_identity, is_multires_selection, parse_dimensions, resolve_display_plan)
 
 
 def framed_fixture() -> DisplayPlan:
@@ -29,6 +29,13 @@ class DisplayContractTests(unittest.TestCase):
     def test_policy_accepts_even_non_tile_aligned_resolutions(self):
         for key in ("800x600", "802x602", "1280x720", "1366x768", "3440x1440", "3840x2160"):
             self.assertEqual(parse_dimensions(key), tuple(map(int, key.split("x"))))
+
+    def test_default_profile_selection_requires_no_recipe_import(self):
+        with patch("src.display_plan.importlib.import_module", side_effect=AssertionError("unexpected import")):
+            self.assertFalse(is_multires_selection("modalwidgets", "800x600"))
+            self.assertFalse(is_multires_selection("modalwidgets", "802x602"))
+            self.assertTrue(is_multires_selection("modalwidgets", "1366x768"))
+            self.assertTrue(is_multires_selection("completehd", "1920x1080"))
 
     def test_resolution_spelling_and_types_fail_before_recipe_import(self):
         invalid = (None, True, 1280, "1280X720", "1280x720\n", " 1280x720", "01280x0720", "１２８０x７２０", "1280x720/../x")
