@@ -77,36 +77,34 @@ preferences carry over.
 | --- | --- |
 | 1920×1080 | Complete HD with a framed battle window and centered controls |
 | 1280×720 | Framed map with expanded battles |
-| 1024×768, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Modal Widgets with the latest minimap and castle repairs |
-| 802×602 | Native Modal Widgets with partial edge tiles |
+| 802×602, 1024×768, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Centered castle in a carved frame over a shaded map |
 | 800×600 | Stable Classic layout |
-| Other supported custom sizes | Experimental Framed layout |
+| Other supported custom sizes | Experimental framed map and castle window |
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
-640×480 panels on whole pixels. A size such as 1918×1078 can leave partial
-tiles along the right or bottom edge. The launcher checks the size and the
-patch recipe. For the **RC1 download**, keep custom maps at least as large
-as the full tile grid shown by the launcher. Use the 1920×1080 preset for
-the latest castle and tactical battle changes.
+640×480 panels on whole pixels. At sizes such as 1918×1078, the last tiles
+along the right or bottom edge may be only partly visible.
 
-In the **current source**, unlisted sizes use a centered **Load** list and
-relative pointer movement. The minimap centers the view on the chosen tile
-within the map edges. On maps smaller than the screen, the renderer clips
-the map and ignores clicks in empty space. The selected army’s movement bar
-follows the bottom frame. The patcher moves six castle controls away from
-the unit records and menu hints, then checks both original tables against
-the GOG game.
+**Stay at 1920×1080 or 800×600 in the RC1 download.** RC1 predates the
+castle fixes for the other sizes.
 
-The [earlier custom-size checks](../../reports/framed-custom-camera-20261226.json)
-covered eight layouts on a 100×100 map and exposed a split castle screen.
-The new build keeps the castle, its animations and controls together. A
-muted virtual test at 900×1182 opened Barracks and Court and returned to
-the same view. All six map buttons and the four frame edges matched.
-Moving a selected army one tile changed its movement points from 20 to 16
-and updated the bar in the bottom frame. The test used a full-size map.
-Smaller maps still need a separate playtest. Custom sizes remain experimental
-and lack the shaded backdrop and full battle layout of 1920×1080.
+In builds from **current source**, those seven presets and unlisted sizes
+use the same camera, relative pointer and castle layout. The minimap centers
+the view on the chosen tile within the map edges. The selected army’s
+movement bar follows the bottom frame. The patcher checks the original
+unit records and menu hints again after moving six castle controls out of
+those tables.
+
+Open a castle to see the last map view dim behind it. The game supplies the
+frame, colors and terrain from your installation. Barracks and Court use
+the same window. Back returns to the previous map position. At small sizes
+the window can cover the dimmed action buttons until you leave the castle.
+
+The [castle checks](../../reports/framed-castle-haze-20261227.json) use a
+100×100 map and muted virtual controls. The other sizes still need more
+testing on small maps, in System menus and during battle. Use 1920×1080 for
+the compact battle window.
 
 Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`
@@ -541,7 +539,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_v1\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

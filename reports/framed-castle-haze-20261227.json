@@ -1,0 +1,130 @@
+{
+  "schema": "clash.framed-castle-haze.v1",
+  "scope": "Experimental automatic presets and custom sizes. No changes to Classic, the 1280x720 battle, Complete HD at 1920x1080 or RC1.",
+  "built_from": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "component_hashes_sha256": "e8efcf9d41d3adab00639f28098e8b6abe46a4e4a70034cd258f56afd0171de9",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-validation",
+  "replay": {
+    "forward_and_reverse_edits": 420,
+    "installed_hooks": 61,
+    "castle_control_edits": 84,
+    "removed_mask_relocations": 4,
+    "original_unit_and_menu_tables_verified": true,
+    "render_surfaces": "Two zero-filled writable, non-executable buffers"
+  },
+  "candidates_sha256": {
+    "802x602": "482c13f21d1e7af7406118b1cba4aa101a7d602e255eea2fea469eaf9fc75641",
+    "1918x1078": "68bb7ed50dbd23225e0ae9b412e817b88c021f31623c14975c3dfa9f8049f062",
+    "1024x768": "cd94c1bb6906179a28fa855b7d6717861853e5c3fd65154eeb5ac13e52649786",
+    "1280x960": "1b94de940ff7b57a5da2baec00f6bbfd5dc11e05cecf3266c5cfbdcac3968351",
+    "2560x1440": "7991af848ff667398c80459cf69ccf840880e194516d5cbd6a8fc9e9a4f53d1b",
+    "3440x1440": "e25b3096d00f02e5c5e9ce567cfdf4b55fdca6699ce311eff61a6a29112b478c",
+    "3840x2160": "c79ef6983d0cd9186fa8f1bdb53f990af52d68c730e75b902bd72fa57434374c",
+    "900x1182": "0000740b7919b446ec7684f3dc1e13ed0d5521aa6233d767a702326b16aa7bfb",
+    "3840x600": "a2918c697b1ff8a497650e6389b06ccdff23082c1aaaa1feb04b9ab62db620b6",
+    "1366x768": "10bb3fa76bfe2cb493069f046d0e4a3d169c6ba67df36ce5967a1abac58944a6"
+  },
+  "method": {
+    "route": "Gold Divide 100x100, load slot 9, check minimap at the corners, hover over a castle, enter Barracks and Court, return to the same map position and move one tile.",
+    "capture": "Private Windows desktop with x86 CDB, non-presenting DirectDraw memory surface and isolated DirectInput substitute. Audio disabled. Original and test saves unchanged.",
+    "map": "Each ordinary map sample matched all four edge strips and six game-sourced button cells. Each minimap matched 10,000 saved tiles with 56 explored and showed no leak.",
+    "window": "Five views per run. Centered 640x480 content, 708x516 frame and six-pixel shadow. All four trim strips, all outer edges and exposed dimmed action cells matched the palette transform. Counts outside the content include cursor changes.",
+    "paid_move": [
+      [
+        84,
+        67,
+        20
+      ],
+      [
+        83,
+        67,
+        16
+      ]
+    ],
+    "box_convention": "Inclusive pixel bounds. Origin at upper left.",
+    "tear_check": "The 802x602 Court triggered the edge ratio heuristic. A stable pair and a direct comparison to the 1920x1080 Court differed only around the pointer. The other scenes passed the heuristic. Unpaired animated views are recorded separately.",
+    "returns": "For the panned case, the camera check precedes the minimap click that restores the initial view for the movement test.",
+    "move_footer_sha256": [
+      "18bbba69523e0c57b4fcf10745ac55910de0992122dec23242de62d14f3d3da0",
+      "06bbd31e11dbb401bb420cd7bd637fe709a71822556b32567f808906e05db614"
+    ]
+  },
+  "verified_routes": {
+    "802x602": {
+      "run_digest": "f882d8b88e702c52e52deb53f1222c39406900ce8bbe0512493abc67593f3a34",
+      "captures": 23,
+      "stable_pairs": 23,
+      "tear_heuristic_flags": [
+        "18-court"
+      ],
+      "ordinary_map_checks": 15,
+      "minimap_checks": 7,
+      "building_entry_and_return": [
+        79,
+        63
+      ],
+      "outer_frame_top_left": [
+        47,
+        43
+      ],
+      "max_background_difference_pixels": 0,
+      "max_background_difference_box": null
+    },
+    "1024x768": {
+      "run_digest": "c50ab9a6b4bf168d32cdb83b8409cf209684b2b470dee1268c0e67224cbb30af",
+      "captures": 23,
+      "stable_pairs": 20,
+      "animated_or_unpaired": [
+        "15-castle",
+        "17-return-from-barracks",
+        "19-return-from-court"
+      ],
+      "ordinary_map_checks": 15,
+      "minimap_checks": 7,
+      "building_entry_and_return": [
+        77,
+        62
+      ],
+      "outer_frame_top_left": [
+        158,
+        126
+      ],
+      "max_background_difference_pixels": 0,
+      "max_background_difference_box": null
+    },
+    "1366x768": {
+      "run_digest": "80157d07602428b8fc31ce58cd51bfa0978a0cd474616ac91f7543cde7cea271",
+      "captures": 25,
+      "stable_pairs": 22,
+      "animated_or_unpaired": [
+        "15-castle",
+        "17-return-from-barracks",
+        "23-army"
+      ],
+      "ordinary_map_checks": 17,
+      "minimap_checks": 8,
+      "building_entry_and_return": [
+        67,
+        62
+      ],
+      "outer_frame_top_left": [
+        329,
+        126
+      ],
+      "max_background_difference_pixels": 858,
+      "max_background_difference_box": [
+        1228,
+        378,
+        1275,
+        424
+      ]
+    }
+  },
+  "earlier_runs": [
+    "A first snapshot wrapper displaced the native castle caller. The corrected gate accounts for its return address.",
+    "Panning the castle outside the 640x480 rectangle exposed an out-of-range building mask read. The new adapter rejects clicks beyond each edge.",
+    "At 1366x768 the first run returned to the panned position and moved the unit, then failed an extra camera assertion after the move. A second test was stopped by the free-space guard. Both excluded from passing totals."
+  ],
+  "limits": "Hidden software captures only. No manual or wrapper acceptance, full battle, small-world, System menu or stable promotion claim."
+}

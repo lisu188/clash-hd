@@ -106,6 +106,8 @@ BATTLE_RECIPES = {
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
+CASTLE_PRESETS = ("802x602", "1024x768", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
+CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_v1"
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 RESOLUTION_RE = re.compile(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}")
@@ -189,7 +191,13 @@ def latest_repair_stage(renderer: str) -> str:
     return multires_repair_stage(renderer).removesuffix("-validation") + "-minimap-bounds-validation"
 
 
+def castle_preset_stage() -> str:
+    return multires_stage("modalwidgets").removesuffix("-validation") + "-castle-canvas-haze-validation"
+
+
 def multires_revision(renderer: str, stage: str | None) -> str:
+    if renderer == "modalwidgets" and stage == castle_preset_stage():
+        return CASTLE_PRESET_REVISION
     if stage == latest_repair_stage(renderer):
         return MODAL_WIDGETS_REPAIR_REVISION if renderer == "modalwidgets" else MINIMAP_BOUNDS_REVISION
     if stage == multires_repair_stage(renderer):
@@ -230,6 +238,8 @@ def battle_resolution(renderer, stage):
 
 
 def is_multires_selection(renderer: str, resolution: str, stage: str | None = None) -> bool:
+    if renderer == "modalwidgets" and stage == castle_preset_stage():
+        return resolution in CASTLE_PRESETS
     return is_battle_selection(renderer, resolution, stage) or (renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
             and stage in (None, multires_stage(renderer), multires_repair_stage(renderer), latest_repair_stage(renderer)))
 

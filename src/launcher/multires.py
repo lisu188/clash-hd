@@ -34,6 +34,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_WINDOW_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
+    CASTLE_PRESETS, CASTLE_PRESET_REVISION, castle_preset_stage,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
 # Raw candidate JSON from a full GOG build of each 1080p revision.
@@ -249,6 +250,15 @@ def _builder(profile, stage=None):
         return SimpleNamespace(**{key: getattr(component, key) for key in
             ("__file__", "STAGE", "REVISION", "BASE_SHA256", "build_candidate", "source_hashes")},
             RESOLUTIONS=resolutions,
+            _write_bundle=importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle)
+    if profile == "modalwidgets" and stage == castle_preset_stage():
+        component = importlib.import_module("src.patcher.framed_custom")
+        if component.PRESET_REVISION != CASTLE_PRESET_REVISION or tuple(component.PRESETS) != CASTLE_PRESETS:
+            raise core.LauncherError("Unexpected castle canvas preset or revision.")
+        return SimpleNamespace(
+            __file__=component.__file__, STAGE=stage, REVISION=component.PRESET_REVISION,
+            RESOLUTIONS=component.PRESETS, BASE_SHA256=component.pe.ORIGINAL_SHA256,
+            build_candidate=component.build_preset, source_hashes=component.extra_sources,
             _write_bundle=importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle)
     latest = stage == latest_repair_stage(profile)
     if latest and profile == "modalwidgets":

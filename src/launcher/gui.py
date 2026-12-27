@@ -26,7 +26,7 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
-from src.display_plan import is_battle_selection
+from src.display_plan import castle_preset_stage, is_battle_selection
 
 
 STATUS_BADGES = {
@@ -679,15 +679,18 @@ class LauncherApp:
             features = ["Classic adventure map", "Centered main menu", "Right-aligned minimap"]
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
-        if renderer in ("completehd", "modalwidgets"):
+        castle = plan.stage in (framed.CUSTOM_STAGE, castle_preset_stage())
+        if renderer in ("completehd", "modalwidgets") or castle:
             features.extend(["Army portraits and unit controls", "Centered menu and castle screens"])
         if battle:
             features.append("Expanded tactical battles")
             if renderer == "completehd":
                 features.append("Centered battle controls")
+        elif castle:
+            features.append("Shaded map behind the castle")
         elif renderer in ("completehd", "modalwidgets"):
             features.append("Centered battle screen")
-        if renderer == "modalwidgets":
+        if renderer == "modalwidgets" or castle:
             features.append("Barracks and dialog adjustments")
 
         self.component_list.configure(text="\n".join("•   " + feature for feature in features))
