@@ -6,8 +6,6 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -15,18 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "border_frame_restore_check.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import border_frame_restore_check  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_json(path: Path, payload: dict) -> None:
@@ -257,6 +246,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good-output" / "border-check.json"
     out_md = fixture / "good-output" / "border-check.md"
     good_run = run_script(
+        SCRIPT,
         "--evidence-json",
         str(good_args.evidence_json),
         "--realruntime-json",
@@ -277,6 +267,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-output" / "border-check.json"
     bad_md = fixture / "bad-output" / "border-check.md"
     bad_run = run_script(
+        SCRIPT,
         "--evidence-json",
         str(fixture / "bad" / "missing.json"),
         "--realruntime-json",
@@ -295,10 +286,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "border-frame-restore-check-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_committed_shape_passes(fixture / "good")
         test_missing_evidence_file_fails(fixture / "missing-file")
         test_missing_band_fails(fixture / "missing-band")
@@ -309,8 +297,6 @@ def run_tests() -> None:
         test_missing_real_runtime_reference_fails(fixture / "missing-real-runtime")
         test_missing_source_frame_fails(fixture / "missing-frame")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

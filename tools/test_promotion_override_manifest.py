@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,22 +11,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "promotion_override_manifest.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import promotion_override_manifest  # noqa: E402
 
 
 STAGE = "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-rightbottomcompose"
 SHA = "c" * 64
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_manifest(path: Path, **updates) -> Path:
@@ -125,6 +114,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "out" / "override.json"
     out_md = fixture / "out" / "override.md"
     result = run_script(
+        SCRIPT,
         "--manifest",
         str(bad_manifest),
         "--target-scope",
@@ -141,18 +131,13 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "promotion-override-manifest-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_absent_manifest_is_safe_inactive()
         test_valid_manifest_passes(fixture / "valid")
         test_missing_approval_bad_sha_and_process_failures(fixture / "bad-fields")
         test_missing_approval_and_no_stale_processes_fail(fixture / "missing-fields")
         test_scope_stage_and_sha_mismatch_fail(fixture / "mismatch")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

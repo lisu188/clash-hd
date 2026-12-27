@@ -4,9 +4,7 @@
 from __future__ import annotations
 
 import json
-import shutil
 import struct
-import subprocess
 import sys
 import zlib
 from pathlib import Path
@@ -15,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "first_mission_visual_audit.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import first_mission_visual_audit  # noqa: E402
 
@@ -97,16 +96,6 @@ def frame(path: Path, item_id: str = "primary", primary: bool = True) -> dict:
         "path": str(path),
         "primary": primary,
     }
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def test_clean_frame_passes(fixture: Path) -> None:
@@ -203,6 +192,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
     out_json = fixture / "out" / "audit.json"
     out_md = fixture / "out" / "audit.md"
     run = run_script(
+        SCRIPT,
         "--frame",
         f"primary:true:test clean frame:{png}",
         "--write-json",
@@ -220,10 +210,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "first-mission-visual-audit-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_clean_frame_passes(fixture / "clean")
         test_horizontal_stripes_fail(fixture / "striped")
         test_black_patch_regions_fail_playability(fixture / "black-patch")
@@ -232,8 +219,6 @@ def run_tests() -> None:
         test_legacy_middle_action_bar_fails_bottom_gate(fixture / "legacy-middle")
         test_diagnostic_black_frame_is_reported(fixture / "diagnostic")
         test_cli_writes_outputs(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

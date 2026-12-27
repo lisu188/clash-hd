@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import patch
@@ -15,18 +13,9 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "manual_directinput_checklist.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import manual_directinput_checklist  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def args_for(**overrides: object) -> argparse.Namespace:
@@ -420,6 +409,7 @@ def test_cli_writes_outputs_and_fails_promotion_ready(fixture: Path) -> None:
     out_json = fixture / "manual-checklist.json"
     out_md = fixture / "manual-checklist.md"
     good = run_script(
+        SCRIPT,
         "--write-json",
         str(out_json),
         "--write-markdown",
@@ -431,6 +421,7 @@ def test_cli_writes_outputs_and_fails_promotion_ready(fixture: Path) -> None:
     assert "- Overall: PASS" in out_md.read_text(encoding="utf-8")
 
     blocked = run_script(
+        SCRIPT,
         "--write-json",
         str(fixture / "blocked.json"),
         "--write-markdown",
@@ -443,6 +434,7 @@ def test_cli_writes_outputs_and_fails_promotion_ready(fixture: Path) -> None:
     bad_proof = fixture / "bad-proof.json"
     bad_proof.write_text('{"manual_input": "placeholder"}\n', encoding="utf-8")
     invalid = run_script(
+        SCRIPT,
         "--manual-proof",
         str(bad_proof),
         "--write-json",
@@ -457,10 +449,7 @@ def test_cli_writes_outputs_and_fails_promotion_ready(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "manual-directinput-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_default_checklist_passes_but_blocks_promotion()
         test_checklist_records_no_popup_operator_preference()
         test_missing_required_item_fails_closed()
@@ -483,8 +472,6 @@ def run_tests() -> None:
         test_guest_manifest_cannot_skip_host_field(fixture)
         test_explicit_cdb_only_override_marks_promotion_ready()
         test_cli_writes_outputs_and_fails_promotion_ready(fixture)
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

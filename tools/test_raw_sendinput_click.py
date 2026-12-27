@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,18 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "raw_sendinput_click.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import raw_sendinput_click  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def test_parse_points() -> None:
@@ -52,6 +41,7 @@ def test_cli_dry_run_writes_json(fixture: Path) -> None:
     fixture.mkdir(parents=True, exist_ok=True)
     out_json = fixture / "raw-click.json"
     run = run_script(
+        SCRIPT,
         "--screen-points",
         "668,520;588,440",
         "--click-hold-ms",
@@ -70,15 +60,10 @@ def test_cli_dry_run_writes_json(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "raw-sendinput-click-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True, exist_ok=True)
-    try:
+    with fixture_directory() as fixture:
         test_parse_points()
         test_build_dry_run_shape()
         test_cli_dry_run_writes_json(fixture)
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

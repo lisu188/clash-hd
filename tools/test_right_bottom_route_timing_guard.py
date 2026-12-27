@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,22 +12,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "right_bottom_route_timing_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import right_bottom_route_timing_guard  # noqa: E402
 import test_right_bottom_grid_hit_summary  # noqa: E402
 
 
 SHA = "fixture-sha"
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def route_log(*, fullstart: bool = False) -> str:
@@ -160,6 +149,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good-output" / "guard.json"
     out_md = fixture / "good-output" / "guard.md"
     good_run = run_script(
+        SCRIPT,
         "--patch-run",
         str(good_args.patch_run),
         "--fullstart-run",
@@ -183,6 +173,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-output" / "guard.json"
     bad_md = fixture / "bad-output" / "guard.md"
     bad_run = run_script(
+        SCRIPT,
         "--patch-run",
         str(bad_args.patch_run),
         "--fullstart-run",
@@ -201,18 +192,13 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "right-bottom-route-timing-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_fixture(fixture / "good")
         test_missing_route_marker_fails(fixture / "missing-marker")
         test_marker_order_regression_fails(fixture / "order")
         test_summary_safety_regressions_fail(fixture / "summary")
         test_grid_regressions_fail(fixture / "grid")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

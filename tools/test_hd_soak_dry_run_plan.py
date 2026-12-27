@@ -19,6 +19,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "hd_soak_dry_run_plan.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import run_script  # noqa: E402
 
 import hd_soak_dry_run_plan as dry_run_plan  # noqa: E402
 import test_hd_soak_intro_skip_rerun_readiness as intro_fixtures  # noqa: E402
@@ -36,16 +37,6 @@ def write_json(path: Path, data: dict[str, Any]) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="ascii")
     return path
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def step_paths() -> dict[str, str]:
@@ -390,6 +381,7 @@ def test_cli_writes_outputs() -> None:
         out_json = fixture / "out.json"
         out_md = fixture / "out.md"
         result = run_script(
+            SCRIPT,
             "--step-status-json",
             str(status_path),
             "--read-plan-json",

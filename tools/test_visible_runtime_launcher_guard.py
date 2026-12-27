@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,18 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "visible_runtime_launcher_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import visible_runtime_launcher_guard  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def good_launcher() -> str:
@@ -227,6 +216,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad.write_text(good_launcher().replace("[switch]$AllowVisibleRuntime", "[switch]$Visible"), encoding="utf-8")
 
     good_run = run_script(
+        SCRIPT,
         "--script",
         str(good),
         "--write-json",
@@ -240,6 +230,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     assert "- Overall: PASS" in out_md.read_text(encoding="utf-8")
 
     bad_run = run_script(
+        SCRIPT,
         "--script",
         str(bad),
         "--write-json",
@@ -260,10 +251,7 @@ def test_default_inventory_includes_soak_harness() -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "visible-runtime-launcher-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_guard_passes_for_gated_launchers(fixture / "passes")
         test_guard_passes_for_gated_foreground_helpers(fixture / "passes-helper")
         test_guard_passes_for_gated_screen_capture_helpers(fixture / "passes-capture-helper")
@@ -275,8 +263,6 @@ def run_tests() -> None:
         test_inventory_allows_documented_exempt_risky_scripts(fixture / "inventory-exempt")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
         test_default_inventory_includes_soak_harness()
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

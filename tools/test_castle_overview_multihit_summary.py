@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "castle_overview_multihit_summary.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import castle_overview_multihit_summary  # noqa: E402
 
@@ -22,16 +21,6 @@ TARGETS = (
     (1, 0xFE, 0x63, 0x00433C20),
     (2, 0xFF, 0x87, 0x0042B0A0),
 )
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_log(path: Path, text: str) -> Path:
@@ -88,6 +77,7 @@ def test_cli_required_flags_pass_and_write_outputs(fixture: Path) -> None:
     out_json = fixture / "summary.json"
     out_md = fixture / "summary.md"
     run = run_script(
+        SCRIPT,
         str(log),
         "--require-ready",
         "--require-800x600",
@@ -124,24 +114,19 @@ def test_cli_required_flags_fail_closed(fixture: Path) -> None:
     ]
     for name, text, flag in cases:
         log = write_log(fixture / f"{name}.log", text)
-        run = run_script(str(log), flag)
+        run = run_script(SCRIPT, str(log), flag)
         assert run.returncode == 2, f"{name}: {run.stdout}{run.stderr}"
 
     av_log = write_log(fixture / "av.log", good_log_text() + "\nAccess violation - code c0000005")
-    av_run = run_script(str(av_log))
+    av_run = run_script(SCRIPT, str(av_log))
     assert av_run.returncode == 2, av_run.stdout + av_run.stderr
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "castle-overview-multihit-summary-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_log_summary(fixture / "parse")
         test_cli_required_flags_pass_and_write_outputs(fixture / "cli-pass")
         test_cli_required_flags_fail_closed(fixture / "cli-fail")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

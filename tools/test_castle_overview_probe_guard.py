@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -14,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "castle_overview_probe_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import run_script  # noqa: E402
 
 import castle_overview_probe_guard  # noqa: E402
 
@@ -33,16 +33,6 @@ SURFDUMP_READY redraw_seq=995 surface=0a06fd90 size=(800,600) base=0a130030 byte
 SURFDUMP_HOST_READY
 CASTLEOV_HITBOX_CALLBACK_SUPPRESSED command=134 callback=0044fe70 reason=probe_gate_complete
 """
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def good_probe_text() -> str:
@@ -220,6 +210,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good-output" / "guard.json"
     out_md = fixture / "good-output" / "guard.md"
     good_run = run_script(
+        SCRIPT,
         "--probe-script",
         str(good_args.probe_script),
         "--summary-parser",
@@ -247,6 +238,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-output" / "guard.json"
     bad_md = fixture / "bad-output" / "guard.md"
     bad_run = run_script(
+        SCRIPT,
         "--probe-script",
         str(bad_args.probe_script),
         "--summary-parser",

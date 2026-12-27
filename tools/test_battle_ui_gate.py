@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,19 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "battle_ui_gate.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import battle_ui_gate  # noqa: E402
 import test_battle_ui_summary  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_patch_stage(path: Path, **overrides) -> Path:
@@ -124,6 +113,7 @@ def test_cli_writes_outputs_and_requires_pass(fixture: Path) -> None:
     out_json = fixture / "battle-gate.json"
     out_md = fixture / "battle-gate.md"
     passing = run_script(
+        SCRIPT,
         str(capture),
         "--patch-stage-json",
         str(patch_stage),
@@ -140,20 +130,15 @@ def test_cli_writes_outputs_and_requires_pass(fixture: Path) -> None:
     assert json.loads(out_json.read_text(encoding="utf-8"))["passed"] is True
     assert "- Overall: PASS" in out_md.read_text(encoding="utf-8")
 
-    failing = run_script(str(fixture / "missing"), "--require-pass")
+    failing = run_script(SCRIPT, str(fixture / "missing"), "--require-pass")
     assert failing.returncode == 2, failing.stdout + failing.stderr
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "battle-ui-gate-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_gate_passes(fixture / "pass")
         test_gate_fails_closed_for_missing_evidence(fixture / "fail")
         test_cli_writes_outputs_and_requires_pass(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

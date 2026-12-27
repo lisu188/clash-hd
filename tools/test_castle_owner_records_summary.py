@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,21 +11,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "castle_owner_records_summary.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import castle_owner_records_summary  # noqa: E402
 
 
 RECORD_SIZE = castle_owner_records_summary.RECORD_SIZE
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def make_record(
@@ -96,6 +85,7 @@ def test_cli_required_flags_pass_and_write_outputs(fixture: Path) -> None:
     out_json = fixture / "summary.json"
     out_md = fixture / "summary.md"
     run = run_script(
+        SCRIPT,
         str(raw),
         "--count",
         "3",
@@ -120,17 +110,17 @@ def test_cli_required_flags_fail_closed_and_size_errors(fixture: Path) -> None:
         fixture / "no-active.raw",
         [make_record(x=1, y=2, owner=0, byte_4=0xFF, byte_1bc=1), bytes(RECORD_SIZE)],
     )
-    no_active_run = run_script(str(no_active), "--count", "2", "--require-active")
+    no_active_run = run_script(SCRIPT, str(no_active), "--count", "2", "--require-active")
     assert no_active_run.returncode == 2, no_active_run.stdout + no_active_run.stderr
 
-    no_interesting_run = run_script(str(no_active), "--count", "2", "--require-interesting")
+    no_interesting_run = run_script(SCRIPT, str(no_active), "--count", "2", "--require-interesting")
     assert no_interesting_run.returncode == 2, no_interesting_run.stdout + no_interesting_run.stderr
 
     interesting = write_records(
         fixture / "interesting.raw",
         [make_record(x=3, y=4, owner=1, byte_4=1, flags_1a4=0x1F)],
     )
-    forbid_run = run_script(str(interesting), "--count", "1", "--forbid-interesting")
+    forbid_run = run_script(SCRIPT, str(interesting), "--count", "1", "--forbid-interesting")
     assert forbid_run.returncode == 2, forbid_run.stdout + forbid_run.stderr
 
     short_raw = fixture / "short.raw"
@@ -144,15 +134,10 @@ def test_cli_required_flags_fail_closed_and_size_errors(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "castle-owner-records-summary-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_summarize_classifies_active_retired_and_interesting(fixture / "parse")
         test_cli_required_flags_pass_and_write_outputs(fixture / "cli-pass")
         test_cli_required_flags_fail_closed_and_size_errors(fixture / "cli-fail")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "launcher_policy_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import launcher_policy_guard  # noqa: E402
 
@@ -57,16 +56,6 @@ def make_good_fixture(root: Path) -> argparse.Namespace:
         scripts_dir=root / "scripts/launcher",
         refresh_script=root / "tools/current_evidence_refresh.py",
         doc=root / "docs/hd/LAUNCHER.md",
-    )
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
     )
 
 
@@ -138,6 +127,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "guard.json"
     out_md = fixture / "guard.md"
     completed = run_script(
+        SCRIPT,
         "--launcher-dir", str(args.launcher_dir),
         "--scripts-dir", str(args.scripts_dir),
         "--refresh-script", str(args.refresh_script),
@@ -154,6 +144,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_args = make_good_fixture(fixture / "bad")
     write(fixture / "bad" / "docs/hd/LAUNCHER.md", "# nope\n")
     completed = run_script(
+        SCRIPT,
         "--launcher-dir", str(bad_args.launcher_dir),
         "--scripts-dir", str(bad_args.scripts_dir),
         "--refresh-script", str(bad_args.refresh_script),
@@ -167,10 +158,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "launcher-policy-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_fixture(fixture / "good")
         test_missing_confirmed_gate_fails(fixture / "gate")
         test_missing_write_refusal_fails(fixture / "refusal")
@@ -179,8 +167,6 @@ def run_tests() -> None:
         test_risky_ps1_fails(fixture / "ps1")
         test_missing_doc_phrase_fails(fixture / "doc")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

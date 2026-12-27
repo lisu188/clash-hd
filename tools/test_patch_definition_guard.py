@@ -5,8 +5,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,6 +13,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "patch_definition_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import patch_definition_guard  # noqa: E402
 
@@ -114,16 +113,6 @@ class FakeModule:
             "battle-ui-centered-input",
         ),
     }
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def clone_module(**updates):
@@ -278,17 +267,14 @@ def test_parameterized_combined_requires_complete_frame_and_group_recipes() -> N
 def test_cli_writes_current_outputs(fixture: Path) -> None:
     out_json = fixture / "guard.json"
     out_md = fixture / "guard.md"
-    result = run_script("--write-json", str(out_json), "--write-markdown", str(out_md), "--require-pass")
+    result = run_script(SCRIPT, "--write-json", str(out_json), "--write-markdown", str(out_md), "--require-pass")
     assert result.returncode == 0, result.stdout + result.stderr
     assert json.loads(out_json.read_text(encoding="utf-8"))["passed"] is True
     assert "Patch Definition Guard" in out_md.read_text(encoding="utf-8")
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "patch-definition-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_fixture_passes()
         test_default_drift_fails()
         test_validation_leakage_fails()
@@ -300,8 +286,6 @@ def run_tests() -> None:
         test_combined_only_overlap_and_resolution_leak_fail()
         test_parameterized_combined_requires_complete_frame_and_group_recipes()
         test_cli_writes_current_outputs(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

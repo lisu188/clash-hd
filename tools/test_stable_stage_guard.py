@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "stable_stage_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import stable_stage_guard  # noqa: E402
 
@@ -41,16 +40,6 @@ CASTLE_MATRIX_CHECKS = {
         ],
     },
 }
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_json(path: Path, payload: dict) -> None:
@@ -322,6 +311,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good-output" / "stable.json"
     out_md = fixture / "good-output" / "stable.md"
     good_run = run_script(
+        SCRIPT,
         "--current-stable-stage",
         str(good_args.current_stable_stage),
         "--right-bottom-decision",
@@ -346,6 +336,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-output" / "stable.json"
     bad_md = fixture / "bad-output" / "stable.md"
     bad_run = run_script(
+        SCRIPT,
         "--current-stable-stage",
         str(bad_args.current_stable_stage),
         "--right-bottom-decision",
@@ -368,10 +359,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "stable-stage-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_fixture(fixture / "good")
         test_patcher_default_drift_fails(fixture / "default-drift")
         test_validation_group_leak_fails(fixture / "validation-leak")
@@ -384,8 +372,6 @@ def run_tests() -> None:
         test_castle_promotion_decision_missing_proof_fails(fixture / "missing-castle-proof")
         test_castle_evidence_matrix_missing_proof_fails(fixture / "missing-castle-matrix-proof")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

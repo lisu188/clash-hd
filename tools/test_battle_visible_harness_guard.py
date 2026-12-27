@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,18 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "battle_visible_harness_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import battle_visible_harness_guard  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def good_harness() -> str:
@@ -107,6 +96,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_md = fixture / "guard.md"
     script.write_text(good_harness(), encoding="utf-8")
     run = run_script(
+        SCRIPT,
         "--script",
         str(script),
         "--write-json",
@@ -122,6 +112,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad = fixture / "bad.ps1"
     bad.write_text(good_harness().replace("[switch]$AllowVisibleRuntime", "[switch]$Visible"), encoding="utf-8")
     bad_run = run_script(
+        SCRIPT,
         "--script",
         str(bad),
         "--write-json",
@@ -134,17 +125,12 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "battle-visible-harness-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True, exist_ok=True)
-    try:
+    with fixture_directory() as fixture:
         test_guard_accepts_good_harness(fixture / "good")
         test_guard_rejects_missing_fatal_pattern(fixture / "missing-fatal")
         test_guard_rejects_missing_post_g_gate(fixture / "missing-gate")
         test_guard_rejects_missing_incremental_scan(fixture / "missing-incremental")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

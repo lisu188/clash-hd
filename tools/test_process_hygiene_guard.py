@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from contextlib import contextmanager
 from pathlib import Path
@@ -16,6 +14,7 @@ from typing import Callable, Iterator
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "process_hygiene_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import process_hygiene_guard  # noqa: E402
 
@@ -31,16 +30,6 @@ def patched_snapshot(fn: SnapshotFn) -> Iterator[None]:
         yield
     finally:
         process_hygiene_guard.process_snapshot_rows = original
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def row(name: str, pid: int = 100, parent: int = 1) -> dict[str, str]:
@@ -97,6 +86,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "process-hygiene.json"
     out_md = fixture / "process-hygiene.md"
     good = run_script(
+        SCRIPT,
         "--write-json",
         str(out_json),
         "--write-markdown",
@@ -111,6 +101,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-process-hygiene.json"
     bad_md = fixture / "bad-process-hygiene.md"
     bad = run_script(
+        SCRIPT,
         "--exact-name",
         python_image,
         "--write-json",
@@ -125,17 +116,12 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "process-hygiene-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_guard_passes_without_target_processes()
         test_guard_rejects_exact_and_prefix_targets()
         test_guard_rejects_snapshot_failure()
         test_target_matching_is_case_insensitive()
         test_cli_writes_outputs_and_fails_closed(fixture)
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

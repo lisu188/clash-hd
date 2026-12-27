@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from copy import deepcopy
 from pathlib import Path
@@ -15,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "right_bottom_compose_evidence_matrix.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import right_bottom_compose_evidence_matrix  # noqa: E402
 
@@ -23,16 +22,6 @@ STABLE_STAGE = right_bottom_compose_evidence_matrix.DEFAULT_STABLE_STAGE
 VALIDATION_STAGE = right_bottom_compose_evidence_matrix.DEFAULT_VALIDATION_STAGE
 REQUIRED_CHECKS = right_bottom_compose_evidence_matrix.REQUIRED_CHECKS
 SHA = "fixture-sha"
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def args_for() -> argparse.Namespace:
@@ -375,6 +364,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good-output" / "matrix.json"
     out_md = fixture / "good-output" / "matrix.md"
     good_run = run_script(
+        SCRIPT,
         "--refresh-json",
         str(good_refresh),
         "--write-json",
@@ -393,6 +383,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-output" / "matrix.json"
     bad_md = fixture / "bad-output" / "matrix.md"
     bad_run = run_script(
+        SCRIPT,
         "--refresh-json",
         str(bad_refresh),
         "--write-json",
@@ -407,10 +398,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "right-bottom-compose-matrix-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_matrix_passes_with_all_required_checks(fixture / "pass")
         test_missing_or_failed_required_checks_fail(fixture / "required")
         test_matrix_rejects_route_and_safety_regressions(fixture / "regressions")
@@ -419,8 +407,6 @@ def run_tests() -> None:
         test_matrix_fixture_path_fails_closed(fixture / "fixture-fail-closed")
         test_matrix_rejects_candidate_sha_disagreement(fixture / "sha")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "right_bottom_compose_promotion_decision.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import right_bottom_compose_promotion_decision  # noqa: E402
 import manual_directinput_checklist  # noqa: E402
@@ -89,16 +88,6 @@ def write_valid_override_manifest(path: Path) -> Path:
         encoding="utf-8",
     )
     return path
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def check_payload(name: str, *, passed: bool = True) -> dict:
@@ -392,6 +381,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good-output" / "decision.json"
     out_md = fixture / "good-output" / "decision.md"
     good_run = run_script(
+        SCRIPT,
         "--refresh-json",
         str(good_refresh),
         "--write-json",
@@ -411,6 +401,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-output" / "decision.json"
     bad_md = fixture / "bad-output" / "decision.md"
     bad_run = run_script(
+        SCRIPT,
         "--refresh-json",
         str(bad_refresh),
         "--write-json",
@@ -426,6 +417,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     placeholder_proof = fixture / "placeholder-proof.md"
     placeholder_proof.write_text("# not a manifest\n", encoding="utf-8")
     invalid_proof_run = run_script(
+        SCRIPT,
         "--refresh-json",
         str(good_refresh),
         "--manual-input-proof",
@@ -439,6 +431,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     assert invalid_proof_run.returncode == 2, invalid_proof_run.stdout + invalid_proof_run.stderr
 
     bare_override_run = run_script(
+        SCRIPT,
         "--refresh-json",
         str(good_refresh),
         "--allow-cdb-only-promotion",
@@ -455,6 +448,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
     manifest = write_valid_override_manifest(fixture / "override.json")
     manifest_run = run_script(
+        SCRIPT,
         "--refresh-json",
         str(good_refresh),
         "--promotion-override-manifest",
@@ -472,10 +466,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "right-bottom-compose-promotion-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_deferred_by_default(fixture / "defer")
         test_natural_owner_action_rows_are_required(fixture / "natural-owner")
         test_fixture_natural_draw_acceptance_still_defers(fixture / "fixture-accepted")
@@ -487,8 +478,6 @@ def run_tests() -> None:
         test_bare_cdb_only_override_is_blocked(fixture / "override")
         test_manifest_backed_override_allows_promotion(fixture / "manifest")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

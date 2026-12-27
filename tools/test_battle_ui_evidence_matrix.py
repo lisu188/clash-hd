@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from copy import deepcopy
 from pathlib import Path
@@ -15,22 +13,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "battle_ui_evidence_matrix.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import battle_ui_evidence_matrix  # noqa: E402
 
 
 SHA = battle_ui_evidence_matrix.EXPECTED_BATTLE_SHA256
 INPUT_SHA = battle_ui_evidence_matrix.EXPECTED_INPUT_SHA256
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def summary(**overrides) -> dict:
@@ -437,6 +426,7 @@ def test_cli_writes_outputs_and_requires_pass(fixture: Path) -> None:
     out_json = fixture / "matrix.json"
     out_md = fixture / "matrix.md"
     run = run_script(
+        SCRIPT,
         "--force-entry-json",
         str(args.force_entry_json),
         "--command-hit-json",
@@ -487,6 +477,7 @@ def test_cli_writes_outputs_and_requires_pass(fixture: Path) -> None:
     assert "- Focused completion: `99.91%`" in written_markdown
 
     failing = run_script(
+        SCRIPT,
         "--force-entry-json",
         str(fixture / "missing.json"),
         "--write-json",
@@ -499,10 +490,7 @@ def test_cli_writes_outputs_and_requires_pass(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "battle-ui-evidence-matrix-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_matrix_passes_with_current_evidence_shape(fixture / "pass")
         test_matrix_fails_closed_for_each_summary(fixture / "summaries")
         test_matrix_rejects_feature_regressions(fixture / "features")
@@ -514,8 +502,6 @@ def run_tests() -> None:
         test_matrix_rejects_visible_input_overclaim_without_real_click(fixture / "visible-overclaim")
         test_matrix_rejects_visible_input_real_click_count_mismatch(fixture / "visible-click-mismatch")
         test_cli_writes_outputs_and_requires_pass(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:
