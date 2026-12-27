@@ -105,10 +105,17 @@
       "3266x1078"
     ],
     "metadata": "The builder source hashes changed. The 50 by 50 runs and the 4K replay predate the lookup repair. The 1366x768 replay uses the repaired builder.",
-    "sizes_checked": [
+    "ordered_sizes": [
       "802x602", "1024x768", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160",
-      "1918x1078", "900x1182", "3840x600", "3266x1078"
-    ]
+      "1918x1078", "900x1182", "3840x600", "3266x1078", "800x2160", "802x604", "3838x2158",
+      "1920x1082", "832x608", "1922x1078", "3012x1548", "1094x1954", "2184x888", "3274x1358",
+      "1356x1764", "2446x698", "3536x1168", "1618x1574", "2708x2044", "3798x978", "1880x1384",
+      "2970x1854", "1052x788", "2142x1194", "3232x1664", "1314x2134", "2404x1004", "3494x1474",
+      "1576x1944", "2666x814", "3756x1284", "1838x1754", "2928x624", "1010x1094", "2100x1564",
+      "3190x1970", "1272x904", "2362x1374", "3452x1780", "1534x714", "1370x770", "2050x1082"
+    ],
+    "ordered_pairs_sha256": "1ed077e05a1cb7d0c3559699514ec01efc964ed2d24d0b688790b5b526c7cf33",
+    "encoding": "SHA-256 of compact JSON with one [size, candidate SHA-256] pair per size, in order. Seven presets and 42 custom sizes cover all even partial tile offsets on both axes. Both corners of every cell agree with the world projection on four world sizes per layout."
   },
   "interrupted_replay": {
     "run_digest": "4b4baea2afa3361e28cc707bfcc272e1315b857cb1820e250e23028f82c1afaa",
