@@ -96,6 +96,12 @@ movement bar follows the bottom frame. The patcher checks the original
 unit records and menu hints again after moving six castle controls out of
 those tables.
 
+When a map is smaller than the available space, the game centers it on
+each axis that fits. The last visible terrain colors fade into the empty
+margin over up to 32 pixels. The fade is decorative. It cannot reveal
+hidden tiles, and clicking it cannot select a unit or order a move. The
+minimap and the six command buttons stay in their usual corners.
+
 Hold the **right mouse button** over an army on the map. A row of units
 appears beside the pointer. The preview moves left or up near an edge so
 you can see the whole group. Release the button to close it. Left-click

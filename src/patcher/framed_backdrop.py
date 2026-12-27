@@ -6,7 +6,7 @@ import struct
 from types import SimpleNamespace
 
 from . import complete_center_backdrop as bg, complete_center_trim as trim
-from . import framed_custom as maps, framed_map_commands as commands
+from . import framed_custom as maps, framed_map_commands as commands, framed_map_edges as edges
 from . import framed_system_menu as menus, pe_extension as pe
 
 SOURCE = "src/patcher/framed_backdrop.py"
@@ -18,7 +18,8 @@ PINS = (
 
 
 def sources():
-    result = {**menus.sources(), **commands.sources(), SOURCE: pe._sha(Path(__file__).read_bytes())}
+    result = {**menus.sources(), **commands.sources(), SOURCE: pe._sha(Path(__file__).read_bytes()),
+              edges.SOURCE: pe._sha(Path(edges.__file__).read_bytes())}
     for module, digest in PINS:
         path = Path(module.__file__)
         pe._identity(path.read_bytes(), digest, path.name)
@@ -196,7 +197,7 @@ def emit(g, code_va, entries):
     return code, {name: a.address(name) for name in ("enter", "margin", "fade", "leave", "show_menu", "resume_map")}, clear
 
 
-def install(parent, layout, owner, army, expected):
+def install(parent, layout, owner, army, expected, *, bounded):
     """Append relative code and one RW zero-fill section. Keep all HIGHLOWs intact."""
     pe._identity(parent, expected, "verified castle controls")
     view = pe.inspect_pe(parent)
@@ -227,6 +228,9 @@ def install(parent, layout, owner, army, expected):
     selected = commands.portrait_entry(parent, army)
     adapters, calls, controls = commands.emit(start + len(code), layout, g.build_menu, painter, selected)
     code += adapters
+    extra, projections, limits = edges.emit(start + len(code), parent, layout, owner["base_candidate"]["entry_vas"],
+                                           army["army_entry_vas"], bounded)
+    code += extra
     pe._require(len(code) <= CODE_RESERVE, "map command code exceeds reserved space")
     first, end = entries["mirror"], entries["try_leave"]
     pe._require(0 < end - first < 4096, "unexpected physical mirror extent")
@@ -248,7 +252,7 @@ def install(parent, layout, owner, army, expected):
         why = "castle backdrop " + name
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
                                   why, (pe.CodeRelocation(1, "rel32", target, why),)))
-    for va, old, target, why in calls:
+    for va, old, target, why in (*calls, *projections):
         opcode = 0xE9 if va == commands.group.PORTRAITS else 0xE8
         new = maps._branch(opcode, va, target) + b"\x90" * (len(old) - 5)
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
@@ -256,7 +260,7 @@ def install(parent, layout, owner, army, expected):
     table, fields = pe._old_relocations(parent, view)
     edits, added, _, removed = pe._prepare_hooks(parent, view, hooks, (), fields, start, len(code))
     pe._require(not added and not removed, "unexpected backdrop relocations")
-    for va, old, new, why in controls:
+    for va, old, new, why in (*controls, *limits):
         rva = va - base
         off = view.file_offset(rva, len(old))
         pe._require(len(old) == len(new) and old != new and parent[off:off+len(old)] == old,
@@ -281,7 +285,7 @@ def install(parent, layout, owner, army, expected):
             (slot, header, "reserve two writable, non-executable surfaces for the active size")):
         edits.append(pe.ByteEdit(off, off, base + off, parent[off:off+len(value)], value, why))
     edits.append(pe.ByteEdit(len(parent), last.rva + last.raw_size, start - gap, b"", tail,
-                             "append relative room, menu and map command code"))
+                             "append relative room, menu, map command and edge code"))
     result = bytearray(parent)
     for edit in edits:
         stop = edit.offset + len(edit.old)
@@ -300,6 +304,7 @@ def install(parent, layout, owner, army, expected):
                               menu_backdrop="shaded-map", menu_frame=False,
                               hook_count=len(hooks), entries=labels,
                               command_hooks=len(calls), command_controls=len(controls),
+                              edge_hooks=len(projections), edge_controls=len(limits), fade_pixels=edges.FADE,
                               build_menu_va=g.build_menu, command_painter_va=painter,
                               temporary_portraits_va=commands.group.PORTRAITS,
                               map_owner="castle", original_map_on_leave=True)

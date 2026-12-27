@@ -107,7 +107,7 @@ BATTLE_RECIPES = {
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 CASTLE_PRESETS = ("802x602", "1024x768", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
-CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_v5"
+CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_v6"
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 RESOLUTION_RE = re.compile(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}")
@@ -192,7 +192,7 @@ def latest_repair_stage(renderer: str) -> str:
 
 
 def castle_preset_stage() -> str:
-    return multires_stage("modalwidgets").removesuffix("-validation") + "-castle-canvas-haze-system-commands-groups-entry-validation"
+    return multires_stage("modalwidgets").removesuffix("-validation") + "-castle-canvas-haze-system-commands-groups-entry-edges-validation"
 
 
 def multires_revision(renderer: str, stage: str | None) -> str:
@@ -277,7 +277,8 @@ class DisplayPlan:
         return json.loads(json.dumps({"schema": PLAN_SCHEMA, **state,
             "recipe_eligible": True, "candidate_built": False,
             "game_runtime_executed": False, "manual_input_proof": False, "promotion_ready": False,
-            "map_policy": ("bounded world cells and empty exterior" if self.bounded_world_renderer else
+            "map_policy": ("centered small maps with noninteractive faded margins" if self.centers_small_maps else
+                           "bounded world cells and empty exterior" if self.bounded_world_renderer else
                            "native full loop requires world >= full_tiles; smaller worlds remain blocked"),
             "coverage_policy": ("clipped ceiling cells; native Classic UI" if self.renderer == "classic" and self.bounded_world_renderer
                 else "clipped ceiling cells" if self.renderer != "classic" else "native full-tile grid; legacy strips unchanged")}))
@@ -289,6 +290,11 @@ class DisplayPlan:
             state.pop("bounded_world_renderer")
         return _digest({"schema": PLAN_SCHEMA, "display": state,
                         "original_sha256": _sha(original_sha256), "source_sha256": _source_hashes(sources)})
+
+    @property
+    def centers_small_maps(self) -> bool:
+        return self.bounded_world_renderer and (self.recipe_revision == CASTLE_PRESET_REVISION
+            or self.renderer == "framed" and is_custom_size(self.resolution))
 
     def world_view(self, map_width: int, map_height: int, scroll_x: int = 0, scroll_y: int = 0) -> WorldPlan:
         _require(self.map_geometry_available, "unsupported_map_geometry", "The selected diagnostic stage does not establish an expanded map viewport.")
@@ -417,10 +423,23 @@ class WorldPlan:
     max_scroll: tuple[int, int]
 
     @property
+    def pixel_origin(self) -> tuple[int, int]:
+        left, top, right, bottom = self.display.terrain
+        if not self.display.centers_small_maps:
+            return left, top
+        return (left + max(0, (right + 1 - left) // 2 - 32 * self.size[0]),
+                top + max(0, (bottom + 1 - top) // 2 - 32 * self.size[1]))
+
+    @property
     def native_full_loop_safe(self) -> bool:
-        return all(self.scroll[i] + self.display.full_tiles[i] <= self.size[i] for i in (0, 1))
+        return self.pixel_origin == self.display.terrain[:2] and all(
+            self.scroll[i] + self.display.full_tiles[i] <= self.size[i] for i in (0, 1))
 
     def require_native_full_loop(self) -> None:
+        if self.display.centers_small_maps:
+            _require(self.native_full_loop_safe, "small_world_unsupported",
+                     "The world tiles do not fill the viewport. Use the bounded renderer for centered maps.")
+            return
         _require(self.native_full_loop_safe, "small_world_unsupported",
                  f"{self.display.renderer} {self.display.resolution} requires at least "
                  f"{self.display.full_tiles[0]}x{self.display.full_tiles[1]} world tiles for the current full renderer. "
@@ -432,14 +451,27 @@ class WorldPlan:
 
     def cells(self) -> tuple[WorldCell, ...]:
         left, top, right, bottom = self.display.terrain
-        return tuple(WorldCell(col, row, self.scroll[0] + col, self.scroll[1] + row,
-            (left + 64 * col, top + 64 * row, min(left + 64 * col + 63, right), min(top + 64 * row + 63, bottom)),
-            self.scroll[0] + col < self.size[0] and self.scroll[1] + row < self.size[1])
-            for row in range(self.display.coverage_tiles[1]) for col in range(self.display.coverage_tiles[0]))
+        ox, oy = self.pixel_origin
+        # A partial cell can occur on either side of a centered world. Negative
+        # column/row numbers describe exterior space before its first tile.
+        cols, rows = map(range, self.display.coverage_tiles)
+        if ox != left:
+            cols = range((left - ox) // 64, (right - ox) // 64 + 1)
+        if oy != top:
+            rows = range((top - oy) // 64, (bottom - oy) // 64 + 1)
+        cells = []
+        for row in rows:
+            y, wy = oy + row * 64, self.scroll[1] + row
+            for col in cols:
+                x, wx = ox + col * 64, self.scroll[0] + col
+                rect = max(x, left), max(y, top), min(x + 63, right), min(y + 63, bottom)
+                cells.append(WorldCell(col, row, wx, wy, rect, 0 <= wx < self.size[0] and 0 <= wy < self.size[1]))
+        return tuple(cells)
 
     def tile_at(self, x: int, y: int, *, excluded: tuple[tuple[int, int, int, int], ...] = ()) -> tuple[int, int] | None:
         _ints(x, y)
-        left, top, right, bottom = self.display.terrain
+        left, top = self.pixel_origin
+        right, bottom = self.display.terrain[2:]
         for rectangle in excluded:
             _validate_rect(rectangle)
         if not (left <= x <= right and top <= y <= bottom) or any(l <= x <= r and t <= y <= b for l, t, r, b in excluded):
@@ -452,6 +484,7 @@ class WorldPlan:
         return {"map_size": list(self.size), "requested_scroll": list(self.requested_scroll), "scroll": list(self.scroll),
                 "max_scroll": list(self.max_scroll), "scroll_was_clamped": self.requested_scroll != self.scroll,
                 "native_full_loop_safe": self.native_full_loop_safe,
+                **({"pixel_origin": list(self.pixel_origin)} if self.display.centers_small_maps else {}),
                 "valid_cell_count": sum(cell.in_world for cell in cells),
                 "outside_world_cell_count": sum(not cell.in_world for cell in cells),
                 "bounded_renderer_installed": self.display.bounded_world_renderer}
