@@ -157,6 +157,14 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 self.assertEqual(plan, resolve_display_plan(renderer="framed", resolution=key))
                 self.assertEqual(plan.stage, self.framed.CUSTOM_STAGE)
                 self.assertEqual(plan.recipe_revision, self.framed.framed_custom.REVISION)
+                self.assertTrue(plan.bounded_world_renderer)
+                small = plan.world_view(5, 6, 70, 50)
+                self.assertFalse(small.native_full_loop_safe)
+                small.require_world_rendering()
+                self.assertEqual(small.scroll, (0, 0))
+                self.assertEqual(small.tile_at(32 + 5 * 64 - 1, 16 + 6 * 64 - 1), (4, 5))
+                self.assertIsNone(small.tile_at(32 + 5 * 64, 16))
+                self.assertIsNone(small.tile_at(32, 16 + 6 * 64))
                 self.assertTrue(plan.minimap_viewport)
                 self.assertEqual(plan.native_offset, ((width - 640) // 2, (height - 480) // 2))
                 self.assertEqual(plan.terrain, (32, 16, width - 33, height - 17))
@@ -184,8 +192,11 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 self.assertEqual(end.scroll, tuple(100 - n for n in plan.full_tiles))
                 self.assertEqual(end.tile_at(width - 33, height - 17),
                                  None if any(plan.partial_pixels) else (99, 99))
+                single = plan.world_view(1, 1)
+                single.require_world_rendering()
+                self.assertEqual(sum(c.in_world for c in single.cells()), 1)
                 with self.assertRaisesRegex(DisplayPlanError, "world tiles"):
-                    plan.world_view(1, 1).require_world_rendering()
+                    single.require_native_full_loop()
         self.assertEqual(tails, [set(range(0, 64, 2))] * 2)
 
     def test_custom_builds_and_frozen_framed_outputs_cannot_collide(self):
@@ -195,8 +206,9 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         legacy = self.framed.plan_candidate(stage=self.framed.STAGE, **kwargs)
         self.assertEqual(custom.stage, self.framed.CUSTOM_STAGE)
         self.assertEqual(legacy.stage, self.framed.STAGE)
-        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-castle/1918x1078")
+        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas/1918x1078")
         self.assertNotEqual(custom.candidate_dir, legacy.candidate_dir)
+        self.assertFalse(self.core.display_for_plan(legacy).bounded_world_renderer)
         self.assertEqual(self.core.display_for_plan(custom).stage, custom.stage)
         with self.assertRaises(self.core.LauncherError):
             self.framed._assert_plan(replace(legacy, stage=custom.stage))

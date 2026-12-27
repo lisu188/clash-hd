@@ -322,6 +322,7 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
                 custom = importlib.import_module("src.patcher.framed_custom")
                 required_stage = required_stage.removesuffix("-validation") + custom.SUFFIX
                 selected_revision = custom.REVISION
+                bounded_world = True
             if renderer in ("completehd", "modalwidgets"):
                 complete = importlib.import_module("src.patcher.complete_hd_candidate" if renderer == "completehd"
                                                   else "tools.build_framed_modal_widgets_candidate")
