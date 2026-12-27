@@ -6,7 +6,8 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
+from urllib.error import HTTPError, URLError
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -61,6 +62,43 @@ class PlayerZip(unittest.TestCase):
         with self.assertRaises(ValueError):
             player.validate_inputs(self.exe, self.sha, self.out)
         self.assertEqual(self.out.read_bytes(), b"keep")
+
+    @patch("pack_player_windows.time.sleep")
+    @patch("pack_player_windows.urllib.request.urlopen")
+    def test_notice_retries_only_temporary_errors_and_uses_same_url(self, get, pause):
+        path = "pinned/version/LICENSE"
+        url = "https://raw.githubusercontent.com/" + path
+        failure = HTTPError(url, 503, "busy", {}, io.BytesIO())
+        get.side_effect = [failure, URLError(TimeoutError()), io.BytesIO(b"license")]
+        self.assertEqual(player.read_notice("Test", path, player.digest(b"license")), b"license")
+        self.assertTrue(failure.closed)
+        self.assertEqual(get.call_args_list, [call(url, timeout=30)] * 3)
+        self.assertEqual(pause.call_args_list, [call(1), call(2)])
+
+    @patch("pack_player_windows.time.sleep")
+    @patch("pack_player_windows.urllib.request.urlopen")
+    def test_notice_exhaustion_and_permanent_failures_stop_packaging(self, get, pause):
+        for error, attempts in ((ConnectionResetError(), 3), (HTTPError("url", 404, "", {}, None), 1),
+                                (URLError("invalid certificate"), 1)):
+            with self.subTest(error=error):
+                get.reset_mock()
+                pause.reset_mock()
+                get.side_effect = error
+                with self.assertRaises(type(error)):
+                    player.read_notice("Test", "pinned", player.digest(b"license"))
+                self.assertEqual(get.call_count, attempts)
+                self.assertEqual(pause.call_count, attempts - 1)
+
+    @patch("pack_player_windows.time.sleep")
+    @patch("pack_player_windows.urllib.request.urlopen")
+    def test_notice_never_retries_or_accepts_invalid_content(self, get, pause):
+        for data, expected in ((b"different", b"license"), (b"x" * 65537, b"x" * 65537)):
+            get.reset_mock()
+            get.return_value = io.BytesIO(data)
+            with self.assertRaisesRegex(ValueError, "Unexpected license text"):
+                player.read_notice("Test", "pinned", player.digest(expected))
+            get.assert_called_once()
+            pause.assert_not_called()
 
     def test_reject_invalid_versions_or_notices(self):
         for version, revision, terms in (

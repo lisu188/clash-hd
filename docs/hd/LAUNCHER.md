@@ -22,6 +22,11 @@ subfolder of `C:\ClashTests`. Use **Apply folders** to save changes.
 Use the [setup checks](INSTALL.md#check-setup-without-starting-the-game) if
 the launcher reports a missing file or an unsupported version.
 
+Game launches are user-initiated. Click **Play** or run the source launcher
+with both `--launch --yes-launch`. Starting the game is never part of the evidence refresh.
+The launcher never ships or downloads DLLs for the game. It uses the DirectDraw
+wrapper already in your GOG folder.
+
 ## Python source on Linux
 
 Run `python3 -B src/launcher/run.py` from the extracted source directory with
