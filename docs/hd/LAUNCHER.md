@@ -86,22 +86,27 @@ For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
 640×480 panels on whole pixels. A size such as 1918×1078 can leave partial
 tiles along the right or bottom edge. The launcher checks the size and the
-patch recipe. Custom sizes remain experimental and require maps at least
-as large as the full tile grid. Use the 1920×1080 preset for the latest
-castle and tactical battle changes.
+patch recipe. For the **RC1 download**, keep custom maps at least as large
+as the full tile grid shown by the launcher. Use the 1920×1080 preset for
+the latest castle and tactical battle changes.
 
-In a source build newer than 1.0.0-rc.1, unlisted sizes use the same
-Framed map geometry with a centered **Load** list and relative pointer
-movement. The minimap follows the selected point and clamps the view at
-the map edges. The patcher now leaves the original unit records and castle
-menu hints intact. It moves the six controls that used that space to the
-end of the generated copy and verifies both tables against the GOG game.
+In the **current source**, unlisted sizes use a centered **Load** list and
+relative pointer movement. The minimap centers the view on the chosen tile
+within the map edges. On maps smaller than the screen, the renderer clips
+the map and ignores clicks in empty space. The selected army’s movement bar
+follows the bottom frame. The patcher moves six castle controls away from
+the unit records and menu hints, then checks both original tables against
+the GOG game.
 
-The [custom-size test results](../../reports/framed-custom-camera-20261226.json)
-cover eight layouts on a 100×100 map, including 1918×1078 and 3840×600.
-These checks used a virtual mouse on a private display. A separate castle
-check at 1918×1078 found split artwork and a misplaced Barracks Back
-control. Use 1920×1080 for normal play.
+The [earlier custom-size checks](../../reports/framed-custom-camera-20261226.json)
+covered eight layouts on a 100×100 map and exposed a split castle screen.
+The new build keeps the castle, its animations and controls together. A
+muted virtual test at 900×1182 opened Barracks and Court and returned to
+the same view. All six map buttons and the four frame edges matched.
+Moving a selected army one tile changed its movement points from 20 to 16
+and updated the bar in the bottom frame. The test used a full-size map.
+Smaller maps still need a separate playtest. Custom sizes remain experimental
+and lack the shaded backdrop and full battle layout of 1920×1080.
 
 Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`
@@ -524,8 +529,9 @@ release eligibility; see [COMPLETE_HD_EVIDENCE.md](COMPLETE_HD_EVIDENCE.md).
    as its working directory only on Play or the explicit CLI launch flags.
    The 200 × 200 skirmish uses its own private session directory.
 
-Each recipe uses its own folder. The default 1080p build includes the
-first 16 characters of its metadata hash in the path.
+Each recipe uses its own folder. The default 1080p build includes the first
+16 characters of its metadata hash in the path. Before reusing that build,
+the launcher checks the full hash and replays the patches on your GOG copy.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
@@ -535,6 +541,7 @@ first 16 characters of its metadata hash in the path.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

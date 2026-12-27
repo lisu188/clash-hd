@@ -96,7 +96,13 @@ class FramedLauncherTests(unittest.TestCase):
     def test_custom_controls_cannot_be_substituted_by_editing_the_local_manifest(self):
         plan = framed.plan_candidate(resolution="1918x1078", clash_dir=self.game,
                                      candidates_root=self.root / "candidates")
-        self.metadata.update(stage=framed.CUSTOM_STAGE, resolution=plan.resolution, edits=[])
+        self.metadata.update(stage=framed.CUSTOM_STAGE, resolution=plan.resolution, edits=[],
+                             bounded_small_world_integrated=True, small_world_input_enabled=True)
+        for missing in ("bounded_small_world_integrated", "small_world_input_enabled"):
+            with self.subTest(missing=missing), patch.dict(self.metadata, {missing: False}):
+                with self.assertRaisesRegex(core.LauncherError, "metadata"):
+                    framed.ensure_candidate(plan)
+                self.assertFalse(plan.candidate_dir.exists())
         del self.metadata["generated_at"]
         result = framed.ensure_candidate(plan)
         framed.deploy_runtime_files(plan, result)

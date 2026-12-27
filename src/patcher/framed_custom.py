@@ -1,30 +1,67 @@
-"""Experimental Framed successor for custom sizes with a centered startup Load list."""
+"""Experimental custom Framed maps with centered Load rows and owned castle screens."""
 from __future__ import annotations
 
 from dataclasses import replace
 from pathlib import Path
+from types import FunctionType, SimpleNamespace
 import struct
 
 from src.display_plan import parse_dimensions
 from .framed_viewport import FramedViewport
-from . import castle_tables
-from . import native_present_bounds as native
+from . import battle_hd_complete_army as army_footer
+from . import battle_hd_complete_castle_overlays as overlays, battle_hd_complete_startup_slots as slots
+from . import complete_center_barracks as barracks, complete_center_building_info as buildings
+from . import complete_center_castle_click as click, complete_center_controls as controls
+from . import complete_center_context as context, complete_center_court as court
+from . import castle_tables, framed_modal_canvas as canvas, hd_multires_return_frame as repaint
+from . import hd_multires_bounded as bounded, hd_multires_classic_bounded as tail
+from . import hd_multires_minimap_bounds as intersection, hd_multires_minimap_relocation as minimap
+from . import complete_hd_all_presets_candidate as complete, modal_widgets_all_presets_candidate as widgets
+from . import native_present_bounds as native, ordinary_castle_entry_matrix as entry
 from . import pe_extension as pe
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "src/patcher/framed_custom.py"
 NATIVE = "src/patcher/native_present_bounds.py"
 NATIVE_SHA256 = "dd9e2802c5a705512f741c6f3afe9ddcf217fed4f1c2ed228ffbf680a142061d"
-SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-validation"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_v3"
+SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-validation"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_v4"
 GROUP = "framed-relative-mouse-and-centered-load"
 MOUSE, PADDING = 0x460A61, 0x4E9810
 RESTORE, CURSOR = 0x4024E0, 0x460BB0
 
 
+# World200 and 1080p builds verify these exact sources, including legacy saves.
+# Require the reviewed emitters and keep per-build geometry private.
+FIXED_SOURCES = (
+    (army_footer, "196d87f5c70f924e79699791eb991a54833740626a3b33aa7c055b21832a507f"),
+    (overlays, "e36cf53cadb908aae1bd0754e15037f8d267a9ff6437d2a2a9fe6ede07627b6b"),
+    (slots, "8cfeb958d05470f3c9770cb00d1c9ca1bd4276fa5a3f25d6c001b34c5cc01dbb"),
+    (barracks, "ff925960c2ccaaf21e9c39e69ac5b616e609d8ef0ddc99b832f54aafc399a20e"),
+    (buildings, "62e6f090822b0d0a478ecc99a33a7c5966db97fd737366fd5ec1fbf6ae1d5f44"),
+    (context, "41e3c5ca5e13f0e373f0654fad74a1c6c26cdf4e6a1ce0383f8a652048988c5d"),
+    (court, "1f0ce170258737bd3532813f45faf72fac7b4d7c3148d14e9aced002a3a8a97d"),
+    (click, "c4b9a9e947a1f7fbc196fcf5a3954a9896c461d5780905863ca6d05c849dba6d"),
+    (controls, "d316987fd2d0dae65bfabf5f1e7a8f26ca7c78b3e589478eb004c86dde7e1cf9"),
+)
+
+
 def extra_sources():
     pe._identity((ROOT / NATIVE).read_bytes(), NATIVE_SHA256, "native map presentation guard")
-    return {**native.PINNED, NATIVE: NATIVE_SHA256, SOURCE: pe._sha(Path(__file__).read_bytes()),
+    sources = {name: pe._sha(data) for name, data in widgets._sources().items()}
+    mapping = intersection.predecessor.source_hashes("modalwidgets")
+    pe._require(all(sources.get(name, digest) == digest for name, digest in mapping.items()),
+                "map and castle sources differ")
+    sources.update(mapping)
+    sources[intersection.SOURCE] = pe._sha(Path(intersection.__file__).read_bytes())
+    for component, expected in FIXED_SOURCES:
+        path = Path(component.__file__)
+        pe._identity(path.read_bytes(), expected, path.name)
+        sources["src/patcher/" + path.name] = expected
+    return {**sources, **native.PINNED, NATIVE: NATIVE_SHA256, SOURCE: pe._sha(Path(__file__).read_bytes()),
+            "src/patcher/hd_multires_classic_bounded.py": pe._sha(Path(tail.__file__).read_bytes()),
+            "src/patcher/hd_multires_return_frame.py": pe._sha(Path(repaint.__file__).read_bytes()),
+            entry.SOURCE: pe._sha(Path(entry.__file__).read_bytes()),
             castle_tables.SOURCE: pe._sha(Path(castle_tables.__file__).read_bytes())}
 
 
@@ -219,7 +256,184 @@ def _focus(entry, viewport):
     return a.finish()
 
 
-def _navigation(image, layout, stage):
+def _castle_layers(original, resolution, hashes):
+    """Build the same owned 640x480 screens as Modal Widgets on this exact map."""
+    sources = widgets._sources()
+    pins = {name: pe._sha(data) for name, data in sources.items()}
+    pe._require(pins.items() <= hashes.items(), "custom modal source snapshot changed")
+    with complete._producer(complete._sources()) as (army, bound, geometry):
+        parent, info, _ = army.build_candidate(original, resolution, minimap_viewport=True)
+        complete._audit_final(original, parent, info, resolution, bound, geometry)
+        pe._require(all(pins.get(name) == digest for name, digest in info["source_sha256"].items())
+                    and pins["tools/build_framed_army_candidate.py"] == info["builder_sha256"],
+                    "custom army source mismatch")
+    owner = info["base_candidate"]
+    framed = owner["base_candidate"]
+    context = dict(stage=info["stage"], recipe_revision=info["army_revision"], resolution=resolution,
+                   predecessor=info, candidate_sha256=pe._sha(parent), source_hashes=pins,
+                   **{name: False for name in complete.FALSE_CLAIMS})
+    layers = [owner, info]
+    with widgets.adapters._producer(sources) as (modules, bound, _):
+        for kind, _, _, _ in widgets.LAYERS:
+            image, context, _ = widgets._build_layer(original, parent, context, kind, modules, bound, pins)
+            pe._require(context["base_candidate_sha256"] == pe._sha(parent)
+                        and complete._undo_edits(image, context, bound) == parent
+                        and context["resolution"] == resolution
+                        and context["modal_state_va"] == owner["state_va"],
+                        f"custom {kind} layer differs from its immediate predecessor")
+            layers.append(context)
+            parent = image
+    return parent, framed, layers
+
+
+def _active_hooks(layers):
+    # The owned primary blit replaces the modal canvas hook at the same site.
+    # Retain both writes in the replay log and report the last one as active.
+    hooks = {}
+    replacements = []
+    for layer in layers:
+        for hook in layer["hooks"]:
+            prior = hooks.get(hook["va"])
+            if prior is not None:
+                pe._require(prior["new_hex"] == hook["old_hex"] and prior["offset"] == hook["offset"],
+                            "unexpected custom hook replacement")
+                replacements.append(hook["va"])
+            hooks[hook["va"]] = hook
+    pe._require(replacements == [0x401E30], "unexpected custom hook chain")
+    return list(hooks.values())
+
+
+def _handoff(image, contract):
+    """Keep the original CMP operand relocation for the new indirect jump."""
+    view = pe.inspect_pe(image)
+    _, fields = pe._old_relocations(image, view)
+    site = repaint.RETURN_SITE
+    ptr = contract["pointer_va"]
+    rva = site - view.image_base
+    old = repaint.NATIVE_COMPARE
+    new = b"\xff\x25" + struct.pack("<I", ptr) + b"\x90"
+    hook = pe.HookPatch(view.file_offset(rva, len(old)), rva, site, old, new,
+                        "redraw map after releasing the castle canvas",
+                        (pe.CodeRelocation(2, "abs32", ptr, "repaint entry pointer"),))
+    section = view.sections[-1]
+    edits, added, _, _ = pe._prepare_hooks(image, view, (hook,), (rva + 2,), fields,
+                                          view.image_base + section.rva, section.raw_size)
+    pe._require(section.name.rstrip(b"\0") == b".hdwgt" and added == [rva + 2]
+                and ptr - view.image_base in fields
+                and struct.unpack_from("<I", image, view.file_offset(ptr - view.image_base, 4))[0]
+                    == contract["entry_va"], "custom repaint handoff is not relocated")
+    return edits[0]
+
+
+def _at(emitter, **geometry):
+    """Bind the frozen 1080p emitter to a private set of constants for this build."""
+    pe._require(isinstance(emitter, FunctionType) and emitter.__closure__ is None
+                and emitter.__defaults__ is None and emitter.__kwdefaults__ is None
+                and geometry.keys() <= emitter.__globals__.keys(),
+                "unexpected castle emitter signature or geometry")
+    return FunctionType(emitter.__code__, emitter.__globals__ | geometry, emitter.__name__)
+
+
+def _meter_edits(dx, bottom):
+    # The Framed painter places sprite 5 at 155 + dx, height - 15. Move
+    # the stock AP bar and all four cursor tests by the same amounts.
+    rows = []
+    for va, opcode, value, shift, name in (
+        (0x406A1F, "ba", 343, dx, "cursor left"),
+        (0x406A2C, "b9", 503, dx, "cursor right"),
+        (0x406A36, "68", 476, bottom, "cursor bottom"),
+        (0x406A45, "bb", 468, bottom, "cursor top"),
+        (0x406B7C, "68", 468, bottom, "meter top"),
+        (0x406B81, "68", 363, dx, "meter left"),
+    ):
+        rows.append((va, _literal(opcode, value), _literal(opcode, value + shift), "army AP " + name))
+    return rows
+
+
+def _caption(start, painter, layout):
+    # Keep the four caller checks and native blit fallback from Complete HD.
+    # Only the source rectangle differs. The caption sits inside FRAME 5.
+    left = 160 + (layout.width - 640) // 2
+    code = _at(army_footer.emit, CODE=start, DRAW_FRAME=painter)()
+    for prefix, before, after in (("81fb", 803, left), ("81f9", 1066, layout.height - 14),
+                                  ("817c2428", 1116, left + 313), ("817c242c", 1079, layout.height - 1)):
+        prior = _literal(prefix, before)
+        pe._require(code.count(prior) == 1, "unexpected caption bounds check")
+        code = code.replace(prior, _literal(prefix, after))
+    return code
+
+
+def _barracks_rows(at, width, startup, buttons):
+    # Modal Widgets owns the lower panel, gold text and two cursor rectangles.
+    # Emit only the first cursor hook. End the adapter just before the unused
+    # gold and panel helpers, keeping the gold help rectangle in screen space.
+    rows = _at(barracks.coordinate_edits, CODE=at, LIMIT=at + barracks.LIMIT - barracks.CODE,
+               startup=startup, local_buttons=buttons, CURSOR_RECTS=barracks.CURSOR_RECTS[:1])()
+    duplicate = {0x432C66, 0x432F94, 0x432F99, 0x433273}
+    hidden = {0x433FA7, 0x433FB1, 0x433FBB}
+    table = {va: new for va, _, new, _ in rows}
+    pe._require(len(table) == len(rows) == 23 and duplicate | hidden | {at} <= table.keys(),
+                "unexpected Barracks adapter layout")
+    call = table[0x432C66]
+    pe._require(len(call) == 5 and call[0] == 0xE8, "expected Barracks gold call")
+    size = 0x432C66 + 5 + struct.unpack_from("<i", call, 1)[0] - at
+    pe._require(0 < size < len(table[at]), "invalid Barracks adapter length")
+    dx, _ = startup.ORIGIN
+    for va, old, new, purpose in rows:
+        if va in duplicate:
+            continue
+        if va == at:
+            old, new = old[:size], new[:size]
+        if va in hidden:
+            pe._require(new == _literal("b8", 1920 + dx), "unexpected hidden button position")
+            new = _literal("b8", width + dx)
+        yield va, old, new, purpose
+
+
+def _rooms(original, image, layout, owner, start):
+    """Keep local draws on the canvas and move primary controls with it."""
+    origin = (layout.width - 640) // 2, (layout.height - 480) // 2
+    for va, size in ((overlays.SPRITE, 0xB7), (0x421C40, 0x20), (0x422507, 20),
+                     (overlays.BACK, 57), (overlays.BACK_ACTION, 18), (overlays.WIDGETS, 0x9B)):
+        pe._require(entry._read(image, va, size) == entry._read(original, va, size),
+                    f"castle renderer or widget owner differs at {va:#x}")
+    startup = SimpleNamespace(ORIGIN=origin, _branch=slots._branch, _literal=slots._literal,
+                              CURSOR=slots.CURSOR, RESTORE=slots.RESTORE)
+    buttons = _at(barracks.local_buttons, startup=startup)
+    code, entries = _at(overlays.emit, CODE=start, ORIGIN=origin, STATE=owner["state_va"],
+                        IS_ACTIVE=owner["modal_entry_vas"]["is_active"])()
+    edits = [
+        (overlays.SPRITE, overlays.PROLOGUE, _branch(0xE9, overlays.SPRITE, entries["sprite"]) + b"\x90",
+         "place castle animations on the visible canvas"),
+        (overlays.BACK_POLL, _branch(0xE8, overlays.BACK_POLL, overlays.WIDGETS),
+         _branch(0xE8, overlays.BACK_POLL, entries["back"]), "poll the visible castle Back button"),
+    ]
+    for module in (barracks, court, buildings):
+        at = start + len(code)
+        if module is barracks:
+            component = tuple(_barracks_rows(at, layout.width, startup, buttons))
+        elif module is court:
+            component = _at(court.coordinate_edits, CODE=at, END=at + court.END - court.CODE,
+                            DX=origin[0], DY=origin[1])()
+        else:
+            component = _at(buildings.coordinate_edits, CODE=at, LIMIT=at + buildings.LIMIT - buildings.CODE,
+                            startup=startup, local_buttons=buttons)()
+        payload = [row for row in component if row[0] == at]
+        pe._require(len(payload) == 1 and payload[0][1] == bytes(len(payload[0][2])),
+                    "room adapter did not emit one contiguous payload")
+        code += payload[0][2]
+        edits.extend(row for row in component if row[0] != at)
+    # The native caller still has the menu renderer during this repaint.
+    # Preserve it while the map draws its frame, panel and incomplete tiles.
+    restore = start + len(code)
+    code += _at(click.map_return, CODE=restore)()
+    edits.append((controls.RESTORE, _branch(0xE8, controls.RESTORE, controls.CONTINUE),
+                  _branch(0xE8, controls.RESTORE, restore), "repaint as map owner before restoring input"))
+    edits.extend(_at(context.coordinate_edits, startup=startup)())
+    return code, edits
+
+
+def _navigation(original, image, layout, stage, owner):
     """Install the existing live surface guard and relative camera code together."""
     view = pe.inspect_pe(image)
     start = view.file_offset(native.BLIT - view.image_base, native.BLIT_SIZE)
@@ -236,6 +450,25 @@ def _navigation(image, layout, stage):
                       "bound native map copies by the active surfaces"))
     bundle = replace(guard, code=guard.code + camera + focus,
                      entries={**guard.entries, "camera": camera_va, "focus": focus_va})
+    code, relocations, contract = repaint.emit(bundle, owner, pe, native.clip, canvas, layout)
+    # Building_GetInto temporarily switches from the map to the native
+    # renderer. Accept that exact call stack without admitting other owners.
+    admission = entry.derive_admission(original, image, owner)
+    gate_va = guard.base_va + len(code)
+    gate, _ = entry.emit_gate(gate_va, admission)
+    old = b"\x0f\x85" + struct.pack("<i", admission.reject - admission.hook - 6)
+    sites.append((admission.hook, old, _branch(0xE9, admission.hook, gate_va) + b"\x90",
+                  "admit the original castle click to the owned canvas"))
+    rooms_va = gate_va + len(gate)
+    rooms, room_edits = _rooms(original, image, layout, owner, rooms_va)
+    caption_va = rooms_va + len(rooms)
+    caption = _caption(caption_va, contract["draw_frame_va"], layout)
+    site = army_footer.CAPTURE
+    sites.append((site, _branch(0xE8, site, army_footer.BLIT), _branch(0xE8, site, caption_va),
+                  "save the map caption background from the painted memory frame"))
+    bundle = replace(bundle, code=code + gate + rooms + caption, relocations=relocations, entries={
+        **bundle.entries, "repaint": contract["entry_va"], "castle_entry": gate_va, "rooms": rooms_va,
+        "map_caption": caption_va})
     hooks = []
     for va, old, new, purpose in sites:
         rva = va - view.image_base
@@ -243,7 +476,15 @@ def _navigation(image, layout, stage):
         target = va + 5 + struct.unpack_from("<i", new, 1)[0]
         pe._require(guard.base_va <= target < guard.base_va + len(bundle.code), "adapter target out of bounds")
         hooks.append(pe.HookPatch(offset, rva, va, old, new, purpose, (pe.CodeRelocation(1, "rel32", target, purpose),)))
-    return native.append_section(image, bundle, tuple(hooks), {"stage": stage})
+    # Reuse the tail allocator so the internal absolute repaint pointer and
+    # every native absolute operand are represented in the HIGHLOW table.
+    pe._require(len(view.sections) == 15 and view.sections[-1].name.rstrip(b"\0") == b".hdwgt",
+                "expected the owned widget section last")
+    result, edits, added = tail._append(image, bundle, tuple(hooks), ())
+    metadata = dict(stage=stage, candidate_sha256=pe._sha(result), base_candidate_sha256=pe._sha(image),
+                    hooks=[e.metadata() for e in edits[:len(hooks)]], edits=[e.metadata() for e in edits],
+                    new_highlow_count=added, entry_vas=bundle.entries)
+    return result, metadata, _handoff(result, contract), room_edits
 
 
 def _pointer_edits(width, height, switch):
@@ -261,7 +502,7 @@ def _pointer_edits(width, height, switch):
     )
 
 
-def _edits(original, image, patches, dx, dy):
+def _edits(original, image, patches, dx, dy, rooms):
     view = pe.inspect_pe(image)
     pe._require(view.image_base == 0x400000, "expected the pinned PE image base")
     mouse = [row for row in patches if row["group"] == "mouse-dynamic-origin"]
@@ -284,6 +525,8 @@ def _edits(original, image, patches, dx, dy):
     rows.extend(coordinate_edits(dx, dy, helper))
     switch = view.file_offset(0x4E99C0 - view.image_base, 30)
     rows.extend(_pointer_edits(640 + 2 * dx, 480 + 2 * dy, image[switch:switch + 30]))
+    rows.extend(_meter_edits(dx, 2 * dy))
+    rows.extend(rooms)
     fields = pe._old_relocations(image, view)[1]
     result = []
     for va, old, new, purpose in rows:
@@ -298,13 +541,15 @@ def _edits(original, image, patches, dx, dy):
     return result
 
 
-def _probe(image, hooks, edits, stage, resolution):
-    """Verify installed controls, map calls, section headers and both payloads."""
+def _probe(image, hooks, edits, stage, resolution, clipping):
+    """Verify installed controls, map calls, section headers and installed payloads."""
     view = pe.inspect_pe(image)
     spans = [(view.image_base, image[:view.headers_size])]
-    for section in view.sections[-2:]:
+    for section in view.sections[7:]:
         spans.append((view.image_base + section.rva, image[section.raw_offset:section.raw_offset + section.raw_size]))
-    spans += [(h["va"], bytes.fromhex(h["new_hex"])) for h in hooks]
+    spans += [(h["va"], bytes.fromhex(h["new_hex"])) for h in hooks + clipping]
+    spans.extend(((view.image_base + minimap.HOOK_RVA, minimap.clip.MINIMAP_CLIP_HOOK),
+                  (view.image_base + minimap.CAVE_RVA, minimap.clip.MINIMAP_CLIP_CAVE)))
     spans += [(e.va, e.new) for e in edits]
     lines = []
     for va, data in spans:
@@ -319,17 +564,29 @@ def build_candidate(original: bytes, resolution: str):
     pe._identity(original, pe.ORIGINAL_SHA256, "original")
     sources = extra_sources()
     layout = FramedViewport(*parse_dimensions(resolution))
-    parent, base, _, inherited = native.predecessor(original, "framed", resolution)
-    pe._require(pe._sha(parent) == base["output_sha256"] and base["original_sha256"] == pe.ORIGINAL_SHA256
+    parent, base, layers = _castle_layers(original, resolution, sources)
+    pe._require(pe._sha(parent) == layers[-1]["candidate_sha256"] and base["original_sha256"] == pe.ORIGINAL_SHA256
                 and base["resolution"] == resolution and base["minimap_viewport"] is True
                 and base["validation_stage_only"] is True and tuple(base["layout_contract"]["full_tiles"]) == layout.full_tiles,
                 "unexpected Framed predecessor")
     dx, dy = (layout.width - 640) // 2, (layout.height - 480) // 2
     stage = base["stage"].removesuffix("-validation") + SUFFIX
-    image, bounds = _navigation(parent, layout, stage)
-    pe._require(pe._sha(image) == bounds["candidate_sha256"] and base["output_sha256"] == bounds["base_candidate_sha256"],
+    # The army predecessor links the canvas to the Framed paint and input entries.
+    # Pin those six guards before adding any new navigation or room code.
+    identity = dict(candidate_sha256=pe._sha(parent), resolution=resolution, predecessor=layers[1])
+    protected, capability = bounded.integrate(
+        parent, identity, profile="modalwidgets", resolution=resolution, selected_stage=stage)
+    relocated, relocation_edits = minimap._relocate_table(protected, stage)
+    parent, clipping = intersection._edit(relocated, stage)
+    pe._require(capability["guard_count"] == 6 and capability["bounded_small_world_integrated"] is True
+                and capability["small_world_input_enabled"] is True,
+                "incomplete map paint or input guards")
+    image, bounds, handoff, rooms = _navigation(original, parent, layout, stage, layers[0])
+    pe._require(pe._sha(image) == bounds["candidate_sha256"] and pe._sha(parent) == bounds["base_candidate_sha256"],
                 "unexpected native guard identity")
-    changes = _edits(original, image, base["selected_patches"], dx, dy)
+    changes = _edits(original, image, base["selected_patches"], dx, dy, rooms)
+    room_sites = {va for va, *_ in rooms}
+    changes.append(handoff)
     output = bytearray(image)
     for edit in changes:
         pe._require(output[edit.offset:edit.offset + len(edit.old)] == edit.old, "overlapping custom edits")
@@ -338,24 +595,40 @@ def build_candidate(original: bytes, resolution: str):
     output, lifted, castle = castle_tables._install(
         original, output, layout.width, layout.height, pe._sha(output))
     count = len(castle_tables.SITES)
-    hooks = base["hooks"] + bounds["hooks"] + [entry.metadata() for entry in lifted[:count]]
+    hooks = _active_hooks([base, *layers, bounds]) + [handoff.metadata()] + [
+        entry.metadata() for entry in lifted[:count]]
+    for hook in hooks:
+        code = bytes.fromhex(hook["new_hex"])
+        pe._require(output[hook["offset"]:hook["offset"] + len(code)] == code, "inactive custom hook")
     # The RX section and headers are already checked by the probe. Also verify the
     # restored data at the former adapter positions, outside executable memory.
-    probe = _probe(output, hooks, changes + lifted[count:2 * count], stage, resolution)
-    closure = {**inherited, **sources}
+    _, fields = pe._old_relocations(output, pe.inspect_pe(output))
+    pe._require(minimap.DISPLACED not in fields and set(minimap.ABSOLUTE_FIELDS) <= set(fields)
+                and set(capability["added_highlow_rvas"]) <= set(fields), "map relocations lost")
+    probe = _probe(output, hooks, changes + lifted[count:2 * count], stage, resolution, clipping)
+    closure = {**base["source_sha256"], **sources}
     for path, digest in closure.items():
         pe._identity((ROOT / path).read_bytes(), digest, path)
     del closure["tools/build_framed_candidate.py"]
     edits = [dict(e, stage=base["stage"], group="framed") for e in base["edits"]]
+    for layer in layers:
+        edits += [dict(e, stage=layer["stage"], group="owned-castle-and-army") for e in layer["edits"]]
+    edits += capability["edits"] + relocation_edits + clipping
     edits += [dict(e, stage=bounds["stage"], group="bounded-map-and-centered-camera") for e in bounds["edits"]]
-    edits += [dict(e.metadata(), stage=stage, group=GROUP) for e in changes]
+    for edit in changes:
+        group = "centered-castle-controls" if edit.va in room_sites else GROUP
+        if edit.purpose.startswith("army AP "):
+            group = "selected-army-footer"
+        edits.append(dict(edit.metadata(), stage=stage, group="castle-return" if edit is handoff else group))
     edits += [dict(e.metadata(), stage=stage, group=castle_tables.REVISION) for e in lifted]
     metadata = dict(schema=REVISION, stage=stage, resolution=resolution, original_sha256=pe.ORIGINAL_SHA256,
-                    castle_tables=castle,
+                    castle_tables=castle, modal_state_va=layers[0]["state_va"],
                     source_sha256=closure, output_sha256=pe._sha(output), probe_sha256=pe._sha(probe.encode()),
                     parent_sha256=pe._sha(image), framed_sha256=base["output_sha256"],
                     selected_patches=base["selected_patches"], edits=edits, hooks=hooks,
                     layout_contract=base["layout_contract"], minimap_viewport=True, native_offset=(dx, dy),
+                    bounded_world={k: v for k, v in capability.items() if k != "edits"},
+                    bounded_small_world_integrated=True, small_world_input_enabled=True,
                     navigation_entries=bounds["entry_vas"], navigation_highlow_count=bounds["new_highlow_count"],
                     validation_stage_only=True, runtime_executed=False, manual_input_proof=False,
                     promotion_ready=False, installation_ready=False)

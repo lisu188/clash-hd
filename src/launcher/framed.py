@@ -15,15 +15,14 @@ PROFILE = "framed"
 DIRECTORY = "framed-minimap"
 STAGE = core.patch_clash95_hd.DEFAULT_STAGE + "-combinedui-partialtiles-initialpaint-framed-validation"
 CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_custom.SUFFIX
-CUSTOM_DIRECTORY = "framed-custom-castle"
+CUSTOM_DIRECTORY = "framed-custom-canvas"
 BUILDER_SHA256 = "fbe2f2c571154312329ab23603d8de45fb8ec5fafcdfd10bad4049876dfb14bc"
 BUILD_REPORT = "framed-build.json"
 PROBE = "framed-probe.cdb"
 WARNING = (
     "Framed rendering with minimap correction is experimental at every resolution. "
-    "Ordinary maps and AI banners are supported by the candidate recipe; other "
-    "screens retain native fallback. Runtime, manual input, and stable promotion "
-    "are not established by building this profile."
+    "Available screens and controls depend on the resolution. "
+    "Preparing a build does not verify gameplay or physical input."
 )
 
 
@@ -154,6 +153,8 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
         if (metadata.get("stage") != plan.stage or metadata.get("resolution") != plan.resolution
                 or metadata.get("output_sha256") != output_sha
                 or metadata.get("minimap_viewport") is not True
+                or metadata.get("bounded_small_world_integrated", False) is not display.bounded_world_renderer
+                or metadata.get("small_world_input_enabled", False) is not display.bounded_world_renderer
                 or metadata.get("validation_stage_only") is not True
                 or any(metadata.get(key) is not False for key in ("runtime_executed", "manual_input_proof", "promotion_ready"))
                 or metadata.get("source_sha256") != {name: sha for name, sha in bindings.items() if name != "tools/build_framed_candidate.py"}):
