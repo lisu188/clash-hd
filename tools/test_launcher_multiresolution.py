@@ -257,7 +257,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         legacy = self.framed.plan_candidate(stage=self.framed.STAGE, **kwargs)
         self.assertEqual(custom.stage, self.framed.CUSTOM_STAGE)
         self.assertEqual(legacy.stage, self.framed.STAGE)
-        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system/1918x1078")
+        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system-commands-groups/1918x1078")
         self.assertNotEqual(custom.candidate_dir, legacy.candidate_dir)
         self.assertFalse(self.core.display_for_plan(legacy).bounded_world_renderer)
         self.assertEqual(self.core.display_for_plan(custom).stage, custom.stage)

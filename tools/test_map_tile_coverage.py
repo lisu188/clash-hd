@@ -12,6 +12,7 @@ from pathlib import Path
 
 import map_tile_coverage as coverage
 from capture_geometry import Image
+from src.display_plan import castle_preset_stage
 
 
 def write_fixture_png(path: Path, width: int = 160, height: int = 120) -> None:
@@ -78,6 +79,16 @@ class CoverageTests(unittest.TestCase):
                 l,t,r,b=c['logical_rect'];self.assertTrue(32<=l<=r<=w-33 and 16<=t<=b<=h-17)
                 area+=(r-l+1)*(b-t+1)
             self.assertEqual(area,(w-64)*(h-32))
+
+    def test_castle_preset_uses_clipped_map_and_framed_command_mask(self):
+        stage = castle_preset_stage()
+        profile = coverage.framed_coverage_geometry(stage, 1366, 768, minimap_enabled=False)
+        self.assertEqual(profile["stage"], stage)
+        self.assertEqual(profile["terrain"], [32, 16, 1333, 751])
+        self.assertEqual(profile["masks"], [("framed_commands", (1142, 688, 1333, 751))])
+        self.assertEqual((profile["columns"], profile["rows"]), (21, 12))
+        with self.assertRaises(ValueError):
+            coverage.framed_coverage_geometry(stage + "-typo", 1366, 768, minimap_enabled=False)
 
     def test_observed_minimap_does_not_hide_unrelated_terrain_and_disabled_has_no_mask(self):
         image=Image(1280,720,[(0,0,0)]*(1280*720))

@@ -13,7 +13,7 @@ from src.patcher.hd_multires_complete_peasants import STAGE as PEASANTS_STAGE
 from src.patcher.hd_multires_complete_peasants_list import STAGE as PEASANTS_LIST_STAGE
 from src.patcher.hd_multires_complete_present_bounds import STAGE as PEASANTS_PRESENT_STAGE
 from src.patcher.hd_multires_complete_castle_hud import STAGE as CASTLE_HUD_STAGE
-from src.display_plan import latest_repair_stage, multires_repair_stage
+from src.display_plan import castle_preset_stage, latest_repair_stage, multires_repair_stage
 
 
 class ActionBarAuditTests(unittest.TestCase):
@@ -68,6 +68,20 @@ class ActionBarAuditTests(unittest.TestCase):
                 self.assertEqual([cell["exact_source_match"] for cell in cells],[True]*6)
                 with self.assertRaises(ValueError):
                     compare_cells(raw,width,height,self.sprites,stage=stage+"-unknown")
+
+    def test_castle_preset_bar_accepts_only_the_current_exact_stage(self):
+        width, height = 1366, 768
+        raw = self.frame(width, height, framed=True, hover=True)
+        stage = castle_preset_stage()
+        cells = compare_cells(raw, width, height, self.sprites, stage=stage)
+        self.assertEqual([cell["exact_source_match"] for cell in cells], [True] * 6)
+        self.assertEqual(cells[0]["anchor"], [1142, 688])
+        self.assertEqual(cells[-1]["anchor"], [1270, 720])
+        for invalid in (stage + "-unknown", stage.upper(), stage.removesuffix("-validation")):
+            with self.subTest(stage=invalid), self.assertRaises(ValueError):
+                compare_cells(raw, width, height, self.sprites, stage=invalid)
+        with self.assertRaises(ValueError):
+            compare_cells(raw, width, height, self.sprites, stage=stage, legacy=True)
 
     def test_partial_overwrite_reports_exact_surviving_rows_without_pass(self):
         raw = self.frame(1024, 768)

@@ -24,10 +24,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "src/patcher/framed_custom.py"
 NATIVE = "src/patcher/native_present_bounds.py"
 NATIVE_SHA256 = "dd9e2802c5a705512f741c6f3afe9ddcf217fed4f1c2ed228ffbf680a142061d"
-SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-validation"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_v6"
+SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-validation"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_v8"
 PRESETS = CASTLE_PRESETS
-PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_v2"
+PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_v4"
 GROUP = "framed-relative-mouse-and-centered-load"
 MOUSE, PADDING = 0x460A61, 0x4E9810
 RESTORE, CURSOR = 0x4024E0, 0x460BB0
@@ -670,11 +670,21 @@ def _build(original, resolution, *, preset):
     output, lifted, castle = castle_tables._install(
         original, output, layout.width, layout.height, pe._sha(output))
     output, shade_edits, backdrop = framed_backdrop.install(
-        output, layout, layers[0], castle["output_sha256"])
+        output, layout, layers[0], layers[1], castle["output_sha256"])
     count = len(castle_tables.SITES)
     hooks = _active_hooks([base, *layers, bounds]) + [handoff.metadata()] + [
         entry.metadata() for entry in lifted[:count]]
-    hooks.extend(e.metadata() for e in shade_edits[:backdrop["hook_count"]])
+    # The inspection redirect supersedes the earlier selected-army draw hook.
+    # Preserve both in the reversible edit log and one in the live hook list.
+    installed = [e.metadata() for e in shade_edits[:backdrop["hook_count"]]]
+    portraits = backdrop["temporary_portraits_va"]
+    prior = {h["va"]: h for h in hooks}
+    final = {h["va"]: h for h in installed}
+    pe._require(len(final) == len(installed) and prior.keys() & final.keys() == {portraits}
+                and prior[portraits]["offset"] == final[portraits]["offset"]
+                and prior[portraits]["new_hex"] == final[portraits]["old_hex"],
+                "unexpected portrait hook replacement")
+    hooks = [h for h in hooks if h["va"] != portraits] + installed
     for hook in hooks:
         code = bytes.fromhex(hook["new_hex"])
         pe._require(output[hook["offset"]:hook["offset"] + len(code)] == code, "inactive custom hook")
@@ -683,7 +693,11 @@ def _build(original, resolution, *, preset):
     _, fields = pe._old_relocations(output, pe.inspect_pe(output))
     pe._require(minimap.DISPLACED not in fields and set(minimap.ABSOLUTE_FIELDS) <= set(fields)
                 and set(capability["added_highlow_rvas"]) <= set(fields), "map relocations lost")
-    probe = _probe(output, hooks, changes + lifted[count:2 * count], stage, resolution, clipping)
+    command_start = backdrop["hook_count"] - backdrop["command_hooks"]
+    first_control = backdrop["hook_count"]
+    last_control = first_control + backdrop["command_controls"]
+    controls = shade_edits[first_control:last_control]
+    probe = _probe(output, hooks, changes + lifted[count:2 * count] + controls, stage, resolution, clipping)
     closure = {**base["source_sha256"], **sources}
     for path, digest in closure.items():
         pe._identity((ROOT / path).read_bytes(), digest, path)
@@ -702,7 +716,9 @@ def _build(original, resolution, *, preset):
             group = "selected-army-footer"
         edits.append(dict(edit.metadata(), stage=stage, group="castle-return" if edit is handoff else group))
     edits += [dict(e.metadata(), stage=stage, group=castle_tables.REVISION) for e in lifted]
-    edits += [dict(e.metadata(), stage=stage, group="framed-castle-backdrop") for e in shade_edits]
+    for index, edit in enumerate(shade_edits):
+        group = "framed-map-commands" if command_start <= index < last_control else "framed-castle-backdrop"
+        edits.append(dict(edit.metadata(), stage=stage, group=group))
     metadata = dict(schema=REVISION, stage=stage, backdrop=backdrop, resolution=resolution,
                     original_sha256=pe.ORIGINAL_SHA256,
                     castle_tables=castle, modal_state_va=layers[0]["state_va"],
