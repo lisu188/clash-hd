@@ -11,6 +11,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -130,6 +132,28 @@ def verify_bundle(bundle, runtime: Path, inventory: bytes, inventory_name: str) 
         raise ValueError(f"Unrecognized embedded file {path}")
 
 
+def read_notice(name: str, path: str, expected: str) -> bytes:
+    """Retry temporary upstream failures, always checking the same pinned text."""
+    url = "https://raw.githubusercontent.com/" + path
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as reply:
+                data = reply.read(64 * 1024 + 1)
+            break
+        except urllib.error.HTTPError as error:
+            error.close()
+            if attempt == 2 or error.code not in (408, 429, 500, 502, 503, 504):
+                raise
+        except (TimeoutError, ConnectionError, urllib.error.URLError) as error:
+            reason = getattr(error, "reason", error)
+            if attempt == 2 or not isinstance(reason, (TimeoutError, ConnectionError)):
+                raise
+        time.sleep(2 ** attempt)
+    if len(data) > 64 * 1024 or digest(data) != expected:
+        raise ValueError(f"Unexpected license text for {name}")
+    return data
+
+
 def licenses(runtime: Path) -> dict[str, bytes]:
     files = {"ClashHD": (ROOT / "LICENSE").read_bytes(),
              "Python": (runtime / "LICENSE.txt").read_bytes()}
@@ -141,11 +165,7 @@ def licenses(runtime: Path) -> dict[str, bytes]:
     (terms,) = (p for p in package.files or [] if p.name == "COPYING.txt")
     files["PyInstaller"] = terms.read_binary()
     for name, (path, expected) in NOTICES.items():
-        with urllib.request.urlopen("https://raw.githubusercontent.com/" + path, timeout=30) as reply:
-            data = reply.read(64 * 1024 + 1)
-        if len(data) > 64 * 1024 or digest(data) != expected:
-            raise ValueError(f"Unexpected license text for {name}")
-        files[name] = data
+        files[name] = read_notice(name, path, expected)
     return files
 
 

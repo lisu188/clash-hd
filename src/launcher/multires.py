@@ -36,7 +36,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
-# Raw candidate JSON for the entry-footer build from the fixed checkout.
+# Raw candidate JSON from a full GOG build of each 1080p revision.
 # Keep the old 1080p directory intact when the source hashes or records change.
 # The path distinguishes bundles. Replay authenticates the full digest.
 ENTRY_FOOTER_METADATA_SHA256 = "bb20c0bee5de8682a5aa83adfeb2aabbe1a5a18a46d594d35b65ce88fc53aa03"
@@ -51,6 +51,22 @@ PAGES_METADATA_SHA256 = "9a8edd2c8d72dcf2f3bfc2e67c0d42899d21e1c7720c1ef3bb3edc5
 CASTLE_BUILD_METADATA_SHA256 = "ff9820e08cf5638cf98d187e87a0730967468ca233bf920e9fbb8d84d3a7a8a0"
 UNIT_TABLE_METADATA_SHA256 = "8fc1c8f82c5fbd4c5902650c3524ba7393c0a05ce46b466d9817cf00dbfe8ba3"
 WINDOW_METADATA_SHA256 = "b538c257a56bed23d5d27c5317579daaae331a31308c67ff70f39f723ada0df1"
+# Bound reads by the actual serialized length for each pinned digest.
+# Four historical records exceed 16 MiB. Keep smaller recipes bounded too.
+REPLAY_1080_METADATA_BYTES = {
+    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: 16_143_207,
+    BATTLE_COMPLETE_CONTROLS_REVISION: 16_154_191,
+    BATTLE_COMPLETE_BACKDROP_REVISION: 16_181_469,
+    BATTLE_COMPLETE_TRIM_REVISION: 16_048_264,
+    BATTLE_COMPLETE_CASTLE_CLICK_REVISION: 16_533_125,
+    BATTLE_COMPLETE_KEEP_RETURN_REVISION: 16_389_168,
+    BATTLE_COMPLETE_MAP_MENU_REVISION: 18_610_082,
+    BATTLE_COMPLETE_LIGHTNING_REVISION: 16_932_339,
+    BATTLE_COMPLETE_PAGES_REVISION: 16_974_898,
+    BATTLE_COMPLETE_CASTLE_BUILD_REVISION: 16_913_124,
+    BATTLE_COMPLETE_UNIT_TABLE_REVISION: 16_714_764,
+    BATTLE_COMPLETE_WINDOW_REVISION: 16_232_948,
+}
 REPLAY_1080_MODULES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer",
     BATTLE_COMPLETE_CONTROLS_REVISION: "battle_hd_complete_controls",

@@ -205,7 +205,7 @@ def _replay_1080(plan, original, revision):
             data = stream.read(limit + 1)
         return data if len(data) <= limit and core.sha256_bytes(data) == digest else None
 
-    raw = snapshot(details, 16 << 20, _REPLAY_1080[revision])
+    raw = snapshot(details, multires.REPLAY_1080_METADATA_BYTES[revision], _REPLAY_1080[revision])
     if raw is None:
         return None
     image = snapshot(exe, 4 << 20, recipe.CANDIDATE_SHA256)
