@@ -243,7 +243,20 @@ def _clear(start, caller, fill):
     return a.finish()
 
 
-def emit(start, parent, layout, entries, army, bounded):
+def _frame_success(original, parent, layout, base):
+    # The frame painter varies with the sprite draw plan. Bind the primary
+    # copy at its own address and leave the presentation copy untouched.
+    frame = four_sided_frame.emit_frame_helper(
+        original, base_va=base, width=layout.width, height=layout.height)
+    status = bytes.fromhex("c7451c01000000")
+    site = frame.entries["reject"] - 5 - len(status)  # JMP restore after success
+    pe._require(maps.entry._read(parent, base, len(frame.code)) == frame.code
+                and frame.code.startswith(status, site - base),
+                "unexpected map frame painter")
+    return site, status
+
+
+def emit(start, parent, layout, entries, army, bounded, *, original):
     code, labels = _emit(start, layout)
     calls, controls = [], []
 
@@ -282,9 +295,8 @@ def emit(start, parent, layout, entries, army, bounded):
     nx, ny = layout.full_tiles
     hook(0x407021, bytes((0x83, 0xC2, nx, 0x39, 0xD3)), "scan.x", "limit animated map columns")
     hook(0x406FE7, bytes((0x83, 0xC0, ny, 0x39, 0xC7)), "scan.y", "limit animated map rows")
-    success = bytes.fromhex("c7451c01000000e907000000c7451c000000008b45f8a3")
-    span = 320 + 56 * len(four_sided_frame.frame_draw_plan(layout))
-    hook(locate("draw_frame", success, span), success[:7], "margins", "fade unused map margins before HUD")
+    hook(*_frame_success(original, parent, layout, entries["draw_frame"]),
+         "margins", "fade unused map margins before HUD")
     # Authenticate both sides of the incremental call and the exact stack
     # contract before distinguishing it from the full loader's clear.
     cell = entries["cell"]

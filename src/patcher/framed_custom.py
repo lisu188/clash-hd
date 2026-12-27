@@ -670,7 +670,8 @@ def _build(original, resolution, *, preset):
     output, lifted, castle = castle_tables._install(
         original, output, layout.width, layout.height, pe._sha(output))
     output, shade_edits, backdrop = framed_backdrop.install(
-        output, layout, layers[0], layers[1], castle["output_sha256"], bounded=capability["helper"]["entries"])
+        output, layout, layers[0], layers[1], castle["output_sha256"],
+        bounded=capability["helper"]["entries"], original=original)
     count = len(castle_tables.SITES)
     hooks = _active_hooks([base, *layers, bounds]) + [handoff.metadata()] + [
         entry.metadata() for entry in lifted[:count]]

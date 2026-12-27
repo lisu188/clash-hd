@@ -3,6 +3,7 @@ from pathlib import Path
 import struct
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.patcher import framed_map_edges as edges
@@ -21,6 +22,30 @@ FRAME, STACK = 0x810400, 0x811800
 
 def word(value):
     return struct.pack("<I", value & 0xFFFFFFFF)
+
+
+class FrameStatus(unittest.TestCase):
+    def test_exact_emitted_painter_for_short_and_long_draw_plans(self):
+        base = 0x560000
+        native = bytes.fromhex("8b0490c35351525657")
+        offsets = {edges.four_sided_frame.NATIVE_LOOKUP: 0, 0x406740: 4}
+        with (patch.object(edges.clip, "verify_original"),
+                patch.object(edges.clip, "file_offset", side_effect=lambda _, va, n: offsets[va]),
+                patch.object(edges.maps.entry, "_read", side_effect=lambda p, va, n: p[va - base:va - base + n])):
+            for size in ((802, 602), (1024, 768), (1366, 768), (900, 1182), (3840, 600), (3840, 2160)):
+                with self.subTest(size=size):
+                    layout = FramedViewport(*size)
+                    painter = edges.four_sided_frame.emit_frame_helper(
+                        native, base_va=base, width=layout.width, height=layout.height)
+                    code = painter.code
+                    va, old = edges._frame_success(native, code + code, layout, base)
+                    self.assertEqual(va, base + len(code) - 32)
+                    self.assertEqual(old, bytes.fromhex("c7451c01000000"))
+                    for offset in (0, va - base, len(code) - 1):
+                        altered = bytearray(code)
+                        altered[offset] ^= 1
+                        with self.assertRaises(edges.pe.PEExtensionError):
+                            edges._frame_success(native, bytes(altered) + code, layout, base)
 
 
 class Machine:

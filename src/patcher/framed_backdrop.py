@@ -197,7 +197,7 @@ def emit(g, code_va, entries):
     return code, {name: a.address(name) for name in ("enter", "margin", "fade", "leave", "show_menu", "resume_map")}, clear
 
 
-def install(parent, layout, owner, army, expected, *, bounded):
+def install(parent, layout, owner, army, expected, *, bounded, original):
     """Append relative code and one RW zero-fill section. Keep all HIGHLOWs intact."""
     pe._identity(parent, expected, "verified castle controls")
     view = pe.inspect_pe(parent)
@@ -229,7 +229,7 @@ def install(parent, layout, owner, army, expected, *, bounded):
     adapters, calls, controls = commands.emit(start + len(code), layout, g.build_menu, painter, selected)
     code += adapters
     extra, projections, limits = edges.emit(start + len(code), parent, layout, owner["base_candidate"]["entry_vas"],
-                                           army["army_entry_vas"], bounded)
+                                           army["army_entry_vas"], bounded, original=original)
     code += extra
     pe._require(len(code) <= CODE_RESERVE, "map command code exceeds reserved space")
     first, end = entries["mirror"], entries["try_leave"]
