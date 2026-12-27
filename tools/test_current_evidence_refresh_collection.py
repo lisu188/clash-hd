@@ -78,6 +78,39 @@ class CollectionTests(unittest.TestCase):
         self.assertNotIn("approval_record", check)
         return error
 
+    def test_paired_outputs_keep_historical_names_and_accept_separate_overrides(self):
+        for option, stem in (
+            ("hd-layout-summary", "hd-layout-summary-current"),
+            ("castle-matrix", "castle-overview-evidence-current"),
+            ("patch-compare", "patch-manifest-compare-current-vs-partial12"),
+        ):
+            with self.subTest(option=option):
+                field = option.replace("-", "_")
+                base = Path("captures/current") / stem
+                for ext in ("json", "md"):
+                    self.assertEqual(getattr(self.args, f"{field}_{ext}"), base.with_suffix(f".{ext}"))
+                args = parsed_args(f"--{option}-md", "notes chosen.md", f"--{option}-json", "own.json")
+                self.assertEqual(getattr(args, field + "_md"), Path("notes chosen.md"))
+                self.assertEqual(getattr(args, field + "_json"), Path("own.json"))
+
+    def test_shared_fixture_writer_records_the_original_failure_in_both_formats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "reports" / "check.json"
+            notes = Path(tmp) / "notes" / "check.md"
+            args = parsed_args("--castle-gate-tests-json", str(report), "--castle-gate-tests-md", str(notes))
+            with patch.object(refresh.test_castle_overview_gate, "run_tests", side_effect=ValueError("missing row")) as run:
+                result = refresh.build_castle_gate_tests(args)
+            run.assert_called_once_with()
+            data = json.loads(report.read_bytes())
+            text = notes.read_text(encoding="utf-8")
+            self.assertFalse(result["passed"])
+            self.assertFalse(data["passed"])
+            self.assertEqual(result["failures"], ["ValueError: missing row"])
+            self.assertEqual(data["failures"], result["failures"])
+            self.assertEqual(result["summary"]["test_count"], len(data["tests"]))
+            self.assertTrue(text.startswith("# Castle Overview Gate Tests\n"))
+            self.assertIn("## Failures\n\n- ValueError: missing row", text)
+
     def test_all_original_dispatches_order_arguments_and_names_preserved(self):
         # Preserve the original 169-call/167-key oracle and admit only the
         # explicitly registered matrix-context, field-loss, Tile, content, Count

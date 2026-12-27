@@ -199,18 +199,8 @@ import test_first_mission_visual_audit
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
-DEFAULT_HD_MAP_SMOKE_JSON = Path("captures/current/hd-map-smoke-current.json")
-DEFAULT_HD_MAP_SMOKE_MD = Path("captures/current/hd-map-smoke-current.md")
 DEFAULT_HD_LAYOUT_LOG = Path(
     "captures/archive/cdb-surface-dump-20260713-072428/cdb-surface-dump.log"
-)
-DEFAULT_HD_LAYOUT_SUMMARY_JSON = Path("captures/current/hd-layout-summary-current.json")
-DEFAULT_HD_LAYOUT_SUMMARY_MD = Path("captures/current/hd-layout-summary-current.md")
-DEFAULT_HD_LAYOUT_SUMMARY_TESTS_JSON = Path(
-    "captures/current/hd-layout-summary-tests-current.json"
-)
-DEFAULT_HD_LAYOUT_SUMMARY_TESTS_MD = Path(
-    "captures/current/hd-layout-summary-tests-current.md"
 )
 DEFAULT_HD_LAYOUT_VISIBLE_RUN_DIR = Path(
     "captures/archive/visual-smoke-20260713-075818"
@@ -218,32 +208,8 @@ DEFAULT_HD_LAYOUT_VISIBLE_RUN_DIR = Path(
 DEFAULT_HD_LAYOUT_VISIBLE_BASELINE_FRAME = Path(
     "captures/archive/manual-rightbottom-entry/after-load-map.png"
 )
-DEFAULT_HD_LAYOUT_VISIBLE_JSON = Path("captures/current/hd-layout-visible-current.json")
-DEFAULT_HD_LAYOUT_VISIBLE_MD = Path("captures/current/hd-layout-visible-current.md")
-DEFAULT_HD_LAYOUT_VISIBLE_TESTS_JSON = Path(
-    "captures/current/hd-layout-visible-tests-current.json"
-)
-DEFAULT_HD_LAYOUT_VISIBLE_TESTS_MD = Path(
-    "captures/current/hd-layout-visible-tests-current.md"
-)
 DEFAULT_HD_LAYOUT_PROMOTION_DECISION_JSON = hd_layout_promotion_decision.DEFAULT_OUTPUT_JSON
 DEFAULT_HD_LAYOUT_PROMOTION_DECISION_MD = hd_layout_promotion_decision.DEFAULT_OUTPUT_MD
-DEFAULT_HD_LAYOUT_PROMOTION_DECISION_TESTS_JSON = Path(
-    "captures/current/hd-layout-promotion-decision-tests-current.json"
-)
-DEFAULT_HD_LAYOUT_PROMOTION_DECISION_TESTS_MD = Path(
-    "captures/current/hd-layout-promotion-decision-tests-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_NATURAL_SLOT2_TESTS_JSON = Path(
-    "captures/current/right-bottom-natural-slot2-summary-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_NATURAL_SLOT2_TESTS_MD = Path(
-    "captures/current/right-bottom-natural-slot2-summary-tests-current.md"
-)
-DEFAULT_NO_POPUP_MAP_EVIDENCE_JSON = Path("captures/current/no-popup-map-evidence-current.json")
-DEFAULT_NO_POPUP_MAP_EVIDENCE_MD = Path("captures/current/no-popup-map-evidence-current.md")
-DEFAULT_NO_POPUP_MAP_EVIDENCE_TESTS_JSON = Path("captures/current/no-popup-map-evidence-tests-current.json")
-DEFAULT_NO_POPUP_MAP_EVIDENCE_TESTS_MD = Path("captures/current/no-popup-map-evidence-tests-current.md")
 DEFAULT_HD_MAP_CAPTURES_ROOT = hd_map_smoke_matrix.DEFAULT_CAPTURES_ROOT
 DEFAULT_HD_MAP_PATCH_REPORT_JSON = Path("captures/current/patch-stage-current-hd-map.json")
 DEFAULT_CASTLE_PATCH_REPORT_JSON = Path("reports/castlecenter_all_patch_stage_20260712_144019.json")
@@ -253,294 +219,50 @@ DEFAULT_PATCH_COMPARE_LEFT = Path(
     "captures/archive/patch-stage-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-20260424.json"
 )
 DEFAULT_PATCH_COMPARE_RIGHT = Path("captures/archive/patch-stage-mapdraw-partial12-20260424.json")
-DEFAULT_PATCH_COMPARE_JSON = Path("captures/current/patch-manifest-compare-current-vs-partial12.json")
-DEFAULT_PATCH_COMPARE_MD = Path("captures/current/patch-manifest-compare-current-vs-partial12.md")
 DEFAULT_EVIDENCE_INDEX = Path("captures/current/hd-map-evidence-current.md")
 DEFAULT_EVIDENCE_INDEX_CHECK_JSON = Path("captures/current/hd-map-evidence-current-check.json")
-DEFAULT_CASTLE_MATRIX_JSON = Path("captures/current/castle-overview-evidence-current.json")
-DEFAULT_CASTLE_MATRIX_MD = Path("captures/current/castle-overview-evidence-current.md")
-DEFAULT_CASTLE_OWNER_RECORDS_TESTS_JSON = Path("captures/current/castle-owner-records-summary-tests-current.json")
-DEFAULT_CASTLE_OWNER_RECORDS_TESTS_MD = Path("captures/current/castle-owner-records-summary-tests-current.md")
 DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_JSON = castle_save_owner_flag_scan.DEFAULT_JSON
 DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_MD = castle_save_owner_flag_scan.DEFAULT_MD
-DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_TESTS_JSON = Path(
-    "captures/current/castle-save-owner-flag-scan-tests-current.json"
-)
-DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_TESTS_MD = Path(
-    "captures/current/castle-save-owner-flag-scan-tests-current.md"
-)
-DEFAULT_CASTLE_MATRIX_TESTS_JSON = Path("captures/current/castle-overview-evidence-matrix-tests-current.json")
-DEFAULT_CASTLE_MATRIX_TESTS_MD = Path("captures/current/castle-overview-evidence-matrix-tests-current.md")
-DEFAULT_CASTLE_GATE_TESTS_JSON = Path("captures/current/castle-overview-gate-tests-current.json")
-DEFAULT_CASTLE_GATE_TESTS_MD = Path("captures/current/castle-overview-gate-tests-current.md")
-DEFAULT_CASTLE_HITBOX_SUMMARY_TESTS_JSON = Path("captures/current/castle-overview-hitbox-summary-tests-current.json")
-DEFAULT_CASTLE_HITBOX_SUMMARY_TESTS_MD = Path("captures/current/castle-overview-hitbox-summary-tests-current.md")
-DEFAULT_CASTLE_HITMAP_SUMMARY_TESTS_JSON = Path("captures/current/castle-overview-hitmap-summary-tests-current.json")
-DEFAULT_CASTLE_HITMAP_SUMMARY_TESTS_MD = Path("captures/current/castle-overview-hitmap-summary-tests-current.md")
-DEFAULT_CASTLE_MULTIHIT_SUMMARY_TESTS_JSON = Path("captures/current/castle-overview-multihit-summary-tests-current.json")
-DEFAULT_CASTLE_MULTIHIT_SUMMARY_TESTS_MD = Path("captures/current/castle-overview-multihit-summary-tests-current.md")
-DEFAULT_CASTLE_DECISION_JSON = Path("captures/current/castle-overview-promotion-decision-current.json")
-DEFAULT_CASTLE_DECISION_MD = Path("captures/current/castle-overview-promotion-decision-current.md")
-DEFAULT_CASTLE_DECISION_TESTS_JSON = Path("captures/current/castle-overview-promotion-decision-tests-current.json")
-DEFAULT_CASTLE_DECISION_TESTS_MD = Path("captures/current/castle-overview-promotion-decision-tests-current.md")
-DEFAULT_CASTLE_BASELINE_RECHECK_JSON = Path("captures/current/castle-overview-baseline-recheck-current.json")
-DEFAULT_CASTLE_BASELINE_RECHECK_MD = Path("captures/current/castle-overview-baseline-recheck-current.md")
-DEFAULT_CASTLE_BASELINE_RECHECK_TESTS_JSON = Path("captures/current/castle-overview-baseline-recheck-tests-current.json")
-DEFAULT_CASTLE_BASELINE_RECHECK_TESTS_MD = Path("captures/current/castle-overview-baseline-recheck-tests-current.md")
-DEFAULT_CASTLE_PROBE_GUARD_JSON = Path("captures/current/castle-overview-probe-guard-current.json")
-DEFAULT_CASTLE_PROBE_GUARD_MD = Path("captures/current/castle-overview-probe-guard-current.md")
-DEFAULT_CASTLE_PROBE_GUARD_TESTS_JSON = Path("captures/current/castle-overview-probe-guard-tests-current.json")
-DEFAULT_CASTLE_PROBE_GUARD_TESTS_MD = Path("captures/current/castle-overview-probe-guard-tests-current.md")
-DEFAULT_BATTLE_UI_SUMMARY_TESTS_JSON = Path("captures/current/battle-ui-summary-tests-current.json")
-DEFAULT_BATTLE_UI_SUMMARY_TESTS_MD = Path("captures/current/battle-ui-summary-tests-current.md")
-DEFAULT_BATTLE_UI_GATE_TESTS_JSON = Path("captures/current/battle-ui-gate-tests-current.json")
-DEFAULT_BATTLE_UI_GATE_TESTS_MD = Path("captures/current/battle-ui-gate-tests-current.md")
-DEFAULT_RIGHT_BOTTOM_COMPOSE_DECISION_JSON = Path(
-    "captures/current/right-bottom-compose-promotion-decision-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_COMPOSE_DECISION_MD = Path(
-    "captures/current/right-bottom-compose-promotion-decision-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_COMPOSE_MATRIX_JSON = Path("captures/current/right-bottom-compose-evidence-current.json")
-DEFAULT_RIGHT_BOTTOM_COMPOSE_MATRIX_MD = Path("captures/current/right-bottom-compose-evidence-current.md")
-DEFAULT_RIGHT_BOTTOM_GRID_HIT_JSON = Path("captures/current/right-bottom-grid-hit-current.json")
-DEFAULT_RIGHT_BOTTOM_GRID_HIT_MD = Path("captures/current/right-bottom-grid-hit-current.md")
-DEFAULT_RIGHT_BOTTOM_GRID_HIT_TESTS_JSON = Path("captures/current/right-bottom-grid-hit-summary-tests-current.json")
-DEFAULT_RIGHT_BOTTOM_GRID_HIT_TESTS_MD = Path("captures/current/right-bottom-grid-hit-summary-tests-current.md")
-DEFAULT_RIGHT_BOTTOM_GRID_HIT_PROBE_GUARD_JSON = Path(
-    "captures/current/right-bottom-grid-hit-probe-guard-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_GRID_HIT_PROBE_GUARD_MD = Path(
-    "captures/current/right-bottom-grid-hit-probe-guard-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_GRID_HIT_PROBE_GUARD_TESTS_JSON = Path(
-    "captures/current/right-bottom-grid-hit-probe-guard-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_GRID_HIT_PROBE_GUARD_TESTS_MD = Path(
-    "captures/current/right-bottom-grid-hit-probe-guard-tests-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_GUARD_JSON = Path("captures/current/right-bottom-natural-route-guard-current.json")
-DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_GUARD_MD = Path("captures/current/right-bottom-natural-route-guard-current.md")
-DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_GUARD_TESTS_JSON = Path(
-    "captures/current/right-bottom-natural-route-guard-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_GUARD_TESTS_MD = Path(
-    "captures/current/right-bottom-natural-route-guard-tests-current.md"
-)
 DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_JSON = (
     right_bottom_natural_route_candidate_matrix.DEFAULT_JSON
 )
 DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_MD = (
     right_bottom_natural_route_candidate_matrix.DEFAULT_MD
 )
-DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_TESTS_JSON = Path(
-    "captures/current/right-bottom-natural-route-candidate-matrix-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_TESTS_MD = Path(
-    "captures/current/right-bottom-natural-route-candidate-matrix-tests-current.md"
-)
 DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_JSON = right_bottom_blocker_triage.DEFAULT_JSON
 DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_MD = right_bottom_blocker_triage.DEFAULT_MD
-DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_TESTS_JSON = Path(
-    "captures/current/right-bottom-blocker-triage-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_TESTS_MD = Path(
-    "captures/current/right-bottom-blocker-triage-tests-current.md"
-)
 DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_JSON = right_bottom_visual_artifact_guard.DEFAULT_JSON
 DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_MD = right_bottom_visual_artifact_guard.DEFAULT_MD
-DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_TESTS_JSON = Path(
-    "captures/current/right-bottom-visual-artifact-guard-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_TESTS_MD = Path(
-    "captures/current/right-bottom-visual-artifact-guard-tests-current.md"
-)
 DEFAULT_BORDER_FRAME_RESTORE_EVIDENCE_JSON = border_frame_restore_check.DEFAULT_EVIDENCE_JSON
 DEFAULT_BORDER_FRAME_RESTORE_REALRUNTIME_JSON = border_frame_restore_check.DEFAULT_REALRUNTIME_JSON
 DEFAULT_BORDER_FRAME_RESTORE_CHECK_JSON = border_frame_restore_check.DEFAULT_JSON
 DEFAULT_BORDER_FRAME_RESTORE_CHECK_MD = border_frame_restore_check.DEFAULT_MD
-DEFAULT_BORDER_FRAME_RESTORE_CHECK_TESTS_JSON = Path(
-    "captures/current/border-frame-restore-check-tests-current.json"
-)
-DEFAULT_BORDER_FRAME_RESTORE_CHECK_TESTS_MD = Path(
-    "captures/current/border-frame-restore-check-tests-current.md"
-)
 DEFAULT_FIRST_MISSION_VISUAL_AUDIT_JSON = first_mission_visual_audit.DEFAULT_JSON
 DEFAULT_FIRST_MISSION_VISUAL_AUDIT_MD = first_mission_visual_audit.DEFAULT_MD
-DEFAULT_FIRST_MISSION_VISUAL_AUDIT_TESTS_JSON = Path(
-    "captures/current/first-mission-visual-audit-tests-current.json"
-)
-DEFAULT_FIRST_MISSION_VISUAL_AUDIT_TESTS_MD = Path(
-    "captures/current/first-mission-visual-audit-tests-current.md"
-)
 DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_JSON = right_bottom_slot_fixture_plan.DEFAULT_JSON
 DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_MD = right_bottom_slot_fixture_plan.DEFAULT_MD
-DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_TESTS_JSON = Path(
-    "captures/current/right-bottom-slot-fixture-plan-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_TESTS_MD = Path(
-    "captures/current/right-bottom-slot-fixture-plan-tests-current.md"
-)
 DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_JSON = right_bottom_slot_fixture_script_guard.DEFAULT_JSON
 DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_MD = right_bottom_slot_fixture_script_guard.DEFAULT_MD
-DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_TESTS_JSON = Path(
-    "captures/current/right-bottom-slot-fixture-script-guard-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_TESTS_MD = Path(
-    "captures/current/right-bottom-slot-fixture-script-guard-tests-current.md"
-)
 DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_JSON = right_bottom_slot_fixture_runtime_plan.DEFAULT_JSON
 DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_MD = right_bottom_slot_fixture_runtime_plan.DEFAULT_MD
-DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_TESTS_JSON = Path(
-    "captures/current/right-bottom-slot-fixture-runtime-plan-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_TESTS_MD = Path(
-    "captures/current/right-bottom-slot-fixture-runtime-plan-tests-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RESULT_SUMMARY_TESTS_JSON = Path(
-    "captures/current/right-bottom-slot-fixture-result-summary-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RESULT_SUMMARY_TESTS_MD = Path(
-    "captures/current/right-bottom-slot-fixture-result-summary-tests-current.md"
-)
 DEFAULT_LOAD_SLOT_ROUTE_LIMIT_JSON = load_slot_route_limit_guard.DEFAULT_JSON
 DEFAULT_LOAD_SLOT_ROUTE_LIMIT_MD = load_slot_route_limit_guard.DEFAULT_MD
-DEFAULT_LOAD_SLOT_ROUTE_LIMIT_TESTS_JSON = Path("captures/current/load-slot-route-limit-tests-current.json")
-DEFAULT_LOAD_SLOT_ROUTE_LIMIT_TESTS_MD = Path("captures/current/load-slot-route-limit-tests-current.md")
 DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_JSON = load_slot_timeout_phase.DEFAULT_JSON
 DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_MD = load_slot_timeout_phase.DEFAULT_MD
-DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_TESTS_JSON = Path("captures/current/load-slot-timeout-phase-tests-current.json")
-DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_TESTS_MD = Path("captures/current/load-slot-timeout-phase-tests-current.md")
 DEFAULT_LOAD_SLOT_ENTRY_GAP_JSON = load_slot_entry_gap_plan.DEFAULT_JSON
 DEFAULT_LOAD_SLOT_ENTRY_GAP_MD = load_slot_entry_gap_plan.DEFAULT_MD
-DEFAULT_LOAD_SLOT_ENTRY_GAP_TESTS_JSON = Path("captures/current/load-slot-entry-gap-tests-current.json")
-DEFAULT_LOAD_SLOT_ENTRY_GAP_TESTS_MD = Path("captures/current/load-slot-entry-gap-tests-current.md")
 DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_JSON = load_slot_transition_probe_guard.DEFAULT_JSON
 DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_MD = load_slot_transition_probe_guard.DEFAULT_MD
-DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_TESTS_JSON = Path(
-    "captures/current/load-slot-transition-probe-guard-tests-current.json"
-)
-DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_TESTS_MD = Path(
-    "captures/current/load-slot-transition-probe-guard-tests-current.md"
-)
 DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_JSON = load_slot_transition_run_plan.DEFAULT_JSON
 DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_MD = load_slot_transition_run_plan.DEFAULT_MD
-DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_TESTS_JSON = Path(
-    "captures/current/load-slot-transition-run-plan-tests-current.json"
-)
-DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_TESTS_MD = Path(
-    "captures/current/load-slot-transition-run-plan-tests-current.md"
-)
 DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_JSON = load_slot_transition_geometry_guard.DEFAULT_JSON
 DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_MD = load_slot_transition_geometry_guard.DEFAULT_MD
-DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_TESTS_JSON = Path(
-    "captures/current/load-slot-transition-geometry-guard-tests-current.json"
-)
-DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_TESTS_MD = Path(
-    "captures/current/load-slot-transition-geometry-guard-tests-current.md"
-)
 DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_JSON = load_slot_transition_probe_preview.DEFAULT_JSON
 DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_MD = load_slot_transition_probe_preview.DEFAULT_MD
-DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_TESTS_JSON = Path(
-    "captures/current/load-slot-transition-probe-preview-tests-current.json"
-)
-DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_TESTS_MD = Path(
-    "captures/current/load-slot-transition-probe-preview-tests-current.md"
-)
 DEFAULT_LOAD_SLOT_TRANSITION_READINESS_JSON = load_slot_transition_readiness_matrix.DEFAULT_JSON
 DEFAULT_LOAD_SLOT_TRANSITION_READINESS_MD = load_slot_transition_readiness_matrix.DEFAULT_MD
-DEFAULT_LOAD_SLOT_TRANSITION_READINESS_TESTS_JSON = Path(
-    "captures/current/load-slot-transition-readiness-tests-current.json"
-)
-DEFAULT_LOAD_SLOT_TRANSITION_READINESS_TESTS_MD = Path(
-    "captures/current/load-slot-transition-readiness-tests-current.md"
-)
-DEFAULT_LOAD_SLOT_TRANSITION_SUMMARY_TESTS_JSON = Path(
-    "captures/current/load-slot-transition-summary-tests-current.json"
-)
-DEFAULT_LOAD_SLOT_TRANSITION_SUMMARY_TESTS_MD = Path(
-    "captures/current/load-slot-transition-summary-tests-current.md"
-)
 DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_JSON = right_bottom_owner_flag_static_guard.DEFAULT_JSON
 DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_MD = right_bottom_owner_flag_static_guard.DEFAULT_MD
-DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_TESTS_JSON = Path(
-    "captures/current/right-bottom-owner-flag-static-guard-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_TESTS_MD = Path(
-    "captures/current/right-bottom-owner-flag-static-guard-tests-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_INVENTORY_JSON = Path(
-    "captures/current/right-bottom-owner-flag-inventory-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_INVENTORY_MD = Path(
-    "captures/current/right-bottom-owner-flag-inventory-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_INVENTORY_TESTS_JSON = Path(
-    "captures/current/right-bottom-owner-flag-inventory-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_INVENTORY_TESTS_MD = Path(
-    "captures/current/right-bottom-owner-flag-inventory-tests-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_ROUTE_TIMING_GUARD_JSON = Path(
-    "captures/current/right-bottom-route-timing-guard-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_ROUTE_TIMING_GUARD_MD = Path(
-    "captures/current/right-bottom-route-timing-guard-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_ROUTE_TIMING_GUARD_TESTS_JSON = Path(
-    "captures/current/right-bottom-route-timing-guard-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_ROUTE_TIMING_GUARD_TESTS_MD = Path(
-    "captures/current/right-bottom-route-timing-guard-tests-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_COMPOSE_DECISION_TESTS_JSON = Path(
-    "captures/current/right-bottom-compose-promotion-decision-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_COMPOSE_DECISION_TESTS_MD = Path(
-    "captures/current/right-bottom-compose-promotion-decision-tests-current.md"
-)
-DEFAULT_RIGHT_BOTTOM_COMPOSE_MATRIX_TESTS_JSON = Path(
-    "captures/current/right-bottom-compose-evidence-matrix-tests-current.json"
-)
-DEFAULT_RIGHT_BOTTOM_COMPOSE_MATRIX_TESTS_MD = Path(
-    "captures/current/right-bottom-compose-evidence-matrix-tests-current.md"
-)
-DEFAULT_STABLE_STAGE_GUARD_JSON = Path("captures/current/stable-stage-guard-current.json")
-DEFAULT_STABLE_STAGE_GUARD_MD = Path("captures/current/stable-stage-guard-current.md")
-DEFAULT_STABLE_STAGE_GUARD_TESTS_JSON = Path("captures/current/stable-stage-guard-tests-current.json")
-DEFAULT_STABLE_STAGE_GUARD_TESTS_MD = Path("captures/current/stable-stage-guard-tests-current.md")
-DEFAULT_EXE_ARTIFACT_GUARD_JSON = Path("captures/current/exe-artifact-guard-current.json")
-DEFAULT_EXE_ARTIFACT_GUARD_MD = Path("captures/current/exe-artifact-guard-current.md")
-DEFAULT_NO_VISIBLE_RUNTIME_GUARD_JSON = Path("captures/current/no-visible-runtime-guard-current.json")
-DEFAULT_NO_VISIBLE_RUNTIME_GUARD_MD = Path("captures/current/no-visible-runtime-guard-current.md")
-DEFAULT_NO_VISIBLE_RUNTIME_GUARD_TESTS_JSON = Path("captures/current/no-visible-runtime-guard-tests-current.json")
-DEFAULT_NO_VISIBLE_RUNTIME_GUARD_TESTS_MD = Path("captures/current/no-visible-runtime-guard-tests-current.md")
-DEFAULT_PROCESS_HYGIENE_GUARD_JSON = Path("captures/current/process-hygiene-guard-current.json")
-DEFAULT_PROCESS_HYGIENE_GUARD_MD = Path("captures/current/process-hygiene-guard-current.md")
-DEFAULT_PROCESS_HYGIENE_GUARD_TESTS_JSON = Path("captures/current/process-hygiene-guard-tests-current.json")
-DEFAULT_PROCESS_HYGIENE_GUARD_TESTS_MD = Path("captures/current/process-hygiene-guard-tests-current.md")
-DEFAULT_SURFACE_DUMP_POLICY_GUARD_JSON = Path("captures/current/surface-dump-policy-guard-current.json")
-DEFAULT_SURFACE_DUMP_POLICY_GUARD_MD = Path("captures/current/surface-dump-policy-guard-current.md")
-DEFAULT_VISIBLE_RUNTIME_LAUNCHER_GUARD_JSON = Path("captures/current/visible-runtime-launcher-guard-current.json")
-DEFAULT_VISIBLE_RUNTIME_LAUNCHER_GUARD_MD = Path("captures/current/visible-runtime-launcher-guard-current.md")
-DEFAULT_VISIBLE_RUNTIME_LAUNCHER_GUARD_TESTS_JSON = Path("captures/current/visible-runtime-launcher-guard-tests-current.json")
-DEFAULT_VISIBLE_RUNTIME_LAUNCHER_GUARD_TESTS_MD = Path("captures/current/visible-runtime-launcher-guard-tests-current.md")
-DEFAULT_NO_POPUP_BOUNDARY_GUARD_JSON = Path("captures/current/no-popup-boundary-guard-current.json")
-DEFAULT_NO_POPUP_BOUNDARY_GUARD_MD = Path("captures/current/no-popup-boundary-guard-current.md")
-DEFAULT_NO_POPUP_GUARD_TESTS_JSON = Path("captures/current/no-popup-guard-tests-current.json")
-DEFAULT_NO_POPUP_GUARD_TESTS_MD = Path("captures/current/no-popup-guard-tests-current.md")
-DEFAULT_HANDOFF_FRESHNESS_GUARD_JSON = Path("captures/current/handoff-freshness-guard-current.json")
-DEFAULT_HANDOFF_FRESHNESS_GUARD_MD = Path("captures/current/handoff-freshness-guard-current.md")
-DEFAULT_HANDOFF_FRESHNESS_GUARD_TESTS_JSON = Path("captures/current/handoff-freshness-guard-tests-current.json")
-DEFAULT_HANDOFF_FRESHNESS_GUARD_TESTS_MD = Path("captures/current/handoff-freshness-guard-tests-current.md")
-DEFAULT_MANUAL_DIRECTINPUT_CHECKLIST_JSON = Path("captures/current/manual-directinput-validation-checklist-current.json")
-DEFAULT_MANUAL_DIRECTINPUT_CHECKLIST_MD = Path("captures/current/manual-directinput-validation-checklist-current.md")
-DEFAULT_MANUAL_DIRECTINPUT_CHECKLIST_TESTS_JSON = Path(
-    "captures/current/manual-directinput-validation-checklist-tests-current.json"
-)
-DEFAULT_MANUAL_DIRECTINPUT_CHECKLIST_TESTS_MD = Path(
-    "captures/current/manual-directinput-validation-checklist-tests-current.md"
-)
 DEFAULT_MANUAL_DIRECTINPUT_PROOF_TEMPLATE_JSON = Path(
     "captures/current/manual-directinput-proof-template-current.json"
 )
@@ -550,48 +272,8 @@ DEFAULT_MANUAL_DIRECTINPUT_PROOF_TEMPLATE_REPORT_JSON = Path(
 DEFAULT_MANUAL_DIRECTINPUT_PROOF_TEMPLATE_MD = Path(
     "captures/current/manual-directinput-proof-template-current.md"
 )
-DEFAULT_MANUAL_DIRECTINPUT_PROOF_TEMPLATE_TESTS_JSON = Path(
-    "captures/current/manual-directinput-proof-template-tests-current.json"
-)
-DEFAULT_MANUAL_DIRECTINPUT_PROOF_TEMPLATE_TESTS_MD = Path(
-    "captures/current/manual-directinput-proof-template-tests-current.md"
-)
 DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_JSON = manual_directinput_run_plan.DEFAULT_JSON
 DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_MD = manual_directinput_run_plan.DEFAULT_MD
-DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_TESTS_JSON = Path(
-    "captures/current/manual-directinput-run-plan-tests-current.json"
-)
-DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_TESTS_MD = Path(
-    "captures/current/manual-directinput-run-plan-tests-current.md"
-)
-DEFAULT_PROMOTION_OVERRIDE_GUARD_JSON = Path("captures/current/promotion-override-guard-current.json")
-DEFAULT_PROMOTION_OVERRIDE_GUARD_MD = Path("captures/current/promotion-override-guard-current.md")
-DEFAULT_PROMOTION_OVERRIDE_GUARD_TESTS_JSON = Path("captures/current/promotion-override-guard-tests-current.json")
-DEFAULT_PROMOTION_OVERRIDE_GUARD_TESTS_MD = Path("captures/current/promotion-override-guard-tests-current.md")
-DEFAULT_PYTHON_RUNTIME_SAFETY_JSON = Path("captures/current/python-runtime-safety-current.json")
-DEFAULT_PYTHON_RUNTIME_SAFETY_MD = Path("captures/current/python-runtime-safety-current.md")
-DEFAULT_PYTHON_RUNTIME_SAFETY_TESTS_JSON = Path("captures/current/python-runtime-safety-tests-current.json")
-DEFAULT_PYTHON_RUNTIME_SAFETY_TESTS_MD = Path("captures/current/python-runtime-safety-tests-current.md")
-DEFAULT_PATCH_RESOLUTION_TESTS_JSON = Path("captures/current/patch-resolution-tests-current.json")
-DEFAULT_PATCH_RESOLUTION_TESTS_MD = Path("captures/current/patch-resolution-tests-current.md")
-DEFAULT_LAUNCHER_POLICY_GUARD_JSON = Path("captures/current/launcher-policy-guard-current.json")
-DEFAULT_LAUNCHER_POLICY_GUARD_MD = Path("captures/current/launcher-policy-guard-current.md")
-DEFAULT_LAUNCHER_POLICY_GUARD_TESTS_JSON = Path("captures/current/launcher-policy-guard-tests-current.json")
-DEFAULT_LAUNCHER_POLICY_GUARD_TESTS_MD = Path("captures/current/launcher-policy-guard-tests-current.md")
-DEFAULT_LAUNCHER_CORE_TESTS_JSON = Path("captures/current/launcher-core-tests-current.json")
-DEFAULT_LAUNCHER_CORE_TESTS_MD = Path("captures/current/launcher-core-tests-current.md")
-DEFAULT_RESOLUTION_MANIFEST_GUARD_JSON = Path("captures/current/resolution-manifest-guard-current.json")
-DEFAULT_RESOLUTION_MANIFEST_GUARD_MD = Path("captures/current/resolution-manifest-guard-current.md")
-DEFAULT_RESOLUTION_MANIFEST_GUARD_TESTS_JSON = Path("captures/current/resolution-manifest-guard-tests-current.json")
-DEFAULT_RESOLUTION_MANIFEST_GUARD_TESTS_MD = Path("captures/current/resolution-manifest-guard-tests-current.md")
-DEFAULT_PATCH_DEFINITION_JSON = Path("captures/current/patch-definition-current.json")
-DEFAULT_PATCH_DEFINITION_MD = Path("captures/current/patch-definition-current.md")
-DEFAULT_PATCH_DEFINITION_TESTS_JSON = Path("captures/current/patch-definition-tests-current.json")
-DEFAULT_PATCH_DEFINITION_TESTS_MD = Path("captures/current/patch-definition-tests-current.md")
-DEFAULT_BATTLE_UI_SUMMARY_TESTS_JSON = Path("captures/current/battle-ui-summary-tests-current.json")
-DEFAULT_BATTLE_UI_SUMMARY_TESTS_MD = Path("captures/current/battle-ui-summary-tests-current.md")
-DEFAULT_BATTLE_UI_GATE_TESTS_JSON = Path("captures/current/battle-ui-gate-tests-current.json")
-DEFAULT_BATTLE_UI_GATE_TESTS_MD = Path("captures/current/battle-ui-gate-tests-current.md")
 DEFAULT_BATTLE_VISIBLE_INPUT_JSON = battle_visible_input_summary.DEFAULT_JSON
 DEFAULT_BATTLE_VISIBLE_INPUT_MD = battle_visible_input_summary.DEFAULT_MD
 DEFAULT_BATTLE_VISIBLE_INPUT_RUNS = (
@@ -601,189 +283,47 @@ DEFAULT_BATTLE_VISIBLE_INPUT_RUNS = (
     # whose raw logs were lost in the workspace move.
     Path("captures/archive/battle-visible-input-present-20260717-133221"),
 )
-DEFAULT_BATTLE_VISIBLE_INPUT_SUMMARY_TESTS_JSON = Path(
-    "captures/current/battle-visible-input-summary-tests-current.json"
-)
-DEFAULT_BATTLE_VISIBLE_INPUT_SUMMARY_TESTS_MD = Path(
-    "captures/current/battle-visible-input-summary-tests-current.md"
-)
 DEFAULT_BATTLE_UI_EVIDENCE_JSON = battle_ui_evidence_matrix.DEFAULT_MATRIX_JSON
 DEFAULT_BATTLE_UI_EVIDENCE_MD = battle_ui_evidence_matrix.DEFAULT_MATRIX_MD
-DEFAULT_BATTLE_UI_EVIDENCE_TESTS_JSON = Path(
-    "captures/current/battle-ui-evidence-matrix-tests-current.json"
-)
-DEFAULT_BATTLE_UI_EVIDENCE_TESTS_MD = Path(
-    "captures/current/battle-ui-evidence-matrix-tests-current.md"
-)
 DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_JSON = battle_visible_harness_guard.DEFAULT_JSON
 DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_MD = battle_visible_harness_guard.DEFAULT_MD
-DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_TESTS_JSON = Path(
-    "captures/current/battle-visible-harness-guard-tests-current.json"
-)
-DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_TESTS_MD = Path(
-    "captures/current/battle-visible-harness-guard-tests-current.md"
-)
-DEFAULT_CAPTURE_CORPUS_INDEX_JSON = Path("captures/current/capture-corpus-index-current.json")
-DEFAULT_CAPTURE_CORPUS_INDEX_MD = Path("captures/current/capture-corpus-index-current.md")
-DEFAULT_CAPTURE_CORPUS_INDEX_TESTS_JSON = Path("captures/current/capture-corpus-index-tests-current.json")
-DEFAULT_CAPTURE_CORPUS_INDEX_TESTS_MD = Path("captures/current/capture-corpus-index-tests-current.md")
 DEFAULT_HD_SOAK_HARNESS_SCRIPT = hd_soak_harness_guard.DEFAULT_SCRIPT
 DEFAULT_HD_SOAK_HARNESS_GUARD_JSON = hd_soak_harness_guard.DEFAULT_JSON
 DEFAULT_HD_SOAK_HARNESS_GUARD_MD = hd_soak_harness_guard.DEFAULT_MD
-DEFAULT_HD_SOAK_HARNESS_GUARD_TESTS_JSON = Path("captures/current/hd-soak-harness-guard-tests-current.json")
-DEFAULT_HD_SOAK_HARNESS_GUARD_TESTS_MD = Path("captures/current/hd-soak-harness-guard-tests-current.md")
 DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_JSON = hd_soak_execution_boundary.DEFAULT_JSON
 DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_MD = hd_soak_execution_boundary.DEFAULT_MD
-DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_TESTS_JSON = Path(
-    "captures/current/hd-soak-execution-boundary-tests-current.json"
-)
-DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_TESTS_MD = Path(
-    "captures/current/hd-soak-execution-boundary-tests-current.md"
-)
 DEFAULT_HD_SOAK_DRY_RUN_PLAN_JSON = hd_soak_dry_run_plan.DEFAULT_JSON
 DEFAULT_HD_SOAK_DRY_RUN_PLAN_MD = hd_soak_dry_run_plan.DEFAULT_MD
-DEFAULT_HD_SOAK_DRY_RUN_PLAN_TESTS_JSON = Path("captures/current/hd-soak-dry-run-plan-tests-current.json")
-DEFAULT_HD_SOAK_DRY_RUN_PLAN_TESTS_MD = Path("captures/current/hd-soak-dry-run-plan-tests-current.md")
 DEFAULT_HD_SOAK_REPORT = Path("captures/current/hd-soak-short-current.json")
 DEFAULT_HD_SOAK_FIRST_STEP_REPORT = Path("captures/current/hd-soak-short2-menu-idle-current.json")
-DEFAULT_HD_SOAK_REPORT_GUARD_JSON = Path("captures/current/hd-soak-report-guard-current.json")
-DEFAULT_HD_SOAK_REPORT_GUARD_MD = Path("captures/current/hd-soak-report-guard-current.md")
-DEFAULT_HD_SOAK_REPORT_GUARD_TESTS_JSON = Path("captures/current/hd-soak-report-guard-tests-current.json")
-DEFAULT_HD_SOAK_REPORT_GUARD_TESTS_MD = Path("captures/current/hd-soak-report-guard-tests-current.md")
-DEFAULT_HIDDEN_SOAK_REPORT_ASSEMBLER_TESTS_JSON = Path(
-    "captures/current/hidden-soak-report-assembler-tests-current.json"
-)
-DEFAULT_HIDDEN_SOAK_REPORT_ASSEMBLER_TESTS_MD = Path(
-    "captures/current/hidden-soak-report-assembler-tests-current.md"
-)
-DEFAULT_MATRIX_CELL_RELEASE_TESTS_JSON = Path("captures/current/matrix-cell-release-tests-current.json")
-DEFAULT_MATRIX_CELL_RELEASE_TESTS_MD = Path("captures/current/matrix-cell-release-tests-current.md")
-DEFAULT_BATTLE_FIELD_LOSS_TESTS_JSON = Path("captures/current/battle-field-loss-tests-current.json")
-DEFAULT_BATTLE_FIELD_LOSS_TESTS_MD = Path("captures/current/battle-field-loss-tests-current.md")
-DEFAULT_BATTLE_TILE_REPLAY_TESTS_JSON = Path("captures/current/battle-tile-replay-tests-current.json")
-DEFAULT_BATTLE_TILE_REPLAY_TESTS_MD = Path("captures/current/battle-tile-replay-tests-current.md")
-DEFAULT_BATTLE_CONTENT_REPLAY_TESTS_JSON = Path("captures/current/battle-content-replay-tests-current.json")
-DEFAULT_BATTLE_CONTENT_REPLAY_TESTS_MD = Path("captures/current/battle-content-replay-tests-current.md")
-DEFAULT_BATTLE_COUNT_ENTRY_TESTS_JSON = Path("captures/current/battle-count-entry-tests-current.json")
-DEFAULT_BATTLE_COUNT_ENTRY_TESTS_MD = Path("captures/current/battle-count-entry-tests-current.md")
-DEFAULT_BATTLE_COUNT_BODY_V2_TESTS_JSON = Path("captures/current/battle-count-body-v2-tests-current.json")
-DEFAULT_BATTLE_COUNT_BODY_V2_TESTS_MD = Path("captures/current/battle-count-body-v2-tests-current.md")
-DEFAULT_BATTLE_NATIVE_COUNT_AUTHORING_TESTS_JSON = Path("captures/current/battle-native-count-authoring-tests-current.json")
-DEFAULT_BATTLE_NATIVE_COUNT_AUTHORING_TESTS_MD = Path("captures/current/battle-native-count-authoring-tests-current.md")
-DEFAULT_HIDDEN_SOAK_INTEGRATION_TESTS_JSON = Path("captures/current/hidden-soak-integration-tests-current.json")
-DEFAULT_HIDDEN_SOAK_INTEGRATION_TESTS_MD = Path("captures/current/hidden-soak-integration-tests-current.md")
-DEFAULT_HIDDEN_SOAK_HARNESS_PREFLIGHT_TESTS_JSON = Path("captures/current/hidden-soak-harness-preflight-tests-current.json")
-DEFAULT_HIDDEN_SOAK_HARNESS_PREFLIGHT_TESTS_MD = Path("captures/current/hidden-soak-harness-preflight-tests-current.md")
-DEFAULT_HIDDEN_SOAK_CLEANUP_TESTS_JSON = Path("captures/current/hidden-soak-cleanup-tests-current.json")
-DEFAULT_HIDDEN_SOAK_CLEANUP_TESTS_MD = Path("captures/current/hidden-soak-cleanup-tests-current.md")
-DEFAULT_HIDDEN_SOAK_RETAINED_FILES_TESTS_JSON = Path("captures/current/hidden-soak-retained-files-tests-current.json")
-DEFAULT_HIDDEN_SOAK_RETAINED_FILES_TESTS_MD = Path("captures/current/hidden-soak-retained-files-tests-current.md")
-DEFAULT_HIDDEN_SOAK_BINARY_ARTIFACTS_TESTS_JSON = Path("captures/current/hidden-soak-binary-artifacts-tests-current.json")
-DEFAULT_HIDDEN_SOAK_BINARY_ARTIFACTS_TESTS_MD = Path("captures/current/hidden-soak-binary-artifacts-tests-current.md")
-DEFAULT_HIDDEN_SOAK_LOG_OBSERVATIONS_TESTS_JSON = Path("captures/current/hidden-soak-log-observations-tests-current.json")
-DEFAULT_HIDDEN_SOAK_LOG_OBSERVATIONS_TESTS_MD = Path("captures/current/hidden-soak-log-observations-tests-current.md")
-DEFAULT_HIDDEN_SOAK_REPORT_BINDING_TESTS_JSON = Path("captures/current/hidden-soak-report-binding-tests-current.json")
-DEFAULT_HIDDEN_SOAK_REPORT_BINDING_TESTS_MD = Path("captures/current/hidden-soak-report-binding-tests-current.md")
-DEFAULT_HIDDEN_SOAK_PROBE_COMPOSITION_TESTS_JSON = Path("captures/current/hidden-soak-probe-composition-tests-current.json")
-DEFAULT_HIDDEN_SOAK_PROBE_COMPOSITION_TESTS_MD = Path("captures/current/hidden-soak-probe-composition-tests-current.md")
 DEFAULT_HD_SOAK_FAILURE_TRIAGE_JSON = hd_soak_failure_triage.DEFAULT_JSON
 DEFAULT_HD_SOAK_FAILURE_TRIAGE_MD = hd_soak_failure_triage.DEFAULT_MD
-DEFAULT_HD_SOAK_FAILURE_TRIAGE_TESTS_JSON = Path("captures/current/hd-soak-failure-triage-tests-current.json")
-DEFAULT_HD_SOAK_FAILURE_TRIAGE_TESTS_MD = Path("captures/current/hd-soak-failure-triage-tests-current.md")
 DEFAULT_HD_SOAK_ROUTE_COVERAGE_JSON = hd_soak_route_coverage.DEFAULT_JSON
 DEFAULT_HD_SOAK_ROUTE_COVERAGE_MD = hd_soak_route_coverage.DEFAULT_MD
-DEFAULT_HD_SOAK_ROUTE_COVERAGE_TESTS_JSON = Path("captures/current/hd-soak-route-coverage-tests-current.json")
-DEFAULT_HD_SOAK_ROUTE_COVERAGE_TESTS_MD = Path("captures/current/hd-soak-route-coverage-tests-current.md")
 DEFAULT_HD_SOAK_SHORT_TIER_LADDER_JSON = hd_soak_short_tier_ladder.DEFAULT_JSON
 DEFAULT_HD_SOAK_SHORT_TIER_LADDER_MD = hd_soak_short_tier_ladder.DEFAULT_MD
-DEFAULT_HD_SOAK_SHORT_TIER_LADDER_TESTS_JSON = Path(
-    "captures/current/hd-soak-short-tier-ladder-tests-current.json"
-)
-DEFAULT_HD_SOAK_SHORT_TIER_LADDER_TESTS_MD = Path(
-    "captures/current/hd-soak-short-tier-ladder-tests-current.md"
-)
 DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_JSON = hd_soak_short_artifact_manifest.DEFAULT_JSON
 DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_MD = hd_soak_short_artifact_manifest.DEFAULT_MD
-DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_TESTS_JSON = Path(
-    "captures/current/hd-soak-short-artifact-manifest-tests-current.json"
-)
-DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_TESTS_MD = Path(
-    "captures/current/hd-soak-short-artifact-manifest-tests-current.md"
-)
 DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_JSON = hd_soak_short_validation_refresh.DEFAULT_JSON
 DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_MD = hd_soak_short_validation_refresh.DEFAULT_MD
-DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_TESTS_JSON = Path(
-    "captures/current/hd-soak-short-validation-refresh-tests-current.json"
-)
-DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_TESTS_MD = Path(
-    "captures/current/hd-soak-short-validation-refresh-tests-current.md"
-)
 DEFAULT_HD_SOAK_SHORT_STEP_STATUS_JSON = hd_soak_short_step_status.DEFAULT_JSON
 DEFAULT_HD_SOAK_SHORT_STEP_STATUS_MD = hd_soak_short_step_status.DEFAULT_MD
-DEFAULT_HD_SOAK_SHORT_STEP_STATUS_TESTS_JSON = Path(
-    "captures/current/hd-soak-short-step-status-tests-current.json"
-)
-DEFAULT_HD_SOAK_SHORT_STEP_STATUS_TESTS_MD = Path(
-    "captures/current/hd-soak-short-step-status-tests-current.md"
-)
 DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_JSON = hd_soak_approval_preflight.DEFAULT_JSON
 DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_MD = hd_soak_approval_preflight.DEFAULT_MD
-DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_TESTS_JSON = Path(
-    "captures/current/hd-soak-approval-preflight-tests-current.json"
-)
-DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_TESTS_MD = Path(
-    "captures/current/hd-soak-approval-preflight-tests-current.md"
-)
 DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_JSON = hd_soak_intro_skip_rerun_readiness.DEFAULT_JSON
 DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_MD = hd_soak_intro_skip_rerun_readiness.DEFAULT_MD
-DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_TESTS_JSON = Path(
-    "captures/current/hd-soak-intro-skip-rerun-readiness-tests-current.json"
-)
-DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_TESTS_MD = Path(
-    "captures/current/hd-soak-intro-skip-rerun-readiness-tests-current.md"
-)
 DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_JSON = hd_endurance_release_checklist.DEFAULT_JSON
 DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_MD = hd_endurance_release_checklist.DEFAULT_MD
-DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_TESTS_JSON = Path(
-    "captures/current/hd-endurance-release-checklist-tests-current.json"
-)
-DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_TESTS_MD = Path(
-    "captures/current/hd-endurance-release-checklist-tests-current.md"
-)
 DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_JSON = hd_endurance_next_actions.DEFAULT_JSON
 DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_MD = hd_endurance_next_actions.DEFAULT_MD
-DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_TESTS_JSON = Path(
-    "captures/current/hd-endurance-next-actions-tests-current.json"
-)
-DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_TESTS_MD = Path(
-    "captures/current/hd-endurance-next-actions-tests-current.md"
-)
 DEFAULT_HD_LONG_SOAK_REPORT_GUARD_JSON = hd_soak_long_report_guard.DEFAULT_JSON
 DEFAULT_HD_LONG_SOAK_REPORT_GUARD_MD = hd_soak_long_report_guard.DEFAULT_MD
 DEFAULT_HD_LONG_SOAK_PROOF_JSON = hd_soak_long_report_guard.DEFAULT_PROOF_JSON
-DEFAULT_HD_LONG_SOAK_REPORT_GUARD_TESTS_JSON = Path("captures/current/hd-soak-long-report-guard-tests-current.json")
-DEFAULT_HD_LONG_SOAK_REPORT_GUARD_TESTS_MD = Path("captures/current/hd-soak-long-report-guard-tests-current.md")
 DEFAULT_HD_CONTINUITY_JSON = hd_endurance_release_checklist.DEFAULT_CONTINUITY_JSON
 DEFAULT_HD_CONTINUITY_MD = hd_continuity_status.DEFAULT_MD
 DEFAULT_HD_CONTINUITY_PROOF_JSON = hd_continuity_status.DEFAULT_PROOF_JSON
-DEFAULT_HD_CONTINUITY_TESTS_JSON = Path("captures/current/hd-continuity-tests-current.json")
-DEFAULT_HD_CONTINUITY_TESTS_MD = Path("captures/current/hd-continuity-tests-current.md")
-DEFAULT_PROMOTION_OVERRIDE_MANIFEST_JSON = Path("captures/current/promotion-override-manifest-current.json")
-DEFAULT_PROMOTION_OVERRIDE_MANIFEST_MD = Path("captures/current/promotion-override-manifest-current.md")
-DEFAULT_PROMOTION_OVERRIDE_MANIFEST_TESTS_JSON = Path(
-    "captures/current/promotion-override-manifest-tests-current.json"
-)
-DEFAULT_PROMOTION_OVERRIDE_MANIFEST_TESTS_MD = Path(
-    "captures/current/promotion-override-manifest-tests-current.md"
-)
-DEFAULT_DOCS_CONSISTENCY_JSON = Path("captures/current/docs-consistency-current.json")
-DEFAULT_DOCS_CONSISTENCY_MD = Path("captures/current/docs-consistency-current.md")
-DEFAULT_DOCS_CONSISTENCY_TESTS_JSON = Path("captures/current/docs-consistency-tests-current.json")
-DEFAULT_DOCS_CONSISTENCY_TESTS_MD = Path("captures/current/docs-consistency-tests-current.md")
 DEFAULT_CURRENT_COMPLETION_SUMMARY_JSON = current_completion_summary.DEFAULT_JSON
 DEFAULT_CURRENT_COMPLETION_SUMMARY_MD = current_completion_summary.DEFAULT_MD
-DEFAULT_CURRENT_COMPLETION_SUMMARY_TESTS_JSON = Path("captures/current/current-completion-summary-tests-current.json")
-DEFAULT_CURRENT_COMPLETION_SUMMARY_TESTS_MD = Path("captures/current/current-completion-summary-tests-current.md")
 DEFAULT_COMPLETION_BATTLE_JSON = current_completion_summary.DEFAULT_BATTLE_JSON
 DEFAULT_REPO_TEST_SWEEP_JSON = current_completion_summary.DEFAULT_REPO_TEST_SWEEP_JSON
 DEFAULT_BARRACKS_SUCCESS_RUN = Path("captures/archive/cdb-surface-dump-20260712-151015")
@@ -1268,68 +808,28 @@ def build_no_popup_map_evidence(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_no_popup_map_evidence_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# No-Popup Map Evidence Matrix Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_no_popup_map_evidence_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "no_popup_map_evidence_matrix passes with explicit normal and forced-visible runs",
-        "no_popup_map_evidence_matrix scans and selects the latest passing normal and forced-visible runs",
-        "no_popup_map_evidence_matrix rejects normal visibility-gate regressions",
-        "no_popup_map_evidence_matrix rejects forced-visible gate regressions",
-        "no_popup_map_evidence_matrix CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_no_popup_map_evidence_matrix.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_no_popup_map_evidence_matrix,
+        title="No-Popup Map Evidence Matrix Tests",
+        json_path=args.no_popup_map_evidence_tests_json,
+        md_path=args.no_popup_map_evidence_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for matrix CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the no-popup map evidence matrix requires a visibility-explained normal run, "
             "a forced-visible edge proof, latest-run selection, and CLI fail-closed behavior"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.no_popup_map_evidence_tests_json, result)
-    write_no_popup_map_evidence_tests_markdown(args.no_popup_map_evidence_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.no_popup_map_evidence_tests_json),
-        "markdown": str(args.no_popup_map_evidence_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "no_popup_map_evidence_matrix passes with explicit normal and forced-visible runs",
+            "no_popup_map_evidence_matrix scans and selects the latest passing normal and forced-visible runs",
+            "no_popup_map_evidence_matrix rejects normal visibility-gate regressions",
+            "no_popup_map_evidence_matrix rejects forced-visible gate regressions",
+            "no_popup_map_evidence_matrix CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_patch_compare(args: argparse.Namespace) -> dict[str, Any]:
@@ -1400,67 +900,27 @@ def build_castle_matrix(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_castle_owner_records_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Owner Records Summary Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_castle_owner_records_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_owner_records_summary classifies active, retired, nonempty, interesting, and flag-value records",
-        "castle_owner_records_summary CLI writes JSON/Markdown and passes require-active plus forbid-interesting on a current-style raw dump",
-        "castle_owner_records_summary fails closed for no active records, missing interesting records, forbidden interesting records, and truncated raw dumps",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_owner_records_summary.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_owner_records_summary,
+        title="Castle Owner Records Summary Tests",
+        json_path=args.castle_owner_records_tests_json,
+        md_path=args.castle_owner_records_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for parser CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the castle owner-record parser recognizes active, retired, nonempty, "
             "interesting, and flag-value records, and fails closed for no-active, "
             "require-interesting, forbid-interesting, and truncated raw-dump cases"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_owner_records_tests_json, result)
-    write_castle_owner_records_tests_markdown(args.castle_owner_records_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_owner_records_tests_json),
-        "markdown": str(args.castle_owner_records_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "castle_owner_records_summary classifies active, retired, nonempty, interesting, and flag-value records",
+            "castle_owner_records_summary CLI writes JSON/Markdown and passes require-active plus forbid-interesting on a current-style raw dump",
+            "castle_owner_records_summary fails closed for no active records, missing interesting records, forbidden interesting records, and truncated raw dumps",
+        ],
+    )
 
 
 def build_castle_save_owner_flag_scan(args: argparse.Namespace) -> dict[str, Any]:
@@ -1517,326 +977,126 @@ def build_castle_save_owner_flag_scan_tests(args: argparse.Namespace) -> dict[st
     )
 
 
-def write_castle_matrix_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Overview Evidence Matrix Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_castle_matrix_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_overview_evidence_matrix passes when every component gate passes",
-        "castle_overview_evidence_matrix fails when each required component gate fails",
-        "castle_overview_evidence_matrix accepts an archived patch-stage report when the live candidate is absent",
-        "castle_overview_evidence_matrix focused hitbox gate requires displayed-wrapper proof",
-        "castle_overview_evidence_matrix multihit gates report target-done completion proof",
-        "castle_overview_evidence_matrix CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_overview_evidence_matrix.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_overview_evidence_matrix,
+        title="Castle Overview Evidence Matrix Tests",
+        json_path=args.castle_matrix_tests_json,
+        md_path=args.castle_matrix_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for matrix CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the castle overview evidence matrix aggregates every required component gate, "
             "fails when any required gate fails, accepts archived patch-stage reports when live "
             "candidate executables are absent, requires displayed-wrapper proof in the focused "
             "hitbox gate, reports target-done completion proof in multi-hit gates, preserves "
             "validation-stage-only status, and its CLI fails closed under --require-pass"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_matrix_tests_json, result)
-    write_castle_matrix_tests_markdown(args.castle_matrix_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_matrix_tests_json),
-        "markdown": str(args.castle_matrix_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_castle_gate_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Overview Gate Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tests=[
+            "castle_overview_evidence_matrix passes when every component gate passes",
+            "castle_overview_evidence_matrix fails when each required component gate fails",
+            "castle_overview_evidence_matrix accepts an archived patch-stage report when the live candidate is absent",
+            "castle_overview_evidence_matrix focused hitbox gate requires displayed-wrapper proof",
+            "castle_overview_evidence_matrix multihit gates report target-done completion proof",
+            "castle_overview_evidence_matrix CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_castle_gate_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_overview_gate passes with catalog, geometry, and barracks baseline inputs passing",
-        "castle_overview_gate fails on overview readiness, AV, post-draw, surface-size, command, and geometry regressions",
-        "castle_overview_gate fails when the barracks baseline regresses",
-        "castle_overview_gate CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_overview_gate.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_overview_gate,
+        title="Castle Overview Gate Tests",
+        json_path=args.castle_gate_tests_json,
+        md_path=args.castle_gate_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for gate CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the castle overview visual/catalog gate rejects missing readiness, AV rows, "
             "missing or wrong overview post-draw and surface sizes, missing expected commands, "
             "centered-geometry regressions, barracks baseline regressions, and fails closed "
             "under --require-pass"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_gate_tests_json, result)
-    write_castle_gate_tests_markdown(args.castle_gate_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_gate_tests_json),
-        "markdown": str(args.castle_gate_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_castle_hitbox_summary_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Overview Hitbox Summary Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tests=[
+            "castle_overview_gate passes with catalog, geometry, and barracks baseline inputs passing",
+            "castle_overview_gate fails on overview readiness, AV, post-draw, surface-size, command, and geometry regressions",
+            "castle_overview_gate fails when the barracks baseline regresses",
+            "castle_overview_gate CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_castle_hitbox_summary_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_overview_hitbox_summary parses displayed/native hits, descriptor, click gate, callback suppression, ready size, and AV count",
-        "castle_overview_hitbox_summary CLI writes JSON/Markdown and passes all required flags on a good focused log",
-        "castle_overview_hitbox_summary CLI returns 2 for missing readiness, wrong size, missing displayed/native hit, descriptor, click gate, suppression, callback entry, and AV rows",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_overview_hitbox_summary.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_overview_hitbox_summary,
+        title="Castle Overview Hitbox Summary Tests",
+        json_path=args.castle_hitbox_summary_tests_json,
+        md_path=args.castle_hitbox_summary_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for parser CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the focused castle overview hitbox parser recognizes displayed/native hit rows, "
             "descriptor and click-gate rows, callback suppression, ready size, callback entry, AV rows, "
             "and fails closed under required CLI flags"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_hitbox_summary_tests_json, result)
-    write_castle_hitbox_summary_tests_markdown(args.castle_hitbox_summary_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_hitbox_summary_tests_json),
-        "markdown": str(args.castle_hitbox_summary_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_castle_hitmap_summary_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Overview Hitmap Summary Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tests=[
+            "castle_overview_hitbox_summary parses displayed/native hits, descriptor, click gate, callback suppression, ready size, and AV count",
+            "castle_overview_hitbox_summary CLI writes JSON/Markdown and passes all required flags on a good focused log",
+            "castle_overview_hitbox_summary CLI returns 2 for missing readiness, wrong size, missing displayed/native hit, descriptor, click gate, suppression, callback entry, and AV rows",
+        ],
+    )
 
 
 def build_castle_hitmap_summary_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_overview_hitmap_summary maps raw IDs to commands, presence, counts, bounding boxes, and centered displayed coordinates",
-        "castle_overview_hitmap_summary CLI writes JSON/Markdown and passes required present/absent flags on a good raw hitmap",
-        "castle_overview_hitmap_summary rejects missing required raw IDs, present IDs required absent, and wrong raw dimensions",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_overview_hitmap_summary.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_overview_hitmap_summary,
+        title="Castle Overview Hitmap Summary Tests",
+        json_path=args.castle_hitmap_summary_tests_json,
+        md_path=args.castle_hitmap_summary_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for parser CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the castle overview hitmap parser recognizes raw command IDs, "
             "counts, bounding boxes, centered displayed coordinates, required present/absent "
             "flags, and wrong raw dimensions"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_hitmap_summary_tests_json, result)
-    write_castle_hitmap_summary_tests_markdown(args.castle_hitmap_summary_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_hitmap_summary_tests_json),
-        "markdown": str(args.castle_hitmap_summary_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_castle_multihit_summary_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Overview Multihit Summary Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tests=[
+            "castle_overview_hitmap_summary maps raw IDs to commands, presence, counts, bounding boxes, and centered displayed coordinates",
+            "castle_overview_hitmap_summary CLI writes JSON/Markdown and passes required present/absent flags on a good raw hitmap",
+            "castle_overview_hitmap_summary rejects missing required raw IDs, present IDs required absent, and wrong raw dimensions",
+        ],
+    )
 
 
 def build_castle_multihit_summary_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_overview_multihit_summary parses target-set, hit-test, descriptor, click-gate, target-done, ready-size, callback, and AV rows",
-        "castle_overview_multihit_summary CLI writes JSON/Markdown and passes all required flags on a good multi-hit log",
-        "castle_overview_multihit_summary CLI returns 2 for missing readiness, wrong size, raw/descriptor/gate/completion mismatch, callback entry, and AV rows",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_overview_multihit_summary.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_overview_multihit_summary,
+        title="Castle Overview Multihit Summary Tests",
+        json_path=args.castle_multihit_summary_tests_json,
+        md_path=args.castle_multihit_summary_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for parser CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the castle overview multi-hit parser recognizes expected target rows, "
             "hit-test results, descriptor, click-gate, target-done rows, ready size, "
             "callback entry, AV rows, and fails closed under required CLI flags"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_multihit_summary_tests_json, result)
-    write_castle_multihit_summary_tests_markdown(args.castle_multihit_summary_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_multihit_summary_tests_json),
-        "markdown": str(args.castle_multihit_summary_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "castle_overview_multihit_summary parses target-set, hit-test, descriptor, click-gate, target-done, ready-size, callback, and AV rows",
+            "castle_overview_multihit_summary CLI writes JSON/Markdown and passes all required flags on a good multi-hit log",
+            "castle_overview_multihit_summary CLI returns 2 for missing readiness, wrong size, raw/descriptor/gate/completion mismatch, callback entry, and AV rows",
+        ],
+    )
 
 
 def build_castle_decision(args: argparse.Namespace) -> dict[str, Any]:
@@ -1866,51 +1126,17 @@ def build_castle_decision(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_castle_decision_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Overview Promotion Decision Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_castle_decision_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_overview_promotion_decision defers stable promotion by default",
-        "castle_overview_promotion_decision fails closed when the evidence matrix fails",
-        "castle_overview_promotion_decision fails closed when required focused/multihit proof is missing",
-        "castle_overview_promotion_decision allows stable promotion with a valid manual input proof manifest",
-        "castle_overview_promotion_decision rejects placeholder manual input proof files",
-        "castle_overview_promotion_decision allows CDB-only promotion only with the explicit override flag",
-        "castle_overview_promotion_decision CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_overview_promotion_decision.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_overview_promotion_decision,
+        title="Castle Overview Promotion Decision Tests",
+        json_path=args.castle_decision_tests_json,
+        md_path=args.castle_decision_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for decision CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the castle overview promotion decision defers stable promotion by default, "
             "fails when the evidence matrix fails or when focused displayed-wrapper / "
             "visible-dormant multi-hit completion proof is missing, only marks the stable "
@@ -1918,22 +1144,16 @@ def build_castle_decision_tests(args: argparse.Namespace) -> dict[str, Any]:
             "override is supplied, rejects placeholder proof files, and its CLI fails "
             "closed under --require-pass"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_decision_tests_json, result)
-    write_castle_decision_tests_markdown(args.castle_decision_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_decision_tests_json),
-        "markdown": str(args.castle_decision_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "castle_overview_promotion_decision defers stable promotion by default",
+            "castle_overview_promotion_decision fails closed when the evidence matrix fails",
+            "castle_overview_promotion_decision fails closed when required focused/multihit proof is missing",
+            "castle_overview_promotion_decision allows stable promotion with a valid manual input proof manifest",
+            "castle_overview_promotion_decision rejects placeholder manual input proof files",
+            "castle_overview_promotion_decision allows CDB-only promotion only with the explicit override flag",
+            "castle_overview_promotion_decision CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_castle_baseline_recheck(args: argparse.Namespace) -> dict[str, Any]:
@@ -1980,71 +1200,31 @@ def build_castle_baseline_recheck(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_castle_baseline_recheck_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Overview Baseline Recheck Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_castle_baseline_recheck_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_overview_baseline_recheck passes with overview, barracks, and latest matrix inputs passing",
-        "castle_overview_baseline_recheck fails when the overview visual baseline fails",
-        "castle_overview_baseline_recheck fails when the barracks controlled-stop baseline fails",
-        "castle_overview_baseline_recheck fails when the latest castle overview matrix fails",
-        "castle_overview_baseline_recheck fails when latest matrix target-done completion proof is missing",
-        "castle_overview_baseline_recheck writes JSON and Markdown outputs",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_overview_baseline_recheck.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_overview_baseline_recheck,
+        title="Castle Overview Baseline Recheck Tests",
+        json_path=args.castle_baseline_recheck_tests_json,
+        md_path=args.castle_baseline_recheck_tests_md,
+        runtime_policy=(
             "repo-only in-process fixture tests; does not launch Clash95, CDB, wrappers, "
             "PowerShell, Python child processes, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the castle overview baseline recheck rejects stale overview visual "
             "baselines, stale barracks controlled-stop baselines, and failing latest "
             "castle overview matrices, including matrices without visible/dormant "
             "target-done completion proof"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_baseline_recheck_tests_json, result)
-    write_castle_baseline_recheck_tests_markdown(args.castle_baseline_recheck_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_baseline_recheck_tests_json),
-        "markdown": str(args.castle_baseline_recheck_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "castle_overview_baseline_recheck passes with overview, barracks, and latest matrix inputs passing",
+            "castle_overview_baseline_recheck fails when the overview visual baseline fails",
+            "castle_overview_baseline_recheck fails when the barracks controlled-stop baseline fails",
+            "castle_overview_baseline_recheck fails when the latest castle overview matrix fails",
+            "castle_overview_baseline_recheck fails when latest matrix target-done completion proof is missing",
+            "castle_overview_baseline_recheck writes JSON and Markdown outputs",
+        ],
+    )
 
 
 def build_castle_probe_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -2080,73 +1260,33 @@ def build_castle_probe_guard(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_castle_probe_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Castle Overview Probe Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_castle_probe_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "castle_overview_probe_guard passes with the focused probe shape and clean focused log",
-        "castle_overview_probe_guard fails when each descriptor-loop breakpoint is missing",
-        "castle_overview_probe_guard fails when each required probe marker is missing",
-        "castle_overview_probe_guard fails when each required parser marker is missing",
-        "castle_overview_probe_guard fails when either old crashing overview wrapper marker returns",
-        "castle_overview_probe_guard fails when focused hitbox log AV rows are present",
-        "castle_overview_probe_guard fails when focused hitbox log wrapper proof rows or surface sizes regress",
-        "castle_overview_probe_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_castle_overview_probe_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_castle_overview_probe_guard,
+        title="Castle Overview Probe Guard Tests",
+        json_path=args.castle_probe_guard_tests_json,
+        md_path=args.castle_probe_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the castle overview probe guard rejects missing descriptor-loop breakpoints, "
             "missing probe/parser markers, old crashing overview wrapper markers, AV rows, missing "
             "wrapper/gate proof rows, and surface-size regressions in the focused hitbox log, while "
             "its CLI writes outputs and fails closed under --require-pass"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.castle_probe_guard_tests_json, result)
-    write_castle_probe_guard_tests_markdown(args.castle_probe_guard_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.castle_probe_guard_tests_json),
-        "markdown": str(args.castle_probe_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "castle_overview_probe_guard passes with the focused probe shape and clean focused log",
+            "castle_overview_probe_guard fails when each descriptor-loop breakpoint is missing",
+            "castle_overview_probe_guard fails when each required probe marker is missing",
+            "castle_overview_probe_guard fails when each required parser marker is missing",
+            "castle_overview_probe_guard fails when either old crashing overview wrapper marker returns",
+            "castle_overview_probe_guard fails when focused hitbox log AV rows are present",
+            "castle_overview_probe_guard fails when focused hitbox log wrapper proof rows or surface sizes regress",
+            "castle_overview_probe_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def write_right_bottom_grid_hit_markdown(path: Path, report: dict[str, Any]) -> None:
@@ -2309,64 +1449,24 @@ def build_right_bottom_grid_hit(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def build_right_bottom_grid_hit_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "right_bottom_grid_hit_summary parses controlled native grid-hit proof rows",
-        "right_bottom_grid_hit_summary CLI writes JSON/Markdown and returns 2 on required proof regressions",
-    ]
-    failures: list[str] = []
-    try:
-        test_right_bottom_grid_hit_summary.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_right_bottom_grid_hit_summary,
+        title="Right-Bottom Grid Hit Summary Tests",
+        json_path=args.right_bottom_grid_hit_tests_json,
+        md_path=args.right_bottom_grid_hit_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for parser CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the right-bottom grid-hit parser requires ready rows, native coordinate "
             "(450,73), expected grid result 0, draw rows, no failure-exit rows, and no AV rows"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.right_bottom_grid_hit_tests_json, result)
-    write_right_bottom_grid_hit_tests_markdown(args.right_bottom_grid_hit_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.right_bottom_grid_hit_tests_json),
-        "markdown": str(args.right_bottom_grid_hit_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_right_bottom_grid_hit_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Right-Bottom Grid Hit Summary Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tests=[
+            "right_bottom_grid_hit_summary parses controlled native grid-hit proof rows",
+            "right_bottom_grid_hit_summary CLI writes JSON/Markdown and returns 2 on required proof regressions",
+        ],
+    )
 
 
 def build_right_bottom_grid_hit_probe_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -2397,94 +1497,30 @@ def build_right_bottom_grid_hit_probe_guard(args: argparse.Namespace) -> dict[st
     }
 
 
-def write_right_bottom_grid_hit_probe_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Right-Bottom Grid Hit Probe Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_right_bottom_grid_hit_probe_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "right_bottom_grid_hit_probe_guard passes with the focused probe shape and clean hidden-desktop log",
-        "right_bottom_grid_hit_probe_guard fails when each owner/action/grid breakpoint is missing",
-        "right_bottom_grid_hit_probe_guard fails when each required probe or parser marker is missing",
-        "right_bottom_grid_hit_probe_guard fails on visible fallback, wrong stage, or wrong surface size",
-        "right_bottom_grid_hit_probe_guard fails on missing grid proof, failure-exit rows, or AV rows",
-        "right_bottom_grid_hit_probe_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_right_bottom_grid_hit_probe_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_right_bottom_grid_hit_probe_guard,
+        title="Right-Bottom Grid Hit Probe Guard Tests",
+        json_path=args.right_bottom_grid_hit_probe_guard_tests_json,
+        md_path=args.right_bottom_grid_hit_probe_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the right-bottom grid-hit probe guard rejects missing breakpoints, missing "
             "probe/parser markers, visible fallback, stage/surface regressions, missing grid proof, "
             "failure-exit rows, and AV rows"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.right_bottom_grid_hit_probe_guard_tests_json, result)
-    write_right_bottom_grid_hit_probe_guard_tests_markdown(
-        args.right_bottom_grid_hit_probe_guard_tests_md,
-        result,
+        tests=[
+            "right_bottom_grid_hit_probe_guard passes with the focused probe shape and clean hidden-desktop log",
+            "right_bottom_grid_hit_probe_guard fails when each owner/action/grid breakpoint is missing",
+            "right_bottom_grid_hit_probe_guard fails when each required probe or parser marker is missing",
+            "right_bottom_grid_hit_probe_guard fails on visible fallback, wrong stage, or wrong surface size",
+            "right_bottom_grid_hit_probe_guard fails on missing grid proof, failure-exit rows, or AV rows",
+            "right_bottom_grid_hit_probe_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
     )
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.right_bottom_grid_hit_probe_guard_tests_json),
-        "markdown": str(args.right_bottom_grid_hit_probe_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_right_bottom_natural_route_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Right-Bottom Natural Route Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build_right_bottom_natural_route_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -2504,51 +1540,29 @@ def build_right_bottom_natural_route_guard(args: argparse.Namespace) -> dict[str
 
 
 def build_right_bottom_natural_route_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "right_bottom_natural_route_guard passes when command 99 reaches the owner loop with owner_flag 0x00 and the exact 00433C20 descriptor model",
-        "right_bottom_natural_route_guard fails when the action descriptor leaves its expected parked coordinate",
-        "right_bottom_natural_route_guard fails when the static owner-loop descriptor model drifts",
-        "right_bottom_natural_route_guard fails when owner flag bits allow the action route",
-        "right_bottom_natural_route_guard fails when owner/action renderer rows fire",
-    ]
-    failures: list[str] = []
-    try:
-        test_right_bottom_natural_route_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_right_bottom_natural_route_guard,
+        title="Right-Bottom Natural Route Guard Tests",
+        json_path=args.right_bottom_natural_route_guard_tests_json,
+        md_path=args.right_bottom_natural_route_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only in-process parser code; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the natural right-bottom action-route guard fails closed unless the command-99 "
             "owner loop is reached, the exact 00433C20 owner-loop descriptor model is present, "
             "the 004338E0 descriptor is parked at (1000,426), owner flag bits are zero, "
             "owner/action renderer rows are absent, and no AV rows are present"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.right_bottom_natural_route_guard_tests_json, result)
-    write_right_bottom_natural_route_guard_tests_markdown(
-        args.right_bottom_natural_route_guard_tests_md,
-        result,
+        tests=[
+            "right_bottom_natural_route_guard passes when command 99 reaches the owner loop with owner_flag 0x00 and the exact 00433C20 descriptor model",
+            "right_bottom_natural_route_guard fails when the action descriptor leaves its expected parked coordinate",
+            "right_bottom_natural_route_guard fails when the static owner-loop descriptor model drifts",
+            "right_bottom_natural_route_guard fails when owner flag bits allow the action route",
+            "right_bottom_natural_route_guard fails when owner/action renderer rows fire",
+        ],
     )
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.right_bottom_natural_route_guard_tests_json),
-        "markdown": str(args.right_bottom_natural_route_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
 
 
 def build_right_bottom_natural_route_candidate_matrix(args: argparse.Namespace) -> dict[str, Any]:
@@ -3367,73 +2381,27 @@ def build_right_bottom_owner_flag_static_guard(args: argparse.Namespace) -> dict
     }
 
 
-def write_right_bottom_owner_flag_static_guard_tests_markdown(
-    path: Path,
-    result: dict[str, Any],
-) -> None:
-    lines = [
-        "# Right-Bottom Owner-Flag Static Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_right_bottom_owner_flag_static_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "right_bottom_owner_flag_static_guard accepts the expected command-99, owner-global, action-gate, and owner-loop byte patterns",
-        "right_bottom_owner_flag_static_guard rejects byte drift in the 004338E0 bit-2 early-return gate",
-        "right_bottom_owner_flag_static_guard rejects original executable SHA drift",
-        "right_bottom_owner_flag_static_guard CLI writes JSON/Markdown and fails closed under --require-pass",
-    ]
-    failures: list[str] = []
-    try:
-        test_right_bottom_owner_flag_static_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_right_bottom_owner_flag_static_guard,
+        title="Right-Bottom Owner-Flag Static Guard Tests",
+        json_path=args.right_bottom_owner_flag_static_guard_tests_json,
+        md_path=args.right_bottom_owner_flag_static_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the static owner-flag guard fails closed on executable SHA drift, "
             "004338E0 gate drift, and missing local executable evidence"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.right_bottom_owner_flag_static_guard_tests_json, result)
-    write_right_bottom_owner_flag_static_guard_tests_markdown(
-        args.right_bottom_owner_flag_static_guard_tests_md,
-        result,
+        tests=[
+            "right_bottom_owner_flag_static_guard accepts the expected command-99, owner-global, action-gate, and owner-loop byte patterns",
+            "right_bottom_owner_flag_static_guard rejects byte drift in the 004338E0 bit-2 early-return gate",
+            "right_bottom_owner_flag_static_guard rejects original executable SHA drift",
+            "right_bottom_owner_flag_static_guard CLI writes JSON/Markdown and fails closed under --require-pass",
+        ],
     )
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.right_bottom_owner_flag_static_guard_tests_json),
-        "markdown": str(args.right_bottom_owner_flag_static_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
 
 
 def build_right_bottom_owner_flag_inventory(args: argparse.Namespace) -> dict[str, Any]:
@@ -3513,224 +2481,80 @@ def build_right_bottom_route_timing_guard(args: argparse.Namespace) -> dict[str,
     }
 
 
-def write_right_bottom_route_timing_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Right-Bottom Route Timing Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_right_bottom_route_timing_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "right_bottom_route_timing_guard passes with clean hidden patch/full-start/grid logs",
-        "right_bottom_route_timing_guard fails when a required route/copyback marker is missing",
-        "right_bottom_route_timing_guard fails when marker order regresses",
-        "right_bottom_route_timing_guard fails on visible fallback, wrong surface, wrong stage, or SHA disagreement",
-        "right_bottom_route_timing_guard fails on grid proof, failure-exit, or AV regressions",
-        "right_bottom_route_timing_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_right_bottom_route_timing_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_right_bottom_route_timing_guard,
+        title="Right-Bottom Route Timing Guard Tests",
+        json_path=args.right_bottom_route_timing_guard_tests_json,
+        md_path=args.right_bottom_route_timing_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the right-bottom route timing guard rejects missing copyback/grid markers, "
             "marker-order regressions, visible fallback, surface/stage/SHA drift, grid proof failures, "
             "failure-exit rows, and AV rows"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.right_bottom_route_timing_guard_tests_json, result)
-    write_right_bottom_route_timing_guard_tests_markdown(
-        args.right_bottom_route_timing_guard_tests_md,
-        result,
+        tests=[
+            "right_bottom_route_timing_guard passes with clean hidden patch/full-start/grid logs",
+            "right_bottom_route_timing_guard fails when a required route/copyback marker is missing",
+            "right_bottom_route_timing_guard fails when marker order regresses",
+            "right_bottom_route_timing_guard fails on visible fallback, wrong surface, wrong stage, or SHA disagreement",
+            "right_bottom_route_timing_guard fails on grid proof, failure-exit, or AV regressions",
+            "right_bottom_route_timing_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
     )
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.right_bottom_route_timing_guard_tests_json),
-        "markdown": str(args.right_bottom_route_timing_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_battle_ui_summary_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Battle UI Summary Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build_battle_ui_summary_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "battle_ui_summary classifies centered native battle rows with command, grid, and modal proof",
-        "battle_ui_summary classifies uncentered HD surface rows and AV rows without crashing",
-        "battle_ui_summary does not treat route-candidate rows alone as battle-screen reachability",
-        "battle_ui_summary CLI writes JSON/Markdown outputs",
-    ]
-    failures: list[str] = []
-    try:
-        test_battle_ui_summary.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_battle_ui_summary,
+        title="Battle UI Summary Tests",
+        json_path=args.battle_ui_summary_tests_json,
+        md_path=args.battle_ui_summary_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for parser CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves battle summary classification is marker-driven, centered-offset aware, "
             "AV-aware, and refuses to promote route-candidate rows into battle-screen proof"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.battle_ui_summary_tests_json, result)
-    write_battle_ui_summary_tests_markdown(args.battle_ui_summary_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.battle_ui_summary_tests_json),
-        "markdown": str(args.battle_ui_summary_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_battle_ui_gate_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Battle UI Gate Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tests=[
+            "battle_ui_summary classifies centered native battle rows with command, grid, and modal proof",
+            "battle_ui_summary classifies uncentered HD surface rows and AV rows without crashing",
+            "battle_ui_summary does not treat route-candidate rows alone as battle-screen reachability",
+            "battle_ui_summary CLI writes JSON/Markdown outputs",
+        ],
+    )
 
 
 def build_battle_ui_gate_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "battle_ui_gate passes only when centered battle evidence, command hit, grid hit, modal classification, clean patch stage, and stable smoke proof are present",
-        "battle_ui_gate fails closed for missing battle reachability, command hit, grid hit, modal classification, visual classification, and AV rows",
-        "battle_ui_gate fails closed for candidates outside C:\\ClashTests, wrong stages, base-SHA drift, original/unexpected bytes, and failing stable-smoke evidence",
-        "battle_ui_gate CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_battle_ui_gate.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_battle_ui_gate,
+        title="Battle UI Gate Tests",
+        json_path=args.battle_ui_gate_tests_json,
+        md_path=args.battle_ui_gate_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for gate CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the battle UI gate is fail-closed across runtime evidence, patch-stage, "
             "candidate-location, and stable-regression boundaries before any battle patch group exists"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.battle_ui_gate_tests_json, result)
-    write_battle_ui_gate_tests_markdown(args.battle_ui_gate_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.battle_ui_gate_tests_json),
-        "markdown": str(args.battle_ui_gate_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "battle_ui_gate passes only when centered battle evidence, command hit, grid hit, modal classification, clean patch stage, and stable smoke proof are present",
+            "battle_ui_gate fails closed for missing battle reachability, command hit, grid hit, modal classification, visual classification, and AV rows",
+            "battle_ui_gate fails closed for candidates outside C:\\ClashTests, wrong stages, base-SHA drift, original/unexpected bytes, and failing stable-smoke evidence",
+            "battle_ui_gate CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def battle_visible_input_paths(args: argparse.Namespace) -> list[Path]:
     return list(getattr(args, "battle_visible_input_runs", None) or DEFAULT_BATTLE_VISIBLE_INPUT_RUNS)
-
-
-def write_refresh_tests_markdown(path: Path, title: str, result: dict[str, Any]) -> None:
-    lines = [
-        f"# {title}",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build_battle_visible_input_summary(args: argparse.Namespace) -> dict[str, Any]:
@@ -3781,50 +2605,27 @@ def build_battle_visible_input_summary(args: argparse.Namespace) -> dict[str, An
 
 
 def build_battle_visible_input_summary_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "visible input summary keeps command-ready runs partial until a real click reaches the callback",
-        "visible input summary requires both visible input JSON and callback/click-gate evidence for click consumption",
-        "visible input summary rejects invalid CDB breakpoint and post-g break-instruction failures",
-        "visible input summary CLI writes JSON/Markdown current artifacts",
-        "visible input summary aggregate pass requires at least one consumed-click run",
-    ]
-    failures: list[str] = []
-    try:
-        test_battle_visible_input_summary.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_battle_visible_input_summary,
+        title="Battle Visible Input Summary Tests",
+        json_path=args.battle_visible_input_summary_tests_json,
+        md_path=args.battle_visible_input_summary_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for parser CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves visible-input evidence cannot be promoted from command readiness to pass "
             "until a real visible click is consumed by the battle command callback"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.battle_visible_input_summary_tests_json, result)
-    write_refresh_tests_markdown(
-        args.battle_visible_input_summary_tests_md,
-        "Battle Visible Input Summary Tests",
-        result,
+        tests=[
+            "visible input summary keeps command-ready runs partial until a real click reaches the callback",
+            "visible input summary requires both visible input JSON and callback/click-gate evidence for click consumption",
+            "visible input summary rejects invalid CDB breakpoint and post-g break-instruction failures",
+            "visible input summary CLI writes JSON/Markdown current artifacts",
+            "visible input summary aggregate pass requires at least one consumed-click run",
+        ],
     )
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.battle_visible_input_summary_tests_json),
-        "markdown": str(args.battle_visible_input_summary_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
 
 
 def build_battle_ui_evidence_matrix(args: argparse.Namespace) -> dict[str, Any]:
@@ -3873,56 +2674,33 @@ def build_battle_ui_evidence_matrix(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def build_battle_ui_evidence_matrix_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "battle UI evidence matrix accepts the current battle/right-bottom command evidence shape",
-        "battle UI evidence matrix fails closed for AV or missing reachability in each summary",
-        "battle UI evidence matrix rejects feature regressions in command, grid, input, redraw, and modal proof",
-        "battle UI evidence matrix rejects constructed-fixture render-begin guard regressions",
-        "battle UI evidence matrix rejects missing constructed-fixture synthetic release proof",
-        "battle UI evidence matrix rejects constructed-fixture pre-gate rearm regressions",
-        "battle UI evidence matrix rejects native-click attempts in the visual-click fixture",
-        "battle UI evidence matrix rejects missing visible command readiness",
-        "battle UI evidence matrix rejects visible-input pass overclaims without real click consumption",
-        "battle UI evidence matrix rejects real-click count mismatches",
-        "battle UI evidence matrix CLI writes JSON/Markdown outputs and honors --require-pass",
-    ]
-    failures: list[str] = []
-    try:
-        test_battle_ui_evidence_matrix.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_battle_ui_evidence_matrix,
+        title="Battle UI Evidence Matrix Tests",
+        json_path=args.battle_ui_evidence_tests_json,
+        md_path=args.battle_ui_evidence_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for matrix CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the focused battle/right-bottom command lane stays below 100% until "
             "real visible click-to-callback evidence exists"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.battle_ui_evidence_tests_json, result)
-    write_refresh_tests_markdown(
-        args.battle_ui_evidence_tests_md,
-        "Battle UI Evidence Matrix Tests",
-        result,
+        tests=[
+            "battle UI evidence matrix accepts the current battle/right-bottom command evidence shape",
+            "battle UI evidence matrix fails closed for AV or missing reachability in each summary",
+            "battle UI evidence matrix rejects feature regressions in command, grid, input, redraw, and modal proof",
+            "battle UI evidence matrix rejects constructed-fixture render-begin guard regressions",
+            "battle UI evidence matrix rejects missing constructed-fixture synthetic release proof",
+            "battle UI evidence matrix rejects constructed-fixture pre-gate rearm regressions",
+            "battle UI evidence matrix rejects native-click attempts in the visual-click fixture",
+            "battle UI evidence matrix rejects missing visible command readiness",
+            "battle UI evidence matrix rejects visible-input pass overclaims without real click consumption",
+            "battle UI evidence matrix rejects real-click count mismatches",
+            "battle UI evidence matrix CLI writes JSON/Markdown outputs and honors --require-pass",
+        ],
     )
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.battle_ui_evidence_tests_json),
-        "markdown": str(args.battle_ui_evidence_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
 
 
 def build_battle_visible_harness_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -3943,50 +2721,27 @@ def build_battle_visible_harness_guard(args: argparse.Namespace) -> dict[str, An
 
 
 def build_battle_visible_harness_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "visible battle harness guard accepts a source-safe harness with explicit runtime approval",
-        "visible battle harness guard rejects missing fatal CDB breakpoint patterns",
-        "visible battle harness guard rejects missing post-g break-instruction gating",
-        "visible battle harness guard rejects non-incremental CDB log scans",
-        "visible battle harness guard CLI writes outputs and fails closed under --require-pass",
-    ]
-    failures: list[str] = []
-    try:
-        test_battle_visible_harness_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_battle_visible_harness_guard,
+        title="Battle Visible Harness Guard Tests",
+        json_path=args.battle_visible_harness_guard_tests_json,
+        md_path=args.battle_visible_harness_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the visible battle input harness keeps explicit approval, fatal CDB log detection, "
             "post-g gating, and incremental log scanning before any future manual run"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.battle_visible_harness_guard_tests_json, result)
-    write_refresh_tests_markdown(
-        args.battle_visible_harness_guard_tests_md,
-        "Battle Visible Harness Guard Tests",
-        result,
+        tests=[
+            "visible battle harness guard accepts a source-safe harness with explicit runtime approval",
+            "visible battle harness guard rejects missing fatal CDB breakpoint patterns",
+            "visible battle harness guard rejects missing post-g break-instruction gating",
+            "visible battle harness guard rejects non-incremental CDB log scans",
+            "visible battle harness guard CLI writes outputs and fails closed under --require-pass",
+        ],
     )
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.battle_visible_harness_guard_tests_json),
-        "markdown": str(args.battle_visible_harness_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
 
 
 def build_right_bottom_compose_decision(
@@ -4053,141 +2808,61 @@ def build_right_bottom_compose_matrix(
     }
 
 
-def write_right_bottom_compose_decision_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Right-Bottom Compose Promotion Decision Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_right_bottom_compose_decision_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "right_bottom_compose_promotion_decision defers stable promotion by default",
-        "right_bottom_compose_promotion_decision accepts fixture natural-draw evidence while still deferring promotion",
-        "right_bottom_compose_promotion_decision fails closed when the fixture natural-draw payload regresses",
-        "right_bottom_compose_promotion_decision fails when any required route/gate/grid/natural-route/timing check is missing or failing",
-        "right_bottom_compose_promotion_decision fails when natural route owner-flag, descriptor, action-route, or AV facts regress",
-        "right_bottom_compose_promotion_decision allows stable promotion only with a valid manual/real input proof manifest",
-        "right_bottom_compose_promotion_decision rejects placeholder manual input proof files",
-        "right_bottom_compose_promotion_decision allows CDB-only promotion only with an explicit override",
-        "right_bottom_compose_promotion_decision CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_right_bottom_compose_promotion_decision.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_right_bottom_compose_promotion_decision,
+        title="Right-Bottom Compose Promotion Decision Tests",
+        json_path=args.right_bottom_compose_decision_tests_json,
+        md_path=args.right_bottom_compose_decision_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for decision CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the right-bottom compose promotion decision defers by default, fails closed "
             "for missing/failing route/grid/timing gates, rejects placeholder proof files, "
             "and only permits promotion with a valid manual proof manifest or an explicit CDB-only override"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.right_bottom_compose_decision_tests_json, result)
-    write_right_bottom_compose_decision_tests_markdown(args.right_bottom_compose_decision_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.right_bottom_compose_decision_tests_json),
-        "markdown": str(args.right_bottom_compose_decision_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
-
-
-def write_right_bottom_compose_matrix_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Right-Bottom Compose Evidence Matrix Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        tests=[
+            "right_bottom_compose_promotion_decision defers stable promotion by default",
+            "right_bottom_compose_promotion_decision accepts fixture natural-draw evidence while still deferring promotion",
+            "right_bottom_compose_promotion_decision fails closed when the fixture natural-draw payload regresses",
+            "right_bottom_compose_promotion_decision fails when any required route/gate/grid/natural-route/timing check is missing or failing",
+            "right_bottom_compose_promotion_decision fails when natural route owner-flag, descriptor, action-route, or AV facts regress",
+            "right_bottom_compose_promotion_decision allows stable promotion only with a valid manual/real input proof manifest",
+            "right_bottom_compose_promotion_decision rejects placeholder manual input proof files",
+            "right_bottom_compose_promotion_decision allows CDB-only promotion only with an explicit override",
+            "right_bottom_compose_promotion_decision CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_right_bottom_compose_matrix_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "right_bottom_compose_evidence_matrix passes when all required route, map, UI, grid-hit, natural-route, timing, and decision checks pass",
-        "right_bottom_compose_evidence_matrix fails when any required check is missing or failing",
-        "right_bottom_compose_evidence_matrix rejects route, startup, hidden-desktop, AV, visibility, grid-hit, natural-route, timing, and decision regressions",
-        "right_bottom_compose_evidence_matrix rejects nested natural-route owner flag, descriptor, and result regressions",
-        "right_bottom_compose_evidence_matrix accepts the slot5-as-slot0 fixture natural-draw payload while still deferring promotion",
-        "right_bottom_compose_evidence_matrix fails closed when the fixture natural-draw payload is missing or regresses",
-        "right_bottom_compose_evidence_matrix rejects candidate SHA disagreement",
-        "right_bottom_compose_evidence_matrix CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_right_bottom_compose_evidence_matrix.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_right_bottom_compose_evidence_matrix,
+        title="Right-Bottom Compose Evidence Matrix Tests",
+        json_path=args.right_bottom_compose_matrix_tests_json,
+        md_path=args.right_bottom_compose_matrix_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for matrix CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the right-bottom compose evidence matrix requires all route gates, "
             "hidden-desktop/full-start safety, normal map/visibility proof, natural UI routing, "
             "controlled grid-hit proof, route timing/order proof, candidate SHA agreement, and deferred promotion status"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.right_bottom_compose_matrix_tests_json, result)
-    write_right_bottom_compose_matrix_tests_markdown(args.right_bottom_compose_matrix_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.right_bottom_compose_matrix_tests_json),
-        "markdown": str(args.right_bottom_compose_matrix_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "right_bottom_compose_evidence_matrix passes when all required route, map, UI, grid-hit, natural-route, timing, and decision checks pass",
+            "right_bottom_compose_evidence_matrix fails when any required check is missing or failing",
+            "right_bottom_compose_evidence_matrix rejects route, startup, hidden-desktop, AV, visibility, grid-hit, natural-route, timing, and decision regressions",
+            "right_bottom_compose_evidence_matrix rejects nested natural-route owner flag, descriptor, and result regressions",
+            "right_bottom_compose_evidence_matrix accepts the slot5-as-slot0 fixture natural-draw payload while still deferring promotion",
+            "right_bottom_compose_evidence_matrix fails closed when the fixture natural-draw payload is missing or regresses",
+            "right_bottom_compose_evidence_matrix rejects candidate SHA disagreement",
+            "right_bottom_compose_evidence_matrix CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_stable_stage_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -4217,76 +2892,36 @@ def build_stable_stage_guard(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_stable_stage_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Stable Stage Guard Regression Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_stable_stage_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "stable_stage_guard passes with stable stage and deferred promotion decisions",
-        "stable_stage_guard fails when the patcher default drifts from the stable stage",
-        "stable_stage_guard fails when a validation-only group leaks into the stable stage",
-        "stable_stage_guard fails when castlecenter-all loses an expected validation group",
-        "stable_stage_guard fails when a mapsurface stage reintroduces the global menu-surface group",
-        "stable_stage_guard fails when a mapsurface stage loses the gameplay-only map surface upgrade",
-        "stable_stage_guard fails when a promotion decision would change the stable stage",
-        "stable_stage_guard fails when the castle promotion decision lacks focused/multihit proof",
-        "stable_stage_guard fails when the castle evidence matrix lacks focused/multihit proof",
-        "stable_stage_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_stable_stage_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_stable_stage_guard,
+        title="Stable Stage Guard Regression Tests",
+        json_path=args.stable_stage_guard_tests_json,
+        md_path=args.stable_stage_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the stable-stage guard rejects patcher-default drift, validation-only "
             "group leakage into the stable stage, missing validation-stage groups, mapsurface "
             "stages that reintroduce global menu-surface allocation or lose the gameplay-only "
             "map surface upgrade, and promotion decisions/evidence matrices that would change "
             "the stable stage or omit required castle focused/multihit proof"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.stable_stage_guard_tests_json, result)
-    write_stable_stage_guard_tests_markdown(args.stable_stage_guard_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.stable_stage_guard_tests_json),
-        "markdown": str(args.stable_stage_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "stable_stage_guard passes with stable stage and deferred promotion decisions",
+            "stable_stage_guard fails when the patcher default drifts from the stable stage",
+            "stable_stage_guard fails when a validation-only group leaks into the stable stage",
+            "stable_stage_guard fails when castlecenter-all loses an expected validation group",
+            "stable_stage_guard fails when a mapsurface stage reintroduces the global menu-surface group",
+            "stable_stage_guard fails when a mapsurface stage loses the gameplay-only map surface upgrade",
+            "stable_stage_guard fails when a promotion decision would change the stable stage",
+            "stable_stage_guard fails when the castle promotion decision lacks focused/multihit proof",
+            "stable_stage_guard fails when the castle evidence matrix lacks focused/multihit proof",
+            "stable_stage_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_exe_artifact_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -4335,68 +2970,28 @@ def build_no_visible_runtime_guard(
     }
 
 
-def write_no_visible_runtime_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# No-Visible Runtime Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_no_visible_runtime_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "no_visible_runtime_guard passes hidden-desktop surface-dump summaries",
-        "no_visible_runtime_guard rejects weak runtime policy text",
-        "no_visible_runtime_guard rejects visible runtime regression summaries",
-        "no_visible_runtime_guard rejects missing run summaries",
-        "no_visible_runtime_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_no_visible_runtime_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_no_visible_runtime_guard,
+        title="No-Visible Runtime Guard Tests",
+        json_path=args.no_visible_runtime_guard_tests_json,
+        md_path=args.no_visible_runtime_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the no-visible runtime guard requires hidden-desktop launch summaries, "
             "explicit no-visible runtime policy text, present run summaries, and CLI fail-closed behavior"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.no_visible_runtime_guard_tests_json, result)
-    write_no_visible_runtime_guard_tests_markdown(args.no_visible_runtime_guard_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.no_visible_runtime_guard_tests_json),
-        "markdown": str(args.no_visible_runtime_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "no_visible_runtime_guard passes hidden-desktop surface-dump summaries",
+            "no_visible_runtime_guard rejects weak runtime policy text",
+            "no_visible_runtime_guard rejects visible runtime regression summaries",
+            "no_visible_runtime_guard rejects missing run summaries",
+            "no_visible_runtime_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_process_hygiene_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -4421,68 +3016,28 @@ def build_process_hygiene_guard(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_process_hygiene_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Process Hygiene Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_process_hygiene_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "process_hygiene_guard passes when no target process names are present",
-        "process_hygiene_guard fails when exact cdb.exe or clash95* prefix matches are present",
-        "process_hygiene_guard fails when the process snapshot API fails",
-        "process_hygiene_guard target matching is case-insensitive",
-        "process_hygiene_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_process_hygiene_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_process_hygiene_guard,
+        title="Process Hygiene Guard Tests",
+        json_path=args.process_hygiene_guard_tests_json,
+        md_path=args.process_hygiene_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the process hygiene guard rejects leftover cdb.exe/clash95* processes, "
             "snapshot failures, and CLI fail-closed cases"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.process_hygiene_guard_tests_json, result)
-    write_process_hygiene_guard_tests_markdown(args.process_hygiene_guard_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.process_hygiene_guard_tests_json),
-        "markdown": str(args.process_hygiene_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "process_hygiene_guard passes when no target process names are present",
+            "process_hygiene_guard fails when exact cdb.exe or clash95* prefix matches are present",
+            "process_hygiene_guard fails when the process snapshot API fails",
+            "process_hygiene_guard target matching is case-insensitive",
+            "process_hygiene_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_surface_dump_policy_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -4524,75 +3079,35 @@ def build_visible_runtime_launcher_guard(args: argparse.Namespace) -> dict[str, 
     }
 
 
-def write_visible_runtime_launcher_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Visible Runtime Launcher Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_visible_runtime_launcher_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "visible_runtime_launcher_guard passes for gated launchers",
-        "visible_runtime_launcher_guard passes for gated foreground helpers",
-        "visible_runtime_launcher_guard passes for gated screen-capture helpers",
-        "visible_runtime_launcher_guard requires -AllowVisibleRuntime forwarding to guarded child helpers",
-        "visible_runtime_launcher_guard rejects missing AllowVisibleRuntime switches",
-        "visible_runtime_launcher_guard rejects missing explicit-approval text",
-        "visible_runtime_launcher_guard rejects guards that appear after risky runtime calls",
-        "visible_runtime_launcher_guard rejects unclassified risky root scripts",
-        "visible_runtime_launcher_guard allows documented exempt risky root scripts",
-        "visible_runtime_launcher_guard CLI writes JSON/Markdown and fails closed under --require-pass",
-    ]
-    failures: list[str] = []
-    try:
-        test_visible_runtime_launcher_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_visible_runtime_launcher_guard,
+        title="Visible Runtime Launcher Guard Tests",
+        json_path=args.visible_runtime_launcher_guard_tests_json,
+        md_path=args.visible_runtime_launcher_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves legacy visible-runtime launchers/helpers require -AllowVisibleRuntime before "
             "any risky Start-Process, window-focus, cursor, SendInput, PostMessage, or CopyFromScreen call, "
             "requires guarded child helpers to receive the same switch, and proves root risky-call inventory "
             "rejects unclassified scripts while allowing documented exemptions"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.visible_runtime_launcher_guard_tests_json, result)
-    write_visible_runtime_launcher_guard_tests_markdown(args.visible_runtime_launcher_guard_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.visible_runtime_launcher_guard_tests_json),
-        "markdown": str(args.visible_runtime_launcher_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "visible_runtime_launcher_guard passes for gated launchers",
+            "visible_runtime_launcher_guard passes for gated foreground helpers",
+            "visible_runtime_launcher_guard passes for gated screen-capture helpers",
+            "visible_runtime_launcher_guard requires -AllowVisibleRuntime forwarding to guarded child helpers",
+            "visible_runtime_launcher_guard rejects missing AllowVisibleRuntime switches",
+            "visible_runtime_launcher_guard rejects missing explicit-approval text",
+            "visible_runtime_launcher_guard rejects guards that appear after risky runtime calls",
+            "visible_runtime_launcher_guard rejects unclassified risky root scripts",
+            "visible_runtime_launcher_guard allows documented exempt risky root scripts",
+            "visible_runtime_launcher_guard CLI writes JSON/Markdown and fails closed under --require-pass",
+        ],
+    )
 
 
 def build_no_popup_boundary_guard(
@@ -4620,72 +3135,32 @@ def build_no_popup_boundary_guard(
     }
 
 
-def write_no_popup_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# No-Popup Guard Regression Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_no_popup_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "no_popup_boundary_guard passes with all boundary reports linked",
-        "no_popup_boundary_guard fails when each evidence-index report link is missing",
-        "no_popup_boundary_guard fails when a required refresh check is missing",
-        "no_popup_boundary_guard fails when each required supporting refresh check is missing",
-        "no_popup_boundary_guard fails when a required refresh check is failing",
-        "surface_dump_policy_guard passes the expected hidden-desktop launcher shape",
-        "surface_dump_policy_guard fails when visible fallback is not explicitly gated",
-        "surface_dump_policy_guard failing CLI writes fixture outputs instead of current report paths",
-    ]
-    failures: list[str] = []
-    try:
-        test_no_popup_guards.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_no_popup_guards,
+        title="No-Popup Guard Regression Tests",
+        json_path=args.no_popup_guard_tests_json,
+        md_path=args.no_popup_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the no-popup boundary guard and surface-dump launcher policy guard reject "
             "missing evidence links, missing/failing refresh checks, missing supporting reports, "
             "and ungated visible fallback while keeping negative CLI outputs out of current reports"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.no_popup_guard_tests_json, result)
-    write_no_popup_guard_tests_markdown(args.no_popup_guard_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.no_popup_guard_tests_json),
-        "markdown": str(args.no_popup_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "no_popup_boundary_guard passes with all boundary reports linked",
+            "no_popup_boundary_guard fails when each evidence-index report link is missing",
+            "no_popup_boundary_guard fails when a required refresh check is missing",
+            "no_popup_boundary_guard fails when each required supporting refresh check is missing",
+            "no_popup_boundary_guard fails when a required refresh check is failing",
+            "surface_dump_policy_guard passes the expected hidden-desktop launcher shape",
+            "surface_dump_policy_guard fails when visible fallback is not explicitly gated",
+            "surface_dump_policy_guard failing CLI writes fixture outputs instead of current report paths",
+        ],
+    )
 
 
 def build_handoff_freshness_guard(args: argparse.Namespace) -> dict[str, Any]:
@@ -4719,60 +3194,17 @@ def build_handoff_freshness_guard(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_handoff_freshness_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Handoff Freshness Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_handoff_freshness_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "handoff_freshness_guard passes with current route timing and promotion-blocker wording",
-        "handoff_freshness_guard fails when stale broader route/input safety wording returns",
-        "handoff_freshness_guard fails when stale legacy outside-debugger or visible-capture tasks return",
-        "handoff_freshness_guard fails when stale VM/visual-smoke task wording returns",
-        "handoff_freshness_guard fails when route timing guard links are missing",
-        "handoff_freshness_guard fails when owner-flag inventory artifacts are missing",
-        "handoff_freshness_guard fails when load-slot route-limit artifacts are missing",
-        "handoff_freshness_guard fails when load-slot transition readiness artifacts are missing",
-        "handoff_freshness_guard fails when loop handoff misses load-slot transition readiness artifacts",
-        "handoff_freshness_guard fails when manual proof or explicit CDB-only override wording is missing",
-        "handoff_freshness_guard fails when the manual DirectInput checklist artifact is missing",
-        "handoff_freshness_guard fails when the manual DirectInput proof template artifact is missing",
-        "handoff_freshness_guard fails when the current completion summary artifact is missing",
-        "handoff_freshness_guard fails when the no-popup operator preference is missing",
-        "handoff_freshness_guard fails when the visible runtime launcher guard artifact is missing",
-        "handoff_freshness_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_handoff_freshness_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_handoff_freshness_guard,
+        title="Handoff Freshness Guard Tests",
+        json_path=args.handoff_freshness_guard_tests_json,
+        md_path=args.handoff_freshness_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the handoff freshness guard rejects stale route/input blockers, missing route "
             "timing links, stale legacy outside-debugger or visible-capture tasks, "
             "stale VM/visual-smoke tasks, "
@@ -4784,22 +3216,25 @@ def build_handoff_freshness_guard_tests(args: argparse.Namespace) -> dict[str, A
             "missing completion summary artifacts, missing no-popup operator preference text, "
             "and missing visible runtime launcher guard artifacts"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.handoff_freshness_guard_tests_json, result)
-    write_handoff_freshness_guard_tests_markdown(args.handoff_freshness_guard_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.handoff_freshness_guard_tests_json),
-        "markdown": str(args.handoff_freshness_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "handoff_freshness_guard passes with current route timing and promotion-blocker wording",
+            "handoff_freshness_guard fails when stale broader route/input safety wording returns",
+            "handoff_freshness_guard fails when stale legacy outside-debugger or visible-capture tasks return",
+            "handoff_freshness_guard fails when stale VM/visual-smoke task wording returns",
+            "handoff_freshness_guard fails when route timing guard links are missing",
+            "handoff_freshness_guard fails when owner-flag inventory artifacts are missing",
+            "handoff_freshness_guard fails when load-slot route-limit artifacts are missing",
+            "handoff_freshness_guard fails when load-slot transition readiness artifacts are missing",
+            "handoff_freshness_guard fails when loop handoff misses load-slot transition readiness artifacts",
+            "handoff_freshness_guard fails when manual proof or explicit CDB-only override wording is missing",
+            "handoff_freshness_guard fails when the manual DirectInput checklist artifact is missing",
+            "handoff_freshness_guard fails when the manual DirectInput proof template artifact is missing",
+            "handoff_freshness_guard fails when the current completion summary artifact is missing",
+            "handoff_freshness_guard fails when the no-popup operator preference is missing",
+            "handoff_freshness_guard fails when the visible runtime launcher guard artifact is missing",
+            "handoff_freshness_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def build_manual_directinput_checklist(args: argparse.Namespace) -> dict[str, Any]:
@@ -4828,75 +3263,35 @@ def build_manual_directinput_checklist(args: argparse.Namespace) -> dict[str, An
     }
 
 
-def write_manual_directinput_checklist_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Manual DirectInput Checklist Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_manual_directinput_checklist_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "manual_directinput_checklist passes structurally while keeping promotion blocked",
-        "manual_directinput_checklist records the no-popup operator preference",
-        "manual_directinput_checklist fails when a required manual target is missing",
-        "manual_directinput_checklist fails when a required checklist field is missing",
-        "manual_directinput_checklist marks promotion ready only when a valid proof manifest is supplied",
-        "manual_directinput_checklist rejects placeholder manual proof files",
-        "manual_directinput_checklist rejects proof manifests missing observation, no-crash, or process hygiene records",
-        "manual_directinput_checklist rejects live-original or repository-local candidate paths",
-        "manual_directinput_checklist marks promotion ready when an explicit CDB-only override is supplied",
-        "manual_directinput_checklist CLI writes JSON/Markdown and fails --require-promotion-ready without proof",
-    ]
-    failures: list[str] = []
-    try:
-        test_manual_directinput_checklist.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_manual_directinput_checklist,
+        title="Manual DirectInput Checklist Tests",
+        json_path=args.manual_directinput_checklist_tests_json,
+        md_path=args.manual_directinput_checklist_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for checklist CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the manual DirectInput checklist enumerates the remaining manual targets, "
             "keeps promotion blocked without valid proof, validates manual proof manifests "
             "including isolated C:\\ClashTests candidate path, stage, observation, no-crash, and process-hygiene records, "
             "records the no-popup operator preference, and fails closed for incomplete checklist data"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.manual_directinput_checklist_tests_json, result)
-    write_manual_directinput_checklist_tests_markdown(args.manual_directinput_checklist_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.manual_directinput_checklist_tests_json),
-        "markdown": str(args.manual_directinput_checklist_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "manual_directinput_checklist passes structurally while keeping promotion blocked",
+            "manual_directinput_checklist records the no-popup operator preference",
+            "manual_directinput_checklist fails when a required manual target is missing",
+            "manual_directinput_checklist fails when a required checklist field is missing",
+            "manual_directinput_checklist marks promotion ready only when a valid proof manifest is supplied",
+            "manual_directinput_checklist rejects placeholder manual proof files",
+            "manual_directinput_checklist rejects proof manifests missing observation, no-crash, or process hygiene records",
+            "manual_directinput_checklist rejects live-original or repository-local candidate paths",
+            "manual_directinput_checklist marks promotion ready when an explicit CDB-only override is supplied",
+            "manual_directinput_checklist CLI writes JSON/Markdown and fails --require-promotion-ready without proof",
+        ],
+    )
 
 
 def build_manual_directinput_proof_template(args: argparse.Namespace) -> dict[str, Any]:
@@ -4931,73 +3326,30 @@ def build_manual_directinput_proof_template(args: argparse.Namespace) -> dict[st
     }
 
 
-def write_manual_directinput_proof_template_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Manual DirectInput Proof Template Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_manual_directinput_proof_template_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "manual_directinput_proof_template remains invalid as proof until placeholders are replaced",
-        "manual_directinput_proof_template pins candidate placeholders under C:\\ClashTests",
-        "manual_directinput_proof_template reports every required manual target id",
-        "manual_directinput_proof_template can become valid after all proof fields are replaced",
-        "manual_directinput_proof_template CLI writes template JSON, report JSON, and Markdown",
-    ]
-    failures: list[str] = []
-    try:
-        test_manual_directinput_proof_template.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_manual_directinput_proof_template,
+        title="Manual DirectInput Proof Template Tests",
+        json_path=args.manual_directinput_proof_template_tests_json,
+        md_path=args.manual_directinput_proof_template_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for template CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the manual DirectInput proof template documents the proof shape, "
             "pins candidate placeholders under C:\\ClashTests, stays invalid until "
             "placeholders are replaced, and can become valid only after all required "
             "manual proof fields are supplied"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.manual_directinput_proof_template_tests_json, result)
-    write_manual_directinput_proof_template_tests_markdown(
-        args.manual_directinput_proof_template_tests_md,
-        result,
+        tests=[
+            "manual_directinput_proof_template remains invalid as proof until placeholders are replaced",
+            "manual_directinput_proof_template pins candidate placeholders under C:\\ClashTests",
+            "manual_directinput_proof_template reports every required manual target id",
+            "manual_directinput_proof_template can become valid after all proof fields are replaced",
+            "manual_directinput_proof_template CLI writes template JSON, report JSON, and Markdown",
+        ],
     )
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.manual_directinput_proof_template_tests_json),
-        "markdown": str(args.manual_directinput_proof_template_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
 
 
 def build_manual_directinput_run_plan(args: argparse.Namespace) -> dict[str, Any]:
@@ -5093,70 +3445,30 @@ def build_promotion_override_guard(args: argparse.Namespace) -> dict[str, Any]:
     }
 
 
-def write_promotion_override_guard_tests_markdown(path: Path, result: dict[str, Any]) -> None:
-    lines = [
-        "# Promotion Override Guard Tests",
-        "",
-        f"- Status: {status_text(bool(result.get('passed')))}",
-        f"- Generated: `{result['generated_at']}`",
-        f"- Runtime policy: {result['runtime_policy']}",
-        f"- Guard policy: {result['guard_policy']}",
-        "",
-        "## Tests",
-        "",
-    ]
-    for test in result["tests"]:
-        lines.append(f"- `{test}`")
-    if result.get("failures"):
-        lines.extend(["", "## Failures", ""])
-        lines.extend(f"- {failure}" for failure in result["failures"])
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def build_promotion_override_guard_tests(args: argparse.Namespace) -> dict[str, Any]:
-    tests = [
-        "promotion_override_guard passes when current override/proof flags are inactive",
-        "promotion_override_guard rejects a right-bottom CDB-only override",
-        "promotion_override_guard rejects a castle overview CDB-only override",
-        "promotion_override_guard rejects a promotion-ready manual checklist override",
-        "promotion_override_guard rejects manual proof in current no-popup evidence",
-        "promotion_override_guard rejects missing promotion/checklist JSON",
-        "promotion_override_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
-    ]
-    failures: list[str] = []
-    try:
-        test_promotion_override_guard.run_tests()
-    except Exception as exc:
-        failures.append(f"{type(exc).__name__}: {exc}")
-
-    result = {
-        "generated_at": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
-        "passed": not failures,
-        "runtime_policy": (
+    return simple_test_check(
+        test_runner=test_promotion_override_guard,
+        title="Promotion Override Guard Tests",
+        json_path=args.promotion_override_guard_tests_json,
+        md_path=args.promotion_override_guard_tests_md,
+        runtime_policy=(
             "repo-only fixture tests; launches only Python child processes for guard CLI coverage; "
             "does not launch Clash95, CDB, wrappers, PowerShell, or visible windows"
         ),
-        "guard_policy": (
+        guard_policy=(
             "proves the current evidence fails closed if CDB-only promotion overrides, "
             "manual proof, or promotion-ready states become active unexpectedly"
         ),
-        "tests": tests,
-        "failures": failures,
-    }
-    write_json(args.promotion_override_guard_tests_json, result)
-    write_promotion_override_guard_tests_markdown(args.promotion_override_guard_tests_md, result)
-    return {
-        "passed": bool(result.get("passed")),
-        "json": str(args.promotion_override_guard_tests_json),
-        "markdown": str(args.promotion_override_guard_tests_md),
-        "summary": {
-            "test_count": len(tests),
-            "guard_policy": result.get("guard_policy"),
-            "runtime_policy": result.get("runtime_policy"),
-        },
-        "failures": failures,
-    }
+        tests=[
+            "promotion_override_guard passes when current override/proof flags are inactive",
+            "promotion_override_guard rejects a right-bottom CDB-only override",
+            "promotion_override_guard rejects a castle overview CDB-only override",
+            "promotion_override_guard rejects a promotion-ready manual checklist override",
+            "promotion_override_guard rejects manual proof in current no-popup evidence",
+            "promotion_override_guard rejects missing promotion/checklist JSON",
+            "promotion_override_guard CLI writes JSON/Markdown and returns 2 on --require-pass failure",
+        ],
+    )
 
 
 def write_simple_tests_markdown(path: Path, title: str, result: dict[str, Any]) -> None:
@@ -8386,6 +6698,16 @@ def write_markdown(path: Path, refresh: dict[str, Any]) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+
+    def report(name: str, json_path: Path, md_path: Path) -> None:
+        parser.add_argument(f"--{name}-json", type=Path, default=json_path)
+        parser.add_argument(f"--{name}-md", type=Path, default=md_path)
+
+    def current(name: str, stem: str | None = None) -> None:
+        # Some historical filenames differ from their CLI option.
+        base = Path("captures/current") / (stem or f"{name}-current")
+        report(name, base.with_suffix(".json"), base.with_suffix(".md"))
+
     parser.add_argument("--captures-root", type=Path, default=Path("captures"))
     parser.add_argument("--hd-map-captures-root", type=Path, default=DEFAULT_HD_MAP_CAPTURES_ROOT)
     parser.add_argument("--normal-run", type=Path)
@@ -8393,29 +6715,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--hd-map-patch-exe", type=Path)
     parser.add_argument("--hd-map-patch-report-json", type=Path, default=DEFAULT_HD_MAP_PATCH_REPORT_JSON)
     parser.add_argument("--hd-map-stage", default=hd_map_smoke_matrix.DEFAULT_STAGE)
-    parser.add_argument("--hd-map-smoke-json", type=Path, default=DEFAULT_HD_MAP_SMOKE_JSON)
-    parser.add_argument("--hd-map-smoke-md", type=Path, default=DEFAULT_HD_MAP_SMOKE_MD)
+    current("hd-map-smoke")
     parser.add_argument("--hd-layout-log", type=Path, default=DEFAULT_HD_LAYOUT_LOG)
-    parser.add_argument(
-        "--hd-layout-summary-json",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_SUMMARY_JSON,
-    )
-    parser.add_argument(
-        "--hd-layout-summary-md",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_SUMMARY_MD,
-    )
-    parser.add_argument(
-        "--hd-layout-summary-tests-json",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_SUMMARY_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-layout-summary-tests-md",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_SUMMARY_TESTS_MD,
-    )
+    current("hd-layout-summary")
+    current("hd-layout-summary-tests")
     parser.add_argument(
         "--hd-layout-visible-run-dir",
         type=Path,
@@ -8426,26 +6729,8 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_HD_LAYOUT_VISIBLE_BASELINE_FRAME,
     )
-    parser.add_argument(
-        "--hd-layout-visible-json",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_VISIBLE_JSON,
-    )
-    parser.add_argument(
-        "--hd-layout-visible-md",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_VISIBLE_MD,
-    )
-    parser.add_argument(
-        "--hd-layout-visible-tests-json",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_VISIBLE_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-layout-visible-tests-md",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_VISIBLE_TESTS_MD,
-    )
+    current("hd-layout-visible")
+    current("hd-layout-visible-tests")
     parser.add_argument(
         "--hd-layout-promotion-patch-json",
         type=Path,
@@ -8461,46 +6746,20 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=hd_layout_promotion_decision.DEFAULT_HIDDEN_RUN_JSON,
     )
-    parser.add_argument(
-        "--hd-layout-promotion-decision-json",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_PROMOTION_DECISION_JSON,
+    report(
+        "hd-layout-promotion-decision",
+        DEFAULT_HD_LAYOUT_PROMOTION_DECISION_JSON,
+        DEFAULT_HD_LAYOUT_PROMOTION_DECISION_MD,
     )
-    parser.add_argument(
-        "--hd-layout-promotion-decision-md",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_PROMOTION_DECISION_MD,
-    )
-    parser.add_argument(
-        "--hd-layout-promotion-decision-tests-json",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_PROMOTION_DECISION_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-layout-promotion-decision-tests-md",
-        type=Path,
-        default=DEFAULT_HD_LAYOUT_PROMOTION_DECISION_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-natural-slot2-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_SLOT2_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-natural-slot2-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_SLOT2_TESTS_MD,
-    )
-    parser.add_argument("--no-popup-map-evidence-json", type=Path, default=DEFAULT_NO_POPUP_MAP_EVIDENCE_JSON)
-    parser.add_argument("--no-popup-map-evidence-md", type=Path, default=DEFAULT_NO_POPUP_MAP_EVIDENCE_MD)
-    parser.add_argument("--no-popup-map-evidence-tests-json", type=Path, default=DEFAULT_NO_POPUP_MAP_EVIDENCE_TESTS_JSON)
-    parser.add_argument("--no-popup-map-evidence-tests-md", type=Path, default=DEFAULT_NO_POPUP_MAP_EVIDENCE_TESTS_MD)
+    current("hd-layout-promotion-decision-tests")
+    current("right-bottom-natural-slot2-tests", "right-bottom-natural-slot2-summary-tests-current")
+    current("no-popup-map-evidence")
+    current("no-popup-map-evidence-tests")
     parser.add_argument("--no-popup-map-normal-run", type=Path, default=DEFAULT_NO_POPUP_MAP_NORMAL_RUN)
     parser.add_argument("--no-popup-map-forced-run", type=Path, default=DEFAULT_NO_POPUP_MAP_FORCED_RUN)
     parser.add_argument("--patch-compare-left", type=Path, default=DEFAULT_PATCH_COMPARE_LEFT)
     parser.add_argument("--patch-compare-right", type=Path, default=DEFAULT_PATCH_COMPARE_RIGHT)
-    parser.add_argument("--patch-compare-json", type=Path, default=DEFAULT_PATCH_COMPARE_JSON)
-    parser.add_argument("--patch-compare-md", type=Path, default=DEFAULT_PATCH_COMPARE_MD)
+    current("patch-compare", "patch-manifest-compare-current-vs-partial12")
     parser.add_argument("--patch-compare-limit", type=int, default=8)
     parser.add_argument("--evidence-index", type=Path, default=DEFAULT_EVIDENCE_INDEX)
     parser.add_argument("--evidence-index-check-json", type=Path, default=DEFAULT_EVIDENCE_INDEX_CHECK_JSON)
@@ -8516,10 +6775,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--castle-dormant-multihit-run", type=Path, default=castle_overview_evidence_matrix.DEFAULT_DORMANT_MULTI_RUN)
     parser.add_argument("--castle-threshold", type=int, default=12)
     parser.add_argument("--castle-max-echo-percent", type=float, default=25.0)
-    parser.add_argument("--castle-matrix-json", type=Path, default=DEFAULT_CASTLE_MATRIX_JSON)
-    parser.add_argument("--castle-matrix-md", type=Path, default=DEFAULT_CASTLE_MATRIX_MD)
-    parser.add_argument("--castle-owner-records-tests-json", type=Path, default=DEFAULT_CASTLE_OWNER_RECORDS_TESTS_JSON)
-    parser.add_argument("--castle-owner-records-tests-md", type=Path, default=DEFAULT_CASTLE_OWNER_RECORDS_TESTS_MD)
+    current("castle-matrix", "castle-overview-evidence-current")
+    current("castle-owner-records-tests", "castle-owner-records-summary-tests-current")
     parser.add_argument(
         "--castle-save-owner-flag-saves-root",
         type=Path,
@@ -8535,49 +6792,24 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=castle_save_owner_flag_scan.DEFAULT_RECORD_COUNT,
     )
-    parser.add_argument(
-        "--castle-save-owner-flag-scan-json",
-        type=Path,
-        default=DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_JSON,
+    report(
+        "castle-save-owner-flag-scan",
+        DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_JSON,
+        DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_MD,
     )
-    parser.add_argument(
-        "--castle-save-owner-flag-scan-md",
-        type=Path,
-        default=DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_MD,
-    )
-    parser.add_argument(
-        "--castle-save-owner-flag-scan-tests-json",
-        type=Path,
-        default=DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--castle-save-owner-flag-scan-tests-md",
-        type=Path,
-        default=DEFAULT_CASTLE_SAVE_OWNER_FLAG_SCAN_TESTS_MD,
-    )
-    parser.add_argument("--castle-matrix-tests-json", type=Path, default=DEFAULT_CASTLE_MATRIX_TESTS_JSON)
-    parser.add_argument("--castle-matrix-tests-md", type=Path, default=DEFAULT_CASTLE_MATRIX_TESTS_MD)
-    parser.add_argument("--castle-gate-tests-json", type=Path, default=DEFAULT_CASTLE_GATE_TESTS_JSON)
-    parser.add_argument("--castle-gate-tests-md", type=Path, default=DEFAULT_CASTLE_GATE_TESTS_MD)
-    parser.add_argument("--castle-hitbox-summary-tests-json", type=Path, default=DEFAULT_CASTLE_HITBOX_SUMMARY_TESTS_JSON)
-    parser.add_argument("--castle-hitbox-summary-tests-md", type=Path, default=DEFAULT_CASTLE_HITBOX_SUMMARY_TESTS_MD)
-    parser.add_argument("--castle-hitmap-summary-tests-json", type=Path, default=DEFAULT_CASTLE_HITMAP_SUMMARY_TESTS_JSON)
-    parser.add_argument("--castle-hitmap-summary-tests-md", type=Path, default=DEFAULT_CASTLE_HITMAP_SUMMARY_TESTS_MD)
-    parser.add_argument("--castle-multihit-summary-tests-json", type=Path, default=DEFAULT_CASTLE_MULTIHIT_SUMMARY_TESTS_JSON)
-    parser.add_argument("--castle-multihit-summary-tests-md", type=Path, default=DEFAULT_CASTLE_MULTIHIT_SUMMARY_TESTS_MD)
+    current("castle-save-owner-flag-scan-tests")
+    current("castle-matrix-tests", "castle-overview-evidence-matrix-tests-current")
+    current("castle-gate-tests", "castle-overview-gate-tests-current")
+    current("castle-hitbox-summary-tests", "castle-overview-hitbox-summary-tests-current")
+    current("castle-hitmap-summary-tests", "castle-overview-hitmap-summary-tests-current")
+    current("castle-multihit-summary-tests", "castle-overview-multihit-summary-tests-current")
     parser.add_argument(
         "--castle-baseline-overview-run",
         type=Path,
         default=castle_overview_baseline_recheck.DEFAULT_OVERVIEW_BASELINE_RUN,
     )
-    parser.add_argument("--castle-baseline-recheck-json", type=Path, default=DEFAULT_CASTLE_BASELINE_RECHECK_JSON)
-    parser.add_argument("--castle-baseline-recheck-md", type=Path, default=DEFAULT_CASTLE_BASELINE_RECHECK_MD)
-    parser.add_argument(
-        "--castle-baseline-recheck-tests-json",
-        type=Path,
-        default=DEFAULT_CASTLE_BASELINE_RECHECK_TESTS_JSON,
-    )
-    parser.add_argument("--castle-baseline-recheck-tests-md", type=Path, default=DEFAULT_CASTLE_BASELINE_RECHECK_TESTS_MD)
+    current("castle-baseline-recheck", "castle-overview-baseline-recheck-current")
+    current("castle-baseline-recheck-tests", "castle-overview-baseline-recheck-tests-current")
     parser.add_argument("--castle-probe-script", type=Path, default=castle_overview_probe_guard.DEFAULT_PROBE)
     parser.add_argument(
         "--castle-probe-summary-parser",
@@ -8585,18 +6817,10 @@ def parse_args() -> argparse.Namespace:
         default=castle_overview_probe_guard.DEFAULT_SUMMARY_PARSER,
     )
     parser.add_argument("--castle-probe-patcher", type=Path, default=castle_overview_probe_guard.DEFAULT_PATCHER)
-    parser.add_argument("--castle-probe-guard-json", type=Path, default=DEFAULT_CASTLE_PROBE_GUARD_JSON)
-    parser.add_argument("--castle-probe-guard-md", type=Path, default=DEFAULT_CASTLE_PROBE_GUARD_MD)
-    parser.add_argument(
-        "--castle-probe-guard-tests-json",
-        type=Path,
-        default=DEFAULT_CASTLE_PROBE_GUARD_TESTS_JSON,
-    )
-    parser.add_argument("--castle-probe-guard-tests-md", type=Path, default=DEFAULT_CASTLE_PROBE_GUARD_TESTS_MD)
-    parser.add_argument("--battle-ui-summary-tests-json", type=Path, default=DEFAULT_BATTLE_UI_SUMMARY_TESTS_JSON)
-    parser.add_argument("--battle-ui-summary-tests-md", type=Path, default=DEFAULT_BATTLE_UI_SUMMARY_TESTS_MD)
-    parser.add_argument("--battle-ui-gate-tests-json", type=Path, default=DEFAULT_BATTLE_UI_GATE_TESTS_JSON)
-    parser.add_argument("--battle-ui-gate-tests-md", type=Path, default=DEFAULT_BATTLE_UI_GATE_TESTS_MD)
+    current("castle-probe-guard", "castle-overview-probe-guard-current")
+    current("castle-probe-guard-tests", "castle-overview-probe-guard-tests-current")
+    current("battle-ui-summary-tests")
+    current("battle-ui-gate-tests")
     parser.add_argument(
         "--battle-visible-input-run",
         dest="battle_visible_input_runs",
@@ -8604,58 +6828,26 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
     )
-    parser.add_argument("--battle-visible-input-json", type=Path, default=DEFAULT_BATTLE_VISIBLE_INPUT_JSON)
-    parser.add_argument("--battle-visible-input-md", type=Path, default=DEFAULT_BATTLE_VISIBLE_INPUT_MD)
-    parser.add_argument(
-        "--battle-visible-input-summary-tests-json",
-        type=Path,
-        default=DEFAULT_BATTLE_VISIBLE_INPUT_SUMMARY_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--battle-visible-input-summary-tests-md",
-        type=Path,
-        default=DEFAULT_BATTLE_VISIBLE_INPUT_SUMMARY_TESTS_MD,
-    )
-    parser.add_argument("--battle-ui-evidence-json", type=Path, default=DEFAULT_BATTLE_UI_EVIDENCE_JSON)
-    parser.add_argument("--battle-ui-evidence-md", type=Path, default=DEFAULT_BATTLE_UI_EVIDENCE_MD)
-    parser.add_argument(
-        "--battle-ui-evidence-tests-json",
-        type=Path,
-        default=DEFAULT_BATTLE_UI_EVIDENCE_TESTS_JSON,
-    )
-    parser.add_argument("--battle-ui-evidence-tests-md", type=Path, default=DEFAULT_BATTLE_UI_EVIDENCE_TESTS_MD)
+    report("battle-visible-input", DEFAULT_BATTLE_VISIBLE_INPUT_JSON, DEFAULT_BATTLE_VISIBLE_INPUT_MD)
+    current("battle-visible-input-summary-tests")
+    report("battle-ui-evidence", DEFAULT_BATTLE_UI_EVIDENCE_JSON, DEFAULT_BATTLE_UI_EVIDENCE_MD)
+    current("battle-ui-evidence-tests", "battle-ui-evidence-matrix-tests-current")
     parser.add_argument(
         "--battle-visible-harness-script",
         type=Path,
         default=battle_visible_harness_guard.DEFAULT_SCRIPT,
     )
-    parser.add_argument(
-        "--battle-visible-harness-guard-json",
-        type=Path,
-        default=DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_JSON,
+    report(
+        "battle-visible-harness-guard",
+        DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_JSON,
+        DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_MD,
     )
-    parser.add_argument(
-        "--battle-visible-harness-guard-md",
-        type=Path,
-        default=DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_MD,
-    )
-    parser.add_argument(
-        "--battle-visible-harness-guard-tests-json",
-        type=Path,
-        default=DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--battle-visible-harness-guard-tests-md",
-        type=Path,
-        default=DEFAULT_BATTLE_VISIBLE_HARNESS_GUARD_TESTS_MD,
-    )
+    current("battle-visible-harness-guard-tests")
     parser.add_argument("--current-stable-stage", default=castle_overview_promotion_decision.DEFAULT_STABLE_STAGE)
     parser.add_argument("--manual-input-proof", type=Path)
     parser.add_argument("--allow-cdb-only-promotion", action="store_true")
-    parser.add_argument("--castle-decision-json", type=Path, default=DEFAULT_CASTLE_DECISION_JSON)
-    parser.add_argument("--castle-decision-md", type=Path, default=DEFAULT_CASTLE_DECISION_MD)
-    parser.add_argument("--castle-decision-tests-json", type=Path, default=DEFAULT_CASTLE_DECISION_TESTS_JSON)
-    parser.add_argument("--castle-decision-tests-md", type=Path, default=DEFAULT_CASTLE_DECISION_TESTS_MD)
+    current("castle-decision", "castle-overview-promotion-decision-current")
+    current("castle-decision-tests", "castle-overview-promotion-decision-tests-current")
     parser.add_argument("--barracks-success-run", type=Path, default=DEFAULT_BARRACKS_SUCCESS_RUN)
     parser.add_argument("--barracks-success-desc", default="0x005151cf")
     parser.add_argument("--barracks-success-callback", default="0x004356c0")
@@ -8673,29 +6865,10 @@ def parse_args() -> argparse.Namespace:
         default=DEFAULT_RIGHT_BOTTOM_COMPOSE_UI_FIXTURE_RUN,
     )
     parser.add_argument("--right-bottom-grid-hit-run", type=Path, default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_RUN)
-    parser.add_argument("--right-bottom-grid-hit-json", type=Path, default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_JSON)
-    parser.add_argument("--right-bottom-grid-hit-md", type=Path, default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_MD)
+    current("right-bottom-grid-hit")
     parser.add_argument("--right-bottom-natural-route-run", type=Path, default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_RUN)
-    parser.add_argument(
-        "--right-bottom-natural-route-guard-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_GUARD_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-natural-route-guard-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_GUARD_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-natural-route-guard-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-natural-route-guard-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_GUARD_TESTS_MD,
-    )
+    current("right-bottom-natural-route-guard")
+    current("right-bottom-natural-route-guard-tests")
     parser.add_argument(
         "--right-bottom-natural-route-candidate-save-scan-json",
         type=Path,
@@ -8711,76 +6884,34 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_SLOT5_RUN,
     )
-    parser.add_argument(
-        "--right-bottom-natural-route-candidate-matrix-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_JSON,
+    report(
+        "right-bottom-natural-route-candidate-matrix",
+        DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_JSON,
+        DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_MD,
     )
-    parser.add_argument(
-        "--right-bottom-natural-route-candidate-matrix-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-natural-route-candidate-matrix-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-natural-route-candidate-matrix-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_NATURAL_ROUTE_CANDIDATE_MATRIX_TESTS_MD,
-    )
+    current("right-bottom-natural-route-candidate-matrix-tests")
     parser.add_argument(
         "--right-bottom-slot-fixture-root",
         type=Path,
         default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_ROOT,
     )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-plan-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_JSON,
+    report(
+        "right-bottom-slot-fixture-plan",
+        DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_JSON,
+        DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_MD,
     )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-plan-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-plan-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-plan-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_PLAN_TESTS_MD,
-    )
+    current("right-bottom-slot-fixture-plan-tests")
     parser.add_argument(
         "--right-bottom-slot-fixture-script",
         type=Path,
         default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT,
     )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-script-guard-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_JSON,
+    report(
+        "right-bottom-slot-fixture-script-guard",
+        DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_JSON,
+        DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_MD,
     )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-script-guard-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-script-guard-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-script-guard-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_SCRIPT_GUARD_TESTS_MD,
-    )
+    current("right-bottom-slot-fixture-script-guard-tests")
     parser.add_argument(
         "--right-bottom-slot-fixture-runtime-surface-dump-script",
         type=Path,
@@ -8800,36 +6931,13 @@ def parse_args() -> argparse.Namespace:
         "--right-bottom-slot-fixture-runtime-stage",
         default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_STAGE,
     )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-runtime-plan-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_JSON,
+    report(
+        "right-bottom-slot-fixture-runtime-plan",
+        DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_JSON,
+        DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_MD,
     )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-runtime-plan-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-runtime-plan-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-runtime-plan-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RUNTIME_PLAN_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-result-summary-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RESULT_SUMMARY_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-slot-fixture-result-summary-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_SLOT_FIXTURE_RESULT_SUMMARY_TESTS_MD,
-    )
+    current("right-bottom-slot-fixture-runtime-plan-tests")
+    current("right-bottom-slot-fixture-result-summary-tests")
     parser.add_argument(
         "--load-slot-route-limit-decomp-c",
         type=Path,
@@ -8865,26 +6973,8 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_LOAD_SLOT_ROUTE_LIMIT_RECENT_SLOT5_RUN,
     )
-    parser.add_argument(
-        "--load-slot-route-limit-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_ROUTE_LIMIT_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-route-limit-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_ROUTE_LIMIT_MD,
-    )
-    parser.add_argument(
-        "--load-slot-route-limit-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_ROUTE_LIMIT_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-route-limit-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_ROUTE_LIMIT_TESTS_MD,
-    )
+    report("load-slot-route-limit", DEFAULT_LOAD_SLOT_ROUTE_LIMIT_JSON, DEFAULT_LOAD_SLOT_ROUTE_LIMIT_MD)
+    current("load-slot-route-limit-tests")
     parser.add_argument(
         "--load-slot-timeout-phase-slot2-run",
         type=Path,
@@ -8910,26 +7000,8 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_RECENT_SLOT5_RUN,
     )
-    parser.add_argument(
-        "--load-slot-timeout-phase-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-timeout-phase-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_MD,
-    )
-    parser.add_argument(
-        "--load-slot-timeout-phase-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-timeout-phase-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_TESTS_MD,
-    )
+    report("load-slot-timeout-phase", DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_JSON, DEFAULT_LOAD_SLOT_TIMEOUT_PHASE_MD)
+    current("load-slot-timeout-phase-tests")
     parser.add_argument(
         "--load-slot-entry-gap-decomp-c",
         type=Path,
@@ -8945,26 +7017,8 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_LOAD_SLOT_ENTRY_GAP_TIMEOUT_PHASE_JSON,
     )
-    parser.add_argument(
-        "--load-slot-entry-gap-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_ENTRY_GAP_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-entry-gap-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_ENTRY_GAP_MD,
-    )
-    parser.add_argument(
-        "--load-slot-entry-gap-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_ENTRY_GAP_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-entry-gap-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_ENTRY_GAP_TESTS_MD,
-    )
+    report("load-slot-entry-gap", DEFAULT_LOAD_SLOT_ENTRY_GAP_JSON, DEFAULT_LOAD_SLOT_ENTRY_GAP_MD)
+    current("load-slot-entry-gap-tests")
     parser.add_argument(
         "--load-slot-transition-probe",
         type=Path,
@@ -8975,26 +7029,12 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_LOAD_SLOT_TRANSITION_SURFACE_DUMP_SCRIPT,
     )
-    parser.add_argument(
-        "--load-slot-transition-probe-guard-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_JSON,
+    report(
+        "load-slot-transition-probe-guard",
+        DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_JSON,
+        DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_MD,
     )
-    parser.add_argument(
-        "--load-slot-transition-probe-guard-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_MD,
-    )
-    parser.add_argument(
-        "--load-slot-transition-probe-guard-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-transition-probe-guard-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_PROBE_GUARD_TESTS_MD,
-    )
+    current("load-slot-transition-probe-guard-tests")
     parser.add_argument(
         "--load-slot-transition-result-parser",
         type=Path,
@@ -9010,141 +7050,44 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=load_slot_transition_run_plan.DEFAULT_RESULT_ROOT,
     )
-    parser.add_argument(
-        "--load-slot-transition-run-plan-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_JSON,
+    report(
+        "load-slot-transition-run-plan",
+        DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_JSON,
+        DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_MD,
     )
-    parser.add_argument(
-        "--load-slot-transition-run-plan-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_MD,
+    current("load-slot-transition-run-plan-tests")
+    report(
+        "load-slot-transition-geometry-guard",
+        DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_JSON,
+        DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_MD,
     )
-    parser.add_argument(
-        "--load-slot-transition-run-plan-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_TESTS_JSON,
+    current("load-slot-transition-geometry-guard-tests")
+    report(
+        "load-slot-transition-probe-preview",
+        DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_JSON,
+        DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_MD,
     )
-    parser.add_argument(
-        "--load-slot-transition-run-plan-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_RUN_PLAN_TESTS_MD,
+    current("load-slot-transition-probe-preview-tests")
+    report(
+        "load-slot-transition-readiness",
+        DEFAULT_LOAD_SLOT_TRANSITION_READINESS_JSON,
+        DEFAULT_LOAD_SLOT_TRANSITION_READINESS_MD,
     )
-    parser.add_argument(
-        "--load-slot-transition-geometry-guard-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-transition-geometry-guard-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_MD,
-    )
-    parser.add_argument(
-        "--load-slot-transition-geometry-guard-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-transition-geometry-guard-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_GEOMETRY_GUARD_TESTS_MD,
-    )
-    parser.add_argument(
-        "--load-slot-transition-probe-preview-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-transition-probe-preview-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_MD,
-    )
-    parser.add_argument(
-        "--load-slot-transition-probe-preview-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-transition-probe-preview-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_PROBE_PREVIEW_TESTS_MD,
-    )
-    parser.add_argument(
-        "--load-slot-transition-readiness-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_READINESS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-transition-readiness-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_READINESS_MD,
-    )
-    parser.add_argument(
-        "--load-slot-transition-readiness-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_READINESS_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-transition-readiness-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_READINESS_TESTS_MD,
-    )
-    parser.add_argument(
-        "--load-slot-transition-summary-tests-json",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_SUMMARY_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--load-slot-transition-summary-tests-md",
-        type=Path,
-        default=DEFAULT_LOAD_SLOT_TRANSITION_SUMMARY_TESTS_MD,
-    )
+    current("load-slot-transition-readiness-tests")
+    current("load-slot-transition-summary-tests")
     parser.add_argument(
         "--right-bottom-owner-flag-static-exe",
         type=Path,
         default=right_bottom_owner_flag_static_guard.DEFAULT_EXE,
     )
-    parser.add_argument(
-        "--right-bottom-owner-flag-static-guard-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_JSON,
+    report(
+        "right-bottom-owner-flag-static-guard",
+        DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_JSON,
+        DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_MD,
     )
-    parser.add_argument(
-        "--right-bottom-owner-flag-static-guard-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-owner-flag-static-guard-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-owner-flag-static-guard-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_STATIC_GUARD_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-owner-flag-inventory-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_INVENTORY_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-owner-flag-inventory-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_INVENTORY_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-owner-flag-inventory-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_INVENTORY_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-owner-flag-inventory-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_OWNER_FLAG_INVENTORY_TESTS_MD,
-    )
+    current("right-bottom-owner-flag-static-guard-tests")
+    current("right-bottom-owner-flag-inventory")
+    current("right-bottom-owner-flag-inventory-tests")
     parser.add_argument("--right-bottom-owner-flag-inventory-max-markdown-rows", type=int, default=30)
     parser.add_argument(
         "--right-bottom-grid-hit-probe-script",
@@ -9156,87 +7099,34 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=right_bottom_grid_hit_probe_guard.DEFAULT_SUMMARY_PARSER,
     )
-    parser.add_argument(
-        "--right-bottom-grid-hit-probe-guard-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_PROBE_GUARD_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-grid-hit-probe-guard-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_PROBE_GUARD_MD,
-    )
+    current("right-bottom-grid-hit-probe-guard")
     parser.add_argument(
         "--right-bottom-compose-patch-manifest",
         type=Path,
         default=DEFAULT_RIGHT_BOTTOM_COMPOSE_PATCH_MANIFEST,
     )
-    parser.add_argument("--right-bottom-compose-decision-json", type=Path, default=DEFAULT_RIGHT_BOTTOM_COMPOSE_DECISION_JSON)
-    parser.add_argument("--right-bottom-compose-decision-md", type=Path, default=DEFAULT_RIGHT_BOTTOM_COMPOSE_DECISION_MD)
+    current("right-bottom-compose-decision", "right-bottom-compose-promotion-decision-current")
     parser.add_argument("--right-bottom-compose-manual-input-proof", type=Path)
     parser.add_argument("--allow-right-bottom-compose-cdb-only-promotion", action="store_true")
-    parser.add_argument("--right-bottom-compose-matrix-json", type=Path, default=DEFAULT_RIGHT_BOTTOM_COMPOSE_MATRIX_JSON)
-    parser.add_argument("--right-bottom-compose-matrix-md", type=Path, default=DEFAULT_RIGHT_BOTTOM_COMPOSE_MATRIX_MD)
-    parser.add_argument(
-        "--right-bottom-blocker-triage-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_JSON,
+    current("right-bottom-compose-matrix", "right-bottom-compose-evidence-current")
+    report(
+        "right-bottom-blocker-triage",
+        DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_JSON,
+        DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_MD,
     )
-    parser.add_argument(
-        "--right-bottom-blocker-triage-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_MD,
+    current("right-bottom-blocker-triage-tests")
+    report(
+        "right-bottom-visual-artifact-guard",
+        DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_JSON,
+        DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_MD,
     )
-    parser.add_argument(
-        "--right-bottom-blocker-triage-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_TESTS_JSON,
+    current("right-bottom-visual-artifact-guard-tests")
+    report(
+        "first-mission-visual-audit",
+        DEFAULT_FIRST_MISSION_VISUAL_AUDIT_JSON,
+        DEFAULT_FIRST_MISSION_VISUAL_AUDIT_MD,
     )
-    parser.add_argument(
-        "--right-bottom-blocker-triage-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_BLOCKER_TRIAGE_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-visual-artifact-guard-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-visual-artifact-guard-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-visual-artifact-guard-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-visual-artifact-guard-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_VISUAL_ARTIFACT_GUARD_TESTS_MD,
-    )
-    parser.add_argument(
-        "--first-mission-visual-audit-json",
-        type=Path,
-        default=DEFAULT_FIRST_MISSION_VISUAL_AUDIT_JSON,
-    )
-    parser.add_argument(
-        "--first-mission-visual-audit-md",
-        type=Path,
-        default=DEFAULT_FIRST_MISSION_VISUAL_AUDIT_MD,
-    )
-    parser.add_argument(
-        "--first-mission-visual-audit-tests-json",
-        type=Path,
-        default=DEFAULT_FIRST_MISSION_VISUAL_AUDIT_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--first-mission-visual-audit-tests-md",
-        type=Path,
-        default=DEFAULT_FIRST_MISSION_VISUAL_AUDIT_TESTS_MD,
-    )
+    current("first-mission-visual-audit-tests")
     parser.add_argument("--first-mission-visual-threshold", type=int, default=12)
     parser.add_argument("--first-mission-visual-bright-threshold", type=float, default=96.0)
     parser.add_argument("--first-mission-visual-diff-threshold", type=float, default=40.0)
@@ -9252,201 +7142,47 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_BORDER_FRAME_RESTORE_REALRUNTIME_JSON,
     )
-    parser.add_argument(
-        "--border-frame-restore-check-json",
-        type=Path,
-        default=DEFAULT_BORDER_FRAME_RESTORE_CHECK_JSON,
+    report(
+        "border-frame-restore-check",
+        DEFAULT_BORDER_FRAME_RESTORE_CHECK_JSON,
+        DEFAULT_BORDER_FRAME_RESTORE_CHECK_MD,
     )
-    parser.add_argument(
-        "--border-frame-restore-check-md",
-        type=Path,
-        default=DEFAULT_BORDER_FRAME_RESTORE_CHECK_MD,
-    )
-    parser.add_argument(
-        "--border-frame-restore-check-tests-json",
-        type=Path,
-        default=DEFAULT_BORDER_FRAME_RESTORE_CHECK_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--border-frame-restore-check-tests-md",
-        type=Path,
-        default=DEFAULT_BORDER_FRAME_RESTORE_CHECK_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-compose-decision-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_COMPOSE_DECISION_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-compose-decision-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_COMPOSE_DECISION_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-compose-matrix-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_COMPOSE_MATRIX_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-compose-matrix-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_COMPOSE_MATRIX_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-grid-hit-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-grid-hit-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-grid-hit-probe-guard-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_PROBE_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-grid-hit-probe-guard-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_GRID_HIT_PROBE_GUARD_TESTS_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-route-timing-guard-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_ROUTE_TIMING_GUARD_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-route-timing-guard-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_ROUTE_TIMING_GUARD_MD,
-    )
-    parser.add_argument(
-        "--right-bottom-route-timing-guard-tests-json",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_ROUTE_TIMING_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--right-bottom-route-timing-guard-tests-md",
-        type=Path,
-        default=DEFAULT_RIGHT_BOTTOM_ROUTE_TIMING_GUARD_TESTS_MD,
-    )
-    parser.add_argument("--stable-stage-guard-json", type=Path, default=DEFAULT_STABLE_STAGE_GUARD_JSON)
-    parser.add_argument("--stable-stage-guard-md", type=Path, default=DEFAULT_STABLE_STAGE_GUARD_MD)
-    parser.add_argument("--stable-stage-guard-tests-json", type=Path, default=DEFAULT_STABLE_STAGE_GUARD_TESTS_JSON)
-    parser.add_argument("--stable-stage-guard-tests-md", type=Path, default=DEFAULT_STABLE_STAGE_GUARD_TESTS_MD)
-    parser.add_argument("--patch-definition-json", type=Path, default=DEFAULT_PATCH_DEFINITION_JSON)
-    parser.add_argument("--patch-definition-md", type=Path, default=DEFAULT_PATCH_DEFINITION_MD)
-    parser.add_argument("--patch-definition-tests-json", type=Path, default=DEFAULT_PATCH_DEFINITION_TESTS_JSON)
-    parser.add_argument("--patch-definition-tests-md", type=Path, default=DEFAULT_PATCH_DEFINITION_TESTS_MD)
-    parser.add_argument("--exe-artifact-guard-json", type=Path, default=DEFAULT_EXE_ARTIFACT_GUARD_JSON)
-    parser.add_argument("--exe-artifact-guard-md", type=Path, default=DEFAULT_EXE_ARTIFACT_GUARD_MD)
-    parser.add_argument("--no-visible-runtime-guard-json", type=Path, default=DEFAULT_NO_VISIBLE_RUNTIME_GUARD_JSON)
-    parser.add_argument("--no-visible-runtime-guard-md", type=Path, default=DEFAULT_NO_VISIBLE_RUNTIME_GUARD_MD)
-    parser.add_argument(
-        "--no-visible-runtime-guard-tests-json",
-        type=Path,
-        default=DEFAULT_NO_VISIBLE_RUNTIME_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--no-visible-runtime-guard-tests-md",
-        type=Path,
-        default=DEFAULT_NO_VISIBLE_RUNTIME_GUARD_TESTS_MD,
-    )
-    parser.add_argument("--process-hygiene-guard-json", type=Path, default=DEFAULT_PROCESS_HYGIENE_GUARD_JSON)
-    parser.add_argument("--process-hygiene-guard-md", type=Path, default=DEFAULT_PROCESS_HYGIENE_GUARD_MD)
-    parser.add_argument(
-        "--process-hygiene-guard-tests-json",
-        type=Path,
-        default=DEFAULT_PROCESS_HYGIENE_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--process-hygiene-guard-tests-md",
-        type=Path,
-        default=DEFAULT_PROCESS_HYGIENE_GUARD_TESTS_MD,
-    )
-    parser.add_argument("--surface-dump-policy-guard-json", type=Path, default=DEFAULT_SURFACE_DUMP_POLICY_GUARD_JSON)
-    parser.add_argument("--surface-dump-policy-guard-md", type=Path, default=DEFAULT_SURFACE_DUMP_POLICY_GUARD_MD)
+    current("border-frame-restore-check-tests")
+    current("right-bottom-compose-decision-tests", "right-bottom-compose-promotion-decision-tests-current")
+    current("right-bottom-compose-matrix-tests", "right-bottom-compose-evidence-matrix-tests-current")
+    current("right-bottom-grid-hit-tests", "right-bottom-grid-hit-summary-tests-current")
+    current("right-bottom-grid-hit-probe-guard-tests")
+    current("right-bottom-route-timing-guard")
+    current("right-bottom-route-timing-guard-tests")
+    current("stable-stage-guard")
+    current("stable-stage-guard-tests")
+    current("patch-definition")
+    current("patch-definition-tests")
+    current("exe-artifact-guard")
+    current("no-visible-runtime-guard")
+    current("no-visible-runtime-guard-tests")
+    current("process-hygiene-guard")
+    current("process-hygiene-guard-tests")
+    current("surface-dump-policy-guard")
     parser.add_argument("--surface-dump-policy-script", type=Path, default=surface_dump_policy_guard.DEFAULT_SCRIPT)
-    parser.add_argument("--visible-runtime-launcher-guard-json", type=Path, default=DEFAULT_VISIBLE_RUNTIME_LAUNCHER_GUARD_JSON)
-    parser.add_argument("--visible-runtime-launcher-guard-md", type=Path, default=DEFAULT_VISIBLE_RUNTIME_LAUNCHER_GUARD_MD)
-    parser.add_argument(
-        "--visible-runtime-launcher-guard-tests-json",
-        type=Path,
-        default=DEFAULT_VISIBLE_RUNTIME_LAUNCHER_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--visible-runtime-launcher-guard-tests-md",
-        type=Path,
-        default=DEFAULT_VISIBLE_RUNTIME_LAUNCHER_GUARD_TESTS_MD,
-    )
+    current("visible-runtime-launcher-guard")
+    current("visible-runtime-launcher-guard-tests")
     parser.add_argument(
         "--visible-runtime-launcher-script",
         type=Path,
         action="append",
         default=list(visible_runtime_launcher_guard.DEFAULT_SCRIPTS),
     )
-    parser.add_argument("--python-runtime-safety-json", type=Path, default=DEFAULT_PYTHON_RUNTIME_SAFETY_JSON)
-    parser.add_argument("--python-runtime-safety-md", type=Path, default=DEFAULT_PYTHON_RUNTIME_SAFETY_MD)
-    parser.add_argument(
-        "--patch-resolution-tests-json",
-        type=Path,
-        default=DEFAULT_PATCH_RESOLUTION_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--patch-resolution-tests-md",
-        type=Path,
-        default=DEFAULT_PATCH_RESOLUTION_TESTS_MD,
-    )
-    parser.add_argument("--launcher-policy-guard-json", type=Path, default=DEFAULT_LAUNCHER_POLICY_GUARD_JSON)
-    parser.add_argument("--launcher-policy-guard-md", type=Path, default=DEFAULT_LAUNCHER_POLICY_GUARD_MD)
-    parser.add_argument(
-        "--launcher-policy-guard-tests-json",
-        type=Path,
-        default=DEFAULT_LAUNCHER_POLICY_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--launcher-policy-guard-tests-md",
-        type=Path,
-        default=DEFAULT_LAUNCHER_POLICY_GUARD_TESTS_MD,
-    )
-    parser.add_argument("--launcher-core-tests-json", type=Path, default=DEFAULT_LAUNCHER_CORE_TESTS_JSON)
-    parser.add_argument("--launcher-core-tests-md", type=Path, default=DEFAULT_LAUNCHER_CORE_TESTS_MD)
-    parser.add_argument(
-        "--resolution-manifest-guard-json",
-        type=Path,
-        default=DEFAULT_RESOLUTION_MANIFEST_GUARD_JSON,
-    )
-    parser.add_argument(
-        "--resolution-manifest-guard-md",
-        type=Path,
-        default=DEFAULT_RESOLUTION_MANIFEST_GUARD_MD,
-    )
-    parser.add_argument(
-        "--resolution-manifest-guard-tests-json",
-        type=Path,
-        default=DEFAULT_RESOLUTION_MANIFEST_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--resolution-manifest-guard-tests-md",
-        type=Path,
-        default=DEFAULT_RESOLUTION_MANIFEST_GUARD_TESTS_MD,
-    )
-    parser.add_argument(
-        "--python-runtime-safety-tests-json",
-        type=Path,
-        default=DEFAULT_PYTHON_RUNTIME_SAFETY_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--python-runtime-safety-tests-md",
-        type=Path,
-        default=DEFAULT_PYTHON_RUNTIME_SAFETY_TESTS_MD,
-    )
-    parser.add_argument("--no-popup-boundary-guard-json", type=Path, default=DEFAULT_NO_POPUP_BOUNDARY_GUARD_JSON)
-    parser.add_argument("--no-popup-boundary-guard-md", type=Path, default=DEFAULT_NO_POPUP_BOUNDARY_GUARD_MD)
-    parser.add_argument("--no-popup-guard-tests-json", type=Path, default=DEFAULT_NO_POPUP_GUARD_TESTS_JSON)
-    parser.add_argument("--no-popup-guard-tests-md", type=Path, default=DEFAULT_NO_POPUP_GUARD_TESTS_MD)
+    current("python-runtime-safety")
+    current("patch-resolution-tests")
+    current("launcher-policy-guard")
+    current("launcher-policy-guard-tests")
+    current("launcher-core-tests")
+    current("resolution-manifest-guard")
+    current("resolution-manifest-guard-tests")
+    current("python-runtime-safety-tests")
+    current("no-popup-boundary-guard")
+    current("no-popup-guard-tests")
     parser.add_argument("--handoff-next-md", type=Path, default=handoff_freshness_guard.DEFAULT_NEXT)
     parser.add_argument("--handoff-state-md", type=Path, default=handoff_freshness_guard.DEFAULT_STATE)
     parser.add_argument("--handoff-tasks-md", type=Path, default=handoff_freshness_guard.DEFAULT_TASKS)
@@ -9456,41 +7192,13 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=handoff_freshness_guard.DEFAULT_BOTTOM_QUESTION,
     )
-    parser.add_argument("--handoff-freshness-guard-json", type=Path, default=DEFAULT_HANDOFF_FRESHNESS_GUARD_JSON)
-    parser.add_argument("--handoff-freshness-guard-md", type=Path, default=DEFAULT_HANDOFF_FRESHNESS_GUARD_MD)
-    parser.add_argument(
-        "--handoff-freshness-guard-tests-json",
-        type=Path,
-        default=DEFAULT_HANDOFF_FRESHNESS_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--handoff-freshness-guard-tests-md",
-        type=Path,
-        default=DEFAULT_HANDOFF_FRESHNESS_GUARD_TESTS_MD,
-    )
+    current("handoff-freshness-guard")
+    current("handoff-freshness-guard-tests")
     parser.add_argument("--manual-directinput-proof", type=Path)
     parser.add_argument("--allow-manual-directinput-cdb-only-promotion", action="store_true")
     parser.add_argument("--promotion-override-manifest", type=Path)
-    parser.add_argument(
-        "--manual-directinput-checklist-json",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_CHECKLIST_JSON,
-    )
-    parser.add_argument(
-        "--manual-directinput-checklist-md",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_CHECKLIST_MD,
-    )
-    parser.add_argument(
-        "--manual-directinput-checklist-tests-json",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_CHECKLIST_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--manual-directinput-checklist-tests-md",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_CHECKLIST_TESTS_MD,
-    )
+    current("manual-directinput-checklist", "manual-directinput-validation-checklist-current")
+    current("manual-directinput-checklist-tests", "manual-directinput-validation-checklist-tests-current")
     parser.add_argument(
         "--manual-directinput-proof-template-json",
         type=Path,
@@ -9506,404 +7214,128 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=DEFAULT_MANUAL_DIRECTINPUT_PROOF_TEMPLATE_MD,
     )
-    parser.add_argument(
-        "--manual-directinput-proof-template-tests-json",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_PROOF_TEMPLATE_TESTS_JSON,
+    current("manual-directinput-proof-template-tests")
+    report(
+        "manual-directinput-run-plan",
+        DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_JSON,
+        DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_MD,
     )
-    parser.add_argument(
-        "--manual-directinput-proof-template-tests-md",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_PROOF_TEMPLATE_TESTS_MD,
-    )
-    parser.add_argument(
-        "--manual-directinput-run-plan-json",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_JSON,
-    )
-    parser.add_argument(
-        "--manual-directinput-run-plan-md",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_MD,
-    )
-    parser.add_argument(
-        "--manual-directinput-run-plan-tests-json",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--manual-directinput-run-plan-tests-md",
-        type=Path,
-        default=DEFAULT_MANUAL_DIRECTINPUT_RUN_PLAN_TESTS_MD,
-    )
-    parser.add_argument("--promotion-override-guard-json", type=Path, default=DEFAULT_PROMOTION_OVERRIDE_GUARD_JSON)
-    parser.add_argument("--promotion-override-guard-md", type=Path, default=DEFAULT_PROMOTION_OVERRIDE_GUARD_MD)
-    parser.add_argument(
-        "--promotion-override-guard-tests-json",
-        type=Path,
-        default=DEFAULT_PROMOTION_OVERRIDE_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--promotion-override-guard-tests-md",
-        type=Path,
-        default=DEFAULT_PROMOTION_OVERRIDE_GUARD_TESTS_MD,
-    )
-    parser.add_argument("--promotion-override-manifest-json", type=Path, default=DEFAULT_PROMOTION_OVERRIDE_MANIFEST_JSON)
-    parser.add_argument("--promotion-override-manifest-md", type=Path, default=DEFAULT_PROMOTION_OVERRIDE_MANIFEST_MD)
-    parser.add_argument(
-        "--promotion-override-manifest-tests-json",
-        type=Path,
-        default=DEFAULT_PROMOTION_OVERRIDE_MANIFEST_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--promotion-override-manifest-tests-md",
-        type=Path,
-        default=DEFAULT_PROMOTION_OVERRIDE_MANIFEST_TESTS_MD,
-    )
-    parser.add_argument("--capture-corpus-index-json", type=Path, default=DEFAULT_CAPTURE_CORPUS_INDEX_JSON)
-    parser.add_argument("--capture-corpus-index-md", type=Path, default=DEFAULT_CAPTURE_CORPUS_INDEX_MD)
-    parser.add_argument(
-        "--capture-corpus-index-tests-json",
-        type=Path,
-        default=DEFAULT_CAPTURE_CORPUS_INDEX_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--capture-corpus-index-tests-md",
-        type=Path,
-        default=DEFAULT_CAPTURE_CORPUS_INDEX_TESTS_MD,
-    )
+    current("manual-directinput-run-plan-tests")
+    current("promotion-override-guard")
+    current("promotion-override-guard-tests")
+    current("promotion-override-manifest")
+    current("promotion-override-manifest-tests")
+    current("capture-corpus-index")
+    current("capture-corpus-index-tests")
     parser.add_argument("--hd-soak-harness-script", type=Path, default=DEFAULT_HD_SOAK_HARNESS_SCRIPT)
-    parser.add_argument("--hd-soak-harness-guard-json", type=Path, default=DEFAULT_HD_SOAK_HARNESS_GUARD_JSON)
-    parser.add_argument("--hd-soak-harness-guard-md", type=Path, default=DEFAULT_HD_SOAK_HARNESS_GUARD_MD)
-    parser.add_argument(
-        "--hd-soak-harness-guard-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_HARNESS_GUARD_TESTS_JSON,
+    report("hd-soak-harness-guard", DEFAULT_HD_SOAK_HARNESS_GUARD_JSON, DEFAULT_HD_SOAK_HARNESS_GUARD_MD)
+    current("hd-soak-harness-guard-tests")
+    report(
+        "hd-soak-execution-boundary",
+        DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_JSON,
+        DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_MD,
     )
-    parser.add_argument(
-        "--hd-soak-harness-guard-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_HARNESS_GUARD_TESTS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-execution-boundary-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-execution-boundary-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-execution-boundary-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-execution-boundary-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_EXECUTION_BOUNDARY_TESTS_MD,
-    )
+    current("hd-soak-execution-boundary-tests")
     parser.add_argument(
         "--hd-soak-execution-boundary-fixture-root",
         type=Path,
         default=hd_soak_execution_boundary.DEFAULT_FIXTURE_ROOT,
     )
-    parser.add_argument("--hd-soak-dry-run-plan-json", type=Path, default=DEFAULT_HD_SOAK_DRY_RUN_PLAN_JSON)
-    parser.add_argument("--hd-soak-dry-run-plan-md", type=Path, default=DEFAULT_HD_SOAK_DRY_RUN_PLAN_MD)
-    parser.add_argument(
-        "--hd-soak-dry-run-plan-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_DRY_RUN_PLAN_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-dry-run-plan-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_DRY_RUN_PLAN_TESTS_MD,
-    )
-    parser.add_argument("--hd-soak-route-coverage-json", type=Path, default=DEFAULT_HD_SOAK_ROUTE_COVERAGE_JSON)
-    parser.add_argument("--hd-soak-route-coverage-md", type=Path, default=DEFAULT_HD_SOAK_ROUTE_COVERAGE_MD)
-    parser.add_argument(
-        "--hd-soak-route-coverage-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_ROUTE_COVERAGE_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-route-coverage-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_ROUTE_COVERAGE_TESTS_MD,
-    )
+    report("hd-soak-dry-run-plan", DEFAULT_HD_SOAK_DRY_RUN_PLAN_JSON, DEFAULT_HD_SOAK_DRY_RUN_PLAN_MD)
+    current("hd-soak-dry-run-plan-tests")
+    report("hd-soak-route-coverage", DEFAULT_HD_SOAK_ROUTE_COVERAGE_JSON, DEFAULT_HD_SOAK_ROUTE_COVERAGE_MD)
+    current("hd-soak-route-coverage-tests")
     parser.add_argument("--hd-soak-report", type=Path, default=DEFAULT_HD_SOAK_REPORT)
     parser.add_argument("--hd-soak-first-step-report", type=Path, default=DEFAULT_HD_SOAK_FIRST_STEP_REPORT)
-    parser.add_argument("--hd-soak-report-guard-json", type=Path, default=DEFAULT_HD_SOAK_REPORT_GUARD_JSON)
-    parser.add_argument("--hd-soak-report-guard-md", type=Path, default=DEFAULT_HD_SOAK_REPORT_GUARD_MD)
-    parser.add_argument(
-        "--hd-soak-report-guard-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_REPORT_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-report-guard-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_REPORT_GUARD_TESTS_MD,
-    )
-    parser.add_argument(
-        "--hidden-soak-report-assembler-tests-json",
-        type=Path,
-        default=DEFAULT_HIDDEN_SOAK_REPORT_ASSEMBLER_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hidden-soak-report-assembler-tests-md",
-        type=Path,
-        default=DEFAULT_HIDDEN_SOAK_REPORT_ASSEMBLER_TESTS_MD,
-    )
-    parser.add_argument("--matrix-cell-release-tests-json", type=Path, default=DEFAULT_MATRIX_CELL_RELEASE_TESTS_JSON)
-    parser.add_argument("--matrix-cell-release-tests-md", type=Path, default=DEFAULT_MATRIX_CELL_RELEASE_TESTS_MD)
-    parser.add_argument("--battle-field-loss-tests-json", type=Path, default=DEFAULT_BATTLE_FIELD_LOSS_TESTS_JSON)
-    parser.add_argument("--battle-field-loss-tests-md", type=Path, default=DEFAULT_BATTLE_FIELD_LOSS_TESTS_MD)
-    parser.add_argument("--battle-tile-replay-tests-json", type=Path, default=DEFAULT_BATTLE_TILE_REPLAY_TESTS_JSON)
-    parser.add_argument("--battle-tile-replay-tests-md", type=Path, default=DEFAULT_BATTLE_TILE_REPLAY_TESTS_MD)
-    parser.add_argument("--battle-content-replay-tests-json", type=Path, default=DEFAULT_BATTLE_CONTENT_REPLAY_TESTS_JSON)
-    parser.add_argument("--battle-content-replay-tests-md", type=Path, default=DEFAULT_BATTLE_CONTENT_REPLAY_TESTS_MD)
-    parser.add_argument("--battle-count-entry-tests-json", type=Path, default=DEFAULT_BATTLE_COUNT_ENTRY_TESTS_JSON)
-    parser.add_argument("--battle-count-entry-tests-md", type=Path, default=DEFAULT_BATTLE_COUNT_ENTRY_TESTS_MD)
-    parser.add_argument("--battle-count-body-v2-tests-json", type=Path, default=DEFAULT_BATTLE_COUNT_BODY_V2_TESTS_JSON)
-    parser.add_argument("--battle-count-body-v2-tests-md", type=Path, default=DEFAULT_BATTLE_COUNT_BODY_V2_TESTS_MD)
-    parser.add_argument("--battle-native-count-authoring-tests-json", type=Path, default=DEFAULT_BATTLE_NATIVE_COUNT_AUTHORING_TESTS_JSON)
-    parser.add_argument("--battle-native-count-authoring-tests-md", type=Path, default=DEFAULT_BATTLE_NATIVE_COUNT_AUTHORING_TESTS_MD)
+    current("hd-soak-report-guard")
+    current("hd-soak-report-guard-tests")
+    current("hidden-soak-report-assembler-tests")
+    current("matrix-cell-release-tests")
+    current("battle-field-loss-tests")
+    current("battle-tile-replay-tests")
+    current("battle-content-replay-tests")
+    current("battle-count-entry-tests")
+    current("battle-count-body-v2-tests")
+    current("battle-native-count-authoring-tests")
     parser.add_argument("--hd-soak-failure-triage-json", type=Path, default=DEFAULT_HD_SOAK_FAILURE_TRIAGE_JSON)
-    parser.add_argument("--hidden-soak-integration-tests-json", type=Path, default=DEFAULT_HIDDEN_SOAK_INTEGRATION_TESTS_JSON)
-    parser.add_argument("--hidden-soak-integration-tests-md", type=Path, default=DEFAULT_HIDDEN_SOAK_INTEGRATION_TESTS_MD)
-    parser.add_argument("--hidden-soak-harness-preflight-tests-json", type=Path, default=DEFAULT_HIDDEN_SOAK_HARNESS_PREFLIGHT_TESTS_JSON)
-    parser.add_argument("--hidden-soak-harness-preflight-tests-md", type=Path, default=DEFAULT_HIDDEN_SOAK_HARNESS_PREFLIGHT_TESTS_MD)
-    parser.add_argument("--hidden-soak-cleanup-tests-json", type=Path, default=DEFAULT_HIDDEN_SOAK_CLEANUP_TESTS_JSON)
-    parser.add_argument("--hidden-soak-cleanup-tests-md", type=Path, default=DEFAULT_HIDDEN_SOAK_CLEANUP_TESTS_MD)
-    parser.add_argument("--hidden-soak-retained-files-tests-json", type=Path, default=DEFAULT_HIDDEN_SOAK_RETAINED_FILES_TESTS_JSON)
-    parser.add_argument("--hidden-soak-retained-files-tests-md", type=Path, default=DEFAULT_HIDDEN_SOAK_RETAINED_FILES_TESTS_MD)
-    parser.add_argument("--hidden-soak-binary-artifacts-tests-json", type=Path, default=DEFAULT_HIDDEN_SOAK_BINARY_ARTIFACTS_TESTS_JSON)
-    parser.add_argument("--hidden-soak-binary-artifacts-tests-md", type=Path, default=DEFAULT_HIDDEN_SOAK_BINARY_ARTIFACTS_TESTS_MD)
-    parser.add_argument("--hidden-soak-log-observations-tests-json", type=Path, default=DEFAULT_HIDDEN_SOAK_LOG_OBSERVATIONS_TESTS_JSON)
-    parser.add_argument("--hidden-soak-log-observations-tests-md", type=Path, default=DEFAULT_HIDDEN_SOAK_LOG_OBSERVATIONS_TESTS_MD)
-    parser.add_argument("--hidden-soak-report-binding-tests-json", type=Path, default=DEFAULT_HIDDEN_SOAK_REPORT_BINDING_TESTS_JSON)
-    parser.add_argument("--hidden-soak-report-binding-tests-md", type=Path, default=DEFAULT_HIDDEN_SOAK_REPORT_BINDING_TESTS_MD)
-    parser.add_argument("--hidden-soak-probe-composition-tests-json", type=Path, default=DEFAULT_HIDDEN_SOAK_PROBE_COMPOSITION_TESTS_JSON)
-    parser.add_argument("--hidden-soak-probe-composition-tests-md", type=Path, default=DEFAULT_HIDDEN_SOAK_PROBE_COMPOSITION_TESTS_MD)
+    current("hidden-soak-integration-tests")
+    current("hidden-soak-harness-preflight-tests")
+    current("hidden-soak-cleanup-tests")
+    current("hidden-soak-retained-files-tests")
+    current("hidden-soak-binary-artifacts-tests")
+    current("hidden-soak-log-observations-tests")
+    current("hidden-soak-report-binding-tests")
+    current("hidden-soak-probe-composition-tests")
     parser.add_argument("--hd-soak-failure-triage-md", type=Path, default=DEFAULT_HD_SOAK_FAILURE_TRIAGE_MD)
-    parser.add_argument(
-        "--hd-soak-failure-triage-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_FAILURE_TRIAGE_TESTS_JSON,
+    current("hd-soak-failure-triage-tests")
+    report(
+        "hd-endurance-release-checklist",
+        DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_JSON,
+        DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_MD,
     )
-    parser.add_argument(
-        "--hd-soak-failure-triage-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_FAILURE_TRIAGE_TESTS_MD,
+    current("hd-endurance-release-checklist-tests")
+    report(
+        "hd-endurance-next-actions",
+        DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_JSON,
+        DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_MD,
     )
-    parser.add_argument(
-        "--hd-endurance-release-checklist-json",
-        type=Path,
-        default=DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_JSON,
+    current("hd-endurance-next-actions-tests")
+    report(
+        "hd-soak-short-tier-ladder",
+        DEFAULT_HD_SOAK_SHORT_TIER_LADDER_JSON,
+        DEFAULT_HD_SOAK_SHORT_TIER_LADDER_MD,
     )
-    parser.add_argument(
-        "--hd-endurance-release-checklist-md",
-        type=Path,
-        default=DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_MD,
+    current("hd-soak-short-tier-ladder-tests")
+    report(
+        "hd-soak-short-artifact-manifest",
+        DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_JSON,
+        DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_MD,
     )
-    parser.add_argument(
-        "--hd-endurance-release-checklist-tests-json",
-        type=Path,
-        default=DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_TESTS_JSON,
+    current("hd-soak-short-artifact-manifest-tests")
+    report(
+        "hd-soak-short-validation-refresh",
+        DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_JSON,
+        DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_MD,
     )
-    parser.add_argument(
-        "--hd-endurance-release-checklist-tests-md",
-        type=Path,
-        default=DEFAULT_HD_ENDURANCE_RELEASE_CHECKLIST_TESTS_MD,
+    current("hd-soak-short-validation-refresh-tests")
+    report(
+        "hd-soak-short-step-status",
+        DEFAULT_HD_SOAK_SHORT_STEP_STATUS_JSON,
+        DEFAULT_HD_SOAK_SHORT_STEP_STATUS_MD,
     )
-    parser.add_argument(
-        "--hd-endurance-next-actions-json",
-        type=Path,
-        default=DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_JSON,
+    current("hd-soak-short-step-status-tests")
+    report(
+        "hd-soak-approval-preflight",
+        DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_JSON,
+        DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_MD,
     )
-    parser.add_argument(
-        "--hd-endurance-next-actions-md",
-        type=Path,
-        default=DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_MD,
+    current("hd-soak-approval-preflight-tests")
+    report(
+        "hd-soak-intro-skip-rerun-readiness",
+        DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_JSON,
+        DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_MD,
     )
-    parser.add_argument(
-        "--hd-endurance-next-actions-tests-json",
-        type=Path,
-        default=DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_TESTS_JSON,
+    current("hd-soak-intro-skip-rerun-readiness-tests")
+    report(
+        "hd-long-soak-report-guard",
+        DEFAULT_HD_LONG_SOAK_REPORT_GUARD_JSON,
+        DEFAULT_HD_LONG_SOAK_REPORT_GUARD_MD,
     )
-    parser.add_argument(
-        "--hd-endurance-next-actions-tests-md",
-        type=Path,
-        default=DEFAULT_HD_ENDURANCE_NEXT_ACTIONS_TESTS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-short-tier-ladder-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_TIER_LADDER_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-short-tier-ladder-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_TIER_LADDER_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-short-tier-ladder-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_TIER_LADDER_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-short-tier-ladder-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_TIER_LADDER_TESTS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-short-artifact-manifest-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-short-artifact-manifest-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-short-artifact-manifest-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-short-artifact-manifest-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_ARTIFACT_MANIFEST_TESTS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-short-validation-refresh-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-short-validation-refresh-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-short-validation-refresh-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-short-validation-refresh-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_VALIDATION_REFRESH_TESTS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-short-step-status-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_STEP_STATUS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-short-step-status-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_STEP_STATUS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-short-step-status-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_STEP_STATUS_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-short-step-status-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_SHORT_STEP_STATUS_TESTS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-approval-preflight-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-approval-preflight-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-approval-preflight-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-approval-preflight-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_APPROVAL_PREFLIGHT_TESTS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-intro-skip-rerun-readiness-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-intro-skip-rerun-readiness-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_MD,
-    )
-    parser.add_argument(
-        "--hd-soak-intro-skip-rerun-readiness-tests-json",
-        type=Path,
-        default=DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-soak-intro-skip-rerun-readiness-tests-md",
-        type=Path,
-        default=DEFAULT_HD_SOAK_INTRO_SKIP_RERUN_READINESS_TESTS_MD,
-    )
-    parser.add_argument("--hd-long-soak-report-guard-json", type=Path, default=DEFAULT_HD_LONG_SOAK_REPORT_GUARD_JSON)
-    parser.add_argument("--hd-long-soak-report-guard-md", type=Path, default=DEFAULT_HD_LONG_SOAK_REPORT_GUARD_MD)
     parser.add_argument("--hd-long-soak-proof-json", type=Path, default=DEFAULT_HD_LONG_SOAK_PROOF_JSON)
-    parser.add_argument(
-        "--hd-long-soak-report-guard-tests-json",
-        type=Path,
-        default=DEFAULT_HD_LONG_SOAK_REPORT_GUARD_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--hd-long-soak-report-guard-tests-md",
-        type=Path,
-        default=DEFAULT_HD_LONG_SOAK_REPORT_GUARD_TESTS_MD,
-    )
-    parser.add_argument("--hd-continuity-json", type=Path, default=DEFAULT_HD_CONTINUITY_JSON)
-    parser.add_argument("--hd-continuity-md", type=Path, default=DEFAULT_HD_CONTINUITY_MD)
+    current("hd-long-soak-report-guard-tests", "hd-soak-long-report-guard-tests-current")
+    report("hd-continuity", DEFAULT_HD_CONTINUITY_JSON, DEFAULT_HD_CONTINUITY_MD)
     parser.add_argument("--hd-continuity-proof-json", type=Path, default=DEFAULT_HD_CONTINUITY_PROOF_JSON)
-    parser.add_argument("--hd-continuity-tests-json", type=Path, default=DEFAULT_HD_CONTINUITY_TESTS_JSON)
-    parser.add_argument("--hd-continuity-tests-md", type=Path, default=DEFAULT_HD_CONTINUITY_TESTS_MD)
-    parser.add_argument("--docs-consistency-json", type=Path, default=DEFAULT_DOCS_CONSISTENCY_JSON)
-    parser.add_argument("--docs-consistency-md", type=Path, default=DEFAULT_DOCS_CONSISTENCY_MD)
-    parser.add_argument("--docs-consistency-tests-json", type=Path, default=DEFAULT_DOCS_CONSISTENCY_TESTS_JSON)
-    parser.add_argument("--docs-consistency-tests-md", type=Path, default=DEFAULT_DOCS_CONSISTENCY_TESTS_MD)
+    current("hd-continuity-tests")
+    current("docs-consistency")
+    current("docs-consistency-tests")
     parser.add_argument("--completion-battle-json", type=Path, default=DEFAULT_COMPLETION_BATTLE_JSON)
     parser.add_argument("--repo-test-sweep-json", type=Path, default=DEFAULT_REPO_TEST_SWEEP_JSON)
-    parser.add_argument(
-        "--current-completion-summary-json",
-        type=Path,
-        default=DEFAULT_CURRENT_COMPLETION_SUMMARY_JSON,
+    report(
+        "current-completion-summary",
+        DEFAULT_CURRENT_COMPLETION_SUMMARY_JSON,
+        DEFAULT_CURRENT_COMPLETION_SUMMARY_MD,
     )
-    parser.add_argument(
-        "--current-completion-summary-md",
-        type=Path,
-        default=DEFAULT_CURRENT_COMPLETION_SUMMARY_MD,
-    )
-    parser.add_argument(
-        "--current-completion-summary-tests-json",
-        type=Path,
-        default=DEFAULT_CURRENT_COMPLETION_SUMMARY_TESTS_JSON,
-    )
-    parser.add_argument(
-        "--current-completion-summary-tests-md",
-        type=Path,
-        default=DEFAULT_CURRENT_COMPLETION_SUMMARY_TESTS_MD,
-    )
+    current("current-completion-summary-tests")
     parser.add_argument(
         "--process-guard-exact-name",
         action="append",
