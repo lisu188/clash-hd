@@ -131,6 +131,59 @@ def _preview(start, size, selected, placement):
     return code, calls, edits
 
 
+MAP_ENTRY, MAP_PANEL = 0x40B7AE, 0x40A400
+RESTORE_CAPTION, PRIMARY = 0x422AC0, 0x51D4C0
+
+
+def _entry_caption(start, width, height):
+    # The presenter keeps the tooltip rectangle intact during map redraws.
+    # After Load the game has already saved its background, but the primary
+    # can still be blank until the first tooltip. Restore it at this call
+    # only, before the stock panel opens and later selections own the text.
+    clip = maps.native.clip
+    a = clip._Assembler(start)
+    a.emit("9c 60 fc e800000000")  # Save flags and registers, then get the relocated PC.
+    anchor = start + len(a.code)
+    a.emit("5f")
+
+    def require_pointer(address):
+        a.emit("83bf")
+        a.u32(address - anchor)
+        a.emit("00")
+        a.branch("0f84", "panel")
+
+    def require_value(address, value):
+        a.emit("81bf")
+        a.u32(address - anchor)
+        a.u32(value)
+        a.branch("0f85", "panel")
+
+    require_pointer(clip.GAME_DATA_GLOBAL)
+    require_value(PRIMARY, width | (height << 16))
+    require_pointer(PRIMARY + 0xB8)
+    a.emit("8b87")
+    a.u32(clip.TOOLTIP_SURFACE_GLOBAL - anchor)
+    a.emit("85c0")
+    a.branch("0f84", "panel")
+    a.emit("8138")
+    a.u32(314 | (14 << 16))
+    a.branch("0f85", "panel")
+    for offset in (4, 0xB8):  # pixel data and surface methods
+        a.emit("83b8")
+        a.u32(offset)
+        a.emit("00")
+        a.branch("0f84", "panel")
+    left = width // 2 - 160
+    bounds = (left, height - 14, left + 313, height - 1)
+    for slot, value in zip(clip.TOOLTIP_BOUNDS, bounds, strict=True):
+        require_value(slot, value)
+    a.code.extend(menu._branch(start + len(a.code), RESTORE_CAPTION))
+    a.label("panel")
+    a.emit("61 9d")
+    a.code.extend(menu._branch(start + len(a.code), MAP_PANEL, 0xE9))
+    return a.finish()
+
+
 def emit(start, layout, state, painter, selected):
     """Emit relative adapters for one layout. State is private to the map bar."""
     w, h = layout.width, layout.height
@@ -181,5 +234,8 @@ def emit(start, layout, state, painter, selected):
     code += preview
     hooks.extend(calls)
     edits.extend(rows)
-    pe._require((len(hooks), len(edits)) == (21, 42), "unexpected map command set")
+    hooks.append((MAP_ENTRY, menu._branch(MAP_ENTRY, MAP_PANEL), start + len(code),
+                  "restore the saved map caption before the first hover"))
+    code += _entry_caption(start + len(code), w, h)
+    pe._require((len(hooks), len(edits)) == (22, 42), "unexpected map command set")
     return code, hooks, edits

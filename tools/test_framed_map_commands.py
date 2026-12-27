@@ -25,7 +25,7 @@ class Commands(unittest.TestCase):
         for size in SIZES:
             w, h = size
             code, hooks, edits = layout(size)
-            self.assertEqual((len(hooks), len(edits)), (21, 42))
+            self.assertEqual((len(hooks), len(edits)), (22, 42))
             end = 0
             for site, old, target, reason in sorted(hooks + edits):
                 self.assertGreaterEqual(site, end)
@@ -175,6 +175,41 @@ class Execution(fixtures.Emulated):
                 self.assertEqual(self.registers(vm)["ECX"], previous)
                 self.assertEqual(vm.mem_read(menu.bg.RENDERER + delta, 4),
                                  fixtures.dword(fixtures.MENU_RENDERER + delta))
+
+    def test_map_entry_restores_only_the_matching_caption_before_the_panel(self):
+        for size in ((802, 602), (2560, 1440), (3440, 1440), (3840, 2160)):
+            w, h = size
+            left = (w - 640) // 2 + 160
+            box = (left, h - 14, left + 313, h - 1)
+            for delta in fixtures.DELTAS:
+                vm = self.machine(size, delta)
+                buffer = 0x5D2000 + delta
+                # The caption call may change registers and flags. The game
+                # must still enter its original panel with the caller's state.
+                vm.mem_write(0x422AC0 + delta, b"\x31\xc0\x31\xdb\x31\xff\xc3")
+                vm.mem_write(0x40A400 + delta, b"\xc3")
+                calls = []
+                for address in (0x422AC0, 0x40A400):
+                    vm.hook_add(fixtures.uc.UC_HOOK_CODE,
+                                lambda _, pc, *args: calls.append(pc - delta),
+                                begin=address + delta, end=address + delta)
+                slots = {0x5202E4: 1, 0x51D4C0: w | h << 16, 0x51D578: 1,
+                         0x526EF4: buffer, 0x5D2000: 314 | 14 << 16,
+                         0x5D2004: 1, 0x5D20B8: 1}
+                slots.update({0x526EF8 + 4*i: value for i, value in enumerate(box)})
+                invalid = [(address, 0) for address in slots]
+                invalid.extend([(0x51D4C0, w | (h - 2) << 16),
+                                (0x5D2000, 313 | 14 << 16), (0x5D2000, 314 | 13 << 16)])
+                for bad, value in [(None, None), *invalid]:
+                    with self.subTest(size=size, delta=delta, bad=bad, value=value):
+                        calls.clear()
+                        for address, expected in slots.items():
+                            vm.mem_write(address + delta, fixtures.dword(value if address == bad else expected))
+                        vm.mem_write(self.SP, b"sentinel")
+                        before, after = self.run_site(vm, 0x40B7AE, 0x40B7B3, delta)
+                        self.assertEqual(before, after)
+                        self.assertEqual(vm.mem_read(self.SP, 8), b"sentinel")
+                        self.assertEqual(calls, [0x40A400] if bad else [0x422AC0, 0x40A400])
 
     def test_full_repaint_tracks_the_active_command_group(self):
         fixture = fixtures.BuildMenu()

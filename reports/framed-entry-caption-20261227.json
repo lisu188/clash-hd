@@ -1,0 +1,67 @@
+{
+  "schema": "clash.framed-map-entry.v1",
+  "scope": "Experimental automatic presets and custom sizes. No changes to Classic, the 1280x720 battle, Complete HD at 1920x1080 or RC1.",
+  "built_from": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-validation",
+  "before": {
+    "size": "2560x1440",
+    "candidate_sha256": "0726bc72a361ed1fd5857dba1caa1e8c6c645a235477bb4c1d3f7909498b8b8f",
+    "run_digest": "689e63faa7ae500b06af004f9b676397b3c0c27d04c1126c14a4961ec9cb0871",
+    "black_pixels_in_314_by_14_caption": 4396,
+    "observation": "Initial plate missing until the top menu opens. The cached plate was intact. Restore it once before the first map panel."
+  },
+  "offline": {
+    "component_hashes_sha256": "b5d5aa3ab263c51e86511cdd3fbb313d94fe121bdc2d7a35692238948cca8a80",
+    "forward_and_reverse_edits": 535,
+    "installed_hooks": 84,
+    "ordered_sizes": [
+      "802x602","1024x768","1280x960","1366x768","2560x1440","3440x1440","3840x2160","1918x1078",
+      "900x1182","3840x600","800x2160","802x604","3838x2158","1920x1082","832x608","1922x1078",
+      "3012x1548","1094x1954","2184x888","3274x1358","1356x1764","2446x698","3536x1168","1618x1574",
+      "2708x2044","3798x978","1880x1384","2970x1854","1052x788","2142x1194","3232x1664","1314x2134",
+      "2404x1004","3494x1474","1576x1944","2666x814","3756x1284","1838x1754","2928x624","1010x1094",
+      "2100x1564","3190x1970","1272x904","2362x1374","3452x1780","1534x714","1370x770","2050x1082"
+    ],
+    "ordered_pairs_sha256": "6c28fd86e9e279591aa2341d53270f96b8259ab018b352fe6f951b7b28af72ea",
+    "encoding": "SHA-256 of compact JSON with one [size, candidate SHA-256] pair per size, in order. Seven presets and 41 custom sizes cover all even partial tile offsets on both axes."
+  },
+  "capture": "Private Windows desktop with x86 CDB, non-presenting DirectDraw memory surface and isolated DirectInput substitute. Audio disabled. Original and test saves unchanged.",
+  "map": "Gold Divide 100x100. Check all four edges and six command cells on ordinary map samples. Opening the System menu covers part of the top edge in six more samples per run. All other edges and buttons matched.",
+  "caption": "Check the 314 by 14 plate on first entry, at rest, in each menu and after cancelling. Each sample matched one of the four observed index buffers, with no black gaps. Plate denotes the unlabelled background.",
+  "caption_sha256": {
+    "Mountains": "b5c7c3fae3bce1f13406766727909f220b5ffe3e6919860d232a5a3daf1ea950",
+    "Plain": "6f1975b0427d8205bc8d06ee6bc5647b1e6674b77fa033a190b0684705bb35f1",
+    "Unexplored terrain": "99f806c5b5bf6e494d0c921bbae4682f4c93c5590679643915b54c9f268515bb",
+    "Plate": "7f1cdcff0a754e6965d5dcdf266d3527a7169c7963f496953fb4dad8e3d0618b"
+  },
+  "minimap": "All 10000 cells matched, with 56 explored. Check the viewport outline and each camera corner.",
+  "windows": "Save, Load and Options retain their own outlines. Compare the shaded background and the return to the map. Visit Castle, Barracks and Court and check the room frame, controls and restored map position.",
+  "paid_move": [[84,67,20],[83,67,16]],
+  "tear_check": "A stable pair requires two identical consecutive captures. The tear heuristic is an independent check.",
+  "columns": ["size","candidate_sha256","run_digest","captures","stable_pairs","ordinary_maps","minimaps","first_caption"],
+  "rows": [
+    ["802x602","3dbe487f40ab34989ab0f6362342db6a19b9ba1941b580d47bb46a7f96237d57","bafb91453178b76169dbdb00c6f97656d6982e5f75777b3949e6b60f4e42ee45",39,37,22,7,"Mountains"],
+    ["1024x768","b7b1937775585c118ae691bd750243a0c046ac22b7ecf771a167b0e29008c38c","bda35236d6443630aae146c98797aed6948f3adc46da2bd62a71b6d4a67353d5",39,37,22,7,"Plain"],
+    ["1280x960","2ccbe80c271d6646e18fbffc167d08bb32d9b69667d61b3e914b4ff0ff4cd819","c5338e03c1d17ae29516eb662d9bd7fc9a478ab58fc215af72fe771676ae8877",41,40,24,8,"Plain"],
+    ["1366x768","f1e1eced5a8cacb2b48175af8de24dd5d6f25e40e106eadb8801085e22fdcdc6","8a9bbcc20c4d792086400b5660e1a469b504c5cacc6ed355cd327b7c96c8ef74",41,40,24,8,"Plain"],
+    ["2560x1440","511bba8e2f8d59c17827799a347f15d2a1837b9ff9a9ccf5980e089ac209c12b","ad27185ac207e482c052f1b27af45454fec444d1f915674a344b16a0f4affba0",41,38,24,8,"Plate"],
+    ["3440x1440","e408cad82fc1428faa43d826875112f7b55c186a4ed652b909cfe65bd294af29","7dcd8e54afc38da1896a0d35b91339337df6fb8bcf7d037337b59e30546d560e",41,41,24,8,"Unexplored terrain"],
+    ["3840x2160","ccb46fb59fac91964c298ef0c1b0288c97858871c060b1c603279229a521c034","ee88a80f225148bcd3a8fd75d8c99a4156796d5811866e10e58f90d5cc27f93e",41,38,24,8,"Unexplored terrain"],
+    ["1918x1078","ed9430c5ee0d22beea47e7b971c268d5fa9f24d92a5caadb7104d40a204c9b19","1ef6ab7872c08aa9f29911c9c5dbe15de6c3eb8eb87a4ad8efa51edab29739ac",41,41,24,8,"Plain"],
+    ["900x1182","3e1fb2ba8d63aa410cf2b0a39c0c419318e0db8425d6a0110b10907fd03c0eb6","4ddebad691da1ae45cb69aa9d47ae56692be2ef87eb5418b4c8d47b925f51ac7",39,37,22,7,"Plain"],
+    ["3840x600","163e59dc22c18ce682ae593dcee012c27e195fae37d15ab328dd244979eb81e8","f439798679359b7c04c1399e1126f118e64527805e82d3f4424d1a9653bff065",41,39,24,8,"Unexplored terrain"]
+  ],
+  "totals": {
+    "captures": 404,
+    "stable_pairs": 388,
+    "ordinary_maps": 234,
+    "minimaps": 77
+  },
+  "cross_checks": {
+    "802x602": "The full-frame tear check flagged Court. Its consecutive pair was identical. All 640x480 inner pixels matched 2560x1440 and 3440x1440. Only 240 cursor pixels differed from the 1080p reference.",
+    "1024x768": "The first comparison flagged a cursor on the trim and the Plain caption. The native pointer and caption account for all differences. Comparing against the map on dismissal gave zero differences outside each window.",
+    "900x1182": "After cancelling Load the Plain caption changes 462 shaded pixels along the bottom. Its full plate hash matched. The comparison before opening had no border difference."
+  },
+  "limits": "These are isolated virtual runs. No new save, presenting wrapper, physical input, small map, battle or stable promotion claim."
+}

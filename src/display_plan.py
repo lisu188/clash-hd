@@ -107,7 +107,7 @@ BATTLE_RECIPES = {
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 CASTLE_PRESETS = ("802x602", "1024x768", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
-CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_v4"
+CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_v5"
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 RESOLUTION_RE = re.compile(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}")
@@ -192,7 +192,7 @@ def latest_repair_stage(renderer: str) -> str:
 
 
 def castle_preset_stage() -> str:
-    return multires_stage("modalwidgets").removesuffix("-validation") + "-castle-canvas-haze-system-commands-groups-validation"
+    return multires_stage("modalwidgets").removesuffix("-validation") + "-castle-canvas-haze-system-commands-groups-entry-validation"
 
 
 def multires_revision(renderer: str, stage: str | None) -> str:

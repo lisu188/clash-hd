@@ -4,11 +4,17 @@ This file intentionally contains only source-level project state.
 
 ## Army previews, castle frames and parchment dialogs on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_v4` for the
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_v5` for the
 seven presets in `src/display_plan.py` and the same builder for custom
 sizes. Keep the 800×600 Classic, 1280×720 battle and 1920×1080 Complete HD
 paths separate. Explicit earlier profiles and the RC1 download retain
 their previous behavior.
+
+The [map entry report](../../reports/framed-entry-caption-20261227.json)
+covers 48 offline builds and ten muted virtual runs. At 2560×1440 the
+first map panel could leave a black gap in the bottom caption until the
+System menu opened. Restore the cached plate once before drawing that
+panel. Later terrain names and the army meter use their normal updates.
 
 The [army report](../../reports/framed-map-commands-20261227.json) covers
 held group previews, construction buttons and a paid move followed by Load.
