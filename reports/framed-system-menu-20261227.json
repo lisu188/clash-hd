@@ -1,0 +1,180 @@
+{
+  "schema": "clash.framed-system-menu.v1",
+  "scope": "Experimental automatic presets and custom sizes. No changes to Classic, the 1280x720 battle, Complete HD at 1920x1080 or RC1.",
+  "built_from": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "component_hashes_sha256": "1f9cc5336d4501bef7da510b5ed68f9ade30e14ec37a15a698aab3be8f4313a7",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-validation",
+  "replay": {
+    "forward_and_reverse_edits": 471,
+    "installed_hooks": 63,
+    "centered_menu_edits": 49,
+    "backdrop_edits": 14,
+    "menu_frame": false,
+    "menu_backdrop": "shaded-map"
+  },
+  "candidates_sha256": {
+    "802x602": "af96cb45155a404dd1a18c015a3b7f3cfc8d6feb03f5b62b0f8e5885fe1073c7",
+    "1024x768": "be81ff72f4394699a2cf48fe93ed8c369a521f7f72d23e126bf7a69ae2e6c9d3",
+    "1280x960": "3bc37ad94be913dc629213e354b4c873eb5fcb18c6bea18c0fb760b3c3fb9b5f",
+    "1366x768": "7f9cb5e80fc9d63d4c372836e6fc26b05d7a8f313d2a34830b18b71fd4fd9bf3",
+    "2560x1440": "73aa85072e637dc45cb1f67db09ed26776b3e901691b35792849f3873b68ca40",
+    "3440x1440": "ed4bcbb771a2a369b2c2d2f719c82bc0bc339dc2fa2c853895006d27a4237244",
+    "3840x2160": "069172ee06997b72973950a827d5c6d2fae045934ffd962e9e7d4db70bc4c70f",
+    "1918x1078": "a8b9853fe68a34ba67e7bd2ba415c659dc549d6e515d3016d24d0dc1fb835605",
+    "900x1182": "042d5e77827f5d27bebbf39cadbc618203e6ae2291b1b2a49805630d373813de",
+    "3840x600": "5b3e58f0d0cded54cef0c92bc7b68f5b2776feef084e9e0ee65e2ffc78888024"
+  },
+  "method": {
+    "route": "Load Gold Divide 100x100 in slot 9. Use the centered System menu to open Save, Load and Options. Dismiss each with the native controls and check the camera and rendering on return.",
+    "capture": "Private Windows desktop with x86 CDB, non-presenting DirectDraw memory surface and isolated DirectInput substitute. Audio disabled. Original and test saves unchanged.",
+    "parchment": "Compare the area around the original 300x400 Save and Load dialogs and 400x328 Options panel to the shaded map before opening. All four edges and the shadow area must be free of extra trim. Check exposed action buttons and the four outer edges separately.",
+    "map": "Each map sample outside the System dropdown matched all four edge strips and all six button cells. Six top-menu samples per run cover part of the top strip by design. Their other edges and buttons matched.",
+    "continued": "The longer tests continued through minimap corners and a panned castle visit, including Barracks and Court. They checked the castle frame, returned to the same camera, restored the minimap view, selected the army and moved one tile.",
+    "paid_move": [
+      [
+        84,
+        67,
+        20
+      ],
+      [
+        83,
+        67,
+        16
+      ]
+    ],
+    "difference_boxes": "Inclusive bounds against a shaded reference. Moving cursors or animated map sprites may differ outside the tested trim.",
+    "tear_check": "A stable pair requires two identical consecutive captures. The tear heuristic is an independent check."
+  },
+  "verified_routes": {
+    "802x602": {
+      "run_digest": "7e620188eb969987a33dbda75ff936fabc5678b72ed43229cf4fc61ccf5e5000",
+      "captures": 20,
+      "stable_pairs": 20,
+      "tear_heuristic_flags": [],
+      "ordinary_map_checks": 8,
+      "menu_entry_and_returns": [
+        79,
+        63
+      ],
+      "parchment_extra_trim_pixels": [
+        0,
+        0,
+        0
+      ],
+      "max_outside_difference_pixels": 0,
+      "max_outside_difference_box": null
+    },
+    "1918x1078": {
+      "run_digest": "68d6931aeb28c6a834b2a5881c91002daacddf53c3fc91dfe599d9a7205945a8",
+      "captures": 41,
+      "stable_pairs": 40,
+      "animated_or_unpaired": [
+        "35-return-from-court"
+      ],
+      "tear_heuristic_flags": [],
+      "ordinary_map_checks": 24,
+      "menu_entry_and_returns": [
+        70,
+        59
+      ],
+      "parchment_extra_trim_pixels": [
+        0,
+        0,
+        0
+      ],
+      "max_outside_difference_pixels": 185,
+      "max_outside_difference_box": [
+        1588,
+        320,
+        1614,
+        344
+      ],
+      "minimap_checks": 8,
+      "castle_entry_and_return": [
+        58,
+        59
+      ],
+      "castle_frame_checks": 5,
+      "max_castle_background_difference_pixels": 858,
+      "max_castle_background_difference_box": [
+        1804,
+        570,
+        1851,
+        616
+      ]
+    },
+    "3840x2160": {
+      "run_digest": "870a9c893152f79f6b830d08b2b3a1c7bc21a0ee7dd0048eba3178edcc5739bf",
+      "captures": 41,
+      "stable_pairs": 39,
+      "animated_or_unpaired": [
+        "31-castle",
+        "35-return-from-court"
+      ],
+      "tear_heuristic_flags": [],
+      "ordinary_map_checks": 24,
+      "menu_entry_and_returns": [
+        41,
+        51
+      ],
+      "parchment_extra_trim_pixels": [
+        0,
+        0,
+        0
+      ],
+      "max_outside_difference_pixels": 249,
+      "max_outside_difference_box": [
+        2907,
+        320,
+        3536,
+        1128
+      ],
+      "minimap_checks": 8,
+      "castle_entry_and_return": [
+        28,
+        51
+      ],
+      "castle_frame_checks": 5,
+      "max_castle_background_difference_pixels": 885,
+      "max_castle_background_difference_box": [
+        3724,
+        1082,
+        3771,
+        1128
+      ]
+    }
+  },
+  "limits": "No in-game save write, physical input, presenting wrapper, small-map, combat or stable promotion claim.",
+  "reload_check": {
+    "resolution": "1366x768",
+    "run_digest": "529831ed10bfeabd4a592a63e25b782fa13c1575d8a08dce24ea9231552863f8",
+    "captures": 15,
+    "stable_pairs": 15,
+    "ordinary_map_checks": 8,
+    "tear_heuristic_flags": [],
+    "route": "Move one tile, deselect, open Load, choose the original save in slot 9 and select the army again. Both Load views kept the parchment outline only. Both menu samples covered the top strip as expected.",
+    "movement_and_reload": [
+      [
+        84,
+        67,
+        20
+      ],
+      [
+        83,
+        67,
+        16
+      ],
+      [
+        84,
+        67,
+        20
+      ]
+    ],
+    "camera": [
+      74,
+      62
+    ],
+    "footer_before_moving_and_after_reloading_sha256": "18bbba69523e0c57b4fcf10745ac55910de0992122dec23242de62d14f3d3da0"
+  }
+}

@@ -199,6 +199,57 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                     single.require_native_full_loop()
         self.assertEqual(tails, [set(range(0, 64, 2))] * 2)
 
+    def test_automatic_castle_presets_share_the_custom_builder_and_keep_the_old_recipes(self):
+        import completehd
+        import multires
+        from src import display_plan
+        from src.patcher import framed_custom
+
+        stage = display_plan.castle_preset_stage()
+        revision = display_plan.CASTLE_PRESET_REVISION
+        self.assertTrue(stage.endswith("-validation"))
+        expected = ("802x602", "1024x768", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
+        self.assertEqual(display_plan.CASTLE_PRESETS, expected)
+        for key in expected:
+            with self.subTest(key=key), patch.object(completehd, "CANDIDATE_ROOT", self.root.resolve()):
+                profile = "modalwidgets"
+                self.assertEqual(presets.hd_recipe(key), (profile, stage))
+                kwargs = dict(profile=profile, resolution=key, clash_dir=self.root / "game",
+                              candidates_root=self.root / "builds", manifest=self.manifest)
+                plan = multires.plan_candidate(**kwargs, stage=stage)
+                directory = self.root / "builds" / "multires" / revision / profile / key
+                self.assertEqual(plan.candidate_dir, directory)
+                self.assertEqual(self.core.display_for_plan(plan).recipe_revision, revision)
+                self.assertTrue(self.core.display_for_plan(plan).bounded_world_renderer)
+                adapter = multires._builder(profile, stage)
+                self.assertIs(adapter.build_candidate, framed_custom.build_preset)
+                self.assertIs(adapter.source_hashes, framed_custom.extra_sources)
+                self.assertEqual(adapter.RESOLUTIONS, expected)
+                info = presets.resolution_info(key, renderer=profile, stage=stage, manifest=self.manifest)
+                self.assertEqual(info["status"], "experimental")
+                self.assertFalse(info["runtime_evidence_verified"])
+                code, out, err = self.command("--describe-plan", "--resolution", key)
+                self.assertEqual(code, 0, err)
+                self.assertEqual(json.loads(out)["plan"]["display_plan"]["stage"], stage)
+                if key != "802x602":
+                    legacy = multires.plan_candidate(**kwargs, stage=display_plan.latest_repair_stage(profile))
+                    self.assertNotEqual(legacy.candidate_dir, directory)
+                    with self.assertRaises(self.core.LauncherError):
+                        completehd._assert_plan(replace(legacy, stage=stage))
+        for key in ("800x600", "1280x720", "1920x1080", "1918x1078"):
+            with self.subTest(key=key):
+                self.assertNotEqual(presets.hd_recipe(key)[1], stage)
+                self.assertFalse(multires.selected("modalwidgets", key, stage, self.manifest))
+                with self.assertRaises(ValueError):
+                    framed_custom.build_preset(b"", key)
+        for profile in ("classic", "framed", "completehd"):
+            self.assertFalse(multires.selected(profile, "1366x768", stage, self.manifest))
+        with patch.object(framed_custom, "PRESET_REVISION", "foreign"), self.assertRaises(self.core.LauncherError):
+            multires._builder("modalwidgets", stage)
+        with patch.object(framed_custom, "PRESETS", expected[:-1]), self.assertRaises(self.core.LauncherError):
+            multires._builder("modalwidgets", stage)
+        self.assertFalse((self.root / "builds").exists())
+
     def test_custom_builds_and_frozen_framed_outputs_cannot_collide(self):
         kwargs = dict(resolution="1918x1078", clash_dir=self.root / "game",
                       candidates_root=self.root / "builds", manifest=self.manifest)
@@ -206,7 +257,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         legacy = self.framed.plan_candidate(stage=self.framed.STAGE, **kwargs)
         self.assertEqual(custom.stage, self.framed.CUSTOM_STAGE)
         self.assertEqual(legacy.stage, self.framed.STAGE)
-        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas/1918x1078")
+        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system/1918x1078")
         self.assertNotEqual(custom.candidate_dir, legacy.candidate_dir)
         self.assertFalse(self.core.display_for_plan(legacy).bounded_world_renderer)
         self.assertEqual(self.core.display_for_plan(custom).stage, custom.stage)

@@ -2,6 +2,32 @@
 
 This file intentionally contains only source-level project state.
 
+## Castle frames and parchment dialogs on 2026-12-27
+
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_v2` for the
+seven presets in `src/display_plan.py` and the same builder for custom
+sizes. Keep the 800×600 Classic, 1280×720 battle and 1920×1080 Complete HD
+paths separate. Explicit earlier profiles and the RC1 download retain
+their previous behavior.
+
+The [earlier castle report](../../reports/framed-castle-haze-20261227.json)
+covers the loader, map entry, framed rooms, Back and a paid move. The
+first panned test at 1366×768 opened Hospital help on entry. The castle
+mask now accepts only local pixels in the window. The jump occupies the
+full displaced block and removes its four stale HIGHLOW entries.
+The renderer samples its trim from the current map edges, excluding the
+caption. The snapshot and shaded image occupy zero-filled writable memory.
+
+The [System menu report](../../reports/framed-system-menu-20261227.json)
+records a separate retest. The earlier 1918×1078 build placed its dialogs
+at the original coordinates and damaged the map edges on return. The
+current builder centers the top menu, restores its backing pixels and
+moves each dialog with its controls. Only castle rooms receive a frame.
+Save, Load and Options draw their own outlines over the shaded snapshot.
+A successful Load hands control to the incoming map. Cancelling restores
+the previous view. Visible wrapper, physical input, small maps, tactical
+play and stable promotion remain separate checks.
+
 ## Launcher distribution and first run on 2026-12-26
 
 Players use [ClashHD-Windows-x64.zip](INSTALL.md). The
@@ -84,9 +110,10 @@ the list of this build beside the former one and the original game. All other
 bytes that this build changes in the original's data were checked for the same mistake.
 Physical input and promotion are still open.
 
-**Known problem elsewhere:** the experimental Framed and Complete HD builds of the
-other resolutions still carry this code, and the code at `0x513E80` of the next section.
-Their games end in the barracks and at the walls line. The stable stage contains neither.
+**Earlier recipes and RC1:** some experimental builds used these records
+and `0x513E80` in the next table. That caused crashes in Barracks and at
+the walls line. The stable stage contains neither. The current automatic
+castle presets and custom sizes check both tables against the original.
 Before you use zeros in the original's data as free room, find every loop that
 reads the table in front of them, and see how far it reads.
 

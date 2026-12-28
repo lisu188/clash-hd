@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from src.display_plan import (DEFAULT_BOUNDS, RECIPE_REVISION, HD_MULTIRES_REVISION,
-    HD_MULTIRES_RESOLUTIONS, DisplayPlan, DisplayPlanError, battle_stage, latest_repair_stage, multires_stage,
+    CASTLE_PRESETS, HD_MULTIRES_RESOLUTIONS, DisplayPlan, DisplayPlanError, battle_stage, castle_preset_stage,
+    latest_repair_stage, multires_stage,
     is_custom_size, parse_dimensions, resolve_display_plan)
 
 
@@ -355,10 +356,8 @@ def hd_recipe(resolution: str) -> tuple[str, str | None]:
         return "completehd", battle_stage("completehd", resolution)
     if resolution == "1280x720":
         return "framed", battle_stage("framed", resolution)
-    if resolution in HD_MULTIRES_RESOLUTIONS:
-        return "modalwidgets", latest_repair_stage("modalwidgets")
-    if resolution == "802x602":
-        return "modalwidgets", None
+    if resolution in CASTLE_PRESETS:
+        return "modalwidgets", castle_preset_stage()
     if resolution == "800x600":
         return "classic", None
     return "framed", None  # The framed backend admits custom sizes.

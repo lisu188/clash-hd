@@ -251,16 +251,15 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
                 if size == "800x600":
                     self.assertEqual(plan.renderer, "classic")
                     self.assertEqual(plan.stage, run.core.patch_clash95_hd.DEFAULT_STAGE)
-                elif size == "802x602":
-                    self.assertEqual(plan.renderer, "modalwidgets")
-                    self.assertEqual(plan.stage, run.completehd.WIDGET_STAGE)
                 elif size == "1920x1080":
                     self.assertEqual(plan.stage, stage)
                 elif size == "1280x720":
                     self.assertEqual(plan.stage, run.battle_stage("framed", size))
                 else:
                     self.assertEqual(plan.renderer, "modalwidgets")
-                    self.assertEqual(plan.stage, run.latest_repair_stage("modalwidgets"))
+                    self.assertEqual(plan.stage, run.castle_preset_stage())
+                    self.assertIn("Shaded map behind the castle", app.component_list.cget("text"))
+                    self.assertIn("Centered Save, Load and Options", app.component_list.cget("text"))
         app.resolution_var.set("1280x720")
         app._save_settings()
         reopened = self.gui.LauncherApp(self.root)

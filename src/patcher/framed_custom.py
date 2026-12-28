@@ -6,7 +6,7 @@ from pathlib import Path
 from types import FunctionType, SimpleNamespace
 import struct
 
-from src.display_plan import parse_dimensions
+from src.display_plan import CASTLE_PRESETS, castle_preset_stage, parse_dimensions
 from .framed_viewport import FramedViewport
 from . import battle_hd_complete_army as army_footer
 from . import battle_hd_complete_castle_overlays as overlays, battle_hd_complete_startup_slots as slots
@@ -24,8 +24,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "src/patcher/framed_custom.py"
 NATIVE = "src/patcher/native_present_bounds.py"
 NATIVE_SHA256 = "dd9e2802c5a705512f741c6f3afe9ddcf217fed4f1c2ed228ffbf680a142061d"
-SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-validation"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_v4"
+SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-validation"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_v6"
+PRESETS = CASTLE_PRESETS
+PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_v2"
 GROUP = "framed-relative-mouse-and-centered-load"
 MOUSE, PADDING = 0x460A61, 0x4E9810
 RESTORE, CURSOR = 0x4024E0, 0x460BB0
@@ -47,12 +49,14 @@ FIXED_SOURCES = (
 
 
 def extra_sources():
+    from . import framed_backdrop
     pe._identity((ROOT / NATIVE).read_bytes(), NATIVE_SHA256, "native map presentation guard")
     sources = {name: pe._sha(data) for name, data in widgets._sources().items()}
     mapping = intersection.predecessor.source_hashes("modalwidgets")
     pe._require(all(sources.get(name, digest) == digest for name, digest in mapping.items()),
                 "map and castle sources differ")
     sources.update(mapping)
+    sources.update(framed_backdrop.sources())
     sources[intersection.SOURCE] = pe._sha(Path(intersection.__file__).read_bytes())
     for component, expected in FIXED_SOURCES:
         path = Path(component.__file__)
@@ -433,6 +437,55 @@ def _rooms(original, image, layout, owner, start):
     return code, edits
 
 
+CASTLE_HIT, OLD_HIT, CASTLE_RESULT = 0x422520, 0x51B7A0, 0x422544
+# The old jump displaced four absolute operands. Cover the entire instruction
+# sequence so rebasing can no longer change the relative jump or its padding.
+HIT_FIELDS = (0x422522, 0x422528, 0x42252E, 0x422533)
+
+
+def _castle_hit(start, layout):
+    """Test local coordinates before asking the 640-by-480 building mask for a pixel."""
+    a = native.clip._Assembler(start)
+    # EAX is the mask. The inherited adapter used EDI for its dispatch table.
+    # Read the physical cursor and scale from this image, even after rebasing.
+    a.emit("e800000000")
+    anchor = start + len(a.code)
+    a.emit("5f")
+    for opcode, target in (("8b9f", 0x544D00), ("8a8f", 0x54512C),
+                           ("8b97", 0x544CFC), ("8987", 0x511230)):
+        a.emit(opcode)
+        a.code.extend(struct.pack("<i", target - anchor))
+    a.emit("d3fb 8bb8b8000000 d3fa")
+    for sub, cmp, extent, size in (("81ea", "81fa", layout.width, 640), ("81eb", "81fb", layout.height, 480)):
+        a.emit(sub)
+        a.u32((extent - size) // 2)
+        a.emit(cmp)
+        a.u32(size)
+        a.branch("0f83", "outside")  # unsigned, so a negative coordinate misses too
+    a.emit("ff5710")
+    a.branch("e9", "result")
+    a.label("outside")
+    a.emit("31c0")                  # no building in the shaded margin
+    a.label("result")
+    a.code.extend(_branch(0xE9, start + len(a.code), CASTLE_RESULT))
+    return a.finish()
+
+
+def _castle_gate(start, admission):
+    """Check the native caller through the extra call that takes the map snapshot."""
+    gate = bytearray(entry.emit_gate(start, admission)[0])
+    rows = dict(click.click_edits())["castle-click"]
+    pe._require(len(rows) == 2, "unexpected castle caller checks")
+    for address, old, new, _ in rows:
+        at = address - click.entry.GATE
+        end = at + len(old)
+        pe._require(0 <= at < end <= len(gate) and gate[at:end] == old
+                    and old[:-1] == new[:-1] and new[-1] == old[-1] + 4,
+                    "unexpected castle caller stack check")
+        gate[at:end] = new
+    return bytes(gate)
+
+
 def _navigation(original, image, layout, stage, owner):
     """Install the existing live surface guard and relative camera code together."""
     view = pe.inspect_pe(image)
@@ -455,7 +508,7 @@ def _navigation(original, image, layout, stage, owner):
     # renderer. Accept that exact call stack without admitting other owners.
     admission = entry.derive_admission(original, image, owner)
     gate_va = guard.base_va + len(code)
-    gate, _ = entry.emit_gate(gate_va, admission)
+    gate = _castle_gate(gate_va, admission)
     old = b"\x0f\x85" + struct.pack("<i", admission.reject - admission.hook - 6)
     sites.append((admission.hook, old, _branch(0xE9, admission.hook, gate_va) + b"\x90",
                   "admit the original castle click to the owned canvas"))
@@ -466,9 +519,18 @@ def _navigation(original, image, layout, stage, owner):
     site = army_footer.CAPTURE
     sites.append((site, _branch(0xE8, site, army_footer.BLIT), _branch(0xE8, site, caption_va),
                   "save the map caption background from the painted memory frame"))
-    bundle = replace(bundle, code=code + gate + rooms + caption, relocations=relocations, entries={
+    hit_va = caption_va + len(caption)
+    hit = _castle_hit(hit_va, layout)
+    from . import framed_system_menu
+    menu_va = hit_va + len(hit)
+    menu, menu_edits = framed_system_menu.emit_controls(menu_va, layout)
+    padding = b"\x90" * (CASTLE_RESULT - CASTLE_HIT - 5)
+    sites.append((CASTLE_HIT, _branch(0xE9, CASTLE_HIT, OLD_HIT) + padding,
+                  _branch(0xE9, CASTLE_HIT, hit_va) + padding,
+                  "ignore the shaded margins outside the castle building mask"))
+    bundle = replace(bundle, code=code + gate + rooms + caption + hit + menu, relocations=relocations, entries={
         **bundle.entries, "repaint": contract["entry_va"], "castle_entry": gate_va, "rooms": rooms_va,
-        "map_caption": caption_va})
+        "map_caption": caption_va, "castle_hit": hit_va, "menu": menu_va})
     hooks = []
     for va, old, new, purpose in sites:
         rva = va - view.image_base
@@ -480,11 +542,12 @@ def _navigation(original, image, layout, stage, owner):
     # every native absolute operand are represented in the HIGHLOW table.
     pe._require(len(view.sections) == 15 and view.sections[-1].name.rstrip(b"\0") == b".hdwgt",
                 "expected the owned widget section last")
-    result, edits, added = tail._append(image, bundle, tuple(hooks), ())
+    removed = tuple(va - view.image_base for va in HIT_FIELDS)
+    result, edits, added = tail._append(image, bundle, tuple(hooks), removed)
     metadata = dict(stage=stage, candidate_sha256=pe._sha(result), base_candidate_sha256=pe._sha(image),
                     hooks=[e.metadata() for e in edits[:len(hooks)]], edits=[e.metadata() for e in edits],
-                    new_highlow_count=added, entry_vas=bundle.entries)
-    return result, metadata, _handoff(result, contract), room_edits
+                    new_highlow_count=added, removed_highlow_rvas=removed, entry_vas=bundle.entries)
+    return result, metadata, _handoff(result, contract), room_edits, menu_edits
 
 
 def _pointer_edits(width, height, switch):
@@ -561,6 +624,16 @@ def _probe(image, hooks, edits, stage, resolution, clipping):
 
 
 def build_candidate(original: bytes, resolution: str):
+    return _build(original, resolution, preset=False)
+
+
+def build_preset(original: bytes, resolution: str):
+    pe._require(resolution in PRESETS, "unsupported castle preset")
+    return _build(original, resolution, preset=True)
+
+
+def _build(original, resolution, *, preset):
+    from . import framed_backdrop
     pe._identity(original, pe.ORIGINAL_SHA256, "original")
     sources = extra_sources()
     layout = FramedViewport(*parse_dimensions(resolution))
@@ -570,7 +643,7 @@ def build_candidate(original: bytes, resolution: str):
                 and base["validation_stage_only"] is True and tuple(base["layout_contract"]["full_tiles"]) == layout.full_tiles,
                 "unexpected Framed predecessor")
     dx, dy = (layout.width - 640) // 2, (layout.height - 480) // 2
-    stage = base["stage"].removesuffix("-validation") + SUFFIX
+    stage = castle_preset_stage() if preset else base["stage"].removesuffix("-validation") + SUFFIX
     # The army predecessor links the canvas to the Framed paint and input entries.
     # Pin those six guards before adding any new navigation or room code.
     identity = dict(candidate_sha256=pe._sha(parent), resolution=resolution, predecessor=layers[1])
@@ -581,11 +654,13 @@ def build_candidate(original: bytes, resolution: str):
     pe._require(capability["guard_count"] == 6 and capability["bounded_small_world_integrated"] is True
                 and capability["small_world_input_enabled"] is True,
                 "incomplete map paint or input guards")
-    image, bounds, handoff, rooms = _navigation(original, parent, layout, stage, layers[0])
+    image, bounds, handoff, rooms, menu = _navigation(original, parent, layout, stage, layers[0])
     pe._require(pe._sha(image) == bounds["candidate_sha256"] and pe._sha(parent) == bounds["base_candidate_sha256"],
                 "unexpected native guard identity")
-    changes = _edits(original, image, base["selected_patches"], dx, dy, rooms)
+    changes = _edits(original, image, base["selected_patches"], dx, dy, [*rooms, *menu])
+    menu_sites = {va for va, *_ in menu}
     room_sites = {va for va, *_ in rooms}
+    pe._require(len(menu_sites) == len(menu) and not room_sites & menu_sites, "overlapping menu edits")
     changes.append(handoff)
     output = bytearray(image)
     for edit in changes:
@@ -594,9 +669,12 @@ def build_candidate(original: bytes, resolution: str):
     output = bytes(output)
     output, lifted, castle = castle_tables._install(
         original, output, layout.width, layout.height, pe._sha(output))
+    output, shade_edits, backdrop = framed_backdrop.install(
+        output, layout, layers[0], castle["output_sha256"])
     count = len(castle_tables.SITES)
     hooks = _active_hooks([base, *layers, bounds]) + [handoff.metadata()] + [
         entry.metadata() for entry in lifted[:count]]
+    hooks.extend(e.metadata() for e in shade_edits[:backdrop["hook_count"]])
     for hook in hooks:
         code = bytes.fromhex(hook["new_hex"])
         pe._require(output[hook["offset"]:hook["offset"] + len(code)] == code, "inactive custom hook")
@@ -609,7 +687,8 @@ def build_candidate(original: bytes, resolution: str):
     closure = {**base["source_sha256"], **sources}
     for path, digest in closure.items():
         pe._identity((ROOT / path).read_bytes(), digest, path)
-    del closure["tools/build_framed_candidate.py"]
+    if not preset:
+        del closure["tools/build_framed_candidate.py"]
     edits = [dict(e, stage=base["stage"], group="framed") for e in base["edits"]]
     for layer in layers:
         edits += [dict(e, stage=layer["stage"], group="owned-castle-and-army") for e in layer["edits"]]
@@ -617,11 +696,15 @@ def build_candidate(original: bytes, resolution: str):
     edits += [dict(e, stage=bounds["stage"], group="bounded-map-and-centered-camera") for e in bounds["edits"]]
     for edit in changes:
         group = "centered-castle-controls" if edit.va in room_sites else GROUP
+        if edit.va in menu_sites:
+            group = "centered-system-menu"
         if edit.purpose.startswith("army AP "):
             group = "selected-army-footer"
         edits.append(dict(edit.metadata(), stage=stage, group="castle-return" if edit is handoff else group))
     edits += [dict(e.metadata(), stage=stage, group=castle_tables.REVISION) for e in lifted]
-    metadata = dict(schema=REVISION, stage=stage, resolution=resolution, original_sha256=pe.ORIGINAL_SHA256,
+    edits += [dict(e.metadata(), stage=stage, group="framed-castle-backdrop") for e in shade_edits]
+    metadata = dict(schema=REVISION, stage=stage, backdrop=backdrop, resolution=resolution,
+                    original_sha256=pe.ORIGINAL_SHA256,
                     castle_tables=castle, modal_state_va=layers[0]["state_va"],
                     source_sha256=closure, output_sha256=pe._sha(output), probe_sha256=pe._sha(probe.encode()),
                     parent_sha256=pe._sha(image), framed_sha256=base["output_sha256"],
@@ -630,6 +713,14 @@ def build_candidate(original: bytes, resolution: str):
                     bounded_world={k: v for k, v in capability.items() if k != "edits"},
                     bounded_small_world_integrated=True, small_world_input_enabled=True,
                     navigation_entries=bounds["entry_vas"], navigation_highlow_count=bounds["new_highlow_count"],
+                    navigation_removed_highlow=bounds["removed_highlow_rvas"],
                     validation_stage_only=True, runtime_executed=False, manual_input_proof=False,
                     promotion_ready=False, installation_ready=False)
+    if preset:
+        # The named launcher's writer binds the builder as well as its sources.
+        pe._require(closure == sources, "unexpected preset builder source")
+        records = metadata.pop("selected_patches") + metadata.pop("edits")
+        metadata.update(profile="modalwidgets", recipe_revision=PRESET_REVISION,
+                        source_hashes=metadata.pop("source_sha256"), patch_records=records,
+                        candidate_sha256=metadata.pop("output_sha256"), runtime_verified=False)
     return output, metadata, probe

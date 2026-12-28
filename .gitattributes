@@ -448,6 +448,8 @@
 /tools/test_modal_widgets_all_presets_candidate.py text eol=lf
 /src/patcher/classic_all_presets_candidate.py text eol=lf
 /src/patcher/framed_all_presets_candidate.py text eol=lf
+/src/patcher/framed_backdrop.py text eol=lf
+/src/patcher/framed_system_menu.py text eol=lf
 /src/patcher/framed_custom.py text eol=lf
 /src/patcher/castle_tables.py text eol=lf
 /tools/test_classic_all_presets_candidate.py text eol=lf

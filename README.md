@@ -62,6 +62,8 @@ Open **Diagnostics**. Choose the folder one level above `DATA`. If files are mis
 
 The [source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) is for people who want to run the [Python launcher](docs/hd/INSTALL.md#run-from-source) or change the code. For Windows players, choose **ClashHD-Windows-x64.zip** under release assets. The two automatic GitHub source archives do not include the launcher EXE.
 
+In the [current source](docs/hd/LAUNCHER.md), seven more presets and custom sizes have framed castle rooms. Save, Load and Options keep their original parchment outlines over the dimmed map. These experimental changes came after RC1.
+
 [Developer guide](docs/hd/DEVELOPMENT.md) · [Windows build](docs/hd/PUBLICATION.md#windows-player-zip) · [Compact source ZIP](docs/hd/PUBLICATION.md#compact-source-zip) · [Documentation index](docs/hd/README.md) · [Contributor rules](AGENTS.md) · [Report a security issue](SECURITY.md)
 
 ## Rights
