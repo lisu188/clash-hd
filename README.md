@@ -54,13 +54,15 @@ The [separate preview gallery](https://github.com/lisu188/clash-hd/releases/tag/
 
 ## If Play is grey
 
-Open **Diagnostics**. Choose the folder one level above `DATA`. If files are missing or the executable differs, repair the installation with GOG. The launcher needs the original files and `ddraw.dll` from your installation. Never download replacement DLLs from a file-sharing site.
+Open **Diagnostics**. If the launcher shows a **Settings** button, open it first. Choose the folder one level above `DATA`. If files are missing or the executable differs, repair the installation with GOG. The launcher needs the original files and `ddraw.dll` from your installation. Never download replacement DLLs from a file-sharing site.
 
 [Setup and troubleshooting](docs/hd/INSTALL.md) covers the files to check, save locations and how to return to the original game. To [report a problem](https://github.com/lisu188/clash-hd/issues/new), include the version from **Information**, the resolution, what you clicked and the error text. Remove personal paths. Keep game files, screenshots, saves and generated folders private.
 
 ## Source and development
 
 The [source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) is for people who want to run the [Python launcher](docs/hd/INSTALL.md#run-from-source) or change the code. For Windows players, choose **ClashHD-Windows-x64.zip** under release assets. The two automatic GitHub source archives do not include the launcher EXE.
+
+The [new launcher menu](docs/hd/LAUNCHER.md#menu-in-the-current-source) in the current source asks you to choose your GOG folder once. It loads the Clash title picture from your installation and keeps **Play** and **200 × 200 skirmish…** on the main screen.
 
 In the [current source](docs/hd/LAUNCHER.md), seven more presets and custom sizes have framed castle rooms. Save, Load and Options keep their original parchment outlines over the dimmed map. Small maps sit in the center and fade into the empty space around them. Army previews move to the other side of the pointer near an edge. These experimental changes came after RC1.
 

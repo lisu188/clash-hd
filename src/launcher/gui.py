@@ -15,7 +15,9 @@ from queue import Empty, SimpleQueue
 import sys
 from time import localtime, monotonic, sleep, strftime
 import tkinter as tk
-from tkinter import filedialog, font as tkfont, messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
+
+import launcher_art as art
 
 import core
 import bootstrap
@@ -30,9 +32,9 @@ from src.display_plan import castle_preset_stage, is_battle_selection
 
 
 STATUS_BADGES = {
-    "stable": ("Stable", "#1a7f37"),
-    "validated": ("Validated", "#0969da"),
-    "experimental": ("Experimental", "#9a6700"),
+    "stable": ("Stable", art.GOOD),
+    "validated": ("Validated", "#afd3e8"),
+    "experimental": ("Experimental", art.GOLD),
 }
 EXPERIMENTAL_WARNING = (
     "This HD build is experimental. You may see display issues or crashes. "
@@ -112,7 +114,7 @@ class SkirmishDialog:
         ttk.Button(actions, text="Cancel", command=top.destroy).pack(side="left")
         self.prepare = ttk.Button(actions, text="Prepare only", command=lambda: self._choose(False))
         self.prepare.pack(side="left", padx=gap)
-        self.play = ttk.Button(actions, text="Play", command=lambda: self._choose(True))
+        self.play = ttk.Button(actions, text="Play", style="Play.TButton", command=lambda: self._choose(True))
         self.play.pack(side="left")
         for game in games:
             self._add(game, "end")
@@ -241,11 +243,13 @@ def ask_choice(root, title: str, text: str, buttons) -> str:
 class LauncherApp:
     # Asked once per launcher start, whichever experimental build comes first.
     experimental_warned = False
+    _first_run = False
 
     def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_stage: str | None = None,
                  initial_resolution: str | None = None) -> None:
-        self.settings = settings_mod.load_settings()
-        if initial_profile is None and not settings_mod.settings_path().exists():
+        self.settings, has_folder = settings_mod.load_with_folder()
+        self._first_run = not has_folder
+        if self._first_run and initial_profile is None:
             found = core.gog.find_installation(
                 Path(self.settings["clash_dir"]), core.patch_clash95_hd.EXPECTED_SHA256)
             if found:
@@ -276,7 +280,7 @@ class LauncherApp:
                 root.iconbitmap(default=sys.executable)
             except tk.TclError:
                 pass  # The title and controls still work if Tk cannot load the shell icon.
-        self._configure_style()
+        self.style = art.theme(root, self._px)
         root.geometry(f"{self._px(730)}x{self._px(590)}")
         root.minsize(self._px(710), self._px(590))
         if self.settings.get("window_geometry"):
@@ -296,7 +300,8 @@ class LauncherApp:
         self.profile_var = tk.StringVar(value=initial_profile)
         self.resolution_var = tk.StringVar(value="custom" if custom else size)
         self._build_widgets()
-        self.resolution_combo.configure(values=keys + (("custom",) if allow_custom else ()))
+        for combo in (self.resolution_combo, self.home_size):
+            combo.configure(values=keys + (("custom",) if allow_custom else ()))
         if custom:
             width, _, height = size.partition("x")
             self.custom_width_var.set(width)
@@ -309,85 +314,80 @@ class LauncherApp:
     def _px(self, value: int) -> int:
         return round(value * self.ui_scale)
 
-    def _configure_style(self) -> None:
-        self.style = ttk.Style(self.root)
-        if sys.platform != "win32":
-            self.style.theme_use("clam")
-        tkfont.nametofont("TkDefaultFont").configure(size=9)
-        tkfont.nametofont("TkTextFont").configure(size=9)
-        self.style.configure("TFrame", background="#efefed")
-        self.style.configure("TLabel", background="#efefed")
-        self.style.configure("TLabelframe", background="#efefed")
-        self.style.configure("TLabelframe.Label", background="#efefed")
-        self.style.configure("TNotebook", background="#efefed")
-        self.style.configure("TNotebook.Tab", padding=(self._px(10), self._px(4)))
-        self.style.configure("TButton", padding=(self._px(6), self._px(3)))
-        family = tkfont.nametofont("TkDefaultFont").actual("family")
-        self.style.configure("Play.TButton", font=(family, 9, "bold"))
-        self.style.configure("Heading.TLabel", font=(family, 10, "bold"))
-        self.style.configure("Saves.Treeview", rowheight=self._px(21))
-        self.root.configure(background="#efefed")
+    def _draw_banner(self, event=None):
+        art.decorate(self.banner, self._px, self._setup)
 
-    def _draw_banner(self, event=None) -> None:
-        canvas = self.banner
-        width, height = canvas.winfo_width(), canvas.winfo_height()
-        if width < 20 or height < 20:
-            return
-        canvas.delete("all")
-        for y in range(height):
-            t = y / max(1, height - 1)
-            color = "#%02x%02x%02x" % (int(12 + 9 * t), int(43 + 27 * t), int(48 + 29 * t))
-            canvas.create_line(0, y, width, y, fill=color)
-        for x in range(-height, width, self._px(36)):
-            canvas.create_line(x, height, x + height, 0, fill="#21565b")
-            canvas.create_line(x + self._px(4), height, x + height + self._px(4), 0, fill="#19474c")
-        for inset, color in ((1, "#4b3613"), (2, "#dfc478"), (4, "#8b6e35"), (6, "#dfc478"), (7, "#192c29")):
-            d = self._px(inset)
-            canvas.create_rectangle(d, d, width - d - 1, height - d - 1, outline=color)
-        for x, y, sx, sy in ((10, 10, 1, 1), (width/self.ui_scale-10, 10, -1, 1),
-                              (10, height/self.ui_scale-10, 1, -1),
-                              (width/self.ui_scale-10, height/self.ui_scale-10, -1, -1)):
-            points = [(x + sx*dx, y + sy*dy) for dx, dy in ((0, 0), (23, 0), (16, 6), (9, 6), (6, 9), (6, 16), (0, 23))]
-            canvas.create_polygon(*(self._px(v) for point in points for v in point), fill="#a08442", outline="#e8ce88")
-        family = "Times New Roman" if sys.platform == "win32" else "Liberation Serif"
-        title = (family, 40, "bold")
-        x, y = self._px(35), height // 2 - self._px(6)
-        canvas.create_text(x+self._px(2), y+self._px(3), text="CLASH HD", font=title, fill="#101b1b", anchor="w")
-        canvas.create_text(x-self._px(1), y-self._px(1), text="CLASH HD", font=title, fill="#f6e8b7", anchor="w")
-        canvas.create_text(x, y, text="CLASH HD", font=title, fill="#d3b56a", anchor="w")
-        canvas.create_text(x+self._px(2), height-self._px(20), text="HIGH-DEFINITION MOD FOR CLASH95",
-                           font=(family, 9), fill="#e2d4a1", anchor="w")
-        canvas.create_text(width-self._px(25), height//2, text="HD LAUNCHER",
-                           font="TkDefaultFont", fill="#d6c58b", anchor="e")
+    def _show_home(self, folder):
+        """Show the menu only for the chosen, verified installation."""
+        self._setup = folder is None
+        if folder != self._art_folder:
+            self._art_folder = folder
+            self.banner.photo = None
+            self.banner.source = art.title(folder) if folder else None
+        if self._setup:
+            for widget in (self.play_button, self.skirmish_button, self.home_size, self.home_label):
+                widget.place_forget()
+            self.choose_game_button.place(relx=.5, rely=.63, y=self._px(44), anchor="center",
+                                          width=self._px(265), height=self._px(48))
+        else:
+            self.choose_game_button.place_forget()
+            for widget, x, y, w, h in (
+                    (self.home_label, -299, -80, 168, 21), (self.home_size, -299, -51, 168, 32),
+                    (self.skirmish_button, -109, -60, 211, 51), (self.play_button, 121, -60, 178, 51)):
+                widget.place(relx=.5, rely=1, anchor="w", x=self._px(x), y=self._px(y),
+                             width=self._px(w), height=self._px(h))
+        self._draw_banner()
+
+    def show_settings(self, show=True):
+        if show:
+            self.banner.grid_remove()
+            self.details.grid()
+        else:
+            self.details.grid_remove()
+            self.banner.grid()
+        self.settings_button.configure(text="Back to menu" if show else "Settings")
+
+    def _pick_size(self, event):
+        if self.resolution_var.get() == "custom":
+            self.show_settings()
+            self.notebook.select(self.tabs["Main settings"])
+            self.width_input.focus_set()
 
     def _build_widgets(self) -> None:
         pad = self._px(8)
         self.shell = ttk.Frame(self.root, padding=pad)
         self.shell.pack(fill="both", expand=True)
         self.shell.columnconfigure(0, weight=1)
-        self.shell.rowconfigure(2, weight=1)
-        self.banner = tk.Canvas(self.shell, height=self._px(94), highlightthickness=0, takefocus=0)
-        self.banner.grid(row=0, column=0, sticky="ew", pady=(0, pad))
+        self.shell.rowconfigure(0, weight=1)
+        self._setup, self._art_folder = True, None
+        self.banner = tk.Canvas(self.shell, background=art.INK, highlightthickness=0, takefocus=0)
+        self.banner.photo = self.banner.source = None
+        self.banner.grid(row=0, column=0, sticky="nsew")
         self.banner.bind("<Configure>", self._draw_banner)
+        self.choose_game_button = ttk.Button(self.banner, text="Choose game folder…",
+                                             command=self.on_choose_game, style="Play.TButton")
+        self.play_button = ttk.Button(self.banner, text="Play", command=self.on_play, style="Play.TButton")
+        self.skirmish_button = ttk.Button(self.banner, text="200 × 200 skirmish…",
+                                          command=self.on_skirmish, style="Menu.TButton")
+        self.home_label = ttk.Label(self.banner, text="RESOLUTION", foreground=art.GOLD)
+        self.home_size = ttk.Combobox(self.banner, textvariable=self.resolution_var, state="readonly")
+        self.home_size.bind("<<ComboboxSelected>>", self._pick_size)
 
-        actions = ttk.Frame(self.shell)
-        actions.grid(row=1, column=0, sticky="ew", pady=(0, pad))
+        self.details = ttk.Frame(self.shell)
+        self.details.grid(row=0, column=0, sticky="nsew")
+        self.details.columnconfigure(0, weight=1)
+        self.details.rowconfigure(1, weight=1)
+        actions = ttk.Frame(self.details)
+        actions.grid(row=0, column=0, sticky="ew", pady=(pad, 2*pad))
         actions.columnconfigure(0, weight=1)
         self.selection_heading = ttk.Label(actions, style="Heading.TLabel")
         self.selection_heading.grid(row=0, column=0, sticky="w", padx=(self._px(5), pad))
         self.folder_button = ttk.Button(actions, text="Open folder", command=self.on_open_folder, width=14)
         self.folder_button.grid(row=0, column=1, padx=(0, pad))
         self.prepare_button = ttk.Button(actions, text="Create HD exe", command=self.on_prepare, width=16)
-        self.prepare_button.grid(row=0, column=2, padx=(0, pad))
-        self.play_button = ttk.Button(actions, text="Play", command=self.on_play, width=16, style="Play.TButton")
-        self.play_button.grid(row=0, column=3)
-        self.choose_game_button = ttk.Button(actions, text="Choose game folder…",
-                                             command=self.on_choose_game)
-        self.choose_game_button.grid(row=0, column=1, columnspan=2, sticky="ew", padx=(0, pad))
-        self.choose_game_button.grid_remove()
-
-        self.notebook = ttk.Notebook(self.shell)
-        self.notebook.grid(row=2, column=0, sticky="nsew")
+        self.prepare_button.grid(row=0, column=2)
+        self.notebook = ttk.Notebook(self.details)
+        self.notebook.grid(row=1, column=0, sticky="nsew")
         self.tabs = {}
         for name in TAB_NAMES:
             tab = ttk.Frame(self.notebook, padding=pad)
@@ -400,9 +400,9 @@ class LauncherApp:
         self._build_diagnostics_tab()
 
         footer = ttk.Frame(self.shell)
-        footer.grid(row=3, column=0, sticky="ew", pady=(pad, 0))
+        footer.grid(row=1, column=0, sticky="ew", pady=(pad, 0))
         footer.columnconfigure(0, weight=1)
-        self.status_label = ttk.Label(footer, text="Checking installation...", wraplength=self._px(540))
+        self.status_label = ttk.Label(footer, text="Checking installation...", wraplength=self._px(435))
         self.status_label.grid(row=0, column=0, sticky="w")
         self.activity = ttk.Frame(footer)
         self.activity.grid(row=0, column=1, padx=pad)
@@ -411,7 +411,12 @@ class LauncherApp:
         self.elapsed_label = ttk.Label(self.activity, width=14)
         self.elapsed_label.grid(row=0, column=1)
         self.activity.grid_remove()
-        ttk.Button(footer, text="Exit", command=self.on_close, width=14).grid(row=0, column=2, sticky="e")
+        self.settings_button = ttk.Button(footer, width=14, command=lambda: self.show_settings(
+            not self.details.winfo_ismapped()))
+        self.settings_button.grid(row=0, column=2, padx=(0, pad))
+        ttk.Button(footer, text="Exit", command=self.on_close, width=9).grid(row=0, column=3)
+        self.show_settings(False)
+        self.root.bind("<Escape>", lambda _event: self.show_settings(False))
 
     def _build_main_tab(self) -> None:
         tab, gap = self.tabs["Main settings"], self._px(10)
@@ -442,7 +447,8 @@ class LauncherApp:
         ttk.Label(self.custom_row, text="Custom size", width=12).pack(side="left")
         self.custom_width_var = tk.StringVar()
         self.custom_height_var = tk.StringVar()
-        ttk.Entry(self.custom_row, textvariable=self.custom_width_var, width=7).pack(side="left")
+        self.width_input = ttk.Entry(self.custom_row, textvariable=self.custom_width_var, width=7)
+        self.width_input.pack(side="left")
         ttk.Label(self.custom_row, text=" × ").pack(side="left")
         ttk.Entry(self.custom_row, textvariable=self.custom_height_var, width=7).pack(side="left")
         self.custom_row.grid_remove()
@@ -458,8 +464,6 @@ class LauncherApp:
         view.grid(row=1, column=0, sticky="nsew", padx=(0, gap), pady=(gap, 0))
         self.viewport_label = ttk.Label(view, wraplength=self._px(295))
         self.viewport_label.pack(anchor="w")
-        self.skirmish_button = ttk.Button(view, text="200 × 200 skirmish…", command=self.on_skirmish)
-        self.skirmish_button.pack(anchor="w", pady=(self._px(5), 0))
         validation = ttk.LabelFrame(tab, text="Build status", padding=gap)
         validation.grid(row=1, column=1, sticky="nsew", pady=(gap, 0))
         self.profile_badge = ttk.Label(validation, style="Heading.TLabel")
@@ -482,7 +486,7 @@ class LauncherApp:
                 row=row, column=2, padx=(gap, 0), pady=gap)
         self.apply_button = ttk.Button(folders, text="Apply folders", command=self.on_apply_folders)
         self.apply_button.grid(row=2, column=2, sticky="e")
-        ttk.Label(tab, text="The original clash95.exe is never overwritten. Generated candidates must live outside the game folder and the repository.",
+        ttk.Label(tab, text="Clash HD leaves clash95.exe unchanged. Keep your HD copies outside the game and launcher folders.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
         ttk.Label(tab, text="The launcher remembers your resolution and scaling. Each build has its own output folder.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
@@ -498,12 +502,12 @@ class LauncherApp:
         ttk.Label(tab, text="Release candidate for the GOG Windows edition of Clash.", wraplength=self._px(650)).pack(anchor="w")
         self.profile_label = ttk.Label(tab, wraplength=self._px(650))
         self.profile_label.pack(anchor="w", pady=gap)
-        ttk.Label(tab, text="Create HD exe prepares and verifies a local candidate without starting the game. Play is the only game-launch button.",
+        ttk.Label(tab, text="Choose Play to prepare and start Clash HD. Create HD exe prepares and checks the HD copy without starting it.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
         ttk.Label(tab, text="Keep your original GOG installation and graphics wrapper. The launcher creates a separate HD copy. Include the version and resolution with bug reports.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
         ttk.Separator(tab).pack(fill="x", pady=gap)
-        ttk.Label(tab, text="The independent Clash HD project takes layout inspiration from the Heroes III HD Mod launcher. No Heroes artwork is bundled.",
+        ttk.Label(tab, text="The title art comes from your installed copy of Clash. It is read into memory only.",
                   wraplength=self._px(650)).pack(anchor="w", pady=gap)
 
     def _build_diagnostics_tab(self) -> None:
@@ -523,7 +527,8 @@ class LauncherApp:
         self.display_label.pack(fill="x", pady=gap)
         log_frame = ttk.LabelFrame(tab, text="Activity log", padding=self._px(4))
         log_frame.pack(fill="both", expand=True)
-        self.log_text = tk.Text(log_frame, height=5, state="disabled", wrap="word", font="TkTextFont", borderwidth=1, relief="sunken")
+        self.log_text = tk.Text(log_frame, height=5, state="disabled", wrap="word", font="TkTextFont",
+                                background=art.PANEL, foreground=art.PAPER, borderwidth=0, highlightthickness=0)
         scroll = ttk.Scrollbar(log_frame, command=self.log_text.yview)
         self.log_text.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
@@ -538,21 +543,15 @@ class LauncherApp:
         """Fix a missing installation without applying unrelated edits or starting the game."""
         if self._busy:
             return
+        initial = Path(self.settings["clash_dir"])
         selected = filedialog.askdirectory(parent=self.root, mustexist=True,
+                                           initialdir=str(initial) if initial.is_dir() else None,
                                            title="Choose the GOG Clash folder containing clash95.exe")
         if not selected:
             return
         folder = Path(selected)
         if folder.name.casefold() == "data":
             folder = folder.parent
-        try:
-            core.require_installation(folder)
-        except core.LauncherError:
-            messagebox.showerror("Choose the GOG Clash folder",
-                                 "Select the folder containing the original clash95.exe and DATA. "
-                                 "If any game files are missing or changed, repair your copy through GOG.",
-                                 parent=self.root)
-            return
         if self._apply_folders(str(folder), self.settings["candidates_root"]):
             self.game_dir_var.set(str(folder))
 
@@ -563,10 +562,12 @@ class LauncherApp:
         try:
             if not game or not candidates:
                 raise core.LauncherError("Both folder paths are required.")
+            core.require_installation(Path(game))
             self._selected_plan(clash_dir=Path(game), candidates_root=Path(candidates))
             updated = dict(self.settings, clash_dir=game, candidates_root=candidates)
             settings_mod.save_settings(updated)
             self.settings = updated
+            self._first_run = False
             self.refresh_display_plan()
             self.refresh_environment()
             self.log("Updated local folder settings.")
@@ -578,7 +579,7 @@ class LauncherApp:
     def _set_action_state(self) -> None:
         valid = self._plan_valid and not getattr(self, "_busy", False)
         environment = getattr(self, "environment", None)
-        ready = environment is None or environment.ready_to_patch
+        ready = not self._first_run and (environment is None or environment.ready_to_patch)
         wrapper = environment is None or environment.wrapper_dll.passed
         self.play_button.configure(state="normal" if valid and ready and wrapper else "disabled")
         if hasattr(self, "prepare_button"):
@@ -628,20 +629,23 @@ class LauncherApp:
             ok = report[key]["passed"] and (key != "base_exe" or report["gog_installation"]["passed"])
             label.configure(
                 text=("✓ " if ok else "✗ ") + texts[key],
-                foreground="#1a7f37" if ok else "#cf222e",
+                foreground=art.GOOD if ok else art.BAD,
             )
         if hasattr(self, "status_label"):
             missing = not (self.environment.base_exe.passed and self.environment.gog_installation.passed)
-            if missing:
-                self.folder_button.grid_remove()
-                self.prepare_button.grid_remove()
-                self.choose_game_button.grid()
-            else:
-                self.choose_game_button.grid_remove()
-                self.folder_button.grid()
-                self.prepare_button.grid()
-            if missing:
-                status = "Game missing or unrecognized. Choose the GOG folder containing clash95.exe."
+            selecting = missing or self._first_run
+            self._show_home(None if selecting else Path(self.settings["clash_dir"]))
+            for widget in (self.folder_button, self.prepare_button):
+                if selecting:
+                    widget.grid_remove()
+                else:
+                    widget.grid()
+            if missing and self._first_run:
+                status = "Requires the Windows version of Clash from GOG."
+            elif missing:
+                status = "Game missing or unrecognized. Choose the installed GOG folder."
+            elif self._first_run:
+                status = "GOG Clash found. Confirm the game folder to continue."
             elif not self.environment.candidates_root.passed:
                 status = "Candidate folder check failed. See Diagnostics."
             elif core.running_games(self.environment.running_processes):
@@ -698,7 +702,9 @@ class LauncherApp:
 
         self.component_list.configure(text="\n".join("•   " + feature for feature in features))
         title = "Clash HD" if self.automatic else PROFILE_NAMES[renderer].removesuffix(" (experimental)")
-        self.selection_heading.configure(text=f"{title}   ·   {plan.resolution.replace('x', ' × ')}")
+        size = plan.resolution.replace('x', ' × ')
+        self.selection_heading.configure(text=f"{title}   ·   {size}")
+        self.home_label.configure(text=size if self.resolution_var.get() == "custom" else "RESOLUTION")
         badge, color = STATUS_BADGES[info["status"]]
         self.profile_badge.configure(text=badge, foreground=color)
         if self.automatic:
@@ -765,6 +771,7 @@ class LauncherApp:
             self.display_label.configure(text=f"Next launch unavailable: {exc}")
             if hasattr(self, "viewport_label"):
                 folder_error = isinstance(exc, core.FolderError)
+                self.home_label.configure(text="Check folder" if folder_error else "Check size")
                 self.selection_heading.configure(text="Check the output folder" if folder_error else "Check the selected size")
                 self.component_list.configure(text="")
                 self.profile_label.configure(text="Open Launcher settings to change the output folder." if folder_error
@@ -772,7 +779,7 @@ class LauncherApp:
                 self.display_hint.configure(text="Check the folder in Launcher settings." if folder_error
                                             else "Select a preset or enter a valid custom size.")
                 self.viewport_label.configure(text="No valid viewport selected.")
-                self.profile_badge.configure(text="Unavailable", foreground="#cf222e")
+                self.profile_badge.configure(text="Unavailable", foreground=art.BAD)
                 self.validation_label.configure(text=str(exc))
             self._set_action_state()
 
@@ -908,7 +915,7 @@ class LauncherApp:
             (("go", "Start the game"), ("cancel", "Cancel"))) == "go"
 
     def on_prepare(self) -> None:
-        if getattr(self, "_busy", False):
+        if self._first_run or getattr(self, "_busy", False):
             return
         self._busy = True
         self._set_action_state()
@@ -942,7 +949,7 @@ class LauncherApp:
         """Keep the saves of games that ended while no launcher was watching."""
         import large_world
         root = Path(self.settings["candidates_root"])
-        if self._busy or not (root / "world200" / "sessions").is_dir():
+        if self._busy or self._first_run or not (root / "world200" / "sessions").is_dir():
             return
         self._busy = True
         self._set_action_state()
@@ -956,7 +963,7 @@ class LauncherApp:
             self._finish_action()
 
     def on_skirmish(self) -> None:
-        if self._busy:
+        if self._first_run or self._busy:
             return
         import large_world
         self.collect_earlier()
@@ -1027,7 +1034,7 @@ class LauncherApp:
             self._finish_action()
 
     def on_play(self) -> None:
-        if getattr(self, "_busy", False):
+        if self._first_run or getattr(self, "_busy", False):
             return
         self._busy = True
         self.play_button.configure(state="disabled")
@@ -1141,7 +1148,8 @@ class LauncherApp:
             self._close_requested = True
             self.root.withdraw()
             return
-        self._save_settings()
+        if not self._first_run:
+            self._save_settings()
         settings_mod.release_lock()
         self.root.destroy()
 

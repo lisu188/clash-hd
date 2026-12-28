@@ -16,6 +16,22 @@ For the optional source ZIP, open PowerShell in the extracted folder containing 
 python -B .\src\launcher\run.py
 ```
 
+### Menu in the current source
+
+1. On first use, select **Choose game folder…**. Even if the launcher finds
+   Clash, confirm the installed folder. You can also select its `DATA` folder.
+2. After verification the menu shows the Clash title picture, your resolution,
+   **200 × 200 skirmish…** and **Play**. Choosing the folder does not start
+   the game. Next time the launcher checks the remembered installation again.
+3. Choose **Settings** for custom sizes, **Create HD exe**, folder options,
+   **Information** and **Diagnostics**. Choose **Back to menu** or press
+   **Esc** when you are ready to play.
+
+The first screen is drawn by the launcher. The title picture is decoded in
+memory from your verified `DATA/GFX3.RES`. No copy of the picture is written
+to disk by the menu or included in the download. If the launcher cannot read
+the picture, it can still display the original folder chooser design.
+
 The **Launcher settings** tab lets you change **Game folder** and **Candidates**.
 On Windows, keep the default `C:\ClashTests\launcher` or choose another writable
 subfolder of `C:\ClashTests`. Use **Apply folders** to save changes.
@@ -57,7 +73,7 @@ The root patcher also rejects the legacy unknown-hash override.
 
 ## One HD setup
 
-Open **Main settings** and choose **Play**. The first launch selects
+Choose **Play** on the main screen. The first launch selects
 **1920×1080** with the framed adventure map, minimap, centered menus and
 castle screens, army controls and expanded tactical battles. The launcher
 asks before starting an experimental build. **Create HD exe** only prepares
@@ -135,8 +151,8 @@ This experimental mode is a skirmish between you and one computer opponent on
 a generated map at 1920 × 1080. It uses the same build as the normal 1080p
 game. Your campaigns, their saves and your normal resolution stay as they are.
 
-**Start.** Open **Main settings** and choose **200 × 200 skirmish…** under
-**Adventure map**. Leave **Map seed** blank for a random map or enter a number
+Choose **200 × 200 skirmish…** on the main screen. In RC1, look under
+**Main settings → Adventure map**. Leave **Map seed** blank for a random map or enter a number
 from 0 to 4294967295. The same seed gives the same map again. Seed 13 is a
 tested example. Then choose **Play**. The first start builds the 1080p game and
 copies the game archives, which takes a few minutes at most and about 1 GB.
