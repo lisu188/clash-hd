@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import replace
 import importlib
 import json
 import sys
@@ -119,9 +118,7 @@ def plan_candidate(*, stage: str | None = None, profile: str = PROFILE, **kwargs
         raise core.LauncherError(f"The {profile} profile cannot use another --stage.")
     plan = core.plan_candidate(stage=selected_stage, renderer=profile, **kwargs)
     directory = plan.candidates_root / directory_name / plan.resolution
-    plan = replace(plan, candidate_dir=directory, candidate_exe=directory / f"clash95_hd_{plan.resolution}.exe",
-                   wrapper_target=directory / core.WRAPPER_DLL_NAME, dxcfg_target=directory / core.DXCFG_NAME,
-                   manifest_path=directory / core.MANIFEST_NAME)
+    plan = plan.in_directory(directory)
     _assert_plan(plan)
     return plan
 
@@ -154,11 +151,7 @@ def _assert_plan(plan: core.CandidatePlan) -> None:
         if (not core.is_under(target, CANDIDATE_ROOT) or not core.is_under(target, plan.candidates_root)
                 or core.is_under(target, plan.clash_dir) or core.is_under(target, core.REPO_ROOT)):
             raise core.FolderError(f"Unsafe complete-HD output path: {target}. Choose a folder under {CANDIDATE_ROOT}.")
-        if target.exists() and target.is_file() and target.stat().st_nlink != 1:
-            raise core.LauncherError(f"Complete-HD outputs must not use hard links: {target}")
-        if any(path.is_symlink() or getattr(path, "is_junction", lambda: False)()
-               for path in (target, *target.parents)):
-            raise core.LauncherError(f"Complete-HD outputs must not follow symbolic links: {target}")
+        core.assert_unlinked_output(target, "Complete-HD")
 
 
 def _original(plan: core.CandidatePlan) -> bytes:
@@ -334,16 +327,8 @@ def deploy_runtime_files(plan: core.CandidatePlan, candidate_result: dict[str, A
         if not isinstance(candidate_result, dict):
             raise core.LauncherError("Prepare the complete-HD candidate before deployment.")
         _verify_artifacts(plan, candidate_result, deployed=False)
-        if not plan.wrapper_source.is_file():
-            return {"wrapper": "missing", "wrapper_dll_sha256": None, "manifest": "not_written"}
-        result = core.deploy_runtime_files(plan, candidate_result, progress=progress)
-        manifest = core.read_candidate_manifest(plan)
-        manifest.update({key: value for key, value in candidate_result.items() if key != "reused"})
-        manifest["artifact_sha256"] = {**candidate_result["artifact_sha256"],
-                                       **{path.name: core.sha256_bytes(path.read_bytes()) for path in _paths(plan)[3:5]}}
-        manifest["warning"] = _profile_for_plan(plan)[2]
-        plan.manifest_path.write_bytes(_json_bytes(manifest))
-        return result
+        return core.deploy_runtime_files(plan, candidate_result, progress=progress,
+                                         profile_manifest=(_profile_for_plan(plan)[2], _json_bytes))
     except (OSError, ValueError) as exc:
         raise core.LauncherError(f"Complete-HD deployment failed: {exc}") from exc
 
@@ -351,11 +336,6 @@ def deploy_runtime_files(plan: core.CandidatePlan, candidate_result: dict[str, A
 def verify_launch(plan: core.CandidatePlan) -> None:
     try:
         _assert_plan(plan)
-        manifest = core.read_candidate_manifest(plan)
-        if (not isinstance(manifest, dict) or manifest.get("schema") != core.MANIFEST_SCHEMA
-                or manifest.get("stage") != plan.stage or manifest.get("resolution") != plan.resolution
-                or manifest.get("scaling_mode") != plan.scaling_mode):
-            raise core.LauncherError("Complete-HD launch requires a matching deployed manifest.")
-        _verify_artifacts(plan, manifest, deployed=True)
+        _verify_artifacts(plan, core.deployed_manifest(plan, "Complete-HD"), deployed=True)
     except (OSError, ValueError) as exc:
         raise core.LauncherError(f"Complete-HD launch verification failed: {exc}") from exc

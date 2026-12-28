@@ -18,7 +18,7 @@ import os
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -115,6 +115,12 @@ class CandidatePlan:
     base_exe: Path
     expected_base_sha: str
     renderer: str = "classic"
+
+    def in_directory(self, directory: Path) -> CandidatePlan:
+        return replace(self, candidate_dir=directory,
+                       candidate_exe=directory / f"clash95_hd_{self.resolution}.exe",
+                       wrapper_target=directory / WRAPPER_DLL_NAME, dxcfg_target=directory / DXCFG_NAME,
+                       manifest_path=directory / MANIFEST_NAME)
 
     @property
     def working_directory(self) -> Path:
@@ -503,6 +509,14 @@ def assert_plan_paths(plan: CandidatePlan) -> None:
             raise LauncherError(f"Refusing write inside the game directory: {target}")
 
 
+def assert_unlinked_output(target: Path, label: str) -> None:
+    if target.exists() and target.is_file() and target.stat().st_nlink != 1:
+        raise LauncherError(f"{label} outputs must not use hard links: {target}")
+    if any(path.is_symlink() or getattr(path, "is_junction", lambda: False)()
+           for path in (target, *target.parents)):
+        raise LauncherError(f"{label} outputs must not follow symbolic links: {target}")
+
+
 def classify_candidate_bytes(
     data: bytes, patches: list[Any]
 ) -> dict[str, Any]:
@@ -532,6 +546,15 @@ def read_candidate_manifest(plan: CandidatePlan) -> dict[str, Any] | None:
     except (OSError, json.JSONDecodeError, ValueError):
         return None
     return manifest if isinstance(manifest, dict) else None
+
+
+def deployed_manifest(plan: CandidatePlan, label: str) -> dict[str, Any]:
+    manifest = read_candidate_manifest(plan)
+    if (not isinstance(manifest, dict) or manifest.get("schema") != MANIFEST_SCHEMA
+            or manifest.get("stage") != plan.stage or manifest.get("resolution") != plan.resolution
+            or manifest.get("scaling_mode") != plan.scaling_mode):
+        raise LauncherError(f"{label} launch requires a matching deployed manifest.")
+    return manifest
 
 
 def _manifest_matches(plan: CandidatePlan, output_sha: str) -> bool:
@@ -630,13 +653,20 @@ def deploy_runtime_files(
     plan: CandidatePlan,
     candidate_result: dict[str, Any] | None = None,
     progress: Callable[[str], None] | None = None,
+    *,
+    profile_manifest: tuple[str, Callable[[dict[str, Any]], bytes]] | None = None,
 ) -> dict[str, Any]:
     say = progress or (lambda message: None)
     assert_plan_paths(plan)
-    plan.candidate_dir.mkdir(parents=True, exist_ok=True)
-
     result: dict[str, Any] = {"wrapper": "missing", "wrapper_dll_sha256": None}
-    if plan.wrapper_source.is_file():
+    has_wrapper = plan.wrapper_source.is_file()
+    if profile_manifest is not None:
+        if not isinstance(candidate_result, dict):
+            raise LauncherError("Prepare a verified candidate before deployment.")
+        if not has_wrapper:
+            return dict(result, manifest="not_written")
+    plan.candidate_dir.mkdir(parents=True, exist_ok=True)
+    if has_wrapper:
         shutil.copyfile(plan.wrapper_source, plan.wrapper_target)
         result["wrapper"] = "copied"
         result["wrapper_dll_sha256"] = sha256_bytes(
@@ -674,9 +704,17 @@ def deploy_runtime_files(
         if result["wrapper_dll_sha256"] and manifest.get("build_id"):
             manifest["deployment_id"] = deployment_identity(manifest["build_id"], result["wrapper_dll_sha256"],
                                                            sha256_bytes(plan.dxcfg_target.read_bytes()))
-    plan.manifest_path.write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-    )
+    if profile_manifest is None:
+        plan.manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    else:
+        # Bind the deployed files before writing the profile's final JSON format.
+        warning, encode = profile_manifest
+        manifest.update((key, value) for key, value in candidate_result.items() if key != "reused")
+        manifest["artifact_sha256"] = {
+            **candidate_result["artifact_sha256"],
+            **{path.name: sha256_bytes(path.read_bytes()) for path in (plan.wrapper_target, plan.dxcfg_target)}}
+        manifest["warning"] = warning
+        plan.manifest_path.write_bytes(encode(manifest))
     result["manifest"] = "written"
     return result
 

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import replace
 import importlib
 import json
 from pathlib import Path
@@ -81,11 +80,7 @@ def plan_candidate(*, stage: str | None = None, **kwargs: Any) -> core.Candidate
     if profile.key != plan.resolution:
         raise core.LauncherError("Framed resolution must use canonical WxH spelling.")
     directory = _directory(plan)
-    plan = replace(plan, candidate_dir=directory,
-                   candidate_exe=directory / f"clash95_hd_{plan.resolution}.exe",
-                   wrapper_target=directory / core.WRAPPER_DLL_NAME,
-                   dxcfg_target=directory / core.DXCFG_NAME,
-                   manifest_path=directory / core.MANIFEST_NAME)
+    plan = plan.in_directory(directory)
     _assert_plan(plan)
     return plan
 
@@ -111,11 +106,7 @@ def _assert_plan(plan: core.CandidatePlan) -> None:
         if (not core.is_under(target, plan.candidates_root)
                 or core.is_under(target, plan.clash_dir) or core.is_under(target, core.REPO_ROOT)):
             raise core.LauncherError(f"Unsafe framed output path: {target}")
-        if target.exists() and target.is_file() and target.stat().st_nlink != 1:
-            raise core.LauncherError(f"Framed outputs must not use hard links: {target}")
-        if any(path.is_symlink() or getattr(path, "is_junction", lambda: False)()
-               for path in (target, *target.parents)):
-            raise core.LauncherError(f"Framed outputs must not follow symbolic links: {target}")
+        core.assert_unlinked_output(target, "Framed")
 
 
 def _original(plan: core.CandidatePlan) -> bytes:
@@ -230,19 +221,8 @@ def deploy_runtime_files(plan: core.CandidatePlan, candidate_result: dict[str, A
         if not isinstance(candidate_result, dict):
             raise core.LauncherError("Prepare a verified framed candidate before deployment.")
         _verify_artifacts(plan, candidate_result, deployed=False)
-        if not plan.wrapper_source.is_file():
-            return {"wrapper": "missing", "wrapper_dll_sha256": None, "manifest": "not_written"}
-        result = core.deploy_runtime_files(plan, candidate_result, progress=progress)
-        manifest = core.read_candidate_manifest(plan)
-        if not isinstance(manifest, dict):
-            raise core.LauncherError("Deployment did not produce a candidate manifest.")
-        manifest.update({key: value for key, value in candidate_result.items() if key != "reused"})
-        manifest["artifact_sha256"] = {
-            **candidate_result["artifact_sha256"],
-            **{path.name: core.sha256_bytes(path.read_bytes()) for path in (plan.wrapper_target, plan.dxcfg_target)}}
-        manifest["warning"] = WARNING
-        plan.manifest_path.write_bytes(_json_bytes(manifest))
-        return result
+        return core.deploy_runtime_files(plan, candidate_result, progress=progress,
+                                         profile_manifest=(WARNING, _json_bytes))
     except (OSError, ValueError) as exc:
         raise core.LauncherError(f"Framed deployment failed: {exc}") from exc
 
@@ -252,11 +232,6 @@ def verify_launch(plan: core.CandidatePlan) -> None:
         return multires.verify_launch(plan)
     try:
         _assert_plan(plan)
-        manifest = core.read_candidate_manifest(plan)
-        if (not isinstance(manifest, dict) or manifest.get("schema") != core.MANIFEST_SCHEMA
-                or manifest.get("stage") != plan.stage or manifest.get("resolution") != plan.resolution
-                or manifest.get("scaling_mode") != plan.scaling_mode):
-            raise core.LauncherError("Framed launch requires a matching deployed manifest.")
-        _verify_artifacts(plan, manifest, deployed=True)
+        _verify_artifacts(plan, core.deployed_manifest(plan, "Framed"), deployed=True)
     except (OSError, ValueError) as exc:
         raise core.LauncherError(f"Framed launch failed: {exc}") from exc

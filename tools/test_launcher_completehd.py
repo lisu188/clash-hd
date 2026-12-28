@@ -119,7 +119,9 @@ class CompleteHdLauncherTests(unittest.TestCase):
         self.assertFalse(self.plan.candidates_root.exists())
 
     def test_launch_verification_rebuilds_candidate_and_binds_wrapper(self):
-        self.deploy()
+        with patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened:
+            self.deploy()
+        self.assertEqual(sum(call.args[0] == self.plan.manifest_path for call in opened.call_args_list), 1)
         completehd.verify_launch(self.plan)
         for path in completehd._paths(self.plan)[:5]:
             old = path.read_bytes()
