@@ -1,0 +1,155 @@
+{
+  "schema": "clash-hd.framed-map-edges.v1",
+  "scope": "Seven castle canvas presets and bounded custom sizes. No change to Classic 800x600, the 1280x720 battle profile, Complete HD 1920x1080 or RC1.",
+  "built_from": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-validation",
+  "before": {
+    "candidate_sha256": "ccb46fb59fac91964c298ef0c1b0288c97858871c060b1c603279229a521c034",
+    "run_digest": "ec1dc97dab17c0ef6830690ccf5189442a4d1dfb43b8a710b7a41c6adb1ba1fd",
+    "left_right_pixels": [
+      0,
+      576
+    ],
+    "size": "3840x2160",
+    "world": [
+      50,
+      50
+    ]
+  },
+  "regression": {
+    "candidate_sha256": "e36a69345bd6467a2383dbeb6cd791c902a3761ab796153911a9504b004aab58",
+    "run_digest": "aace34c87bf24c1f9f231c9b71ac10901a2b56a3e03f84a5c1b0f8305b7ab7c6",
+    "cleared_rows_at_right": [
+      832,
+      1088,
+      128,
+      128
+    ],
+    "cause": "One-tile refreshes cleared the empty cells after the full draw. Preserve only those exterior cells when the validated incremental call site requests a fill."
+  },
+  "offline": {
+    "component_hashes_sha256": "2d713e773504f5c7262b14ff0c64c8c5560e071ebe51f76ae6374ec8bc97a1c0",
+    "installed_hooks": 110,
+    "edge_calls": 26,
+    "edit_count": "561 plus one per axis with an incomplete tile",
+    "checks": "Apply each checked edit and undo it in reverse order. Verify the castle table parent, original file, initial code ranges and zero-fill areas.",
+    "sizes": [
+      "3840x2160",
+      "3440x1440",
+      "3266x1078"
+    ]
+  },
+  "capture": "Private Windows desktop with x86 CDB, non-presenting DirectDraw memory surface and isolated DirectInput substitute. Audio disabled. Original and test saves unchanged.",
+  "world": "50 by 50 fully explored. Both sides have equal space. At maximum vertical scroll the remaining strip below the last row can also fade.",
+  "fade": "Use up to 32 pixels of unused space per side, sampled from the outer eight rendered pixels. Check the fade pattern outside the pointer, minimap and command panel. Count a missing pixel only if the expected source is nonblack.",
+  "columns": [
+    "size",
+    "candidate_sha256",
+    "run_digest",
+    "frames",
+    "stable_pairs",
+    "ordinary_maps",
+    "minimaps",
+    "each_side_px",
+    "south_gap_px",
+    "fade_pixels_checked",
+    "sample_color_changes"
+  ],
+  "rows": [
+    ["3840x2160","8bb701ffa720489d5d781eb2ad8dc3f2c64c2e461e731ee425688b3b567b8bf3","ada37a96555832c97c6772d2c1a1e3f913cf162e2078b479f1e7a5aff9c89430",17,10,14,8,288,16,2207744,16321],
+    ["3440x1440","33af66d4c7365cca1b83ae5405177f996715985e234ebfaeb40f33bc3d2ed403","47c954e0e340b66840406ffff28434dd511b98350f6d6c217d0cfd0100b558a3",19,12,16,8,88,0,1351888,12639],
+    ["3266x1078","51c33440ceff3c85f508f5c3cd5e119e2aa3f843029f99ff2887d934830c818b","362b43fde0d1337e4b6d4ac607bb604dd59357b436f881c01a178d734cde0b48",16,5,13,8,1,22,355532,1572]
+  ],
+  "totals": {
+    "captures": 52,
+    "stable_pairs": 27,
+    "suspected_tears": 0,
+    "ordinary_maps": 43,
+    "frame_mismatches": 0,
+    "six_button_mismatches": 0,
+    "minimaps": 24,
+    "minimap_cells_checked": 60000,
+    "minimap_mismatches": 0,
+    "outline_mismatches": 0,
+    "destinations": 15,
+    "fade_pixels_checked": 3915164,
+    "unexpected_lit": 0,
+    "unexpected_blank": 0,
+    "sample_color_changes": 30532
+  },
+  "interpretation": "The four edges and six command cells matched on every ordinary map. The pattern stayed intact. The fringe keeps its color until a full redraw, so a moving terrain sample can change color between draws.",
+  "input": {
+    "at_3440x1440": "Clicks at (110,355) and (3330,355) landed inside opposite fades. Neither selected a group or moved the camera.",
+    "popup": "At each size, right-clicking the same group drew the same 197 by 66 inspection window at the pointer plus (32,16). Releasing restored the sampled area.",
+    "popup_sha256": "65b9934a0be67fddd19e9cec4942ea7ce084817ccdf964edcb2fd1b48d080563"
+  },
+  "limits": "Virtual input and memory surfaces only. No presenting wrapper, physical control, tactical or stable promotion claim.",
+  "interrupted": {
+    "run_digest": "c58fbe9522171f4310666c1e3d7b2ac5e5de9384d1d807f62cd2371c26f3a776",
+    "size": "3840x2160",
+    "world": [
+      100,
+      100
+    ],
+    "captures": 36,
+    "reason": "The disk reserve stopped this run before army selection. Excluded from all totals."
+  },
+  "frame_lookup": {
+    "failure": "The initial size estimate stopped before the end of the 1366x768 frame painter. That build failed closed before producing a candidate.",
+    "repair": "Regenerate the primary frame painter at its actual address and compare its full byte span before using its status write. Preserve the presentation copy.",
+    "component_hashes_sha256": "5cf5816e887650e9532e0404921c3d929b8cfb0ef8c046b08ed02938e3ccbd09",
+    "identical_candidates_and_debugger_scripts": [
+      "3840x2160",
+      "3440x1440",
+      "3266x1078"
+    ],
+    "metadata": "The builder source hashes changed. The 50 by 50 runs and the 4K replay predate the lookup repair. The 1366x768 replay uses the repaired builder.",
+    "ordered_sizes": [
+      "802x602", "1024x768", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160",
+      "1918x1078", "900x1182", "3840x600", "3266x1078", "800x2160", "802x604", "3838x2158",
+      "1920x1082", "832x608", "1922x1078", "3012x1548", "1094x1954", "2184x888", "3274x1358",
+      "1356x1764", "2446x698", "3536x1168", "1618x1574", "2708x2044", "3798x978", "1880x1384",
+      "2970x1854", "1052x788", "2142x1194", "3232x1664", "1314x2134", "2404x1004", "3494x1474",
+      "1576x1944", "2666x814", "3756x1284", "1838x1754", "2928x624", "1010x1094", "2100x1564",
+      "3190x1970", "1272x904", "2362x1374", "3452x1780", "1534x714", "1370x770", "2050x1082"
+    ],
+    "ordered_pairs_sha256": "1ed077e05a1cb7d0c3559699514ec01efc964ed2d24d0b688790b5b526c7cf33",
+    "encoding": "SHA-256 of compact JSON with one [size, candidate SHA-256] pair per size, in order. Seven presets and 42 custom sizes cover all even partial tile offsets on both axes. Both corners of every cell agree with the world projection on four world sizes per layout."
+  },
+  "interrupted_replay": {
+    "run_digest": "4b4baea2afa3361e28cc707bfcc272e1315b857cb1820e250e23028f82c1afaa",
+    "size": "3840x2160",
+    "world": [
+      100,
+      100
+    ],
+    "captures": 20,
+    "reason": "The virtual pointer timed out after Options. The completed replay retained the same 2.4 second limit. Excluded from all totals."
+  },
+  "full_world": {
+    "world": [
+      100,
+      100
+    ],
+    "columns": [
+      "size",
+      "candidate_sha256",
+      "run_digest",
+      "frames",
+      "stable_pairs",
+      "ordinary_maps",
+      "minimaps",
+      "destinations",
+      "dialog_background_differences",
+      "return_differences_excluding_cursor"
+    ],
+    "rows": [
+      ["1366x768","c3274947874e4f00e77a85bd7f00053e8d98f8707b5b4faaf5124e0e367bc022","a2b33af8708bcc164b20f2a7cc81ddf35891e23f061cb5c3311e8105990530ff",41,40,24,8,6,[0,0,0],[0,0,0]],
+      ["3840x2160","8bb701ffa720489d5d781eb2ad8dc3f2c64c2e461e731ee425688b3b567b8bf3","f6692a333ca6e7408e4c7dfcf3f5821e33084ec52c590817f82b2783ba095ab7",41,39,24,8,6,[60,37,58],[62,62,80]]
+    ],
+    "checks": "All ordinary map edges and six controls match. The System menu covers part of the top border in six other frames per run, matching the prior build. The minimap agrees with all 10,000 saved cells and the camera outline. No tear flags.",
+    "route": "Open and close Save, Load and Options. Visit the map corners, castle, barracks and court. Return to the map and move (84,67) to (83,67). Movement points change from 20 to 16.",
+    "dialogs": "Save, Load and Options remain unframed. Outside the dialog and cursor the only 4K differences fall within a 12 by 12 area at (2906,1117). Each differing pixel value also occurs in the same position in other runs, after applying the palette shade for the open dialogs. All frame edges and controls agree."
+  }
+}

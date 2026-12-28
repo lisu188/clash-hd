@@ -162,9 +162,18 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 self.assertFalse(small.native_full_loop_safe)
                 small.require_world_rendering()
                 self.assertEqual(small.scroll, (0, 0))
-                self.assertEqual(small.tile_at(32 + 5 * 64 - 1, 16 + 6 * 64 - 1), (4, 5))
-                self.assertIsNone(small.tile_at(32 + 5 * 64, 16))
-                self.assertIsNone(small.tile_at(32, 16 + 6 * 64))
+                ox, oy = (width-320)//2, (height-384)//2
+                self.assertEqual(small.pixel_origin, (ox, oy))
+                self.assertEqual(small.tile_at(ox, oy), (0, 0))
+                self.assertEqual(small.tile_at(ox+319, oy+383), (4, 5))
+                for x, y in ((ox-1, oy), (ox, oy-1), (ox+320, oy), (ox, oy+384)):
+                    self.assertIsNone(small.tile_at(x, y))
+                cells = small.cells()
+                self.assertEqual(sum(c.in_world for c in cells), 30)
+                self.assertEqual(sum((r-l+1)*(b-t+1) for l,t,r,b in (c.rect for c in cells)),
+                                 (width-64)*(height-32))
+                for c in cells:
+                    self.assertEqual(small.tile_at(*c.rect[:2]), (c.world_x, c.world_y) if c.in_world else None)
                 self.assertTrue(plan.minimap_viewport)
                 self.assertEqual(plan.native_offset, ((width - 640) // 2, (height - 480) // 2))
                 self.assertEqual(plan.terrain, (32, 16, width - 33, height - 17))
@@ -220,7 +229,13 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 directory = self.root / "builds" / "multires" / revision / profile / key
                 self.assertEqual(plan.candidate_dir, directory)
                 self.assertEqual(self.core.display_for_plan(plan).recipe_revision, revision)
-                self.assertTrue(self.core.display_for_plan(plan).bounded_world_renderer)
+                display = self.core.display_for_plan(plan)
+                self.assertTrue(display.bounded_world_renderer)
+                view = display.world_view(50, 50)
+                x = max(32, (display.width-3200)//2)
+                self.assertEqual(view.to_dict()["pixel_origin"], [x, 16])
+                self.assertEqual(view.tile_at(x, 16), (0, 0))
+                self.assertIsNone(view.tile_at(x-1, 16))
                 adapter = multires._builder(profile, stage)
                 self.assertIs(adapter.build_candidate, framed_custom.build_preset)
                 self.assertIs(adapter.source_hashes, framed_custom.extra_sources)
@@ -234,6 +249,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 if key != "802x602":
                     legacy = multires.plan_candidate(**kwargs, stage=display_plan.latest_repair_stage(profile))
                     self.assertNotEqual(legacy.candidate_dir, directory)
+                    self.assertEqual(self.core.display_for_plan(legacy).world_view(1, 1).pixel_origin, (32, 16))
                     with self.assertRaises(self.core.LauncherError):
                         completehd._assert_plan(replace(legacy, stage=stage))
         for key in ("800x600", "1280x720", "1920x1080", "1918x1078"):
@@ -257,7 +273,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         legacy = self.framed.plan_candidate(stage=self.framed.STAGE, **kwargs)
         self.assertEqual(custom.stage, self.framed.CUSTOM_STAGE)
         self.assertEqual(legacy.stage, self.framed.STAGE)
-        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system-commands-groups-entry/1918x1078")
+        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system-commands-groups-entry-edges/1918x1078")
         self.assertNotEqual(custom.candidate_dir, legacy.candidate_dir)
         self.assertFalse(self.core.display_for_plan(legacy).bounded_world_renderer)
         self.assertEqual(self.core.display_for_plan(custom).stage, custom.stage)

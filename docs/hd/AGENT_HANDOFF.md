@@ -2,13 +2,20 @@
 
 This file intentionally contains only source-level project state.
 
-## Army previews, castle frames and parchment dialogs on 2026-12-27
+## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_v5` for the
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_v6` for the
 seven presets in `src/display_plan.py` and the same builder for custom
 sizes. Keep the 800×600 Classic, 1280×720 battle and 1920×1080 Complete HD
 paths separate. Explicit earlier profiles and the RC1 download retain
 their previous behavior.
+
+The [edge report](../../reports/framed-map-edges-20261227.json) covers the
+new map projection. The full draw owns unused margin pixels. Incremental
+updates preserve them. The 32-pixel fade reads the rendered surface, never
+the hidden terrain. Use `WorldPlan.pixel_origin` for the first visible tile.
+The command panel, minimap and tooltip still use screen coordinates.
+Run `python -B tools/test_framed_map_edges.py` with Unicorn installed.
 
 The [map entry report](../../reports/framed-entry-caption-20261227.json)
 covers 48 offline builds and ten muted virtual runs. At 2560×1440 the
