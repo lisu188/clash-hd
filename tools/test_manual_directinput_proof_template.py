@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,19 +11,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "manual_directinput_proof_template.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import manual_directinput_checklist  # noqa: E402
 import manual_directinput_proof_template  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def test_template_fails_as_proof() -> None:
@@ -81,6 +70,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
     out_json = fixture / "report.json"
     out_md = fixture / "report.md"
     run = run_script(
+        SCRIPT,
         "--write-template-json",
         str(out_template),
         "--write-json",
@@ -102,16 +92,11 @@ def test_cli_writes_outputs(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "manual-directinput-proof-template-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_template_fails_as_proof()
         test_report_shape()
         test_template_can_become_valid_after_replacing_placeholders()
         test_cli_writes_outputs(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

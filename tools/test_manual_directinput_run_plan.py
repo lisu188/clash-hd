@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "manual_directinput_run_plan.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import manual_directinput_checklist  # noqa: E402
 import manual_directinput_proof_template  # noqa: E402
@@ -24,16 +23,6 @@ def write_json(path: Path, data: dict) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return path
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_guarded_script(path: Path, *, pulse_lane: bool = False) -> Path:
@@ -333,6 +322,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
     out_json = fixture / "out" / "run-plan.json"
     out_md = fixture / "out" / "run-plan.md"
     run = run_script(
+        SCRIPT,
         "--checklist-json",
         str(args.checklist_json),
         "--template-report-json",
@@ -374,10 +364,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "manual-directinput-run-plan-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_plan_passes_but_does_not_claim_proof(fixture / "default")
         test_one_approval_gated_command_per_required_id(fixture / "commands")
         test_every_command_drives_the_engine_cursor(fixture / "engine-cursor")
@@ -395,8 +382,6 @@ def run_tests() -> None:
         test_non_isolated_candidate_placeholder_fails_closed(fixture / "candidate-root")
         test_nonzero_window_origin_fails_closed(fixture / "unsafe-window-origin")
         test_cli_writes_outputs(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

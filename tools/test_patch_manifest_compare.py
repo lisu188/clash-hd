@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -13,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "patch_manifest_compare.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import run_script  # noqa: E402
 
 import patch_manifest_compare  # noqa: E402
 
@@ -69,16 +69,6 @@ def manifest(name: str, patches: list[dict]) -> dict:
     }
 
 
-def run_compare(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
-
-
 def main() -> int:
     fixture_parent = ROOT / ".codex-loop" / "tmp-tests"
     fixture_parent.mkdir(parents=True, exist_ok=True)
@@ -129,16 +119,17 @@ def main() -> int:
         assert changed_cmp["counts"]["added_records"] == 1, changed_cmp
         assert changed_cmp["counts"]["right_nonpatched"] == 1, changed_cmp
 
-        same_run = run_compare(str(left_path), str(same_path), "--fail-on-diff", "--fail-on-bad-status")
+        same_run = run_script(SCRIPT, str(left_path), str(same_path), "--fail-on-diff", "--fail-on-bad-status")
         assert same_run.returncode == 0, same_run.stdout + same_run.stderr
 
-        diff_run = run_compare(str(left_path), str(right_path), "--fail-on-diff")
+        diff_run = run_script(SCRIPT, str(left_path), str(right_path), "--fail-on-diff")
         assert diff_run.returncode == 2, diff_run.stdout + diff_run.stderr
 
-        bad_run = run_compare(str(left_path), str(right_path), "--fail-on-bad-status")
+        bad_run = run_script(SCRIPT, str(left_path), str(right_path), "--fail-on-bad-status")
         assert bad_run.returncode == 2, bad_run.stdout + bad_run.stderr
 
-        write_run = run_compare(
+        write_run = run_script(
+            SCRIPT,
             str(left_path),
             str(right_path),
             "--write-json",

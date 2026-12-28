@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "right_bottom_owner_flag_inventory.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import right_bottom_owner_flag_inventory as inventory  # noqa: E402
 
@@ -68,16 +67,6 @@ def write_run(root: Path, name: str, log_text: str) -> Path:
     return run
 
 
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
-
-
 def test_inventory_classifies_current_blocker_and_forced_route(fixture: Path) -> None:
     write_run(fixture, "natural", NATURAL_BLOCKED_LOG)
     write_run(fixture, "forced", FORCED_ROUTE_LOG)
@@ -126,6 +115,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
     out_json = fixture / "out" / "inventory.json"
     out_md = fixture / "out" / "inventory.md"
     run = run_script(
+        SCRIPT,
         "--captures-root",
         str(fixture),
         "--write-json",
@@ -140,16 +130,11 @@ def test_cli_writes_outputs(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "right-bottom-owner-flag-inventory"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_inventory_classifies_current_blocker_and_forced_route(fixture / "classifies")
         test_inventory_classifies_fixture_action_rows_as_non_natural(fixture / "fixture-action")
         test_inventory_fails_when_natural_route_already_enters_action_rows(fixture / "natural-action")
         test_cli_writes_outputs(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,18 +12,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "promotion_override_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import promotion_override_guard  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def good_decision(stage: str) -> dict:
@@ -161,6 +150,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good" / "guard.json"
     out_md = fixture / "good" / "guard.md"
     good = run_script(
+        SCRIPT,
         "--right-bottom-decision",
         str(args.right_bottom_decision),
         "--castle-decision",
@@ -183,6 +173,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad" / "guard.json"
     bad_md = fixture / "bad" / "guard.md"
     bad = run_script(
+        SCRIPT,
         "--right-bottom-decision",
         str(bad_args.right_bottom_decision),
         "--castle-decision",
@@ -201,10 +192,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "promotion-override-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_guard_passes_when_overrides_are_inactive(fixture / "passes")
         test_guard_rejects_right_bottom_override(fixture / "right-bottom-override")
         test_guard_allows_nonpassing_deferred_right_bottom_decision(fixture / "right-bottom-defer")
@@ -213,8 +201,6 @@ def run_tests() -> None:
         test_guard_rejects_manual_proof_in_current_evidence(fixture / "manual-proof")
         test_guard_rejects_missing_json(fixture / "missing-json")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

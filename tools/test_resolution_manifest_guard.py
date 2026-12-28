@@ -7,7 +7,6 @@ import argparse
 import copy
 import json
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -16,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "resolution_manifest_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import run_script  # noqa: E402
 
 import resolution_manifest_guard  # noqa: E402
 
@@ -157,16 +157,6 @@ def rewrite_json(path: Path, update) -> None:
     payload = json.loads(path.read_text(encoding="utf-8"))
     update(payload)
     write_json(path, payload)
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def test_good_fixture(fixture: Path) -> None:
@@ -478,6 +468,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "guard.json"
     out_md = fixture / "guard.md"
     completed = run_script(
+        SCRIPT,
         "--root", str(fixture / "good"),
         "--expected-stable-stage", STABLE_STAGE,
         "--write-json", str(out_json),
@@ -493,6 +484,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad["default"] = "1920x1080"
     make_good_fixture(fixture / "bad", bad)
     completed = run_script(
+        SCRIPT,
         "--root", str(fixture / "bad"),
         "--expected-stable-stage", STABLE_STAGE,
         "--write-json", str(fixture / "bad.json"),

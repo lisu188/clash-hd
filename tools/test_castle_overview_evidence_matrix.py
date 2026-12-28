@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Callable
@@ -15,6 +13,7 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "castle_overview_evidence_matrix.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import castle_overview_evidence_matrix  # noqa: E402
 
@@ -51,16 +50,6 @@ CASTLEOV_MULTI_CLICK_GATE index=0 command=0x86 callback=0x0044fe70 gate=1
 CASTLEOV_MULTI_TARGET_DONE index=0 command=0x86 callback=0x0044fe70 gate=1 raw=0xf8
 CASTLEOV_MULTI_SURFDUMP_READY size=(800,600)
 """
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def fake_check(name: str, *, passed: bool = True) -> dict[str, Any]:
@@ -186,6 +175,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_md = fixture / "matrix.md"
     missing = fixture / "missing"
     run = run_script(
+        SCRIPT,
         "--patch-exe",
         str(missing / "candidate.exe"),
         "--overview-run",
@@ -261,18 +251,13 @@ def test_multihit_gate_reports_completion_proof(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "castle-overview-evidence-matrix-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_matrix_passes_with_all_checks(fixture / "pass")
         test_matrix_fails_when_each_required_check_fails(fixture / "failures")
         test_archived_patch_report_gate_accepts_matching_report(fixture / "archived-report")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
         test_focused_hitbox_gate_requires_displayed_wrapper_proof(fixture / "focused-wrapper")
         test_multihit_gate_reports_completion_proof(fixture / "multi-completion")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

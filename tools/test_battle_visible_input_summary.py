@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,18 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "battle_visible_input_summary.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import battle_visible_input_summary  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def ready_log() -> str:
@@ -108,6 +97,7 @@ def test_cli_writes_current_artifacts(fixture: Path) -> None:
     out_json = fixture / "summary.json"
     out_md = fixture / "summary.md"
     run = run_script(
+        SCRIPT,
         str(ready),
         str(invalid),
         "--write-json",
@@ -230,10 +220,7 @@ def test_markdown_discloses_path_verification_status(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "battle-visible-input-summary-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True, exist_ok=True)
-    try:
+    with fixture_directory() as fixture:
         test_ready_run_without_click_is_partial(fixture / "ready-case")
         test_click_consumed_requires_input_and_callback(fixture / "consumed-case")
         test_invalid_cdb_breakpoint_failures_fail_readiness(fixture / "invalid-case")
@@ -244,8 +231,6 @@ def run_tests() -> None:
         test_absent_path_fields_are_not_applicable(fixture / "absent-case")
         test_missing_input_json_is_not_applicable(fixture / "missing-json-case")
         test_markdown_discloses_path_verification_status(fixture / "markdown-case")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

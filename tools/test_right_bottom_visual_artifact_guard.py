@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from copy import deepcopy
 from pathlib import Path
@@ -14,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "right_bottom_visual_artifact_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import right_bottom_visual_artifact_guard  # noqa: E402
 
@@ -22,16 +21,6 @@ def write_json(path: Path, data: dict) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return path
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def good_payloads() -> dict[str, dict]:
@@ -217,6 +206,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
     out_json = fixture / "out" / "guard.json"
     out_md = fixture / "out" / "guard.md"
     run = run_script(
+        SCRIPT,
         "--compose-evidence-json",
         str(paths["compose"]),
         "--blocker-triage-json",
@@ -233,10 +223,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "right-bottom-visual-artifact-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_resolved_state_passes(fixture / "good")
         test_missing_triage_fails(fixture / "missing-triage")
         test_legacy_blocked_classification_is_still_accepted(fixture / "legacy-classification")
@@ -247,8 +234,6 @@ def run_tests() -> None:
         test_promotion_flip_fails_closed(fixture / "promotion-flip")
         test_controlled_recovery_regression_fails(fixture / "controlled-regression")
         test_cli_writes_outputs(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

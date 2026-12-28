@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -14,19 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "right_bottom_grid_hit_probe_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import right_bottom_grid_hit_probe_guard  # noqa: E402
 import test_right_bottom_grid_hit_summary  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def good_probe_text() -> str:
@@ -184,6 +173,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good-output" / "guard.json"
     out_md = fixture / "good-output" / "guard.md"
     good_run = run_script(
+        SCRIPT,
         "--probe-script",
         str(good_args.probe_script),
         "--summary-parser",
@@ -207,6 +197,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-output" / "guard.json"
     bad_md = fixture / "bad-output" / "guard.md"
     bad_run = run_script(
+        SCRIPT,
         "--probe-script",
         str(bad_args.probe_script),
         "--summary-parser",
@@ -225,18 +216,13 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "right-bottom-grid-hit-probe-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_fixture(fixture / "good")
         test_missing_breakpoint_fails(fixture / "missing-breakpoint")
         test_missing_probe_marker_fails(fixture / "missing-probe-marker")
         test_missing_parser_marker_fails(fixture / "missing-parser-marker")
         test_focused_log_regressions_fail(fixture / "focused-log-regressions")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

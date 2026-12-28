@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,18 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "castle_save_owner_flag_scan.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import castle_save_owner_flag_scan as scan  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def make_record(
@@ -109,6 +98,7 @@ def test_cli_writes_outputs_and_require_action_eligible_fails_closed(fixture: Pa
     out_md = fixture / "scan.md"
 
     run = run_script(
+        SCRIPT,
         "--saves-root",
         str(saves),
         "--known-offset",
@@ -126,6 +116,7 @@ def test_cli_writes_outputs_and_require_action_eligible_fails_closed(fixture: Pa
     assert "- Action-eligible records (`flags_1a0 & 0x02`): `0`" in markdown
 
     required = run_script(
+        SCRIPT,
         "--saves-root",
         str(saves),
         "--known-offset",
@@ -146,6 +137,7 @@ def test_missing_saves_root_fails_closed(fixture: Path) -> None:
     assert any("missing saves root" in failure for failure in report["failures"]), report
 
     run = run_script(
+        SCRIPT,
         "--saves-root",
         str(fixture / "missing"),
         "--write-json",
@@ -158,16 +150,11 @@ def test_missing_saves_root_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "castle-save-owner-flag-scan-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True, exist_ok=True)
-    try:
+    with fixture_directory() as fixture:
         test_scan_reports_no_eligible_block_without_failing(fixture / "none")
         test_scan_detects_action_eligible_owner_flag(fixture / "eligible")
         test_cli_writes_outputs_and_require_action_eligible_fails_closed(fixture / "cli")
         test_missing_saves_root_fails_closed(fixture / "missing")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "load_slot_transition_readiness_matrix.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import load_slot_transition_readiness_matrix as matrix  # noqa: E402
 
@@ -21,16 +20,6 @@ def write_json(path: Path, data: dict) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     return path
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def good_payloads() -> dict[str, dict]:
@@ -234,6 +223,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
     out_json = fixture / "out" / "readiness.json"
     out_md = fixture / "out" / "readiness.md"
     run = run_script(
+        SCRIPT,
         "--entry-gap-json",
         str(paths["entry_gap"]),
         "--probe-guard-json",
@@ -258,10 +248,7 @@ def test_cli_writes_outputs(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "load-slot-transition-readiness-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_readiness_shape_passes(fixture / "good")
         test_visible_command_fails(fixture / "visible-command")
         test_summary_command_without_entry_requirement_fails(fixture / "loose-summary")
@@ -269,8 +256,6 @@ def run_tests() -> None:
         test_preview_target_drift_fails(fixture / "preview-drift")
         test_promoting_readiness_fails(fixture / "promoting")
         test_cli_writes_outputs(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
-import subprocess
 import sys
 from copy import deepcopy
 from pathlib import Path
@@ -15,21 +13,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "no_popup_map_evidence_matrix.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import no_popup_map_evidence_matrix  # noqa: E402
 
 
 SHA = "fixture-sha"
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def good_normal_summary() -> dict:
@@ -173,6 +162,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "good-output" / "matrix.json"
     out_md = fixture / "good-output" / "matrix.md"
     good_run = run_script(
+        SCRIPT,
         "--captures-root",
         str(captures),
         "--normal-run",
@@ -195,6 +185,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     bad_json = fixture / "bad-output" / "matrix.json"
     bad_md = fixture / "bad-output" / "matrix.md"
     bad_run = run_script(
+        SCRIPT,
         "--captures-root",
         str(captures),
         "--normal-run",
@@ -213,17 +204,12 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "no-popup-map-evidence-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_matrix_passes_with_explicit_runs(fixture / "explicit")
         test_matrix_scans_latest_passing_runs(fixture / "scan")
         test_matrix_rejects_normal_regressions(fixture / "normal-regressions")
         test_matrix_rejects_forced_visible_regressions(fixture / "forced-regressions")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

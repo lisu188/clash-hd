@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,18 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "right_bottom_owner_flag_static_guard.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import right_bottom_owner_flag_static_guard as guard  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_fixture_exe(path: Path, *, drift_name: str | None = None) -> bytes:
@@ -88,6 +77,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "guard.json"
     out_md = fixture / "guard.md"
     run = run_script(
+        SCRIPT,
         "--exe",
         str(exe),
         "--write-json",
@@ -102,6 +92,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     assert "- Overall: FAIL" in out_md.read_text(encoding="utf-8")
 
     missing = run_script(
+        SCRIPT,
         "--exe",
         str(fixture / "missing.exe"),
         "--write-json",
@@ -114,16 +105,11 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "right-bottom-owner-flag-static-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True, exist_ok=True)
-    try:
+    with fixture_directory() as fixture:
         test_static_guard_accepts_expected_patterns(fixture / "pass")
         test_static_guard_rejects_byte_drift(fixture / "drift")
         test_static_guard_rejects_sha_drift(fixture / "sha")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

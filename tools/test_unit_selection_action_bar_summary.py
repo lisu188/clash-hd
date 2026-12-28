@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,18 +11,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "unit_selection_action_bar_summary.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import unit_selection_action_bar_summary  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_log(path: Path, text: str) -> Path:
@@ -118,6 +107,7 @@ def test_cli_required_flags_pass_and_write_outputs(fixture: Path) -> None:
     out_json = fixture / "summary.json"
     out_md = fixture / "summary.md"
     run = run_script(
+        SCRIPT,
         str(log),
         "--write-json",
         str(out_json),
@@ -152,22 +142,17 @@ def test_cli_required_flags_fail_closed(fixture: Path) -> None:
     ]
     for name, text, flag in cases:
         log = write_log(fixture / f"{name}.log", text)
-        run = run_script(str(log), flag)
+        run = run_script(SCRIPT, str(log), flag)
         assert run.returncode == 2, f"{name}: {run.stdout}{run.stderr}"
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "unit-selection-action-bar-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_good_log_summary(fixture / "parse")
         test_write_to_selected_unit_counts_as_selection_success(fixture / "write-selection")
         test_archived_loop_update_is_route_proof_not_pre_redraw_visual_proof(fixture / "archived")
         test_cli_required_flags_pass_and_write_outputs(fixture / "cli-pass")
         test_cli_required_flags_fail_closed(fixture / "cli-fail")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

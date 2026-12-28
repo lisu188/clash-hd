@@ -4,8 +4,6 @@
 from __future__ import annotations
 
 import json
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,21 +11,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "hd_continuity_status.py"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import hd_continuity_status as continuity  # noqa: E402
 
 
 SHA = "a" * 64
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def proof(**updates: object) -> dict[str, object]:
@@ -175,6 +164,7 @@ def test_cli_writes_outputs_and_require_pass_fails_closed(fixture: Path) -> None
     out_json = fixture / "out" / "continuity.json"
     out_md = fixture / "out" / "continuity.md"
     result = run_script(
+        SCRIPT,
         "--proof-json",
         str(missing),
         "--write-json",
@@ -189,10 +179,7 @@ def test_cli_writes_outputs_and_require_pass_fails_closed(fixture: Path) -> None
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "hd-continuity-status-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_missing_proof_manifest_fails_closed()
         test_valid_manifest_passes_all_checks(fixture / "valid")
         test_mixed_candidate_sha_fails_all_lanes(fixture / "mixed-candidate")
@@ -201,8 +188,6 @@ def run_tests() -> None:
         test_stage_sha_and_approval_fail(fixture / "bad-common")
         test_route_markers_and_observations_are_required(fixture / "bad-route-proof")
         test_cli_writes_outputs_and_require_pass_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:

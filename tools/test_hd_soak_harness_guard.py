@@ -13,18 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "hd_soak_harness_guard.py"
 HARNESS = ROOT / "scripts" / "smoke" / "run_hd_soak.ps1"
 sys.path.insert(0, str(ROOT / "tools"))
+from test_cli_fixture import fixture_directory, run_script  # noqa: E402
 
 import hd_soak_harness_guard  # noqa: E402
-
-
-def run_script(*args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        [sys.executable, str(SCRIPT), *args],
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        check=False,
-    )
 
 
 def write_fixture(fixture: Path, text: str) -> Path:
@@ -353,6 +344,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
     out_json = fixture / "out.json"
     out_md = fixture / "out.md"
     result = run_script(
+        SCRIPT,
         "--script",
         str(script),
         "--write-json",
@@ -367,10 +359,7 @@ def test_cli_writes_outputs_and_fails_closed(fixture: Path) -> None:
 
 
 def run_tests() -> None:
-    fixture = ROOT / ".codex-loop" / "tmp-tests" / "hd-soak-harness-guard-fixture"
-    shutil.rmtree(fixture, ignore_errors=True)
-    fixture.mkdir(parents=True)
-    try:
+    with fixture_directory() as fixture:
         test_current_harness_passes()
         test_nonexecuting_syntax_hash_and_preflight_boundary(fixture / "nonexecuting-preflight")
         test_guard_rejects_stage_drift(fixture / "stage")
@@ -392,8 +381,6 @@ def run_tests() -> None:
         test_guard_rejects_missing_metric(fixture / "metric")
         test_guard_rejects_missing_render_range_and_inventory_metrics(fixture / "range-inventory")
         test_cli_writes_outputs_and_fails_closed(fixture / "cli")
-    finally:
-        shutil.rmtree(fixture, ignore_errors=True)
 
 
 def main() -> int:
