@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+import re
 import struct
 import sys
 import tkinter as tk
@@ -67,6 +68,39 @@ def _picture(master, source, width, height):
         rows.append(line)
     header = f"P6\n{width} {height}\n255\n".encode("ascii")
     return tk.PhotoImage(master=master, format="PPM", data=header + b"".join(rows))
+
+
+def fit_screen(root, saved):
+    """Keep the footer reachable after a DPI change or monitor removal."""
+    native = float(root.tk.call("tk", "scaling")) * .75
+    # Leave space for the title bar and desktop panel in screen pixels.
+    width = root.winfo_screenwidth() - round(24 * native)
+    height = root.winfo_screenheight() - round(84 * native)
+    scale = min(native, max(.8, min(width / 730, height / 590)))
+    if scale < native:
+        root.tk.call("tk", "scaling", scale / .75)
+    w, h = round(730 * scale), round(590 * scale)
+    minimum = round(710 * scale)
+    root.minsize(minimum, h)
+    match = re.fullmatch(r"(\d{1,5})x(\d{1,5})\+(\d{1,5})\+(\d{1,5})", saved) if isinstance(saved, str) else None
+    if match:
+        sw, sh, x, y = map(int, match.groups())
+        if minimum <= sw <= width - x and h <= sh <= height - y:
+            root.geometry(saved)
+            return scale
+    x = max(0, (root.winfo_screenwidth() - w) // 2)
+    y = max(0, (height - h) // 2)
+    root.geometry(f"{w}x{h}+{x}+{y}")
+    return scale
+
+
+def center_dialog(top):
+    """Align the skirmish and confirmation windows with the launcher."""
+    top.update_idletasks()
+    root = top.master
+    x = root.winfo_x() + (root.winfo_width() - top.winfo_reqwidth()) // 2
+    y = root.winfo_y() + (root.winfo_height() - top.winfo_reqheight()) // 2
+    top.geometry(f"+{max(0, x)}+{max(0, y)}")
 
 
 def theme(root, px):

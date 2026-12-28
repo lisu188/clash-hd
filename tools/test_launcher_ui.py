@@ -662,6 +662,14 @@ class LauncherWidgetTests(unittest.TestCase):
             error.assert_not_called()
             self.app.choose_game_button.invoke()
             error.assert_called_once()
+            self.assertIn('clash95.exe and the DATA folder', error.call_args.args[1])
+            (self.directory / core.BASE_EXE_NAME).write_bytes(b'wrong game')
+            with patch.object(gui.filedialog, 'askdirectory', return_value=str(self.directory)):
+                self.app.choose_game_button.invoke()
+            self.assertEqual(error.call_count, 2)
+            self.assertIn('GOG version', error.call_args.args[1])
+            self.assertNotIn('SHA-256', error.call_args.args[1])
+            self.assertIn('SHA-256', self.app.log_text.get('1.0', 'end'))
             launch.assert_not_called()
         self.assertEqual(settings.settings_path().read_bytes(), before)
         self.assertIn('disabled', self.app.play_button.state())
@@ -908,6 +916,34 @@ class LauncherWidgetTests(unittest.TestCase):
                         row[[text for _, text in buttons].index(label)].invoke()
                 self.root.after(100, press)
                 self.assertEqual(gui.ask_choice(self.root, 'Clash is already running', 'Clash is running. ' * 12, buttons), expected)
+
+    def test_short_desktops_keep_the_whole_menu_after_a_monitor_change(self):
+        for width, height, dpi in ((800, 600, 96), (1280, 720, 120), (1920, 1080, 192)):
+            with self.subTest(screen=(width, height), dpi=dpi):
+                saved = dict(self.app.settings, window_geometry='1460x1180+2300+400')
+                settings.save_settings(saved)
+                with patch.object(tk.Tk, 'winfo_screenwidth', return_value=width), \
+                     patch.object(tk.Tk, 'winfo_screenheight', return_value=height):
+                    self.create_app(dpi)
+                self.assertLessEqual(self.root.winfo_width() + self.root.winfo_x(), width)
+                self.assertLessEqual(self.root.winfo_height() + self.root.winfo_y(), height)
+                self.assertLessEqual(self.root.winfo_height(), height - round(80 * dpi / 96))
+                self.assert_visible_bounds(self.app.shell)
+                dialog = gui.SkirmishDialog(self.app)
+                dialog.window.deiconify()
+                self.root.update()
+                self.assert_visible_bounds(dialog.window)
+                for pos, size in (('winfo_x', 'winfo_width'), ('winfo_y', 'winfo_height')):
+                    mid = getattr(self.root, pos)() + getattr(self.root, size)() / 2
+                    actual = getattr(dialog.window, pos)() + getattr(dialog.window, size)() / 2
+                    self.assertAlmostEqual(mid, actual, delta=2)
+                dialog.window.destroy()
+                self.app.settings_button.invoke()
+                self.app.resolution_var.set('custom')
+                for tab in self.app.tabs.values():
+                    self.app.notebook.select(tab)
+                    self.root.update()
+                    self.assert_visible_bounds(self.app.shell)
 
     def test_minimum_size_and_high_dpi_keep_controls_inside_tabs(self):
         for dpi in (96, 144, 192):

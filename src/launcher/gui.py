@@ -123,6 +123,7 @@ class SkirmishDialog:
         self.list.bind("<Double-1>", lambda event: self._choose(True) if self.list.identify_row(event.y) else None)
         # A returning player usually wants the latest game.
         self.mode.set("resume" if any(not game.problem for game in games) else "new")
+        art.center_dialog(top)
 
     def _add(self, game, position):
         date = strftime("%Y-%m-%d %H:%M", localtime(game.saved)) if game.saved else ""
@@ -231,8 +232,7 @@ def ask_choice(root, title: str, text: str, buttons) -> str:
         if key == buttons[0][0]:
             button.focus_set()
     top.bind("<Escape>", lambda _event: top.destroy())
-    top.update_idletasks()
-    top.geometry(f"+{root.winfo_rootx() + gap * 6}+{root.winfo_rooty() + gap * 6}")
+    art.center_dialog(top)
     top.attributes("-topmost", True)
     top.deiconify()
     top.grab_set()
@@ -273,7 +273,7 @@ class LauncherApp:
         self._busy = False
         self._close_requested = False
         self._plan_valid = False
-        self.ui_scale = float(root.tk.call("tk", "scaling")) / (96 / 72)
+        self.ui_scale = art.fit_screen(root, self.settings.get("window_geometry"))
         root.title(TITLE)
         if sys.platform == "win32" and getattr(sys, "frozen", False):
             try:
@@ -281,14 +281,6 @@ class LauncherApp:
             except tk.TclError:
                 pass  # The title and controls still work if Tk cannot load the shell icon.
         self.style = art.theme(root, self._px)
-        root.geometry(f"{self._px(730)}x{self._px(590)}")
-        root.minsize(self._px(710), self._px(590))
-        if self.settings.get("window_geometry"):
-            try:
-                root.geometry(self.settings["window_geometry"])
-            except tk.TclError:
-                pass
-
         keys = tuple(option.key for option in self.options)
         allow_custom = self.manifest["custom_allowed"] and (self.automatic or initial_profile in ("classic", "framed"))
         custom = size not in keys
@@ -573,7 +565,16 @@ class LauncherApp:
             self.log("Updated local folder settings.")
             return True
         except (core.LauncherError, presets.ManifestError, OSError) as exc:
-            messagebox.showerror("Clash HD Launcher", str(exc))
+            message = str(exc)
+            if isinstance(exc.__cause__, core.gog.InstallationError):
+                self.log(message)
+                if not (Path(game) / core.BASE_EXE_NAME).is_file():
+                    message = ("Choose the folder where you installed Clash from GOG.\n"
+                               "It should contain clash95.exe and the DATA folder.")
+                elif "SHA-256" in message:
+                    message = ("This copy of clash95.exe does not match the supported GOG version.\n"
+                               "Choose the original folder or repair the game in GOG Galaxy.")
+            messagebox.showerror("Clash HD Launcher", message)
             return False
 
     def _set_action_state(self) -> None:
