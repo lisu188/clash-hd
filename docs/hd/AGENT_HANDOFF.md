@@ -2,9 +2,23 @@
 
 This file intentionally contains only source-level project state.
 
+## Centered encounters on 2026-12-28
+
+The [encounter report](../../reports/framed-encounter-20261228.json) covers
+eight local builds and three muted virtual runs. The Lead and Auto prompt
+uses the current display dimensions and shades the map behind its original
+outline. Check that the retained map still belongs to this encounter before
+restoring it. Release it before combat or the next map draw.
+
+Auto returned to the computer's turn at 802×602 and 1366×768. Lead opened
+a 16-column battlefield at 1366×768. That tactical screen still draws at
+the top left and leaves part of the previous map in its sidebar. Track
+that separately from the verified prompt. Run
+`python -B tools/test_framed_backdrop.py` with Unicorn installed.
+
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_v6` for the
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_v7` for the
 seven presets in `src/display_plan.py` and the same builder for custom
 sizes. Keep the 800×600 Classic, 1280×720 battle and 1920×1080 Complete HD
 paths separate. Explicit earlier profiles and the RC1 download retain

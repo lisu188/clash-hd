@@ -24,10 +24,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "src/patcher/framed_custom.py"
 NATIVE = "src/patcher/native_present_bounds.py"
 NATIVE_SHA256 = "dd9e2802c5a705512f741c6f3afe9ddcf217fed4f1c2ed228ffbf680a142061d"
-SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-validation"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_v10"
+SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-validation"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_v11"
 PRESETS = CASTLE_PRESETS
-PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_v6"
+PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_v7"
 GROUP = "framed-relative-mouse-and-centered-load"
 MOUSE, PADDING = 0x460A61, 0x4E9810
 RESTORE, CURSOR = 0x4024E0, 0x460BB0
@@ -711,16 +711,17 @@ def _build(original, resolution, *, preset):
         edits += [dict(e, stage=layer["stage"], group="owned-castle-and-army") for e in layer["edits"]]
     edits += capability["edits"] + relocation_edits + clipping
     edits += [dict(e, stage=bounds["stage"], group="bounded-map-and-centered-camera") for e in bounds["edits"]]
+    encounter = framed_backdrop.menus.ENCOUNTER_SITES
     for edit in changes:
         group = "centered-castle-controls" if edit.va in room_sites else GROUP
         if edit.va in menu_sites:
-            group = "centered-system-menu"
+            group = "centered-encounter" if edit.va in encounter else "centered-system-menu"
         if edit.purpose.startswith("army AP "):
             group = "selected-army-footer"
         edits.append(dict(edit.metadata(), stage=stage, group="castle-return" if edit is handoff else group))
     edits += [dict(e.metadata(), stage=stage, group=castle_tables.REVISION) for e in lifted]
     for index, edit in enumerate(shade_edits):
-        group = "framed-castle-backdrop"
+        group = "centered-encounter" if edit.va in encounter else "framed-castle-backdrop"
         if command_start <= index < last_control:
             edge = edge_start <= index < first_control or index >= edge_control
             group = "centered-map-edges" if edge else "framed-map-commands"

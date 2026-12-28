@@ -39,7 +39,7 @@ def geometry(layout, state, storage):
         physical=state + 4, physical_pixels=state + 64, phase=state,
         source=storage + 0x200, target=storage + 0x600, table=storage + 0xA00,
         active=storage + 0xB00, ready=storage + 0xB04, header=storage + 0xB08, buffer=storage + 0xB0C,
-        build_menu=storage + 0xB10, paint=storage + 0xC00, dim=storage + 0xD00,
+        build_menu=storage + 0xB10, encounter=storage + 0xB14, paint=storage + 0xC00, dim=storage + 0xD00,
         snapshot=storage + 4096, shaded=storage + 4096 + w*h, end=storage + 4096 + 2*w*h)
 
 
@@ -194,7 +194,8 @@ def emit(g, code_va, entries):
     _trim(a, g)
     code = a.finish()
     pe._require(len(code) <= CODE_RESERVE and not a.relocations, "unbounded castle backdrop")
-    return code, {name: a.address(name) for name in ("enter", "margin", "fade", "leave", "show_menu", "resume_map")}, clear
+    return code, {name: a.address(name) for name in ("enter", "margin", "fade", "leave", "show_menu", "resume_map",
+                                                    "show_encounter", "close_encounter")}, clear
 
 
 def install(parent, layout, owner, army, expected, *, bounded, original):
@@ -224,7 +225,8 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     code, labels, clear = emit(g, start, entries)
     panel = owner["base_candidate"]["entry_vas"]["compose_panel"]
     painter = commands.painter_site(parent, panel)
-    pe._require(g.buffer + 4 <= g.build_menu and g.build_menu + 4 <= g.paint, "invalid build menu slot")
+    pe._require(g.buffer + 4 <= g.build_menu and g.build_menu + 4 <= g.encounter
+                and g.encounter + 4 <= g.paint, "invalid menu slots")
     selected = commands.portrait_entry(parent, army)
     adapters, calls, controls = commands.emit(start + len(code), layout, g.build_menu, painter, selected)
     code += adapters
@@ -244,12 +246,13 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
             ("fade", bg.FADE_HEAD, bg.FADE, 0xE9),
             ("show_menu", bg.COMPARE, bg.MENU, 0xE8),
             ("resume_map", maps._branch(0xE8, menus.RESOURCE_CALL, menus.RESTORE_RESOURCE),
-             menus.RESOURCE_CALL, 0xE8)):
+             menus.RESOURCE_CALL, 0xE8),
+            *((name, maps._branch(0xE8, va, target), va, 0xE8) for name, va, target in menus.ENCOUNTER_CALLS)):
         if old is None:
             old = maps._branch(op, va, entries["try_" + name])
         target = labels[name]
         new = maps._branch(op, va, target) + b"\x90" * (len(old) - 5)
-        why = "castle backdrop " + name
+        why = "map backdrop " + name
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
                                   why, (pe.CodeRelocation(1, "rel32", target, why),)))
     for va, old, target, why in (*calls, *projections):
@@ -301,7 +304,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
                 and maps.entry._read(image, start, len(code)) == code
                 and pe._old_relocations(image, after) == (table, fields), "unexpected backdrop PE changes")
     return image, edits, dict(code_va=start, storage_va=storage, storage_bytes=size,
-                              menu_backdrop="shaded-map", menu_frame=False,
+                              menu_backdrop="shaded-map", menu_frame=False, encounter_backdrop="shaded-map",
                               hook_count=len(hooks), entries=labels,
                               command_hooks=len(calls), command_controls=len(controls),
                               edge_hooks=len(projections), edge_controls=len(limits), fade_pixels=edges.FADE,

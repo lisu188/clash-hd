@@ -1,4 +1,4 @@
-"""Exercise framed castles and unframed parchment dialogs on synthetic displays."""
+"""Exercise framed castles, parchment dialogs and encounters on synthetic displays."""
 from pathlib import Path
 import struct
 import sys
@@ -71,7 +71,9 @@ class Geometry(unittest.TestCase):
             code, edits = mod.menus.emit_controls(0x61A000, FramedViewport(w, h))
             self.assertLessEqual(len(code), 0x200)
             rows = {va: (old, new) for va, old, new, _ in edits}
-            self.assertEqual(len(rows), 49)
+            self.assertEqual(len(rows), 51)
+            for va, old, size in ((0x41C969, 640, w), (0x41C993, 480, h)):
+                self.assertEqual(rows[va], (struct.pack("<BI", 0xB8, old), struct.pack("<BI", 0xB8, size)))
             self.assertEqual(len(rows), len(edits))
             for va in (0x512348, 0x51234C, 0x512354, 0x512358):
                 before, after = (int.from_bytes(b, "little") for b in rows[va])
@@ -90,14 +92,15 @@ class Geometry(unittest.TestCase):
                     self.assertEqual(after, (before[0]+x, before[0]+x+150, before[2]+dy))
 
     def test_system_menu_matches_the_1080p_coordinates(self):
-        from src.patcher import complete_center_options as options
+        from src.patcher import complete_center_options as options, complete_center_lead as lead
 
         def offset(va, call, base):
             return va + 5 + struct.unpack("<i", call[1:])[0] - base
 
         _, edits = mod.menus.emit_controls(mod.menus.top.CODE, FramedViewport(1920, 1080))
         rows = {va: (old, new) for va, old, new, _ in edits}
-        for va, old, new, _ in options.coordinate_edits()[:-2] + mod.menus.slots.coordinate_edits():
+        for va, old, new, _ in (*options.coordinate_edits()[:-2], *mod.menus.slots.coordinate_edits(),
+                                *lead.coordinate_edits()):
             if va in (0x444807, 0x444826):
                 # The custom startup list has the same two entry points at a
                 # different address. Compare targets relative to that list.
@@ -315,6 +318,7 @@ class Menus(unittest.TestCase):
                 vm.reg_write(getattr(x86, "UC_X86_REG_" + key), value)
             vm.mem_write(Execution.SP, fixtures.dword(Execution.STOP))
             vm.mem_write(Execution.SP + 12, fixtures.dword(callback + delta if callback else 0))
+            vm.mem_write(Execution.SP + 4 + 0xE4, fixtures.dword(owner + delta))
             vm.emu_start(labels[label] + delta, Execution.STOP, timeout=15_000_000)
             self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), Execution.STOP)
             regs["ESP"] += 4
@@ -368,6 +372,28 @@ class Menus(unittest.TestCase):
             call("resume_map", action)
             self.assertEqual(calls, [menus.RESTORE_RESOURCE, menus.pages.HIDE,
                                      mod.maps.controls.REPAINT, menus.pages.SHOW])
+        # The prompt borrows the shaded display until its native mouse-show
+        # call. The saved renderer on the stack is the only owner at entry.
+        put(menus.pages.VISIBLE, 0)
+        put(bg.RENDERER, 0x4617A0 + delta)
+        call("show_encounter", 0, 0x4617A0)
+        self.assertEqual(calls, [menus.pages.HIDE])
+        for field in (g.phase, g.active, 0x532048):
+            put(field, 1)
+            call("show_encounter", 0)
+            self.assertEqual(calls, [menus.pages.HIDE])
+            put(field, 0)
+        for restored in (False, True):
+            call("show_encounter", 0)
+            self.assertEqual(calls, [menus.pages.HIDE, menus.pages.HIDE, bg.PUBLISH])
+            self.assertTrue(published == [shaded])
+            put(bg.RENDERER, (bg.MAP_OWNER if restored else 0x4617A0) + delta)
+            call("close_encounter", 0)
+            self.assertEqual(calls, ([bg.PUBLISH] if restored else []) + [menus.pages.SHOW])
+            self.assertTrue(published == ([original] if restored else []))
+            self.assertEqual(vm.mem_read(g.encounter + delta, 4), bytes(4))
+            call("close_encounter", 0)
+            self.assertEqual(calls, [menus.pages.SHOW])
         put(menus.PENDING_SLOT, 9)
         call("resume_map", load)
         self.assertEqual(calls, [menus.RESTORE_RESOURCE])

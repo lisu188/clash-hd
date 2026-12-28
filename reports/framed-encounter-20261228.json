@@ -1,0 +1,102 @@
+{
+  "schema": "clash.framed-encounter.v1",
+  "scope": "Experimental automatic castle presets and custom sizes. No change to Classic 800x600, the 1280x720 battle, Complete HD 1920x1080 or RC1.",
+  "built_from": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-validation",
+  "component_hashes_sha256": "d34c2f3cb5d4263096ecd2fca81ca01e410631f29bce1e4ba0ca70e84a2df9a2",
+  "offline": {
+    "method": "Replay all recorded edits from the verified original, reverse them to the input and check each hook against the result. Verify the untouched castle tables. Confirm the two display dimensions at the encounter sites.",
+    "encounter_sites": [
+      "0x41c94d",
+      "0x41c969",
+      "0x41c993",
+      "0x41cfe5"
+    ],
+    "hooks_per_image": 112,
+    "images": {
+      "802x602": {
+        "sha256": "1e974d22efe480b4cd6342b5d549a14bbd848919591ff42cf495878ef7b2fe27",
+        "edits": 567
+      },
+      "1024x768": {
+        "sha256": "0fac9675a86086511d94d614fff45595bbb8a090b3c85ad39656cbfa5a586f16",
+        "edits": 566
+      },
+      "1280x960": {
+        "sha256": "ba859a6ecf8398efb371aef023dbe4ab73c3e252a032a25105ca42bc1afcff08",
+        "edits": 566
+      },
+      "1366x768": {
+        "sha256": "ae373a8a61541f829f5c0a59fabd747c5bb779bca425a40df9bc7976f8349535",
+        "edits": 567
+      },
+      "1918x1078": {
+        "sha256": "9acffa7b63534fae5d871c2e621a2f3087975849d488f9dadf08a38b66d7e9e3",
+        "edits": 567
+      },
+      "2560x1440": {
+        "sha256": "cca8036307c34a24d049ed0046ce17b59e9cc490e45cdde3e2501672fadee58b",
+        "edits": 565
+      },
+      "3440x1440": {
+        "sha256": "fab9a93003b6185e3080cfb0165130cab1dc9c42ab9efff16192622928167de7",
+        "edits": 566
+      },
+      "3840x2160": {
+        "sha256": "70634d4208c7fe64c3a08acae6802a071932783195d7a7a7ceea3fc3b6992974",
+        "edits": 566
+      }
+    }
+  },
+  "method": {
+    "route": "Load Gold Divide 100x100 in slot 9 and end the turn. Wait for Wildlands to attack. Move the pointer to the chosen control and use a virtual left click.",
+    "capture": "Private Windows desktop with x86 CDB, non-presenting DirectDraw surface, relative DirectInput substitute and no audio. The live saves and isolated saves stayed unchanged.",
+    "comparison": "At both directly tested sizes the 229x42 title matched the reference in all 9,618 pixels before and after pointer movement. The prompt kept the native outline. On return the AI controls show the active faction banner.",
+    "proxy_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+    "virtual_input_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+    "maps": "The ordinary map before the turn matched all four structural edges and all six player controls at 802x602 and 1366x768. The terrain label occupies part of the footer. The System menu covers part of the top rail. The prompt dims the complete exterior. Both Auto returns matched all four edges and the empty footer with the AI banner in place."
+  },
+  "runs": {
+    "802x602_auto": {
+      "result_sha256": "0b8e4cf578076285566f57fef368d577f1ccd1256d86f8fce4b13e5b62ad16b8",
+      "frames": 9,
+      "stable_pairs": 8,
+      "pointer_xy": [
+        437,
+        222
+      ],
+      "backing_after": 0,
+      "board_active": false,
+      "tear_flags": 0,
+      "owner_after_choice": "0x40ad40"
+    },
+    "1366x768_auto": {
+      "result_sha256": "c8b7c7b723e4ad56c95e6878c2ce0dd5c352660be9acdce0df1c8c04c0dc2574",
+      "frames": 9,
+      "stable_pairs": 9,
+      "pointer_xy": [
+        719,
+        305
+      ],
+      "backing_after": 0,
+      "board_active": false,
+      "tear_flags": 0,
+      "owner_after_choice": "0x40ad40"
+    },
+    "1366x768_lead": {
+      "result_sha256": "d7e324ad322db684dfc35c936c2c74e0fa9198d306927d0b8d20aee74d219e22",
+      "frames": 8,
+      "stable_pairs": 7,
+      "pointer_xy": [
+        639,
+        305
+      ],
+      "backing_after": 0,
+      "board_active": true,
+      "tear_flags": 0,
+      "owner_after_choice": "0x42e8b0"
+    }
+  },
+  "limits": "Lead reached a 16x7 board at 1366x768. The tactical screen itself still opens in the upper left and has incomplete sidebar composition. No claim for further combat, physical input, presenting wrappers or promotion."
+}
