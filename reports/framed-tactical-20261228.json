@@ -1,0 +1,135 @@
+{
+  "schema": "clash.framed-tactical.v1",
+  "built_from": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "scope": "Experimental automatic castle presets, including 1280x720, and custom resolutions. Explicit older profiles remain selectable.",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-validation",
+  "predecessor": {
+    "sha256": "ae373a8a61541f829f5c0a59fabd747c5bb779bca425a40df9bc7976f8349535",
+    "screen": "Lead, 1366x768, 16 columns",
+    "finding": "The partial field and command panel rendered over the old map at the top left."
+  },
+  "offline": {
+    "method": "Compose in memory from the local original. Validate the source hashes, replay the patch records, reverse all edits and verify every active hook. Compare the original castle unit and hint tables.",
+    "images": {
+      "802x602": {
+        "sha256": "ef953d160f931b51c7cf1f6c0d98c6e2cb49819a51b7450bffae2bb4aed78e1a",
+        "edits": 697,
+        "probe_sha256": "84e29575732563257218187f1a8ad437bb59ab4559b07cc11dbc2c5b6c8eea58"
+      },
+      "1024x768": {
+        "sha256": "fea3ba9eb8b9e342c550016e4f8eac3a7ee99da341f76d9763e879a4965aece4",
+        "edits": 696,
+        "probe_sha256": "47c9989da193bd16eedbb26a863d665c7e451ceeace176149f555facbcadd8e3"
+      },
+      "1280x720": {
+        "sha256": "a19bfc796e21a3d70a247ba8b9c0ccfc9519bf30bf09f86c6bdc8d1ebc90de57",
+        "edits": 696,
+        "probe_sha256": "3dfa1903327713d8837947449097684febdbae3409cd833fb19105c577459ffd"
+      },
+      "1280x960": {
+        "sha256": "5bbc285aade154fd8ae24917a59af25254862000a7292e7fab2dfd066d54c69b",
+        "edits": 696,
+        "probe_sha256": "4fdee77f1348921d7bff4ade62530d2d38ca7fe2ce96b57d9e6733eabdc4a92b"
+      },
+      "1366x768": {
+        "sha256": "8ca4d3217c4abfcaab5db23976233679ee21e765dae8a0c1da3ef9825983f962",
+        "edits": 697,
+        "probe_sha256": "6f2395004221ecc2e74246f4914c47c67ae1e4428e0567a776085c94f386b106"
+      },
+      "1918x1078": {
+        "sha256": "ba3fba782e3bec597ba3cd6ac0a21d9ab226687c77a77ff258855ca8ff0ef653",
+        "edits": 697,
+        "probe_sha256": "84883c9e3f60ebf2794d4e35b47ff3cde8835098fd0836db3ff300e8664f9755"
+      },
+      "2560x1440": {
+        "sha256": "219956c78bb749cc19b18eda89c5c842392e5538de0ff5ded90493a0a09ad16d",
+        "edits": 695,
+        "probe_sha256": "7ff2450e22d72e65c82f4587e489ae2413cb949aecbf31fca4d6b3bad79bb263"
+      },
+      "3440x1440": {
+        "sha256": "70ee642e6259d16b59408f0ff3c37e677ad6350582bebd741d3db7817b63f16c",
+        "edits": 696,
+        "probe_sha256": "1650a7057ed8b38560192d9ec6930d23bece2f90087cf070d81d52489402adfc"
+      },
+      "3840x2160": {
+        "sha256": "2163e75257cad34473b8c26093d40fdaf38d3c9fce8d192ab3788b114959c2c0",
+        "edits": 696,
+        "probe_sha256": "8c1b4225e39035955614d3f225b09936ce95a307aa5104fed071de0b5993bba5"
+      }
+    },
+    "tactical_hooks": 70,
+    "tactical_controls": 60,
+    "active_hooks": 182,
+    "check_groups": [
+      {
+        "resolutions": [
+          "802x602",
+          "1280x960",
+          "1366x768",
+          "1918x1078"
+        ],
+        "selection": "Before adding 1280x720 to the automatic list"
+      },
+      {
+        "resolutions": [
+          "1024x768",
+          "1280x720",
+          "2560x1440",
+          "3440x1440",
+          "3840x2160"
+        ],
+        "selection": "After adding 1280x720 to the automatic list"
+      }
+    ]
+  },
+  "emulation": {
+    "method": "Unicorn x86 with synthetic displays and separate local runs of original hit tests and paint calls. Draw callbacks record arguments before sprite lookup or publication.",
+    "image_offsets": [
+      "0x0",
+      "0x600000"
+    ],
+    "geometry_widths": 1521,
+    "geometry_heights": 781,
+    "column_counts": {
+      "min": 1,
+      "max": 20
+    },
+    "synthetic_screens": [
+      "802x602",
+      "844x768",
+      "1024x768",
+      "1280x960",
+      "1366x768"
+    ],
+    "original_hit_test_samples": {
+      "sidebar": 396,
+      "grid_pan_and_deployment": 960
+    },
+    "visibility_samples": 504,
+    "incremental_tile_calls": 672,
+    "supplemental_boards": {
+      "1280x720": [
+        14,
+        16,
+        20
+      ],
+      "1366x768": [
+        14
+      ],
+      "1918x1078": [
+        20
+      ]
+    }
+  },
+  "source_tests": {
+    "framed_backdrop": 10,
+    "launcher_multiresolution": 29,
+    "launcher_profile_settings": 13,
+    "launcher_widgets": "Two of the settings tests used withdrawn Windows controls. No game launch."
+  },
+  "current_tactical_playtest": false,
+  "manual_input_proof": false,
+  "promotion_ready": false,
+  "next_check": "Check the real Lead transition, exterior shading, both action columns, scrolling, results and map return. The previous prompt evidence does not qualify the new battle renderer."
+}

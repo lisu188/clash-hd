@@ -2,27 +2,35 @@
 
 This file intentionally contains only source-level project state.
 
-## Centered encounters on 2026-12-28
+## Centered battle window on 2026-12-28
+
+The 1366×768 capture after choosing **Lead** showed a partial battle at
+the top left. The map was visible through the command panel. See the
+[tactical checks](../../reports/framed-tactical-20261228.json) for the
+build, geometry and limits of the follow-up.
+
+The experimental `-edges-encounter-tactical-validation` stage puts the field,
+controls and caption in one centered window over a shaded map. The original
+seven rows keep their 64-pixel cells. Allow 32 pixels for the left rail,
+160 for the sidebar and six for the shadow on either side. At 1366×768 a
+16-column window spans [75, 1291) by [144, 624). The camera scrolls if the
+board is wider than the available columns. On return the game must redraw
+the map because the armies may have changed.
 
 The [encounter report](../../reports/framed-encounter-20261228.json) covers
-eight local builds and three muted virtual runs. The Lead and Auto prompt
-uses the current display dimensions and shades the map behind its original
-outline. Check that the retained map still belongs to this encounter before
-restoring it. Release it before combat or the next map draw.
-
-Auto returned to the computer's turn at 802×602 and 1366×768. Lead opened
-a 16-column battlefield at 1366×768. That tactical screen still draws at
-the top left and leaves part of the previous map in its sidebar. Track
-that separately from the verified prompt. Run
-`python -B tools/test_framed_backdrop.py` with Unicorn installed.
+the earlier prompt only. Muted virtual runs at 802×602 and 1366×768 verified
+its position and the return from Auto. Rerun Lead, both command columns,
+the result and a return to the map before claiming gameplay coverage.
+Run `python -B tools/test_framed_backdrop.py` with Unicorn installed and
+`python -B tools/test_launcher_multiresolution.py` for source checks.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_v7` for the
-seven presets in `src/display_plan.py` and the same builder for custom
-sizes. Keep the 800×600 Classic, 1280×720 battle and 1920×1080 Complete HD
-paths separate. Explicit earlier profiles and the RC1 download retain
-their previous behavior.
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_v8`
+for the eight presets in `src/display_plan.py`, including 1280×720. Custom
+sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
+separate. Explicit older profiles, including the previous 720p battle
+recipes, and the RC1 download retain their own paths.
 
 The [edge report](../../reports/framed-map-edges-20261227.json) covers the
 new map projection. The full draw owns unused margin pixels. Incremental

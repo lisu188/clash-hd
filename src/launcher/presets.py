@@ -354,8 +354,6 @@ def hd_recipe(resolution: str) -> tuple[str, str | None]:
     """Select one compatible build for a size. Never layer independent binary recipes."""
     if resolution == HD_DEFAULT:
         return "completehd", battle_stage("completehd", resolution)
-    if resolution == "1280x720":
-        return "framed", battle_stage("framed", resolution)
     if resolution in CASTLE_PRESETS:
         return "modalwidgets", castle_preset_stage()
     if resolution == "800x600":

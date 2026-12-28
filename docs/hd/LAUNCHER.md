@@ -73,13 +73,12 @@ this size separately from older profile settings. A previous Classic selection
 cannot disable HD on the first run. Existing game paths and valid scaling
 preferences carry over.
 
-| Resolution | Automatic selection |
+| Resolution | Automatic selection in the current source |
 | --- | --- |
 | 1920×1080 | Complete HD with a framed battle window and centered controls |
-| 1280×720 | Framed map with expanded battles |
-| 802×602, 1024×768, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Framed castle rooms and centered System dialogs over a shaded map |
 | 800×600 | Stable Classic layout |
-| Other supported custom sizes | Experimental framed map, castle rooms and centered System dialogs |
+| 802×602, 1024×768, 1280×720, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Experimental framed map, castle rooms, System dialogs and battle window |
+| Other supported custom sizes | Same experimental layout as the eight presets above |
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
@@ -89,7 +88,7 @@ along the right or bottom edge may be only partly visible.
 **Stay at 1920×1080 or 800×600 in the RC1 download.** RC1 predates the
 castle fixes for the other sizes.
 
-In builds from **current source**, those seven presets and unlisted sizes
+In builds from **current source**, those eight presets and custom sizes
 use the same camera, relative pointer and castle layout. The minimap centers
 the view on the chosen tile within the map edges. The selected army’s
 movement bar follows the bottom frame. The patcher checks the original
@@ -121,8 +120,15 @@ check mark on Options, to go back to the map.
 The [castle checks](../../reports/framed-castle-haze-20261227.json),
 [System menu checks](../../reports/framed-system-menu-20261227.json) and
 [army checks](../../reports/framed-map-commands-20261227.json) used a
-100×100 map and muted virtual controls. Small maps and battles still need
-more testing at these sizes. Use 1920×1080 for the compact battle window.
+100×100 map and muted virtual controls.
+
+**Battles in the current source.** When two armies meet, **Auto** lets
+the game resolve the fight. **Lead** opens a battle window. The battlefield
+keeps its original 64-pixel cells and seven rows. A 16-column field and its
+controls fit together at 1280×720 and 1366×768. Smaller screens show fewer
+columns at a time. The [battle checks](../../reports/framed-tactical-20261228.json)
+cover layout and code execution in an emulator. This build still needs a
+playthrough. Use **1920×1080** for tactical battles in RC1.
 
 Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`
@@ -250,13 +256,11 @@ HD preference.
 | `completehd` | Integrated framed adventure map, minimap, owned native modal canvas and army panel; all sizes experimental. | [Complete candidate](COMPLETE_HD_CANDIDATE.md) |
 | `modalwidgets` | Adds primary composition, barracks quantity text and context-bound widget comparisons to the Complete HD foundation; all sizes experimental. | [Modal-widget launcher](MODAL_WIDGET_LAUNCHER.md) |
 
-The profiles cover ten distinct preset sizes. Complete HD and
-Modal Widgets center the native menu, castle and battle screens. At 1280×720,
-the automatic build includes expanded battles and native controls on the
-Framed map. Classic offers a separate command-line variant. Select `--battle-hd` for Classic or
-`--profile framed --battle-hd` for the Framed adventure map. The two
-selections build into separate candidate folders. Run
-`--profile <name> --list-resolutions` for the selected recipe's eligibility.
+The profiles cover ten preset sizes. At 1280×720 the automatic choice
+uses the centered battle window. The previous tactical versions are still
+available from the command line. Choose `--profile classic --battle-hd` or
+`--profile framed --battle-hd` with `--resolution 1280x720`. Each uses its own
+build folder. Run `--profile <name> --list-resolutions` to check availability.
 
 To prepare the separate Framed 1920×1080 tactical build, run
 
@@ -557,8 +561,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_v2\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_v8\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

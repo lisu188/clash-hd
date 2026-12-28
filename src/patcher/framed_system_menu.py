@@ -150,6 +150,7 @@ def emit_shade(a, g):
     a.check(g.active, 0, "invalid_map")
     a.check(g.phase, 0, "invalid_map")
     a.check(0x532048, 0, "invalid_map")
+    a.label("valid_surface")
     a.ref("8b85", bg.MAP)
     a.emit("85c0")
     a.branch("0f84", "invalid_map")
