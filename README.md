@@ -26,7 +26,7 @@ Next time, open the launcher and choose **Play**. It builds a separate copy on y
 ## In the game
 
 - **Press M** to show or hide the minimap. Click it to move the view. Black areas are unexplored.
-- **Right-click an army** to inspect it. Left-click to select it, then choose its destination.
+- **Hold the right mouse button over an army** to see its units beside the pointer. Release to close the preview. Left-click to select the army, then choose its destination.
 - **Choose Lead** to command a battle. The controls stay beside the field as its width changes.
 - For a new game against one computer opponent, choose **[200 × 200 skirmish…](docs/hd/LAUNCHER.md#how-to-play-a-200--200-map)** at 1920×1080. This experimental mode has its own HD saves. Campaign maps keep their original size.
 
@@ -62,7 +62,7 @@ Open **Diagnostics**. Choose the folder one level above `DATA`. If files are mis
 
 The [source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) is for people who want to run the [Python launcher](docs/hd/INSTALL.md#run-from-source) or change the code. For Windows players, choose **ClashHD-Windows-x64.zip** under release assets. The two automatic GitHub source archives do not include the launcher EXE.
 
-In the [current source](docs/hd/LAUNCHER.md), seven more presets and custom sizes have framed castle rooms. Save, Load and Options keep their original parchment outlines over the dimmed map. These experimental changes came after RC1.
+In the [current source](docs/hd/LAUNCHER.md), seven more presets and custom sizes have framed castle rooms. Save, Load and Options keep their original parchment outlines over the dimmed map. Army previews move to the other side of the pointer near an edge. These experimental changes came after RC1.
 
 [Developer guide](docs/hd/DEVELOPMENT.md) · [Windows build](docs/hd/PUBLICATION.md#windows-player-zip) · [Compact source ZIP](docs/hd/PUBLICATION.md#compact-source-zip) · [Documentation index](docs/hd/README.md) · [Contributor rules](AGENTS.md) · [Report a security issue](SECURITY.md)
 

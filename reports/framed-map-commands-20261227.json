@@ -1,0 +1,232 @@
+{
+  "schema": "clash.framed-map-commands.v1",
+  "scope": "Experimental automatic presets and custom sizes. No changes to Classic, the 1280x720 battle, Complete HD at 1920x1080 or RC1.",
+  "built_from": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "component_hashes_sha256": "0c3c0cab37882d022b8477f3b7ce8dcd6a8ae4e18dbe94cea2246ac51e0c948f",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-validation",
+  "replay": {
+    "forward_and_reverse_edits": 534,
+    "installed_hooks": 83
+  },
+  "candidates_sha256": {
+    "802x602": "4d97f0dcede70d14648f9eded9569e12651094ce7f6cc2b06aca559fd455d217",
+    "1024x768": "0ea138eff17f84ad19d8e48364ed29de6f31ecc79f7ebce3d3c8881f541d185b",
+    "1280x960": "9be2f520db1e4692fc69532ba4fda2f8fd74a83f7df79d28d98a163136497ab0",
+    "1366x768": "e227d3a85c2cc6432008af4fa456c746db4568539818107434ea8e47da78cf37",
+    "2560x1440": "0726bc72a361ed1fd5857dba1caa1e8c6c645a235477bb4c1d3f7909498b8b8f",
+    "3440x1440": "26a95dbb5c66b308085c385eb9b52824fa387d50cfcc3d4764172b67a0b5ba02",
+    "3840x2160": "1b395d37a03e01d41b8ee060d9c63b0a46602a619be722ae0e55376220a1e022",
+    "1918x1078": "4bac112c8eed51f37a8d3479f6ab203266bcf79d8742a2084489835fb39589d9",
+    "900x1182": "9f9459d5cf3093c895d26b08b3398f92d062df236ebaf41c0d2f4fd5390e5a32",
+    "3840x600": "e2576572a15ead377f847271bc90669fa4900271c1e20d80e785b8c40ee5de81"
+  },
+  "method": {
+    "capture": "Private Windows desktop with x86 CDB, non-presenting DirectDraw memory surface and isolated DirectInput substitute. Audio disabled. Original and test saves unchanged.",
+    "map": "Load Gold Divide 100x100. Check all four edge strips and all six button cells on each ordinary map sample. The open System menu covers part of the top edge in two additional samples per reload. The other strips and buttons matched.",
+    "preview": "Hold the right button over a group of five, then repeat near the bottom right after panning with the minimap. Compare the 197x66 preview against the same group at 1920x1080 in de31739e. The first release differences fall inside the animated castle. The second release restores the entire preview rectangle.",
+    "reference_preview_rgb_sha256": "ad2e9da7c3bf6e528b3e1aa0a9752e703a12f7a8bdd8b0158b95ae212fcc72f5",
+    "commands": "Select the group with an engineer, open construction, hover each cell, move off and close the menu. Compare the original commands, hover highlight and native magnifier at the observed pointer. On the lower row the cursor overlaps the frame. Check the unobstructed band after moving away.",
+    "paid_move": [
+      [
+        84,
+        67,
+        20
+      ],
+      [
+        83,
+        67,
+        16
+      ]
+    ],
+    "load": "After movement, open Load and select slot 9. Verify both parchment views, the restored army coordinates, movement points and camera.",
+    "tear_check": "A stable pair requires two identical consecutive captures. The tear heuristic is an independent check."
+  },
+  "verified_routes": {
+    "1366x768": {
+      "run_digest": "205f13c821aa3aa8e860530a554a4231e9f27abda104e5af2f0d7d50e89add01",
+      "captures": 28,
+      "stable_pairs": 28,
+      "tear_heuristic_flags": [],
+      "ordinary_map_checks": 21,
+      "previews": [
+        {
+          "click": [
+            704,
+            366
+          ],
+          "inclusive_rect": [
+            736,
+            382,
+            932,
+            447
+          ],
+          "reference_rgb_mismatches": 0,
+          "release_difference_pixels_in_rect": 81,
+          "release_difference_box": [
+            794,
+            413,
+            804,
+            424
+          ]
+        },
+        {
+          "click": [
+            1216,
+            622
+          ],
+          "inclusive_rect": [
+            987,
+            540,
+            1183,
+            605
+          ],
+          "reference_rgb_mismatches": 0,
+          "release_difference_pixels_in_rect": 0
+        }
+      ],
+      "minimap_checks": 2,
+      "load_extra_trim_pixels": [
+        0,
+        0
+      ],
+      "camera_before_and_after_load": [
+        74,
+        62
+      ],
+      "restored_position_and_movement": [
+        84,
+        67,
+        20
+      ]
+    },
+    "1366x768-build": {
+      "run_digest": "cf04f2d4922f8b855eda788acd06aa94f2a581b6dc836eb90796d65a6489685e",
+      "captures": 17,
+      "stable_pairs": 17,
+      "tear_heuristic_flags": [],
+      "ordinary_map_checks": 6,
+      "construction_checks": 8,
+      "construction_cells_per_check": 6,
+      "hover_cells_checked": 6,
+      "opaque_cursor_pixels_per_frame": 265,
+      "lower_edge_pixels_covered_by_cursor": 68,
+      "unexplained_button_or_edge_pixels": 0
+    },
+    "1918x1078": {
+      "run_digest": "b256ad44e7c41dbb639e6000cdaf1580c43c04ed3f82ccb088d717a7ad3a22c9",
+      "captures": 28,
+      "stable_pairs": 28,
+      "tear_heuristic_flags": [],
+      "ordinary_map_checks": 21,
+      "previews": [
+        {
+          "click": [
+            960,
+            558
+          ],
+          "inclusive_rect": [
+            992,
+            574,
+            1188,
+            639
+          ],
+          "reference_rgb_mismatches": 0,
+          "release_difference_pixels_in_rect": 67,
+          "release_difference_box": [
+            1050,
+            605,
+            1060,
+            612
+          ]
+        },
+        {
+          "click": [
+            1728,
+            942
+          ],
+          "inclusive_rect": [
+            1499,
+            860,
+            1695,
+            925
+          ],
+          "reference_rgb_mismatches": 0,
+          "release_difference_pixels_in_rect": 0
+        }
+      ],
+      "minimap_checks": 2,
+      "load_extra_trim_pixels": [
+        0,
+        0
+      ],
+      "camera_before_and_after_load": [
+        70,
+        59
+      ],
+      "restored_position_and_movement": [
+        84,
+        67,
+        20
+      ]
+    },
+    "3840x600": {
+      "run_digest": "f3d9b4237ccd09622f9155f89920c9dff9356f4edff522516496537c00d067ec",
+      "captures": 28,
+      "stable_pairs": 28,
+      "tear_heuristic_flags": [],
+      "ordinary_map_checks": 21,
+      "previews": [
+        {
+          "click": [
+            2816,
+            302
+          ],
+          "inclusive_rect": [
+            2848,
+            318,
+            3044,
+            383
+          ],
+          "reference_rgb_mismatches": 0,
+          "release_difference_pixels_in_rect": 50,
+          "release_difference_box": [
+            2906,
+            350,
+            2916,
+            356
+          ]
+        },
+        {
+          "click": [
+            3712,
+            494
+          ],
+          "inclusive_rect": [
+            3483,
+            412,
+            3679,
+            477
+          ],
+          "reference_rgb_mismatches": 0,
+          "release_difference_pixels_in_rect": 0
+        }
+      ],
+      "minimap_checks": 2,
+      "load_extra_trim_pixels": [
+        0,
+        0
+      ],
+      "camera_before_and_after_load": [
+        41,
+        63
+      ],
+      "restored_position_and_movement": [
+        84,
+        67,
+        20
+      ]
+    }
+  },
+  "limits": "The construction checks stop before placing a building. The load checks read an existing slot. No new save, physical input, presenting wrapper, small map, battle or stable promotion claim."
+}

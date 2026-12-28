@@ -96,6 +96,12 @@ movement bar follows the bottom frame. The patcher checks the original
 unit records and menu hints again after moving six castle controls out of
 those tables.
 
+Hold the **right mouse button** over an army on the map. A row of units
+appears beside the pointer. The preview moves left or up near an edge so
+you can see the whole group. Release the button to close it. Left-click
+the army to select it. With an engineer in the group, the hammer opens six
+construction commands in the same bottom-right panel.
+
 Open a castle to see the last map view dim behind it. The game supplies the
 frame, colors and terrain from your installation. Barracks and Court use
 the same window. Back returns to the previous map position. At small sizes
@@ -106,8 +112,9 @@ Open **System** at the top of the map and choose **Save**, **Load** or
 its own illustrated outline. Use the curved arrow on Save or Load, or the
 check mark on Options, to go back to the map.
 
-The [castle checks](../../reports/framed-castle-haze-20261227.json) and
-[System menu checks](../../reports/framed-system-menu-20261227.json) used a
+The [castle checks](../../reports/framed-castle-haze-20261227.json),
+[System menu checks](../../reports/framed-system-menu-20261227.json) and
+[army checks](../../reports/framed-map-commands-20261227.json) used a
 100×100 map and muted virtual controls. Small maps and battles still need
 more testing at these sizes. Use 1920×1080 for the compact battle window.
 
