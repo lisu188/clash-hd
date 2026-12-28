@@ -652,18 +652,19 @@ class LauncherWidgetTests(unittest.TestCase):
 
     def test_size_alone_changes_labels_geometry_and_components(self):
         self.assertIn('Expanded tactical battles', self.app.component_list.cget('text'))
-        self.app.resolution_var.set('1366x768')
-        self.root.update()
-        self.assertEqual(self.app.profile_var.get(), 'modalwidgets')
-        self.assertIn('Experimental', self.app.profile_badge.cget('text'))
-        self.assertIn('1302 x 736', self.app.viewport_label.cget('text'))
-        self.assertIn('21 x 12', self.app.viewport_label.cget('text'))
-        self.assertIn('Barracks', self.app.component_list.cget('text'))
-        self.assertNotIn('Expanded tactical battles', self.app.component_list.cget('text'))
-        self.app.resolution_var.set('1280x720')
-        self.assertEqual(self.app.profile_var.get(), 'framed')
-        self.assertIn('Expanded tactical battles', self.app.component_list.cget('text'))
-        self.assertNotIn('Centered battle controls', self.app.component_list.cget('text'))
+        for size, pixels, tiles in (('1366x768', '1302 x 736', '21 x 12'), ('1280x720', '1216 x 688', '19 x 11')):
+            with self.subTest(size=size):
+                self.app.resolution_var.set(size)
+                self.root.update()
+                self.assertEqual(self.app.profile_var.get(), 'modalwidgets')
+                self.assertEqual(self.app._selected_plan().stage, gui.castle_preset_stage())
+                self.assertIn('Experimental', self.app.profile_badge.cget('text'))
+                self.assertIn(pixels, self.app.viewport_label.cget('text'))
+                self.assertIn(tiles, self.app.viewport_label.cget('text'))
+                self.assertIn('Barracks', self.app.component_list.cget('text'))
+                self.assertIn('shaded map', self.app.display_hint.cget('text'))
+                self.assertNotIn('Expanded tactical battles', self.app.component_list.cget('text'))
+                self.assertNotIn('Centered battle controls', self.app.component_list.cget('text'))
 
     def test_native_stable_status_does_not_transfer_to_hd(self):
         self.assertIn('Experimental', self.app.profile_badge.cget('text'))
