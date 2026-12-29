@@ -62,6 +62,21 @@ The public [frame fixtures](FRAMED_OFFLINE_VALIDATION.md) use PyPNG and
 NumPy. Separately authorized client capture uses MSS. The player ZIP
 requires no image-processing packages.
 
+## Shaded battle choice at 1920×1080 on 2026-12-29
+
+Automatic 1080p selection now uses `complete_hd_tactical_choice_1080_v1`
+(`d5aaf685`). It dims the adventure map under Lead and Auto, then restores
+the live map before the cursor returns. The parchment keeps its own outline.
+The [muted virtual checks](../../reports/completehd-battle-choice-1080-20261229.json)
+covered both choices. Lead matched the preceding battle window at the turn
+card and after a two-tile move. Auto returned to the next player day with
+all four edges and six commands intact.
+
+Run `python -B tools/test_complete_center_backdrop.py` with Unicorn installed.
+The previous `-haze-box-validation` stage remains available explicitly.
+The separate 200×200 generator still uses its own authenticated parent.
+Physical input and the visible wrapper remain open. No stable promotion.
+
 ## Compact tactical window at 1920×1080 on 2026-12-26
 
 Validation recipe `complete_hd_tactical_window_1080_v1` builds `de31739e`

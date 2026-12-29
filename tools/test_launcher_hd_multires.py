@@ -434,18 +434,20 @@ class PreparedEntryFooterTests(unittest.TestCase):
             completehd.ensure_candidate(self.plan)
         self.assertEqual(self.build.call_count, 1)
 
+    def assert_separate_bundle(self, previous):
+        older = previous.module
+        self.assertNotEqual(self.metadata_hash, previous.metadata_hash)
+        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
+        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
+        self.assertEqual(self.build.call_count, 1)
+
 
 class PreparedControlsTests(PreparedEntryFooterTests):
     from src.patcher import battle_hd_complete_controls as module
     metadata_hash = multires.CONTROLS_METADATA_SHA256
 
     def test_predecessor_cannot_use_controls_metadata(self):
-        legacy = PreparedEntryFooterTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedEntryFooterTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, legacy.REVISION))
-        old = replace(self.plan, stage=legacy.STAGE)
-        self.assertIsNone(completehd._replay_1080(old, self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedEntryFooterTests)
 
 
 class PreparedBackdropTests(PreparedEntryFooterTests):
@@ -453,11 +455,7 @@ class PreparedBackdropTests(PreparedEntryFooterTests):
     metadata_hash = multires.BACKDROP_METADATA_SHA256
 
     def test_controls_bundle_remains_separate(self):
-        older = PreparedControlsTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedControlsTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedControlsTests)
 
 
 class PreparedTrimTests(PreparedEntryFooterTests):
@@ -465,11 +463,7 @@ class PreparedTrimTests(PreparedEntryFooterTests):
     metadata_hash = multires.TRIM_METADATA_SHA256
 
     def test_backdrop_bundle_remains_separate(self):
-        older = PreparedBackdropTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedBackdropTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedBackdropTests)
 
 
 class PreparedCastleClickTests(PreparedEntryFooterTests):
@@ -477,11 +471,7 @@ class PreparedCastleClickTests(PreparedEntryFooterTests):
     metadata_hash = multires.CASTLE_CLICK_METADATA_SHA256
 
     def test_framed_bundle_remains_separate(self):
-        older = PreparedTrimTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedTrimTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedTrimTests)
 
 
 class PreparedKeepReturnTests(PreparedEntryFooterTests):
@@ -489,11 +479,7 @@ class PreparedKeepReturnTests(PreparedEntryFooterTests):
     metadata_hash = multires.KEEP_RETURN_METADATA_SHA256
 
     def test_castle_click_bundle_remains_separate(self):
-        older = PreparedCastleClickTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedCastleClickTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedCastleClickTests)
 
 
 class PreparedMapMenuTests(PreparedEntryFooterTests):
@@ -501,11 +487,7 @@ class PreparedMapMenuTests(PreparedEntryFooterTests):
     metadata_hash = multires.MAP_MENU_METADATA_SHA256
 
     def test_keep_return_bundle_remains_separate(self):
-        older = PreparedKeepReturnTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedKeepReturnTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedKeepReturnTests)
 
 
 class PreparedLightningTests(PreparedEntryFooterTests):
@@ -513,11 +495,7 @@ class PreparedLightningTests(PreparedEntryFooterTests):
     metadata_hash = multires.LIGHTNING_METADATA_SHA256
 
     def test_map_menu_bundle_remains_separate(self):
-        older = PreparedMapMenuTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedMapMenuTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedMapMenuTests)
 
 
 class PreparedPagesTests(PreparedEntryFooterTests):
@@ -525,11 +503,7 @@ class PreparedPagesTests(PreparedEntryFooterTests):
     metadata_hash = multires.PAGES_METADATA_SHA256
 
     def test_lightning_bundle_remains_separate(self):
-        older = PreparedLightningTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedLightningTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedLightningTests)
 
 
 class PreparedCastleBuildTests(PreparedEntryFooterTests):
@@ -537,11 +511,7 @@ class PreparedCastleBuildTests(PreparedEntryFooterTests):
     metadata_hash = multires.CASTLE_BUILD_METADATA_SHA256
 
     def test_pages_bundle_remains_separate(self):
-        older = PreparedPagesTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedPagesTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedPagesTests)
 
 
 class PreparedUnitTableTests(PreparedEntryFooterTests):
@@ -549,11 +519,7 @@ class PreparedUnitTableTests(PreparedEntryFooterTests):
     metadata_hash = multires.UNIT_TABLE_METADATA_SHA256
 
     def test_castle_bundle_remains_separate(self):
-        older = PreparedCastleBuildTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedCastleBuildTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedCastleBuildTests)
 
 
 class PreparedWindowTests(PreparedEntryFooterTests):
@@ -561,11 +527,15 @@ class PreparedWindowTests(PreparedEntryFooterTests):
     metadata_hash = multires.WINDOW_METADATA_SHA256
 
     def test_unit_table_bundle_remains_separate(self):
-        older = PreparedUnitTableTests.module
-        self.assertNotEqual(self.metadata_hash, PreparedUnitTableTests.metadata_hash)
-        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
-        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
-        self.assertEqual(self.build.call_count, 1)
+        self.assert_separate_bundle(PreparedUnitTableTests)
+
+
+class PreparedChoiceTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_choice as module
+    metadata_hash = multires.CHOICE_METADATA_SHA256
+
+    def test_window_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedWindowTests)
 
 
 if __name__ == "__main__":

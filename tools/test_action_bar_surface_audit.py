@@ -69,6 +69,21 @@ class ActionBarAuditTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     compare_cells(raw,width,height,self.sprites,stage=stage+"-unknown")
 
+    def test_complete_battle_uses_the_framed_bar_only_at_its_bound_size(self):
+        from src.patcher import battle_hd_complete_choice as choice
+
+        raw = self.frame(1920, 1080, framed=True, hover=True)
+        for stage in (choice.STAGE, choice.parent.STAGE):
+            cells = compare_cells(raw, 1920, 1080, self.sprites, stage=stage)
+            self.assertEqual([cell["exact_source_match"] for cell in cells], [True] * 6)
+            self.assertEqual(cells[0]["anchor"], [1696, 1000])
+            self.assertEqual(cells[-1]["anchor"], [1824, 1032])
+            with self.assertRaisesRegex(ValueError, "1920x1080"):
+                compare_cells(raw[:800*600], 800, 600, self.sprites, stage=stage)
+            for invalid in (stage + "-unknown", stage.upper(), stage.removesuffix("-validation")):
+                with self.subTest(stage=invalid), self.assertRaises(ValueError):
+                    compare_cells(raw, 1920, 1080, self.sprites, stage=invalid)
+
     def test_castle_preset_bar_accepts_only_the_current_exact_stage(self):
         width, height = 1366, 768
         raw = self.frame(width, height, framed=True, hover=True)

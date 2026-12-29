@@ -1,0 +1,114 @@
+{
+  "schema": "clash95_tactical_choice_v1",
+  "recipe": "complete_hd_tactical_choice_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-choice-validation",
+  "resolution": "1920x1080",
+  "parent_sha256": "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad",
+  "candidate_sha256": "d5aaf685dcaa6914f51a1107438645017cb9b7470ed722cb32ac546759546be0",
+  "probe_sha256": "11a763bae80f746f8757cfcc1bbc6489aaab01bf11568031797042dee8635a8c",
+  "source_count": 160,
+  "source_hashes_sha256": "0a07ffcd889ef25a341bf088b3f622704830c5821616ef02921ed4813cfc82f2",
+  "patch_manifest_sha256": "b78a6e69f8cedfdb95c1fffe8841567703f9dc9c6ac9151c431269aedc94a832",
+  "patch": {
+    "records": 14583,
+    "choice_edits": 3,
+    "open_va": "0x41c94d",
+    "close_va": "0x41cfe5"
+  },
+  "local_check": {
+    "launch": "Hidden x86 CDB on a private Windows desktop",
+    "display": "DirectDraw software surface proxy with presentation off",
+    "input": "Virtual DirectInput mouse only",
+    "audio": "Muted, no wave devices or DirectSound",
+    "entry": "End the turn from the same isolated 100x100 save and accept the native encounter.",
+    "installed_and_private_saves_unchanged": true,
+    "process_cleanup_verified": true
+  },
+  "lead": {
+    "receipt_sha256": "839c45cd3da889abc7db7d771264a10b781e4de54df4b113787d608699349dc9",
+    "frames": 19,
+    "stable_pairs": 19,
+    "tear_flags": 0,
+    "ordinary_map_edge_and_button_mismatches": 0,
+    "exterior_pointer_pixels": 437,
+    "encounter_exterior": {
+      "pixels": 1766400,
+      "changed": 1766375,
+      "mismatches": 0
+    },
+    "window_half_open": [
+      352,
+      300,
+      1568,
+      780
+    ],
+    "visible_columns": 16,
+    "board_columns": 16,
+    "next_unit": [
+      2,
+      3
+    ],
+    "defending_retreat_blocked": true,
+    "move": {
+      "unit": 3,
+      "from": [
+        1,
+        4
+      ],
+      "to": [
+        3,
+        4
+      ],
+      "points": [
+        20,
+        10
+      ]
+    },
+    "previous_window_comparison": {
+      "states": [
+        "turn prompt",
+        "after move"
+      ],
+      "pixels_per_state": 583680,
+      "pixel_mismatches": 0,
+      "palettes_equal": true
+    }
+  },
+  "auto": {
+    "receipt_sha256": "8bff05b265ddd5b3bf8d17098f3b67f32eb664d991cf527267327d3860d80730",
+    "frames": 15,
+    "stable_pairs": 15,
+    "tear_flags": 0,
+    "ordinary_map_edge_and_button_mismatches": 0,
+    "encounter_exterior": {
+      "pixels": 1766400,
+      "changed": 1766375,
+      "mismatches": 0
+    },
+    "auto_choices": 2,
+    "shaded_pixels_changed": [
+      1766375,
+      1766375
+    ],
+    "repeated_exterior_mismatches": [
+      0,
+      0
+    ],
+    "turn_card_letters_confirmed": true,
+    "marriage_offer_declined": false,
+    "initial_image_check": "Direct byte comparison of 2497 mapped ranges (1815532 bytes) at the preferred base before the debugger resumed the game.",
+    "player": 0,
+    "previous_day": 1,
+    "next_day": 2,
+    "return_frame_edges_checked": 4,
+    "return_map_buttons_checked": 6,
+    "return_mismatches": 0,
+    "debugger": "The log recorded 1020 first-chance C++ exceptions. No second-chance exception, access violation or triggered mute guard appeared. This was a route check without a performance measurement."
+  },
+  "limits": [
+    "The four structural frame bands exclude the separate 324x15 caption. Its empty background matched on the end-turn screen. Active text is not checked against a blank plate.",
+    "Earlier checks stopped on other attacks, at the marriage offer, at startup or at the next turn card. The successful replay reached the next player day.",
+    "The marriage offer still needs a separate check of its backdrop. The battle choice keeps its own parchment. The tactical window retains its frame.",
+    "No physical input, visible wrapper, World200 validation or stable promotion is claimed."
+  ]
+}
