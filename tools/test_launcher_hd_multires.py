@@ -568,5 +568,17 @@ class PreparedWindowTests(PreparedEntryFooterTests):
         self.assertEqual(self.build.call_count, 1)
 
 
+class PreparedRetailFixesTests(PreparedEntryFooterTests):
+    from src.patcher import retail_fixes as module
+    metadata_hash = multires.RETAIL_FIXES_METADATA_SHA256
+
+    def test_standard_battle_window_is_not_the_gameplay_fix_bundle(self):
+        older = PreparedWindowTests.module
+        self.assertNotEqual(self.metadata_hash, PreparedWindowTests.metadata_hash)
+        self.assertIsNone(completehd._replay_1080(self.plan, self.base, older.REVISION))
+        self.assertIsNone(completehd._replay_1080(replace(self.plan, stage=older.STAGE), self.base, self.revision))
+        self.assertEqual(self.build.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

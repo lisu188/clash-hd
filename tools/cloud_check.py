@@ -30,6 +30,7 @@ def main() -> int:
         ("launcher core", [py, "tools/test_launcher_core.py"]),
         ("GOG installation", [py, "-B", "tools/test_launcher_gog.py"]),
         ("launcher policy", [py, "tools/test_launcher_policy_guard.py"]),
+        ("retail gameplay and saves", [py, "-B", "tools/test_retail_fixes.py"]),
         ("launcher 200x200 skirmish", [py, "-B", "tools/test_launcher_world200.py"]),
         ("patch resolution", [py, "tools/test_patch_resolution.py"]),
         ("patch definition guard", [py, "tools/test_patch_definition_guard.py"]),

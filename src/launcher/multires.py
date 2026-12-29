@@ -30,7 +30,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_PAGES_REVISION,
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION,
     BATTLE_COMPLETE_UNIT_TABLE_REVISION,
-    BATTLE_COMPLETE_WINDOW_REVISION,
+    BATTLE_COMPLETE_WINDOW_REVISION, RETAIL_FIXES_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     CASTLE_PRESETS, CASTLE_PRESET_REVISION, castle_preset_stage,
@@ -51,8 +51,9 @@ PAGES_METADATA_SHA256 = "9a8edd2c8d72dcf2f3bfc2e67c0d42899d21e1c7720c1ef3bb3edc5
 CASTLE_BUILD_METADATA_SHA256 = "ff9820e08cf5638cf98d187e87a0730967468ca233bf920e9fbb8d84d3a7a8a0"
 UNIT_TABLE_METADATA_SHA256 = "8fc1c8f82c5fbd4c5902650c3524ba7393c0a05ce46b466d9817cf00dbfe8ba3"
 WINDOW_METADATA_SHA256 = "b538c257a56bed23d5d27c5317579daaae331a31308c67ff70f39f723ada0df1"
+RETAIL_FIXES_METADATA_SHA256 = "e8cb55977aeba4fe63b6a6793e8a6789d657bb82cf3fba28c7540bcb0c64f23c"
 # Bound reads by the actual serialized length for each pinned digest.
-# Four historical records exceed 16 MiB. Keep smaller recipes bounded too.
+# Some records exceed 16 MiB. Keep smaller recipes bounded too.
 REPLAY_1080_METADATA_BYTES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: 16_143_207,
     BATTLE_COMPLETE_CONTROLS_REVISION: 16_154_191,
@@ -66,6 +67,7 @@ REPLAY_1080_METADATA_BYTES = {
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION: 16_913_124,
     BATTLE_COMPLETE_UNIT_TABLE_REVISION: 16_714_764,
     BATTLE_COMPLETE_WINDOW_REVISION: 16_232_948,
+    RETAIL_FIXES_REVISION: 17_798_263,
 }
 REPLAY_1080_MODULES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: "battle_hd_complete_entry_footer",
@@ -80,6 +82,7 @@ REPLAY_1080_MODULES = {
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION: "battle_hd_complete_castle_build",
     BATTLE_COMPLETE_UNIT_TABLE_REVISION: "battle_hd_complete_unit_table",
     BATTLE_COMPLETE_WINDOW_REVISION: "battle_hd_complete_window",
+    RETAIL_FIXES_REVISION: "retail_fixes",
 }
 REPLAY_1080_HASHES = {
     BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: ENTRY_FOOTER_METADATA_SHA256,
@@ -94,6 +97,7 @@ REPLAY_1080_HASHES = {
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION: CASTLE_BUILD_METADATA_SHA256,
     BATTLE_COMPLETE_UNIT_TABLE_REVISION: UNIT_TABLE_METADATA_SHA256,
     BATTLE_COMPLETE_WINDOW_REVISION: WINDOW_METADATA_SHA256,
+    RETAIL_FIXES_REVISION: RETAIL_FIXES_METADATA_SHA256,
 }
 
 WARNING = ("HD multiresolution candidates are experimental. Source preparation does not "
@@ -159,9 +163,11 @@ def profile_layout(profile, stage=None):
         revision = battle_revision(profile, size, stage)
         description = f"Experimental {size} tactical battle with native units and edge controls."
         description += _BATTLE_NOTES.get(revision, "")
-        if revision == BATTLE_COMPLETE_WINDOW_REVISION:
+        if revision in (BATTLE_COMPLETE_WINDOW_REVISION, RETAIL_FIXES_REVISION):
             description = (f"Experimental {size} tactical battle with native units. "
                            "Battles open in a centered frame with commands beside the field.")
+        if revision == RETAIL_FIXES_REVISION:
+            description += " Includes experimental gameplay and save fixes on standard maps."
         directory = Path("battle") / revision
         if revision in REPLAY_1080_HASHES:
             directory /= "bundle-" + REPLAY_1080_HASHES[revision][:16]
