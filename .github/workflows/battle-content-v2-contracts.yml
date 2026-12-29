@@ -120,11 +120,11 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4 capstone==5.0.6
       - name: Check Tile, content and both Count adapters without skips
         env:
-          CHECKS: >-
-            tools/test_battle_profile_tile_replay.py
-            tools/test_battle_profile_content_replay.py
-            tools/test_battle_profile_count_entry.py
-            tools/test_battle_profile_count_body_v2.py
+          CHECKS: |-
+            python -B tools/test_battle_profile_tile_replay.py
+            python -B tools/test_battle_profile_content_replay.py
+            python -B tools/test_battle_profile_count_entry.py
+            python -B tools/test_battle_profile_count_body_v2.py
         run: &parallel |
           python -B - <<'PY'
           from concurrent.futures import ThreadPoolExecutor
@@ -134,7 +134,13 @@ jobs:
               return subprocess.run([sys.executable, "-B", script], stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT)
 
-          scripts = os.environ["CHECKS"].split()
+          scripts = []
+          for command in os.environ["CHECKS"].splitlines():
+              match command.split():
+                  case ["python", "-B", script]:
+                      scripts.append(script)
+                  case _:
+                      raise SystemExit(f"Unexpected fixture command: {command}")
           if len(set(scripts)) != len(scripts) or len(scripts) not in (2, 4):
               raise SystemExit("Expected two or four different fixtures")
           failed = []
@@ -192,9 +198,9 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4 capstone==5.0.6
       - name: Check caller-specific and post-return models without skips
         env:
-          CHECKS: >-
-            tools/test_battle_profile_adjacent_unit_v2.py
-            tools/test_battle_profile_continuation_v2.py
+          CHECKS: |-
+            python -B tools/test_battle_profile_adjacent_unit_v2.py
+            python -B tools/test_battle_profile_continuation_v2.py
         run: *parallel
       - name: Verify final-caller prefix fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_adjacent_prefix_original.py
