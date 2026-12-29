@@ -124,6 +124,10 @@ class Geometry(unittest.TestCase):
             x, y = (w-640)//2, (h-480)//2
             records = {va: (old, new) for va, old, new, _ in edits}
             self.assertEqual(len(set(records) | {c[0] for c in calls}), len(calls)+len(edits))
+            # The native announcement and retreat prompt share the same inset.
+            for horizontal, vertical in ((0x42D7E8, 0x42D80F), (0x42DB54, 0x42DB81)):
+                self.assertEqual(records[horizontal][1], struct.pack("<BI", 0xB8, w - 64))
+                self.assertEqual(records[vertical][1], struct.pack("<BI", 0xB8, h))
             for j in range(6):
                 old, new = records[0x514B78 + j*53]
                 u, v = struct.unpack("<ii", old)

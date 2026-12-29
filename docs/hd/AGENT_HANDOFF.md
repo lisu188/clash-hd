@@ -2,7 +2,7 @@
 
 This file intentionally contains only source-level project state.
 
-## Centered battle window on 2026-12-28
+## Centered battle window on 2026-12-29
 
 The 1366×768 capture after choosing **Lead** showed a partial battle at
 the top left. The map was visible through the command panel. See the
@@ -19,8 +19,12 @@ the map because the armies may have changed.
 
 The [encounter report](../../reports/framed-encounter-20261228.json) covers
 the earlier prompt only. Muted virtual runs at 802×602 and 1366×768 verified
-its position and the return from Auto. Rerun Lead, both command columns,
-the result and a return to the map before claiming gameplay coverage.
+its position and the return from Auto. The December 29 runs at 1280×720
+and 1366×768 checked Lead, the centered turn card, Next, the native defender
+retreat rule and movement. The turn card was 64 pixels left of center because
+the game adds an inset after positioning it. Both dialog calculations now
+allow for that inset. The result scroll, map return and physical controls
+still need separate checks.
 Run `python -B tools/test_framed_backdrop.py` with Unicorn installed and
 `python -B tools/test_launcher_multiresolution.py` for source checks.
 

@@ -127,8 +127,9 @@ the game resolve the fight. **Lead** opens a battle window. The battlefield
 keeps its original 64-pixel cells and seven rows. A 16-column field and its
 controls fit together at 1280×720 and 1366×768. Smaller screens show fewer
 columns at a time. The [battle checks](../../reports/framed-tactical-20261228.json)
-cover layout and code execution in an emulator. This build still needs a
-playthrough. Use **1920×1080** for tactical battles in RC1.
+include muted virtual play at 1280×720 and 1366×768. Both tests reached the
+player turn, selected the next unit and moved it. These builds remain
+experimental. Use **1920×1080** for tactical battles in RC1.
 
 Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`

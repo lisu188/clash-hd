@@ -13,75 +13,58 @@
     "method": "Compose in memory from the local original. Validate the source hashes, replay the patch records, reverse all edits and verify every active hook. Compare the original castle unit and hint tables.",
     "images": {
       "802x602": {
-        "sha256": "ef953d160f931b51c7cf1f6c0d98c6e2cb49819a51b7450bffae2bb4aed78e1a",
+        "sha256": "22cba0caaee91c8322ec9f5e0dd0aeaa86e91857b224c9ad3840e018ef33d14d",
         "edits": 697,
-        "probe_sha256": "84e29575732563257218187f1a8ad437bb59ab4559b07cc11dbc2c5b6c8eea58"
+        "probe_sha256": "152c3b29029449ddfd8e24fe02aa96858dae3efffed06ded00124ea92cb29713"
       },
       "1024x768": {
-        "sha256": "fea3ba9eb8b9e342c550016e4f8eac3a7ee99da341f76d9763e879a4965aece4",
+        "sha256": "576944c876d6e126f16ffd2f0256c55d31799bf708821cb6714c5dfdc37bbaa8",
         "edits": 696,
-        "probe_sha256": "47c9989da193bd16eedbb26a863d665c7e451ceeace176149f555facbcadd8e3"
+        "probe_sha256": "dcb50274b851121c57edf9d3b84eb1e575c60d8068343d412de5ffb83f09033b"
       },
       "1280x720": {
-        "sha256": "a19bfc796e21a3d70a247ba8b9c0ccfc9519bf30bf09f86c6bdc8d1ebc90de57",
+        "sha256": "7dc44d650b07cf22eeb686c08da2e2cd48ef0fa4baa7b4c7dbfa9c0151d88c63",
         "edits": 696,
-        "probe_sha256": "3dfa1903327713d8837947449097684febdbae3409cd833fb19105c577459ffd"
+        "probe_sha256": "d6d6e2fff6e788917b950598e3664c1c2544780728855e15121373b4eebe38a2"
       },
       "1280x960": {
-        "sha256": "5bbc285aade154fd8ae24917a59af25254862000a7292e7fab2dfd066d54c69b",
+        "sha256": "221ad04e19e85c87f2984ef955d48b5b447a78432698167a71e8057cd8623023",
         "edits": 696,
-        "probe_sha256": "4fdee77f1348921d7bff4ade62530d2d38ca7fe2ce96b57d9e6733eabdc4a92b"
+        "probe_sha256": "32cab825ef9d17bd5fac9b61bbfc56b1577ac610c74df3e9f34333da700109e5"
       },
       "1366x768": {
-        "sha256": "8ca4d3217c4abfcaab5db23976233679ee21e765dae8a0c1da3ef9825983f962",
+        "sha256": "4e55f9eb40490ab2fd6829aa0bf0c9e0a80d7355bd9b40b110b05df7d1a8b438",
         "edits": 697,
-        "probe_sha256": "6f2395004221ecc2e74246f4914c47c67ae1e4428e0567a776085c94f386b106"
+        "probe_sha256": "2d7a0c448ef0b33b798b8d944ec281f9adc604ce0f8915c37a3a502e3269b52d"
       },
       "1918x1078": {
-        "sha256": "ba3fba782e3bec597ba3cd6ac0a21d9ab226687c77a77ff258855ca8ff0ef653",
+        "sha256": "55845cf93a64f279d0bfd44f0eb87273268c5bc2b9dd19ac972df20bdd903f80",
         "edits": 697,
-        "probe_sha256": "84883c9e3f60ebf2794d4e35b47ff3cde8835098fd0836db3ff300e8664f9755"
+        "probe_sha256": "e528b2accae4bb4ec62ad84e809c6dba546517e9e90e7a91167b8d4e8866a8ca"
       },
       "2560x1440": {
-        "sha256": "219956c78bb749cc19b18eda89c5c842392e5538de0ff5ded90493a0a09ad16d",
+        "sha256": "ca86177a381502d8d85d200a4796bb9baedab48a49a17dea1c066568f41d01f5",
         "edits": 695,
-        "probe_sha256": "7ff2450e22d72e65c82f4587e489ae2413cb949aecbf31fca4d6b3bad79bb263"
+        "probe_sha256": "079c1a45c1b68f9b4da8a62d265c891fdd0469d8db5e0df8a5bb62373d6fc305"
       },
       "3440x1440": {
-        "sha256": "70ee642e6259d16b59408f0ff3c37e677ad6350582bebd741d3db7817b63f16c",
+        "sha256": "c2c293d502f39e28ea27943029293cf93b22c56a93c5efcb9e6c7239589d3daf",
         "edits": 696,
-        "probe_sha256": "1650a7057ed8b38560192d9ec6930d23bece2f90087cf070d81d52489402adfc"
+        "probe_sha256": "d4150141756c82a20f6521efaa5398b50ca1a5d1ec2788536ac6aae4dc1596fe"
       },
       "3840x2160": {
-        "sha256": "2163e75257cad34473b8c26093d40fdaf38d3c9fce8d192ab3788b114959c2c0",
+        "sha256": "b259eae58cbb50b546a40d77542b8650ce752939f60258178be5d8f1e4af0b39",
         "edits": 696,
-        "probe_sha256": "8c1b4225e39035955614d3f225b09936ce95a307aa5104fed071de0b5993bba5"
+        "probe_sha256": "2de1285796fa5d2c1628a0eeccdc7176c0bda6a6953c570458b5ea911de432d8"
       }
     },
     "tactical_hooks": 70,
     "tactical_controls": 60,
     "active_hooks": 182,
-    "check_groups": [
-      {
-        "resolutions": [
-          "802x602",
-          "1280x960",
-          "1366x768",
-          "1918x1078"
-        ],
-        "selection": "Before adding 1280x720 to the automatic list"
-      },
-      {
-        "resolutions": [
-          "1024x768",
-          "1280x720",
-          "2560x1440",
-          "3440x1440",
-          "3840x2160"
-        ],
-        "selection": "After adding 1280x720 to the automatic list"
-      }
-    ]
+    "build_date": "2026-12-29",
+    "source_closure_sha256": "ea1dae41bc81d7648dd9316b73dec33d5e0c1c7813eefed25adb35020653c09b",
+    "reversed_edits": 6266,
+    "turn_card": "Replacing only the two dialog widths at 0x42D7E8 and 0x42DB54 with their previous values reproduces all nine previous image digests from 33738ad0."
   },
   "emulation": {
     "method": "Unicorn x86 with synthetic displays and separate local runs of original hit tests and paint calls. Draw callbacks record arguments before sprite lookup or publication.",
@@ -120,16 +103,72 @@
       "1918x1078": [
         20
       ]
-    }
+    },
+    "build": "The original calls and input samples used the earlier images from 33738ad0. The updated synthetic dialog checks cover both sites on all 1521 even widths."
   },
   "source_tests": {
     "framed_backdrop": 10,
-    "launcher_multiresolution": 29,
-    "launcher_profile_settings": 13,
-    "launcher_widgets": "Two of the settings tests used withdrawn Windows controls. No game launch."
+    "launcher_package": 24,
+    "previous_33738ad0": {
+      "launcher_multiresolution": 29,
+      "launcher_profile_settings": 13,
+      "launcher_widgets": "Two of the settings tests used withdrawn Windows controls. No game launch."
+    }
   },
-  "current_tactical_playtest": false,
+  "current_tactical_playtest": true,
   "manual_input_proof": false,
   "promotion_ready": false,
-  "next_check": "Check the real Lead transition, exterior shading, both action columns, scrolling, results and map return. The previous prompt evidence does not qualify the new battle renderer."
+  "virtual": {
+    "date": "2026-12-29",
+    "mode": "Muted x86 CDB on a private hidden desktop. DirectDraw software-surface proxy with presentation off, virtual DirectInput mouse and isolated saves.",
+    "method": "Verify the initial image, session receipt and per-frame hashes. Compare the ordinary map frame and all six cells with local resources. Compare battle margins with the shaded saved surface outside the six-pixel shadow.",
+    "results": {
+      "1280x720": {
+        "receipt_sha256": "509ecd2af1bc2278e2665e52bf2f4303a4b01f04f864ee0722e9c5ec3949a41f",
+        "frames": 23,
+        "stable_pairs": 20,
+        "tear_flags": 0,
+        "ordinary_map_edge_and_button_mismatches": 0,
+        "exterior_pointer_pixels": 437,
+        "battle_exterior": {
+          "pixels": 317424,
+          "changed": 317267,
+          "mismatches": 0
+        },
+        "window_half_open": [
+          32,
+          120,
+          1248,
+          600
+        ],
+        "visible_columns": 16,
+        "board_columns": 16
+      },
+      "1366x768": {
+        "receipt_sha256": "e2b90be5e46629c86e0dfce2d0fec787c6c741bc8a98c1bbfeb3c595c11af28a",
+        "frames": 23,
+        "stable_pairs": 20,
+        "tear_flags": 0,
+        "ordinary_map_edge_and_button_mismatches": 0,
+        "exterior_pointer_pixels": 437,
+        "battle_exterior": {
+          "pixels": 444912,
+          "changed": 444787,
+          "mismatches": 0
+        },
+        "window_half_open": [
+          75,
+          144,
+          1291,
+          624
+        ],
+        "visible_columns": 16,
+        "board_columns": 16
+      }
+    },
+    "controls": "Lead entered a 16 by 7 siege. Next changed selection from 2 to 3. The native defender rule blocked retreat. Moving unit 3 from (1,4) to (3,4) spent 10 of 20 points.",
+    "comparison": "The turn card at 1366x768 was 64 pixels left of center. It now matches the center of the 1920x1080 de31739e control. All four window edges and the 11718 command pixels matched at the turn card and after movement. At the same two points, the centered windows at 1280x720 and 1366x768 matched all 583680 pixels and the palette. Field textures varied from the 1080p run.",
+    "limits": "Ordinary map checks compare structural edges outside the native caption and all six controls. The computer turn replaces those controls with a banner. Moving the pointer to the old control location changes only its own footprint outside the battle. Both save sets were unchanged and the test processes exited."
+  },
+  "next_check": "Check the result scroll, return to a changed map, wider encounters and the remaining screen sizes. Final wrapper composition and physical input require separate verification."
 }

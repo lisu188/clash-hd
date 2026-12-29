@@ -302,7 +302,8 @@ def _controls(g):
         return va, maps._literal(op, value), maps._literal(op, value + shift), "center battle text and dialogs"
 
     for horizontal, vertical, mouse_y, mouse_x in DIALOGS:
-        yield move(horizontal, "b8", 448, 2*x)
+        # Both dialogs add a 32-pixel inset after halving the free span.
+        yield move(horizontal, "b8", 448, g.width - 2*32 - 448)
         yield move(vertical, "b8", 480, 2*y)
         yield move(mouse_y, "bb", 240, y)
         yield move(mouse_x, "ba", 320, x)
