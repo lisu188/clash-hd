@@ -184,7 +184,9 @@ layout v4.
 The [run record](../../reports/world200-unit-table-20261225.json) lists the digests
 and the pixel counts. All map back surfaces match the frame bands, the footer and the
 six action buttons. A further game on seed 7 had no winner after 50 days, where the probe
-stops. It is not in the record.
+stops. Six more games on seeds 1, 2, 3, 5, 8 and 21 were saved on day 26 and continued in
+a new process. Four of them ended on days 40, 42, 46 and 47. Seeds 2 and 5 had no winner on
+day 76, where that probe stops. None of them crashed. These seven games are not in the record.
 
 In a hidden game without a debugger the test built barracks in the first castle of seed 13
 and went down the list by mouse. It offers peasants, light infantry, pikemen, highlanders

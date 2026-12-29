@@ -2,6 +2,38 @@
 
 This file intentionally contains only source-level project state.
 
+## Castle, army and Keep pictures on 2026-12-29
+
+Five geometry checks were open for Complete HD at 1920×1080: partial map
+tiles, the army panel, the castle and Keep windows, the castle rooms, and
+the map after leaving them. `tools/complete_hd_routes.py` records twelve
+routes of one executable on a hidden desktop with x86 CDB.
+`tools/complete_hd_route_geometry.py` compares a build with the original
+and needs no game. Build `de31739e` passes all five. Six older builds fail
+where their known faults lie, and `fa27547b` passes the four that were
+recorded. The [route report](../../reports/completehd-route-geometry-1080-20261229.json)
+has the numbers and every excused place with its limit.
+
+For a new build, add its digest, its recipe and its shade rule to `BUILDS`
+in the comparison tool. Then record it and compare:
+
+```powershell
+python -B tools/complete_hd_routes.py --side hd --exe <build.exe> --sha256 <digest> --game <game copy> --save <0.dat> --proxy <ddraw.dll> --out <folder> --execute
+python -B tools/complete_hd_route_geometry.py --hd <folder>/hd --original <original folder>/original --out <result.json>
+```
+
+The build takes about 40 minutes and the original 25, one at a time. Recordings
+of the original stay valid until the recorder changes, because its digest is
+part of every report. The comparison ends with exit code 0 only if all five
+checks pass.
+
+`tools/matrix_route_geometry.py` adds the recordings to the geometry lane of
+a release cell. It composes the debugger text again from the two executables
+of the cell and reads every picture by its digest. The cell needs its map and
+pan captures first, and `de31739e` has none yet. All of this is hidden
+evidence with forced routes or debugger-supplied clicks. It proves no visible
+window, no real mouse and no promotion.
+
 ## Centered map edges, army previews and rooms on 2026-12-27
 
 Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_v6` for the
@@ -1363,7 +1395,8 @@ and binds the actual launcher/catalog, typed features and source closure.
 It replays resolution metadata and, from retained `hd_multires_hidden_session`
 runs, the three hidden-host soak lanes (`tools/matrix_soak_lanes.py`) and the
 hidden save/load round trip, day of turns and campaign route
-(`tools/matrix_continuity_lanes.py`). The other nine matrix-context runtime lanes
+(`tools/matrix_continuity_lanes.py`). Geometry is replayed in three layers, all
+eight checks only for Complete HD 1920x1080. The other eight matrix-context runtime lanes
 (including the legacy-only panel adapter),
 installed expanded battle and promotion remain unsupported. This does not
 change the legacy 1920x1080 context, advertise any missing preset or promote a

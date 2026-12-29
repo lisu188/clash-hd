@@ -18,8 +18,9 @@ reconstructs the actual candidate and binds its launcher features/catalog and
 source closure, rather than extending this legacy identity or trusting a
 supplied authenticated context. It replays resolution metadata, the three
 hidden-host soak lanes, the hidden save/load round trip, the forced day of
-turns and the campaign route; the other nine matrix-context runtime lanes,
-expanded battle and promotion remain unsupported. In particular, the legacy panel adapter below
+turns, the campaign route, and geometry in three layers. The other eight
+matrix-context runtime lanes, expanded battle and promotion remain
+unsupported. In particular, the legacy panel adapter below
 is not reused for those new identities. Source fixtures do not establish
 runtime or release acceptance, and unregistered recipes stay unregistered.
 
