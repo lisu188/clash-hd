@@ -228,6 +228,8 @@ def package_selftest(report_path: Path) -> int:
     report_path = report_path.resolve()
     if report_path.is_relative_to(core.REPO_ROOT.resolve()):
         raise core.LauncherError("Package selftest reports must be outside the source/resource tree.")
+    if report_path.exists():
+        raise core.LauncherError(f"Report already exists. Choose a new file name for {report_path}.")
     manifest = presets.load_manifest()
     profiles = ("classic", "framed", "completehd", "modalwidgets")
     resolutions = HD_MULTIRES_RESOLUTIONS
