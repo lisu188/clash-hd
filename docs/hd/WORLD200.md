@@ -152,6 +152,15 @@ and matched the four frame edges and six controls. The game wrote a fresh
 save on day 51. Earlier stationary attempts ended in defeat before the
 target. The successful run stopped before a victory or defeat.
 
+On 29 December the [whole mouse catalogue](../../reports/world200-mouse-window-20261229.json)
+played the v11 build of seed 13 (`0532e255`), and all 61 steps worked. Its new
+group 8 covers what comes later in a game. A prepared army took the computer's
+castle. The castle opened with three rooms, three units left it and walked back
+in, and it still belonged to the player on the next day and in a loaded save. A
+soldier ordered in the barracks was ready after two days and left the castle. One
+army walked 157 cells from (53,84) to (174,172), one cell at a time, with 18
+clicks on its goal. The tool rested it before every click.
+
 The game runs below used earlier recipes.
 
 ## Unit table parent on 25 December 2026
@@ -1110,10 +1119,11 @@ $env:CLASH_PLAY_SESSION = '<a 200x200 session folder that the launcher has prepa
 python -B tools\world200_play\catalogue.py --exe <clash95_world200.exe>
 ```
 
-The seven groups cover far marches, splitting and joining armies, traps, treasures,
+The eight groups cover far marches, splitting and joining armies, traps, treasures,
 buildings at the far edge, castles and their rooms, every menu, saving and
-loading, both kinds of battle, computer turns over many days and the bottom edge of
-the map. Every step ends with a verdict and a picture. A verdict needs the right
+loading, both kinds of battle, computer turns over many days, the bottom edge of
+the map, and what comes later in a game: a taken castle, a trained soldier and an
+order over more than 100 cells. Every step ends with a verdict and a picture. A verdict needs the right
 values in the game's memory, an undamaged frame and the six exact action buttons.
 Group 7 compares the 200x200 game with the standard 1080p build (`--hd-exe`) and
 also needs `CLASH_PLAY_ASSETS`, a folder with the game data.

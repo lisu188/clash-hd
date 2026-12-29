@@ -1,10 +1,10 @@
 """Play the whole catalogue on one build and print the verdicts.
 
-usage: catalogue.py [--exe EXE] [--session FOLDER] [--hd-exe EXE] [--groups 1,2,3,4,5,6,7] [--minutes 10] [--days 30]
+usage: catalogue.py [--exe EXE] [--session FOLDER] [--hd-exe EXE] [--groups 1,2,3,4,5,6,7,8] [--minutes 10] [--days 30]
 
-Every group gets a fresh hidden game (one at a time; group 6 uses three, group 7 also the standard 1080p build in --hd-exe).
+Every group gets a fresh hidden game (one at a time; groups 6 and 8 use three, group 7 also the standard 1080p build in --hd-exe).
 Nothing appears on the user's desktop. Pictures and logs: runs\\<label>-<id>; verdicts: catalogue.json.
-play200.py lists the folders it needs. Install tools/requirements-framed-offline.txt. About 20 minutes without group 6.
+play200.py lists the folders it needs. Install tools/requirements-framed-offline.txt. About 30 minutes without group 6.
 """
 import argparse
 import json
@@ -109,7 +109,7 @@ def main():
     p.add_argument("--exe")
     p.add_argument("--session", default=str(play200.SESSION))
     p.add_argument("--hd-exe", help="the standard 1920x1080 build; without it group 7 plays only the 200x200 game")
-    p.add_argument("--groups", default="1,2,3,4,5,6,7")
+    p.add_argument("--groups", default="1,2,3,4,5,6,7,8")
     p.add_argument("--minutes", type=int, default=10)
     p.add_argument("--days", type=int, default=30)
     p.add_argument("--places", action="store_true", help="only start the game and print the places the steps would use")
@@ -119,7 +119,8 @@ def main():
     if a.places:
         play("places", lambda g: places(g), **same)
         return
-    for n, work in (("1", group1), ("2", group2), ("3", group3), ("4", group4), ("5", steps.battles), ("slot", steps.save_load)):
+    for n, work in (("1", group1), ("2", group2), ("3", group3), ("4", group4), ("5", steps.battles), ("slot", steps.save_load),
+                    ("8", steps.taken), ("8", steps.training), ("8", steps.long_order)):
         if n in a.groups.split(","):
             play(f"g{n}", work, **same)
     if "6" in a.groups.split(","):
