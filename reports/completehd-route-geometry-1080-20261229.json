@@ -1,26 +1,24 @@
 {
-  "schema": "completehd_route_geometry_diagnostics_v1",
+  "schema": "completehd_route_geometry_diagnostics_v2",
   "date": "2026-12-29",
   "profile": "completehd",
   "resolution": "1920x1080",
-  "recipe_revision": "complete_hd_tactical_window_1080_v1",
-  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-validation",
-  "candidate_sha256": "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad",
   "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
   "tools": {
     "tools/complete_hd_routes.py": {
-      "sha256_with_lf": "0118a339d48c97fa3df2b79fba4dd9f8fe15a5cd1103f8a315d376b088d87c32"
+      "sha256_with_lf": "a96eeb9b2e1956711ba7a4bc9d0440d6040aa5583c852ab8981374a636ebe443"
     },
     "tools/complete_hd_route_geometry.py": {
-      "sha256_with_lf": "7bb9c71dc68b800f1e77f6afe1c0979f999042a3e51d261840e8315405181ab1"
+      "sha256_with_lf": "ed3389f36c5a81f25e7f3a15e68aefd1c223623317713bbb29d94bea35790dd2"
     },
     "tools/matrix_route_geometry.py": {
-      "sha256_with_lf": "d4807a5a85b0041aeeb41bd63e9a23d4ebb63bafff93f7e05b012c8e63b3dab5"
+      "sha256_with_lf": "20609606d3368e18b65fb11ae9ebbb98cc223fe589ad82067242940821d4e09e"
     }
   },
   "recordings": {
-    "method": "Twelve routes of the build and of the unmodified 640x480 original on the same save. Nine enter a screen directly, two pass the real click handler of the map with button and position supplied by the debugger, one moves the camera.",
+    "method": "Twelve routes of each build and of the unmodified 640x480 original on the same save. Nine enter a screen directly, two pass the real click handler of the map with button and position supplied by the debugger, one moves the camera.",
     "capture": "The screen surface and the backing surface in memory, on a hidden desktop with x86 CDB and a DirectDraw proxy that shows nothing.",
+    "colors": "With every picture the 256 colors that the game had given to the proxy at that moment. The last ones of a route have to equal the file that the proxy writes itself. In 147 kept logs of earlier runs of these routes the game makes one palette and attaches it once, to the visible surface.",
     "routes": [
       "army",
       "barracks",
@@ -35,369 +33,636 @@
       "smith",
       "workshop"
     ],
-    "pictures": 120,
+    "pictures": 180,
+    "color_tables": 90,
     "failed_routes": 0,
     "minutes": {
-      "hd": 38,
-      "original": 22
+      "original": 18,
+      "d5aaf685": 13,
+      "de31739e": 10
     },
-    "recorder_sha256": "0118a339d48c97fa3df2b79fba4dd9f8fe15a5cd1103f8a315d376b088d87c32",
+    "recorder_sha256": "a96eeb9b2e1956711ba7a4bc9d0440d6040aa5583c852ab8981374a636ebe443",
     "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
     "proxy_sha256": "d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",
     "debugger_sha256": "0ef2091e7071c86b49bc4a75d6f0c1402bb134e5b5fcc267a8da4735409536c8"
   },
-  "checks": {
-    "partial_tiles": {
-      "passed": true,
-      "numbers": {
-        "cameras": [
-          [0, 9],
-          [0, 12]
-        ],
-        "frame, buttons and minimap with the upper camera: differing px": 256,
-        "whole cells in both cameras": 92,
-        "of them equal": 90,
-        "strip cells textured": 9,
-        "strip cells unexplored": 17,
-        "strip cells moved": 0,
-        "strip cells covered": 3,
-        "strip cells wrong": 0
-      },
-      "excused_places": [
-        {
-          "name": "minimap view",
-          "reason": "the rectangle in the minimap follows the camera",
-          "limit": 300,
-          "largest": 256,
-          "unit": "px",
-          "boxes": [
-            [1664, 16, 1888, 240]
-          ],
-          "comparisons": 1
+  "builds": [
+    {
+      "candidate_sha256": "d5aaf685dcaa6914f51a1107438645017cb9b7470ed722cb32ac546759546be0",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-choice-validation",
+      "recipe_revision": "complete_hd_tactical_choice_1080_v1",
+      "all_five_checks_passed": true,
+      "moments_in_the_original_colors": 30,
+      "checks": {
+        "partial_tiles": {
+          "passed": true,
+          "numbers": {
+            "map-upper: px of the land that the original shows too": 199964,
+            "map-upper against the original: differing px": 0,
+            "cameras": [
+              [0, 9],
+              [0, 12]
+            ],
+            "land that both cameras show: differing px": 46,
+            "strip cells with terrain": 9,
+            "strip cells of unexplored land": 17
+          },
+          "excused_places": [
+            {
+              "name": "flag",
+              "reason": "it waves above the castle",
+              "limit": 95,
+              "largest": 46,
+              "boxes": [
+                [986, 796, 998, 809]
+              ],
+              "comparisons": 2
+            }
+          ]
         },
-        {
-          "name": "moving water",
-          "reason": "the cell shows another picture of the same place",
-          "limit": 3,
-          "largest": 0,
-          "unit": "cells",
-          "boxes": [
-            [32, 1040, 1888, 1064]
-          ],
-          "comparisons": 1
+        "army_panel": {
+          "passed": true,
+          "numbers": {
+            "panel px that only the large map shows": 966,
+            "map before the selection, screen: differing px": 0,
+            "map before the selection, backing: differing px": 0,
+            "panel px changed by the selection": 25542,
+            "army-portraits panel in the backing: differing px": 0,
+            "army-portraits frame and buttons: differing px": 0,
+            "army-after-redraw panel in the backing: differing px": 0,
+            "army-after-redraw frame and buttons: differing px": 0,
+            "army-poll panel in the backing: differing px": 0,
+            "army-poll frame and buttons: differing px": 0,
+            "army-later panel in the backing: differing px": 0,
+            "army-later frame and buttons: differing px": 0,
+            "army-after-redraw panel on the screen: differing px": 0,
+            "army-after-redraw: caption line": "empty",
+            "army-poll panel on the screen: differing px": 0,
+            "army-poll: caption line": "name of the army",
+            "army-later panel on the screen: differing px": 0,
+            "army-later: caption line": "name of the army"
+          },
+          "excused_places": [
+            {
+              "name": "flag",
+              "reason": "it waves above the castle",
+              "limit": 95,
+              "largest": 46,
+              "boxes": [
+                [986, 604, 998, 617]
+              ],
+              "comparisons": 6
+            },
+            {
+              "name": "selection marks",
+              "reason": "four corners around the selected army",
+              "limit": 64,
+              "largest": 52,
+              "boxes": [
+                [1064, 472, 1112, 520]
+              ],
+              "comparisons": 4
+            }
+          ]
+        },
+        "modal_canvas": {
+          "passed": true,
+          "numbers": {
+            "shade and carved frame": "expected",
+            "click-overview px drawn in the canvas": 304506,
+            "click-overview outside the window: differing px": 0,
+            "click-loop px drawn in the canvas": 304516,
+            "click-loop outside the window: differing px": 0,
+            "return-overview outside the window: differing px": 0,
+            "return-before-render outside the window: differing px": 0,
+            "overview outside the window: differing px": 0,
+            "overview-loop2 outside the window: differing px": 0,
+            "overview-loop40 outside the window: differing px": 0,
+            "barracks outside the window: differing px": 0,
+            "school outside the window: differing px": 0,
+            "workshop outside the window: differing px": 0,
+            "smith outside the window: differing px": 0,
+            "hospital outside the window: differing px": 0,
+            "peasants outside the window: differing px": 0,
+            "keep-open outside the window: differing px": 0,
+            "keep-open px drawn in the window": 64391,
+            "keep-open backing against the map before: differing px": 0,
+            "keep-loop outside the window: differing px": 0,
+            "keep-loop px drawn in the window": 64391,
+            "keep-loop backing against the map before: differing px": 0
+          },
+          "excused_places": [
+            {
+              "name": "flag",
+              "reason": "it waves above the castle",
+              "limit": 95,
+              "largest": 0,
+              "boxes": [
+                [986, 604, 998, 617]
+              ],
+              "comparisons": 15
+            }
+          ]
+        },
+        "centered_native_screens": {
+          "passed": true,
+          "numbers": {
+            "overview screen: differing px": 0,
+            "overview backing: differing px": 0,
+            "overview-loop2 screen: differing px": 0,
+            "overview-loop2 backing: differing px": 0,
+            "overview-loop40 screen: differing px": 9,
+            "overview-loop40 backing: differing px": 0,
+            "barracks screen: differing px": 796,
+            "barracks screen: the soldier on it moves, px without a twin": 9,
+            "barracks backing: differing px": 796,
+            "barracks backing: the soldier on it moves, px without a twin": 9,
+            "school screen: differing px": 0,
+            "school backing: differing px": 0,
+            "workshop screen: differing px": 0,
+            "workshop backing: differing px": 0,
+            "smith screen: differing px": 0,
+            "smith backing: differing px": 0,
+            "hospital screen: differing px": 0,
+            "hospital backing: differing px": 0,
+            "peasants screen: differing px": 0,
+            "peasants backing: differing px": 0,
+            "return-overview screen: differing px": 0,
+            "return-overview backing: differing px": 0,
+            "return-before-render screen: differing px": 0,
+            "return-before-render backing: differing px": 0,
+            "click-overview screen: differing px": 0,
+            "click-overview backing: differing px": 0,
+            "click-loop screen: differing px": 73,
+            "click-loop backing: differing px": 0,
+            "keep-open window: differing px": 648,
+            "keep-loop window: differing px": 648
+          },
+          "excused_places": [
+            {
+              "name": "small figure",
+              "reason": "it walks about in the castle overview",
+              "limit": 56,
+              "largest": 43,
+              "boxes": [
+                [297, 104, 306, 113],
+                [537, 401, 554, 408],
+                [589, 419, 601, 430]
+              ],
+              "comparisons": 21
+            },
+            {
+              "name": "unit card",
+              "reason": "the soldier on it moves",
+              "limit": 700,
+              "largest": 445,
+              "boxes": [
+                [126, 84, 153, 138],
+                [203, 89, 222, 139]
+              ],
+              "comparisons": 4
+            },
+            {
+              "name": "upper edge of the Keep",
+              "reason": "the edge is open there and shows the map of each side",
+              "limit": 900,
+              "largest": 648,
+              "boxes": [
+                [0, 0, 260, 7]
+              ],
+              "comparisons": 2
+            }
+          ]
+        },
+        "map_return": {
+          "passed": true,
+          "numbers": {
+            "return-map-before: px of the land that the original shows too": 199964,
+            "return-map-before against the original: differing px": 46,
+            "map before castle-click, screen: differing px": 46,
+            "map before keep-click, screen: differing px": 46,
+            "map before castle-click, backing: differing px": 46,
+            "map before keep-click, backing: differing px": 46,
+            "return-restored screen (return): caption line": "empty",
+            "return-restored screen (return): differing px": 0,
+            "return-redraw1 screen (return): caption line": "empty",
+            "return-redraw1 screen (return): differing px": 46,
+            "return-redraw4 screen (return): caption line": "empty",
+            "return-redraw4 screen (return): differing px": 59,
+            "return-restored backing (return): caption line": "empty",
+            "return-restored backing (return): differing px": 0,
+            "return-redraw1 backing (return): caption line": "empty",
+            "return-redraw1 backing (return): differing px": 46,
+            "return-redraw4 backing (return): caption line": "empty",
+            "return-redraw4 backing (return): differing px": 59,
+            "click-map-after screen (castle-click): caption line": "empty",
+            "click-map-after screen (castle-click): differing px": 44,
+            "click-map-after backing (castle-click): caption line": "empty",
+            "click-map-after backing (castle-click): differing px": 44,
+            "keep-repainted screen (keep-click): caption line": "empty",
+            "keep-repainted screen (keep-click): differing px": 0,
+            "click-map-after screen (keep-click): caption line": "empty",
+            "click-map-after screen (keep-click): differing px": 44,
+            "keep-repainted backing (keep-click): caption line": "empty",
+            "keep-repainted backing (keep-click): differing px": 0,
+            "click-map-after backing (keep-click): caption line": "empty",
+            "click-map-after backing (keep-click): differing px": 44
+          },
+          "excused_places": [
+            {
+              "name": "flag",
+              "reason": "it waves above the castle",
+              "limit": 95,
+              "largest": 59,
+              "boxes": [
+                [986, 604, 998, 617]
+              ],
+              "comparisons": 17
+            },
+            {
+              "name": "caption line",
+              "reason": "the game names the land once the pointer has rested for two seconds",
+              "limit": 487,
+              "largest": 0,
+              "boxes": [
+                [798, 1065, 1122, 1080]
+              ],
+              "comparisons": 12
+            }
+          ]
         }
-      ]
+      }
     },
-    "army_panel": {
-      "passed": true,
-      "numbers": {
-        "panel px changed by the selection": 25542,
-        "army-after-redraw panel on the screen: differing px": 0,
-        "army-after-redraw panel in the backing: differing px": 0,
-        "army-after-redraw frame and buttons: differing px": 0,
-        "army-after-redraw: caption line": "the earlier one",
-        "army-poll panel on the screen: differing px": 0,
-        "army-poll panel in the backing: differing px": 0,
-        "army-poll frame and buttons: differing px": 0,
-        "army-poll: caption line": "the original's",
-        "army-later panel on the screen: differing px": 0,
-        "army-later panel in the backing: differing px": 0,
-        "army-later frame and buttons: differing px": 0,
-        "army-later: caption line": "the original's"
-      },
-      "excused_places": [
-        {
-          "name": "map figure",
-          "reason": "it moves beside the castle",
-          "limit": 100,
-          "largest": 44,
-          "unit": "px",
-          "boxes": [
-            [986, 604, 998, 617]
-          ],
-          "comparisons": 3
+    {
+      "candidate_sha256": "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-validation",
+      "recipe_revision": "complete_hd_tactical_window_1080_v1",
+      "all_five_checks_passed": true,
+      "moments_in_the_original_colors": 30,
+      "checks": {
+        "partial_tiles": {
+          "passed": true,
+          "numbers": {
+            "map-upper: px of the land that the original shows too": 199964,
+            "map-upper against the original: differing px": 0,
+            "cameras": [
+              [0, 9],
+              [0, 12]
+            ],
+            "land that both cameras show: differing px": 46,
+            "strip cells with terrain": 9,
+            "strip cells of unexplored land": 17
+          },
+          "excused_places": [
+            {
+              "name": "flag",
+              "reason": "it waves above the castle",
+              "limit": 95,
+              "largest": 46,
+              "boxes": [
+                [986, 796, 998, 809]
+              ],
+              "comparisons": 2
+            }
+          ]
         },
-        {
-          "name": "selection marks",
-          "reason": "four corners around the selected army",
-          "limit": 64,
-          "largest": 52,
-          "unit": "px",
-          "boxes": [
-            [1064, 472, 1112, 520]
-          ],
-          "comparisons": 3
-        }
-      ]
-    },
-    "modal_canvas": {
-      "passed": true,
-      "numbers": {
-        "shade and carved frame": "expected",
-        "click-overview px drawn in the canvas": 304506,
-        "click-overview outside the window: differing px": 0,
-        "click-loop px drawn in the canvas": 304516,
-        "click-loop outside the window: differing px": 0,
-        "return-overview outside the window: differing px": 0,
-        "overview outside the window: differing px": 0,
-        "barracks outside the window: differing px": 0,
-        "school outside the window: differing px": 0,
-        "workshop outside the window: differing px": 0,
-        "smith outside the window: differing px": 0,
-        "hospital outside the window: differing px": 0,
-        "peasants outside the window: differing px": 0,
-        "keep-open outside the window: differing px": 0,
-        "keep-open px drawn in the window": 64391,
-        "keep-open backing against the map before: differing px": 0,
-        "keep-loop outside the window: differing px": 0,
-        "keep-loop px drawn in the window": 64391,
-        "keep-loop backing against the map before: differing px": 0
-      },
-      "excused_places": [
-        {
-          "name": "map figure",
-          "reason": "it moves beside the castle",
-          "limit": 100,
-          "largest": 0,
-          "unit": "px",
-          "boxes": [
-            [986, 604, 998, 617]
-          ],
-          "comparisons": 12
-        }
-      ]
-    },
-    "centered_native_screens": {
-      "passed": true,
-      "numbers": {
-        "overview screen: differing px": 0,
-        "overview backing: differing px": 0,
-        "overview-loop2 screen: differing px": 0,
-        "overview-loop2 backing: differing px": 0,
-        "overview-loop40 screen: differing px": 72,
-        "overview-loop40 backing: differing px": 0,
-        "barracks screen: differing px": 806,
-        "barracks screen: the officer's head moves, px without a twin": 22,
-        "barracks screen: the officer's hand moves, px without a twin": 49,
-        "barracks backing: differing px": 806,
-        "barracks backing: the officer's head moves, px without a twin": 22,
-        "barracks backing: the officer's hand moves, px without a twin": 49,
-        "school screen: differing px": 0,
-        "school backing: differing px": 0,
-        "workshop screen: differing px": 0,
-        "workshop backing: differing px": 0,
-        "smith screen: differing px": 0,
-        "smith backing: differing px": 0,
-        "hospital screen: differing px": 0,
-        "hospital backing: differing px": 0,
-        "peasants screen: differing px": 0,
-        "peasants backing: differing px": 0,
-        "click-overview screen: differing px": 0,
-        "click-overview backing: differing px": 0,
-        "click-loop screen: differing px": 39,
-        "click-loop backing: differing px": 0,
-        "keep-open window: differing px": 648,
-        "keep-loop window: differing px": 648
-      },
-      "excused_places": [
-        {
-          "name": "small figure",
-          "reason": "it walks about in the castle overview",
-          "limit": 110,
-          "largest": 41,
-          "unit": "px",
-          "boxes": [
-            [297, 106, 306, 113],
-            [537, 401, 553, 408],
-            [589, 419, 601, 430]
-          ],
-          "comparisons": 15
+        "army_panel": {
+          "passed": true,
+          "numbers": {
+            "panel px that only the large map shows": 966,
+            "map before the selection, screen: differing px": 0,
+            "map before the selection, backing: differing px": 0,
+            "panel px changed by the selection": 25542,
+            "army-portraits panel in the backing: differing px": 0,
+            "army-portraits frame and buttons: differing px": 0,
+            "army-after-redraw panel in the backing: differing px": 0,
+            "army-after-redraw frame and buttons: differing px": 0,
+            "army-poll panel in the backing: differing px": 0,
+            "army-poll frame and buttons: differing px": 0,
+            "army-later panel in the backing: differing px": 0,
+            "army-later frame and buttons: differing px": 0,
+            "army-after-redraw panel on the screen: differing px": 0,
+            "army-after-redraw: caption line": "empty",
+            "army-poll panel on the screen: differing px": 0,
+            "army-poll: caption line": "name of the army",
+            "army-later panel on the screen: differing px": 0,
+            "army-later: caption line": "name of the army"
+          },
+          "excused_places": [
+            {
+              "name": "flag",
+              "reason": "it waves above the castle",
+              "limit": 95,
+              "largest": 46,
+              "boxes": [
+                [986, 604, 998, 617]
+              ],
+              "comparisons": 6
+            },
+            {
+              "name": "selection marks",
+              "reason": "four corners around the selected army",
+              "limit": 64,
+              "largest": 52,
+              "boxes": [
+                [1064, 472, 1112, 520]
+              ],
+              "comparisons": 4
+            }
+          ]
         },
-        {
-          "name": "barracks portrait",
-          "reason": "the officer's head moves",
-          "limit": 700,
-          "largest": 455,
-          "unit": "px",
-          "boxes": [
-            [126, 84, 153, 138],
-            [203, 89, 222, 139]
-          ],
-          "comparisons": 4
+        "modal_canvas": {
+          "passed": true,
+          "numbers": {
+            "shade and carved frame": "expected",
+            "click-overview px drawn in the canvas": 304506,
+            "click-overview outside the window: differing px": 0,
+            "click-loop px drawn in the canvas": 304516,
+            "click-loop outside the window: differing px": 0,
+            "return-overview outside the window: differing px": 0,
+            "return-before-render outside the window: differing px": 0,
+            "overview outside the window: differing px": 0,
+            "overview-loop2 outside the window: differing px": 0,
+            "overview-loop40 outside the window: differing px": 0,
+            "barracks outside the window: differing px": 0,
+            "school outside the window: differing px": 0,
+            "workshop outside the window: differing px": 0,
+            "smith outside the window: differing px": 0,
+            "hospital outside the window: differing px": 0,
+            "peasants outside the window: differing px": 0,
+            "keep-open outside the window: differing px": 0,
+            "keep-open px drawn in the window": 64391,
+            "keep-open backing against the map before: differing px": 0,
+            "keep-loop outside the window: differing px": 0,
+            "keep-loop px drawn in the window": 64391,
+            "keep-loop backing against the map before: differing px": 0
+          },
+          "excused_places": [
+            {
+              "name": "flag",
+              "reason": "it waves above the castle",
+              "limit": 95,
+              "largest": 0,
+              "boxes": [
+                [986, 604, 998, 617]
+              ],
+              "comparisons": 15
+            }
+          ]
         },
-        {
-          "name": "upper edge of the Keep",
-          "reason": "the edge is open there and shows the map of each side",
-          "limit": 900,
-          "largest": 648,
-          "unit": "px",
-          "boxes": [
-            [0, 0, 260, 7]
-          ],
-          "comparisons": 2
-        }
-      ]
-    },
-    "map_return": {
-      "passed": true,
-      "numbers": {
-        "map before castle-click, screen: differing px": 44,
-        "map before keep-click, screen: differing px": 44,
-        "map before castle-click, backing: differing px": 44,
-        "map before keep-click, backing: differing px": 44,
-        "six buttons against the original, screen: differing px": 0,
-        "six buttons against the original, backing: differing px": 0,
-        "return-restored screen (return): caption line": "same",
-        "return-restored screen (return): differing px": 0,
-        "return-redraw1 screen (return): caption line": "empty",
-        "return-redraw1 screen (return): differing px": 23,
-        "return-redraw4 screen (return): caption line": "empty",
-        "return-redraw4 screen (return): differing px": 68,
-        "return-restored backing (return): caption line": "same",
-        "return-restored backing (return): differing px": 0,
-        "return-redraw1 backing (return): caption line": "same",
-        "return-redraw1 backing (return): differing px": 23,
-        "return-redraw4 backing (return): caption line": "same",
-        "return-redraw4 backing (return): differing px": 68,
-        "click-map-after screen (castle-click): caption line": "empty",
-        "click-map-after screen (castle-click): differing px": 64,
-        "click-map-after backing (castle-click): caption line": "same",
-        "click-map-after backing (castle-click): differing px": 64,
-        "keep-repainted screen (keep-click): caption line": "same",
-        "keep-repainted screen (keep-click): differing px": 0,
-        "click-map-after screen (keep-click): caption line": "empty",
-        "click-map-after screen (keep-click): differing px": 64,
-        "keep-repainted backing (keep-click): caption line": "same",
-        "keep-repainted backing (keep-click): differing px": 0,
-        "click-map-after backing (keep-click): caption line": "same",
-        "click-map-after backing (keep-click): differing px": 64
-      },
-      "excused_places": [
-        {
-          "name": "map figure",
-          "reason": "it moves beside the castle",
-          "limit": 100,
-          "largest": 68,
-          "unit": "px",
-          "boxes": [
-            [986, 604, 998, 617]
-          ],
-          "comparisons": 16
+        "centered_native_screens": {
+          "passed": true,
+          "numbers": {
+            "overview screen: differing px": 0,
+            "overview backing: differing px": 0,
+            "overview-loop2 screen: differing px": 0,
+            "overview-loop2 backing: differing px": 0,
+            "overview-loop40 screen: differing px": 79,
+            "overview-loop40 backing: differing px": 0,
+            "barracks screen: differing px": 619,
+            "barracks screen: the soldier on it moves, px without a twin": 0,
+            "barracks backing: differing px": 619,
+            "barracks backing: the soldier on it moves, px without a twin": 0,
+            "school screen: differing px": 0,
+            "school backing: differing px": 0,
+            "workshop screen: differing px": 0,
+            "workshop backing: differing px": 0,
+            "smith screen: differing px": 0,
+            "smith backing: differing px": 0,
+            "hospital screen: differing px": 0,
+            "hospital backing: differing px": 0,
+            "peasants screen: differing px": 0,
+            "peasants backing: differing px": 0,
+            "return-overview screen: differing px": 0,
+            "return-overview backing: differing px": 0,
+            "return-before-render screen: differing px": 0,
+            "return-before-render backing: differing px": 0,
+            "click-overview screen: differing px": 0,
+            "click-overview backing: differing px": 0,
+            "click-loop screen: differing px": 71,
+            "click-loop backing: differing px": 0,
+            "keep-open window: differing px": 648,
+            "keep-loop window: differing px": 648
+          },
+          "excused_places": [
+            {
+              "name": "small figure",
+              "reason": "it walks about in the castle overview",
+              "limit": 56,
+              "largest": 51,
+              "boxes": [
+                [297, 104, 306, 113],
+                [537, 401, 554, 408],
+                [589, 419, 601, 430]
+              ],
+              "comparisons": 21
+            },
+            {
+              "name": "unit card",
+              "reason": "the soldier on it moves",
+              "limit": 700,
+              "largest": 619,
+              "boxes": [
+                [126, 84, 153, 138],
+                [203, 89, 222, 139]
+              ],
+              "comparisons": 4
+            },
+            {
+              "name": "upper edge of the Keep",
+              "reason": "the edge is open there and shows the map of each side",
+              "limit": 900,
+              "largest": 648,
+              "boxes": [
+                [0, 0, 260, 7]
+              ],
+              "comparisons": 2
+            }
+          ]
         },
-        {
-          "name": "caption line",
-          "reason": "it fills in a moment after the castle closes, until then it is empty",
-          "limit": 700,
-          "largest": 487,
-          "unit": "px",
-          "boxes": [
-            [795, 1065, 1119, 1080]
-          ],
-          "comparisons": 12
+        "map_return": {
+          "passed": true,
+          "numbers": {
+            "return-map-before: px of the land that the original shows too": 199964,
+            "return-map-before against the original: differing px": 46,
+            "map before castle-click, screen: differing px": 46,
+            "map before keep-click, screen: differing px": 46,
+            "map before castle-click, backing: differing px": 46,
+            "map before keep-click, backing: differing px": 46,
+            "return-restored screen (return): caption line": "empty",
+            "return-restored screen (return): differing px": 0,
+            "return-redraw1 screen (return): caption line": "empty",
+            "return-redraw1 screen (return): differing px": 46,
+            "return-redraw4 screen (return): caption line": "empty",
+            "return-redraw4 screen (return): differing px": 59,
+            "return-restored backing (return): caption line": "empty",
+            "return-restored backing (return): differing px": 0,
+            "return-redraw1 backing (return): caption line": "empty",
+            "return-redraw1 backing (return): differing px": 46,
+            "return-redraw4 backing (return): caption line": "empty",
+            "return-redraw4 backing (return): differing px": 59,
+            "click-map-after screen (castle-click): caption line": "empty",
+            "click-map-after screen (castle-click): differing px": 44,
+            "click-map-after backing (castle-click): caption line": "empty",
+            "click-map-after backing (castle-click): differing px": 44,
+            "keep-repainted screen (keep-click): caption line": "empty",
+            "keep-repainted screen (keep-click): differing px": 0,
+            "click-map-after screen (keep-click): caption line": "empty",
+            "click-map-after screen (keep-click): differing px": 44,
+            "keep-repainted backing (keep-click): caption line": "empty",
+            "keep-repainted backing (keep-click): differing px": 0,
+            "click-map-after backing (keep-click): caption line": "empty",
+            "click-map-after backing (keep-click): differing px": 44
+          },
+          "excused_places": [
+            {
+              "name": "flag",
+              "reason": "it waves above the castle",
+              "limit": 95,
+              "largest": 59,
+              "boxes": [
+                [986, 604, 998, 617]
+              ],
+              "comparisons": 17
+            },
+            {
+              "name": "caption line",
+              "reason": "the game names the land once the pointer has rested for two seconds",
+              "limit": 487,
+              "largest": 0,
+              "boxes": [
+                [798, 1065, 1122, 1080]
+              ],
+              "comparisons": 12
+            }
+          ]
         }
-      ]
+      }
+    }
+  ],
+  "both_builds_compared": {
+    "files": 90,
+    "equal": 86,
+    "different": "The soldiers on two unit cards of the barracks on both surfaces, 1,068 px, and the small figures of the castle in two pictures, 27 and 76 px. All of them move in the original too."
+  },
+  "limits_of_moving_figures": "The places and limits of the castle's small figures and of its flag come from the frames of the original's animations. Those of the two unit cards are measured.",
+  "what_is_compared": {
+    "with_the_original": "Both surfaces of the castle overview, the six rooms and the Keep window, the army panel, and at two cameras the frame, the minimap, the six buttons and the land of the original's view. The pointer has to stand at the original's place, to the pixel.",
+    "within_the_build": "The land that both cameras show, including the cut-off last row, the map before and after each visit, and the shaded map around the castle, which is computed from the map before. No tile may be black.",
+    "land_tiles": {
+      "explored_in_this_save": 122,
+      "shown_whole_by_the_original": 44,
+      "shown_by_both_cameras": 105,
+      "resting_on_one_camera_alone": 17
     }
   },
+  "caption_line": "The game names the land under the pointer once the pointer has rested for two seconds. These recordings of the builds were faster, so their line is still empty after a visit, exactly like the original's empty line. In slower earlier recordings both builds show the original's text to the pixel.",
   "older_builds": {
-    "note": "Recorded earlier with an untracked helper. The comparison calls such input diagnostic and never lets it pass as a whole. A missing screen is not counted as a fault here.",
+    "note": "Recorded earlier with an untracked helper that kept one color table per route. The comparison calls such input diagnostic and never lets it pass as a whole. A missing screen is not counted as a fault here.",
     "builds": [
       {
         "build": "fa27547b",
+        "finding": "No fault in the four checks. The upper camera was not recorded, so partial_tiles stays open.",
         "checks": {
           "partial_tiles": "not recorded",
           "army_panel": "pass",
           "modal_canvas": "pass",
           "centered_native_screens": "pass",
           "map_return": "pass"
-        },
-        "finding": "No fault in the four checks. The upper camera was not recorded, so partial_tiles stays open."
+        }
       },
       {
         "build": "2735900f",
+        "finding": "The Keep opens at the upper left of the screen. One of two Keep runs left 12,582 wrong pixels on the map.",
         "checks": {
           "partial_tiles": "pass",
           "army_panel": "pass",
           "modal_canvas": "fault",
           "centered_native_screens": "fault",
           "map_return": "pass"
-        },
-        "finding": "The Keep opens at the upper left of the screen. One of two Keep runs left 12,582 wrong pixels on the map."
+        }
       },
       {
         "build": "d803d70d",
+        "finding": "The Keep opens at the upper left, and leaving it damages 44,117 pixels of the map, frame and buttons.",
         "checks": {
           "partial_tiles": "pass",
           "army_panel": "pass",
           "modal_canvas": "fault",
           "centered_native_screens": "fault",
           "map_return": "fault"
-        },
-        "finding": "The Keep opens at the upper left, and leaving it damages 44,117 pixels of the map, frame and buttons."
+        }
       },
       {
         "build": "730d9ebc",
+        "finding": "A clicked castle draws over the whole map, 1,765,949 wrong pixels, and leaves 47,072 behind.",
         "checks": {
           "partial_tiles": "pass",
           "army_panel": "pass",
           "modal_canvas": "fault",
           "centered_native_screens": "fault",
           "map_return": "fault"
-        },
-        "finding": "A clicked castle draws over the whole map, 1,765,949 wrong pixels, and leaves 47,072 behind."
+        }
       },
       {
         "build": "53e25676",
+        "finding": "The screen around the castle is black. After a clicked castle the last map row stays black, 39,936 pixels.",
         "checks": {
           "partial_tiles": "pass",
           "army_panel": "not recorded",
           "modal_canvas": "fault",
           "centered_native_screens": "not recorded",
           "map_return": "fault"
-        },
-        "finding": "The screen around the castle is black. After a clicked castle the last map row stays black, 39,936 pixels."
+        }
       },
       {
         "build": "1e245738",
+        "finding": "The same black surroundings, and the last map row stays black after leaving the castle.",
         "checks": {
           "partial_tiles": "pass",
           "army_panel": "pass",
           "modal_canvas": "fault",
           "centered_native_screens": "not recorded",
           "map_return": "fault"
-        },
-        "finding": "The same black surroundings, and the last map row stays black after leaving the castle."
+        }
       },
       {
         "build": "40283216",
+        "finding": "Leaving the castle damages 84,567 pixels. Only this route was recorded.",
         "checks": {
           "map_return": "fault"
-        },
-        "finding": "Leaving the castle damages 84,567 pixels. Only this route was recorded."
+        }
       }
     ]
   },
   "attempts_to_fool_the_comparison": {
-    "method": "Copies of the good recordings with one thing changed at a time: moved, missing, black or swapped windows, rooms, buttons, map rows, captions and pointers, exchanged sides and reports.",
-    "not_noticed": 0
+    "method": "Copies of the good recordings with one thing changed at a time, in one picture or in all of the build: moved, missing, black, noisy or swapped windows, rooms, buttons, tiles, map rows, frames, minimaps, captions and pointers, exchanged or changed colors, left out moments, exchanged sides and reports.",
+    "tried": 83,
+    "not_noticed": 0,
+    "known_limit": "Outside the view of the original, a plausible wrong tile stays unseen when every picture of the build shows it alike. A separate attempt shows this."
   },
   "release_cell": {
-    "connection": "tools/matrix_route_geometry.py composed the debugger text of every recording again from the two executables, read every report, picture and palette by its digest and ran the comparison again.",
+    "build": "de31739e",
+    "connection": "tools/matrix_route_geometry.py composed the debugger text of every recording again from the two executables, read every report, picture and color table by its digest and ran the comparison again.",
     "debugger_texts_composed_again": 24,
-    "files_read_by_digest": 172,
+    "files_read_by_digest": 208,
     "five_checks_passed": true,
     "refused": [
       "two rooms exchanged",
       "both sides exchanged",
       "one route missing",
+      "files of the build before it",
       "a Framed cell"
     ],
     "whole_geometry_lane": "Open. The build has no map and pan captures in the release context yet, so the lane as a whole was not evaluated."
   },
   "limits": [
     "No visible window and no physical mouse took part.",
-    "partial_tiles rests on nine cells of the cut-off last row that show terrain; seventeen are unexplored and equal, three lie under the caption.",
-    "The recordings use one save. Other castles, banners and seasons were not compared here.",
-    "The replay of the release cell stays open until the build has its map and pan captures."
+    "partial_tiles rests on nine cells of the cut-off last row that show terrain; seventeen are unexplored and equal, three lie under the six buttons.",
+    "The original hides the ornament of the lower frame under its caption plate. There the pieces of the large frame are only compared with each other.",
+    "The army panel is compared with the backing surface of the original, whose frame covers 966 px of it on the screen. The large map shows them.",
+    "The recordings use one save. Other castles, banners and seasons were not compared here, nor the colors while a picture fades.",
+    "The question before a battle, which d5aaf685 changes, is not among the twelve routes."
   ],
   "validation_stage_only": true,
   "visible_runtime": false,

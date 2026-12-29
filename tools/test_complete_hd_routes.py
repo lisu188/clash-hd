@@ -53,7 +53,7 @@ class FakeJob:
         return {"cleanup_verified": True}
 
 
-def play(route="map-upper", side="hd", done=True, lines=(), skip=(), short=False, present=0, hangs=False):
+def play(route="map-upper", side="hd", done=True, lines=(), skip=(), short=False, present=0, hangs=False, last=bytes(1024)):
     def act(game):
         width, height = routes.SIZES[side]
         tail = "" if side == "hd" else "640"
@@ -62,10 +62,12 @@ def play(route="map-upper", side="hd", done=True, lines=(), skip=(), short=False
                 file = f"{name}-{kind}{tail}.indexed8"
                 if file not in skip:
                     (game / "pictures" / file).write_bytes(b"\1\2" * (width * height // 2 - short))
+            if f"{name}-palette.bin" not in skip:
+                (game / "pictures" / f"{name}-palette.bin").write_bytes(bytes(1024))
         said = ["", "HDSESSION_PLAYGAME pid=1", MARKER, "SWEEP_CAMERA scroll=(0,9)", *lines, *(["SWEEP_DONE"] if done else [])]
         (game / "cdb.log").write_text("\n".join(said))
         (game / "ddraw_surfdump_proxy.log").write_text(f"loaded present_enabled={present}\n")
-        (game / "ddraw_surfdump_palette.bin").write_bytes(bytes(1024))
+        (game / "ddraw_surfdump_palette.bin").write_bytes(last)
         (game / "save/0.dat").write_bytes(b"changed by the game")
     act.hangs = hangs
     return act
@@ -80,6 +82,8 @@ class CommandTests(unittest.TestCase):
                     self.assertEqual(text.count("SWEEP_DONE"), 1)
                     self.assertEqual(set(re.findall(r"BACKING name=(\S+)", text)), set(routes.PICTURES[route]))
                     self.assertTrue(all(name.startswith("pictures/") for name in re.findall(r"\.writemem (\S+)", text)))
+                    self.assertEqual(set(re.findall(r"\.writemem pictures/(\S+)-palette\.bin ddraw\+21af0 L\?400;", text)),
+                                     set(routes.PICTURES[route]))
                     self.assertEqual(text.count("{"), text.count("}"))
                     self.assertNotRegex(text, r"[A-Za-z]:[/\\]")
                     found = re.findall(r"(?m)^bp (?:/1 )?([0-9a-f]{8}) ", text.lower())
@@ -269,7 +273,7 @@ class RecordTests(unittest.TestCase):
                 with self.subTest(side=side, route=route):
                     report, folder = self.run_plan(play(route, side), route=route, side=side)
                     self.assertEqual(report["failures"], [])
-                    for key, value in dict(schema="complete_hd_route_v1", route=route, side=side, stage="s",
+                    for key, value in dict(schema="complete_hd_route_v2", route=route, side=side, stage="s",
                                            recipe_revision="r", camera=[0, 9], candidate_sha256=routes.sha(b"exe"),
                                            save_sha256=routes.sha(b"chosen save"), proxy_sha256=routes.sha(b"dll"),
                                            command_sha256=routes.sha(b"commands"), promotion_ready=False,
@@ -278,6 +282,8 @@ class RecordTests(unittest.TestCase):
                     source = Path(routes.__file__).read_bytes().replace(b"\r\n", b"\n")
                     self.assertEqual(report["producer_sha256"], routes.sha(source))
                     self.assertEqual(len(report["pictures"]), 2 * len(routes.PICTURES[route]))
+                    self.assertEqual(report["palettes"], {name: routes.sha((folder / f"{name}-palette.bin").read_bytes())
+                                                          for name in routes.PICTURES[route]})
                     for name, row in report["pictures"].items():
                         self.assertEqual((row["width"], row["height"]), routes.SIZES[side])
                         self.assertEqual(routes.sha((folder / name).read_bytes()), row["sha256"])
@@ -326,7 +332,9 @@ class RecordTests(unittest.TestCase):
                 (play(present=1), "the proxy did not confirm that it stays off the screen"),
                 (play(short=True), "map-upper-primary.indexed8 is incomplete"),
                 (play(skip=["map-upper-primary.indexed8"]), "no screen picture map-upper"),
-                (play(skip=["map-upper-backing.indexed8"]), "no backing picture map-upper")):
+                (play(skip=["map-upper-backing.indexed8"]), "no backing picture map-upper"),
+                (play(skip=["map-upper-palette.bin"]), "no colors of map-upper"),
+                (play(last=b"\1" * 1024), "the colors of the last picture are not those of the proxy")):
             with self.subTest(expected=expected):
                 report, _ = self.run_plan(script)
                 self.assertIn(expected, report["failures"])

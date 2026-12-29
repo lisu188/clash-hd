@@ -35,13 +35,14 @@ import hd_multires_qualification as files  # noqa: E402
 import hd_multires_route_extras as extras  # noqa: E402
 from src.patcher import hd_multires_candidate as candidate, pe_extension  # noqa: E402
 
-SCHEMA = "complete_hd_route_v1"
+SCHEMA = "complete_hd_route_v2"
 SIZES = {"hd": (1920, 1080), "original": (640, 480)}
 FACILITIES = ("hospital", "school", "workshop", "smith", "barracks", "peasants")
 ROUTES = ("overview", "return", "army", *FACILITIES, "castle-click", "keep-click", "map-upper")
 UPPER_CAMERA = 0, 9
 # The one reviewed build of src/ddraw_surfdump_proxy. It draws to a window only with CLASH_PROXY_PRESENT=1.
 PROXIES = ("d7132c03706a9d25de1c45235c890d173f2b9d3866bdce4dd2a0a1e8cd49c619",)
+COLORS = "ddraw+21af0"  # Where that build keeps the 256 colors it was given last.
 EXE = "clash95_hd.exe"
 MAX_FILE = 64 * 1024 * 1024
 STATIC = "DATA/", "AVI/"  # Large archives the game only reads. All other inputs are renewed for every start.
@@ -138,8 +139,9 @@ def say(text: str, *values: str) -> str:
 
 
 def capture(name: str) -> str:
-    """Write the game's backing and the proxy's primary, each only when it has one of the two known sizes."""
+    """Write the colors of the moment, the game's backing and the proxy's primary. Each surface needs a known size."""
     return (
+        f".writemem pictures/{name}-palette.bin {COLORS} L?400; "
         "r @$t9=poi(005202e0); .if (@$t9 != 0) { "
         + say(f"BACKING name={name} size=(%d,%d) pixels=%p render=%p hook=%p",
               "wo(@$t9)", "wo(@$t9+2)", "poi(@$t9+4)", "poi(00511230)", "poi(005199d8)") + "; "
@@ -510,9 +512,9 @@ def read_log(text: str, marker: str) -> tuple[dict, list[str]]:
     return dict(camera=[int(v) for v in camera[-1]] if camera else None, markers=marks[:300]), failures
 
 
-def collect(source: Path, folder: Path, route: str, side: str) -> tuple[dict, list[str]]:
-    """Move the pictures into the route's folder. Every moment needs its screen and its backing."""
-    pictures, failures = {}, []
+def collect(source: Path, folder: Path, route: str, side: str) -> tuple[dict, dict, list[str]]:
+    """Move the pictures into the route's folder. Every moment needs its screen, its backing and its colors."""
+    pictures, palettes, failures = {}, {}, []
     for path in sorted(source.glob("*.indexed8")):
         data = path.read_bytes()
         size = SIZES["original"] if path.stem.endswith("640") else SIZES["hd"]
@@ -528,7 +530,18 @@ def collect(source: Path, folder: Path, route: str, side: str) -> tuple[dict, li
             failures.append(f"no screen picture {name}")
         if not {name + "-backing.indexed8", name + "-backing640.indexed8"} & set(pictures):
             failures.append(f"no backing picture {name}")
-    return pictures, failures
+        path = source / f"{name}-palette.bin"
+        data = path.read_bytes() if path.is_file() else b""
+        if len(data) != 1024:
+            failures.append(f"no colors of {name}")
+            continue
+        palettes[name] = sha(data)
+        (folder / path.name).write_bytes(data)
+    # The proxy itself writes a file whenever it is given new colors. This shows that the debugger read the right place.
+    last = source.parent / "ddraw_surfdump_palette.bin"
+    if not last.is_file() or palettes.get(PICTURES[route][-1]) != sha(last.read_bytes()):
+        failures.append("the colors of the last picture are not those of the proxy")
+    return pictures, palettes, failures
 
 
 def start(plan: Plan, route: str, game: Path, timeout: float, job_type) -> tuple[dict, list[str], str]:
@@ -595,12 +608,7 @@ def record_route(plan: Plan, route: str, game: Path, timeout: float, job_type=hi
             break
         attempts.append(dict(failures=failures, seconds=result["seconds"], last_markers=result["markers"][-3:]))
         (folder / f"cdb-lost-{attempt + 1}.log.gz").write_bytes(gzip.compress(text.encode("latin-1")))
-    pictures, missing = collect(game / "pictures", folder, route, plan.side)
-    palette = game / "ddraw_surfdump_palette.bin"
-    if palette.is_file():
-        shutil.copyfile(palette, folder / palette.name)
-    else:
-        missing.append("no palette")
+    pictures, palettes, missing = collect(game / "pictures", folder, route, plan.side)
     (folder / "cdb.log.gz").write_bytes(gzip.compress(text.encode("latin-1")))
     producer = Path(__file__).read_bytes().replace(b"\r\n", b"\n")
     report = dict(schema=SCHEMA, route=route, side=plan.side, candidate_sha256=sha(plan.image),
@@ -608,7 +616,7 @@ def record_route(plan: Plan, route: str, game: Path, timeout: float, job_type=hi
                   save_sha256=sha(plan.save_bytes), proxy_sha256=sha(plan.proxy), debugger_sha256=plan.debugger_sha256,
                   command_sha256=sha(plan.commands[route]), producer_sha256=sha(producer),
                   sites_checked=plan.sites[route], failures=failures + missing, pictures=pictures,
-                  palette_sha256=sha(palette.read_bytes()) if palette.is_file() else None, lost_attempts=attempts,
+                  palettes=palettes, lost_attempts=attempts,
                   capture="hidden desktop, x86 CDB, memory surfaces", visible_runtime=False, physical_input=False,
                   promotion_ready=False, **result)
     (folder / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8", newline="\n")

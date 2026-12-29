@@ -51,11 +51,11 @@ class RouteGeometryTests(unittest.TestCase):
         text = commands(BUILD if side == "hd" else RETAIL, own, side, [route])[1][route]
         picture, palette = f"{side} {route}".encode(), b"palette"
         write(folder / f"{route}-primary.indexed8", picture)
-        write(folder / routes.geometry.PALETTE, palette)
+        write(folder / f"{route}-palette.bin", palette)
         row = dict(schema=recorder.SCHEMA, route=route, side=side, candidate_sha256=own["candidate_sha256"], stage=own["stage"],
                    recipe_revision=own["recipe_revision"], producer_sha256=PRODUCER, command_sha256=sha(text),
                    proxy_sha256=recorder.PROXIES[0], sites_checked=len(recorder.sites(route)), failures=[],
-                   pictures={f"{route}-primary.indexed8": {"sha256": sha(picture)}}, palette_sha256=sha(palette),
+                   pictures={f"{route}-primary.indexed8": {"sha256": sha(picture)}}, palettes={route: sha(palette)},
                    cleanup_verified=True, visible_runtime=False, physical_input=False, promotion_ready=False)
         return write(folder / "report.json", json.dumps(row | changes).encode())
 
@@ -93,7 +93,7 @@ class RouteGeometryTests(unittest.TestCase):
         paths = [str(ref["path"]) for ref, *_ in self.retained]
         self.assertEqual(sum(path.endswith("report.json") for path in paths), 2 * len(recorder.ROUTES))
         self.assertEqual(sum(path.endswith(".indexed8") for path in paths), 2 * len(recorder.ROUTES))
-        self.assertEqual(paths.count(routes.geometry.PALETTE), 2 * len(recorder.ROUTES))
+        self.assertEqual(sum(path.endswith("-palette.bin") for path in paths), 2 * len(recorder.ROUTES))
         for ref, base, *bound in self.retained:
             release._reference_bytes(ref, base, "again", maximum=bound[0] if bound else 1 << 20)
 
@@ -112,13 +112,15 @@ class RouteGeometryTests(unittest.TestCase):
         self.lane()
 
     def test_the_files_of_a_recording(self):
-        picture = self.root / "original" / "army" / "army-primary.indexed8"
-        data = picture.read_bytes()
-        picture.write_bytes(data[:-1] + b"?")
-        self.refused("army-primary.indexed8 artifact SHA-256 mismatch")
-        picture.write_bytes(data)
-        self.recorded["hd"]["army"] = self.record("hd", "army", pictures={"deep/army-primary.indexed8": {"sha256": sha(b"x")}})
-        self.refused("names a file in another folder")
+        for name in ("army-primary.indexed8", "army-palette.bin"):
+            path = self.root / "original" / "army" / name
+            data = path.read_bytes()
+            path.write_bytes(data[:-1] + b"?")
+            self.refused(f"{name} artifact SHA-256 mismatch")
+            path.write_bytes(data)
+        for changes in (dict(pictures={"deep/army-primary.indexed8": {"sha256": sha(b"x")}}), dict(palettes={"deep/army": sha(b"x")})):
+            self.recorded["hd"]["army"] = self.record("hd", "army", **changes)
+            self.refused("names a file in another folder")
         self.recorded["hd"]["army"] = self.record("hd", "army")
         extra = self.record("hd", "army", "army-again")
         self.refused("the folder of the side hd holds other routes too")

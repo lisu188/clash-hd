@@ -65,7 +65,8 @@ def _side(side, refs, producer, parent, context, pinned) -> Path:
         if wrong:
             raise ValueError(f"{side} {route} is not a clean recording of this cell: " + ", ".join(wrong))
         folders.add(path.parent.parent)
-        files = {name: picture["sha256"] for name, picture in row["pictures"].items()} | {geometry.PALETTE: row["palette_sha256"]}
+        files = {name: picture["sha256"] for name, picture in row["pictures"].items()}
+        files |= {f"{name}-palette.bin": digest for name, digest in row["palettes"].items()}
         for name, digest in files.items():
             if Path(name).name != name:
                 raise ValueError(f"{side} {route} names a file in another folder")

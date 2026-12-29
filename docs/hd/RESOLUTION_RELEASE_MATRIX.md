@@ -186,8 +186,8 @@ before it and adds its own checks:
   `modal_canvas`, `centered_native_screens` and `map_return`. Only Complete HD
   1920x1080 has these routes. The replay accepts only
   `tools/complete_hd_routes.py`, composes its debugger text again from the two
-  executables of the cell, reads every picture by its digest and compares them
-  again. The lane counts as unimplemented until this layer is present.
+  executables of the cell, reads every picture and its colors by their digests and
+  compares them again. The lane counts as unimplemented until this layer is present.
 
 The other eight runtime lanes in the new context remain unsupported, including
 `panel_command`: its legacy adapter is not authority for a different matrix

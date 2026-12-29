@@ -7,11 +7,14 @@ This file intentionally contains only source-level project state.
 Five geometry checks were open for Complete HD at 1920×1080: partial map
 tiles, the army panel, the castle and Keep windows, the castle rooms, and
 the map after leaving them. `tools/complete_hd_routes.py` records twelve
-routes of one executable on a hidden desktop with x86 CDB.
-`tools/complete_hd_route_geometry.py` compares a build with the original
-and needs no game. Build `de31739e` passes all five. Six older builds fail
-where their known faults lie, and `fa27547b` passes the four that were
-recorded. The [route report](../../reports/completehd-route-geometry-1080-20261229.json)
+routes of one executable on a hidden desktop with x86 CDB, each picture
+with the 256 colors of its moment. `tools/complete_hd_route_geometry.py`
+compares a build with the original and needs no game. That includes the map
+itself: the frame, the minimap, the buttons and the part of the land that the
+original shows, at two cameras. `de31739e` passes all five, and so does
+`d5aaf685`, which dims the map behind the battle choice.
+Six older builds fail where their known faults lie, and `fa27547b` passes
+the four that were recorded. The [route report](../../reports/completehd-route-geometry-1080-20261229.json)
 has the numbers and every excused place with its limit.
 
 For a new build, add its digest, its recipe and its shade rule to `BUILDS`
@@ -22,17 +25,21 @@ python -B tools/complete_hd_routes.py --side hd --exe <build.exe> --sha256 <dige
 python -B tools/complete_hd_route_geometry.py --hd <folder>/hd --original <original folder>/original --out <result.json>
 ```
 
-The build takes about 40 minutes and the original 25, one at a time. Recordings
-of the original stay valid until the recorder changes, because its digest is
-part of every report. The comparison ends with exit code 0 only if all five
-checks pass.
+Record one side at a time. Each takes 10 to 40 minutes, depending on the
+load of the PC. Recordings of the original stay valid until the recorder
+changes, because its digest is part of every report. The comparison ends
+with exit code 0 only if all five checks pass.
+
+The caption line may be empty or show the original's text. The game names the
+land once the pointer has rested for two seconds, and a quick recording is
+over before that.
 
 `tools/matrix_route_geometry.py` adds the recordings to the geometry lane of
 a release cell. It composes the debugger text again from the two executables
-of the cell and reads every picture by its digest. The cell needs its map and
-pan captures first, and `de31739e` has none yet. All of this is hidden
-evidence with forced routes or debugger-supplied clicks. It proves no visible
-window, no real mouse and no promotion.
+of the cell and reads every picture and its colors by their digests. The cell
+needs its map and pan captures first, and neither build has them yet. All of
+this is hidden evidence with forced routes or debugger-supplied clicks. It
+proves no visible window, no real mouse and no promotion.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
