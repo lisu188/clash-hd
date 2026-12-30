@@ -118,14 +118,42 @@ jobs:
       - name: Install pinned synthetic CPU interpreter and instruction decoder
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4 capstone==5.0.6
-      - name: Verify eleven uninstalled native Tile scalar adapters without skips
-        run: python -B tools/test_battle_profile_tile_replay.py
-      - name: Verify seventeen uninstalled native content scalar adapters without skips
-        run: python -B tools/test_battle_profile_content_replay.py
-      - name: Verify uninstalled draw-only Count entry against an authored stub without skips
-        run: python -B tools/test_battle_profile_count_entry.py
-      - name: Verify uninstalled Count-body live-DY and saved-local correction without skips
-        run: python -B tools/test_battle_profile_count_body_v2.py
+      - name: Check Tile, content and both Count adapters without skips
+        env:
+          CHECKS: |-
+            python -B tools/test_battle_profile_tile_replay.py
+            python -B tools/test_battle_profile_content_replay.py
+            python -B tools/test_battle_profile_count_entry.py
+            python -B tools/test_battle_profile_count_body_v2.py
+        run: &parallel |
+          python -B - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          import os, subprocess, sys
+
+          def check(script):
+              return subprocess.run([sys.executable, "-B", script], stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT)
+
+          scripts = []
+          for command in os.environ["CHECKS"].splitlines():
+              match command.split():
+                  case ["python", "-B", script]:
+                      scripts.append(script)
+                  case _:
+                      raise SystemExit(f"Unexpected fixture command: {command}")
+          if len(set(scripts)) != len(scripts) or len(scripts) not in (2, 4):
+              raise SystemExit("Expected two or four different fixtures")
+          failed = []
+          with ThreadPoolExecutor(max_workers=len(scripts)) as pool:
+              for script, result in zip(scripts, pool.map(check, scripts)):
+                  print(f"::group::{script}", flush=True)
+                  sys.stdout.buffer.write(result.stdout)
+                  print("::endgroup::", flush=True)
+                  if result.returncode:
+                      failed.append(script)
+          if failed:
+              raise SystemExit(f"Failed checks: {failed}")
+          PY
       - name: Verify original Count fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_count_original.py
       - name: Record evidence limits
@@ -168,14 +196,16 @@ jobs:
       - name: Install pinned synthetic CPU interpreter and instruction decoder
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4 capstone==5.0.6
-      - name: Verify uninstalled caller-specific Unit and Count source models without skips
-        run: python -B tools/test_battle_profile_adjacent_unit_v2.py
+      - name: Check caller-specific and post-return models without skips
+        env:
+          CHECKS: |-
+            python -B tools/test_battle_profile_adjacent_unit_v2.py
+            python -B tools/test_battle_profile_continuation_v2.py
+        run: *parallel
       - name: Verify final-caller prefix fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_adjacent_prefix_original.py
       - name: Verify bounded Unit-return fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_adjacent_unit_return_original.py
-      - name: Verify fresh 43-window post-return source and authored CPU contracts without skips
-        run: python -B tools/test_battle_profile_continuation_v2.py
       - name: Verify fresh post-return original fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_continuation_v2_original.py
       - name: Record evidence limits
