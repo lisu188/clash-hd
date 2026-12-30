@@ -38,7 +38,7 @@ from src.display_plan import DisplayPlan, DisplayPlanError, deployment_identity,
 from src.display_plan import is_multires_selection
 
 
-LAUNCHER_VERSION = "1.0.0-rc.1"
+LAUNCHER_VERSION = "1.0.0-rc.2"
 DEFAULT_CLASH_DIR = settings_mod.DEFAULT_CLASH_DIR
 DEFAULT_CANDIDATES_ROOT = settings_mod.DEFAULT_CANDIDATES_ROOT
 BASE_EXE_NAME = "clash95.exe"

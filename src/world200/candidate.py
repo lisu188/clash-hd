@@ -27,11 +27,11 @@ from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_
 from . import (landscape, landscape_v4, native_costs, native_draw, native_end, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
 from .consumer_audit import PARENT_SOURCE_CLOSURE_SHA256
-from .generator import GENERATOR_REVISION, generate_world
+from .generator import GENERATOR_REVISION, HUMAN_NAME, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v11"
+REVISION = "world200_completehd_1080_v12"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
@@ -53,6 +53,7 @@ class Recipe(NamedTuple):
     parent_closure: str
     generator: str
     sources: tuple[str, ...]
+    human_name: str = "Player"
 
 
 _MAP_MENU_CLOSURE = "4b95c8bc281d65a527797d40e003724a3abe9024fac2309f132b9156f928678f"
@@ -86,7 +87,10 @@ RECIPES = {
     "world200_completehd_1080_v10": Recipe(
         "complete-hd-unit-table-1920x1080-world200-validation", unit_table,
         "e1bd86ac3c4b82ae52bed28735bc7d95b3b2345f432ecff073a10c11e41dc330", landscape_v4.REVISION, SOURCES),
-    REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES),
+    "world200_completehd_1080_v11": Recipe(
+        "complete-hd-battle-window-1920x1080-world200-validation", parent,
+        PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES),
+    REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES, HUMAN_NAME),
 }
 
 
@@ -199,12 +203,23 @@ def _check_manifest(image: bytes, metadata: dict, recipe: Recipe) -> None:
         raise ValueError("Missing embedded World200 terrain")
     terrain_rva = address - pe.image_base
     world = generate_world(seed, revision=metadata["generator_revision"])
-    terrain = native_start.transpose_cells(world.to_world_buffers().terrain, 14)
+    buffers = world.to_world_buffers()
+    terrain = native_start.transpose_cells(buffers.terrain, 14)
     if not data.rva <= terrain_rva <= data.rva + data.raw_size - len(terrain):
         raise ValueError("World200 terrain is outside the data section")
     terrain_start = pe.file_offset(terrain_rva, len(terrain))
     if image[terrain_start:terrain_start+len(terrain)] != terrain:
         raise ValueError("World200 terrain differs from the declared generator and seed")
+    # v11 and v12 share terrain and parent. Bind the first 11-byte name
+    # to its actual slot after the two whole, 16-byte aligned cell planes.
+    stride = len(terrain) + len(buffers.occupancy)
+    start = terrain_start + stride
+    label = recipe.human_name.encode("ascii").ljust(11, b"\0")
+    names = symbols.get("world200_player_names")
+    if (type(names) is not int or names != address + stride
+            or address + stride + len(label) > pe.image_base + data.rva + data.raw_size
+            or image[start:start + len(label)] != label):
+        raise ValueError("World200 player name differs from the declared recipe")
     site = 0x40155A
     offset = pe.file_offset(site - pe.image_base, 5)
     entry = site + 5 + struct.unpack_from("<i", image, offset + 1)[0]
