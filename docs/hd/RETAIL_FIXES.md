@@ -1,9 +1,11 @@
 # Gameplay and save fixes for standard maps
 
 The optional `complete_hd_retail_fixes_1080_v2` build uses the Complete HD
-1920×1080 tactical window candidate as its parent. It has a separate output
-directory and shares the installation's normal save files. It leaves the
-stable stage, automatic presets and large200 private slots alone.
+1920×1080 tactical window `de31739e` as its parent. It has a separate output
+directory and shares the installation's normal save files. The automatic
+1080p build `d5aaf685` dims the map behind **Lead** and **Auto**. The optional
+gameplay build keeps the earlier prompt. The stable stage, automatic
+presets and large200 private slots are unchanged.
 
 ## Try it
 

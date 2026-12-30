@@ -443,8 +443,10 @@ class PackageSelftestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="clash-hd-selftest-") as directory:
             report = Path(directory) / "selftest.json"
             report.write_bytes(b"preserved previous result\n")
-            with contextlib.redirect_stderr(io.StringIO()):
+            with contextlib.redirect_stderr(io.StringIO()) as errors, patch.object(
+                    run.multires, "source_status", side_effect=AssertionError("unnecessary source scan")):
                 self.assertEqual(run.main(["--package-selftest", str(report)]), 1)
+            self.assertIn("already exists", errors.getvalue())
             self.assertEqual(report.read_bytes(), b"preserved previous result\n")
 
 

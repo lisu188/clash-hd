@@ -7,6 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.patcher import battle_hd_complete_backdrop as recipe
+from src.patcher import battle_hd_complete_choice as prompt
 from src.patcher import complete_center_backdrop as hd
 
 try:
@@ -56,6 +57,28 @@ class Layout(unittest.TestCase):
         self.assertEqual(hd.END - hd.SNAPSHOT, 2 * hd.PIXELS)
         self.assertTrue(recipe.STAGE.endswith("-haze-validation"))
         self.assertNotEqual(recipe.parent.CANDIDATE_SHA256, recipe.CANDIDATE_SHA256)
+
+    def test_choice_uses_separate_space_and_requires_its_predecessor(self):
+        choice = prompt.choice
+        code, labels = choice.emit()
+        self.assertLessEqual(choice.window.CODE + len(choice.window.emit()[0]), choice.CODE)
+        self.assertLessEqual(choice.CODE + len(code), choice.window.LIMIT)
+        self.assertLessEqual(choice.window.LEFT + 4, choice.TOKEN)
+        self.assertLessEqual(choice.TOKEN + 4, choice.window.trim.PAINT)
+        install, show, close = choice.edits()
+        self.assertEqual(install[:3], (choice.CODE, bytes(len(code)), code))
+        for edit, target, entry in ((show, choice.cursor.HIDE, "show_choice"),
+                                    (close, choice.cursor.SHOW, "close_choice")):
+            va, old, new, purpose = edit
+            self.assertTrue(purpose)
+            self.assertEqual(old, hd._branch(va, target))
+            self.assertEqual(new, hd._branch(va, labels[entry]))
+        self.assertTrue(prompt.STAGE.endswith("-haze-choice-validation"))
+        self.assertNotEqual(prompt.CANDIDATE_SHA256, prompt.parent.CANDIDATE_SHA256)
+        with self.assertRaises(ValueError):
+            prompt._install(b"unknown")
+        with self.assertRaises(ValueError):
+            prompt.build_candidate(b"unknown", prompt.RESOLUTION)
 
     def test_unrecognized_inputs_rejected(self):
         with self.assertRaises(ValueError):
@@ -193,6 +216,70 @@ class Backdrop(unittest.TestCase):
         self.call("return", EAX=1)
         self.assertEqual(calls, [(32, 1040, 1695, 1063)])
         self.assertEqual(vm.mem_read(self.DATA, hd.PIXELS), self.original)
+
+    def prepare_choice(self, delta):
+        choice = prompt.choice
+        self.initialize(delta)
+        vm = self.vm
+        for va, before, after, _ in choice.window.trim.trim_edits():
+            self.assertEqual(bytes(vm.mem_read(va + delta, len(before))), before)
+            vm.mem_write(va + delta, after)
+        code, labels = choice.emit()
+        vm.mem_write(choice.CODE + delta, code)
+        self.labels.update(labels)
+        self.pointer = []
+
+        def observe(_vm, address, _size, _):
+            self.pointer.append((address - delta, len(self.published)))
+
+        for va in (choice.cursor.HIDE, choice.cursor.SHOW):
+            vm.mem_write(va + delta, b"\xc3")
+            vm.hook_add(uc.UC_HOOK_CODE, observe, begin=va + delta, end=va + delta)
+        vm.mem_write(self.SP + 0xe8, dword(hd.MAP_OWNER + delta))
+        vm.mem_write(hd.RENDERER + delta, dword(hd.MAP_OWNER + delta))
+        return choice
+
+    def test_lead_or_auto_shades_only_the_published_map(self):
+        for delta in (0, 0x600000):
+            c = self.prepare_choice(delta)
+            vm = self.vm
+            self.call("show_choice", EFLAGS=0x646)
+            self.assertEqual(self.published, [self.original.translate(reference(self.source, self.source))])
+            self.assertEqual(vm.mem_read(self.DATA, hd.PIXELS), self.original)
+            self.assertEqual(vm.mem_read(c.TOKEN + delta, 4), dword(self.HEADER))
+            self.assertEqual(vm.mem_read(hd.ACTIVE + delta, 8), bytes(8))
+            changed = self.original[::-1]
+            vm.mem_write(self.DATA, changed)
+            self.call("close_choice", EFLAGS=0x646)
+            self.assertEqual(vm.mem_read(c.TOKEN + delta, 4), bytes(4))
+            self.assertEqual(self.published[1:], [changed])
+            self.assertEqual(self.pointer, [(c.cursor.HIDE, 0), (c.cursor.SHOW, 2)])
+            self.call("close_choice")
+            self.assertEqual(len(self.published), 2)
+
+    def test_lead_or_auto_rejects_foreign_or_replaced_map(self):
+        c = self.prepare_choice(0)
+        vm = self.vm
+        for address, invalid in ((self.SP + 0xe8, 0), (hd.PHASE, 1), (hd.ACTIVE, 3),
+                                 (c.window.BOARD, 1), (hd.MAP, 0), (self.HEADER, 0x01E00280),
+                                 (self.HEADER + 4, 0), (self.HEADER + 0xB8, 0), (hd.PRIMARY + 0xD4, 16)):
+            prior = bytes(vm.mem_read(address, 4))
+            vm.mem_write(address, dword(invalid))
+            self.call("show_choice")
+            self.assertEqual(vm.mem_read(c.TOKEN, 4), bytes(4))
+            vm.mem_write(address, prior)
+        self.assertFalse(self.published)
+        for address, invalid in ((hd.RENDERER, 0), (self.HEADER + 4, self.DATA + 1)):
+            self.call("show_choice")
+            count = len(self.published)
+            self.assertEqual(vm.mem_read(c.TOKEN, 4), dword(self.HEADER))
+            previous = bytes(vm.mem_read(address, 4))
+            vm.mem_write(address, dword(invalid))
+            self.call("close_choice")
+            self.assertEqual(vm.mem_read(c.TOKEN, 4), bytes(4))
+            self.assertEqual(len(self.published), count)
+            vm.mem_write(address, previous)
+            self.assertEqual(vm.mem_read(self.DATA, hd.PIXELS), self.original)
 
     def test_menu_callback_owner_and_flags(self):
         self.initialize()

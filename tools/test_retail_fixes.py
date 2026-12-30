@@ -39,7 +39,11 @@ class RetailFixes(unittest.TestCase):
         self.assertIn(fixes.REVISION, multires.profile_layout(opt.profile, opt.stage)[0])
         normal = run.parse_args(["--resolution", opt.resolution])
         self.assertTrue(normal.automatic)
-        self.assertEqual(normal.stage, fixes.parent.STAGE)
+        self.assertEqual(normal.stage, display_plan.battle_stage("completehd", "1920x1080"))
+        self.assertEqual(display_plan.battle_revision(normal.profile, normal.resolution, normal.stage),
+                         display_plan.BATTLE_COMPLETE_CHOICE_REVISION)
+        self.assertEqual(fixes.parent.STAGE, display_plan.previous_complete_battle_stage(
+            display_plan.BATTLE_COMPLETE_WINDOW_REVISION))
         self.assertNotEqual(normal.stage, opt.stage)
         self.assertLess(len(opt.stage), 512)
         self.assertTrue(opt.stage.endswith("-box-fix2-validation"))
