@@ -1,0 +1,204 @@
+{
+  "schema": "framed-player-turn-v1",
+  "date": "2026-12-30",
+  "status": "validation-only",
+  "scope": "Player change on the adventure map. The separate in-battle turn prompt stays inside the tactical frame.",
+  "reproduction": {
+    "size": "1366x768",
+    "candidate_sha256": "4e55f9eb40490ab2fd6829aa0bf0c9e0a80d7355bd9b40b110b05df7d1a8b438",
+    "receipt_sha256": "a5e89d04e4c78899666af318db2b85a8954b954f8777a4f86b31027c067bc69e",
+    "trigger": "End four tactical rounds and wait through Wild Lands for the human player.",
+    "observed": "The 640 by 480 packed picture overwrote part of the wider surface. Stripes and map fragments remained visible. The caption check failed before dismissal."
+  },
+  "change": {
+    "group": "centered-turn-picture",
+    "picture": "Move rows from bottom to top at the surface stride. Clear the side margins and both full-width margins.",
+    "caption": "Use the full width and place the three localized captions 370 pixels below the top of the picture.",
+    "sites": 4
+  },
+  "source": {
+    "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-validation",
+    "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-validation",
+    "closure_sha256": "20f8afb3309fafdfe7237d028753edc42bbe6bd7efaad7b3f1f6c1cc841527ee",
+    "preset_files": 88,
+    "custom_files": 87
+  },
+  "cpu": {
+    "fixture": "tools/test_complete_center_turn.py",
+    "sizes": [
+      "800x600",
+      "802x602",
+      "1024x768",
+      "1280x720",
+      "1280x960",
+      "1366x768",
+      "1918x1078",
+      "2560x1440",
+      "3440x1440",
+      "3840x2160"
+    ],
+    "checks": [
+      "All picture and margin bytes at a relocated base",
+      "All three caption call sites",
+      "Preserve register and flag contracts",
+      "Leave unrelated dimensions, absent surfaces and invalid pointers alone"
+    ]
+  },
+  "local_builds": {
+    "input": "User-supplied original with the pinned SHA-256",
+    "verified_forward_and_reverse": 6302,
+    "old_bytes_checked": true,
+    "restored_predecessor_bytes": true,
+    "hooks_each": 186,
+    "builds": [
+      {
+        "size": "802x602",
+        "records": 701,
+        "candidate_sha256": "91267aa71e8252204b62cc7c321a37927c158179470f6c89056397429bec8749",
+        "probe_sha256": "27590bd6b6e9c6d991b5ada9b09ef131bc79b8b36fec91b52fe604f1a8c8494c"
+      },
+      {
+        "size": "1024x768",
+        "records": 700,
+        "candidate_sha256": "61554c7ce37ed1f06dd41c58f18b7b01ef05f4ee671ae32c78f97a7ecb145a59",
+        "probe_sha256": "1d54033ebc35f517ae670487f7a913c9f0ebe665ff900ebf79cf60334fb621aa"
+      },
+      {
+        "size": "1280x720",
+        "records": 700,
+        "candidate_sha256": "2a956f734c122d78e30fd6fa901fc74348840a741e3ec5de07f0a25905947b3a",
+        "probe_sha256": "17316039914214dbadcacce88b1ec1eecf6dd0205b15a11a7938ce573802f9e6"
+      },
+      {
+        "size": "1280x960",
+        "records": 700,
+        "candidate_sha256": "73b3396fa004b63a73ff1c230bf9a5c2168d0ad7947c470d254efc6355f2383a",
+        "probe_sha256": "c4f7b52baf8e2460ab506e130e2e34105761cc1348afcb7065b7de28173a3e82"
+      },
+      {
+        "size": "1366x768",
+        "records": 701,
+        "candidate_sha256": "74ec3b773f1cbac2d1cce93262be075170f8e17ec947e7cea47cd12fa2d2f58f",
+        "probe_sha256": "bdae82823d5fc5b2173e7504c59f24b2c7a57ab785604698f922834240113f3f"
+      },
+      {
+        "size": "1918x1078",
+        "records": 701,
+        "candidate_sha256": "036cbcf0f8e6e62979875d9725fd5022db9c42bb613422288fae18794d132f83",
+        "probe_sha256": "0120fe2226408cd33bf4b33fe813df076202cef2489dbded083241b0d6c08250"
+      },
+      {
+        "size": "2560x1440",
+        "records": 699,
+        "candidate_sha256": "e9aff5e745d1c6ebed11ae506bb57a7c517d6cf71392d1c19983512ada10db24",
+        "probe_sha256": "c2faec80cc4f1d820237acbf2e462fb171dcd4a111ec84156b6f5fdddcfcebdd"
+      },
+      {
+        "size": "3440x1440",
+        "records": 700,
+        "candidate_sha256": "bf7c300e6c739348ac3447d281f33a5880dfab933929d14e77d10a3a057fa850",
+        "probe_sha256": "056187212b23b91602e26116b5f18936754ef63349f134b6437846b280ce0c46"
+      },
+      {
+        "size": "3840x2160",
+        "records": 700,
+        "candidate_sha256": "a2c794fafc6d9c1237117b4f3b3704b3dd363a1670b5efec940adc345eb21b11",
+        "probe_sha256": "1077b2f79a5a2cf9a9bd1b40e55feb01a844860a0da55e8856f775a11c24607b"
+      }
+    ]
+  },
+  "runtime": {
+    "method": "Muted hidden desktop, software presentation proxy and virtual mouse. The session verifies the loaded image before gameplay.",
+    "runs": [
+      {
+        "size": "1366x768",
+        "receipt_sha256": "8e952705921ee08ab559b06694873852075002e68c5705c1f5ecb0a7cfb9523c",
+        "frames": 34,
+        "stable_pairs": 29,
+        "tear_flags": 0,
+        "ordinary_map_edge_and_button_mismatches": 0,
+        "exterior_pointer_pixels": 437,
+        "battle_exterior": {
+          "pixels": 444912,
+          "changed": 444787,
+          "mismatches": 0
+        },
+        "window_half_open": [
+          75,
+          144,
+          1291,
+          624
+        ],
+        "visible_columns": 16,
+        "board_columns": 16,
+        "turns": 4,
+        "turn_cards": 3,
+        "results_called": 0,
+        "after_field": {
+          "player": 4,
+          "owner": "0x40ad40",
+          "board": 0,
+          "matched_edges": 4
+        },
+        "human_return": {
+          "player": 0,
+          "day": 2,
+          "edge_and_control_mismatches": 0
+        },
+        "handoff": {
+          "rect": [
+            363,
+            144,
+            1003,
+            624
+          ],
+          "outside": 741888,
+          "uncleared": 0,
+          "matched_caption_pixels": 2560,
+          "artwork": "The game can select different chess pictures. Compare this one directly with the matching installed resource.",
+          "original_picture_pixels_matching": 303627,
+          "changed_pixels_under_caption": 3573
+        }
+      },
+      {
+        "size": "802x602",
+        "receipt_sha256": "b152e92131106423d41f0bc70c3a5e5fb846944a0969069a26a417e48d37e14e",
+        "frames": 27,
+        "stable_pairs": 25,
+        "tear_flags": 0,
+        "ordinary_map_edge_and_button_mismatches": 0,
+        "exterior_pointer_pixels": 330,
+        "battle_exterior": {
+          "pixels": 99044,
+          "changed": 99032,
+          "mismatches": 0
+        },
+        "window_half_open": [
+          17,
+          61,
+          785,
+          541
+        ],
+        "visible_columns": 9,
+        "board_columns": 16,
+        "camera": {
+          "drag": [
+            7,
+            7,
+            0,
+            0
+          ],
+          "arrow": [
+            7,
+            0
+          ]
+        },
+        "pointer_below_window": "All exterior changes match the visible part of the 1366x768 pointer, by position and color."
+      }
+    ]
+  },
+  "limits": [
+    "Only the listed runs are gameplay evidence. CPU and byte checks alone do not establish presentation.",
+    "No physical input, visible wrapper, manual acceptance or stable promotion. Classic 800x600 and Complete HD 1920x1080 keep their own paths."
+  ]
+}
