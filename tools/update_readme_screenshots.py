@@ -12,7 +12,7 @@ TAG = "hd-1080p-preview-images"
 PREVIEW = f"https://github.com/lisu188/clash-hd/releases/download/{TAG}/"
 RELEASE_ID = 489974355
 
-# Only these eight views appear in the README. Check both name and SHA-256
+# Only these ten views appear in the README. Check both name and SHA-256
 # against the release. A changed image requires a fresh publication review.
 VIEWS = (
     ("Explore the world", "Explored terrain across the adventure map, with the minimap and six action buttons",
@@ -39,6 +39,12 @@ VIEWS = (
     ("Visit the Barracks", "Two rows of troops in the framed Barracks with the minimap still visible",
      "barracks-730d9ebc.png",
      "9f69c74c245a5ce0c58cef16187aa4e9914c7491dfdc8ceb9d0705adace25b89"),
+    ("Choose a resolution", "Windows launcher with 1366×768 selected, the 200 × 200 skirmish button and Play",
+     "launcher-windows-3544b25a.png",
+     "3544b25aba7008c05cb4582134ff6e3dda7a357ddaad1467b5b915d5177c6b1c"),
+    ("Command a battle at 1366×768", "Selected infantry, unit statistics and battle commands in a centered frame over the shaded map",
+     "battle-1366x768-74ec3b77.png",
+     "068950cd3f0b890f9cccf28fcfc918572687b5222d628dff6d33422c3ebc7203"),
 )
 
 # Historical comparisons remain available from the release page only.
@@ -84,15 +90,20 @@ def replace_block(source: str, name: str, body: str) -> str:
     return source[:source.index(start)] + f"{start}\n\n{body}\n\n" + source[source.index(end):]
 
 
-def render(source: str) -> str:
+def render(source: str, *, earlier: bool = False) -> str:
     if len({v[2] for v in VIEWS}) != len(VIEWS) or len({v[3] for v in VIEWS}) != len(VIEWS):
         raise ValueError("Duplicate preview asset")
-    if len(VIEWS) != 8:
-        raise ValueError("Expected the map, two army views, encounter, two battles and two castle views")
+    if len(VIEWS) != 10:
+        raise ValueError("Expected eight 1080p views, the launcher and the 1366×768 battle")
     if source.find("<!-- hd-cover:end -->") >= source.find("<!-- hd-gallery:start -->"):
         raise ValueError("Cover and gallery must be separate and ordered")
     source = replace_block(source, "cover", panel(VIEWS[0]))
     gallery = "\n\n".join((pair(*VIEWS[1:3]), panel(VIEWS[3]), pair(*VIEWS[4:6]), pair(*VIEWS[6:8])))
+    if not earlier:
+        gallery += ("\n\n### After RC1\n\n"
+                    "The new launcher shows artwork from your installed game. At 1366×768, the battlefield "
+                    "and commands fit together in a centered window. These previews show work in progress.\n\n"
+                    + pair(*VIEWS[8:]))
     return replace_block(source, "gallery", gallery)
 
 
@@ -104,11 +115,14 @@ def review_copy(data: bytes) -> bytes:
         return data
     try:
         source = data.decode("utf-8").replace("\r\n", "\n")
+        views = VIEWS
         if render(source) != source:
-            return data
+            if render(source, earlier=True) != source:
+                return data
+            views = VIEWS[:8]
     except (UnicodeDecodeError, ValueError):
         return data
-    for view in VIEWS:
+    for view in views:
         embed = panel(view)
         if source.count(embed) != 1:
             return data
