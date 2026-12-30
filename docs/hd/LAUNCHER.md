@@ -313,14 +313,18 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-The default 1920×1080 selection prepares experimental build `de31739e`.
+At 1920×1080 the source launcher defaults to experimental build `d5aaf685`.
+The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
+The choice keeps its parchment outline. The game restores the map when you dismiss it.
+The earlier `de31739e` stage ends in `-relative-return-haze-box-validation`.
+
 The battlefield and unit panel share one centered frame over the shaded map.
 The window adjusts to the field width. Each tile stays 64 pixels across, the
 buttons sit beside the field and the lower frame has one caption. This also
-applies to the 200×200 skirmish. The previous `fa27547b` build remains
+applies to the 200×200 skirmish. The older `fa27547b` build remains
 available by the exact stage ending in `-haze-unit-validation`.
 
-[Virtual mouse checks](../../reports/completehd-window-integration-1080-20261226.json)
+[Earlier virtual mouse checks](../../reports/completehd-window-integration-1080-20261226.json)
 cover movement during castle defense and retreat from 14- and 16-column
 fields. These Windows sessions used an isolated display with sound disabled.
 The two retreat cases used a debugger to arrange the encounter. Physical
@@ -505,7 +509,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-box-validation`. An explicit profile can select a
+`-relative-return-haze-choice-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
