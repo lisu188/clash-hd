@@ -1,0 +1,65 @@
+{
+  "schema": "world200-battle-choice-v1",
+  "date": "2026-12-30",
+  "stage": "complete-hd-battle-choice-1920x1080-world200-validation",
+  "status": "validation-only",
+  "resolution": "1920x1080",
+  "seed": 7,
+  "generator": "world200_generator_v4",
+  "recipe": "world200_completehd_1080_v13",
+  "parent_sha256": "d5aaf685dcaa6914f51a1107438645017cb9b7470ed722cb32ac546759546be0",
+  "source_bindings_sha256": "21913d183ba50a0958ddbfa7fd8797dfad3333cc06ac6d62147496e7e3a2218b",
+  "candidate_sha256": "e9a3d51f7948320b106057ae5d7f1cb37cc99973174c74e20037d518a89a0363",
+  "probe_sha256": "90d018f8ae25d4d5a3b740e46b0572bc6db4444bde2d97e064031fbd07dc50b6",
+  "mode": "Hidden Windows desktop, isolated saves, muted software surface and virtual mouse. No gameplay state edits.",
+  "checks": [
+    {
+      "case": "fresh",
+      "receipt_sha256": "4ff17cf221fcdfaaea9c913fffcfeb2a197cdcdca280a6505fc3be0ecb4d9f11",
+      "day": 1,
+      "stored_player": "Red",
+      "day_two_card": "Player Red"
+    },
+    {
+      "case": "resume",
+      "candidate_sha256": "7175eaa3278e2247f6113a093e6bcb96685ba154c6c0a1a5dc70bf474ad7e13a",
+      "probe_sha256": "ca9459ef28fad9dbd838952c99510b7c7225e336a4822873302536258dacf3fd",
+      "receipt_sha256": "5c651cd56d1d0e237795f576fc480406bb9a590d759189ead47d2885a405c9a7",
+      "slot": 5,
+      "day": 51,
+      "stored_player": "Player"
+    },
+    {
+      "case": "march",
+      "receipt_sha256": "10dd67cbd07a293dc578623c6fbbcc8ad70a4a6148161edc931852b4ab146eef",
+      "frames": 80,
+      "consecutive_stable_pairs": 63,
+      "tear_flags": 0,
+      "ordinary_maps": 38,
+      "map_edge_or_action_cell_mismatches": 0,
+      "encounter_days": [
+        20,
+        22,
+        22,
+        33
+      ],
+      "shaded_exterior_pixels_per_choice": 1766400,
+      "choice_exterior_mismatches": 0,
+      "defeat_scroll_day": 34,
+      "active_players": [
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "outcome": "The computer won. The defeat parchment was centered over the bright map. Stopped before dismissal."
+    }
+  ],
+  "remaining": [
+    "A human conquest victory through ordinary play",
+    "Closing the result scroll",
+    "Shading other notices",
+    "Visible and physical-input validation"
+  ]
+}

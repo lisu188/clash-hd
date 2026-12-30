@@ -22,7 +22,8 @@ from src.patcher import battle_hd_complete_lightning as lightning
 from src.patcher import battle_hd_complete_map_menu as map_menu
 from src.patcher import battle_hd_complete_pages as pages
 from src.patcher import battle_hd_complete_unit_table as unit_table
-from src.patcher import battle_hd_complete_window as parent
+from src.patcher import battle_hd_complete_window as window
+from src.patcher import battle_hd_complete_choice as parent
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
 from . import (landscape, landscape_v4, native_costs, native_draw, native_end, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
@@ -31,7 +32,7 @@ from .generator import GENERATOR_REVISION, HUMAN_NAME, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v12"
+REVISION = "world200_completehd_1080_v13"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
@@ -56,6 +57,7 @@ class Recipe(NamedTuple):
     human_name: str = "Player"
 
 
+_WINDOW = (window, "68e067945606a649203837503d669720cc56cbe08d944e7e276e98ff0f0939c0", landscape_v4.REVISION, SOURCES)
 _MAP_MENU_CLOSURE = "4b95c8bc281d65a527797d40e003724a3abe9024fac2309f132b9156f928678f"
 _ARMY = ("complete-hd-army-1920x1080-world200-validation", army,
          "4fd9ee412e52203c92d9df062733de0d80ea28d3d5ce2a7b8de550aa7f0c52b2")
@@ -88,8 +90,9 @@ RECIPES = {
         "complete-hd-unit-table-1920x1080-world200-validation", unit_table,
         "e1bd86ac3c4b82ae52bed28735bc7d95b3b2345f432ecff073a10c11e41dc330", landscape_v4.REVISION, SOURCES),
     "world200_completehd_1080_v11": Recipe(
-        "complete-hd-battle-window-1920x1080-world200-validation", parent,
-        PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES),
+        "complete-hd-battle-window-1920x1080-world200-validation", *_WINDOW),
+    "world200_completehd_1080_v12": Recipe(
+        "complete-hd-battle-window-turn-name-1920x1080-world200-validation", *_WINDOW, HUMAN_NAME),
     REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES, HUMAN_NAME),
 }
 
