@@ -8,7 +8,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.patcher import battle_hd_complete_backdrop as recipe
 from src.patcher import battle_hd_complete_choice as prompt
+from src.patcher import battle_hd_complete_notices as messages
 from src.patcher import complete_center_backdrop as hd
+from src.patcher import complete_center_notices as notices
 
 try:
     import unicorn as uc
@@ -80,6 +82,29 @@ class Layout(unittest.TestCase):
         with self.assertRaises(ValueError):
             prompt.build_candidate(b"unknown", prompt.RESOLUTION)
 
+    def test_notice_stage_rejects_unknown_images(self):
+        self.assertIs(messages.parent, prompt)
+        self.assertTrue(messages.STAGE.endswith("-haze-notices-validation"))
+        self.assertNotEqual(messages.CANDIDATE_SHA256, prompt.CANDIDATE_SHA256)
+        with self.assertRaises(ValueError):
+            messages._install(b"unknown")
+        with self.assertRaises(ValueError):
+            messages.build_candidate(b"unknown", messages.RESOLUTION)
+
+    def test_notice_hooks_keep_the_native_cursor_calls(self):
+        choice = notices.choice
+        code, labels = notices.emit()
+        self.assertLessEqual(choice.window.CODE + len(choice.window.emit()[0]), notices.CODE)
+        self.assertLessEqual(notices.CODE + len(code), choice.CODE)
+        install, *hooks = notices.edits()
+        self.assertEqual(install[:3], (notices.CODE, bytes(len(code)), code))
+        self.assertEqual(len({h[0] for h in hooks}), 8)
+        for show, close, _ in notices.SITES:
+            for va, original, entry in ((show, choice.cursor.HIDE, f"show_{show:x}"),
+                                        (close, choice.cursor.SHOW, "close_notice")):
+                self.assertIn((va, hd._branch(va, original), hd._branch(va, labels[entry])),
+                              [row[:3] for row in hooks])
+
     def test_unrecognized_inputs_rejected(self):
         with self.assertRaises(ValueError):
             recipe._install(b"unknown")
@@ -131,14 +156,14 @@ class Backdrop(unittest.TestCase):
             vm.mem_write(va + delta, dword(self.HEADER))
         vm.mem_write(hd.PHYSICAL_PIXELS + delta, dword(self.DATA))
 
-    def call(self, name, callback=0, **kwargs):
+    def call(self, name, callback=0, *, stack=None, **kwargs):
         vm, delta = self.vm, self.delta
         registers = dict(EAX=0x75, EDX=0x22, ECX=hd.MAP_OWNER + delta, EBX=20,
                          ESI=7, EDI=self.DATA, EBP=0x4444, ESP=self.SP)
         registers.update(kwargs)
         for key, value in registers.items():
             vm.reg_write(getattr(x86, "UC_X86_REG_" + key), value)
-        vm.mem_write(self.SP, dword(self.STOP) + bytes(8) + dword(callback))
+        vm.mem_write(self.SP, dword(self.STOP) + (stack if stack is not None else bytes(8) + dword(callback)))
         stop = hd.FADE + len(hd.FADE_HEAD) + delta if name == "fade" else self.STOP
         vm.emu_start(self.labels[name] + delta, stop, timeout=15_000_000)
         self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), stop)
@@ -280,6 +305,54 @@ class Backdrop(unittest.TestCase):
             self.assertEqual(len(self.published), count)
             vm.mem_write(address, previous)
             self.assertEqual(vm.mem_read(self.DATA, hd.PIXELS), self.original)
+
+    def test_notices_at_both_load_addresses(self):
+        # Enter at each patched CALL. Offsets below come from the original
+        # callers and include neither a return address nor a saved register.
+        sites = ((0x4453C8, 0x4458A8, 4), (0x4464FA, 0x44689E, 180),
+                 (0x446963, 0x446C64, 172), (0x446FAA, 0x4472D6, 184))
+        for delta in (0, 0x600000):
+            c = self.prepare_choice(delta)
+            vm = self.vm
+            for va, _, new, _ in notices.edits():
+                vm.mem_write(va + delta, new + b"\xc3")
+                self.labels[va] = va
+            shade = self.original.translate(reference(self.source, self.source))
+            owner = dword(hd.MAP_OWNER + delta)
+            token = c.TOKEN + delta
+            for show, close, offset in sites:
+                stack = b"Z" * (offset - 4) + owner + b"Z" * 248
+                self.published.clear()
+                self.pointer.clear()
+                self.call(show, stack=stack, EFLAGS=0x646)
+                self.assertEqual(vm.mem_read(self.SP + 4, len(stack)), stack)
+                self.assertEqual(self.published, [shade])
+                self.assertEqual(vm.mem_read(self.DATA, hd.PIXELS), self.original)
+                self.assertEqual(vm.mem_read(token, 4), dword(self.HEADER))
+                self.assertEqual(vm.mem_read(hd.ACTIVE + delta, 8), bytes(8))
+
+                vm.mem_write(hd.RENDERER + delta, dword(0x4617A0 + delta))
+                self.call(show, stack=stack)
+                self.call(close, EFLAGS=0x646)
+                self.assertEqual(vm.mem_read(token, 4), dword(self.HEADER))
+                vm.mem_write(hd.RENDERER + delta, owner)
+                changed = self.original[::-1]
+                vm.mem_write(self.DATA, changed)
+                self.call(close, EFLAGS=0x646)
+                self.assertEqual(self.published[1:], [changed])
+                self.assertEqual(vm.mem_read(token, 4), bytes(4))
+                self.assertEqual(self.pointer, [(c.cursor.HIDE, 0), (c.cursor.HIDE, 1),
+                                                (c.cursor.SHOW, 1), (c.cursor.SHOW, 2)])
+                vm.mem_write(self.DATA, self.original)
+
+                # Neither a foreign renderer nor a live battlefield is a map.
+                self.call(show, stack=bytes(256))
+                vm.mem_write(c.window.BOARD + delta, dword(1))
+                self.call(show, stack=stack)
+                self.call(close)
+                vm.mem_write(c.window.BOARD + delta, bytes(4))
+                self.assertEqual(len(self.published), 2)
+                self.assertEqual(vm.mem_read(token, 4), bytes(4))
 
     def test_menu_callback_owner_and_flags(self):
         self.initialize()

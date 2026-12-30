@@ -71,9 +71,10 @@ class ActionBarAuditTests(unittest.TestCase):
 
     def test_complete_battle_uses_the_framed_bar_only_at_its_bound_size(self):
         from src.patcher import battle_hd_complete_choice as choice
+        from src.patcher import battle_hd_complete_notices as notices
 
         raw = self.frame(1920, 1080, framed=True, hover=True)
-        for stage in (choice.STAGE, choice.parent.STAGE):
+        for stage in (notices.STAGE, choice.STAGE, choice.parent.STAGE):
             cells = compare_cells(raw, 1920, 1080, self.sprites, stage=stage)
             self.assertEqual([cell["exact_source_match"] for cell in cells], [True] * 6)
             self.assertEqual(cells[0]["anchor"], [1696, 1000])

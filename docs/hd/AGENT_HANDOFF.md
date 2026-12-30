@@ -62,9 +62,22 @@ The public [frame fixtures](FRAMED_OFFLINE_VALIDATION.md) use PyPNG and
 NumPy. Separately authorized client capture uses MSS. The player ZIP
 requires no image-processing packages.
 
+## Map notices at 1920×1080 on 2026-12-30
+
+The automatic source build now uses `complete_hd_notices_1080_v1` (`81c88be5`).
+It shades the map behind native notices and leaves the parchment edges alone.
+It skips notices owned by a battle or another window. The separate player
+handoff still covers the previous map.
+
+The [private display results](../../reports/completehd-map-notices-1080-20261230.json)
+cover Auto, the next day, a marriage proposal and the map after declining it.
+All four edges and six actions matched on both ordinary maps. The other
+three notice entry points have CPU coverage only. Run
+`python -B tools/test_complete_center_backdrop.py` with Unicorn installed.
+
 ## Shaded battle choice at 1920×1080 on 2026-12-29
 
-Automatic 1080p selection now uses `complete_hd_tactical_choice_1080_v1`
+The preceding 1080p build is `complete_hd_tactical_choice_1080_v1`
 (`d5aaf685`). It dims the adventure map under Lead and Auto, then restores
 the live map before the cursor returns. The parchment keeps its own outline.
 The [muted virtual checks](../../reports/completehd-battle-choice-1080-20261229.json)

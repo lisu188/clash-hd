@@ -297,9 +297,11 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `d5aaf685`.
-The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
-The choice keeps its parchment outline. The game restores the map when you dismiss it.
+At 1920×1080 the source launcher defaults to experimental build `81c88be5`.
+The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json)
+and [marriage proposals](../../reports/completehd-map-notices-1080-20261230.json).
+Both keep their own parchment outline. Dismissing them restores the map.
+Build `d5aaf685` remains available with the stage ending in `-haze-choice-validation`.
 The earlier `de31739e` stage ends in `-relative-return-haze-box-validation`.
 
 The battlefield and unit panel share one centered frame over the shaded map.
@@ -493,7 +495,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-choice-validation`. An explicit profile can select a
+`-relative-return-haze-notices-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to

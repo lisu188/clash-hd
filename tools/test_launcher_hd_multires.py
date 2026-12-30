@@ -538,5 +538,13 @@ class PreparedChoiceTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedWindowTests)
 
 
+class PreparedNoticesTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_notices as module
+    metadata_hash = multires.NOTICES_METADATA_SHA256
+
+    def test_choice_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedChoiceTests)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
