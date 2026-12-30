@@ -100,7 +100,7 @@ jobs:
                   root.tk.call('tk', 'scaling', 96 / 72)
                   app = gui.LauncherApp(root)
                   assert app.resolution_var.get() == '1920x1080'
-                  cases = [('1920x1080', tab) for tab in gui.TAB_NAMES]
+                  cases = [('1920x1080', tab) for tab in ('Choose game folder', *gui.TAB_NAMES)]
                   cases += [(size, 'Main settings') for size in ('800x600', '802x602', '1280x720', '1366x768')]
                   for resolution, tab in cases:
                       app.resolution_var.set(resolution)
@@ -108,8 +108,13 @@ jobs:
                       plan = app._selected_plan()
                       assert plan.resolution == resolution
                       renderer = plan.renderer
-                      app.notebook.select(app.tabs[tab])
+                      app.show_settings(tab in app.tabs)
+                      if tab in app.tabs:
+                          app.notebook.select(app.tabs[tab])
                       root.update()
+                      assert app.banner.source is None and not app.play_button.winfo_ismapped()
+                      assert bool(app.notebook.winfo_ismapped()) == (tab in app.tabs)
+                      assert bool(app.choose_game_button.winfo_ismapped()) == (tab not in app.tabs)
                       time.sleep(0.1)
                       x, y, w, h = root.winfo_rootx(), root.winfo_rooty(), root.winfo_width(), root.winfo_height()
                       with MSS(display=os.environ['DISPLAY']) as capture:

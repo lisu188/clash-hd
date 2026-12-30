@@ -95,14 +95,19 @@ def lock_path() -> Path:
 
 
 def load_settings(path: Path | None = None) -> dict[str, Any]:
+    return load_with_folder(path)[0]
+
+
+def load_with_folder(path: Path | None = None) -> tuple[dict[str, Any], bool]:
+    """Distinguish a remembered game folder from a fallback after missing or broken settings."""
     path = path if path is not None else settings_path()
     data = defaults()
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError, ValueError):
-        return data
+        return data, False
     if not isinstance(raw, dict) or raw.get("schema") != SETTINGS_SCHEMA:
-        return data
+        return data, False
     for key in DEFAULT_SETTINGS:
         if not isinstance(DEFAULT_SETTINGS[key], dict) and key in raw and type(raw[key]) is type(DEFAULT_SETTINGS[key]):
             data[key] = raw[key]
@@ -124,7 +129,8 @@ def load_settings(path: Path | None = None) -> dict[str, Any]:
         for profile, resolution in data["profile_resolutions"].items():
             if battles.get(profile) == resolution and _battle_supported(profile, resolution):
                 data["battle_resolutions"][profile] = resolution
-    return data
+    folder = raw.get("clash_dir")
+    return data, type(raw["schema"]) is int and isinstance(folder, str) and Path(folder).is_absolute()
 
 
 def save_settings(data: dict[str, Any], path: Path | None = None) -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 from contextlib import ExitStack
 from pathlib import Path
 import os
+import struct
 import sys
 import tempfile
 import threading
@@ -21,6 +22,57 @@ import framed
 import gui
 import presets
 import settings
+
+
+def synthetic_title():
+    header = bytearray(128)
+    header[:4] = b"\x0a\x05\x01\x08"
+    struct.pack_into("<4H", header, 4, 0, 0, 639, 479)
+    struct.pack_into("<BH", header, 65, 1, 640)
+    return bytes(header) + b'\xe0\x01' * (20 * 480) + b'\x0c' + b'\x12\x34\x56' * 256
+
+
+class LauncherArtTests(unittest.TestCase):
+    def test_title_reader_requires_exact_member_and_creates_no_files(self):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            self.assertIsNone(gui.art.title(folder))
+            archive = folder / 'DATA' / 'GFX3.RES'
+            archive.parent.mkdir()
+            image = synthetic_title()
+            pin = (3, len(image), core.sha256_bytes(image))
+            with patch.object(gui.art, '_TITLE', pin):
+                for invalid in (image[:-1], image[:-1] + b'\x00'):
+                    archive.write_bytes(b'abc' + invalid)
+                    self.assertIsNone(gui.art.title(folder))
+                contents = b'abc' + image + b'tail'
+                archive.write_bytes(contents)
+                pixels, palette = gui.art.title(folder)
+                self.assertEqual(pixels, b'\x01' * (640 * 480))
+                self.assertEqual(palette, (b'\x12\x34\x56',) * 256)
+                self.assertEqual(archive.read_bytes(), contents)
+                self.assertEqual(set(folder.rglob('*')), {archive, archive.parent})
+
+    def test_decoder_rejects_bad_dimensions_run_lengths_and_palette(self):
+        data = synthetic_title()
+        for bad in (data[:90], data[:8] + bytes(2) + data[10:], data[:-769] + bytes(769),
+                    data[:128] + b'\xc0' + data[129:], data[:128] + b'\xc1' + data[-769:],
+                    data[:128] + data[130:], data[:-769] + b'x' + data[-769:]):
+            with self.subTest(length=len(bad)), self.assertRaises(ValueError):
+                gui.art._decode(bad)
+
+    def test_missing_incomplete_or_corrupt_settings_cannot_confirm_a_folder(self):
+        with tempfile.TemporaryDirectory() as name:
+            saved = Path(name) / 'settings.json'
+            self.assertFalse(settings.load_with_folder(saved)[1])
+            for text in ('[', '{}', '{"schema": 1}', '{"schema": 1, "clash_dir": ""}',
+                         '{"schema": 1, "clash_dir": 12}', '{"schema": 1, "clash_dir": "relative"}'):
+                saved.write_text(text)
+                self.assertFalse(settings.load_with_folder(saved)[1])
+            settings.save_settings(dict(settings.defaults(), clash_dir=name), saved)
+            loaded, chosen = settings.load_with_folder(saved)
+            self.assertTrue(chosen)
+            self.assertEqual(loaded, settings.load_settings(saved))
 
 
 class SecondStartTests(unittest.TestCase):
@@ -610,6 +662,14 @@ class LauncherWidgetTests(unittest.TestCase):
             error.assert_not_called()
             self.app.choose_game_button.invoke()
             error.assert_called_once()
+            self.assertIn('clash95.exe and the DATA folder', error.call_args.args[1])
+            (self.directory / core.BASE_EXE_NAME).write_bytes(b'wrong game')
+            with patch.object(gui.filedialog, 'askdirectory', return_value=str(self.directory)):
+                self.app.choose_game_button.invoke()
+            self.assertEqual(error.call_count, 2)
+            self.assertIn('GOG version', error.call_args.args[1])
+            self.assertNotIn('SHA-256', error.call_args.args[1])
+            self.assertIn('SHA-256', self.app.log_text.get('1.0', 'end'))
             launch.assert_not_called()
         self.assertEqual(settings.settings_path().read_bytes(), before)
         self.assertIn('disabled', self.app.play_button.state())
@@ -632,12 +692,73 @@ class LauncherWidgetTests(unittest.TestCase):
             self.assertEqual(settings.load_settings()['clash_dir'], str(game))
             self.assertEqual(settings.load_settings()['candidates_root'], str(self.directory / 'candidates'))
             self.assertFalse(self.app.choose_game_button.winfo_ismapped())
+            self.assertTrue(self.app.play_button.winfo_ismapped())
+            self.assertTrue(self.app.skirmish_button.winfo_ismapped())
+            self.assertTrue(self.app.home_size.winfo_ismapped())
+            self.assertFalse(self.app.notebook.winfo_ismapped())
+            self.app.settings_button.invoke()
+            self.root.update()
+            self.assertTrue(self.app.notebook.winfo_ismapped())
             self.assertTrue(self.app.prepare_button.winfo_ismapped())
             self.assertTrue(self.app.folder_button.winfo_ismapped())
+            self.app.settings_button.invoke()
+            self.root.update()
+            self.assertTrue(self.app.play_button.winfo_ismapped())
             self.assertNotIn('disabled', self.app.play_button.state())
             self.assertNotIn('disabled', self.app.skirmish_button.state())
             self.assertIn('Play prepares HD', self.app.status_label.cget('text'))
             self.assertFalse((self.directory / 'candidates').exists())
+
+    def test_discovered_game_waits_for_confirmation_then_restores_only_verified_artwork(self):
+        from launcher_gog_fixture import installation
+        game = self.directory / 'My Game'
+        game.mkdir()
+        (game / core.BASE_EXE_NAME).write_bytes(b'synthetic')
+        (game / core.WRAPPER_DLL_NAME).write_bytes(b'wrapper')
+        settings.settings_path().unlink()
+        data = synthetic_title()
+        digest = core.sha256_bytes(data)
+        with (patch.dict(settings.DEFAULT_SETTINGS, candidates_root=str(self.directory / 'candidates')),
+              installation(game, b'synthetic'), patch.object(core.gog, 'FRAME_SHA256', digest),
+              patch.object(gui.art, '_TITLE', (0, len(data), digest)),
+              patch.object(core.gog, 'find_installation', return_value=game) as discover,
+              patch.object(gui.filedialog, 'askdirectory', return_value=str(game)),
+              patch.object(gui.messagebox, 'showerror') as error, patch.object(core, 'launch_game') as launch):
+            archive = game / 'DATA' / 'GFX3.RES'
+            archive.write_bytes(data)
+            with patch.object(gui.art, 'title', wraps=gui.art.title) as read:
+                self.create_app()
+                self.assertTrue(self.app.environment.base_exe.passed)
+                self.assertTrue(self.app.choose_game_button.winfo_ismapped())
+                for button in (self.app.play_button, self.app.skirmish_button, self.app.prepare_button):
+                    self.assertFalse(button.winfo_ismapped())
+                    self.assertIn('disabled', button.state())
+                    button.invoke()
+                read.assert_not_called()
+                self.assertFalse(settings.settings_path().exists())
+                self.app.choose_game_button.invoke()
+                self.root.update()
+                error.assert_not_called()
+                read.assert_called_once_with(game)
+                self.assertEqual(self.app.banner.photo.get(10, 10), (18, 52, 86))
+                cached = self.app.banner.photo
+                self.app._draw_banner()
+                self.assertIs(self.app.banner.photo, cached)
+                self.assertTrue(self.app.play_button.winfo_ismapped())
+                self.assertNotIn('disabled', self.app.play_button.state())
+            self.create_app()
+            discover.assert_called_once()
+            self.assertIsNotNone(self.app.banner.photo)
+            archive.write_bytes(data[:-1])
+            self.app.refresh_environment()
+            self.root.update()
+            self.assertTrue(self.app.choose_game_button.winfo_ismapped())
+            self.assertIsNone(self.app.banner.photo)
+            self.assertIsNone(self.app.banner.source)
+            self.assertFalse(self.app.play_button.winfo_ismapped())
+            self.assertIn('disabled', self.app.play_button.state())
+            error.assert_not_called()
+            launch.assert_not_called()
 
     def test_discovery_only_runs_without_saved_settings(self):
         game = self.directory / 'first-run'
@@ -676,11 +797,13 @@ class LauncherWidgetTests(unittest.TestCase):
 
     def test_custom_resolution_fields_validate_and_hide_again(self):
         self.app.resolution_var.set('custom')
+        self.app.home_size.event_generate('<<ComboboxSelected>>')
         self.app.custom_width_var.set('802')
         self.app.custom_height_var.set('602')
         self.root.update()
         self.assertTrue(self.app.custom_row.winfo_ismapped())
         self.assertTrue(self.app._plan_valid)
+        self.assertEqual(self.app.home_label.cget('text'), '802 × 602')
         self.assertIn('738 x 570', self.app.viewport_label.cget('text'))
         self.assert_visible_bounds(self.app.tabs['Main settings'])
         self.app.custom_width_var.set('803')
@@ -698,6 +821,8 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertTrue(self.app._plan_valid)
 
     def test_all_tabs_fit_at_default_size(self):
+        self.assert_visible_bounds(self.app.shell)
+        self.app.settings_button.invoke()
         for name, tab in self.app.tabs.items():
             self.app.notebook.select(tab)
             self.root.update()
@@ -705,9 +830,19 @@ class LauncherWidgetTests(unittest.TestCase):
                 self.assert_visible_bounds(self.app.shell)
 
     def test_skirmish_dialog_seed_and_resume_at_all_dpi(self):
+        from launcher_gog_fixture import installation
+        game = self.directory / 'Clash'
+        game.mkdir()
+        (game / core.BASE_EXE_NAME).write_bytes(b'synthetic')
+        (game / core.WRAPPER_DLL_NAME).write_bytes(b'wrapper')
+        stack = ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(installation(game, b'synthetic'))
+        settings.save_settings(dict(self.app.settings, clash_dir=str(game)))
         for dpi in (96, 144, 192):
             self.create_app(dpi)
             self.assertTrue(self.app.skirmish_button.winfo_ismapped())
+            self.assert_visible_bounds(self.app.shell)
             import large_world
             good = large_world.SavedGame(Path('3.chdsav'), 'My castle', 1_700_000_000.0, 19, 13, '3')
             other = large_world.SavedGame(Path('4.chdsav'), 'Older', 1_600_000_000.0, 5, 4294967295, '2 (older)')
@@ -782,9 +917,45 @@ class LauncherWidgetTests(unittest.TestCase):
                 self.root.after(100, press)
                 self.assertEqual(gui.ask_choice(self.root, 'Clash is already running', 'Clash is running. ' * 12, buttons), expected)
 
+    def test_short_desktops_keep_the_whole_menu_after_a_monitor_change(self):
+        for width, height, dpi in ((800, 600, 96), (1280, 720, 120), (1920, 1080, 192)):
+            with self.subTest(screen=(width, height), dpi=dpi):
+                saved = dict(self.app.settings, window_geometry='1460x1180+2300+400')
+                settings.save_settings(saved)
+                with patch.object(tk.Tk, 'winfo_screenwidth', return_value=width), \
+                     patch.object(tk.Tk, 'winfo_screenheight', return_value=height):
+                    self.create_app(dpi)
+                self.assertLessEqual(self.root.winfo_width() + self.root.winfo_x(), width)
+                self.assertLessEqual(self.root.winfo_height() + self.root.winfo_y(), height)
+                self.assertLessEqual(self.root.winfo_height(), height - round(80 * dpi / 96))
+                self.assert_visible_bounds(self.app.shell)
+                dialog = gui.SkirmishDialog(self.app)
+                dialog.window.deiconify()
+                self.root.update()
+                self.assert_visible_bounds(dialog.window)
+                for pos, size in (('winfo_x', 'winfo_width'), ('winfo_y', 'winfo_height')):
+                    mid = getattr(self.root, pos)() + getattr(self.root, size)() / 2
+                    actual = getattr(dialog.window, pos)() + getattr(dialog.window, size)() / 2
+                    self.assertAlmostEqual(mid, actual, delta=2)
+                dialog.window.destroy()
+                self.app.settings_button.invoke()
+                self.app.resolution_var.set('custom')
+                for tab in self.app.tabs.values():
+                    self.app.notebook.select(tab)
+                    self.root.update()
+                    self.assert_visible_bounds(self.app.shell)
+
     def test_minimum_size_and_high_dpi_keep_controls_inside_tabs(self):
         for dpi in (96, 144, 192):
             self.create_app(dpi)
+            self.assert_visible_bounds(self.app.shell)
+            canvas = self.app.banner
+            left, top, right, bottom = canvas.bbox("instructions")
+            self.assertGreaterEqual(left, canvas.winfo_width() // 2 - self.app._px(214))
+            self.assertLessEqual(right, canvas.winfo_width() // 2 + self.app._px(214))
+            self.assertGreater(top, canvas.bbox("heading")[3])
+            self.assertLess(bottom, self.app.choose_game_button.winfo_y())
+            self.app.settings_button.invoke()
             self.app.resolution_var.set('custom')
             self.app.custom_width_var.set('1366')
             self.app.custom_height_var.set('768')
@@ -800,6 +971,8 @@ class LauncherWidgetTests(unittest.TestCase):
                     self.assert_visible_bounds(self.app.shell)
 
     def test_diagnostics_button_opens_details_not_a_process(self):
+        self.app.show_settings()
+        self.root.update()
         buttons = []
         def collect(parent):
             for child in parent.winfo_children():

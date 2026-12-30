@@ -314,12 +314,15 @@ class EntryPointTests(unittest.TestCase):
         app.viewport_label = Mock()
         app.validation_label = Mock()
         app.display_hint = Mock()
+        app.home_label = Mock()
+        app.resolution_var = SimpleNamespace(get=lambda: "800x600")
         for profile, module, label in (("framed", framed, "Experimental"), ("classic", classic, "Stable")):
             app.profile_var = SimpleNamespace(get=lambda: profile)
             self.assertIs(app._backend(), module)
             display = gui.presets.resolve_plan(renderer=profile, resolution="800x600")
             app._show_features(display, display, gui.presets.resolution_info("800x600", renderer=profile))
             self.assertEqual(app.profile_badge.configure.call_args.kwargs["text"], label)
+            app.home_label.configure.assert_called_with(text="RESOLUTION")
 
     def test_framed_gui_does_not_overwrite_classic_settings(self):
         import gui
