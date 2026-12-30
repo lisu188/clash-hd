@@ -206,6 +206,16 @@ class LandscapeV4Tests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, message):
                     scenery.validate(*changed)
 
+    def test_three_cell_corridor_stops_at_map_edges_and_a_missing_bridge(self):
+        grass, water = (scenery.FULL[k] for k in (scenery.GRASS, scenery.WATER))
+        tiles = [grass] * (3 * SIDE) + [water] * (scenery.CELLS - 3 * SIDE)
+        roads = [scenery.EMPTY] * scenery.CELLS
+        # The top row is the north side of the only passable corridor.
+        tiles[7] = water
+        roads[7] = next(iter(scenery.BRIDGE_LINKS))
+        self.assertEqual(scenery.ways(tiles, roads, (3, 1)), set(range(SIDE + 1, 2 * SIDE - 1)))
+        self.assertEqual(scenery.ways(tiles, roads, (3, 1), bridges=False), set(range(SIDE + 1, SIDE + 6)))
+
     def test_outer_rows_and_ownership_of_the_layers(self):
         terrain, overlay, roads = self.layers
         for index in (5, 39990):
@@ -272,6 +282,7 @@ OLDER = {
     },
 }
 NEW = {
+    7: "77db3dffb72a159526f6cacad365cf9a994290b18a742ad8f081b25bc645c86b",
     13: "9c86e945bc90d052b0c5a0bd6ceb65fb82b737bd599c0260221a3dd00f9d1358",
     0xDEADBEEF: "7a3a2dc3886cabe1e9c0ffb025d2566b60e29515fd5e7eb4c1e56244dedb720b",
 }

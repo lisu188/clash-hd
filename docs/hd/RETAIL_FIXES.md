@@ -7,8 +7,9 @@ stable stage, automatic presets and large200 private slots alone.
 
 ## Try it
 
-Back up the save folder first. In the automatic launcher, select 1920×1080
-and check **Gameplay and save fixes (1080p)** for the session. Alternatively,
+Back up the save folder first. Select 1920×1080 in the automatic launcher.
+Open **Settings** → **Main settings** and check **Gameplay and save fixes (1080p)**.
+Choose **Back to menu** and look for **1080p · Fixes on**. Alternatively,
 run one of these commands from the repository root. The first inspects the
 selection. The second builds the candidate without starting the game.
 
@@ -17,9 +18,10 @@ python -B src/launcher/run.py --retail-fixes --describe-plan
 python -B src/launcher/run.py --retail-fixes --prepare
 ```
 
-To play, use the checked option and **Play**. Uncheck it to return to the
-usual rules. Use the same build throughout a campaign. Changes to movement,
-random draws and AI choices can change the outcome of future turns.
+Choose **Play** on the menu. The box starts unchecked each session.
+Uncheck it in **Settings** to return to the usual rules. Use the same
+build throughout a campaign. Changes to movement, random draws and AI
+choices can change the outcome of future turns.
 
 ## What changes
 
@@ -116,5 +118,6 @@ The original executable and older launcher folders stay in place.
 expected instruction bytes and relocation coverage. The emitted candidate
 metadata records each edit, address, offset, old and new bytes, and reason.
 The new code and merged relocations live in the read-only executable
-`.fix95` section. The Windows loader, interactive play, actual storage errors,
+`.fix95` section. On a private desktop, the Windows loader check matched
+20,430 chunks before game entry. Interactive play, actual storage errors,
 visual results and extended AI turns still need native validation.

@@ -40,8 +40,9 @@ START = """CLASH95 HD  {version}      |      Windows x64
 2. Extract this ZIP to its own folder. Open ClashHDLauncher.exe.
    You do not need to install Python or copy any files into the game.
 
-3. If you see "Choose game folder", click it. Select the GOG folder
-   that contains clash95.exe and the DATA folder.
+3. On first use, click "Choose game folder". Select the GOG folder
+   containing clash95.exe and DATA. The launcher remembers this folder.
+   The title picture comes from your installed game.
 
 4. Leave 1920 x 1080 selected and click Play. Confirm the experimental
    build if you want to try it. Play prepares HD automatically.
@@ -50,7 +51,8 @@ START = """CLASH95 HD  {version}      |      Windows x64
 To play again, open ClashHDLauncher.exe and click Play.
 For the stable layout, choose 800 x 600. To play the original, use GOG.
 
-If Play stays grey, open Diagnostics. Repair missing files with GOG.
+If Play stays grey, open Settings and choose Diagnostics. Repair missing
+files with GOG. Use Back to menu to return to Play.
 Never download replacement game files or DLLs from a third-party site.
 
 Help and troubleshooting

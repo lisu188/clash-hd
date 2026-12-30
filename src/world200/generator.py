@@ -22,6 +22,8 @@ from . import landscape, landscape_v4
 from .model import WorldBuffers, WorldLayout, integer
 
 GENERATOR_REVISION = "world200_generator_v2"
+# The turn card supplies its own localized word for "Player".
+HUMAN_NAME = "Red"
 REVISIONS = (GENERATOR_REVISION, landscape.REVISION, landscape_v4.REVISION)
 WORLD_SIZE = 200
 MAP_ENVELOPE_BYTES = 280001
@@ -242,7 +244,7 @@ def generate_world(seed: int, *, revision: str = GENERATOR_REVISION) -> Generate
 def _populate(seed, revision, start, sites, tiles, overlay, roads) -> GeneratedWorld:
     """Add both castles and their equal rosters to the finished ground."""
     opposite = _mirror(*start, extent=2)
-    players = tuple(PlayerStart(player, "Player" if player == 0 else "Computer" if player == 1 else f"Closed {player + 1}",
+    players = tuple(PlayerStart(player, HUMAN_NAME if player == 0 else "Computer" if player == 1 else f"Closed {player + 1}",
                                 player < 2, player == 0) for player in range(5))
     buildings = (BuildingStart(0, 0, *start), BuildingStart(1, 1, *opposite))
     armies: list[ArmyStart] = []

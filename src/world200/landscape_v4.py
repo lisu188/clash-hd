@@ -164,11 +164,11 @@ def _noise(below, *octaves):
             low, high = 256 - blend[down], blend[down]
             line = [a * low + b * high for a, b in
                     zip(grid[top*nodes:(top+1)*nodes], grid[(top+1)*nodes:(top+2)*nodes])]
-            for left in range(nodes - 1):
-                first, second = line[left], line[left+1]
-                at = y * POINTS + left * step
+            at = y * POINTS
+            for first, second in zip(line, line[1:]):
+                base, slope = weight * first * 256, weight * (second-first)
                 for part in blend:
-                    total[at] += weight * (first * (256-part) + second * part) >> 16
+                    total[at] += (base + slope * part) >> 16
                     at += 1
             total[y*POINTS + SIDE] += weight * line[-1] >> 8
     for i in range(COUNT // 2 + 1):
@@ -193,9 +193,8 @@ def _solid(points):
     """Drop thin parts and stray pieces, then close holes, slits and open diagonals."""
     kept = set()
     for i in points:
-        block = (i, i+1, i+POINTS, i+POINTS+1)
-        if all(k in points for k in block):
-            kept.update(block)
+        if i+1 in points and i+POINTS in points and i+POINTS+1 in points:
+            kept.update((i, i+1, i+POINTS, i+POINTS+1))
     best, seen = [], set()
     for first in sorted(kept):
         if first in seen:
@@ -582,7 +581,7 @@ class _Plan:
         ground, below = self.ground, self.below
         self.terrain, self.overlay = [0] * CELLS, [EMPTY] * CELLS
         for i in range(CELLS):
-            a, b, c, d = (ground[k] for k in _cell_corners(i))
+            a, b, c, d = map(ground.__getitem__, _cell_corners(i))
             if a == b == c == d:
                 self.terrain[i] = FULL[a]
                 continue
@@ -624,7 +623,7 @@ class _Plan:
                 # below the other rock, so both stay free of roads and woods.
                 if self.clear[i] or self.rock[i] or self.rock[i+SIDE] or self.rock[i-SIDE]:
                     continue
-                a, b, c, d = (ground[k] for k in _cell_corners(i))
+                a, b, c, d = map(ground.__getitem__, _cell_corners(i))
                 weight[i] = 8 + (relief[i+y]**2 >> 10)
                 if a == b == c == d:
                     pure[i] = a <= SWAMP
@@ -638,11 +637,14 @@ class _Plan:
 
         def route(sources, targets):
             heap = [(0, i, 4, -1) for i in sources if pure[i]]
-            done = {}
+            done, best = {}, {}
             while heap:
                 cost, i, heading, origin = heappop(heap)
                 state = i*5 + heading
-                if state in done:
+                # Another heading can save at most the three-point turn
+                # penalty. Reversing the cheapest arrival would revisit
+                # its predecessor at a higher cost. Keep ties in heap order.
+                if state in done or cost > best.setdefault(i, cost) + 3:
                     continue
                 done[state] = origin
                 if i in targets:
@@ -707,7 +709,7 @@ class _Plan:
         for i, joined in enumerate(links):
             if not joined or i in spans:
                 continue
-            a, b, c, d = (ground[k] for k in _cell_corners(i))
+            a, b, c, d = map(ground.__getitem__, _cell_corners(i))
             self.roads[i] = ROADS[a][joined] if a == b == c == d else CROSSINGS[a, c, joined]
         for line in self.bridges:
             joined = 10 if line[1] - line[0] == 1 else 5
@@ -949,11 +951,14 @@ def ways(terrain, roads, start, *, bridges=True):
     cost = movement(terrain, roads)
     if not bridges:
         cost = [0 if road in BRIDGE_LINKS else value for value, road in zip(cost, roads)]
+    # Check each horizontal run of three once, then combine adjacent rows.
+    rows = bytearray(CELLS)
+    for base in range(0, CELLS, SIDE):
+        for i in range(base+1, base+SIDE-1):
+            rows[i] = bool(cost[i-1] and cost[i] and cost[i+1])
     wide = bytearray(CELLS)
-    for y in range(1, SIDE-1):
-        for x in range(1, SIDE-1):
-            i = y*SIDE + x
-            wide[i] = all(all(cost[row-1:row+2]) for row in (i-SIDE, i, i+SIDE))
+    for i in range(SIDE, CELLS-SIDE):
+        wide[i] = rows[i-SIDE] & rows[i] & rows[i+SIDE]
     first = (start[0]-2)*SIDE + start[1]
     reached, work = {first}, [first]
     while work:

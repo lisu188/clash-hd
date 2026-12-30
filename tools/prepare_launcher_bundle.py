@@ -14,25 +14,52 @@ import package_resources as resources
 
 
 def launcher_icon() -> bytes:
-    """Original pixel lettering, drawn at each Windows icon size from the launcher colors."""
-    # BGRA. Use a dark teal inset, a gold rim and a dark outline.
+    """Draw the red and brass HD shield independently of the installed game."""
     transparent = bytes(4)
-    rim, light, dark, ink, letter = (bytes.fromhex(color) for color in
-                                    ("315b97ff", "80c4dfff", "182523ff", "4c4031ff", "aff1ffff"))
-    letters = ("10001 11110", "10001 10001", "10001 10001", "11111 10001",
-               "10001 10001", "10001 10001", "10001 11110")
+    outline, gold, light, shade, red, wine, ivory = (bytes.fromhex(color) for color in
+        ("141516ff", "5bade0ff", "b3e8ffff", "234c7fff", "2130a3ff", "1a1e72ff", "c0f1ffff"))
 
-    def color(x, y):
-        edge = min(x, 15 - x, y, 15 - y, 13 - abs(x - 7.5) - abs(y - 7.5))
+    # At 16 pixels the serifs merge, so reserve a column between the letters.
+    small = ("1001 11110", "1001 10001", "1111 10001", "1001 10001", "1001 10001", "1001 11110")
+
+    def initials(x, y):
+        # Serif capitals, with a round bowl for the D.
+        if not 3.75 <= y < 10:
+            return False
+        for stem in (3.15, 6.35, 8.95):
+            if abs(x-stem) < (.98 if y < 4.29 or y >= 9.46 else .52):
+                return True
+        if x < 8.95:
+            return 3 < x < 6.4 and 6.43 <= y < 7.1
+        dx, dy = max(0, x-10.05), y-6.875
+        return (dx/3.15)**2 + (dy/3.125)**2 <= 1 <= (dx/2.0)**2 + (dy/2.54)**2
+
+    def color(col, row, n):
+        x, y = (col+.5)*16/n, (row+.5)*16/n
+        u = abs(x-8)
+        edge = min(7.86-u-.055*y, y-.34-.12*u, (15.83-y-.30*u-.067*u*u)*.77)
         if edge < 0:
             return transparent
-        if edge == 0:
-            return dark
-        if edge == 1:
-            return light if x + y < 16 else rim
-        if 2 <= x < 13 and 4 <= y < 11 and letters[y - 4][x - 2] == "1":
-            return letter
-        return ink
+        if edge < .38:
+            return outline
+        if edge < 1.22:
+            if edge < .67:
+                return light if x+y < 16 else gold
+            return gold if x+y < 16 else shade
+        if edge < 1.48:
+            return outline
+        if n == 16:
+            if 3 <= col < 13 and 4 <= row < 10 and small[row-4][col-3] == "1":
+                return ivory
+            if row == 12 and u == .5:
+                return gold
+        elif initials(x, y):
+            return ivory
+        elif initials(x-.14, y-.2):
+            return outline
+        if u + abs(y-12) < .83 or u + abs(y-2.55) < .54:
+            return light if x < 8 else gold
+        return red if x + y < 15 else wine
 
     sizes = (16, 32, 48, 64, 128, 256)
     header = bytearray(struct.pack("<HHH", 0, 1, len(sizes)))
@@ -43,7 +70,7 @@ def launcher_icon() -> bytes:
         for row in reversed(range(n)):
             bits = 0
             for col in range(n):
-                pixel = color(col * 16 // n, row * 16 // n)
+                pixel = color(col, row, n)
                 image.extend(pixel)
                 bits = (bits << 1) | (pixel == transparent)
             row_bytes = (n + 31) // 32 * 4

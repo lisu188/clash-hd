@@ -35,6 +35,7 @@ SOURCE_FILES = (
     "src/launcher/framed.py",
     "src/launcher/gog.py",
     "src/launcher/gui.py",
+    "src/launcher/launcher_art.py",
     "src/launcher/ini.py",
     "src/launcher/large_world.py",
     "src/launcher/large_world_assets.py",
