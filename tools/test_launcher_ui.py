@@ -461,6 +461,24 @@ class LauncherInteractionTests(unittest.TestCase):
         self.app.profile_var = SimpleNamespace(get=lambda: 'framed')
         self.app.automatic, self.app.explicit_stage = False, None
 
+    def test_retail_fixes_only_affect_the_selected_1080p_session(self):
+        self.use_folder_planner()
+        self.app.automatic = True
+        self.app.manifest = presets.load_manifest()
+        self.app.settings = dict(settings.DEFAULT_SETTINGS)
+        self.app.profile_var = Mock()
+        self.app.retail_fixes_var = Mock()
+        self.app.scaling_var = Mock()
+        for resolution, opt_in in [('1920x1080', True), ('1280x720', True), ('1920x1080', False)]:
+            self.app._current_resolution_key = Mock(return_value=resolution)
+            self.app.retail_fixes_var.get.return_value = opt_in
+            self.app._selected_plan()
+            profile, stage = presets.hd_recipe(resolution)
+            if opt_in and resolution == '1920x1080':
+                stage = gui.retail_fixes_stage()
+            self.app.profile_var.set.assert_called_with(profile)
+            self.assertEqual(self.backend.plan_candidate.call_args.kwargs['stage'], stage)
+
     def test_empty_folder_and_cancelled_browse_are_no_ops(self):
         self.app.game_dir_var = SimpleNamespace(get=lambda: '')
         self.app.candidates_dir_var = SimpleNamespace(get=lambda: 'C:/ClashTests')
@@ -529,6 +547,45 @@ class LauncherWidgetTests(unittest.TestCase):
         self.assertLessEqual(self.root.winfo_height(), 595)
         for attribute in ('renderer_combo', 'battle_toggle', 'repairs_toggle', 'executable_combo'):
             self.assertFalse(hasattr(self.app, attribute))
+
+    def test_gameplay_option_follows_the_menu_and_play_for_one_session(self):
+        from launcher_gog_fixture import installation
+        game = self.directory / 'Clash'
+        game.mkdir()
+        (game / core.BASE_EXE_NAME).write_bytes(b'synthetic')
+        (game / core.WRAPPER_DLL_NAME).write_bytes(b'wrapper')
+        with (installation(game, b'synthetic'), patch.object(core, 'launch_game') as launch,
+              patch.object(gui.filedialog, 'askdirectory', return_value=str(game)),
+              patch.object(gui.messagebox, 'showerror') as error):
+            self.app.choose_game_button.invoke()
+            self.root.update()
+            self.app.settings_button.invoke()
+            self.root.update()
+            self.assertTrue(self.app.retail_toggle.winfo_ismapped())
+            self.assertFalse(self.app.retail_fixes_var.get())
+            self.app.retail_toggle.invoke()
+            enabled = self.app._selected_plan()
+            self.assertEqual(enabled.stage, gui.retail_fixes_stage())
+            self.app.settings_button.invoke()
+            self.root.update()
+            self.assertTrue(self.app.play_button.winfo_ismapped())
+            self.assertIn('Fixes on', self.app.home_label.cget('text'))
+            with (patch.object(self.app, '_accept_experimental', return_value=True),
+                  patch.object(self.app, '_may_continue', return_value=False) as confirm):
+                self.app.play_button.invoke()
+                confirm.assert_called_once_with(enabled.candidate_exe, play=True)
+            error.assert_not_called()
+            launch.assert_not_called()
+            self.app.home_size.set('1280x720')
+            self.assertIn('disabled', self.app.retail_toggle.state())
+            self.assertNotIn('Fixes on', self.app.home_label.cget('text'))
+            self.assertEqual(self.app._selected_plan().stage, presets.hd_recipe('1280x720')[1])
+            self.app.home_size.set('1920x1080')
+            self.assertEqual(self.app._selected_plan().stage, enabled.stage)
+            self.app._save_settings()
+            self.create_app()
+            self.assertFalse(self.app.retail_fixes_var.get())
+            self.assertEqual(self.app._selected_plan().stage, presets.hd_recipe('1920x1080')[1])
 
     def test_preparation_keeps_tk_dispatching_and_logs_on_the_ui_thread(self):
         release = threading.Event()

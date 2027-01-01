@@ -84,6 +84,21 @@ needs its map and pan captures first, and neither build has them yet. All of
 this is hidden evidence with forced routes or debugger-supplied clicks. It
 proves no visible window, no real mouse and no promotion.
 
+## Optional standard-map gameplay fixes at 1920×1080
+
+The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
+window as their parent. Select `--retail-fixes` for the separate
+`complete_hd_retail_fixes_1080_v2` build. It extends the `de31739e` window.
+Automatic selection keeps the `d5aaf685` dimmed prompt. Keep their stages,
+metadata and output directories separate. The earlier opt-in build predates
+the barracks repair.
+
+Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
+local original, `python -B tools/verify_retail_fixes.py --original C:\Clash\clash95.exe`
+also checks the actual filters, gate destruction, castle write-back and
+visibility planes. These are isolated CPU checks. Visible play, physical
+input, native save recovery and stable promotion remain open.
+
 ## Centered map edges, army previews and rooms on 2026-12-27
 
 Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9`

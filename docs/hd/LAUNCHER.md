@@ -71,6 +71,19 @@ command from the GOG manifest. Inspection with `--list-resolutions` and
 source launcher use the same local checks, including for a prepared game.
 The root patcher also rejects the legacy unknown-hash override.
 
+## Optional gameplay and save fixes
+
+For standard maps at **1920×1080**, open **Settings** → **Main settings** and
+check **Gameplay and save fixes (1080p)**. Choose **Create HD exe** to prepare
+the separate experimental build, or **Back to menu** and **Play** to use it.
+The menu shows **1080p · Fixes on** while this build is selected. The command-line
+equivalent for preparation is `python -B src/launcher/run.py --retail-fixes --prepare`.
+The box starts unchecked. The optional build uses the earlier tactical
+window. Uncheck the box for the dimmed **Lead** and **Auto** prompt.
+Other sizes and the 200×200 skirmish use their existing recipes.
+Back up the entire save folder before testing. See the
+[fix list and save recovery notes](RETAIL_FIXES.md).
+
 ## One HD setup
 
 Choose **Play** on the main screen. The first launch selects

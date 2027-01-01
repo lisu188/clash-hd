@@ -538,5 +538,14 @@ class PreparedChoiceTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedWindowTests)
 
 
+class PreparedRetailFixesTests(PreparedEntryFooterTests):
+    from src.patcher import retail_fixes as module
+    metadata_hash = multires.RETAIL_FIXES_METADATA_SHA256
+
+    def test_gameplay_fixes_keep_their_own_bundle(self):
+        self.assert_separate_bundle(PreparedWindowTests)
+        self.assert_separate_bundle(PreparedChoiceTests)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

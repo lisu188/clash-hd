@@ -30,7 +30,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_PAGES_REVISION,
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION,
     BATTLE_COMPLETE_UNIT_TABLE_REVISION,
-    BATTLE_COMPLETE_WINDOW_REVISION, BATTLE_COMPLETE_CHOICE_REVISION,
+    BATTLE_COMPLETE_WINDOW_REVISION, BATTLE_COMPLETE_CHOICE_REVISION, RETAIL_FIXES_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
     CASTLE_PRESETS, CASTLE_PRESET_REVISION, castle_preset_stage,
@@ -52,24 +52,26 @@ CASTLE_BUILD_METADATA_SHA256 = "ff9820e08cf5638cf98d187e87a0730967468ca233bf920e
 UNIT_TABLE_METADATA_SHA256 = "8fc1c8f82c5fbd4c5902650c3524ba7393c0a05ce46b466d9817cf00dbfe8ba3"
 WINDOW_METADATA_SHA256 = "b538c257a56bed23d5d27c5317579daaae331a31308c67ff70f39f723ada0df1"
 CHOICE_METADATA_SHA256 = "b78a6e69f8cedfdb95c1fffe8841567703f9dc9c6ac9151c431269aedc94a832"
+RETAIL_FIXES_METADATA_SHA256 = "e8cb55977aeba4fe63b6a6793e8a6789d657bb82cf3fba28c7540bcb0c64f23c"
 # Bound reads by the actual serialized length for each pinned digest.
-# Four historical records exceed 16 MiB. Keep smaller recipes bounded too.
+# Some records exceed 16 MiB. Keep smaller recipes bounded too.
 _REPLAY_1080 = {
-    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: ("entry_footer", 16_143_207, ENTRY_FOOTER_METADATA_SHA256),
-    BATTLE_COMPLETE_CONTROLS_REVISION: ("controls", 16_154_191, CONTROLS_METADATA_SHA256),
-    BATTLE_COMPLETE_BACKDROP_REVISION: ("backdrop", 16_181_469, BACKDROP_METADATA_SHA256),
-    BATTLE_COMPLETE_TRIM_REVISION: ("trim", 16_048_264, TRIM_METADATA_SHA256),
-    BATTLE_COMPLETE_CASTLE_CLICK_REVISION: ("castle_click", 16_533_125, CASTLE_CLICK_METADATA_SHA256),
-    BATTLE_COMPLETE_KEEP_RETURN_REVISION: ("keep_return", 16_389_168, KEEP_RETURN_METADATA_SHA256),
-    BATTLE_COMPLETE_MAP_MENU_REVISION: ("map_menu", 18_610_082, MAP_MENU_METADATA_SHA256),
-    BATTLE_COMPLETE_LIGHTNING_REVISION: ("lightning", 16_932_339, LIGHTNING_METADATA_SHA256),
-    BATTLE_COMPLETE_PAGES_REVISION: ("pages", 16_974_898, PAGES_METADATA_SHA256),
-    BATTLE_COMPLETE_CASTLE_BUILD_REVISION: ("castle_build", 16_913_124, CASTLE_BUILD_METADATA_SHA256),
-    BATTLE_COMPLETE_UNIT_TABLE_REVISION: ("unit_table", 16_714_764, UNIT_TABLE_METADATA_SHA256),
-    BATTLE_COMPLETE_WINDOW_REVISION: ("window", 16_232_948, WINDOW_METADATA_SHA256),
-    BATTLE_COMPLETE_CHOICE_REVISION: ("choice", 16_516_506, CHOICE_METADATA_SHA256),
+    BATTLE_COMPLETE_ENTRY_FOOTER_REVISION: ("battle_hd_complete_entry_footer", 16_143_207, ENTRY_FOOTER_METADATA_SHA256),
+    BATTLE_COMPLETE_CONTROLS_REVISION: ("battle_hd_complete_controls", 16_154_191, CONTROLS_METADATA_SHA256),
+    BATTLE_COMPLETE_BACKDROP_REVISION: ("battle_hd_complete_backdrop", 16_181_469, BACKDROP_METADATA_SHA256),
+    BATTLE_COMPLETE_TRIM_REVISION: ("battle_hd_complete_trim", 16_048_264, TRIM_METADATA_SHA256),
+    BATTLE_COMPLETE_CASTLE_CLICK_REVISION: ("battle_hd_complete_castle_click", 16_533_125, CASTLE_CLICK_METADATA_SHA256),
+    BATTLE_COMPLETE_KEEP_RETURN_REVISION: ("battle_hd_complete_keep_return", 16_389_168, KEEP_RETURN_METADATA_SHA256),
+    BATTLE_COMPLETE_MAP_MENU_REVISION: ("battle_hd_complete_map_menu", 18_610_082, MAP_MENU_METADATA_SHA256),
+    BATTLE_COMPLETE_LIGHTNING_REVISION: ("battle_hd_complete_lightning", 16_932_339, LIGHTNING_METADATA_SHA256),
+    BATTLE_COMPLETE_PAGES_REVISION: ("battle_hd_complete_pages", 16_974_898, PAGES_METADATA_SHA256),
+    BATTLE_COMPLETE_CASTLE_BUILD_REVISION: ("battle_hd_complete_castle_build", 16_913_124, CASTLE_BUILD_METADATA_SHA256),
+    BATTLE_COMPLETE_UNIT_TABLE_REVISION: ("battle_hd_complete_unit_table", 16_714_764, UNIT_TABLE_METADATA_SHA256),
+    BATTLE_COMPLETE_WINDOW_REVISION: ("battle_hd_complete_window", 16_232_948, WINDOW_METADATA_SHA256),
+    BATTLE_COMPLETE_CHOICE_REVISION: ("battle_hd_complete_choice", 16_516_506, CHOICE_METADATA_SHA256),
+    RETAIL_FIXES_REVISION: ("retail_fixes", 17_798_263, RETAIL_FIXES_METADATA_SHA256),
 }
-REPLAY_1080_MODULES = {rev: "battle_hd_complete_" + name for rev, (name, _, _) in _REPLAY_1080.items()}
+REPLAY_1080_MODULES = {rev: name for rev, (name, _, _) in _REPLAY_1080.items()}
 REPLAY_1080_METADATA_BYTES = {rev: size for rev, (_, size, _) in _REPLAY_1080.items()}
 REPLAY_1080_HASHES = {rev: digest for rev, (_, _, digest) in _REPLAY_1080.items()}
 
@@ -137,11 +139,13 @@ def profile_layout(profile, stage=None):
         revision = battle_revision(profile, size, stage)
         description = f"Experimental {size} tactical battle with native units and edge controls."
         description += _BATTLE_NOTES.get(revision, "")
-        if revision in (BATTLE_COMPLETE_WINDOW_REVISION, BATTLE_COMPLETE_CHOICE_REVISION):
+        if revision in (BATTLE_COMPLETE_WINDOW_REVISION, BATTLE_COMPLETE_CHOICE_REVISION, RETAIL_FIXES_REVISION):
             description = (f"Experimental {size} tactical battle with native units. "
                            "Battles open in a centered frame with commands beside the field.")
             if revision == BATTLE_COMPLETE_CHOICE_REVISION:
                 description += " The map dims while you choose Lead or Auto."
+        if revision == RETAIL_FIXES_REVISION:
+            description += " Includes experimental gameplay and save fixes on standard maps."
         directory = Path("battle") / revision
         if revision in REPLAY_1080_HASHES:
             directory /= "bundle-" + REPLAY_1080_HASHES[revision][:16]
