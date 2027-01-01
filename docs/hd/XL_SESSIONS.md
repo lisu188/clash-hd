@@ -21,6 +21,22 @@ and switching between Standard and XL remain separate work.
 * If another launcher is still collecting after 30 seconds, the private
   session stays in place. A later start can try again.
 
+## Preparing the integrated experiment
+
+The [launcher adapter](../../src/launcher/xl_game.py) verifies the local
+installation, the exact 1080p parent and the candidate digest. It replays
+the recorded XL edits against the parent before writing an executable.
+The local `xl-manifest.json` includes the source digests, symbols, offsets,
+addresses and before/after bytes. Keep this file with the private build.
+
+The game uses the installation as its working directory. Only the verified
+candidate, wrapper, windowed INI, private saves and launch records belong
+in the new session folder. The direct-start skirmish can reuse its verified
+1080p parent cache. Both modes collect earlier inactive sessions before
+staging numbered saves. The adapter starts no process. Run
+`python -B tools/test_launcher_xl_game.py` for the synthetic deployment,
+tampering and restart checks.
+
 ## Staging for the integrated experiment
 
 The [session adapter](../../src/launcher/xl_sessions.py) places both

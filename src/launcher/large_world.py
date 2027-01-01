@@ -268,8 +268,13 @@ def farewell(code: int, kept: live_slots.Collection) -> str:
                    " Some saves could not be kept." if kept.problems else "")
 
 
-def collect_earlier(candidates_root: Path, *, progress=lambda message: None) -> sessions.Sweep:
+def collect_earlier(candidates_root: Path, *, clash_dir: Path | None = None,
+                    progress=lambda message: None) -> sessions.Sweep:
     """Keep finished saves of earlier games that no launcher has collected yet."""
+    import xl_runs
+    if clash_dir is not None and (Path(candidates_root) / xl_runs.ROOT).is_dir():
+        return xl_runs.collect(Path(candidates_root), clash_dir, save_folder(), options=options_file(),
+                               progress=progress)
     return sessions.collect(Path(candidates_root) / "world200", save_folder(), options=options_file(),
                             progress=progress)
 
@@ -295,26 +300,27 @@ def inspect(r: Request) -> dict:
     return _environment(r, {})[0]
 
 
-def _parent(r: Request, original: bytes, progress) -> bytes:
-    """Reuse only the exact pinned HD parent. Each seed still gets a fresh build."""
+def parent_image(candidates_root: Path, original: bytes, progress, *, builder) -> bytes:
+    """Direct-start and integrated games may share only their exact verified HD parent."""
     candidate.authenticate_original(original)
-    directory = publication.checked_directory(r.output / "parents" / candidate.PARENT_SHA256)
+    expected = builder.CANDIDATE_SHA256
+    directory = publication.checked_directory(candidates_root / "world200" / "parents" / expected)
     cache = directory / "completehd.bin"
     publication._plain(cache)
     if cache.exists():
         if not cache.is_file() or cache.stat().st_nlink != 1 or cache.stat().st_size != 2_093_056:
             raise ValueError(f"Unexpected World200 parent cache. Left untouched at {cache}")
         image = cache.read_bytes()
-        if core.sha256_bytes(image) != candidate.PARENT_SHA256:
+        if core.sha256_bytes(image) != expected:
             raise ValueError(f"World200 parent cache failed verification. Left untouched at {cache}")
         progress("Checked the 1080p game of an earlier start.")
         return image
     progress("Building the 1080p game from your original. This happens once and can take a few minutes…")
-    image, ancestry, probe = candidate.parent.build_candidate(original, RESOLUTION)
-    if (core.sha256_bytes(image) != candidate.PARENT_SHA256
-            or ancestry["candidate_sha256"] != candidate.PARENT_SHA256
-            or ancestry["probe_sha256"] != candidate.parent.PROBE_SHA256
-            or core.sha256_bytes(probe.encode("ascii")) != candidate.parent.PROBE_SHA256):
+    image, ancestry, probe = builder.build_candidate(original, RESOLUTION)
+    if (core.sha256_bytes(image) != expected
+            or ancestry["candidate_sha256"] != expected
+            or ancestry["probe_sha256"] != builder.PROBE_SHA256
+            or core.sha256_bytes(probe.encode("ascii")) != builder.PROBE_SHA256):
         raise ValueError("World200 parent authentication failed.")
     publication.reserve(directory, SESSION_SPACE + len(image))
     directory.mkdir(parents=True, exist_ok=True)
@@ -322,12 +328,18 @@ def _parent(r: Request, original: bytes, progress) -> bytes:
     return image
 
 
+def _parent(r: Request, original: bytes, progress) -> bytes:
+    if candidate.PARENT_SHA256 != candidate.parent.CANDIDATE_SHA256:
+        raise ValueError("World200 parent authentication failed.")
+    return parent_image(r.candidates_root, original, progress, builder=candidate.parent)
+
+
 def prepare(r: Request, *, play: bool = False, progress=lambda message: None) -> Session:
     progress(f"Checking files for the 200 × 200 map, seed {r.seed}…")
     checked: dict = {}
     _, rows = _environment(r, checked)
     # The new game gets a copy of every slot. Bring those up to date first.
-    collect_earlier(r.candidates_root, progress=progress)
+    collect_earlier(r.candidates_root, clash_dir=r.clash_dir, progress=progress)
     original = (r.clash_dir / core.BASE_EXE_NAME).read_bytes()
     with package_resources.checking_1080_sources():
         parent = _parent(r, original, progress)
