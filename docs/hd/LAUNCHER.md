@@ -331,7 +331,13 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `d5aaf685`.
+At 1920×1080 the source launcher defaults to experimental build `8e007a53`.
+Hold **W** to scroll up, **A** left, **S** down or **D** right on the
+adventure map. You can still use the arrow keys. Pressing both keys for
+one direction keeps the same speed. Save names still accept all four
+letters. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
+
+This build keeps the shaded prompt from `d5aaf685`.
 The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
 The choice keeps its parchment outline. The game restores the map when you dismiss it.
 The earlier `de31739e` stage ends in `-relative-return-haze-box-validation`.
@@ -527,7 +533,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-choice-validation`. An explicit profile can select a
+`-relative-return-haze-wasd-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
@@ -589,7 +595,7 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
-| Default 1080p | `battle\<revision>\bundle-b538c257a56bed23\1920x1080\` |
+| Default 1080p | `battle\<revision>\bundle-63d2ce0cc473f8f1\1920x1080\` |
 | Other expanded battles | `battle\<revision>\<WxH>\` |
 | HD repairs | `multires\<revision>\<profile>\<WxH>\` |
 | Classic scalar path | `<WxH>\` |

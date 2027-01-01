@@ -1,0 +1,50 @@
+{
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-wasd-validation",
+  "recipe": "complete_hd_tactical_wasd_1080_v1",
+  "validation_only": true,
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "d5aaf685dcaa6914f51a1107438645017cb9b7470ed722cb32ac546759546be0",
+  "candidate_sha256": "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688",
+  "probe_sha256": "d9af9672aeeb49fdb1c194bfc755a6fd3de36b12879ef6c77e00e609dfcdfc26",
+  "group": "adventure-map-wasd",
+  "scope": "Eight directional calls in the adventure map and army movement loops use four shared helpers. The global reader is unchanged.",
+  "source_checks": [
+    "python -B tools/test_map_wasd.py",
+    "python -B tools/test_map_wasd.py --candidate <prepared-1080p-exe> -v"
+  ],
+  "x86": "Unicorn with the native key reader and a fixed clock and draw stub. Compared all 16 key combinations at three camera positions in both loops. Also checked release, simultaneous matching keys and ordinary map input gates.",
+  "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "loaded_bytes_checked_per_run": 1815532,
+  "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+  "replay": "Load the 100x100 save at (70,59), use Left to reach (60,59), then hold each key through three steps or the observation limit. Release between keys.",
+  "parent_run": "before-772b4f",
+  "parent_end_positions": {
+    "w": [60, 59],
+    "a": [60, 59],
+    "s": [60, 59],
+    "d": [60, 59],
+    "up": [60, 56],
+    "left": [57, 56],
+    "down": [57, 59],
+    "right": [60, 59]
+  },
+  "candidate_run": "verify-80589c",
+  "candidate_end_positions": {
+    "w": [60, 56],
+    "a": [57, 56],
+    "s": [57, 59],
+    "d": [60, 59],
+    "up": [60, 56],
+    "left": [57, 56],
+    "down": [57, 59],
+    "right": [60, 59]
+  },
+  "release": "No further scrolling after release.",
+  "save_dialog": "Typed wasd into a blank slot in a private copy. Verified the saved name and returned at (60,59). Live saves unchanged.",
+  "software_surface": "Five ordinary map frames matched all four edge bands and six action cells. Menu and save overlays were checked separately. Seven stable pairs, no tear flags.",
+  "limits": "Virtual map play only. Army movement key equivalence was checked in emulation. No physical input, visible wrapper, full route suite or promotion claim."
+}

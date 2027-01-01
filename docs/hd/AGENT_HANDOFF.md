@@ -2,6 +2,19 @@
 
 This file intentionally contains only source-level project state.
 
+## Adventure map keys on 2027-01-01
+
+The automatic 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
+(`8e007a53`) adds WASD to the two adventure map scroll loops, including
+the one used during army movement. Keep the global keyboard reader intact.
+The [before and after replay](../../reports/map-wasd-1080-20270101.json)
+uses the same save and virtual keyboard. The movement loop was checked
+separately in Unicorn. The protected stage is unchanged.
+
+Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
+`--candidate <path-to-prepared-exe>` for the additional camera tests.
+The previous `-haze-choice-validation` stage remains available explicitly.
+
 ## Centered battle window on 2026-12-29
 
 The 1366×768 capture after choosing **Lead** showed a partial battle at
@@ -89,7 +102,7 @@ proves no visible window, no real mouse and no promotion.
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
 `complete_hd_retail_fixes_1080_v2` build. It extends the `de31739e` window.
-Automatic selection keeps the `d5aaf685` dimmed prompt. Keep their stages,
+Automatic selection inherits the `d5aaf685` dimmed prompt. Keep their stages,
 metadata and output directories separate. The earlier opt-in build predates
 the barracks repair.
 
@@ -161,7 +174,7 @@ requires no image-processing packages.
 
 ## Shaded battle choice at 1920×1080 on 2026-12-29
 
-Automatic 1080p selection now uses `complete_hd_tactical_choice_1080_v1`
+The earlier automatic 1080p build is `complete_hd_tactical_choice_1080_v1`
 (`d5aaf685`). It dims the adventure map under Lead and Auto, then restores
 the live map before the cursor returns. The parchment keeps its own outline.
 The [muted virtual checks](../../reports/completehd-battle-choice-1080-20261229.json)
