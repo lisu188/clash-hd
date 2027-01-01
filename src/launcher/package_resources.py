@@ -270,6 +270,7 @@ SOURCE_FILES = (
     "src/world200/patch_plan.py",
     "src/world200/persistence.py",
     "src/world200/publication.py",
+    "src/world200/xl_candidate.py",
     "src/world200/xl_dialogs.py",
     "src/world200/xl_end.py",
     "src/world200/xl_files.py",
