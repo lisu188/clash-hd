@@ -135,6 +135,9 @@ def _compose(item: MapEntry) -> Layout:
     # around them remain available even for units that cannot use a bridge.
     for y, x in STARTS:
         rectangle(y-17, x-13, 11, 2, tiles.WATER, local=True)
+        if item.map_id == 21:
+            rectangle(y-6, x+5, 3, 5, tiles.SAND, local=True)
+            rectangle(y+6, x-10, 3, 6, tiles.HILL, local=True)
     # Valdoren has a lake in the contested center; Kharadan has a traversable
     # sand basin. Both are newly drawn and leave every homeland unchanged.
     if item.map_id == 20:
@@ -200,6 +203,23 @@ def _compose(item: MapEntry) -> Layout:
             terrain[i], roads[i] = tiles.SHALLOW, piece
             terrain[i-200], terrain[i+200] = 619, 627
 
+    def wood(y, x, height, width):
+        for dy in range(height):
+            for dx in range(width):
+                mask = ((dy > 0 and dx > 0) | (dy > 0 and dx < width-1) << 1
+                        | (dy < height-1 and dx < width-1) << 2 | (dy < height-1 and dx > 0) << 3)
+                terrain[(y+dy)*200+x+dx] = tiles.WOODS[mask]
+
+    # Keep visible scenery close to the initial castle/field units, not only
+    # at the outer edge of the opening camera. Every seat receives the same
+    # pair of patches; neither touches constructor or temporary-stack cells.
+    if item.map_id == 20:
+        for y, x in STARTS:
+            wood(y-7, x+4, 4, 6)
+            wood(y+5, x-11, 4, 7)
+    for y, x in STARTS:
+        terrain[(y-2)*200+x] = 80 if item.map_id == 20 else 751
+
     # Independent woods use complete shared-corner rectangles. Start areas
     # remain unchanged; ordinary detail never invents extra treasure rewards.
     for _ in range(900):
@@ -208,11 +228,7 @@ def _compose(item: MapEntry) -> Layout:
         cells = [(y+dy)*200+x+dx for dy in range(height) for dx in range(width)]
         if any(terrain[i] != 0 or roads[i] != g.EMPTY or _protected(i//200, i%200) for i in cells):
             continue
-        for dy in range(height):
-            for dx in range(width):
-                mask = ((dy > 0 and dx > 0) | (dy > 0 and dx < width-1) << 1
-                        | (dy < height-1 and dx < width-1) << 2 | (dy < height-1 and dx > 0) << 3)
-                terrain[(y+dy)*200+x+dx] = tiles.WOODS[mask]
+        wood(y, x, height, width)
     for i, tile in enumerate(terrain):
         if (200 <= i < 39800 and tile in (0, 4) and roads[i] == g.EMPTY
                 and not _protected(i//200, i%200) and random.below(100) < 5):

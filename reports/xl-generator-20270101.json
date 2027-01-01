@@ -3,9 +3,9 @@
   "date": "2027-01-01",
   "generator_revision": "world200_xl_generator_v1",
   "source_sha256": {
-    "src/world200/xl_generator.py": "6800c993bf234bffe4ba03b98dd77b65137c61b0646195c0daf8f98689e56fb3",
+    "src/world200/xl_generator.py": "479580b721628a7dea47135f18b5c0d142e7691c2b77f0a12411c83d96d1402f",
     "src/world200/generator.py": "6df5cd6a602260a102ccc3d8038be270b21bfac8af214a252519c73b74147905",
-    "tools/test_world200_xl_generator.py": "81feedd146519d3183732dac9104f35b279c685ca697164fe99dc3002a9ba9e6"
+    "tools/test_world200_xl_generator.py": "a7b8a3ce9b939e3faf8a5fdb22240f730c408b4e8aa5b0f2d25838b7d74cfd05"
   },
   "maps": [
     {
@@ -13,7 +13,7 @@
       "name": "Valdoren",
       "seed": 1447119940,
       "layer_sha256": {
-        "terrain": "47fb2186bca8586de26567dd013ac0c3f7cb162ac2bdd329fa682e73422f5de8",
+        "terrain": "b644008343615ac32514d686d5c001d044ec36121dafac467be187b931efbe0c",
         "overlay": "5621a09a47012f6a81fdf1125e3366a40bc0875d3fe219b755b7ca528d62b8e3",
         "roads": "90201443252e08feefa86e9fc40a86553d60c9b7776b9cc5d6b6dd562e3b9437",
         "traps": "e7e2dcff542de95352682dc186432e98f0188084896773f1973276b0577d5305"
@@ -44,7 +44,7 @@
             76,
             35,
             231,
-            358,
+            359,
             479,
             588,
             505,
@@ -62,8 +62,8 @@
             50,
             372,
             269,
-            570,
-            454,
+            576,
+            460,
             585,
             480
           ],
@@ -71,7 +71,7 @@
             304,
             0,
             306,
-            507,
+            519,
             542
           ],
           "treasures": [
@@ -79,10 +79,10 @@
             274,
             76,
             35,
-            304,
+            308,
             339,
-            573,
-            526,
+            579,
+            532,
             625,
             527
           ]
@@ -91,7 +91,7 @@
           "seat": 2,
           "sites": [
             487,
-            550,
+            551,
             244,
             359,
             50,
@@ -111,7 +111,7 @@
           "treasures": [
             614,
             512,
-            363,
+            364,
             304,
             76,
             35,
@@ -126,8 +126,8 @@
           "sites": [
             459,
             572,
-            466,
-            573,
+            472,
+            581,
             312,
             390,
             50,
@@ -137,7 +137,7 @@
           ],
           "opponents": [
             519,
-            507,
+            519,
             324,
             0,
             311
@@ -145,8 +145,8 @@
           "treasures": [
             584,
             517,
-            499,
-            538,
+            505,
+            544,
             269,
             367,
             76,
@@ -182,7 +182,7 @@
             476,
             588,
             434,
-            564,
+            565,
             250,
             361,
             76,
@@ -190,7 +190,7 @@
           ]
         }
       ],
-      "map_envelope_sha256": "48089320c5af08180b2bd85ad5a8db6070b6e9e6eeef2e0dfd31a911d6924b9d",
+      "map_envelope_sha256": "c3d32ba72d1b40719bdcb947119c5b1d79127f17b3027e8ef5026d216328d1ca",
       "starts_row_column": [
         [
           28,
@@ -256,10 +256,10 @@
         ]
       ],
       "terrain_counts": {
-        "grass": 29476,
+        "grass": 29211,
         "treasure": 10,
-        "tree": 157,
-        "wood": 3639,
+        "tree": 162,
+        "wood": 3899,
         "water": 2508,
         "sand": 2927,
         "hill": 316,
@@ -281,7 +281,7 @@
       "name": "Kharadan",
       "seed": 1263026514,
       "layer_sha256": {
-        "terrain": "bfd34ad97d73eb7255a43296daa7db863f1471e109fbd5454da5f2782f01e5b5",
+        "terrain": "f7e25d041a989cac4c97522d91c87279b50aca24c54f46888aadfaf98f78a096",
         "overlay": "dd57777214c5f97165e02a164bf53f80808d1583588aa575b49b9fe2055cb815",
         "roads": "90201443252e08feefa86e9fc40a86553d60c9b7776b9cc5d6b6dd562e3b9437",
         "traps": "e7e2dcff542de95352682dc186432e98f0188084896773f1973276b0577d5305"
@@ -298,15 +298,15 @@
             526,
             585,
             480,
-            357,
-            242
+            363,
+            248
           ],
           "opponents": [
             0,
             304,
             531,
             519,
-            304
+            307
           ],
           "treasures": [
             76,
@@ -318,7 +318,7 @@
             508,
             552,
             372,
-            309
+            315
           ]
         },
         {
@@ -339,7 +339,7 @@
             304,
             0,
             310,
-            521,
+            522,
             534
           ],
           "treasures": [
@@ -349,7 +349,7 @@
             35,
             293,
             341,
-            589,
+            592,
             530,
             617,
             532
@@ -405,7 +405,7 @@
           ],
           "opponents": [
             519,
-            521,
+            522,
             322,
             0,
             317
@@ -413,7 +413,7 @@
           "treasures": [
             579,
             520,
-            506,
+            509,
             541,
             266,
             369,
@@ -427,7 +427,7 @@
           "seat": 4,
           "sites": [
             256,
-            370,
+            371,
             524,
             598,
             541,
@@ -438,14 +438,14 @@
             50
           ],
           "opponents": [
-            303,
+            307,
             533,
             518,
             317,
             0
           ],
           "treasures": [
-            289,
+            295,
             328,
             473,
             579,
@@ -458,7 +458,7 @@
           ]
         }
       ],
-      "map_envelope_sha256": "c1062830cd7cf04c6f5c286dad2bf93316cc31ff80b71d99a8f2286937269c9d",
+      "map_envelope_sha256": "3440d9709fe18a24ba08809c22f0d187d9da2046dd6aad710855331ae7c6ae97",
       "starts_row_column": [
         [
           28,
@@ -524,12 +524,12 @@
         ]
       ],
       "terrain_counts": {
-        "grass": 28428,
+        "grass": 28188,
         "treasure": 10,
         "tree": 165,
         "wood": 3010,
-        "hill": 1256,
-        "sand": 6043,
+        "hill": 1396,
+        "sand": 6143,
         "water": 636,
         "road": 215,
         "bridge": 15,
@@ -540,19 +540,32 @@
         304,
         310,
         317,
-        303
+        307
       ],
       "roster_connectivity_sets": 26
     }
   ],
   "source_checks": {
-    "methods": 12,
-    "default_passed": 11,
+    "methods": 13,
+    "default_passed": 12,
     "default_skipped": 1,
     "controller_choices": 7776,
     "accepted_choices": 6742,
     "seat_sets_per_map": 26,
-    "legacy_frozen_encodings_unchanged": true
+    "legacy_frozen_encodings_unchanged": true,
+    "opening_views": {
+      "width": 29,
+      "height": 16,
+      "origin_delta_column_row": [
+        -14,
+        -8
+      ],
+      "different_terrain_cells_between_maps": 46,
+      "equal_views_across_five_seats_per_map": true,
+      "regression_failed_before": true,
+      "regression_passed_after": true,
+      "native_first_frame_verified": false
+    }
   },
   "native_cell_cost_checks": {
     "passed": true,
@@ -570,12 +583,12 @@
       16,
       17
     ],
-    "authored_selector_triples": 75,
+    "authored_selector_triples": 76,
     "actual_map_seats_per_base": 10,
-    "actual_map_cells_per_seat_and_unit": 13,
+    "actual_map_cells_per_seat_and_unit": 18,
     "terrain_unchanged": true,
     "fixture": "tools/test_world200_xl_generator.py --parent <authenticated-parent> -v",
-    "passed_methods": 12,
+    "passed_methods": 13,
     "skipped_methods": 0,
     "unicorn": "2.1.4",
     "capstone": "5.0.6"
@@ -595,6 +608,12 @@
     "surface_retry_with_installed_dependencies": {
       "methods": 36,
       "passed": true
-    }
+    },
+    "merged_baseline_with_installed_dependencies": {
+      "lanes": 54,
+      "passed": true,
+      "before_opening_scenery_refinement": true
+    },
+    "final_refinement_check": "complete generator suite including native costs"
   }
 }

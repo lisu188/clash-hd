@@ -10,8 +10,8 @@ frozen v2, v3 and landscape-v4 encodings.
 
 | Native map ID | Name | Seed DWORD | Geography |
 | --- | --- | --- | --- |
-| 20 | Valdoren XL | `0x56414C44` | Central lake and scattered wet ground |
-| 21 | Kharadan XL | `0x4B484152` | Traversable central sand basin and more hills |
+| 20 | Valdoren XL | `0x56414C44` | Woodland starts, central lake and scattered wet ground |
+| 21 | Kharadan XL | `0x4B484152` | Sandy, hilly starts and a traversable central sand basin |
 
 Both names contain eight ASCII bytes before ` XL`. Each native name record
 occupies 13 bytes including zero padding. Neither base name occurs in the
@@ -33,8 +33,15 @@ accepts only integer IDs 20 and 21. `generate_layout(id)` returns an immutable
 
 The five castle anchors are `(28,100)`, `(77,169)`, `(155,143)`, `(155,57)`
 and `(77,31)`, in seat order. Terrain never depends on which players join.
-Each seat has the same 47-by-47 local landscape, including two unclaimed
+Each seat on a given map has the same 47-by-47 local landscape, including two unclaimed
 castle sites, two treasures, two approach roads and an optional bridge.
+The two maps differ in 46 of the opening camera's 464 full-tile terrain cells.
+Valdoren has two woodland patches; Kharadan has a sand patch and a hill patch
+in the corresponding locations. A distinguishing tree/detail also sits within
+two cells of the fourth field stack. These features remain outside all
+constructor and temporary-stack cells. The 29-by-16 view uses the native XL
+origin at castle column minus 14 and row minus 8. This is a layer comparison;
+native reveal and the displayed first frame remain integration checks.
 The center and intervening landscape are independently drawn from the seed.
 No stock map, map image or game artwork is copied into these inputs.
 
@@ -95,16 +102,19 @@ digests and complete ordinary-unit route matrices. Native-envelope digests:
 
 | ID | SHA-256 |
 | --- | --- |
-| 20 | `48089320c5af08180b2bd85ad5a8db6070b6e9e6eeef2e0dfd31a911d6924b9d` |
-| 21 | `c1062830cd7cf04c6f5c286dad2bf93316cc31ff80b71d99a8f2286937269c9d` |
+| 20 | `c3d32ba72d1b40719bdcb947119c5b1d79127f17b3027e8ef5026d216328d1ca` |
+| 21 | `3440d9709fe18a24ba08809c22f0d187d9da2046dd6aad710855331ae7c6ae97` |
 
-The 12-method suite accepts exactly 6,742 of the 7,776 menu controller
+The 13-method suite accepts exactly 6,742 of the 7,776 menu controller
 combinations. It checks all 26 sets of active seats on both maps, including
 nonconsecutive seats and seat five. With occupied castle cells removed,
 every passable land cell, active field stack and expansion remains connected.
 Terrain, corner joins, woods, shores, roads and all five three-piece bridges
 pass the existing full landscape validator. Invalid names, types, assets,
-seeds, axes and altered layers fail before native construction.
+seeds, axes and altered layers fail before native construction. The new
+opening-view regression failed on the initial draft because both opening
+views were identical, then passed after the local scenery change. The two
+names, seeds and start coordinates were retained before menu exposure.
 
 Each seat's two local expansion approaches cost 50 ordinary-unit movement
 points; its local treasure approaches cost 76 and 35. With all five seats
@@ -120,21 +130,24 @@ python -B tools/test_world200_xl_generator.py -v
 python -B tools/test_world200_xl_generator.py --parent <verified-81804ba8-parent> -v
 ```
 
-The first command passed 11 methods with its explicit native-input skip. The
-second passed all 12 using Capstone 5.0.6 and Unicorn 2.1.4. At image bases
+The first command passes 12 methods with its explicit native-input skip. The
+second passed all 13 using Capstone 5.0.6 and Unicorn 2.1.4. At image bases
 `0x400000` and `0x2400000`, genuine native movement callbacks agreed for every
 authored cell-selector triple and all seven opening unit types. The fixture
 then loaded each complete transposed 200-by-200 terrain and checked every
-seat's field cells, sites, treasures, road access and bridge cells. Terrain
+seat's field cells, sites, treasures, road access, bridge cells and new local
+woods/sand/hills. Terrain
 remained byte-identical after those calls. This is native cell-cost execution
 with synthetic runtime records; it does not run native route search,
 constructors, AI turns, combat, saves or the game window.
 
-The aggregate cloud run used a Python without PyPNG and failed its unrelated
-existing surface fixture; every other lane passed. With the installed
-dependency path, all 36 surface fixture methods passed. Keep that environment
-failure distinct from generator results. Public-boundary, workflow-input and
-repository-shape checks passed separately.
+The initial aggregate cloud run used a Python without PyPNG and failed its
+unrelated existing surface fixture. That fixture passed unchanged with the
+installed dependencies, then the merged baseline passed all 54 cloud lanes.
+The final opening-view change passed the complete focused generator suite,
+including native costs, and the staged public-boundary checks. The existing
+24-method package-resource suite and workflow-input/repository-shape checks
+passed separately. The initial environment failure remains separate evidence.
 
 Native construction and its failure cases, actual gameplay for all supported
 controllers, name rendering, integrated save/load, hidden composition and

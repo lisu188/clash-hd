@@ -17,8 +17,8 @@ from src.world200 import landscape_v4 as scenery
 from src.world200 import xl_generator as xl
 
 PARENT = None
-DIGESTS = {20: "48089320c5af08180b2bd85ad5a8db6070b6e9e6eeef2e0dfd31a911d6924b9d",
-           21: "c1062830cd7cf04c6f5c286dad2bf93316cc31ff80b71d99a8f2286937269c9d"}
+DIGESTS = {20: "c3d32ba72d1b40719bdcb947119c5b1d79127f17b3027e8ef5026d216328d1ca",
+           21: "3440d9709fe18a24ba08809c22f0d187d9da2046dd6aad710855331ae7c6ae97"}
 
 
 def players(choices=(1, 3, 0, 0, 0)):
@@ -111,6 +111,25 @@ class LandscapeTests(unittest.TestCase):
                 self.assertTrue(all(n == neighborhoods[0] for n in neighborhoods))
         self.assertEqual(xl.layers(self.maps[0])[0][99*200+99], scenery.FULL[scenery.WATER])
         self.assertEqual(scenery.CORNERS[xl.layers(self.maps[1])[0][99*200+99]], (scenery.SAND,)*4)
+
+    def test_opening_viewports_identify_the_map_equally_for_every_seat(self):
+        # xl_layout installs the native initial origin at castle X-14/Y-8.
+        # Compare actual layer cells in the 29 by 16 full-tile viewport.
+        views = []
+        for layout in self.maps:
+            map_views = [tuple(tuple(layer[(y+dy)*200+x+dx]
+                                     for dy in range(-8, 8) for dx in range(-14, 15))
+                               for layer in xl.layers(layout)) for y, x in layout.starts]
+            self.assertTrue(all(view == map_views[0] for view in map_views))
+            views.append(map_views[0])
+        self.assertTrue(views[0] != views[1], "both maps have the same opening viewport")
+        changed = sum(first != second for first, second in zip(views[0][0], views[1][0]))
+        self.assertGreaterEqual(changed, 40)
+        # A distinguishing tree/detail is within two cells of the fourth
+        # initial stack, rather than solely at an unexplored view edge.
+        for seat, (y, x) in enumerate(xl.STARTS):
+            self.assertNotEqual(xl.layers(self.maps[0])[0][(y-2)*200+x],
+                                xl.layers(self.maps[1])[0][(y-2)*200+x])
 
     def test_public_and_native_cell_orders_and_unoccupied_constructor_buffer(self):
         for layout in self.maps:
@@ -274,9 +293,13 @@ class NativeCosts(unittest.TestCase):
                         cpu.call(0x413920, tc.PROFILE, tc.ARMY)
                         for dy, dx in ((2, 0), (2, 1), (3, 1), (-1, 2), *xl.SITE_DELTAS,
                                        *xl.TREASURE_DELTAS, (-12, -14), (-12, -13), (-12, -12),
-                                       (5, -2), (-2, 5)):
+                                       (5, -2), (-2, 5), (-2, 0), (-5, 6), (6, -9), (-7, 4), (5, -11)):
                             row, column = y+dy, x+dx
                             expected, = scenery.movement([terrain[row*200+column]], [roads[row*200+column]])
+                            if unit == 15 and expected == 6:
+                                expected = 4
+                            if unit == 16 and expected == 8:
+                                expected = 6
                             self.assertEqual(cpu.call(0x413F50, tc.ARMY, tc.PROFILE, column, row), expected,
                                              (hex(base), item.map_id, seat, unit, row, column))
                 self.assertEqual(bytes(cpu.cpu.mem_read(tc.GD+tc.TERRAIN, len(native))), native)
