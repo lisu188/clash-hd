@@ -92,6 +92,28 @@ launcher from taking control of those files. Run
 `python -B tools/test_launcher_xl_standard.py` for synthetic process exits
 at each move, failed writes, conflicts and recovery.
 
+### Collection and retry for integrated sessions
+
+The [combined collector](../../src/launcher/xl_collection.py) handles
+Standard and XL rows independently under the same profile lock. It first
+checks each run's original staging record. It chooses the newest completed
+generation within each run, then compares those turns by the marker time
+for that particular row and map type across the inactive runs. A later
+Standard save cannot give an older XL save priority.
+
+An immutable receipt in the private `slots` directory identifies the run,
+map type, row, generation, private pair and exact published contents.
+Numbered and separately recovered copies have different receipts. If a
+numbered copy changes or disappears before cleanup, the collector can
+recover the private turn separately. It leaves the numbered path alone.
+An interrupted newer bank is reported even if the earlier generation
+was collected. The run stays available for inspection.
+
+Run `python -B tools/test_launcher_xl_collection.py` for retries, two runs
+with opposite save order in the same row, v2 and v4 saves, and interrupted
+receipt writes. The launcher must check that a run is inactive before
+passing it to the collector.
+
 ## How the launcher protects a completed turn
 
 The operating system locks the empty `.world200.collection.lock` file

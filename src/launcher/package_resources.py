@@ -40,6 +40,7 @@ SOURCE_FILES = (
     "src/launcher/large_world.py",
     "src/launcher/large_world_assets.py",
     "src/launcher/skirmish_sessions.py",
+    "src/launcher/xl_collection.py",
     "src/launcher/xl_sessions.py",
     "src/launcher/xl_standard.py",
     "src/launcher/modalwidgets.py",
