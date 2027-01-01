@@ -38,7 +38,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, framed_presets, latest_repair_stage, multires_repair_stage,
     previous_complete_battle_stage, is_retail_fixes_stage, retail_fixes_stage,
-    AUTOSCOUT_REVISION, RETAIL_SHORTCUTS_REVISION, autoscout_stage)
+    AUTOSCOUT_REVISION, RETAIL_TABS_REVISION, autoscout_stage)
 
 
 class _ProfileSelection(argparse.Action):
@@ -266,7 +266,7 @@ def package_selftest(report_path: Path) -> int:
 
     battle_checks = {(profile, size): check_battle(profile, size, battle_stage(profile, size), revision)
                      for (profile, size), (_, revision) in BATTLE_RECIPES.items()}
-    retail = check_battle("completehd", "1920x1080", retail_fixes_stage(), RETAIL_SHORTCUTS_REVISION)
+    retail = check_battle("completehd", "1920x1080", retail_fixes_stage(), RETAIL_TABS_REVISION)
     scouting = check_battle("completehd", "1920x1080", autoscout_stage(), AUTOSCOUT_REVISION)
     previous_battles = {revision: check_battle("completehd", "1920x1080", previous_complete_battle_stage(revision), revision)
                         for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES}

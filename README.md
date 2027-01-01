@@ -68,7 +68,11 @@ Open **Diagnostics**. If the launcher shows a **Settings** button, open it first
 
 ## Source and development
 
-With an experimental HD resolution selected automatically in the current source, hold **W**, **A**, **S** or **D** to scroll the adventure map up, left, down or right. Arrow keys work alongside them. Press **E** by itself on the adventure map to end your turn. Holding it down ends only one turn. Classic 800×600 and the RC1 download keep the original controls.
+The [current source](docs/hd/LAUNCHER.md) includes changes made after RC1. Choose 1920×1080, any of the eight Framed presets or a custom HD size. **Play** opens straight to the centered main menu. Movies later in the game still play.
+
+On a standard map with automatic HD settings, **System** and **Map** stay at the top left during your turn. **End Turn** shows the day at the top right. Press **M** to toggle the minimap. If it’s open, click below **End Turn** to move the camera.
+
+Scroll with **W A S D** or the arrow keys. Press **E** once to end your turn. Holding it down ends only one turn. Classic 800×600 and the RC1 download keep the original controls.
 
 On standard HD maps and in 200×200 skirmishes, use **Tab** to cycle armies, **Space** to center the selected army, **N** for the next building and **B** for construction with a builder. **F5** opens Save and **F9** opens Load. Both wait for your confirmation. See [Adventure map shortcuts](docs/hd/LAUNCHER.md#adventure-map-shortcuts).
 
@@ -76,7 +80,7 @@ The [source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip
 
 The [new launcher menu](docs/hd/LAUNCHER.md#menu-in-the-current-source) in the current source asks you to choose your GOG folder once. It loads the Clash title picture from your installation and keeps **Play** and **200 × 200 skirmish…** on the main screen.
 
-In the [current source](docs/hd/LAUNCHER.md), eight more presets and custom sizes have framed castles and battles. **Play** opens the centered main menu immediately at those sizes. Movies within a game stay enabled. On your turn, **System** and **Map** stay at the top left and **End Turn** stays at the top right. At 1280×720 and 1366×768, a 16-column battlefield and its controls fit in one centered window. The game centers the picture and caption when the next player takes over. Save, Load and Options keep their original parchment outlines over the dimmed map. Small maps sit in the center and fade into the empty space around them. Army previews move to the other side of the pointer near an edge. These experimental changes came after RC1.
+Castles and battles open in framed windows on the shaded map. At 1280×720 and 1366×768, a 16-column battlefield and its controls fit in one centered window. Save, Load and Options keep their original parchment outlines. Small maps sit in the center and fade at the edges. Army previews move to the other side of the pointer near an edge.
 
 [Developer guide](docs/hd/DEVELOPMENT.md) · [Windows build](docs/hd/PUBLICATION.md#windows-player-zip) · [Compact source ZIP](docs/hd/PUBLICATION.md#compact-source-zip) · [Documentation index](docs/hd/README.md) · [Contributor rules](AGENTS.md) · [Report a security issue](SECURITY.md)
 

@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import stat
 import struct
+import subprocess
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -91,7 +92,7 @@ class LiveSlotTests(unittest.TestCase):
     def collect(self):
         return slots.collect_slots(self.directory, self.saves, require_baseline=True)
 
-    def test_external_resume_replaces_only_the_private_slot_until_game_save(self):
+    def test_import_never_replaces_slot_ten_and_saves_to_a_chosen_row(self):
         self.saves.mkdir()
         original = self.saves / "10.chdsav"
         other = self.saves / "0.chdsav"
@@ -104,8 +105,14 @@ class LiveSlotTests(unittest.TestCase):
         self.assertEqual(self.collect(), ())
         self.assertEqual(saves.load_save(original), self.legacy)
         self.game_save(replace(self.legacy, seed=4), 10)
-        self.assertEqual(self.collect(), (original,))
-        self.assertEqual(saves.load_save(original).seed, 4)
+        self.game_save(replace(self.legacy, seed=5), 2)
+        result = slots.collect(self.directory, self.saves, require_baseline=True)
+        self.assertEqual(result.written, (self.saves / "2.chdsav",))
+        self.assertEqual(saves.load_save(result.written[0]).seed, 5)
+        self.assertEqual(saves.load_save(original), self.legacy)
+        (number, copy), = result.recovered
+        self.assertEqual(number, original)
+        self.assertEqual(saves.load_save(copy).seed, 4)
         self.assertEqual(self.collect(), ())
         with self.assertRaisesRegex(ValueError, "fresh private"):
             slots.prepare_slots(self.directory, self.saves)
@@ -166,7 +173,8 @@ class LiveSlotTests(unittest.TestCase):
         previous = replace(self.legacy, seed=1)
 
         def intervene(path, snapshot, **kwargs):
-            saves.save_atomic(path, previous)
+            if path.name == "3.chdsav":
+                saves.save_atomic(path, previous)
             saves.save_atomic(path, snapshot, **kwargs)
 
         with patch.object(slots, "save_atomic", side_effect=intervene):
@@ -175,6 +183,107 @@ class LiveSlotTests(unittest.TestCase):
         self.assertEqual(saves.load_save(self.saves / "3.chdsav"), previous)
         recovery, = self.saves.glob("recovered-slot-3-*.chdsav")
         self.assertEqual(saves.load_save(recovery), slots.read_slot(self.directory, 3))
+
+    def test_competing_process_cannot_pass_final_compare_and_replace(self):
+        other = self.directory.with_name("other")
+        for root, seed in ((self.directory, 13), (other, 42)):
+            slots.prepare_slots(root, self.saves)
+            slots.stage_slot(root, 3, replace(self.legacy, seed=seed))
+        numbered = self.saves / "3.chdsav"
+        script = """
+import sys
+from pathlib import Path
+from src.world200 import live_slots
+live_slots._LOCK_TIMEOUT = 0
+try:
+    result = live_slots.collect(Path(sys.argv[1]), Path(sys.argv[2]), require_baseline=True)
+except TimeoutError:
+    print("busy")
+else:
+    print(result)
+"""
+        replace_file = os.replace
+        competing = []
+
+        def intervene(source, destination):
+            if Path(destination) == numbered and not competing:
+                child = subprocess.run([sys.executable, "-B", "-c", script, str(other), str(self.saves)],
+                                       cwd=ROOT, capture_output=True, text=True, timeout=30, check=True,
+                                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                competing.append(child.stdout.strip())
+            replace_file(source, destination)
+
+        with patch.object(slots.os, "replace", side_effect=intervene):
+            self.assertEqual(self.collect(), (numbered,))
+        self.assertEqual(competing, ["busy"])
+        self.assertFalse(slots.settled(other, self.saves))
+        retry = slots.collect(other, self.saves, require_baseline=True)
+        self.assertEqual((retry.problems, len(retry.recovered)), ((), 1))
+        self.assertEqual(saves.load_save(numbered).seed, 13)
+        self.assertEqual(saves.load_save(retry.recovered[0][1]).seed, 42)
+        self.assertTrue(all(slots.settled(root, self.saves) for root in (self.directory, other)))
+
+    def test_recovery_is_atomic_and_retries_reuse_the_verified_copy(self):
+        slots.prepare_slots(self.directory, self.saves)
+        self.game_save(self.legacy, 3)
+        number = self.saves / "3.chdsav"
+        number.write_bytes(b"keep")
+        replace_file = os.replace
+        visible = []
+
+        def interrupt(source, destination):
+            if Path(destination).name == slots._BASELINE:
+                raise OSError("interrupted receipt")
+            replace_file(source, destination)
+
+        def during_fsync(fd):
+            visible.append([p.name for p in self.saves.glob("recovered-*.chdsav")])
+
+        with patch.object(slots.os, "replace", side_effect=interrupt), \
+                patch.object(slots.os, "fsync", side_effect=during_fsync):
+            result = slots.collect(self.directory, self.saves, require_baseline=True)
+        self.assertEqual(visible[0], [])
+        self.assertIn("interrupted receipt", result.problems[0])
+        self.assertFalse(slots.settled(self.directory, self.saves))
+        (_, copy), = result.recovered
+        self.assertEqual(saves.load_save(copy), slots.read_slot(self.directory, 3))
+        retry = slots.collect(self.directory, self.saves, require_baseline=True)
+        self.assertEqual(retry.recovered, result.recovered)
+        self.assertEqual(list(self.saves.glob("recovered-*.chdsav")), [copy])
+        self.assertEqual(number.read_bytes(), b"keep")
+        self.assertTrue(slots.settled(self.directory, self.saves))
+        copy.write_bytes(b"someone else's file")
+        self.assertFalse(slots.settled(self.directory, self.saves))
+        self.assertTrue(slots.collect(self.directory, self.saves, require_baseline=True).problems)
+        self.assertEqual(copy.read_bytes(), b"someone else's file")
+        self.assertFalse(slots.settled(self.directory, self.saves))
+
+    def test_receipt_pins_verified_data_if_number_changes_before_cleanup(self):
+        slots.prepare_slots(self.directory, self.saves)
+        self.game_save(replace(self.legacy, seed=13), 1)
+        number = self.saves / "1.chdsav"
+        with patch.object(slots, "_date", side_effect=lambda path, when: path.write_bytes(b"changed")):
+            self.assertEqual(self.collect(), (number,))
+        self.assertFalse(slots.settled(self.directory, self.saves))
+        recovered = slots.collect(self.directory, self.saves, require_baseline=True)
+        self.assertEqual(saves.load_save(recovered.recovered[0][1]).seed, 13)
+        self.assertEqual(number.read_bytes(), b"changed")
+        self.assertTrue(slots.settled(self.directory, self.saves))
+
+    def test_abrupt_exit_releases_the_collection_lock(self):
+        self.saves.mkdir()
+        script = """
+import os, sys
+from pathlib import Path
+from src.world200 import live_slots
+with live_slots.collection_lock(Path(sys.argv[1])):
+    os._exit(17)
+"""
+        child = subprocess.run([sys.executable, "-B", "-c", script, str(self.saves)], cwd=ROOT, timeout=30,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(child.returncode, 17)
+        with patch.object(slots, "_LOCK_TIMEOUT", 0):
+            self.assertEqual(slots.prepare_slots(self.directory, self.saves), ())
 
     def test_interrupted_recovery_preserves_conflict_and_private_slot_for_retry(self):
         slots.prepare_slots(self.directory, self.saves)
@@ -560,7 +669,11 @@ class LiveSlotTests(unittest.TestCase):
         try:
             alias.symlink_to(self.saves, target_is_directory=True)
         except OSError as exc:
-            self.skipTest(f"directory links unavailable ({exc})")
+            if getattr(exc, "winerror", None) != 1314:
+                self.skipTest(f"directory links unavailable ({exc})")
+            # A Windows junction needs no privilege to create symbolic links.
+            import _winapi
+            _winapi.CreateJunction(str(self.saves), str(alias))
         with self.assertRaisesRegex(ValueError, "links or reparse"):
             slots.stage_slot(alias / "world200", 1, self.legacy)
         self.stage()

@@ -252,8 +252,8 @@ menu without the logo or intro sequence. The game centers its 640×480
 menu pages and keeps the movies you can reach later. The portraits,
 names and map list on **Multi player** move with the picture.
 
-On these maps, **System** and **Map** stay visible at the top left during
-your turn. **End Turn** shows the day at the top right. If you open the
+At these sizes and at 1920×1080 with or without the gameplay fixes,
+**System** and **Map** stay visible at the top left during your turn. **End Turn** shows the day at the top right. If you open the
 minimap, the button covers its top edge as in the original game. Click
 below the button to move the camera.
 
@@ -480,10 +480,12 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `81804ba8`.
-It adds the [map shortcuts](#adventure-map-shortcuts) to `4cda6c8a`,
-which opens at the main menu and keeps later movies enabled. Request that
-predecessor with the full stage ending in `-haze-start-validation`.
+At 1920×1080 the source launcher defaults to experimental build `5dee95ea`.
+System, Map and End Turn keep their original corner spacing. The
+[map shortcuts](#adventure-map-shortcuts) still work. The previous
+keyboard build `81804ba8` ends in `-haze-hotkeys-validation`.
+Its parent `4cda6c8a` opens at the main menu and keeps later movies enabled.
+Use the full stage ending in `-haze-start-validation` to select it.
 The earlier End Turn build `c25d216b` remains available with a
 stage ending in `-haze-endturn-validation`.
 The English main menu now spells **Campaign** correctly and centers the
@@ -645,7 +647,8 @@ presenter combines tile updates during pathfinding to reduce the time
 spent copying the map. [Controls and turn checks](../../reports/completehd-overlays-1080-20261212.json)
 
 Save, Load and battle dialogs are centered. The battlefield and its sidebar
-move together. The map menu opens at the top center. Press **M** to show or hide the minimap in the upper-right corner.
+move together. Open **System** or **Map** at the top left. Press **M** to
+show or hide the minimap in the upper-right corner.
 Click the minimap to center that location in the expanded view. Near the
 edge, the camera stops at the last full row or column. The game now
 presents animated map tiles together so short minimap clicks register
@@ -693,7 +696,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-start-validation`. An explicit profile can select a
+`-relative-return-haze-tabs-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to

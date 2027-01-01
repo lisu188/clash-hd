@@ -22,6 +22,9 @@ from . import landscape, landscape_v4
 from .model import WorldBuffers, WorldLayout, integer
 
 GENERATOR_REVISION = "world200_generator_v2"
+# Reserved for the five-seat XL generator. Persistence recognizes its explicit
+# roster contract; generate_world() must not send it through a two-player recipe.
+XL_GENERATOR_REVISION = "world200_xl_generator_v1"
 # The turn card supplies its own localized word for "Player".
 HUMAN_NAME = "Red"
 REVISIONS = (GENERATOR_REVISION, landscape.REVISION, landscape_v4.REVISION)

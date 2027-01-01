@@ -273,6 +273,35 @@ class EarlierGames(unittest.TestCase):
         self.assertEqual(self.seeds()["3.chdsav"], 77)
         self.assertIn(5, self.seeds().values())
 
+    def test_newest_turn_is_decided_independently_for_each_slot(self):
+        first, second = self.game("a"), self.game("b")
+        for run, slot, seed, when in ((first, 3, 13, 30), (first, 4, 14, 10),
+                                      (second, 3, 23, 20), (second, 4, 24, 25)):
+            self.save(run, slot, seed, 1_700_000_000 + when)
+        found = self.sweep()
+        self.assertEqual((len(found.written), len(found.recovered), found.problems), (2, 2, []))
+        turns = self.seeds()
+        self.assertEqual((turns.pop("3.chdsav"), turns.pop("4.chdsav")), (13, 24))
+        self.assertEqual(sorted(turns.values()), [14, 23])
+        self.assertEqual(found.removed, 2)
+        self.assertEqual(self.sweep(), sessions.Sweep())
+
+    def test_missing_recovery_blocks_cleanup_and_another_sweep_can_restore_it(self):
+        run = self.game("retry")
+        self.save(run, 4, 14, 1_700_000_000)
+        numbered = self.saves / "4.chdsav"
+        persistence.save_atomic(numbered, replace(self.item, seed=24))
+        session = world.Session(SimpleNamespace(candidate_dir=run), self.saves, "", (), ())
+        (_, copy), = session.collect().recovered
+        copy.unlink()
+        self.assertFalse(session.finish())
+        self.assertTrue(run.exists())
+        found = self.sweep()
+        self.assertEqual(found.recovered, [copy])
+        self.assertEqual(persistence.load_save(copy).seed, 14)
+        self.assertEqual(persistence.load_save(numbered).seed, 24)
+        self.assertEqual(found.removed, 1)
+
     def test_running_game_and_living_launcher_keep_their_folders(self):
         run = self.game("a")
         self.save(run, 3, 5, 1_700_000_000)
