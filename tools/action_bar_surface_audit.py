@@ -31,6 +31,7 @@ from src.display_plan import battle_resolution, framed_presets, latest_repair_st
 from src.patcher.framed_custom import SUFFIX as CUSTOM_SUFFIX
 from src.patcher.framed_solo import SUFFIX as SOLO_SUFFIX
 from src.patcher.framed_pages import SUFFIX as PAGES_SUFFIX
+from src.patcher.framed_tabs import SUFFIX as TABS_SUFFIX
 
 from cdb_surface_dump_to_png import PNG_SIGNATURE, indices_to_rgb_rows, load_palette, png_chunk
 
@@ -57,6 +58,7 @@ def framed_stage(stage: str | None, resolution: str | None = None) -> bool:
                  FRAMED_STAGE.removesuffix("-validation") + CUSTOM_SUFFIX,
                  FRAMED_STAGE.removesuffix("-validation") + SOLO_SUFFIX,
                  FRAMED_STAGE.removesuffix("-validation") + PAGES_SUFFIX,
+                 FRAMED_STAGE.removesuffix("-validation") + TABS_SUFFIX,
                  COMPLETE_HD_STAGE, BATTLE_FRAMED_STAGE, MOUSE_POLL_STAGE,
                  CASTLE_PRIMARY_STAGE, PEASANTS_STAGE, PEASANTS_LIST_STAGE, PEASANTS_PRESENT_STAGE, CASTLE_HUD_STAGE) or any(
             stage in (multires.stage(profile), multires_repair_stage(profile), latest_repair_stage(profile))

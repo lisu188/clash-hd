@@ -127,6 +127,7 @@ CASTLE_PRESETS = ("802x602", "1024x768", "1280x720", "1280x960", "1366x768", "25
 CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_v12"
 SOLO_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_v13"
 PAGES_PRESET_REVISION = SOLO_PRESET_REVISION.removesuffix("_v13") + "_pages_v14"
+TABS_PRESET_REVISION = PAGES_PRESET_REVISION.removesuffix("_v14") + "_tabs_v15"
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 RESOLUTION_RE = re.compile(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}")
@@ -222,10 +223,15 @@ def pages_preset_stage() -> str:
     return solo_preset_stage().removesuffix("-validation") + "-pages-validation"
 
 
+def tabs_preset_stage() -> str:
+    return pages_preset_stage().removesuffix("-validation") + "-tabs-validation"
+
+
 def framed_presets():
     return {castle_preset_stage(): ("framed_custom", CASTLE_PRESET_REVISION),
             solo_preset_stage(): ("framed_solo", SOLO_PRESET_REVISION),
-            pages_preset_stage(): ("framed_pages", PAGES_PRESET_REVISION)}
+            pages_preset_stage(): ("framed_pages", PAGES_PRESET_REVISION),
+            tabs_preset_stage(): ("framed_tabs", TABS_PRESET_REVISION)}
 
 
 def multires_revision(renderer: str, stage: str | None) -> str:
@@ -340,7 +346,7 @@ class DisplayPlan:
 
     @property
     def centers_small_maps(self) -> bool:
-        return self.bounded_world_renderer and (self.recipe_revision in (CASTLE_PRESET_REVISION, SOLO_PRESET_REVISION, PAGES_PRESET_REVISION)
+        return self.bounded_world_renderer and (self.stage in framed_presets()
             or self.renderer == "framed" and is_custom_size(self.resolution))
 
     def world_view(self, map_width: int, map_height: int, scroll_x: int = 0, scroll_y: int = 0) -> WorldPlan:

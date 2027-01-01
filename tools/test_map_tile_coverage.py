@@ -12,7 +12,7 @@ from pathlib import Path
 
 import map_tile_coverage as coverage
 from capture_geometry import Image
-from src.display_plan import castle_preset_stage, solo_preset_stage, pages_preset_stage
+from src.display_plan import castle_preset_stage, solo_preset_stage, pages_preset_stage, tabs_preset_stage
 
 
 def write_fixture_png(path: Path, width: int = 160, height: int = 120) -> None:
@@ -93,6 +93,14 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual((profile["columns"], profile["rows"]), (21, 12))
         with self.assertRaises(ValueError):
             coverage.framed_coverage_geometry(stage + "-typo", 1366, 768, minimap_enabled=False)
+
+    def test_corner_tabs_cover_only_the_two_native_slices_inside_the_map(self):
+        for stage in (tabs_preset_stage(), coverage.FRAMED_STAGE.removesuffix("-validation") + coverage.TABS_SUFFIX):
+            view = coverage.framed_coverage_geometry(stage, 1366, 768, minimap_enabled=True,
+                                                     minimap_width=214, minimap_height=214)
+            self.assertEqual(view["masks"], [("framed_commands", (1142, 688, 1333, 751)),
+                                             ("system_map", (32, 16, 223, 35)), ("end_turn", (1152, 16, 1324, 35)),
+                                             ("hd_minimap", (1120, 16, 1333, 229))])
 
     def test_observed_minimap_does_not_hide_unrelated_terrain_and_disabled_has_no_mask(self):
         image=Image(1280,720,[(0,0,0)]*(1280*720))

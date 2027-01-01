@@ -1,0 +1,81 @@
+{
+  "schema": "clash-hd/framed-map-tabs/v1",
+  "date": "2027-01-01",
+  "parent": "a2370030c61537b4a44c249714e84b66a478a13d",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-tabs-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-tabs-validation",
+  "source_files_including_builder": 98,
+  "source_closure_sha256": "25bdab75d3bb58616197bcb89de7b33f194c4c8f7795110a0864075c0b13f2d2",
+  "offline": {
+    "records_replayed_and_reversed": 7616,
+    "controls_per_size": 21,
+    "header_changes_per_size": 2,
+    "rx_bytes_per_size": 512,
+    "candidate_sha256_by_resolution": {
+      "802x602": "820d708a9f2caa8d9cf257a7a18df3e4af99a5cd05b81318de14012415978b40",
+      "1024x768": "818f09dcf8c485c820746416156a51cbd0178d13285b88ffa67124bdd38b70d1",
+      "1280x720": "327df0684f23a369010e21f311122bcb1850e8ac710f9d1bdf1aa77481c9c820",
+      "1280x960": "34c5dd2e0da411330d20df78715982b6a3df9a54f4915ae5fc7f9605da8bcfab",
+      "1366x768": "20a7b108a66c8dccb0ae8a0acabadb0800c116076b6acbf03e48cfb8c869c740",
+      "2560x1440": "d401c0df6c17907e1b39986cd7e236f59d4d767f58fdc43e79d5cb9537d87e8e",
+      "3440x1440": "855dee71b3d236dc0efa7bb5c85a71228702b33bda0b111ece2196aff6f36baa",
+      "3840x2160": "11f6c8f23bf89f8997550c79d536416e6a19aa0d76cbd03e6db403cadf1297e5",
+      "1918x1078": "d3f378caa92fea38559c9abf4248711647481e36183c9dbcfff7bf4b0e639712"
+    }
+  },
+  "private_tests": {
+    "method": "Muted hidden game with virtual DirectInput and indexed software surface captures. Saves unchanged and processes closed.",
+    "sessions": [
+      {
+        "resolution": "640x480",
+        "route": "Original System menu and minimap",
+        "game_arguments": [
+          "-n"
+        ],
+        "stable_frames": 14,
+        "tear_flags": 0,
+        "ordinary_map_frames_with_all_six_cells_matching": 11,
+        "result_sha256": "1d596badb80d47128f6144325e6ee81cf0dc4c2b42a592d117ed376f6cafc5d1"
+      },
+      {
+        "resolution": "802x602",
+        "route": "System, Map, Options and three minimap clicks",
+        "game_arguments": [],
+        "stable_frames": 24,
+        "tear_flags": 0,
+        "ordinary_map_frames_with_all_six_cells_matching": 20,
+        "result_sha256": "c918d3a9d62bab0a5ff7462f692a3a6e88a842ef173263b155dbbf8af34efe0f"
+      },
+      {
+        "resolution": "1366x768",
+        "route": "System, Map, Options and three minimap clicks",
+        "game_arguments": [],
+        "stable_frames": 24,
+        "tear_flags": 0,
+        "ordinary_map_frames_with_all_six_cells_matching": 20,
+        "result_sha256": "04556844148a6f6aa669bcf42583d095230e34b86ef13123e4922b9734800a2c"
+      },
+      {
+        "resolution": "1366x768",
+        "route": "End Turn, Auto, marriage proposal and day 2",
+        "game_arguments": [
+          "-n"
+        ],
+        "stable_frames": 14,
+        "tear_flags": 0,
+        "ordinary_map_frames_with_all_six_cells_matching": 8,
+        "result_sha256": "53a2ae6ee8310be6c51d39695b3f224435fa7f9c16b99635ee5cc96b8baf210a"
+      }
+    ],
+    "geometry": "The original 640-wide map uses x=32..223 for the two left tabs and x=426..598 for End Turn. Move only the latter by width minus 640. Keep the 214-pixel minimap in place.",
+    "original_colored_pixels_checked_per_idle_comparison": 8673,
+    "original_color_index_differences": [
+      0,
+      0
+    ],
+    "minimap_clicks_reaching_expected_camera": 6,
+    "overlap": "At 1366x768 the click at (1247,21) reached End Turn. After Auto and dismissal the same human map at (74,62) showed day 2. The battle question dimmed the map. The marriage proposal left it bright."
+  },
+  "limits": "Validation only. No physical input, final wrapper or stable promotion claim."
+}

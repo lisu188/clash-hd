@@ -8,20 +8,22 @@ from typing import Any, Callable
 import core
 import multires
 from src.display_plan import is_custom_size
-from src.patcher import framed_custom, framed_pages, framed_solo
+from src.patcher import framed_custom, framed_pages, framed_solo, framed_tabs
 
 PROFILE = "framed"
 DIRECTORY = "framed-minimap"
 STAGE = core.patch_clash95_hd.DEFAULT_STAGE + "-combinedui-partialtiles-initialpaint-framed-validation"
 PREVIOUS_CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_custom.SUFFIX
 SOLO_CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_solo.SUFFIX
-CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_pages.SUFFIX
+PAGES_CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_pages.SUFFIX
+CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_tabs.SUFFIX
 PREVIOUS_CUSTOM_DIRECTORY = "framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e"
-CUSTOM_DIRECTORY = PREVIOUS_CUSTOM_DIRECTORY + "-solo-pages"
+CUSTOM_DIRECTORY = PREVIOUS_CUSTOM_DIRECTORY + "-solo-pages-tabs"
 CUSTOM_RECIPES = {
     PREVIOUS_CUSTOM_STAGE: (PREVIOUS_CUSTOM_DIRECTORY, framed_custom),
     SOLO_CUSTOM_STAGE: (PREVIOUS_CUSTOM_DIRECTORY + "-solo", framed_solo),
-    CUSTOM_STAGE: (CUSTOM_DIRECTORY, framed_pages),
+    PAGES_CUSTOM_STAGE: (PREVIOUS_CUSTOM_DIRECTORY + "-solo-pages", framed_pages),
+    CUSTOM_STAGE: (CUSTOM_DIRECTORY, framed_tabs),
 }
 BUILDER_SHA256 = "fbe2f2c571154312329ab23603d8de45fb8ec5fafcdfd10bad4049876dfb14bc"
 BUILD_REPORT = "framed-build.json"
