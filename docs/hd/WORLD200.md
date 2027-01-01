@@ -34,6 +34,21 @@ resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
 `src/patcher/battle_hd_complete_end_turn.py` (`c25d216b`).
 
+## Single-player turns on 1 January 2027
+
+With the v15 parent the adventure map opens directly on the next day.
+In battles, **Lead** gives control without a second click. After the
+computer moves you can give the next order straight away. The game
+still asks before retreating. The check runs at each turn, so loading a
+save does not require changing any settings.
+
+The [turn checks](../../reports/solo-turns-world200-20270101.json)
+compare the same seed on v14 and v15. To exercise both announcement
+calls in a local v15 image, run
+`python -B tools/test_solo_turns.py --world200 <candidate-folder> -v`
+with Unicorn installed. The folder must contain the matching executable
+and `world200.json`.
+
 ## Adventure map keys on 1 January 2027
 
 Press **E** on the map in recipe v15 to end your turn. Release it before

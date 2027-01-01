@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAY = ROOT / "tools/world200_play"
-sys.path.insert(0, str(PLAY))
+sys.path[:0] = [str(PLAY), str(ROOT)]
 
 import hidden_game
 import tactical
@@ -158,6 +158,37 @@ class Tactical(unittest.TestCase):
         self.assertFalse(tactical.turn_banner(self, 1))
         self.words[tactical.BOARD] = 0
         self.assertFalse(tactical.turn_banner(self, 0))
+
+    def test_first_and_returning_turns_need_no_click_with_one_human(self):
+        from src.patcher import battle_hd_complete_solo as recipe
+
+        site, _, target, _ = recipe.solo.emit(recipe.CODE)[1][1]
+        self.assertEqual(site, 0x42E4B2)
+        game = 0x100000
+        self.words.update({site + 1: target - site - 5, 0x5202E4: game, 0x5202EC: 2, 0x532068: 0})
+        for i in range(5):
+            slot = game + 0x222F8 + i * 0x58F
+            self.words.update({slot: int(i in (1, 2)), slot + 27: int(i != 1)})
+        self.at = "banner"
+        self.until = lambda check, timeout: check()
+        for timeout in (60, 90):
+            self.assertTrue(tactical.wait_for_turn(self, 2, timeout))
+            for address, value in ((0x5199D8, 0x4617A0), (0x5202EC, 1),
+                                   (tactical.BOARD, 0), (0x532068, 1)):
+                with patch.dict(self.words, {address: value}):
+                    self.assertFalse(tactical.wait_for_turn(self, 2, timeout))
+        self.assertEqual(self.clicks, [])
+
+        def acknowledge(*args):
+            self.clicks.append(self.at)
+            self.words[0x5199D8] = 0x42E8B0
+
+        self.press = acknowledge
+        for change in ({site + 1: (0x42D730 - site - 5) & 0xFFFFFFFF},
+                       {game + 0x222F8: 1}, {game + 0x222F8: 2}, {0x5202E4: 0}):
+            with patch.dict(self.words, {**change, 0x5199D8: 0x4617A0}):
+                self.assertTrue(tactical.wait_for_turn(self, 2, 60))
+        self.assertEqual(self.clicks, ["banner"] * 4)
 
     def test_move_hits_requested_cell(self):
         self.assertTrue(tactical.move(self, self.unit, (3, 5))[0])

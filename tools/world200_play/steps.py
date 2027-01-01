@@ -8,7 +8,7 @@ import struct
 import time
 
 import play200
-from tactical import fighters, move as move_fighter, turn_banner
+from tactical import fighters, move as move_fighter, wait_for_turn
 from play200 import HOME, KEEP, MAP, WINDOWS, audit, clean, np
 
 BOOK = HOME / "catalogue.json"
@@ -792,10 +792,7 @@ def led(g, i, goal):
 
 def lead_field(g, side):
     """Wait for control, move one unit, play through the next AI turn and confirm retreat."""
-    if not g.until(lambda: turn_banner(g, side), 60):
-        return ok(g, "5 led battle: a unit moves", False, "no player turn")
-    g.press(1, 0.2, 1.5)
-    if not g.until(lambda: g.word(0x5199D8) == 0x42E8B0 and g.word(0x5202EC) == side, 6):
+    if not wait_for_turn(g, side, 60):
         return ok(g, "5 led battle: a unit moves", False, "battle controls unavailable")
     buttons = g.widgets(0x514B78, 6)
     first = fighters(g)
@@ -819,7 +816,7 @@ def lead_field(g, side):
     g.frame("led-end-turn")
     g.press(1, 0.2, 0.1)
     started = g.until(lambda: g.word(0x5202EC) != side, 8)
-    back = started and g.until(lambda: turn_banner(g, side), 90, 0.2)
+    back = started and wait_for_turn(g, side, 90)
     time.sleep(1.5)
     g.frame("led-computer")
     third = fighters(g) if back else []
@@ -828,7 +825,6 @@ def lead_field(g, side):
     ok(g, "5 led battle: the computer's turn", back and before != after, f"foes {before} -> {after}")
     if not back:
         return ok(g, "5 led battle: retreat, map afterwards", False, "no return to player's turn")
-    g.press(1, 0.15, 1.5)
     x, y = g.widgets(0x514B78, 6)[4]
     if not g.aim(x + 20, y + 20)[1]:
         return ok(g, "5 led battle: retreat, map afterwards", False, "missed retreat")
