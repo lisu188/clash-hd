@@ -81,6 +81,8 @@ class BattleSelection(unittest.TestCase):
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 window = run.build_plan(run.parse_args(["--stage", previous_window.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                choice = run.build_plan(run.parse_args(["--stage", previous_choice.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 valid_units = run.build_plan(run.parse_args(["--stage", previous_units.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 better_walls = run.build_plan(run.parse_args(["--stage", previous_castle.STAGE,
@@ -185,6 +187,9 @@ class BattleSelection(unittest.TestCase):
         self.assertEqual(run.multires._builder("completehd", choice.stage).build_candidate,
                          previous_choice.build_candidate)
         self.assertEqual(run.core.display_for_plan(window).recipe_revision, previous_window.REVISION)
+        self.assertEqual(run.core.display_for_plan(choice).recipe_revision, previous_choice.REVISION)
+        self.assertEqual(run.multires._builder("completehd", choice.stage).build_candidate,
+                         previous_choice.build_candidate)
         self.assertEqual(run.multires._builder("completehd", window.stage).build_candidate,
                          previous_window.build_candidate)
         self.assertEqual(run.core.display_for_plan(valid_units).recipe_revision, previous_units.REVISION)
@@ -248,6 +253,8 @@ class BattleSelection(unittest.TestCase):
         self.assertIn("Map notices", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertIn("Lead or Auto", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertNotIn("Map notices", run.multires.profile_layout("completehd", choice.stage)[2])
+        self.assertIn("WASD", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertNotIn("WASD", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertNotIn("Lead or Auto", run.multires.profile_layout("completehd", window.stage)[2])
         self.assertEqual(army.candidate_dir.relative_to(army.candidates_root).parts,
                          ("battle", previous_army.REVISION, "1920x1080"))

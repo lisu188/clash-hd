@@ -74,7 +74,7 @@ class ActionBarAuditTests(unittest.TestCase):
         from src.patcher import battle_hd_complete_notices as notices
 
         raw = self.frame(1920, 1080, framed=True, hover=True)
-        for stage in (notices.STAGE, choice.STAGE, choice.parent.STAGE):
+        for stage in (notices.STAGE, notices.parent.STAGE, choice.STAGE, choice.parent.STAGE):
             cells = compare_cells(raw, 1920, 1080, self.sprites, stage=stage)
             self.assertEqual([cell["exact_source_match"] for cell in cells], [True] * 6)
             self.assertEqual(cells[0]["anchor"], [1696, 1000])

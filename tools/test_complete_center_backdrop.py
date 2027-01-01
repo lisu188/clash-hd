@@ -83,8 +83,10 @@ class Layout(unittest.TestCase):
             prompt.build_candidate(b"unknown", prompt.RESOLUTION)
 
     def test_notice_stage_rejects_unknown_images(self):
-        self.assertIs(messages.parent, prompt)
-        self.assertTrue(messages.STAGE.endswith("-haze-notices-validation"))
+        from src.patcher import battle_hd_complete_wasd as wasd
+        self.assertIs(messages.parent, wasd)
+        self.assertIs(wasd.parent, prompt)
+        self.assertTrue(messages.STAGE.endswith("-haze-wasd-ui-validation"))
         self.assertNotEqual(messages.CANDIDATE_SHA256, prompt.CANDIDATE_SHA256)
         with self.assertRaises(ValueError):
             messages._install(b"unknown")

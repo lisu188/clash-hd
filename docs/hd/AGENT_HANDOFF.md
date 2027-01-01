@@ -2,6 +2,27 @@
 
 This file intentionally contains only source-level project state.
 
+## Direct start on 2027-01-01
+
+For 1920×1080, the main menu build `2da07711` combines the tested WASD
+controls and battle choice with shaded map notices. The optional gameplay
+build `5c27687b` keeps the v2 fixes. Both create the indexed primary before
+skipping only the startup movie call. Keep earlier stages replayable.
+Classic 800×600 uses the game's own `-n` argument for the whole session.
+
+## Adventure map keys on 2027-01-01
+
+The earlier 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
+(`8e007a53`) adds WASD to the two adventure map scroll loops, including
+the one used during army movement. Keep the global keyboard reader intact.
+The [before and after replay](../../reports/map-wasd-1080-20270101.json)
+uses the same save and virtual keyboard. The movement loop was checked
+separately in Unicorn. The protected stage is unchanged.
+
+Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
+`--candidate <path-to-prepared-exe>` for the additional camera tests.
+The previous `-haze-choice-validation` stage remains available explicitly.
+
 ## Centered battle window on 2026-12-29
 
 The 1366×768 capture after choosing **Lead** showed a partial battle at
@@ -87,9 +108,9 @@ proves no visible window, no real mouse and no promotion.
 ## Optional standard-map gameplay fixes at 1920×1080
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
-window as their parent. Select `--retail-fixes` for the separate
-`complete_hd_retail_fixes_1080_v2` build. It extends the `de31739e` window.
-Automatic selection keeps the `d5aaf685` dimmed prompt. Keep their stages,
+window as their parent. The earlier `complete_hd_retail_fixes_1080_v2`
+build extends the `de31739e` window. Select `--retail-fixes` for its successor.
+Automatic selection inherits the `d5aaf685` dimmed prompt. Keep their stages,
 metadata and output directories separate. The earlier opt-in build predates
 the barracks repair.
 
@@ -161,7 +182,7 @@ requires no image-processing packages.
 
 ## Map notices at 1920×1080 on 2026-12-30
 
-The automatic source build now uses `complete_hd_notices_1080_v1` (`81c88be5`).
+The December 30 validation build used `complete_hd_notices_1080_v1` (`81c88be5`).
 It shades the map behind native notices and leaves the parchment edges alone.
 It skips notices owned by a battle or another window. The separate player
 handoff still covers the previous map.
@@ -174,7 +195,7 @@ three notice entry points have CPU coverage only. Run
 
 ## Shaded battle choice at 1920×1080 on 2026-12-29
 
-The preceding 1080p build is `complete_hd_tactical_choice_1080_v1`
+The earlier automatic 1080p build is `complete_hd_tactical_choice_1080_v1`
 (`d5aaf685`). It dims the adventure map under Lead and Auto, then restores
 the live map before the cursor returns. The parchment keeps its own outline.
 The [muted virtual checks](../../reports/completehd-battle-choice-1080-20261229.json)
