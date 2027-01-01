@@ -395,6 +395,19 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         self.assertFalse((self.root / "candidates").exists())
         self.assertFalse((self.root / "missing-game").exists())
 
+    def test_autoscout_requires_its_own_standard_1080p_build(self):
+        from src.patcher import battle_hd_complete_autoscout as scout
+        code, out, error = self.command("--autoscout", "--describe-plan")
+        self.assertEqual(code, 0, error)
+        plan = json.loads(out)["plan"]["display_plan"]
+        self.assertEqual((plan["stage"], plan["recipe_revision"], plan["resolution"]),
+                         (scout.STAGE, scout.REVISION, "1920x1080"))
+        self.assertNotEqual(presets.hd_recipe("1920x1080")[1], scout.STAGE)
+        for flags in (("--profile", "framed"), ("--resolution", "1280x720"), ("--world-mode", "large200"),
+                      ("--battle-hd",), ("--retail-fixes",), ("--stage", scout.STAGE)):
+            with self.subTest(flags=flags), redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.cli_module.parse_args(["--autoscout", *flags])
+
     def test_inspection_does_not_construct_host_specific_candidate_paths(self):
         with patch.object(self.cli_module, "build_plan", side_effect=AssertionError("deployment path validation during geometry inspection")):
             for renderer in ("classic", "framed"):
@@ -582,7 +595,8 @@ class BorderlessCommandLine(unittest.TestCase):
 
     def test_offer_or_fixed_requirement_precedes_any_output(self):
         self.select.return_value = self.small
-        for flags in ((), ("--retail-fixes",), ("--profile", "completehd", "--resolution", "1920x1080", "--battle-hd")):
+        for flags in ((), ("--retail-fixes",), ("--autoscout",),
+                      ("--profile", "completehd", "--resolution", "1920x1080", "--battle-hd")):
             code, output = self.cli("--display-mode", "borderless", "--launch", "--yes-launch", *flags)
             self.assertEqual(code, 1)
             if flags:

@@ -50,9 +50,11 @@ MAP_SHORTCUTS_REVISIONS = (BATTLE_COMPLETE_SHORTCUTS_REVISION, RETAIL_SHORTCUTS_
 BATTLE_COMPLETE_SOLO_REVISION = "complete_hd_tactical_solo_1080_v1"
 BATTLE_COMPLETE_CAMPAIGN_REVISION = "complete_hd_campaign_label_1080_v1"
 BATTLE_COMPLETE_END_TURN_REVISION = "complete_hd_tactical_end_turn_1080_v1"
+AUTOSCOUT_REVISION = "complete_hd_autoscout_1080_v1"
 BATTLE_COMPLETE_WASD_REVISIONS = (
     BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_CAMPAIGN_REVISION,
     BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION, BATTLE_COMPLETE_SHORTCUTS_REVISION,
+    AUTOSCOUT_REVISION,
 )
 BATTLE_COMPLETE_MAP_MENU_REVISION = "complete_hd_tactical_map_menu_1080_v1"
 BATTLE_COMPLETE_KEEP_RETURN_REVISION = "complete_hd_tactical_keep_return_1080_v1"
@@ -263,6 +265,11 @@ def battle_stage(renderer="classic", resolution="1280x720") -> str:
     return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + recipe[0]
 
 
+def autoscout_stage() -> str:
+    backdrop = previous_complete_battle_stage(BATTLE_COMPLETE_BACKDROP_REVISION)
+    return backdrop.removesuffix("-validation") + "-scout-validation"
+
+
 def previous_retail_fixes_stage() -> str:
     return previous_complete_battle_stage(PREVIOUS_RETAIL_FIXES_REVISION)
 
@@ -287,6 +294,8 @@ def battle_revision(renderer, resolution, stage):
     if stage == battle_stage(renderer, resolution):
         return recipe[1]
     if renderer == "completehd" and resolution == "1920x1080":
+        if stage == autoscout_stage():
+            return AUTOSCOUT_REVISION
         if stage == retail_fixes_stage():
             return RETAIL_SHORTCUTS_REVISION
         return next((revision for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES

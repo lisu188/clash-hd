@@ -34,6 +34,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_MENU_REVISION,
     BATTLE_COMPLETE_SHORTCUTS_REVISION, RETAIL_SHORTCUTS_REVISION, MAP_SHORTCUTS_REVISIONS,
     BATTLE_COMPLETE_CAMPAIGN_REVISION, BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
+    AUTOSCOUT_REVISION,
     BATTLE_COMPLETE_SOLO_REVISION, PREVIOUS_RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISIONS,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
@@ -64,6 +65,7 @@ RETAIL_SHORTCUTS_METADATA_SHA256 = "a7d4f496aaa838db617d1acf317239a8b2b24e66ecb0
 SOLO_METADATA_SHA256 = "ab2132b5e861f48ab7785790e363afbd1d66ec3f5d950aa5b961de9da4c2db2f"
 CAMPAIGN_METADATA_SHA256 = "ed82421eb5462a298b950db1fda139aaa13c986c0d738cadd367eb80fcb956b7"
 END_TURN_METADATA_SHA256 = "2170cf26aab4827628615e389a4727a5b4b5767de7e33035f3ff7c64c6a0ec25"
+AUTOSCOUT_METADATA_SHA256 = "b90b39b9efffab40c7ad7193ba75562a8cc55d8b9c15517e95112d4ac50ceebe"
 PREVIOUS_RETAIL_FIXES_METADATA_SHA256 = "f46e4bf10146e3d467edfbf317dc5e32147c3edfe2465ace197bdcc6a2147d64"
 RETAIL_FIXES_METADATA_SHA256 = "44d77883571805c76f4982ea215406c34c380010e4102bd91879eb67ccc70be0"
 # Bound reads by the actual serialized length for each pinned digest.
@@ -90,6 +92,7 @@ _REPLAY_1080 = {
     BATTLE_COMPLETE_SOLO_REVISION: ("battle_hd_complete_solo", 16_467_957, SOLO_METADATA_SHA256),
     BATTLE_COMPLETE_CAMPAIGN_REVISION: ("battle_hd_complete_campaign", 16_717_364, CAMPAIGN_METADATA_SHA256),
     BATTLE_COMPLETE_END_TURN_REVISION: ("battle_hd_complete_end_turn", 16_457_784, END_TURN_METADATA_SHA256),
+    AUTOSCOUT_REVISION: ("battle_hd_complete_autoscout", 18_642_509, AUTOSCOUT_METADATA_SHA256),
     PREVIOUS_RETAIL_FIXES_REVISION: ("retail_fixes", 18_277_114, PREVIOUS_RETAIL_FIXES_METADATA_SHA256),
     RETAIL_FIXES_REVISION: ("retail_fixes_solo", 18_282_790, RETAIL_FIXES_METADATA_SHA256),
 }
@@ -171,10 +174,10 @@ def profile_layout(profile, stage=None):
                 description += " Scroll the adventure map with WASD or the arrow keys."
         if revision in (BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_CAMPAIGN_REVISION,
                         BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
-                        RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION, *MAP_SHORTCUTS_REVISIONS):
+                        AUTOSCOUT_REVISION, RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION, *MAP_SHORTCUTS_REVISIONS):
             description += " Skip map and battle turn prompts in single-player games."
         if revision in (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
-                        BATTLE_COMPLETE_SHORTCUTS_REVISION, *RETAIL_FIXES_REVISIONS):
+                        AUTOSCOUT_REVISION, BATTLE_COMPLETE_SHORTCUTS_REVISION, *RETAIL_FIXES_REVISIONS):
             description += " Press E to end your turn on the adventure map."
         if revision in MAP_SHORTCUTS_REVISIONS:
             description += (" Tab selects the next army, Space centers it, N cycles buildings and B opens Build"
@@ -183,6 +186,8 @@ def profile_layout(profile, stage=None):
             description += " Map notices also dim the background."
         if revision in (BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_MENU_REVISION, *MAP_SHORTCUTS_REVISIONS):
             description += " Opens directly at the main menu."
+        if revision == AUTOSCOUT_REVISION:
+            description += " Hold Shift and click the compass to assign the selected army to Autoscout."
         if revision in RETAIL_FIXES_REVISIONS:
             description += " Includes experimental gameplay and save fixes on standard maps."
         directory = Path("battle") / revision
