@@ -847,6 +847,8 @@ class LauncherWidgetTests(unittest.TestCase):
             self.assertIn('Fixes on', self.app.home_label.cget('text'))
             self.assertIn('WASD or arrows', self.app.component_list.cget('text'))
             self.assertIn('E to end turn', self.app.component_list.cget('text'))
+            self.assertIn('Tab next army', self.app.component_list.cget('text'))
+            self.assertIn('F9 load menu', self.app.component_list.cget('text'))
             with (patch.object(self.app, '_accept_experimental', return_value=True),
                   patch.object(self.app, '_may_continue', return_value=False) as confirm):
                 self.app.play_button.invoke()

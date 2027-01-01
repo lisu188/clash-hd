@@ -234,10 +234,12 @@ if __name__ == "__main__":
     if (args.candidate or args.framed or args.world200 or args.retail_fixes) and not uc:
         parser.error("Unicorn is required for installed tests")
     if args.retail_fixes:
-        from src.patcher import retail_fixes_solo
+        from src.patcher import retail_fixes_solo, retail_main_menu, retail_shortcuts
 
         TurnCalls.image = args.retail_fixes.read_bytes()
-        recipe.pe._identity(TurnCalls.image, retail_fixes_solo.CANDIDATE_SHA256, "retail fixes with solo turns")
+        previous = (retail_fixes_solo.CANDIDATE_SHA256, retail_main_menu.CANDIDATE_SHA256)
+        if recipe.pe._sha(TurnCalls.image) not in previous:
+            recipe.pe._identity(TurnCalls.image, retail_shortcuts.CANDIDATE_SHA256, "retail fixes with solo turns")
         TurnCalls.center = (896, 540)
     if args.world200:
         import json

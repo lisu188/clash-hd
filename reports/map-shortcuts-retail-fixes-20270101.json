@@ -1,0 +1,143 @@
+{
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-fix5-kb-validation",
+  "recipe_revision": "complete_hd_retail_hotkeys_1080_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "b5854e10d53c116744a5dcb2827885d74ce1dcf9d8e1f52d7bb24d2bfd33c6f9",
+  "candidate_sha256": "8b815acb6b22e4c596d68926f43445d694be07d3d0bbec7be28315ecc521dd8b",
+  "probe_sha256": "fc580f9e9bc0cdbbcecf43593adfeeee870b55b29eb45a92b9a1a0c04fc58c9e",
+  "group": "adventure-map-shortcuts",
+  "adapter_sha256": "a00f3b03f42ff0af071040a21be0a8aa551444955df44ce3debcc6a1cf6e3064",
+  "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+  "mouse_reference": {
+    "run": "nav-baseline-6a9e6b",
+    "sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00"
+  },
+  "navigation": {
+    "run": "nav-retail-69fe9a",
+    "compared_to_mouse": [
+      "unit-0",
+      "unit-1",
+      "unit-2",
+      "unit-3",
+      "building"
+    ],
+    "selected": [
+      0,
+      12,
+      104,
+      0
+    ],
+    "map_origins": [
+      [
+        51,
+        23
+      ],
+      [
+        71,
+        9
+      ],
+      [
+        32,
+        29
+      ],
+      [
+        51,
+        23
+      ]
+    ],
+    "tab_reads": [
+      72,
+      71,
+      73,
+      71
+    ],
+    "space_from": [
+      46,
+      23
+    ],
+    "space_to": [
+      51,
+      23
+    ],
+    "building": 2,
+    "building_origin": [
+      52,
+      22
+    ],
+    "unchanged": "Army positions, units, action points and movement queues, current day and player."
+  },
+  "build": {
+    "run": "nav-retail-69fe9a",
+    "selected_builder": 0,
+    "identical_panel_pixels": 12288,
+    "no_builder": 12,
+    "nested_commands_ignored": [
+      "Tab",
+      "E",
+      "N",
+      "Space",
+      "F5",
+      "F9"
+    ],
+    "cancel": "Click an empty army roster cell."
+  },
+  "dialogs": {
+    "run": "nav-retail-69fe9a",
+    "opened_and_cancelled": [
+      "F5 Save",
+      "F9 Load"
+    ],
+    "no_change_on_open_or_cancel": true,
+    "saved_name": "be ne",
+    "private_files_changed": [
+      "1.dat",
+      "1.fac"
+    ],
+    "moved": [
+      46,
+      23
+    ],
+    "restored": [
+      51,
+      23
+    ]
+  },
+  "surface": "Consecutive identical software surfaces. Four frame bands and six action cells checked on human maps. Build panel and shaded dialogs evaluated separately.",
+  "live_saves_unchanged": true,
+  "cleanup_verified": true,
+  "validation_stage_only": true,
+  "visible_runtime": false,
+  "manual_input_proof": false,
+  "promotion_ready": false,
+  "metadata_sha256": "a7d4f496aaa838db617d1acf317239a8b2b24e66ecb0f195334c0c0cf5cfe082",
+  "after_building": {
+    "mouse_run": "nav-mouse-56032f",
+    "mouse_candidate_sha256": "81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef",
+    "next_unit": [
+      104,
+      0
+    ],
+    "same_as_mouse": true
+  },
+  "end_turn": {
+    "key": "E",
+    "player_before": 0,
+    "player_after": 1,
+    "keyboard_reads": 1,
+    "scope": "First handoff only. The pilot covers holding E through an AI turn."
+  },
+  "loaded_bytes_checked_per_run": 1887724,
+  "ordinary_map_frames_checked": 19,
+  "checks": [
+    "python -B tools/test_map_shortcuts.py --retail-fixes <prepared-exe> -v",
+    "python -B tools/test_map_end_turn.py --retail-fixes <prepared-exe> -v",
+    "python -B tools/test_map_wasd.py --retail-fixes <prepared-exe> -v",
+    "python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v",
+    "python -B tools/verify_retail_fixes.py --original <original-exe> --candidate <prepared-exe>"
+  ]
+}
