@@ -22,7 +22,7 @@ from src.world200 import candidate, generator, landscape, landscape_v4, live_slo
 MODE = "large200"
 RESOLUTION = candidate.RESOLUTION
 STAGE = candidate.STAGE
-RESUME_SLOT = 10
+RESUME_SLOT = live_slots.RESUME_SLOT
 # Includes the candidate, its full edit log, staged slots and working space.
 SESSION_SPACE = 128 * 1024**2
 WARNING = ("Experimental 200 × 200 skirmish at 1920 × 1080. "
@@ -200,9 +200,10 @@ class Session:
     def finish(self) -> bool:
         """After the saves: keep changed options, then remove the play folder if it is no longer needed."""
         run = self.plan.candidate_dir
-        item = sessions.Earlier(run.parent, run, sessions.read(run.parent))
-        sessions.keep_options(item, options_file())
-        return sessions.remove(item, self.save_directory)
+        with live_slots.collection_lock(self.save_directory):
+            item = sessions.Earlier(run.parent, run, sessions.read(run.parent))
+            sessions.keep_options(item, options_file())
+            return sessions.remove(item, self.save_directory)
 
     def verify(self) -> None:
         plan = self.plan
