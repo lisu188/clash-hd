@@ -67,6 +67,13 @@ def _read_files(paths: tuple[Path, ...], bounds: tuple[int, ...]) -> tuple[bytes
     return data
 
 
+def _validate_pair(mode: int, binary: bytes, fac: bytes) -> None:
+    if mode == slots.XL:
+        live._unpack(binary, fac)
+    else:
+        persistence.validate_standard(binary[slots.LABEL_BYTES:], fac)
+
+
 def read_slot(directory: Path, mode: int, slot: int) -> Selection:
     """Choose the latest completed generation. Keep diagnostics for the other bank."""
     root = live._directory(directory)
@@ -84,8 +91,7 @@ def read_slot(directory: Path, mode: int, slot: int) -> Selection:
             if identity != live._identity(marker.lstat()):
                 raise ValueError("save marker changed")
             generation = slots.check_marker(commit, mode, slot, bank, data, facts)
-            if mode == slots.XL:
-                live._unpack(data, facts)
+            _validate_pair(mode, data, facts)
             turns.append(Turn(data, facts, generation, identity[3]))
         except (ValueError, OSError) as exc:
             problems.append(f"{marker.stem} ({exc})")
@@ -95,8 +101,7 @@ def read_slot(directory: Path, mode: int, slot: int) -> Selection:
 def stage_pair(directory: Path, mode: int, slot: int, binary: bytes, fac: bytes) -> None:
     """Exclusively seed one empty private row. The caller owns the inactive directory."""
     marker = slots.encode_marker(mode, slot, 0, binary, fac)
-    if mode == slots.XL:
-        live._unpack(binary, fac)
+    _validate_pair(mode, binary, fac)
     root = live._directory(directory, create=True)
     if any(os.path.lexists(path) for bank in (0, 1) for path in _paths(root, mode, slot, bank)):
         raise FileExistsError("private save row is already occupied")
@@ -140,6 +145,7 @@ def _standard(directory: Path, slot: int) -> tuple[bytes, bytes] | None:
         return None
     binary, fac = _read_files(paths, (slots.DAT_BYTES, persistence.MAX_FAC_BYTES))
     slots.encode_marker(slots.STANDARD, slot, 0, binary, fac)
+    _validate_pair(slots.STANDARD, binary, fac)
     return binary, fac
 
 

@@ -19,11 +19,16 @@ from tools.test_world200_persistence import synthetic_snapshot
 
 
 def standard(mission=-1):
-    binary = bytearray(slots.DAT_BYTES)
-    binary[:16] = b"synthetic-only!!"
-    struct.pack_into("<II", binary, 140016, 100, 100)
-    struct.pack_into("<i", binary, 140033, mission)
-    return bytes(binary), f"(initial-fact)\n(misja {mission})\n".encode("ascii")
+    snapshot = synthetic_snapshot()
+    native = bytearray(snapshot.native_state)
+    struct.pack_into("<II", native, 140000, 50, 40)
+    struct.pack_into("<i", native, 140017, mission)
+    struct.pack_into("<ii", native, 586374, -1, -1)
+    native[556374:576374] = b"\xff" * 20000
+    for army, (x, y) in enumerate(((49, 39), (10, 7))):
+        struct.pack_into("<hh", native, persistence.ARMY_BASE + army * persistence.ARMY_STRIDE, x, y)
+        struct.pack_into("<H", native, 556374 + (100 * x + y) * 2, army)
+    return snapshot.label + native, snapshot.fac.replace(b"misja -1", f"misja {mission}".encode("ascii"))
 
 
 class Fixture(unittest.TestCase):
@@ -50,6 +55,67 @@ class Fixture(unittest.TestCase):
 
 
 class BankTests(Fixture):
+    def test_checksum_cannot_admit_inconsistent_standard_saves(self):
+        good = standard(1)
+        sessions.stage_pair(self.folder, slots.STANDARD, 2, *good)
+        binary, fac = good
+        ai = persistence.PLAYER_BASE + persistence.PLAYER_STRIDE
+        for offset, fmt, value in ((140008, "i", -1), (ai + 15, "i", 12435439),
+                                   (ai + 19, "i", 40), (147139, "i", 4), (147143, "i", -1),
+                                   (persistence.ARMY_BASE + 4, "B", 3),
+                                   (persistence.ARMY_BASE + 8, "B", 1),
+                                   (556374 + (4900 + 39) * 2, "H", 1),
+                                   (576374 + 4900 + 39, "B", 4), (586374, "i", 50)):
+            with self.subTest(offset=offset):
+                data = bytearray(binary)
+                struct.pack_into("<" + fmt, data, 16 + offset, value)
+                self.put_bank(0, 2, 1, (bytes(data), fac))
+                result = sessions.read_slot(self.folder, 0, 2)
+                self.assertEqual(result.current.generation, 0)
+                self.assertTrue(result.problems)
+
+    def test_valid_campaign_and_free_game_use_native_stride_and_origins(self):
+        for slot, mission in enumerate((-1, 0, 1, 19)):
+            binary, fac = standard(mission)
+            data = bytearray(binary)
+            struct.pack_into("<ii", data, 16 + persistence.PLAYER_BASE + 15, 41, 33)
+            sessions.stage_pair(self.folder, 0, slot, bytes(data), fac)
+            self.assertEqual(sessions.read_slot(self.folder, 0, slot).current.binary, bytes(data))
+
+    def test_campaign_can_start_with_player_one_and_retain_event_history(self):
+        binary, fac = standard(15)
+        data = bytearray(binary)
+        start, size = 16 + persistence.PLAYER_BASE, persistence.PLAYER_STRIDE
+        data[start + size:start + size * 3] = data[start:start + size * 2]
+        data[start:start + size] = bytes(size)
+        struct.pack_into("<ii", data, 16 + 147139, 1, 1)
+        for army in range(2):
+            pos = 16 + persistence.ARMY_BASE + army * persistence.ARMY_STRIDE
+            data[pos + 4] = data[pos + 8] = army + 1
+        fac = fac.replace(b"gracz 1", b"gracz 2").replace(b"gracz 0", b"gracz 1")
+        fac += b"(wyznaczony gracz 2 15) (usunieto armie 499) (zbudowano zamek 99)"
+        sessions.stage_pair(self.folder, 0, 0, bytes(data), fac)
+        self.assertEqual(sessions.read_slot(self.folder, 0, 0).current.fac, fac)
+        for event in (b"(wyznaczony gracz 0 15)", b"(wyznaczony zamek 1 4)",
+                      b"(wyznaczony zamek 100 15)", b"(usunieto armie 500)"):
+            with self.subTest(event=event), self.assertRaises(ValueError):
+                sessions.stage_pair(self.folder, 0, 1, bytes(data), fac + event)
+
+    def test_invalid_facts_never_stage_or_replace_a_completed_bank(self):
+        binary, fac = standard(1)
+        sessions.stage_pair(self.folder, 0, 8, binary, fac)
+        for invalid in (standard(0)[1], fac.replace(b"chrzesc 0", b"chrzesc 1"),
+                        fac + b"(misja 1)", fac + b"(gameinfo gracz 0 komputer 0 inteligencja 1 chrzesc 0)",
+                        fac + b"(pulapka 49 40)", fac + b"(schemat 3 0 1)",
+                        fac + b"(port 50 0)", fac + b"(zbudowano zamek 100)", fac + b"(",
+                        fac.replace(b"(initial-fact)", b""), b"(initial-fact) (misja 1)"):
+            with self.subTest(fac=invalid):
+                self.put_bank(0, 8, 1, (binary, invalid))
+                self.assertEqual(sessions.read_slot(self.folder, 0, 8).current.generation, 0)
+                with self.assertRaises(ValueError):
+                    sessions.stage_pair(self.folder, 0, 7, binary, invalid)
+        self.assertFalse((self.folder / "s70.ok").exists())
+
     def test_same_row_and_name_stay_separate_and_visible_in_both_banks(self):
         first = standard(19)
         large = live._pack(self.sample), self.sample.fac
@@ -112,6 +178,22 @@ class BankTests(Fixture):
 
 
 class StagingTests(Fixture):
+    def test_mismatched_mission_and_broken_camera_are_skipped_not_empty(self):
+        binary, fac = standard(1)
+        changed = bytearray(binary)
+        struct.pack_into("<i", changed, 16 + persistence.PLAYER_BASE + persistence.PLAYER_STRIDE + 15, 12435439)
+        self.put_standard(1, (bytes(changed), fac))
+        self.put_standard(2, (binary, standard(0)[1]))
+        self.put_standard(3, (binary, fac.replace(b"chrzesc 0", b"chrzesc 1")))
+        self.put_standard(4, (binary, fac))
+        result = self.session.stage()
+        self.assertEqual(result.staged, ((0, 4),))
+        self.assertEqual([(mode, row) for mode, row, _ in result.skipped], [(0, 1), (0, 2), (0, 3)])
+        for (_, row, reason), field in zip(result.skipped, ("camera", "mission", "players"), strict=True):
+            self.assertIn(field, reason)
+            self.assertEqual(self.session.baselines()[(0, row)], sessions.Baseline(None, None))
+        self.assertEqual((self.session.standard / "1.dat").read_bytes(), changed)
+
     def test_native_paths_use_the_ansi_byte_limit_and_roundtrip_without_replacement(self):
         prefix = str(self.session.run) + os.sep
         with patch.object(sessions, "_ANSI", "utf-8"):
