@@ -37,7 +37,8 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, castle_preset_stage, latest_repair_stage, multires_repair_stage,
-    previous_complete_battle_stage, retail_fixes_stage, solo_preset_stage, RETAIL_FIXES_REVISION)
+    previous_complete_battle_stage, previous_retail_fixes_stage, retail_fixes_stage, solo_preset_stage,
+    RETAIL_FIXES_REVISION)
 
 
 class _ProfileSelection(argparse.Action):
@@ -364,7 +365,7 @@ def _play_monitor(args: argparse.Namespace, resolution: str) -> presentation.Mon
     if selected.temporary:
         _display_notice(selected.notice)
     required = ("World200" if args.world_mode == "large200" else
-                "Gameplay and save fixes" if args.stage == retail_fixes_stage() else "")
+                "Gameplay and save fixes" if args.stage in (retail_fixes_stage(), previous_retail_fixes_stage()) else "")
     offer = presentation.check_fit(selected.monitor, resolution, required=required,
                                    profile=None if args.automatic else args.profile,
                                    stage=None if args.automatic else args.stage)

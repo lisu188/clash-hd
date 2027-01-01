@@ -110,9 +110,10 @@ class MapCamera(unittest.TestCase):
             cls.load_image(image)
             return
         if RETAIL_FIXES:
-            from src.patcher import retail_fixes
+            from src.patcher import retail_fixes, retail_fixes_solo
             image = RETAIL_FIXES.read_bytes()
-            pe._identity(image, retail_fixes.CANDIDATE_SHA256, "retail fixes candidate")
+            if pe._sha(image) != retail_fixes.CANDIDATE_SHA256:
+                pe._identity(image, retail_fixes_solo.CANDIDATE_SHA256, "retail fixes candidate")
             cls.load_image(image)
             return
         if not CANDIDATE:
