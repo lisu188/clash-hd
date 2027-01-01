@@ -616,6 +616,9 @@ class PreparedAutoscoutTests(PreparedEntryFooterTests):
     from src.patcher import battle_hd_complete_autoscout as module
     metadata_hash = multires.AUTOSCOUT_METADATA_SHA256
 
+    def test_shortcut_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedShortcutsTests)
+
     def test_end_turn_bundle_remains_separate(self):
         self.assert_separate_bundle(PreparedEndTurnTests)
 

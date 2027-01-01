@@ -16,7 +16,7 @@ except ImportError:
     uc = x86 = None
 
 GAME, PATH, SP, STOP = 0x20000000, 0x200A0000, 0x200FF000, 0x200FF100
-STATUS, TOGGLE, TURN, RESET, INVALIDATE, POINTER, EXECUTE, BEFORE, AFTER, TRAP = range(10)
+STATUS, TOGGLE, TURN, RESET, INVALIDATE, POINTER, EXECUTE, BEFORE, AFTER, TRAP, HINT = range(11)
 ARMIES = GAME + 0x23EE6
 COST, PLAN, MOVE = 0x413F50, 0x4147A0, 0x410330
 
@@ -191,15 +191,35 @@ class Scouting(unittest.TestCase):
             self.assertEqual(b.budgets(0), [11, 11, 15, 17])
             self.assertEqual(b.get(army(0) + 316), 0)
             self.assertEqual(b.run(STATUS), 1)
+            self.assertEqual(b.run(HINT), 4)
             b.put(GAME + 0x222F6, 2, "H")
             b.run(TURN)
             self.assertEqual(len(b.charges), 1)
+            self.assertEqual(b.run(HINT), 4)
             self.assertEqual(b.run(TOGGLE), 2)
+            self.assertEqual(b.run(HINT), 2)
             b.run(TURN)
             self.assertEqual(len(b.charges), 1)
             b.put(GAME + 0x222F6, 3, "H")
             b.run(TURN)
             self.assertGreater(len(b.charges), 1)
+
+    def test_contact_hint_is_local_to_the_army_and_its_lifetime(self):
+        for event in (RESET, INVALIDATE, POINTER, EXECUTE):
+            b = self.board()
+            b.stack(1, 5, 2, owner=1)
+            b.stack(2, 0, 0)
+            b.on_move = lambda game, _: game.reveal(4)
+            b.run(TURN)
+            b.select(2)
+            self.assertEqual(b.run(HINT), 1)
+            b.select(0)
+            self.assertEqual(b.run(HINT), 4)
+            if event == EXECUTE:
+                b.put(army(0) + 316, 1)
+            b.run(event, army(0) if event == POINTER else 0)
+            b.put(army(0) + 316, 0)
+            self.assertEqual(b.run(HINT), 1)
 
     def test_enemy_unhidden_on_previously_known_ground(self):
         b = self.board()
@@ -360,6 +380,24 @@ class Scouting(unittest.TestCase):
         b.run(TURN)
         self.assertEqual(len(b.charges), 2)
         self.assertEqual(b.budgets(0), [10])
+
+    def test_every_army_slot_can_be_assigned_at_once(self):
+        b = Board(width=100, height=100)
+        for i in range(500):
+            b.stack(i, i % 100, i // 100, ap=(0,))
+            b.select(i)
+            self.assertEqual(b.run(TOGGLE), 2)
+        b.select(500)
+        self.assertEqual(b.run(TOGGLE), 0)
+        b.run(TURN)
+        self.assertFalse(b.orders)
+        for i in range(500):
+            b.select(i)
+            self.assertEqual(b.run(STATUS), 2)
+        b.run(RESET)
+        for i in range(500):
+            b.select(i)
+            self.assertEqual(b.run(STATUS), 1)
 
     def test_multiple_armies_independent_per_player(self):
         b = Board(height=26)

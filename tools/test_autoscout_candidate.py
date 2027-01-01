@@ -1,5 +1,6 @@
-"""Connect the installed entry points to the scouting CPU fixture, without game files."""
+"""Exercise the scouting callbacks, optionally also checking an authenticated local build."""
 
+import argparse
 from pathlib import Path
 import struct
 import sys
@@ -9,6 +10,8 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).res
 import test_map_autoscout as sim
 from src.patcher import battle_hd_complete_autoscout as recipe
 from src.patcher import map_autoscout as scout
+
+CANDIDATE = None
 
 
 class Layout(scout.Overlay):
@@ -29,6 +32,23 @@ class Layout(scout.Overlay):
 
 
 class Recipe(unittest.TestCase):
+    def test_installed_scout_and_map_shortcuts(self):
+        if not CANDIDATE:
+            self.skipTest("supply --candidate EXE for the local 1080p Autoscout build")
+        import test_map_end_turn as end
+        import test_map_shortcuts as keys
+
+        image = CANDIDATE.read_bytes()
+        recipe.pe._identity(image, recipe.CANDIDATE_SHA256, "Autoscout candidate")
+        view, layout = recipe.pe.inspect_pe(image), Layout()
+        expected = {va: new for va, (_, new) in layout.sites.items()}
+        expected.update({layout.code_va: layout.text, layout.data_va: layout.art})
+        for va, data in expected.items():
+            offset = view.file_offset(va - view.image_base, len(data))
+            self.assertEqual(image[offset : offset + len(data)], data, hex(va))
+        end.Keyboard().check_installed_branches(image, end.STATE, complete=True)
+        keys.Commands().check_installed_commands(image, keys.CODE, end.STATE, complete=True)
+
     def test_bad_inputs_fail_before_the_image_can_be_edited(self):
         with self.assertRaisesRegex(ValueError, "retail executable SHA-256 mismatch"):
             recipe.build_candidate(b"unrecognized", "1920x1080")
@@ -156,4 +176,10 @@ class Installed(unittest.TestCase):
 
 
 if __name__ == "__main__":
+    options = argparse.ArgumentParser(add_help=False)
+    options.add_argument("--candidate", type=Path)
+    args, sys.argv[1:] = options.parse_known_args()
+    CANDIDATE = args.candidate
+    if CANDIDATE and not sim.uc:
+        options.error("Unicorn is required for installed tests")
     unittest.main()

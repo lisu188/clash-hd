@@ -16,6 +16,7 @@ except ImportError:
 
 
 STATUS, TOGGLE, CODE, DATA = 0x700000, 0x700100, 0x740000, 0x780000
+HINT = 0x700200
 GAME, HEADER, PIXELS, STACK = 0x1100000, 0x1200000, 0x1300000, 0x15FF000
 LEFT, RIGHT = 0x2A, 0x36
 MENU, BG = bar.menu, bar.bg
@@ -25,7 +26,7 @@ class FixturePlan:
     def __init__(self):
         self.memory, self.edits = {}, {}
         self.cursor = DATA
-        bar.install(self, STATUS, TOGGLE)
+        bar.install(self, STATUS, TOGGLE, HINT)
 
     def data(self, name, payload):
         va = self.cursor
@@ -67,6 +68,12 @@ class Layout(unittest.TestCase):
         self.assertNotIn(181, off)
         self.assertNotIn(181, reserved)
         self.assertNotIn(0, off + on + reserved)
+        self.assertEqual(len(bar.HINTS), 6)
+        self.assertEqual({len(row) for row in bar.HINTS}, {3})
+        for row in bar.HINTS:
+            for text in row:
+                self.assertTrue(0 < len(text.encode("ascii")) < 32)
+                self.assertNotIn("%", text)
 
 
 @unittest.skipUnless(uc, "Unicorn required for x86 execution")
@@ -78,7 +85,8 @@ class Interaction(unittest.TestCase):
         cpu.mem_map(GAME, 0x500000)
         for va, payload in FixturePlan().memory.items():
             cpu.mem_write(va + self.delta, payload)
-        for va in (STATUS, TOGGLE, bar.GUARD, bar.POLL, MENU.PANEL, BG.PRESENT):
+        for va in (STATUS, TOGGLE, HINT, bar.GUARD, bar.POLL, MENU.PANEL, BG.PRESENT,
+                   bar.SHOW, bar.CLEAR, bar.RESTORE, bar.COMPARE):
             cpu.mem_write(va + self.delta, b"\xc3")
             cpu.hook_add(uc.UC_HOOK_CODE, self.stub, begin=va + self.delta, end=va + self.delta)
         self.put(BG.RENDERER, BG.MAP_OWNER + self.delta)
@@ -92,6 +100,7 @@ class Interaction(unittest.TestCase):
         cpu.mem_write(HEADER, struct.pack("<HHI", 1920, 1080, PIXELS))
         cpu.mem_write(PIXELS, b"\x91" * BG.PIXELS)
         self.status, self.toggles, self.hover = 1, 0, False
+        self.help_mode, self.captions, self.visible = None, [], b""
         self.presented = 1
         self.native, self.presents, self.groups = [], [], []
         self.normal_bar()
@@ -115,6 +124,22 @@ class Interaction(unittest.TestCase):
         result = 0
         if va == STATUS:
             result = self.status
+        elif va == HINT:
+            result = self.status if self.help_mode is None else self.help_mode
+        elif va == bar.SHOW:
+            esp = cpu.reg_read(x86.UC_X86_REG_ESP)
+            kind, pointer = struct.unpack("<II", cpu.mem_read(esp + 4, 8))
+            self.assertEqual(kind, 3)
+            self.visible = bytes(cpu.mem_read(pointer, 32)).split(b"\0")[0]
+            self.captions.append(self.visible.decode("ascii"))
+        elif va == bar.COMPARE:
+            self.assertEqual(cpu.reg_read(x86.UC_X86_REG_EAX), bar.CAPTION_TEXT + self.delta)
+            p = cpu.reg_read(x86.UC_X86_REG_EDX)
+            result = int(self.visible != bytes(cpu.mem_read(p, 32)).split(b"\0")[0])
+        elif va == bar.CLEAR:
+            self.visible = b""
+        elif va == bar.RESTORE:
+            self.captions.append(None)
         elif va == TOGGLE:
             self.assertIn(self.status, (1, 2))
             self.toggles += 1
@@ -163,7 +188,8 @@ class Interaction(unittest.TestCase):
         return self.cpu.reg_read(x86.UC_X86_REG_EAX)
 
     def poll(self, key=LEFT, down=0, x=1728, y=1016, scale=0):
-        keyboard = bytes(0x80 if i in (0x12, key) else 0 for i in range(256))
+        held = key if isinstance(key, tuple) else (key,)
+        keyboard = bytes(0x80 if i == 0x12 or i in held else 0 for i in range(256))
         self.cpu.mem_write(bar.KEYS + self.delta, keyboard)
         self.put(bar.X, x << scale)
         self.put(bar.Y, y << scale)
@@ -202,6 +228,44 @@ class Interaction(unittest.TestCase):
         self.assertEqual((self.toggles, self.status), (2, 1))
         self.poll(None)
         self.assertEqual(self.tile(), bytes([49]) * bar.TILE)
+
+    def test_either_shift_keeps_the_same_page_and_click(self):
+        self.poll(LEFT)
+        self.poll((LEFT, RIGHT), 1)
+        self.poll(RIGHT, 1)
+        self.assertEqual(self.toggles, 1)
+        self.assertEqual(self.tile(), bar._tile(bar.HOVER_ON))
+        self.poll(RIGHT)
+        self.poll((LEFT, RIGHT))
+        self.poll(LEFT)
+        self.assertEqual(self.tile(), bar._tile(bar.HOVER_ON))
+        self.poll(None)
+        self.assertNotEqual(self.tile(), bar._tile(bar.HOVER_ON))
+        self.assertEqual(self.toggles, 1)
+
+    def test_hover_locales_stops_redraw_and_native_caption_ownership(self):
+        self.put(MENU.CAPTION, HEADER)
+        for language in (0, 1, 2, 255):
+            self.put(bar.LANGUAGE, language)
+            for mode in range(len(bar.HINTS)):
+                self.help_mode = mode
+                self.poll()
+                self.assertEqual(self.captions[-1], bar.HINTS[mode][1 if language == 255 else language])
+                n = len(self.captions)
+                self.poll()
+                self.assertEqual(len(self.captions), n)
+        self.visible = b"redrawn"
+        self.poll()
+        self.assertEqual(self.captions[-1], bar.HINTS[5][1])
+        self.poll(x=1780)
+        self.assertIsNone(self.captions[-1])
+        self.poll()
+        self.visible = b"native caption"
+        self.poll(None)
+        self.assertEqual(self.visible, b"native caption")
+        self.poll()
+        self.poll(None)
+        self.assertIsNone(self.captions[-1])
 
     def test_six_cells_scaled_edges_no_drag_in_or_right_button(self):
         self.put(0x526994, 1)

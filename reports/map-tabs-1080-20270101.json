@@ -91,5 +91,35 @@
       "failure": "Empty surface descriptor during the load transition."
     }
   ],
-  "limits": "Validation only. No desktop, physical input or stable promotion claim."
+  "limits": "Validation only. No desktop, physical input or stable promotion claim.",
+  "end_turn": {
+    "candidate_sha256": "5dee95ea8c73c1ba323952c3b68708d0cd515a443770f825dd36dd21f55b8313",
+    "method": "Muted virtual input with isolated saves. A separate diagnostic used the native -n switch during the turn to suppress later movies. This switch is absent from both startup tests.",
+    "end_turn_over_minimap": [
+      1801,
+      21
+    ],
+    "day_before": 1,
+    "day_after": 2,
+    "visible_counter": 2,
+    "battle": "Auto",
+    "notice": "Declined marriage offer",
+    "background_pixels_per_dialog": 1766400,
+    "background_mismatches": [
+      0,
+      0
+    ],
+    "camera_on_return": [
+      70,
+      59
+    ],
+    "stable_captures": 15,
+    "tear_flags": 0,
+    "map_captures_with_all_six_actions": 8,
+    "result_sha256": "e6b770dc0f7c043b4dc51ff5f62246ae801762af8339ccd5ca4dfb854f6969b2",
+    "previous_attempt": {
+      "result_sha256": "c8ae5c308a256b0c9796af79b50543f30b5bc6d8280a85bb92554b3819599c98",
+      "stop": "The audio guard stopped on a later movie call after Auto with movies enabled."
+    }
+  }
 }
