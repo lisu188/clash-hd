@@ -45,6 +45,30 @@ wrapper already in your GOG folder.
 
 ## Experimental windowed fullscreen on Windows
 
+In the current source, open **Settings → Main settings → Display** and
+choose **Windowed fullscreen** under **Display mode**. Check **Scaling**
+for the expected size and margins. Choose **Back to menu** and **Play**.
+The launcher remembers your choice. Select **Windowed** there to go back
+on the next launch. There is no in-game mode switch.
+
+**Automatic** uses the display containing most of the launcher when you
+press Play. To use another screen, choose it under **Monitor**. If it is
+disconnected, the launcher explains that it will use Automatic temporarily.
+Reconnect the display before the next game to use it again.
+
+If the picture is too large, **Use once** prepares a compatible resolution
+for this game. The prompt names the new HD preset and any experimental
+status. Your selected resolution stays the same. **Cancel**, **Esc** and
+closing the prompt all return to the launcher before preparation. The
+200 × 200 skirmish and the **Gameplay and save fixes** option each need
+1920×1080. Select a larger display or choose Windowed to keep those features.
+
+Closing the launcher window during play hides it. The launcher continues
+to manage the game window and exits after the game ends and any skirmish
+saves have been collected. If a display disappears during play, it tries
+another screen. When no screen fits, it attempts to restore an ordinary
+window. Check **Diagnostics** for display errors.
+
 The command line opts into this mode for one game with both launch flags.
 Ordinary commands remain windowed, including after saving a different
 preference in the launcher.
@@ -65,8 +89,7 @@ has focus the cursor stays inside the picture. Alt+Tab releases it.
 The desktop resolution and `dxcfg_windowed.ini` stay unchanged.
 
 If 1× cannot fit, the command stops before preparation and suggests a
-compatible `--resolution` when possible. A 200×200 game or the optional
-gameplay and save fixes still requires 1920×1080. The launcher checks again
+compatible `--resolution` when possible. The launcher checks again
 before starting the game in case a monitor was disconnected during the build.
 `--prepare`, dry runs and plan inspection never manage a game window.
 `--client-size` describes a hypothetical client for `--describe-plan`.

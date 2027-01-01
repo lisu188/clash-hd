@@ -514,9 +514,12 @@ def _main(args: argparse.Namespace) -> int:
         print(f"Tk is not available in this Python: {exc}")
         print("Install a python.org Python 3.10+ build with Tk support.")
         return 1
-    if args.automatic:
-        return gui.start_gui(initial_resolution=args.resolution)
-    return gui.start_gui(initial_profile=args.profile, initial_stage=args.stage, initial_resolution=args.resolution)
+    options = {"initial_resolution": args.resolution}
+    if args.display_mode is not None:
+        options["initial_display_mode"] = args.display_mode
+    if not args.automatic:
+        options.update(initial_profile=args.profile, initial_stage=args.stage)
+    return gui.start_gui(**options)
 
 
 def main(argv: list[str] | None = None) -> int:

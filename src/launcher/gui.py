@@ -26,6 +26,7 @@ import classic
 import completehd
 import modalwidgets
 import ini as ini_mod
+import presentation
 import presets
 import settings as settings_mod
 from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
@@ -52,6 +53,7 @@ WRAPPER_HELP = (
 
 
 TITLE = "Clash HD Launcher"
+DISPLAY_MODES = {"windowed": "Windowed", "borderless": "Windowed fullscreen"}
 PROFILE_NAMES = {"classic": "Classic", "framed": "Framed + minimap", "completehd": "Complete HD (experimental)",
                  "modalwidgets": "Modal widgets HD (experimental)"}
 TAB_NAMES = ("Main settings", "Launcher settings", "Information", "Diagnostics")
@@ -248,7 +250,7 @@ class LauncherApp:
     _first_run = False
 
     def __init__(self, root: tk.Tk, initial_profile: str | None = None, *, initial_stage: str | None = None,
-                 initial_resolution: str | None = None) -> None:
+                 initial_resolution: str | None = None, initial_display_mode: str | None = None) -> None:
         self.settings, has_folder = settings_mod.load_with_folder()
         self._first_run = not has_folder
         if self._first_run and initial_profile is None:
@@ -293,6 +295,10 @@ class LauncherApp:
             custom = False
         self.profile_var = tk.StringVar(value=initial_profile)
         self.resolution_var = tk.StringVar(value="custom" if custom else size)
+        self.display_mode_var = tk.StringVar(value=DISPLAY_MODES[initial_display_mode or self.settings["display_mode"]])
+        self._monitor_id = self.settings["monitor"]
+        self._preview_monitor = None
+        self._preview_timer = None
         self._build_widgets()
         for combo in (self.resolution_combo, self.home_size):
             combo.configure(values=keys + (("custom",) if allow_custom else ()))
@@ -302,6 +308,10 @@ class LauncherApp:
             self.custom_height_var.set(height)
         for variable in (self.resolution_var, self.custom_width_var, self.custom_height_var, self.scaling_var):
             variable.trace_add("write", self.refresh_display_plan)
+        self.display_mode_var.trace_add("write", self._display_mode_changed)
+        self.root.bind("<Configure>", self._launcher_moved, add=True)
+        self.root.bind("<Destroy>", self._cancel_preview, add=True)
+        self._display_mode_changed()
         self.refresh_display_plan()
         self.refresh_environment()
 
@@ -336,6 +346,8 @@ class LauncherApp:
         if show:
             self.banner.grid_remove()
             self.details.grid()
+            if self._borderless():
+                self._refresh_monitors()
         else:
             self.details.grid_remove()
             self.banner.grid()
@@ -423,19 +435,31 @@ class LauncherApp:
         graphics.grid(row=0, column=0, sticky="nsew", padx=(0, gap))
         graphics.columnconfigure(1, weight=1)
         self.resolution_combo = ttk.Combobox(graphics, textvariable=self.resolution_var, state="readonly", width=18)
-        ttk.Label(graphics, text="Resolution", width=12).grid(row=0, column=0, sticky="w")
+        ttk.Label(graphics, text="Resolution").grid(row=0, column=0, sticky="w")
         self.resolution_combo.grid(row=0, column=1, sticky="ew", pady=self._px(3))
+        ttk.Label(graphics, text="Display mode").grid(row=2, column=0, sticky="w", padx=(0, gap))
+        self.display_mode_combo = ttk.Combobox(graphics, textvariable=self.display_mode_var, state="readonly",
+                                               width=18, values=tuple(DISPLAY_MODES.values()))
+        self.display_mode_combo.grid(row=2, column=1, sticky="ew", pady=self._px(3))
+        self.monitor_label = ttk.Label(graphics, text="Monitor")
+        self.monitor_label.grid(row=3, column=0, sticky="w")
+        self.monitor_combo = ttk.Combobox(graphics, state="readonly", width=18, postcommand=self._refresh_monitors)
+        self.monitor_combo.grid(row=3, column=1, sticky="ew", pady=self._px(3))
+        self.monitor_combo.bind("<<ComboboxSelected>>", self._monitor_changed)
+        self.mode_note = ttk.Label(graphics, foreground=art.GOLD)
+        self.mode_note.grid(row=5, column=0, columnspan=2, sticky="w")
         scaling = self.settings.get("scaling_mode")
         if scaling not in ini_mod.VERIFIED_SCALING_MODES:
             scaling = ini_mod.DEFAULT_SCALING_MODE
         self.scaling_var = tk.StringVar(value=scaling)
-        ttk.Label(graphics, text="Scaling", width=12).grid(row=2, column=0, sticky="w")
+        ttk.Label(graphics, text="Scaling").grid(row=4, column=0, sticky="w")
         if len(ini_mod.VERIFIED_SCALING_MODES) == 1:
-            ttk.Label(graphics, text=scaling.capitalize()).grid(row=2, column=1, sticky="w", pady=self._px(3))
+            self.scale_preview = ttk.Label(graphics, text=scaling.capitalize())
+            self.scale_preview.grid(row=4, column=1, sticky="w", pady=self._px(3))
         else:
             self.scaling_combo = ttk.Combobox(graphics, textvariable=self.scaling_var,
                                              values=tuple(sorted(ini_mod.VERIFIED_SCALING_MODES)), state="readonly", width=18)
-            self.scaling_combo.grid(row=2, column=1, sticky="ew", pady=self._px(3))
+            self.scaling_combo.grid(row=4, column=1, sticky="ew", pady=self._px(3))
         self.custom_row = ttk.Frame(graphics)
         self.custom_row.grid(row=1, column=0, columnspan=2, sticky="w")
         ttk.Label(self.custom_row, text="Custom size", width=12).pack(side="left")
@@ -446,8 +470,6 @@ class LauncherApp:
         ttk.Label(self.custom_row, text=" × ").pack(side="left")
         ttk.Entry(self.custom_row, textvariable=self.custom_height_var, width=7).pack(side="left")
         self.custom_row.grid_remove()
-        self.display_hint = ttk.Label(graphics, wraplength=self._px(292))
-        self.display_hint.grid(row=3, column=0, columnspan=2, sticky="w", pady=(gap, 0))
 
         components = ttk.LabelFrame(tab, text="Included features", padding=gap)
         components.grid(row=0, column=1, sticky="nsew")
@@ -458,12 +480,14 @@ class LauncherApp:
             self.retail_toggle = ttk.Checkbutton(
                 graphics, text="Gameplay and save fixes (1080p)",
                 variable=self.retail_fixes_var, command=self.refresh_display_plan)
-            self.retail_toggle.grid(row=4, column=0, columnspan=2, sticky="w", pady=(self._px(5), 0))
+            self.retail_toggle.grid(row=6, column=0, columnspan=2, sticky="w", pady=(self._px(5), 0))
 
         view = ttk.LabelFrame(tab, text="Adventure map", padding=gap)
         view.grid(row=1, column=0, sticky="nsew", padx=(0, gap), pady=(gap, 0))
         self.viewport_label = ttk.Label(view, wraplength=self._px(295))
         self.viewport_label.pack(anchor="w")
+        self.display_hint = ttk.Label(view, wraplength=self._px(292))
+        self.display_hint.pack(anchor="w", pady=(gap, 0))
         validation = ttk.LabelFrame(tab, text="Build status", padding=gap)
         validation.grid(row=1, column=1, sticky="nsew", pady=(gap, 0))
         self.profile_badge = ttk.Label(validation, style="Heading.TLabel")
@@ -682,8 +706,90 @@ class LauncherApp:
             raise core.LauncherError(" ".join(errors))
         return f"{width}x{height}"
 
-    def _backend(self):
-        return {"classic": classic, "framed": framed, "completehd": completehd, "modalwidgets": modalwidgets}[self.profile_var.get()]
+    def _borderless(self):
+        return hasattr(self, "display_mode_var") and self.display_mode_var.get() == DISPLAY_MODES["borderless"]
+
+    def _display_mode_changed(self, *_):
+        if self._borderless():
+            self.monitor_label.grid()
+            self.monitor_combo.grid()
+            self.mode_note.grid()
+            self._refresh_monitors()
+        else:
+            self._cancel_preview()
+            self.monitor_label.grid_remove()
+            self.monitor_combo.grid_remove()
+            self.mode_note.grid_remove()
+            self._preview_monitor = None
+            self._show_scaling()
+
+    def _launcher_moved(self, event):
+        if event.widget is self.root and self._borderless() and not self._busy:
+            self._cancel_preview()
+            self._preview_timer = self.root.after(180, self._refresh_preview)
+
+    def _cancel_preview(self, event=None):
+        if self._preview_timer is not None and (event is None or event.widget is self.root):
+            self.root.after_cancel(self._preview_timer)
+            self._preview_timer = None
+
+    def _refresh_monitors(self):
+        try:
+            displays = core.monitors()
+        except (core.LauncherError, OSError):
+            displays = []
+        choices = {"auto": "Automatic"}
+        for index, monitor in enumerate(displays, 1):
+            if monitor.identity and sum(m.identity == monitor.identity for m in displays) == 1:
+                name = monitor.name.removeprefix("Generic PnP Monitor") or "Display"
+                choices[monitor.identity] = f"{index} · {monitor.size} · {name}"
+        # A missing preference has its own entry so choosing Automatic is an explicit reset.
+        choices.setdefault(self._monitor_id, "Unavailable · Automatic")
+        self._monitor_keys = tuple(choices)
+        self.monitor_combo.configure(values=tuple(choices.values()))
+        self.monitor_combo.current(self._monitor_keys.index(self._monitor_id))
+        self._refresh_preview()
+
+    def _monitor_changed(self, _event):
+        self._monitor_id = self._monitor_keys[self.monitor_combo.current()]
+        self._refresh_preview()
+
+    def _refresh_preview(self):
+        self._cancel_preview()
+        if not self._borderless() or self._busy:
+            return
+        try:
+            self._preview_monitor = core.select_monitor(self._monitor_id, self.root.winfo_id()).monitor
+        except (core.LauncherError, presentation.DisplayError, OSError):
+            self._preview_monitor = None
+        self._show_scaling()
+
+    def _show_scaling(self):
+        if not hasattr(self, "scale_preview"):
+            return
+        text = self.scaling_var.get().capitalize()
+        note = "Experimental"
+        monitor = self._preview_monitor
+        if self._borderless() and monitor is None:
+            text += " · " + ("Check display" if sys.platform == "win32" else "Windows only")
+        elif monitor is not None:
+            text += f" · {monitor.size}"
+            try:
+                size = self._current_resolution_key()
+                picture = monitor.picture(size)
+                text += f" · {(picture[2] - picture[0]) // presets.parse_resolution_key(size)[0]}×"
+                note += " · No margins" if picture == monitor.bounds else " · Centered with black margins"
+            except presentation.DisplayError:
+                text += " · No fit"
+                note += " · Check size before Play"
+            except (core.LauncherError, presets.ManifestError):
+                pass  # The resolution fields already explain incomplete custom input.
+        self.scale_preview.configure(text=text)
+        self.mode_note.configure(text=note)
+
+    def _backend(self, profile=None):
+        return {"classic": classic, "framed": framed, "completehd": completehd,
+                "modalwidgets": modalwidgets}[profile or self.profile_var.get()]
 
     def _show_features(self, plan, display, info):
         renderer = plan.renderer
@@ -754,6 +860,7 @@ class LauncherApp:
     def refresh_display_plan(self, *_args) -> None:
         if not hasattr(self, "display_label"):
             return
+        self._show_scaling()
         if hasattr(self, "retail_toggle"):
             self.retail_toggle.configure(state="disabled")
         if hasattr(self, "custom_row"):
@@ -874,7 +981,7 @@ class LauncherApp:
             self.root.tk.call("tk", "busy", "forget", self.root)
 
     def _prepare_deployment(self, plan, *, for_play):
-        backend = self._backend()
+        backend = self._backend(plan.renderer)
         self.status_label.configure(text=f"Preparing Clash HD at {plan.resolution}…")
 
         def prepare(progress):
@@ -936,6 +1043,42 @@ class LauncherApp:
         return core.launcher_in_front() or ask_choice(
             self.root, "Clash HD is ready", "The game is ready. Start it now?",
             (("go", "Start the game"), ("cancel", "Cancel"))) == "go"
+
+    def _display_notice(self, message):
+        self.log(message)
+        if not self._close_requested:
+            messagebox.showinfo("Windowed fullscreen", message, parent=self.root)
+
+    def _play_monitor(self):
+        if not self._borderless():
+            return None
+        selected = core.select_monitor(self._monitor_id, self.root.winfo_id())
+        if selected.temporary:
+            self._display_notice(selected.notice)
+        return selected.monitor
+
+    def _fit_for_play(self, plan, monitor):
+        """Resolve this Play action without altering the controls saved on exit."""
+        offer = presentation.check_fit(
+            monitor, plan.resolution, manifest=self.manifest,
+            profile=None if self.automatic else plan.renderer,
+            stage=None if self.automatic else self.explicit_stage,
+            required="The ‘Gameplay and save fixes’ option" if plan.stage == retail_fixes_stage() else "")
+        if offer is None:
+            return plan
+        message = (f"{plan.resolution} cannot fit on {monitor.name} ({monitor.size}) at integer scale.\n\n"
+                   + offer.describe(plan.renderer))
+        if ask_choice(self.root, "Choose a resolution", message,
+                      (("once", "Use once"), ("cancel", "Cancel"))) != "once":
+            return None
+        return self._backend(offer.profile).plan_candidate(
+            resolution=offer.resolution, stage=offer.stage, scaling_mode=plan.scaling_mode,
+            manifest=self.manifest, clash_dir=plan.clash_dir, candidates_root=plan.candidates_root)
+
+    def _check_before_start(self, monitor, resolution):
+        if monitor is None:
+            return None
+        return core.recheck_monitor(monitor, resolution, self._display_notice, self.root.winfo_id())
 
     def on_prepare(self) -> None:
         if self._first_run or getattr(self, "_busy", False):
@@ -1012,6 +1155,9 @@ class LauncherApp:
         self._set_action_state()
         try:
             self.refresh_environment()
+            monitor = self._play_monitor() if play else None
+            if monitor is not None:
+                presentation.check_fit(monitor, large_world.RESOLUTION, required="World200")
             if play and not (self._accept_experimental(large_world.WARNING + " Continue?")
                              and self._may_continue(None, play=True)):
                 return
@@ -1019,29 +1165,32 @@ class LauncherApp:
             session = self._with_progress(lambda log: large_world.prepare(request, play=play, progress=log), show=True)
             self.log(f"World200 seed {request.seed}   SHA-256 {session.candidate_sha256}")
             self.log(str(session.plan.candidate_exe))
-            if self._close_requested:
-                return
             if not play:
                 self.status_label.configure(text=f"Prepared seed {request.seed}. No game was launched.")
                 return
-            if not self._ready_to_start():
+            if self._close_requested or not self._ready_to_start():
                 session.finish()
                 self.status_label.configure(text="The game was not started.")
                 return
+            try:
+                monitor = self._check_before_start(monitor, large_world.RESOLUTION)
+            except (core.LauncherError, presentation.DisplayError, OSError):
+                session.finish()
+                raise
             session.started()
             process = core.launch_game(session.plan, confirmed=True)
             self.status_label.configure(text=f"Playing seed {request.seed}. Your saves are kept when the game ends.")
             self.log(f"Playing 200 × 200 skirmish, PID {process.pid}.")
 
             def finish(log):
-                code = process.wait()
+                code = core.wait_for_game(process, monitor, large_world.RESOLUTION, log)
                 log(f"Game exited with code {code}. Checking completed HD saves…")
                 kept = session.collect()
                 if session.finish():
                     log("Removed the finished play folder.")
                 return code, kept
 
-            code, kept = self._with_progress(finish)
+            code, kept = self._with_progress(finish, show=monitor is not None)
             for line in kept.lines():
                 self.log(line)
             text = large_world.farewell(code, kept)
@@ -1065,7 +1214,7 @@ class LauncherApp:
             self.prepare_button.configure(state="disabled")
         try:
             self._play_sequence()
-        except (core.LauncherError, presets.ManifestError, OSError) as exc:
+        except (core.LauncherError, presets.ManifestError, presentation.DisplayError, OSError) as exc:
             self.log(f"ERROR: {exc}")
             if not self._close_requested:
                 self.status_label.configure(text="Could not start Clash HD. See Diagnostics.")
@@ -1084,11 +1233,18 @@ class LauncherApp:
                 f"Expected: {core.patch_clash95_hd.EXPECTED_SHA256}"
             )
 
+        monitor = self._play_monitor()
         option = self._selected_option()
         is_experimental = self.profile_var.get() != "classic" or option is None or option.is_experimental
         # A cached menu label can outlive a resource change or a stage override.
         plan = None
-        if not is_experimental:
+        if monitor is not None:
+            plan = self._fit_for_play(self._selected_plan(), monitor)
+            if plan is None:
+                self.status_label.configure(text="The game was not started.")
+                return
+            is_experimental = True
+        elif not is_experimental:
             plan = self._selected_plan()
             info = presets.resolution_info(plan.resolution, renderer=plan.renderer, stage=plan.stage,
                                            scaling_mode=plan.scaling_mode, manifest=self.manifest)
@@ -1097,6 +1253,9 @@ class LauncherApp:
             warning = EXPERIMENTAL_WARNING
             if not self.automatic and self.profile_var.get() != "classic":
                 warning = self._backend().WARNING + " Continue?"
+            if monitor is not None:
+                warning = ("Windowed fullscreen is experimental. The launcher stays open in the background "
+                           "and confines the mouse while the game is active.\n\n" + warning)
             if not self._accept_experimental(warning):
                 return
         if plan is None:
@@ -1118,10 +1277,19 @@ class LauncherApp:
         if not self._ready_to_start():
             self.status_label.configure(text="The game was not started.")
             return
+        monitor = self._check_before_start(monitor, plan.resolution)
+        if monitor is not None:
+            self._save_settings()
         process = core.launch_game(plan, confirmed=True)
-        self.status_label.configure(text=f"Started Clash HD at {plan.resolution}.")
         self.log(f"Launched PID {process.pid}: {plan.candidate_exe}")
-        self._save_settings()
+        if monitor is None:
+            self.status_label.configure(text=f"Started Clash HD at {plan.resolution}.")
+            self._save_settings()
+            return
+        self.status_label.configure(text=f"Playing {plan.resolution} in windowed fullscreen. Close to hide the launcher.")
+        code = self._with_progress(lambda log: core.wait_for_game(process, monitor, plan.resolution, log), show=True)
+        self.log(f"Game exited with code {code}.")
+        self.status_label.configure(text="Game ended." if not code else f"Game exited with code {code}. See Diagnostics.")
 
     def on_open_folder(self) -> None:
         try:
@@ -1159,6 +1327,9 @@ class LauncherApp:
                 settings_mod.remember_selection(self.settings, profile, resolution,
                     battle=is_battle_selection(profile, resolution, self.explicit_stage))
         self.settings["scaling_mode"] = self.scaling_var.get()
+        if hasattr(self, "display_mode_var"):
+            self.settings["display_mode"] = "borderless" if self._borderless() else "windowed"
+            self.settings["monitor"] = self._monitor_id
         try:
             self.settings["window_geometry"] = self.root.geometry()
         except tk.TclError:
@@ -1191,7 +1362,7 @@ def tell_already_open() -> None:
     try:
         messagebox.showinfo("Clash HD is already open", "Clash HD is already open. Click OK to see its window." if window else
             "Clash HD is already open, but its window is hidden.\n\n"
-            "The window hides when you close it during a 200 × 200 game or while files are being prepared. "
+            "The launcher stays running during windowed fullscreen, a 200 × 200 game or file preparation. "
             "Your saves are kept when the game ends. Then the launcher closes by itself and you can start it again.",
             parent=root)
         if window:
@@ -1201,7 +1372,7 @@ def tell_already_open() -> None:
 
 
 def start_gui(initial_profile: str | None = None, *, initial_stage: str | None = None,
-              initial_resolution: str | None = None) -> int:
+              initial_resolution: str | None = None, initial_display_mode: str | None = None) -> int:
     lock = settings_mod.lock_path()
     if not settings_mod.acquire_lock(pid_alive=lambda pid: core.wrote_file(pid, lock)):
         print("Another Clash95 HD launcher instance is already running.")
@@ -1210,7 +1381,7 @@ def start_gui(initial_profile: str | None = None, *, initial_stage: str | None =
     try:
         root = tk.Tk()
         app = LauncherApp(root, initial_profile=initial_profile, initial_stage=initial_stage,
-                          initial_resolution=initial_resolution)
+                          initial_resolution=initial_resolution, initial_display_mode=initial_display_mode)
         root.protocol("WM_DELETE_WINDOW", app.on_close)
         root.after(200, app.collect_earlier)
         root.mainloop()

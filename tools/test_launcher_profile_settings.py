@@ -188,6 +188,10 @@ class ProfileSettingsTests(unittest.TestCase):
                 "last_profile": "modalwidgets"}), patch("gui.start_gui", return_value=0) as start:
             run._main(default)
             start.assert_called_once_with(initial_resolution=None)
+            for mode in ("windowed", "borderless"):
+                start.reset_mock()
+                run._main(run.parse_args(["--display-mode", mode]))
+                start.assert_called_once_with(initial_resolution=None, initial_display_mode=mode)
             start.reset_mock()
             args = run.parse_args(["--profile", "framed"])
             self.assertTrue(args.profile_explicit)
