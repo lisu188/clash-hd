@@ -22,8 +22,11 @@ EPILOGUE = 0x40BAAF
 # Whole instruction spans from the authenticated 81804ba8 Complete HD parent.
 # No direct CLI startup is changed: the integrated launcher enters the menu.
 SITES = {
+    0x447BF1: "8b15783d5400",                     # main menu after palette/cursor
     0x44819C: "e89f34fcff",                       # New Game: initialize
     0x448217: "e834500000e83f34fcff",             # setup, PlayGame
+    0x449B5C: "e8df1afcff",                       # secondary New: initialize
+    0x449BD8: "e873360000e87e1afcff",             # secondary setup, PlayGame
     0x448B61: "e8da2afcff",                       # main Load: initialize
     0x448B6F: "e81cb9ffffe8e72afcff",             # load, PlayGame
     0x44A4F3: "e84811fcff",                       # secondary Load: initialize
@@ -112,13 +115,26 @@ def _recover(a: _Body, s) -> None:
     a.transfer(s["release_partial"])
     a.transfer(s["finish_menu"])
     _store(a, s["error"], 1)
+    _store(a, s["notice_pending"], 1)
+    _result(a, 0)
+
+
+def _menu_notice(a: _Body, s) -> None:
+    # Start/load callers have already faded out. The native menu must reload
+    # its palette and present its cursor before the error scroll can be seen.
+    a.emit("9c 60")
+    a.ptr("833d", s["notice_pending"])
+    a.emit("01")
+    a.branch("0f85", "done")
+    _store(a, s["notice_pending"], 0)
     a.ptr("0fb605", 0x511130)
     a.emit("83f802 7602 31c0")
     a.imm("69c0", 128)
     a.ptr("05", s["error_text"])
     a.imm("ba", 2)
     a.transfer(0x445360)
-    _result(a, 0)
+    a.label("done")
+    a.emit("61 9d c3")
 
 
 def _initialize(a: _Body, s) -> None:
@@ -132,6 +148,7 @@ def _initialize(a: _Body, s) -> None:
     a.branch("0f84", "fail")
     _store(a, s["ready"], 0)
     _store(a, s["error"], 0)
+    _store(a, s["notice_pending"], 0)
     # Native PlayGame frees these but leaves their addresses in the globals.
     _store(a, PALETTE, 0)
     _store(a, MINIMAP, 0)
@@ -211,11 +228,11 @@ def _run(a: _Body, s) -> None:
     _result(a, 0)  # PlayGame's original result is zero, not a success Boolean.
 
 
-def _new_prepare(a: _Body, s) -> None:
+def _new_prepare(a: _Body, s, *, standard_only=False) -> None:
     a.emit("60")
     a.transfer(s["cancel_load"])
     a.ptr("a1", SELECTED_MAP)
-    a.emit("83f815")
+    a.emit("83f813" if standard_only else "83f815")
     a.branch("0f87", "fail")
     a.emit("83f814 0f93c0 0fb6c0")
     a.transfer(s["initialize"])
@@ -260,7 +277,7 @@ def _new_game(a: _Body, s) -> None:
     a.label("fail")
     a.transfer(s["recover"])
     a.label("done")
-    a.emit("61 c3")
+    _result(a, 0)  # Match the displaced final PlayGame call, including failures.
 
 
 def _load_and_play(a: _Body, s) -> None:
@@ -270,7 +287,7 @@ def _load_and_play(a: _Body, s) -> None:
     a.branch("0f84", "done")
     a.transfer(s["run"])
     a.label("done")
-    a.emit("61 c3")
+    _result(a, 0)
 
 
 def _campaign_init(a: _Body, s) -> None:
@@ -311,7 +328,7 @@ def install(plan) -> dict[str, int]:
     s = {name.removeprefix("xl_"): plan.symbols[name] for name in REQUIRED}
     for name, value in (("pending_slot", -1), ("pending_mode", -1), ("last_map", 20),
                         ("phase", 0), ("ready", 0), ("running", 0),
-                        ("next_mission", -1), ("error", 0)):
+                        ("next_mission", -1), ("error", 0), ("notice_pending", 0)):
         s[name] = plan.data("xl_" + name, struct.pack("<I", value & 0xFFFFFFFF))
     rows = [text.translate(LETTERS).encode("latin-1") for text in ERROR_TEXTS]
     if any(len(row) >= 128 for row in rows):
@@ -319,9 +336,11 @@ def install(plan) -> dict[str, int]:
     s["error_text"] = plan.data("xl_error_text", b"".join(row.ljust(128, b"\0") for row in rows))
     for name, emit in (("cancel_load", _cancel), ("queue_load", _queue),
                        ("release_partial", _release), ("finish_menu", _menu),
-                       ("recover", _recover), ("initialize", _initialize),
+                       ("recover", _recover), ("menu_notice", _menu_notice),
+                       ("initialize", _initialize),
                        ("load", _load), ("run", _run),
                        ("new_prepare", _new_prepare), ("new_game", _new_game),
+                       ("secondary_prepare", lambda a, s: _new_prepare(a, s, standard_only=True)),
                        ("load_and_play", _load_and_play), ("campaign_play", _campaign_play)):
         body, fixups = _body(lambda a, emit=emit: emit(a, s))
         s[name] = plan.code("xl_" + name, body, fixups=fixups)
@@ -333,9 +352,16 @@ def install(plan) -> dict[str, int]:
                   fixups=fixups, resume=resume)
 
     for va, name in ((0x44819C, "new_prepare"), (0x448217, "new_game"),
+                     (0x449B5C, "secondary_prepare"), (0x449BD8, "new_game"),
                      (0x448B6F, "load_and_play"), (0x44A4FA, "load_and_play"),
                      (0x4603DF, "campaign_play")):
         hook(va, lambda a, name=name: a.transfer(s[name]))
+
+    def notice(a):
+        a.transfer(s["menu_notice"])
+        a.ptr("8b15", 0x543D78)
+
+    hook(0x447BF1, notice)
     for va in (0x448B61, 0x44A4F3):
         plan.edit(va, bytes.fromhex(SITES[va]), b"\x90" * 5,
                   "Defer load initialization until the frozen request's layout is selected")

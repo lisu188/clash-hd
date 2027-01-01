@@ -97,12 +97,12 @@ class MapCamera(unittest.TestCase):
             cls.load_image(image)
             return
         if FRAMED:
-            from src.patcher import framed_tabs
+            from src.patcher import framed_notices
             from src.patcher.framed_viewport import FramedViewport
             path, size = FRAMED
-            build = framed_tabs.build_preset if size in framed_tabs.PRESETS else framed_tabs.build_candidate
+            build = framed_notices.build_preset if size in framed_notices.PRESETS else framed_notices.build_candidate
             image, meta, _ = build(Path(path).read_bytes(), size)
-            records = meta["patch_records" if size in framed_tabs.PRESETS else "edits"]
+            records = meta["patch_records" if size in framed_notices.PRESETS else "edits"]
             if sum(r.get("group") == wasd.GROUP for r in records) != 8:
                 raise ValueError("expected eight WASD map calls")
             layout = FramedViewport(*map(int, size.split("x")))

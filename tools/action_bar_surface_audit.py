@@ -28,11 +28,7 @@ from src.patcher.hd_multires_complete_present_bounds import STAGE as PEASANTS_PR
 from src.patcher.hd_multires_complete_castle_hud import STAGE as CASTLE_HUD_STAGE
 from src.patcher import hd_multires_candidate as multires
 from src.display_plan import battle_resolution, framed_presets, latest_repair_stage, multires_repair_stage
-from src.patcher.framed_custom import SUFFIX as CUSTOM_SUFFIX
-from src.patcher.framed_solo import SUFFIX as SOLO_SUFFIX
-from src.patcher.framed_pages import SUFFIX as PAGES_SUFFIX
-from src.patcher.framed_shortcuts import SUFFIX as SHORTCUTS_SUFFIX
-from src.patcher.framed_tabs import SUFFIX as TABS_SUFFIX
+from src.patcher import framed_custom, framed_notices, framed_pages, framed_shortcuts, framed_solo, framed_tabs
 
 from cdb_surface_dump_to_png import PNG_SIGNATURE, indices_to_rgb_rows, load_palette, png_chunk
 
@@ -46,6 +42,14 @@ FRAMED_STAGE = (
 )
 
 
+def custom_stage(recipe):
+    return FRAMED_STAGE.removesuffix("-validation") + recipe.SUFFIX
+
+
+CUSTOM_STAGES = tuple(map(custom_stage, (framed_custom, framed_solo, framed_pages,
+                                         framed_shortcuts, framed_tabs, framed_notices)))
+
+
 def framed_stage(stage: str | None, resolution: str | None = None) -> bool:
     """Select only the exact producer stage; never guess a similar suffix."""
     if stage is not None and not isinstance(stage, str):
@@ -55,12 +59,7 @@ def framed_stage(stage: str | None, resolution: str | None = None) -> bool:
         if resolution is not None and resolution != size:
             raise ValueError("Complete HD battle stage requires " + size)
         return True
-    if stage in (FRAMED_STAGE, *framed_presets(),
-                 FRAMED_STAGE.removesuffix("-validation") + CUSTOM_SUFFIX,
-                 FRAMED_STAGE.removesuffix("-validation") + SOLO_SUFFIX,
-                 FRAMED_STAGE.removesuffix("-validation") + PAGES_SUFFIX,
-                 FRAMED_STAGE.removesuffix("-validation") + SHORTCUTS_SUFFIX,
-                 FRAMED_STAGE.removesuffix("-validation") + TABS_SUFFIX,
+    if stage in (FRAMED_STAGE, *framed_presets(), *CUSTOM_STAGES,
                  COMPLETE_HD_STAGE, BATTLE_FRAMED_STAGE, MOUSE_POLL_STAGE,
                  CASTLE_PRIMARY_STAGE, PEASANTS_STAGE, PEASANTS_LIST_STAGE, PEASANTS_PRESENT_STAGE, CASTLE_HUD_STAGE) or any(
             stage in (multires.stage(profile), multires_repair_stage(profile), latest_repair_stage(profile))

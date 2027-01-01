@@ -286,6 +286,32 @@ class EarlierGames(unittest.TestCase):
         self.assertEqual(found.removed, 2)
         self.assertEqual(self.sweep(), sessions.Sweep())
 
+    def test_integrated_and_direct_start_sweep_use_the_same_slot_order(self):
+        from src.launcher import xl_sessions
+        from src.world200 import xl_slots
+        direct = self.game("old")
+        current = xl_sessions.Session(self.output.parent / "new", self.root / "game", self.saves)
+        current.run.mkdir()
+        current.clash_dir.mkdir()
+        current.stage()
+        for row, old_time, new_time in ((3, 500, 200), (4, 250, 600)):
+            self.save(direct, row, 100 + row, old_time)
+            binary, fac = live_slots._pack(replace(self.item, seed=200 + row)), self.item.fac
+            marker = xl_slots.encode_marker(1, row, 1, binary, fac)
+            for ext, data in zip(("bin", "fac", "ok"), (binary, fac, marker)):
+                path = current.directory / f"x{row}1.{ext}"
+                path.write_bytes(data)
+                os.utime(path, (new_time, new_time))
+        with live_slots.collection_lock(self.saves):
+            found = sessions._collect_locked(self.output, self.saves, None, lambda _: None, integrated=[current])
+        self.assertEqual((len(found.written), len(found.recovered), found.problems), (2, 2, []))
+        self.assertEqual(found.removed, 1)
+        self.assertEqual(found.integrated[current.run].written, (self.saves / "4.chdsav",))
+        self.assertEqual(found.sentence(), "Kept 4 saves from an earlier game.")
+        values = self.seeds()
+        self.assertEqual([values.pop("3.chdsav"), values.pop("4.chdsav")], [103, 204])
+        self.assertEqual(sorted(values.values()), [104, 203])
+
     def test_missing_recovery_blocks_cleanup_and_another_sweep_can_restore_it(self):
         run = self.game("retry")
         self.save(run, 4, 14, 1_700_000_000)

@@ -99,7 +99,10 @@ Standard and XL rows independently under the same profile lock. It first
 checks each run's original staging record. It chooses the newest completed
 generation within each run, then compares those turns by the marker time
 for that particular row and map type across the inactive runs. A later
-Standard save cannot give an older XL save priority.
+Standard save cannot give an older XL save priority. The joint sweep
+compares direct-start skirmish and integrated XL markers in the same
+queue. Running the two collectors in sequence would favor whichever
+format ran first, even if the other had a newer turn in that row.
 
 An immutable receipt in the private `slots` directory identifies the run,
 map type, row, generation, private pair and exact published contents.
@@ -113,6 +116,23 @@ Run `python -B tools/test_launcher_xl_collection.py` for retries, two runs
 with opposite save order in the same row, v2 and v4 saves, and interrupted
 receipt writes. The launcher must check that a run is inactive before
 passing it to the collector.
+
+### Game lifetime and cleanup
+
+Each integrated run has a separate directory under
+`Candidates\xl-sessions\`. The [run manager](../../src/launcher/xl_runs.py)
+binds `xl-run.json` to that directory, the installation, the save profile,
+the original staging record and the deployed files. It tracks the launcher
+and game by process number and creation time, and checks whether the executable
+is still in use. A game can keep running after its launcher closes.
+
+The manager leaves `prepare-…` directories alone. It collects `play-…`
+directories after exit, or on a later start if the launcher stopped early.
+It checks the published copies again before removing a play directory.
+Unexpected files, links, altered program files, an incomplete bank or a
+failed receipt prevent automatic cleanup. Run
+`python -B tools/test_launcher_xl_runs.py` for the process and ownership tests.
+The child-process fixture waits on a pipe and never starts the game.
 
 ## How the launcher protects a completed turn
 

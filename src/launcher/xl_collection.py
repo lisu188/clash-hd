@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import partial
 import hashlib
 import os
 from pathlib import Path
@@ -143,8 +144,8 @@ class _Report:
                 self.written.append(path)
 
 
-def collect_locked(inactive: list[sessions.Session], saves: Path) -> dict[Path, live.Collection]:
-    """Choose the newest turn per mode and row across all inactive runs."""
+def collect_together_locked(inactive: list[sessions.Session], saves: Path, skirmishes: list[Path]):
+    """Compare every completed XL turn with both private formats under one lock."""
     reports, jobs = {}, []
     for session in inactive:
         if session.run in reports or session.saves != saves:
@@ -167,7 +168,7 @@ def collect_locked(inactive: list[sessions.Session], saves: Path) -> dict[Path, 
                                  turn.digest, session, baseline))
             except (ValueError, OSError) as exc:
                 report.problem(mode, slot, exc)
-    for mode, slot, stamp, run, generation, digest, session, baseline in sorted(jobs):
+    def publish(mode, slot, stamp, run, generation, digest, session, baseline):
         try:
             turn = sessions.read_slot(session.directory, mode, slot).current
             if turn is None or (-turn.saved, turn.generation, turn.digest) != (stamp, generation, digest):
@@ -175,8 +176,21 @@ def collect_locked(inactive: list[sessions.Session], saves: Path) -> dict[Path, 
             reports[run].take(session, mode, slot, baseline, turn)
         except (ValueError, OSError) as exc:
             reports[run].problem(mode, slot, exc)
-    return {path: live.Collection(tuple(r.written), tuple(r.recovered), tuple(r.problems))
-            for path, r in reports.items()}
+
+    integrated = []
+    for job in sorted(jobs):
+        mode, slot, stamp, run = job[:4]
+        if mode == slots.STANDARD:
+            publish(*job)
+        else:
+            integrated.append(live.PendingTurn(slot, -stamp, run, partial(publish, *job)))
+    legacy = live.collect_locked(skirmishes, saves, integrated=integrated)
+    return ({path: live.Collection(tuple(r.written), tuple(r.recovered), tuple(r.problems))
+             for path, r in reports.items()}, legacy)
+
+
+def collect_locked(inactive: list[sessions.Session], saves: Path) -> dict[Path, live.Collection]:
+    return collect_together_locked(inactive, saves, [])[0]
 
 
 def collect(session: sessions.Session) -> live.Collection:
