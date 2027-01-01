@@ -5,7 +5,7 @@ from pathlib import Path
 import struct
 from types import SimpleNamespace
 
-from . import complete_center_backdrop as bg, complete_center_trim as trim, complete_center_turn as turn
+from . import campaign_label, complete_center_backdrop as bg, complete_center_trim as trim, complete_center_turn as turn
 from . import framed_custom as maps, framed_map_commands as commands, framed_map_edges as edges
 from . import framed_system_menu as menus, framed_tactical as tactical, map_wasd as wasd, pe_extension as pe
 
@@ -21,6 +21,7 @@ PINS = (
 
 def sources():
     result = {**menus.sources(), **commands.sources(), SOURCE: pe._sha(Path(__file__).read_bytes()),
+              "src/patcher/campaign_label.py": pe._sha(Path(campaign_label.__file__).read_bytes()),
               edges.SOURCE: pe._sha(Path(edges.__file__).read_bytes()),
               wasd.SOURCE: pe._sha(Path(wasd.__file__).read_bytes()),
               tactical.SOURCE: pe._sha(Path(tactical.__file__).read_bytes())}
@@ -330,6 +331,8 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     code += picture
     keyboard, key_calls = wasd.emit(start + len(code))
     code += keyboard
+    campaign = campaign_label.hook(start + len(code))
+    code += campaign_label.emit(start + len(code))
     pages, page_controls = menus.emit_pages(start + len(code), g)
     code += pages
     pe._require(len(code) <= CODE_RESERVE, "map command code exceeds reserved space")
@@ -354,7 +357,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
         why = "map backdrop " + name
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
                                   why, (pe.CodeRelocation(1, "rel32", target, why),)))
-    for va, old, target, why in (*key_calls, *turn_calls, *combat, *calls, *projections):
+    for va, old, target, why in (campaign, *key_calls, *turn_calls, *combat, *calls, *projections):
         opcode = 0xE9 if va in tactical.JUMPS or va == commands.group.PORTRAITS else 0xE8
         new = maps._branch(opcode, va, target) + b"\x90" * (len(old) - 5)
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
@@ -387,7 +390,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
             (slot, header, "reserve two writable, non-executable surfaces for the active size")):
         edits.append(pe.ByteEdit(off, off, base + off, parent[off:off+len(value)], value, why))
     edits.append(pe.ByteEdit(len(parent), last.rva + last.raw_size, start - gap, b"", tail,
-                             "append room, menu, map, battle, turn, WASD and film adapters"))
+                             "append room, menu, map, battle, turn, WASD, Campaign and film adapters"))
     result = bytearray(parent)
     for edit in edits:
         stop = edit.offset + len(edit.old)
