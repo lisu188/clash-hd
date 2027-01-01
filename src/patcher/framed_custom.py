@@ -24,10 +24,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "src/patcher/framed_custom.py"
 NATIVE = "src/patcher/native_present_bounds.py"
 NATIVE_SHA256 = "dd9e2802c5a705512f741c6f3afe9ddcf217fed4f1c2ed228ffbf680a142061d"
-SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-validation"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v13"
+SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-validation"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v14"
 PRESETS = CASTLE_PRESETS
-PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9"
+PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10"
 GROUP = "framed-relative-mouse-and-centered-load"
 MOUSE, PADDING = 0x460A61, 0x4E9810
 RESTORE, CURSOR = 0x4024E0, 0x460BB0
@@ -611,11 +611,19 @@ def _probe(image, hooks, edits, stage, resolution, clipping):
     for section in view.sections[7:]:
         spans.append((view.image_base + section.rva, image[section.raw_offset:section.raw_offset + section.raw_size]))
     spans += [(h["va"], bytes.fromhex(h["new_hex"])) for h in hooks + clipping]
+    # The vertical intersection helper replaces the original cave's trailing
+    # padding. Checking the old zeros as well would reject every valid build.
+    prefix = minimap.clip.MINIMAP_CLIP_CAVE[:intersection.HELPER_RVA - minimap.CAVE_RVA]
+    cave = prefix + intersection.VERTICAL_CLIP
+    pe._require(len(cave) == len(minimap.clip.MINIMAP_CLIP_CAVE), "minimap helper extent changed")
     spans.extend(((view.image_base + minimap.HOOK_RVA, minimap.clip.MINIMAP_CLIP_HOOK),
-                  (view.image_base + minimap.CAVE_RVA, minimap.clip.MINIMAP_CLIP_CAVE)))
+                  (view.image_base + minimap.CAVE_RVA, cave)))
     spans += [(e.va, e.new) for e in edits]
     lines = []
     for va, data in spans:
+        if data and va != view.image_base:
+            offset = view.file_offset(va - view.image_base, len(data))
+            pe._require(image[offset:offset+len(data)] == data, f"stale probe comparison at {va:#x}")
         for i in range(0, len(data), 64):
             checks = " | ".join(f"(by({va+i+j:08x}) != {b:x})" for j, b in enumerate(data[i:i+64]))
             lines.append(".if (" + checks + ") { .echo CUSTOM_CONTROLS_FAIL; q }")
@@ -699,6 +707,7 @@ def _build(original, resolution, *, preset):
     command_start = edge_start - backdrop["command_hooks"]
     edge_control = first_control + backdrop["command_controls"]
     battle_start = command_start - backdrop["battle_hooks"]
+    turn_start = battle_start - backdrop["turn_hooks"]
     battle_control = edge_control + backdrop["edge_controls"]
     last_control = battle_control + backdrop["battle_controls"]
     controls = shade_edits[first_control:last_control]
@@ -724,7 +733,9 @@ def _build(original, resolution, *, preset):
     edits += [dict(e.metadata(), stage=stage, group=castle_tables.REVISION) for e in lifted]
     for index, edit in enumerate(shade_edits):
         group = "centered-encounter" if edit.va in encounter else "framed-castle-backdrop"
-        if battle_start - backdrop["turn_hooks"] <= index < battle_start:
+        if turn_start - backdrop["wasd_hooks"] <= index < turn_start:
+            group = framed_backdrop.wasd.GROUP
+        elif turn_start <= index < battle_start:
             group = "centered-turn-picture"
         elif battle_start <= index < command_start or battle_control <= index < last_control:
             group = "centered-tactical-window"

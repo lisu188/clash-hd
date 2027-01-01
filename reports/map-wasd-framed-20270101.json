@@ -1,0 +1,113 @@
+{
+  "validation_only": true,
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "preset_revision": "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10",
+  "custom_revision": "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v14",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-validation",
+  "group": "adventure-map-wasd",
+  "calls_per_build": 8,
+  "shared_helper_bytes": 68,
+  "local_check": "python -B tools/test_map_wasd.py --framed <original-exe> <width>x<height> -v",
+  "scope": "In memory, build from the authenticated original and run each installed map loop in Unicorn with the native key reader, a fixed clock and a stubbed redraw. Compare 16 direction combinations in the interior and both limit corners in a 100x100 world. Also check release, simultaneous matching keys and ordinary map input gates.",
+  "builds": [
+    {
+      "resolution": "802x602",
+      "candidate_sha256": "8aca106672a0bf3db274118b10e9de1fb91ac825188865f7cc910779a9c0cee1",
+      "probe_sha256": "d7f0375d44318e203eb6b0915020109182e2e14a2fe66cc39d4b9fcd93f1a0f3",
+      "maximum_camera": [89, 92]
+    },
+    {
+      "resolution": "1024x768",
+      "candidate_sha256": "a330e8f861b7f3081a0f1105163b5d3f60a41391a621c6d6f2d2b4e07f87d750",
+      "probe_sha256": "c64b80a116ba2f3f23dd03001382445c40d8fce009c563964a75b58397e6b76d",
+      "maximum_camera": [85, 89]
+    },
+    {
+      "resolution": "1280x720",
+      "candidate_sha256": "cc02b13ab75a1ff0b50fc3f70b0a063ba5cb02ecf360956136b74714b1e365e9",
+      "probe_sha256": "71698fa63008935ce0ea4631b8afc987a8e98b068e7b7706c82cb37598aa3add",
+      "maximum_camera": [81, 90]
+    },
+    {
+      "resolution": "1280x960",
+      "candidate_sha256": "23300c0a0c0fcafcab88eef13b6c29e6f40c761a77841eaf6d90ba91270ceb78",
+      "probe_sha256": "13c1fa6b6aadfcf8ff4c72b68544b0e5f1243c6836f1351d70ead90bf6f5fa24",
+      "maximum_camera": [81, 86]
+    },
+    {
+      "resolution": "1366x768",
+      "candidate_sha256": "38727c169b8e7c2a05b8fe0159f26026685089425b56efb962b762633f80a6dd",
+      "probe_sha256": "6e2e31d420239e822d113d6fe25ee9908380a3ca191b7849e0320a7cfdecab35",
+      "maximum_camera": [80, 89]
+    },
+    {
+      "resolution": "2560x1440",
+      "candidate_sha256": "834b4706457c6a163ba706f806870ecbbe4e10274fe454836d48c60d3b25bd33",
+      "probe_sha256": "ac0577840772320cbe2c633f0342aa9ad058e56cc4024d2b9585df3dafdf13a9",
+      "maximum_camera": [61, 78]
+    },
+    {
+      "resolution": "3440x1440",
+      "candidate_sha256": "7deba7eea7cdb9717e84bf40ebe8f2e6643a0589a530a970fcf4c2e67840bcc8",
+      "probe_sha256": "aa6007048a0e0440eac88ede072362ce10723870d8cd4cad982ce0fd7a9d1328",
+      "maximum_camera": [48, 78]
+    },
+    {
+      "resolution": "3840x2160",
+      "candidate_sha256": "e2f71026b2d80faa980e3cf2e2c777002895633a35ca44fd69c6e15797422332",
+      "probe_sha256": "51545e34dff2cc49d6c6dabec25e789ed9310c93459916a286aed52829c73a33",
+      "maximum_camera": [41, 67]
+    },
+    {
+      "resolution": "1918x1078",
+      "candidate_sha256": "8189c936910667b65738bdc7651e624d0ed119698423a59efaed7d5f80d0045b",
+      "probe_sha256": "f4b3041e005db7f0af19503f70b4e9f473a79434534661f647ff7d076fa2f1c5",
+      "maximum_camera": [72, 84]
+    }
+  ],
+  "probe_regression": "The inherited minimap cave check contradicted the 17-byte vertical intersection helper at RVA 0xe99af. Reproduced at 1366x768 in framed1366-0484e7. The corrected probe checks the final helper. All 793394 generated comparisons matched the loaded image before game code executed.",
+  "runtime_1366x768": [
+    {
+      "run": "check1366-7197e1",
+      "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+      "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+      "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+      "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+      "probe_comparisons": 793394,
+      "start": [60, 62],
+      "end_by_key": {
+        "w": [60, 59],
+        "a": [57, 59],
+        "s": [57, 62],
+        "d": [60, 62],
+        "up": [60, 59],
+        "left": [57, 59],
+        "down": [57, 62],
+        "right": [60, 62]
+      },
+      "stable_map_pairs": 3
+    },
+    {
+      "run": "seen1366-aadfb1",
+      "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+      "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+      "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+      "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+      "probe_comparisons": 793394,
+      "start": [74, 62],
+      "end_by_key": {
+        "w": [74, 59],
+        "a": [71, 59],
+        "s": [71, 62],
+        "d": [74, 62],
+        "up": [74, 59],
+        "left": [71, 59],
+        "down": [71, 62],
+        "right": [74, 62]
+      },
+      "stable_map_pairs": 3
+    }
+  ],
+  "limits": "Two hidden muted replays with the same save at 1366x768. Each letter and arrow stopped on release. The six map frames matched four edge bands outside the dynamic caption and all six button cells. No visible wrapper, physical input or promotion claim."
+}

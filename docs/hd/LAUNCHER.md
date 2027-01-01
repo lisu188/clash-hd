@@ -109,6 +109,13 @@ preferences carry over.
 | 802×602, 1024×768, 1280×720, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Experimental framed map, castle rooms, System dialogs and battle window |
 | Other supported custom sizes | Same experimental layout as the eight presets above |
 
+In automatic HD builds from **current source**, hold **W** to scroll up,
+**A** left, **S** down or **D** right on the adventure map. The arrow
+keys still work. Pressing both keys for one direction keeps the same
+speed, and save names still accept all four letters. This applies to
+the nine experimental presets and to custom sizes. Classic 800×600
+and the RC1 download keep their original keyboard controls.
+
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
 640×480 panels on whole pixels. At sizes such as 1918×1078, the last tiles
@@ -332,10 +339,7 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
 At 1920×1080 the source launcher defaults to experimental build `8e007a53`.
-Hold **W** to scroll up, **A** left, **S** down or **D** right on the
-adventure map. You can still use the arrow keys. Pressing both keys for
-one direction keeps the same speed. Save names still accept all four
-letters. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
+See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
 
 This build keeps the shaded prompt from `d5aaf685`.
 The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
@@ -601,8 +605,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 
