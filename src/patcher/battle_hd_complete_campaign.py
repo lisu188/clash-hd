@@ -2,16 +2,16 @@
 
 from pathlib import Path
 
-from . import battle_hd_complete_wasd as parent
+from . import battle_hd_complete_solo as parent
 from . import campaign_label as label
 
 pe, generic = parent.pe, parent.generic
 BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION, RESOLUTIONS = parent.RESOLUTION, parent.RESOLUTIONS
-STAGE = parent.STAGE.removesuffix("-wasd-validation") + "-campaign-validation"
+STAGE = parent.STAGE.removesuffix("-solo-validation") + "-campaign-validation"
 REVISION = "complete_hd_campaign_label_1080_v1"
-CANDIDATE_SHA256 = "e0d549372e0e6386e25318ac5fabb9cd1f7ad8e70f736839db42e5c7fac48373"
-PROBE_SHA256 = "47fb15b637c6c228fba356da91878fefb4e9a4c54b805cdd6fb7f237f5dedf81"
+CANDIDATE_SHA256 = "b7522beb6ecdbf93a66b2caefc07dc871a082872c292d01546a2f7f5792dd7bf"
+PROBE_SHA256 = "7ef21bfc3da5cc04d8700fb89388c3664f0031464a8cbfe9da088f865b05b876"
 CODE = 0x5ABC00
 
 
@@ -21,13 +21,12 @@ def source_hashes():
 
 
 def _install(image):
-    pe._identity(image, parent.CANDIDATE_SHA256, "WASD predecessor")
+    pe._identity(image, parent.CANDIDATE_SHA256, "single-player turns predecessor")
     view = pe.inspect_pe(image)
     _, relocations = pe._old_relocations(image, view)
-    choice = parent.parent.choice
-    window = choice.window
+    window = parent.choice.window
     code = label.emit(CODE)
-    pe._require(window.CODE + len(window.emit()[0]) <= CODE and CODE + len(code) <= choice.CODE,
+    pe._require(window.CODE + len(window.emit()[0]) <= CODE and CODE + len(code) <= parent.CODE,
                 "Campaign label overlaps battle adapters")
     site, old_call, target, purpose = label.hook(CODE)
     edits = []
@@ -64,7 +63,7 @@ def issue(original, image, ancestry, parent_probe):
         == (parent.STAGE, parent.REVISION, RESOLUTION, "completehd", parent.CANDIDATE_SHA256, parent.PROBE_SHA256)
         and ancestry.get("source_hashes") == parent.source_hashes()
         and pe._sha(parent_probe.encode("ascii")) == parent.PROBE_SHA256,
-        "authenticated WASD build required",
+        "authenticated single-player turns build required",
     )
     final, edits = _install(image)
     pe._identity(final, CANDIDATE_SHA256, "Campaign label candidate")

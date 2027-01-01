@@ -25,11 +25,11 @@
     "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-campaign-validation",
     "resolution": "1920x1080",
     "revision": "complete_hd_campaign_label_1080_v1",
-    "predecessor_sha256": "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688",
-    "candidate_sha256": "e0d549372e0e6386e25318ac5fabb9cd1f7ad8e70f736839db42e5c7fac48373",
-    "probe_sha256": "47fb15b637c6c228fba356da91878fefb4e9a4c54b805cdd6fb7f237f5dedf81",
-    "metadata_sha256": "96523ea8c0ca0e1a5a88fdaa1ca31ffff22ff9bbd3f1e45c2a3b8fe04058355f",
-    "metadata_bytes": 16715096,
+    "predecessor_sha256": "bd62a7954d61457b37c3ed8427146869a44dd32cfd850cfd9d19e433f90f0da7",
+    "candidate_sha256": "b7522beb6ecdbf93a66b2caefc07dc871a082872c292d01546a2f7f5792dd7bf",
+    "probe_sha256": "7ef21bfc3da5cc04d8700fb89388c3664f0031464a8cbfe9da088f865b05b876",
+    "metadata_sha256": "ed82421eb5462a298b950db1fda139aaa13c986c0d738cadd367eb80fcb956b7",
+    "metadata_bytes": 16717364,
     "new_call": "e891411600",
     "adapter_va": "0x5abc00",
     "adapter_file_offset": "0x167600",
@@ -75,7 +75,7 @@
     "edges": "All four outer edges clear. Credits intact at bottom right. The map action bar is absent on this screen.",
     "captures": [
       {
-        "receipt_sha256": "34dc89dced67229e7c10eb82f4e4d9856520ba672165ad25ab30920a6cbc16b9",
+        "receipt_sha256": "bd7abb3525c8e71daf5b4914ec176bed91ba73ef8dea1a3d7914a335c3493417",
         "surface_sha256": "867e308df36bdd376c849ccf33ee051824bca9f708d3af0385758e82d1967688",
         "resolution": "1920x1080",
         "button": "normal",
@@ -85,7 +85,7 @@
           9
         ],
         "predecessor": {
-          "receipt_sha256": "435c0fc66bc8e1eed3d4d2e6b9abade39a315dd040a429bc4f3cc60e7206329b",
+          "receipt_sha256": "703de7778173320051e61b0818e00001409a5f41071a4460d209aed2592f461d",
           "surface_sha256": "9390226ffbff46bab6f5f2eb0e8e6750b90a553ea31b5771aa93b948618f90d9",
           "left_and_right_margins_px": [
             40,
@@ -96,7 +96,7 @@
         "changed_outside_lettering": 0
       },
       {
-        "receipt_sha256": "b7da00e759c4f7acc52b66db7e70463585d435ffdd9b3a6ac9ce001bd8aeb645",
+        "receipt_sha256": "f493909a9f698c4d296069eb2150e9b98d783efb0cfb226571260177b7895778",
         "surface_sha256": "260db0d0a43935502f7ec95ac478af60a51072ea7cf1b3c317b1b9b4cdbeaec3",
         "resolution": "1920x1080",
         "button": "pressed",
@@ -106,7 +106,7 @@
           10
         ],
         "predecessor": {
-          "receipt_sha256": "06b13610c161b0a48338553991f4f26391d8c2bb3eb7745a82b01e758feb4ba0",
+          "receipt_sha256": "df214ff5a9c6622eb7ddb706d5e655b2775fa90b4445f122b2999f349e96edcf",
           "surface_sha256": "6fd4d50d498e2902c1e23492e98b810d5ef87e99038ecdc8e476acf5cb6de7fc",
           "left_and_right_margins_px": [
             43,

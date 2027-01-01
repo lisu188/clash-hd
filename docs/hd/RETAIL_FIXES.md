@@ -4,8 +4,9 @@ The optional `complete_hd_retail_fixes_1080_v2` build uses the Complete HD
 1920×1080 tactical window `de31739e` as its parent. It has a separate output
 directory and shares the installation's normal save files. The automatic
 1080p build inherits the **Lead** and **Auto** shading from `d5aaf685`,
-WASD scrolling from `8e007a53` and the corrected English **Campaign** button
-from `e0d54937`. The optional gameplay build keeps its earlier menu and prompt.
+WASD scrolling from `8e007a53`, single-player turns from `bd62a795` and the
+corrected English **Campaign** button from `b7522beb`. The optional
+gameplay build keeps its earlier menu and prompt.
 Its settings leave the stable stage and large200 private slots unchanged.
 
 ## Try it

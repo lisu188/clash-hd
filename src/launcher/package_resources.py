@@ -122,6 +122,8 @@ SOURCE_FILES = (
     "src/patcher/battle_hd_complete_choice.py",
     "src/patcher/battle_hd_complete_wasd.py",
     "src/patcher/map_wasd.py",
+    "src/patcher/battle_hd_complete_solo.py",
+    "src/patcher/solo_turns.py",
     "src/patcher/battle_hd_complete_campaign.py",
     "src/patcher/campaign_label.py",
     "src/patcher/battle_hd_complete_pages.py",

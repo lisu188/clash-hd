@@ -4,7 +4,7 @@ This file intentionally contains only source-level project state.
 
 ## English Campaign button on 2027-01-01
 
-The automatic 1080p recipe `complete_hd_campaign_label_1080_v1` (`e0d54937`),
+The automatic 1080p recipe `complete_hd_campaign_label_1080_v1` (`b7522beb`),
 the other automatic Framed presets and custom Framed sizes correct **campain**
 to **campaign**. The call at `0x447A6A` loads the main menu sprites, then
 checks the language, table layout and encoded payload before moving any
@@ -16,12 +16,33 @@ Add `--maximum-res C:\Clash\DATA\maximum.res` locally to check both
 decoded buttons against the installed artwork. The
 [menu report](../../reports/campaign-label-20270101.json) distinguishes
 hidden software-surface observations from physical input. The 1080p
-`-haze-wasd-validation` predecessor remains available by exact stage.
+`-haze-solo-validation` predecessor remains available by exact stage.
 The stable stage and RC1 download are unchanged.
+
+## Single-player turns on 2027-01-01
+
+The Campaign build inherits the turn behavior from `complete_hd_tactical_solo_1080_v1`
+(`bd62a795`). The earlier `-haze-wasd-validation` build is still available
+by exact stage. Classic and the protected stable stage are unchanged.
+
+`src/patcher/solo_turns.py` intercepts the two announcement calls at
+`0x40ac1a` (map) and `0x42e4b2` (battle). It reads all five player records
+on each handoff. Only a sole active human matching the incoming player
+skips the window. An inactive slot may still have the human flag. Shared
+and ambiguous states take the original calls, including a human fighting
+the computer while another human is active elsewhere.
+
+The map still draws one random number in the range 1–7. Timing can
+affect subsequent outcomes. Both paths wait for a held button to clear.
+The tactical path restores the native pointer and uses the installed
+center coordinates. Keep the existing campaign gates for older builds.
+Run `python -B tools/test_solo_turns.py -v` with Unicorn installed and see
+the [turn replays](../../reports/solo-turns-1080-20270101.json) for the
+separate hidden input checks and their limits.
 
 ## Adventure map keys on 2027-01-01
 
-The preceding 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
+The earlier 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
 (`8e007a53`) adds WASD to the two adventure map scroll loops, including
 the one used during army movement. Keep the global keyboard reader intact.
 The [before and after replay](../../reports/map-wasd-1080-20270101.json)

@@ -546,12 +546,20 @@ class PreparedWasdTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedChoiceTests)
 
 
+class PreparedSoloTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_solo as module
+    metadata_hash = multires.SOLO_METADATA_SHA256
+
+    def test_wasd_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedWasdTests)
+
+
 class PreparedCampaignTests(PreparedEntryFooterTests):
     from src.patcher import battle_hd_complete_campaign as module
     metadata_hash = multires.CAMPAIGN_METADATA_SHA256
 
-    def test_wasd_bundle_remains_separate(self):
-        self.assert_separate_bundle(PreparedWasdTests)
+    def test_solo_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedSoloTests)
 
 
 class PreparedRetailFixesTests(PreparedEntryFooterTests):
