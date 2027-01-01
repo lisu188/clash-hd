@@ -1,0 +1,137 @@
+{
+  "change": "Spell and center Campaign on the English main menu.",
+  "date": "2027-01-01",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "group": "english-campaign-label",
+  "english_main_menu": {
+    "loader_call_va": "0x447a6a",
+    "rva": "0x47a6a",
+    "file_offset": "0x46e6a",
+    "old_call": "e821e0fbff",
+    "frame_indices": [
+      7,
+      10
+    ],
+    "width": 154,
+    "height": 33,
+    "original_english": "campain",
+    "corrected_english": "campaign",
+    "sources": [
+      "src/patcher/campaign_label.py",
+      "tools/test_campaign_label.py"
+    ]
+  },
+  "complete_hd": {
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-campaign-validation",
+    "resolution": "1920x1080",
+    "revision": "complete_hd_campaign_label_1080_v1",
+    "predecessor_sha256": "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688",
+    "candidate_sha256": "e0d549372e0e6386e25318ac5fabb9cd1f7ad8e70f736839db42e5c7fac48373",
+    "probe_sha256": "47fb15b637c6c228fba356da91878fefb4e9a4c54b805cdd6fb7f237f5dedf81",
+    "metadata_sha256": "96523ea8c0ca0e1a5a88fdaa1ca31ffff22ff9bbd3f1e45c2a3b8fe04058355f",
+    "metadata_bytes": 16715096,
+    "new_call": "e891411600",
+    "adapter_va": "0x5abc00",
+    "adapter_file_offset": "0x167600",
+    "adapter_bytes": 462
+  },
+  "framed": {
+    "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-validation",
+    "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-validation",
+    "built_candidate_sha256": {
+      "802x602": "2bca0188bbabff2f042fe060aa6ef1c0e5e35a6fb4dab5cdcad46e5d500c91c1",
+      "1024x768": "05fdddf1a26fae0d227028400c5a185ff22ece8f6aeaec2beefc9c5109d5912a",
+      "1280x720": "50f103b7d856629bc633bc1838cfb0e6e091416df2516ce3c7d1bff44e3b1f62",
+      "1280x960": "5e4737203e6140715f802255f7f45af83292219a549c6ea22939d6395123b8bb",
+      "1366x768": "2a7f5dae6d651d41237a8661ef206b87c3c9bb5253b7fbfbad979d1d41fda3b7",
+      "2560x1440": "6e7a4b1194edecfe5499a726cc160e43877ed41c56182dc712397f8ad48ca340",
+      "3440x1440": "06535a91847834093d3518f588a7a5a9a0344429ad17801ed37ab34044f80829",
+      "3840x2160": "e65dd3c7d96a75c55c466c522400b452a8542001fc39e31cf71c5977ffef133f",
+      "1918x1078": "85fb44a6f73d470b033900815e125eb407b96d2149ee77b34f98cee26db08322"
+    },
+    "wasd_calls_per_build": 8,
+    "menu_loader_calls_per_build": 1
+  },
+  "checks": {
+    "local_artwork": "python -B tools/test_campaign_label.py --maximum-res C:/Clash/DATA/maximum.res -v",
+    "installed_call_replay": [
+      "1920x1080",
+      "1366x768",
+      "1918x1078"
+    ],
+    "alternate_language_slots_unchanged": [
+      0,
+      2
+    ],
+    "repeated_application_unchanged": true,
+    "altered_payload_unchanged": true
+  },
+  "hidden_menu": {
+    "launch": "Hidden x86 CDB, -n, muted, intro and acquisition bypassed",
+    "wrapper": "Nonpresenting DirectDraw software surface",
+    "input": "None. Pressed captures use debugger selection of the existing pressed artwork.",
+    "clean_stable_pair": true,
+    "identical_raw_samples_per_run": 3,
+    "edges": "All four outer edges clear. Credits intact at bottom right. The map action bar is absent on this screen.",
+    "captures": [
+      {
+        "receipt_sha256": "34dc89dced67229e7c10eb82f4e4d9856520ba672165ad25ab30920a6cbc16b9",
+        "surface_sha256": "867e308df36bdd376c849ccf33ee051824bca9f708d3af0385758e82d1967688",
+        "resolution": "1920x1080",
+        "button": "normal",
+        "left_and_right_margin_px": 39,
+        "top_and_bottom_margin_px": [
+          10,
+          9
+        ],
+        "predecessor": {
+          "receipt_sha256": "435c0fc66bc8e1eed3d4d2e6b9abade39a315dd040a429bc4f3cc60e7206329b",
+          "surface_sha256": "9390226ffbff46bab6f5f2eb0e8e6750b90a553ea31b5771aa93b948618f90d9",
+          "left_and_right_margins_px": [
+            40,
+            46
+          ]
+        },
+        "changed_pixels_from_predecessor": 357,
+        "changed_outside_lettering": 0
+      },
+      {
+        "receipt_sha256": "b7da00e759c4f7acc52b66db7e70463585d435ffdd9b3a6ac9ce001bd8aeb645",
+        "surface_sha256": "260db0d0a43935502f7ec95ac478af60a51072ea7cf1b3c317b1b9b4cdbeaec3",
+        "resolution": "1920x1080",
+        "button": "pressed",
+        "left_and_right_margin_px": 41,
+        "top_and_bottom_margin_px": [
+          10,
+          10
+        ],
+        "predecessor": {
+          "receipt_sha256": "06b13610c161b0a48338553991f4f26391d8c2bb3eb7745a82b01e758feb4ba0",
+          "surface_sha256": "6fd4d50d498e2902c1e23492e98b810d5ef87e99038ecdc8e476acf5cb6de7fc",
+          "left_and_right_margins_px": [
+            43,
+            47
+          ]
+        },
+        "changed_pixels_from_predecessor": 318,
+        "changed_outside_lettering": 0
+      },
+      {
+        "receipt_sha256": "9c1c9aa5f12b8f9caf6773d43c800b063ebb03bce509e39a8f5eaeebcbde9aab",
+        "surface_sha256": "4e3b2b43fb65d68f25f167b7aeb0d933d8de7dc7fe04fdcd7fbae62077c39d0e",
+        "resolution": "1366x768",
+        "button": "normal",
+        "left_and_right_margin_px": 39,
+        "top_and_bottom_margin_px": [
+          10,
+          9
+        ],
+        "button_identical_to_normal_1080p": true
+      }
+    ]
+  },
+  "validation_stage_only": true,
+  "manual_input_proof": false,
+  "visible_wrapper_proof": false,
+  "promotion_ready": false
+}

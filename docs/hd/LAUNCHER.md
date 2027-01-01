@@ -338,8 +338,15 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `8e007a53`.
-See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
+At 1920×1080 the source launcher defaults to experimental build `e0d54937`.
+The English main menu now spells **Campaign** correctly and centers the
+word on the button in both states. The other automatic Framed presets and
+custom Framed sizes use the same [menu correction](../../reports/campaign-label-20270101.json).
+It changes the in-memory artwork only. Classic 800×600, the optional
+gameplay fixes, large200 and the RC1 download keep their existing builds.
+
+The 1080p build retains the [map keys](../../reports/map-wasd-1080-20270101.json)
+from `8e007a53`.
 
 This build keeps the shaded prompt from `d5aaf685`.
 The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
@@ -537,7 +544,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-wasd-validation`. An explicit profile can select a
+`-relative-return-haze-campaign-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
@@ -599,14 +606,15 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
-| Default 1080p | `battle\<revision>\bundle-63d2ce0cc473f8f1\1920x1080\` |
+| Default 1080p | `battle\<revision>\bundle-96523ea8c0ca0e1a\1920x1080\` |
+| Previous 1080p WASD build | `battle\<revision>\bundle-63d2ce0cc473f8f1\1920x1080\` |
 | Other expanded battles | `battle\<revision>\<WxH>\` |
 | HD repairs | `multires\<revision>\<profile>\<WxH>\` |
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_v11\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

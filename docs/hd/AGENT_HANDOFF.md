@@ -2,9 +2,26 @@
 
 This file intentionally contains only source-level project state.
 
+## English Campaign button on 2027-01-01
+
+The automatic 1080p recipe `complete_hd_campaign_label_1080_v1` (`e0d54937`),
+the other automatic Framed presets and custom Framed sizes correct **campain**
+to **campaign**. The call at `0x447A6A` loads the main menu sprites, then
+checks the language, table layout and encoded payload before moving any
+ink. Normal and pressed lettering have equal left and right margins of 39
+and 41 pixels respectively. The original archive stays untouched.
+
+Run `python -B tools/test_campaign_label.py -v` with Unicorn installed.
+Add `--maximum-res C:\Clash\DATA\maximum.res` locally to check both
+decoded buttons against the installed artwork. The
+[menu report](../../reports/campaign-label-20270101.json) distinguishes
+hidden software-surface observations from physical input. The 1080p
+`-haze-wasd-validation` predecessor remains available by exact stage.
+The stable stage and RC1 download are unchanged.
+
 ## Adventure map keys on 2027-01-01
 
-The automatic 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
+The preceding 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
 (`8e007a53`) adds WASD to the two adventure map scroll loops, including
 the one used during army movement. Keep the global keyboard reader intact.
 The [before and after replay](../../reports/map-wasd-1080-20270101.json)
@@ -16,7 +33,7 @@ Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 The previous `-haze-choice-validation` stage remains available explicitly.
 
 The other eight automatic HD presets and the custom builder share the
-same key helpers in `-tactical-turn-wasd-validation`. Use
+same key helpers in `-tactical-turn-wasd-campaign-validation`. Use
 `python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
 for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
 The original 1366×768 probe checked both the installed vertical minimap
@@ -126,7 +143,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_v11`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

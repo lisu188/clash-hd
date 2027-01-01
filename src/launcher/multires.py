@@ -31,6 +31,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION,
     BATTLE_COMPLETE_UNIT_TABLE_REVISION,
     BATTLE_COMPLETE_WINDOW_REVISION, BATTLE_COMPLETE_CHOICE_REVISION, BATTLE_COMPLETE_WASD_REVISION,
+    BATTLE_COMPLETE_CAMPAIGN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
     RETAIL_FIXES_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
@@ -54,6 +55,7 @@ UNIT_TABLE_METADATA_SHA256 = "8fc1c8f82c5fbd4c5902650c3524ba7393c0a05ce46b466d98
 WINDOW_METADATA_SHA256 = "b538c257a56bed23d5d27c5317579daaae331a31308c67ff70f39f723ada0df1"
 CHOICE_METADATA_SHA256 = "b78a6e69f8cedfdb95c1fffe8841567703f9dc9c6ac9151c431269aedc94a832"
 WASD_METADATA_SHA256 = "63d2ce0cc473f8f1624cc02881850546beecd1d97d56bcf0512b28a9cc770a48"
+CAMPAIGN_METADATA_SHA256 = "96523ea8c0ca0e1a5a88fdaa1ca31ffff22ff9bbd3f1e45c2a3b8fe04058355f"
 RETAIL_FIXES_METADATA_SHA256 = "e8cb55977aeba4fe63b6a6793e8a6789d657bb82cf3fba28c7540bcb0c64f23c"
 # Bound reads by the actual serialized length for each pinned digest.
 # Some records exceed 16 MiB. Keep smaller recipes bounded too.
@@ -72,6 +74,7 @@ _REPLAY_1080 = {
     BATTLE_COMPLETE_WINDOW_REVISION: ("battle_hd_complete_window", 16_232_948, WINDOW_METADATA_SHA256),
     BATTLE_COMPLETE_CHOICE_REVISION: ("battle_hd_complete_choice", 16_516_506, CHOICE_METADATA_SHA256),
     BATTLE_COMPLETE_WASD_REVISION: ("battle_hd_complete_wasd", 16_323_472, WASD_METADATA_SHA256),
+    BATTLE_COMPLETE_CAMPAIGN_REVISION: ("battle_hd_complete_campaign", 16_715_096, CAMPAIGN_METADATA_SHA256),
     RETAIL_FIXES_REVISION: ("retail_fixes", 17_798_263, RETAIL_FIXES_METADATA_SHA256),
 }
 REPLAY_1080_MODULES = {rev: name for rev, (name, _, _) in _REPLAY_1080.items()}
@@ -143,12 +146,12 @@ def profile_layout(profile, stage=None):
         description = f"Experimental {size} tactical battle with native units and edge controls."
         description += _BATTLE_NOTES.get(revision, "")
         if revision in (BATTLE_COMPLETE_WINDOW_REVISION, BATTLE_COMPLETE_CHOICE_REVISION,
-                        BATTLE_COMPLETE_WASD_REVISION, RETAIL_FIXES_REVISION):
+                        *BATTLE_COMPLETE_WASD_REVISIONS, RETAIL_FIXES_REVISION):
             description = (f"Experimental {size} tactical battle with native units. "
                            "Battles open in a centered frame with commands beside the field.")
-            if revision in (BATTLE_COMPLETE_CHOICE_REVISION, BATTLE_COMPLETE_WASD_REVISION):
+            if revision in (BATTLE_COMPLETE_CHOICE_REVISION, *BATTLE_COMPLETE_WASD_REVISIONS):
                 description += " The map dims while you choose Lead or Auto."
-            if revision == BATTLE_COMPLETE_WASD_REVISION:
+            if revision in BATTLE_COMPLETE_WASD_REVISIONS:
                 description += " Scroll the adventure map with WASD or the arrow keys."
         if revision == RETAIL_FIXES_REVISION:
             description += " Includes experimental gameplay and save fixes on standard maps."
