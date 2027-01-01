@@ -38,6 +38,15 @@ secondary Load callers use the same dispatcher. An in-game load leaves the old
 mode selected through native render-hook, minimap, sprite and world cleanup.
 Only then does the flow select the target layout and initialize its resources.
 
+The original main New Game calls at `0x44819C` and `0x448217` admit IDs 0–21.
+The alternate native wrapper at `0x449B50` uses its own preparation at
+`0x449B5C`, admitting only Standard IDs 0–19 before initialization, followed by
+the shared setup/Play adapter at `0x449BD8`. The supplied parent's direct-code
+and relocated-pointer scan found no caller of that alternate wrapper. Its
+entry contract is guarded without claiming it is a reachable menu route.
+Both New Game and Load adapters return zero, as the final displaced native
+`PlayGame` call did. Failure also returns zero after reporting the error.
+
 `xl_last_map` starts at 20. Only a completed New Game setup updates it; loads,
 campaigns and failed XL construction leave it unchanged. The original Standard
 setup returns a player-record offset, including zero on a valid player-0 start.
@@ -89,7 +98,7 @@ builds the patch plan in memory, and executes the parent's actual campaign and
 post-cleanup control spans with modeled external callbacks. No candidate file,
 game process, wrapper, display, input injection or save file is produced.
 
-All 16 checks passed with Unicorn 2.1.4 and the authenticated parent. The CPU
+All 18 checks passed with Unicorn 2.1.4 and the authenticated parent. The CPU
 checks run at preferred base `0x400000` and relocated base `0x2400000`. They cover
 valid Standard zero and sparse-offset returns; both XL IDs; invalid IDs; failed
 construction and layout switching; both menu Load callers; Standard/XL reloads;
@@ -98,6 +107,24 @@ requests; both campaigns and their terminal missions; three error languages;
 1,000 repeated loads; and 100 campaign/load cycles with constant Play stack depth.
 The original reload-tail control reaches Play after a forced load failure and
 grows the stack; the installed flow skips Play and restores the menu once.
+
+The additional caller regression executes the alternate wrapper's original
+7 KiB stack roster, selector table, setup calls and balanced return at both
+image bases, with resource and player-reset callbacks modeled. Before the fix,
+it sent a Standard scenario to the constructor with XL layout still selected.
+The fixed wrapper selects Standard for IDs 0 and 19 and recovers without Play
+for IDs 20, 21, 22 and −1. A separate regression failed because the New Game
+adapter returned 21; it now verifies zero results for successful and failed
+New Game and Load calls. Only successful New Game changes `xl_last_map`.
+
+The static handoff trace distinguishes cleanup from surface ownership. Ordinary
+quit and campaign continuation pass `0x40BA83`, which restores the retained
+640×480 menu picture and releases the temporary large picture. A pending
+in-game Load branches at `0x40BA7C` and retains that large picture; the next
+Play entry's width check at `0x4E988A` reuses it. Failed reload reaches the
+explicit menu restoration through `xl_recover`. The current lifecycle CPU
+fixture models that drawing callback; real pixels, palette restoration and
+the resulting camera still require the hidden integration replay.
 
 External constructor, file, resource and drawing functions are modeled in those
 CPU checks. They do not prove a rendered menu, real allocation failure handling,
