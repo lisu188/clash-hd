@@ -1,0 +1,619 @@
+{
+  "schema": "clash95_xl_generator_source_v1",
+  "date": "2027-01-01",
+  "generator_revision": "world200_xl_generator_v1",
+  "source_sha256": {
+    "src/world200/xl_generator.py": "479580b721628a7dea47135f18b5c0d142e7691c2b77f0a12411c83d96d1402f",
+    "src/world200/generator.py": "6df5cd6a602260a102ccc3d8038be270b21bfac8af214a252519c73b74147905",
+    "tools/test_world200_xl_generator.py": "a7b8a3ce9b939e3faf8a5fdb22240f730c408b4e8aa5b0f2d25838b7d74cfd05"
+  },
+  "maps": [
+    {
+      "map_id": 20,
+      "name": "Valdoren",
+      "seed": 1447119940,
+      "layer_sha256": {
+        "terrain": "b644008343615ac32514d686d5c001d044ec36121dafac467be187b931efbe0c",
+        "overlay": "5621a09a47012f6a81fdf1125e3366a40bc0875d3fe219b755b7ca528d62b8e3",
+        "roads": "90201443252e08feefa86e9fc40a86553d60c9b7776b9cc5d6b6dd562e3b9437",
+        "traps": "e7e2dcff542de95352682dc186432e98f0188084896773f1973276b0577d5305"
+      },
+      "routes": [
+        {
+          "seat": 0,
+          "sites": [
+            50,
+            50,
+            331,
+            361,
+            600,
+            533,
+            585,
+            478,
+            351,
+            234
+          ],
+          "opponents": [
+            0,
+            304,
+            539,
+            519,
+            297
+          ],
+          "treasures": [
+            76,
+            35,
+            231,
+            359,
+            479,
+            588,
+            505,
+            550,
+            372,
+            306
+          ]
+        },
+        {
+          "seat": 1,
+          "sites": [
+            308,
+            272,
+            50,
+            50,
+            372,
+            269,
+            576,
+            460,
+            585,
+            480
+          ],
+          "opponents": [
+            304,
+            0,
+            306,
+            519,
+            542
+          ],
+          "treasures": [
+            387,
+            274,
+            76,
+            35,
+            308,
+            339,
+            579,
+            532,
+            625,
+            527
+          ]
+        },
+        {
+          "seat": 2,
+          "sites": [
+            487,
+            551,
+            244,
+            359,
+            50,
+            50,
+            368,
+            269,
+            515,
+            492
+          ],
+          "opponents": [
+            539,
+            306,
+            0,
+            324,
+            510
+          ],
+          "treasures": [
+            614,
+            512,
+            364,
+            304,
+            76,
+            35,
+            407,
+            312,
+            598,
+            475
+          ]
+        },
+        {
+          "seat": 3,
+          "sites": [
+            459,
+            572,
+            472,
+            581,
+            312,
+            390,
+            50,
+            50,
+            256,
+            331
+          ],
+          "opponents": [
+            519,
+            519,
+            324,
+            0,
+            311
+          ],
+          "treasures": [
+            584,
+            517,
+            505,
+            544,
+            269,
+            367,
+            76,
+            35,
+            386,
+            287
+          ]
+        },
+        {
+          "seat": 4,
+          "sites": [
+            256,
+            363,
+            533,
+            605,
+            538,
+            567,
+            371,
+            306,
+            50,
+            50
+          ],
+          "opponents": [
+            297,
+            541,
+            510,
+            311,
+            0
+          ],
+          "treasures": [
+            303,
+            328,
+            476,
+            588,
+            434,
+            565,
+            250,
+            361,
+            76,
+            35
+          ]
+        }
+      ],
+      "map_envelope_sha256": "c3d32ba72d1b40719bdcb947119c5b1d79127f17b3027e8ef5026d216328d1ca",
+      "starts_row_column": [
+        [
+          28,
+          100
+        ],
+        [
+          77,
+          169
+        ],
+        [
+          155,
+          143
+        ],
+        [
+          155,
+          57
+        ],
+        [
+          77,
+          31
+        ]
+      ],
+      "castle_sites_row_column": [
+        [
+          46,
+          94
+        ],
+        [
+          22,
+          118
+        ],
+        [
+          95,
+          163
+        ],
+        [
+          71,
+          187
+        ],
+        [
+          173,
+          137
+        ],
+        [
+          149,
+          161
+        ],
+        [
+          173,
+          51
+        ],
+        [
+          149,
+          75
+        ],
+        [
+          95,
+          25
+        ],
+        [
+          71,
+          49
+        ]
+      ],
+      "terrain_counts": {
+        "grass": 29211,
+        "treasure": 10,
+        "tree": 162,
+        "wood": 3899,
+        "water": 2508,
+        "sand": 2927,
+        "hill": 316,
+        "road": 215,
+        "bridge": 15,
+        "swamp": 747
+      },
+      "nearest_opponent_costs": [
+        297,
+        304,
+        306,
+        311,
+        297
+      ],
+      "roster_connectivity_sets": 26
+    },
+    {
+      "map_id": 21,
+      "name": "Kharadan",
+      "seed": 1263026514,
+      "layer_sha256": {
+        "terrain": "f7e25d041a989cac4c97522d91c87279b50aca24c54f46888aadfaf98f78a096",
+        "overlay": "dd57777214c5f97165e02a164bf53f80808d1583588aa575b49b9fe2055cb815",
+        "roads": "90201443252e08feefa86e9fc40a86553d60c9b7776b9cc5d6b6dd562e3b9437",
+        "traps": "e7e2dcff542de95352682dc186432e98f0188084896773f1973276b0577d5305"
+      },
+      "routes": [
+        {
+          "seat": 0,
+          "sites": [
+            50,
+            50,
+            318,
+            361,
+            591,
+            526,
+            585,
+            480,
+            363,
+            248
+          ],
+          "opponents": [
+            0,
+            304,
+            531,
+            519,
+            307
+          ],
+          "treasures": [
+            76,
+            35,
+            235,
+            358,
+            476,
+            581,
+            508,
+            552,
+            372,
+            315
+          ]
+        },
+        {
+          "seat": 1,
+          "sites": [
+            311,
+            262,
+            50,
+            50,
+            376,
+            269,
+            579,
+            463,
+            587,
+            479
+          ],
+          "opponents": [
+            304,
+            0,
+            310,
+            522,
+            534
+          ],
+          "treasures": [
+            387,
+            272,
+            76,
+            35,
+            293,
+            341,
+            592,
+            530,
+            617,
+            532
+          ]
+        },
+        {
+          "seat": 2,
+          "sites": [
+            476,
+            547,
+            247,
+            363,
+            50,
+            50,
+            369,
+            265,
+            514,
+            483
+          ],
+          "opponents": [
+            531,
+            310,
+            0,
+            322,
+            518
+          ],
+          "treasures": [
+            606,
+            507,
+            360,
+            309,
+            76,
+            35,
+            405,
+            317,
+            605,
+            483
+          ]
+        },
+        {
+          "seat": 3,
+          "sites": [
+            457,
+            572,
+            469,
+            581,
+            312,
+            386,
+            50,
+            50,
+            263,
+            329
+          ],
+          "opponents": [
+            519,
+            522,
+            322,
+            0,
+            317
+          ],
+          "treasures": [
+            579,
+            520,
+            509,
+            541,
+            266,
+            369,
+            76,
+            35,
+            392,
+            287
+          ]
+        },
+        {
+          "seat": 4,
+          "sites": [
+            256,
+            371,
+            524,
+            598,
+            541,
+            575,
+            377,
+            312,
+            50,
+            50
+          ],
+          "opponents": [
+            307,
+            533,
+            518,
+            317,
+            0
+          ],
+          "treasures": [
+            295,
+            328,
+            473,
+            579,
+            448,
+            572,
+            256,
+            367,
+            76,
+            35
+          ]
+        }
+      ],
+      "map_envelope_sha256": "3440d9709fe18a24ba08809c22f0d187d9da2046dd6aad710855331ae7c6ae97",
+      "starts_row_column": [
+        [
+          28,
+          100
+        ],
+        [
+          77,
+          169
+        ],
+        [
+          155,
+          143
+        ],
+        [
+          155,
+          57
+        ],
+        [
+          77,
+          31
+        ]
+      ],
+      "castle_sites_row_column": [
+        [
+          46,
+          94
+        ],
+        [
+          22,
+          118
+        ],
+        [
+          95,
+          163
+        ],
+        [
+          71,
+          187
+        ],
+        [
+          173,
+          137
+        ],
+        [
+          149,
+          161
+        ],
+        [
+          173,
+          51
+        ],
+        [
+          149,
+          75
+        ],
+        [
+          95,
+          25
+        ],
+        [
+          71,
+          49
+        ]
+      ],
+      "terrain_counts": {
+        "grass": 28188,
+        "treasure": 10,
+        "tree": 165,
+        "wood": 3010,
+        "hill": 1396,
+        "sand": 6143,
+        "water": 636,
+        "road": 215,
+        "bridge": 15,
+        "swamp": 232
+      },
+      "nearest_opponent_costs": [
+        304,
+        304,
+        310,
+        317,
+        307
+      ],
+      "roster_connectivity_sets": 26
+    }
+  ],
+  "source_checks": {
+    "methods": 13,
+    "default_passed": 12,
+    "default_skipped": 1,
+    "controller_choices": 7776,
+    "accepted_choices": 6742,
+    "seat_sets_per_map": 26,
+    "legacy_frozen_encodings_unchanged": true,
+    "opening_views": {
+      "width": 29,
+      "height": 16,
+      "origin_delta_column_row": [
+        -14,
+        -8
+      ],
+      "different_terrain_cells_between_maps": 46,
+      "equal_views_across_five_seats_per_map": true,
+      "regression_failed_before": true,
+      "regression_passed_after": true,
+      "native_first_frame_verified": false
+    }
+  },
+  "native_cell_cost_checks": {
+    "passed": true,
+    "parent_sha256": "81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef",
+    "image_bases": [
+      "0x400000",
+      "0x2400000"
+    ],
+    "unit_types": [
+      0,
+      1,
+      5,
+      9,
+      15,
+      16,
+      17
+    ],
+    "authored_selector_triples": 76,
+    "actual_map_seats_per_base": 10,
+    "actual_map_cells_per_seat_and_unit": 18,
+    "terrain_unchanged": true,
+    "fixture": "tools/test_world200_xl_generator.py --parent <authenticated-parent> -v",
+    "passed_methods": 13,
+    "skipped_methods": 0,
+    "unicorn": "2.1.4",
+    "capstone": "5.0.6"
+  },
+  "limits": {
+    "native_route_search": false,
+    "native_construction": false,
+    "native_ai": false,
+    "gameplay": false,
+    "visible_or_manual_input": false,
+    "menu_exposed": false,
+    "stable_promoted": false
+  },
+  "aggregate_environment": {
+    "cloud_result": "failed_missing_png_in_existing_surface_fixture",
+    "other_lanes": "passed",
+    "surface_retry_with_installed_dependencies": {
+      "methods": 36,
+      "passed": true
+    },
+    "merged_baseline_with_installed_dependencies": {
+      "lanes": 54,
+      "passed": true,
+      "before_opening_scenery_refinement": true
+    },
+    "final_refinement_check": "complete generator suite including native costs"
+  }
+}

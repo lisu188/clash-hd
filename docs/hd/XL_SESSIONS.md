@@ -34,9 +34,29 @@ The launch record ties each row to the private directory, installation
 save directory and HD profile. It distinguishes missing files from damaged
 or unreadable entries. A pending Standard `N.tmp` folder, a lone file or
 a hard link blocks the row. The original files stay untouched. Standard
-staging checks file sizes, map dimensions, mission range and that the facts
-are nonempty and contain no NUL. The game's rules parser remains a separate
-check. XL also uses the public save validator.
+staging checks file sizes and the game records described below. XL also uses
+the public save validator.
+
+### Standard DAT and FAC checks
+
+The [record validator](../../src/world200/persistence.py) checks free games
+and missions 0–19. It requires the same mission in both files and compares
+the original player facts with player roles, intelligence and religion in
+the DAT. The turn and view must belong to active players. It checks each
+saved camera against the map dimensions, allowing native views close to
+the edge. A Standard DAT still uses a 100-cell column stride on small maps.
+
+The validator checks unit owners, building footprints, occupancy, queued
+waypoints, terrain references, trap masks, ports and known fact references.
+For example, a mission objective must refer to the current mission and a
+valid player or building number. Historical events can refer to objects
+that have since disappeared. The checks run both before staging and when
+choosing a private bank, even if the private checksum matches.
+
+Standard files have no shared generation marker. These checks cannot
+prove that a DAT and FAC came from the same turn, or that the game's
+rules engine will accept every fact. An inconsistent pair stays in its
+original folder. Its row is unavailable for automatic replacement.
 
 `read_slot` chooses the highest verified generation in that row. It reports
 an interrupted write or a mismatched pair even when another generation
@@ -45,6 +65,32 @@ make it the current generation. The executable path must round-trip through
 Windows ANSI and fit in 240 bytes so the game can construct the sibling
 paths. Run `python -B tools/test_launcher_xl_sessions.py` for the synthetic
 staging and interrupted-write fixtures. This adapter does not launch a game.
+
+### Publishing a Standard turn after exit
+
+The [Standard collector](../../src/launcher/xl_standard.py) accepts a
+completed private generation after the game exits. It can replace an
+unchanged pair or fill a row that was empty at launch. If a pair was
+skipped, changed or deleted, or a different writer holds `save\N.tmp`,
+the launcher keeps the new turn separately. The recovery directory is
+`%LOCALAPPDATA%\ClashHD\saves\standard\recovered-slot-N-<digest>\`.
+It contains both `N.dat` and `N.fac`. Keep them together.
+
+The collector verifies the new files before claiming `N.tmp`, the same
+exclusive directory as the optional [retail save fix](RETAIL_FIXES.md).
+It moves the old DAT out of view first, backs up the old FAC, installs
+the new FAC and publishes the new DAT last. Both backups stay in place
+until the collector has verified the new pair and recorded its receipt.
+An ordinary write error triggers rollback. If the launcher stops during
+the moves, the next collection can resume from each verified step.
+
+Two separate files cannot appear atomically at the numbered destination.
+After an interruption the row may be temporarily absent. Preserve the
+private session and `N.tmp` until collection finishes. Another writer's
+temporary folder or an unexpected change to the backups prevents the
+launcher from taking control of those files. Run
+`python -B tools/test_launcher_xl_standard.py` for synthetic process exits
+at each move, failed writes, conflicts and recovery.
 
 ## How the launcher protects a completed turn
 

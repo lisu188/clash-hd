@@ -3,7 +3,9 @@
 The experimental five-seat revision is `world200_xl_generator_v1`. Its public
 save container is version 4. This source increment defines and tests the
 container contract. It does not expose a new map, generate a playable world,
-install native hooks, or change an existing standalone recipe.
+install native hooks, or change an existing standalone recipe. The separate
+[XL generator](XL_GENERATOR.md) now supplies frozen landscapes and checked
+opening records for integration; it does not install a game entry path.
 
 ## Why membership is explicit
 

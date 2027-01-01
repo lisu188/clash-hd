@@ -2,7 +2,7 @@
 
 import struct
 
-from . import autoscout_native as native, battle_hd_complete_shortcuts as parent
+from . import autoscout_native as native, battle_hd_complete_tabs as parent
 from . import complete_center_backdrop as bg, map_shift_bar as bar, pe_extension as pe
 
 GROUP = "adventure-map-autoscout"
