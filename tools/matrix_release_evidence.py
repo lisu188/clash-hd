@@ -104,6 +104,7 @@ def _coverage_checks(context: dict, manifest: dict) -> dict:
     features = {"minimap_viewport": profile != "classic"}
     scope = context["recipe_selection_scope"]
     explicit = ((scope == "launcher_explicit_repair_recipe" and matrix._latest_repair_identity(identity))
+                or (scope == "launcher_framed_preset_recipe" and matrix._framed_preset_identity(identity))
                 or (scope == "launcher_explicit_battle_recipe" and matrix._battle_identity(identity)))
     requested_stage = identity["stage"] if explicit else None
     try:

@@ -118,6 +118,25 @@ class MatrixTests(unittest.TestCase):
             self.assertIs(self.inventory[cell]["recipe_eligible"], True)
             self.assertEqual(self.inventory[cell]["source_recipe"]["recipe_revision"], "hd_multires_v1")
 
+    def test_framed_preset_is_a_separate_launcher_selection(self):
+        from src import display_plan
+        stage = display_plan.notices_preset_stage()
+        fixture = SyntheticBundle(self.root, self.manifest, "modalwidgets", "1366x768", stage=stage)
+        context = fixture.authenticate()
+        self.assertEqual(context["recipe_selection_scope"], "launcher_framed_preset_recipe")
+        self.assertFalse(context["runtime_evidence_verified"])
+        identity = context["identity"]
+        self.assertEqual(identity["recipe_revision"], display_plan.NOTICES_PRESET_REVISION)
+        self.assertFalse(matrix._latest_repair_identity(identity))
+        self.assertFalse(matrix._battle_identity(identity))
+        self.assertEqual(matrix.candidate_artifact_limit(identity, "probe"), matrix.MULTIRES_PROBE_BYTES)
+        self.assertEqual(matrix.candidate_artifact_limit(identity, "metadata"), matrix.REPAIR_METADATA_BYTES)
+        for field in ("resolution", "stage", "profile", "recipe_revision"):
+            wrong = fixture.metadata | {field: fixture.metadata[field] + "-other"}
+            fixture.spec["metadata"] = write(fixture.external / "candidate.json", wrong)
+            with self.assertRaises(ValueError):
+                fixture.authenticate()
+
     def test_missing_manifest_fails(self):
         report = matrix.evaluate_matrix()
         self.assert_blocked(report)
