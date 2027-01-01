@@ -1,0 +1,114 @@
+{
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-scout-validation",
+  "recipe_revision": "complete_hd_autoscout_1080_v3",
+  "patch_source_revision": "87c15476bd6884ad694d8408b7e4e7ade91a6f5b",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef",
+  "candidate_sha256": "c23d81cb38c98414ac2f9db21227c0466b4ab2bbb7dfad4d5d73e87612f2e934",
+  "probe_sha256": "58faed409ac86379f92edc46f7c0ca3e25506b376e0e46ade0ef582b135fbe62",
+  "launcher_metadata_sha256": "26d1b31f30f708be867832dee27e878c6b5a88deab70e90c8db87aae5a298d9e",
+  "checked_bytes": 1907180,
+  "method": "Isolated hidden desktop, x86 CDB, muted game, non-presenting DirectDraw, private virtual keyboard and pointer.",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "ordinary_save": {
+    "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+    "player": 0,
+    "day": 2,
+    "slot": 0,
+    "unit_count": 5,
+    "start": [84, 67],
+    "end": [81, 67],
+    "charges": [4, 3, 5],
+    "newly_explored": 15,
+    "new_contact": "Army 130 at (79,64)",
+    "remaining": 8,
+    "queued": 0,
+    "assigned_after_contact": false,
+    "controls": "Tab and both Shift keys. The Shift page stayed visible after releasing Shift during the press. The compass changed once. All five reserved cells were inert. Manual reactivation worked.",
+    "english_captions": [
+      "Select a whole army",
+      "Autoscout next turn (5 units)",
+      "Stop Autoscout",
+      "Finish or cancel route first",
+      "Enemy spotted! Resume scouting"
+    ],
+    "construction": "B and hammer opened identical 12288-pixel construction grids. Both Shift keys left the grid alone.",
+    "session": "F5 saved to an empty private slot. Assignment survived saving and F9 cancel. A successful load cleared it.",
+    "player_route": "The manual order disabled scouting. The compass could not replace it. The same queued route survived save and reload.",
+    "waypoints_and_cumulative_prices": [
+      [83, 68, 4],
+      [82, 68, 7],
+      [82, 69, 9],
+      [81, 69, 11]
+    ],
+    "after_route_points": 9,
+    "after_route_queue": 0
+  },
+  "controlled_first_turn": "Modified private save copies. For the automatic comparisons the harness primed only assignment bytes in HD workspace before the first pass. The separate hotseat tests used the compass.",
+  "single_step": {
+    "save_sha256": "0e1f3e52e9db212efbc957d1f89ef7c1e5349ab6d9eff672c4765f027a1efadc",
+    "new_enemy": [79, 67],
+    "costs": [4],
+    "at": [83, 68],
+    "before": [20, 20, 24, 26, 36],
+    "after": [16, 16, 20, 22, 32],
+    "compared": "The parent and disabled control frames matched pixel for pixel before and after the manual step. Manual and automatic position, occupancy, fog, budgets and empty queue matched. The scout switched off."
+  },
+  "uninterrupted": {
+    "save_sha256": "bcdb6c33df51edda787d505ceeb0afc018f803d7608ed6bbbeda71ba4b4208ec",
+    "charges": [4, 3, 5, 5],
+    "points_left": 3,
+    "cheapest_next_step": 4,
+    "still_assigned": true
+  },
+  "five_armies": {
+    "save_sha256": "cb38667a6d5c47c16e6a21af51871819d96a62e78cf478d5b919956751bcd736",
+    "orders": 19,
+    "explored_before": 56,
+    "explored_after": 157,
+    "slot_points_assigned": [
+      [0, 3, true],
+      [4, 14, false],
+      [5, 3, true],
+      [7, 3, true],
+      [14, 0, true]
+    ]
+  },
+  "hotseat": {
+    "method": "Two human players, owner 0 slot 0. Day records are [x, y, movement left, assigned]. The intervening player turns kept the same army and points. Every recorded queue was empty.",
+    "new_contact": {
+      "save_sha256": "7d5e90b5bacd5c91ffae09574c29faa095b44be5cc95086a75e8e489e1942d14",
+      "charges": [4],
+      "day_2": [83, 68, 16, false],
+      "day_3": [83, 68, 20, false]
+    },
+    "no_contact": {
+      "save_sha256": "2c144ed7e2b57bb4b8d15319467c6e41e0a642911df300b75e2b9be3e1f1005b",
+      "charges": [4, 3, 5, 5, 5, 5, 5, 5],
+      "day_2": [80, 66, 3, true],
+      "day_3": [78, 62, 0, true]
+    },
+    "restart": "After contact the army remained off on day 3 until a manual compass click."
+  },
+  "forced_encounter": {
+    "save_sha256": "4eb560fce26eda971204ecdb76362278e9f32dd858d145c82efad09d0463a58e",
+    "slot": 4,
+    "position": [82, 67],
+    "queued": 0,
+    "after_combat": 0,
+    "comparison": "The same five-point order in the manual parent and automatic case led to an ambush before movement. The game presented Lead or Auto. The harness chose Auto. Combat used the remaining 20 points without a movement debit. Slot 4 stayed put and switched off.",
+    "next_slot": 5,
+    "next_charges": [4, 4, 4, 5],
+    "next_remaining": 3
+  },
+  "synthetic_scale": {
+    "method": "Unicorn, 100 by 100. Place 500 armies at (4*(i%25), 5*(i//25)+2), each with 4 and 8 points. Reveal only each origin and its eastern neighbor. Price 4, radius 2. Repeat the same turn callback.",
+    "assigned": [0, 1, 5, 500],
+    "charges": [0, 1, 5, 500],
+    "result": "One search and paid move per assigned army. No other movement or repeat. Fixed army slots, synthetic game callbacks."
+  },
+  "observation": "Compared all six action cells and four borders on audited map frames. Checked command callbacks separately. The harness handled intervening battles and turn notices. All jobs closed and live saves matched.",
+  "limitations": "Headless English map observations only. No physical input, visible wrapper, full campaign, timing guarantee or stable promotion."
+}
