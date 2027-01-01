@@ -389,6 +389,10 @@ class PackageSelftestTests(unittest.TestCase):
             self.assertEqual(recorded["default_resolution"], "1920x1080")
             self.assertTrue(recorded["experimental_retail_fixes"]["passed"])
             self.assertEqual(recorded["experimental_retail_fixes"]["stage"], run.retail_fixes_stage())
+            from src.world200 import xl_candidate
+            self.assertTrue(recorded["experimental_xl"]["passed"])
+            self.assertEqual(recorded["experimental_xl"]["stage"], xl_candidate.STAGE)
+            self.assertEqual(recorded["experimental_xl"]["candidate_sha256"], xl_candidate.CANDIDATE_SHA256)
             self.assertEqual(recorded["default_stage"], run.battle_stage("completehd", "1920x1080"))
             self.assertEqual(recorded["classic_default_resolution"], "800x600")
             automatic = {row["resolution"]: row for row in recorded["automatic_recipes"]}

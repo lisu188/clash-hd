@@ -48,14 +48,17 @@ class _ProfileSelection(argparse.Action):
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
+    # A partial flag must never count as either of the two launch confirmations.
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--version", action="version", version=f"Clash95 HD {core.LAUNCHER_VERSION}")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--describe-plan", action="store_true", help="inspect a display plan without needing game files")
     parser.add_argument("--list-resolutions", action="store_true", help="list recipe eligibility and profile-scoped status")
     parser.add_argument("--map-size", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"), help="world tile dimensions for inspection only")
-    parser.add_argument("--world-mode", choices=("standard", "large200"), default="standard",
-                        help="opt into a generated 200x200 skirmish at 1920x1080 with large200")
+    parser.add_argument("--world-mode", choices=("standard", "large200", "xl"), default="standard",
+                        help="use xl for Standard and XL in one menu, or large200 for a generated skirmish")
+    parser.add_argument("--import-save", type=Path, help="copy a Standard .dat with .fac or an XL .chdsav into one XL session")
+    parser.add_argument("--import-row", type=int, choices=range(10), help="private Load slot for --import-save, 0 at top")
     scenario = parser.add_mutually_exclusive_group()
     scenario.add_argument("--seed", help="unsigned 32-bit decimal seed for a new large200 map")
     scenario.add_argument("--resume-save", type=Path, help="resume a large200 .chdsav instead of generating a map")
@@ -97,23 +100,32 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.retail_fixes or args.autoscout:
         flag = "--autoscout" if args.autoscout else "--retail-fixes"
-        if (args.world_mode == "large200" or (args.profile_explicit and args.profile != "completehd")
+        if (args.world_mode != "standard" or (args.profile_explicit and args.profile != "completehd")
                 or args.resolution not in (None, "1920x1080")):
             parser.error(f"{flag} requires standard maps and Complete HD at 1920x1080.")
         args.profile, args.resolution = "completehd", "1920x1080"
         args.stage = autoscout_stage() if args.autoscout else retail_fixes_stage()
     # Explicit profile and stage flags still reproduce earlier builds.
     # A normal launch follows the same automatic resolution policy as Tk.
-    if args.world_mode == "large200":
-        from large_world import RESOLUTION, STAGE, parse_seed
+    if args.import_save is not None or args.import_row is not None:
+        if args.world_mode != "xl" or args.import_save is None or args.import_row is None:
+            parser.error("Use --import-save and --import-row together with --world-mode xl.")
+    if args.world_mode != "large200" and (args.seed is not None or args.resume_save is not None):
+        parser.error("--seed and --resume-save require --world-mode large200.")
+    if args.world_mode in ("large200", "xl"):
+        if args.world_mode == "xl":
+            from xl_game import RESOLUTION, STAGE
+        else:
+            from large_world import RESOLUTION, STAGE
         if ((args.profile_explicit and args.profile != "completehd") or args.stage is not None
                 or args.battle_hd or args.hd_repairs or args.resolution not in (None, RESOLUTION)):
-            parser.error("large200 requires its own Complete HD 1920x1080 stage.")
+            parser.error(f"{args.world_mode} requires its own Complete HD 1920x1080 stage.")
         if args.package_selftest or args.gui_selftest or args.list_resolutions:
-            parser.error("large200 supports --describe-plan, --dry-run, --prepare or --launch --yes-launch.")
+            parser.error(f"{args.world_mode} supports --describe-plan, --dry-run, --prepare or --launch --yes-launch.")
         if args.map_size and args.map_size != [200, 200]:
-            parser.error("large200 has a fixed 200x200 map.")
+            parser.error("The 200x200 map preview uses --map-size 200 200.")
         if args.seed is not None:
+            from large_world import parse_seed
             try:
                 args.seed = parse_seed(args.seed)
             except ValueError as exc:
@@ -123,8 +135,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         args.profile, args.stage, args.resolution = "completehd", STAGE, RESOLUTION
         if not (args.prepare or args.launch or args.dry_run):
             args.describe_plan = True
-    elif args.seed is not None or args.resume_save is not None:
-        parser.error("--seed and --resume-save require --world-mode large200.")
     args.automatic = not (args.profile_explicit or args.stage is not None or args.battle_hd or args.hd_repairs)
     if args.automatic:
         if args.resolution is None and (args.dry_run or args.prepare or args.launch or args.describe_plan):
@@ -310,10 +320,13 @@ def package_selftest(report_path: Path) -> int:
                         and settings_mod.resolution_for_profile(data, profile) == resolution
                         and (profile == "classic" or data["last_resolution"] == previous_classic)})
     import large_world
+    import xl_game
     skirmish = large_world.source_status()
+    integrated = xl_game.source_status()
     certified = [(row["renderer"], row["resolution"], row["status"]) for row in automatic
                  if row["status"] != "experimental"]
-    passed = (certified == [("classic", "800x600", "stable")] and skirmish["passed"] and all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
+    passed = (certified == [("classic", "800x600", "stable")] and skirmish["passed"] and integrated["passed"]
+              and all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
               and len(repair_cells) == len(cells) and all(item["passed"] for item in repair_cells)
               and len(latest_cells) == len(cells) and all(item["passed"] for item in latest_cells)
               and retail["passed"] and scouting["passed"] and all(check["passed"] for check in battle_checks.values())
@@ -326,6 +339,7 @@ def package_selftest(report_path: Path) -> int:
     report = {"schema": "clash_hd_launcher_package_selftest_v1", "passed": passed,
               "launcher_version": core.LAUNCHER_VERSION,
               "experimental_large200": skirmish,
+              "experimental_xl": integrated,
               "experimental_retail_fixes": retail,
               "experimental_autoscout": scouting,
               "standalone_executable": frozen, "bundled_sources_verified": bundle_verified,
@@ -371,6 +385,7 @@ def _play_monitor(args: argparse.Namespace, resolution: str) -> presentation.Mon
     if selected.temporary:
         _display_notice(selected.notice)
     required = ("World200" if args.world_mode == "large200" else
+                "XL maps" if args.world_mode == "xl" else
                 "Shift bar and Autoscout" if args.stage == autoscout_stage() else
                 "Gameplay and save fixes" if is_retail_fixes_stage(args.stage) else "")
     offer = presentation.check_fit(selected.monitor, resolution, required=required,
@@ -382,6 +397,23 @@ def _play_monitor(args: argparse.Namespace, resolution: str) -> presentation.Mon
     _display_notice(f"Experimental windowed fullscreen on {selected.monitor.size}. "
                     "Leave the launcher running until the game exits.")
     return selected.monitor
+
+
+def _world_preview(args, request, payload, parent_stage, status) -> int:
+    """Both 200 × 200 previews use the geometry of their own 1080p parent."""
+    display = core.resolve_display_plan(renderer="completehd", resolution=args.resolution,
+                                        stage=parent_stage, scaling_mode=request.scaling_mode)
+    payload.update(inspection_only=True, source_preflight=status)
+    payload["xl_world_plan" if args.world_mode == "xl" else "world_plan"] = {
+        "map_size": [200, 200], "full_tiles": list(display.full_tiles),
+        "max_scroll": [200 - size for size in display.full_tiles]}
+    if args.client_size:
+        fit = PresentationTransform.integer_fit(display.width, display.height, *args.client_size)
+        payload["presentation_plan"] = {"requested_client_size": args.client_size,
+            "content_rectangle": [fit.left, fit.top, fit.width, fit.height],
+            "rectangle_format": "left,top,width,height", "observed_runtime_geometry": False}
+    print(json.dumps(payload, indent=2))
+    return 0 if status["passed"] else 1
 
 
 def _skirmish(args: argparse.Namespace) -> int:
@@ -398,18 +430,7 @@ def _skirmish(args: argparse.Namespace) -> int:
                "plan": request.describe(), "game_runtime_executed": False,
                "warning": large_world.WARNING, "launch_policy": core.LAUNCH_POLICY}
     if args.describe_plan:
-        display = core.resolve_display_plan(renderer="completehd", resolution=args.resolution,
-                    stage=large_world.candidate.parent.STAGE, scaling_mode=request.scaling_mode)
-        payload.update(inspection_only=True, source_preflight=large_world.source_status(),
-                       world_plan={"map_size": [200, 200], "full_tiles": list(display.full_tiles),
-                                   "max_scroll": [200 - size for size in display.full_tiles]})
-        if args.client_size:
-            fit = PresentationTransform.integer_fit(display.width, display.height, *args.client_size)
-            payload["presentation_plan"] = {"requested_client_size": args.client_size,
-                "content_rectangle": [fit.left, fit.top, fit.width, fit.height],
-                "rectangle_format": "left,top,width,height", "observed_runtime_geometry": False}
-        print(json.dumps(payload, indent=2))
-        return 0 if payload["source_preflight"]["passed"] else 1
+        return _world_preview(args, request, payload, large_world.candidate.parent.STAGE, large_world.source_status())
     if args.dry_run:
         payload.update(dry_run=True, **large_world.inspect(request))
         print(json.dumps(payload, indent=2))
@@ -439,7 +460,61 @@ def _skirmish(args: argparse.Namespace) -> int:
     return code
 
 
+def _integrated(args: argparse.Namespace) -> int:
+    import xl_game
+    from src.launcher.xl_sessions import SaveCopy
+
+    if args.launch and not args.yes_launch:
+        _display_notice("A visible game requires both --launch and --yes-launch.")
+        return 2
+    saved = settings_mod.load_settings()
+    imported = SaveCopy.choose(args.import_save, args.import_row) if args.import_save is not None else None
+    request = xl_game.request(clash_dir=args.clash_dir or Path(saved["clash_dir"]),
+                              candidates_root=args.candidates_root or Path(saved["candidates_root"]),
+                              scaling_mode=args.scaling or saved["scaling_mode"], imported=imported)
+    payload = {"schema": 1, "launcher_version": core.LAUNCHER_VERSION, "plan": request.describe(),
+               "warning": xl_game.WARNING, "launch_policy": core.LAUNCH_POLICY, "game_runtime_executed": False}
+    if args.describe_plan:
+        return _world_preview(args, request, payload, xl_game.parent.STAGE, xl_game.source_status())
+    if args.dry_run:
+        payload.update(dry_run=True, **xl_game.inspect(request))
+        print(json.dumps(payload, indent=2))
+        return 0
+    if not (args.prepare or args.launch):
+        raise core.LauncherError("Choose how to prepare or inspect the XL game.")
+    monitor = _play_monitor(args, xl_game.RESOLUTION)
+    session = xl_game.prepare(request, play=args.launch, progress=_display_notice)
+    if args.prepare:
+        payload.update(prepared=True, runtime_deployed=True, candidate=session.plan.to_dict(),
+                       candidate_sha256=session.candidate_sha256, staged_slots=session.staging.staged,
+                       skipped_slots=session.staging.skipped)
+        print(json.dumps(payload, indent=2))
+        return 0
+    try:
+        monitor = core.recheck_monitor(monitor, xl_game.RESOLUTION, _display_notice)
+        session.verify(release=True)
+        process = core.launch_game(session.plan, confirmed=True)
+    except (ValueError, OSError, core.LauncherError, presentation.DisplayError):
+        try:
+            session.finish(_display_notice)
+        except (ValueError, OSError, core.LauncherError) as exc:
+            _display_notice(f"Kept the unstarted game for inspection. {exc}")
+        raise
+    session.attach(process.pid, _display_notice)
+    _session_message(f"Playing Standard and XL (PID {process.pid}). Leave the launcher open to keep your saves.")
+    code = core.wait_for_game(process, monitor, xl_game.RESOLUTION, _display_notice)
+    kept = session.finish()
+    for line in kept.lines():
+        _session_message(line)
+    return code
+
+
 def _main(args: argparse.Namespace) -> int:
+    if args.world_mode == "xl":
+        try:
+            return _integrated(args)
+        except (ValueError, ImportError) as exc:
+            raise core.LauncherError(f"XL maps: {exc}") from exc
     if args.world_mode == "large200":
         try:
             return _skirmish(args)

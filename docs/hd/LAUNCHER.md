@@ -39,7 +39,8 @@ Use the [setup checks](INSTALL.md#check-setup-without-starting-the-game) if
 the launcher reports a missing file or an unsupported version.
 
 Game launches are user-initiated. Click **Play** or run the source launcher
-with both `--launch --yes-launch`. Starting the game is never part of the evidence refresh.
+with both `--launch --yes-launch`. Spell out each option in full.
+Starting the game is never part of the evidence refresh.
 The launcher never ships or downloads DLLs for the game. It uses the DirectDraw
 wrapper already in your GOG folder.
 
@@ -317,6 +318,51 @@ Plain `--dry-run`, `--describe-plan`, `--prepare` and `--launch --yes-launch`
 use the same resolution and builder as the window. An explicit `--resolution`
 overrides the saved size for the command. Use `--list-resolutions` to see
 the concrete renderer and status at each size. Only Classic 800×600 is stable.
+
+## Standard and XL in one game
+
+The current source offers an experimental 1920 × 1080 build with both
+map sizes in the same game. Choose **New Game** to pick a map or **Load**
+to open a numbered save. The Standard and XL views have ten rows each.
+The [direct-start skirmish](#how-to-play-a-200--200-map) remains available
+separately. The RC1 download predates the integrated build.
+
+Use the following commands from the source directory. The first three
+inspect or prepare the build without starting the game. Only the last
+command starts it.
+
+```powershell
+python -B src/launcher/run.py --world-mode xl --describe-plan
+python -B src/launcher/run.py --world-mode xl --dry-run
+python -B src/launcher/run.py --world-mode xl --prepare
+python -B src/launcher/run.py --world-mode xl --launch --yes-launch
+```
+
+Keep the launcher running until the game ends. This applies to both
+Windowed and Windowed fullscreen. Standard uses your installation's
+`save` folder. XL shares numbered `.chdsav` files with the direct-start
+skirmish in `%LOCALAPPDATA%\ClashHD\saves\world200\`. The two modes
+use different map choices. The direct-start skirmish cannot resume a
+five-seat XL map.
+
+To open a renamed or recovered save, add both `--import-save` and
+`--import-row`. Choose a Standard `.dat` next to its matching `.fac`
+or an XL `.chdsav`. This example places the selected copy in the top
+row of **Load → XL** for one start.
+
+```powershell
+python -B src/launcher/run.py --world-mode xl --import-save "C:\My saves\turn.chdsav" --import-row 0 --launch --yes-launch
+```
+
+Rows run from 0 to 9, starting at the top. Loading a copy leaves the
+numbered original untouched. Choosing **Save** in that same row during
+play can replace the original after exit. If a row changed elsewhere,
+the launcher keeps the new turn separately. See
+[save recovery](XL_SESSIONS.md#loading-a-copy-into-one-row) for details.
+
+The XL option uses its own build. Leave out `--seed`, `--resume-save`,
+`--autoscout`, `--retail-fixes` and stage overrides. To use the normal
+resolution and map selection, omit `--world-mode xl`.
 
 ## How to play a 200 × 200 map
 

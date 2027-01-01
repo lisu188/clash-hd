@@ -80,7 +80,7 @@ def register(session: xl_sessions.Session) -> None:
     """Only a complete deployment with a checked staging record can become a run."""
     identity = _identity(session)
     session.baselines()
-    data = dict(schema=SCHEMA, identity=identity, launcher=_process(os.getpid()), game=_process(0),
+    data = dict(schema=SCHEMA, identity=identity, launcher=_process(os.getpid()), game=_process(0), pending=True,
                 initial=_digest(session.directory / xl_sessions._INITIAL),
                 files={name: _digest(session.run / name) for name in _STATIC})
     with (session.run / RECORD).open("xb") as stream:
@@ -92,8 +92,9 @@ def read(session: xl_sessions.Session) -> dict:
     path = session.run / RECORD
     data, = xl_sessions._read_files((path,), (4096,))
     record = json.loads(data.decode("ascii"))
-    if (type(record) is not dict or set(record) != {"schema", "identity", "launcher", "game",
-                                                    "initial", "files", "sha256"}
+    # Earlier records predate pending. Keep those already played turns recoverable.
+    if (type(record) is not dict or type(record.get("pending", False)) is not bool
+            or set(record) - {"pending"} != {"schema", "identity", "launcher", "game", "initial", "files", "sha256"}
             or record["schema"] != SCHEMA or record["identity"] != identity
             or type(record["files"]) is not dict or set(record["files"]) != set(_STATIC)):
         raise ValueError(f"unrecognized launcher record at {path}")
@@ -128,11 +129,21 @@ def _update(session: xl_sessions.Session, **fields) -> None:
         raise
 
 
+def release(session: xl_sessions.Session) -> None:
+    """Make this play folder eligible for collection only after final verification."""
+    with live.collection_lock(session.saves):
+        if not read(session).get("pending"):
+            raise ValueError("the XL deployment was already released")
+        _update(session, pending=False)
+
+
 def attach(session: xl_sessions.Session, pid: int) -> None:
     """Record the child immediately after the user-initiated launch."""
     if type(pid) is not int or not 1 <= pid <= 0xffffffff:
         raise ValueError("invalid game process number")
     with live.collection_lock(session.saves):
+        if read(session).get("pending"):
+            raise ValueError("the XL deployment has not passed final verification")
         _update(session, game=_process(pid))
 
 
@@ -176,6 +187,8 @@ def collect(candidates: Path, game: Path, saves: Path, *, options: Path | None =
             if finished != xl_sessions.Session(root / finished.run.name, game, saves):
                 raise ValueError("the finished game belongs to another installation or profile")
             record = read(finished)
+            if record.get("pending"):
+                raise ValueError("the XL deployment has not passed final verification")
             if core.in_use(finished.run / EXE) or _alive(record["game"]):
                 raise ValueError("wait for the integrated game to exit before collecting its saves")
             _update(finished, launcher=_process(0))
@@ -188,6 +201,8 @@ def collect(candidates: Path, game: Path, saves: Path, *, options: Path | None =
                 record = read(session)
                 if _busy(session, record):
                     busy += 1
+                elif record.get("pending"):
+                    progress(f"Kept an unverified, unstarted game for inspection at {run}.")
                 else:
                     inactive[session] = record
             except (OSError, ValueError, RecursionError) as exc:

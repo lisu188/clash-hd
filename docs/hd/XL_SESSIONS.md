@@ -2,8 +2,9 @@
 
 The [skirmish launcher](LAUNCHER.md#how-to-play-a-200--200-map) keeps
 completed games in `%LOCALAPPDATA%\ClashHD\saves\world200\`. The current
-GUI and command line share the same collector. The in-game XL map selector
-and switching between Standard and XL remain separate work.
+GUI and command line share the same collector. The experimental
+[integrated game](LAUNCHER.md#standard-and-xl-in-one-game) uses the same
+numbered XL files and stages Standard saves from your game folder.
 
 ## What the player sees
 
@@ -156,6 +157,12 @@ binds `xl-run.json` to that directory, the installation, the save profile,
 the original staging record and the deployed files. It tracks the launcher
 and game by process number and creation time, and checks whether the executable
 is still in use. A game can keep running after its launcher closes.
+
+The checksummed launch record marks a new deployment as pending. The
+launcher compares every program file and private row again just before
+starting the game. A cancelled start can be discarded only when those
+files still match. If a row changed before launch, the private copy stays
+available for inspection. Recovery on a later start also skips that run.
 
 The manager leaves `prepare-…` directories alone. It collects `play-…`
 directories after exit, or on a later start if the launcher stopped early.

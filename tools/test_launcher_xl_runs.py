@@ -41,6 +41,8 @@ class RunTests(Fixture):
             (self.session.run / name).write_bytes(b"fixture" + name.encode("ascii"))
         self.session.stage()
         runs.register(self.session)
+        if play:
+            runs.release(self.session)
         return self.session
 
     def sweep(self, finished=None):
@@ -102,6 +104,16 @@ class RunTests(Fixture):
         self.assertIsNone(sessions._standard(item.standard, 1))
         with self.assertRaises(ValueError):
             self.sweep(item)
+
+    def test_existing_run_record_before_pending_flag_remains_recoverable(self):
+        item = self.prepare()
+        record = runs.read(item)
+        del record["pending"]
+        (item.run / runs.RECORD).write_bytes(runs._encode(record))
+        self.put_bank(0, 7, 1, standard(4))
+        with patch.object(core, "same_process", return_value=False):
+            self.assertEqual(self.sweep().removed, 1)
+        self.assertEqual(sessions._standard(item.standard, 7), standard(4))
 
     def test_unknown_files_hard_links_and_changed_program_survive_cleanup(self):
         a = self.prepare()
