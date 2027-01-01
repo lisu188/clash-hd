@@ -44,12 +44,15 @@ BATTLE_COMPLETE_CHOICE_REVISION = "complete_hd_tactical_choice_1080_v1"
 BATTLE_COMPLETE_WASD_REVISION = "complete_hd_tactical_wasd_1080_v1"
 BATTLE_COMPLETE_NOTICES_REVISION = "complete_hd_main_menu_1080_v1"
 RETAIL_MENU_REVISION = "complete_hd_retail_menu_1080_v1"
+BATTLE_COMPLETE_SHORTCUTS_REVISION = "complete_hd_map_hotkeys_1080_v1"
+RETAIL_SHORTCUTS_REVISION = "complete_hd_retail_hotkeys_1080_v1"
+MAP_SHORTCUTS_REVISIONS = (BATTLE_COMPLETE_SHORTCUTS_REVISION, RETAIL_SHORTCUTS_REVISION)
 BATTLE_COMPLETE_SOLO_REVISION = "complete_hd_tactical_solo_1080_v1"
 BATTLE_COMPLETE_CAMPAIGN_REVISION = "complete_hd_campaign_label_1080_v1"
 BATTLE_COMPLETE_END_TURN_REVISION = "complete_hd_tactical_end_turn_1080_v1"
 BATTLE_COMPLETE_WASD_REVISIONS = (
     BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_CAMPAIGN_REVISION,
-    BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
+    BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION, BATTLE_COMPLETE_SHORTCUTS_REVISION,
 )
 BATTLE_COMPLETE_MAP_MENU_REVISION = "complete_hd_tactical_map_menu_1080_v1"
 BATTLE_COMPLETE_KEEP_RETURN_REVISION = "complete_hd_tactical_keep_return_1080_v1"
@@ -60,7 +63,8 @@ BATTLE_COMPLETE_CONTROLS_REVISION = "complete_hd_tactical_controls_1080_v1"
 BATTLE_COMPLETE_ENTRY_FOOTER_REVISION = "complete_hd_tactical_entry_footer_1080_v1"
 PREVIOUS_RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v4"
 RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v5"
-RETAIL_FIXES_REVISIONS = (PREVIOUS_RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION)
+RETAIL_FIXES_REVISIONS = (PREVIOUS_RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION,
+                          RETAIL_SHORTCUTS_REVISION)
 BATTLE_COMPLETE_WALK_BATCH_REVISION = "complete_hd_tactical_walk_batch_1080_v1"
 BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION = "complete_hd_tactical_briefing_footer_1080_v1"
 BATTLE_COMPLETE_MENU_BACKING_REVISION = "complete_hd_tactical_menu_backing_1080_v1"
@@ -73,6 +77,8 @@ _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-load
 _ENTRY_FOOTER_SUFFIX = (_NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation")
 _CONTROLS_SUFFIX = _ENTRY_FOOTER_SUFFIX.removesuffix("-validation") + "-relative-return-validation"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    BATTLE_COMPLETE_NOTICES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-start-validation",
+    RETAIL_MENU_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-fix5-ui-validation",
     PREVIOUS_RETAIL_FIXES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-fix4-validation",
     RETAIL_FIXES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-fix5-validation",
     BATTLE_COMPLETE_END_TURN_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-endturn-validation",
@@ -124,7 +130,7 @@ BATTLE_RECIPES = {
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
         PREVIOUS_COMPLETE_BATTLE_SUFFIXES[BATTLE_COMPLETE_BACKDROP_REVISION].removesuffix("-validation")
-        + "-start-validation", BATTLE_COMPLETE_NOTICES_REVISION),
+        + "-hotkeys-validation", BATTLE_COMPLETE_SHORTCUTS_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
@@ -262,13 +268,12 @@ def previous_retail_fixes_stage() -> str:
 
 
 def is_retail_fixes_stage(stage) -> bool:
-    return stage in (retail_fixes_stage(), previous_retail_fixes_stage(),
-                     previous_complete_battle_stage(RETAIL_FIXES_REVISION))
+    return battle_revision("completehd", "1920x1080", stage) in RETAIL_FIXES_REVISIONS
 
 
 def retail_fixes_stage() -> str:
-    fixes = previous_complete_battle_stage(RETAIL_FIXES_REVISION)
-    return fixes.removesuffix("-box-fix5-validation") + "-fix5-ui-validation"
+    fixes = previous_complete_battle_stage(RETAIL_MENU_REVISION)
+    return fixes.removesuffix("-fix5-ui-validation") + "-fix5-kb-validation"
 
 
 def previous_complete_battle_stage(revision=BATTLE_COMPLETE_1080_REVISION) -> str:
@@ -283,7 +288,7 @@ def battle_revision(renderer, resolution, stage):
         return recipe[1]
     if renderer == "completehd" and resolution == "1920x1080":
         if stage == retail_fixes_stage():
-            return RETAIL_MENU_REVISION
+            return RETAIL_SHORTCUTS_REVISION
         return next((revision for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES
                      if stage == previous_complete_battle_stage(revision)), None)
     return None

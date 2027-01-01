@@ -19,12 +19,27 @@ DIALOGS = {F5: (0x51207A, 0x409CE0), F9: (0x5120A2, 0x409D00)}
 DATA, SURFACE = 0x5E0000, 0x694000
 UNIT = DATA + 0x23EE6 + 12 * 725
 BUILDING = DATA + 0x7C6EA + 2 * 467
-ORIGINAL = FRAMED = None
+ORIGINAL = FRAMED = CANDIDATE = RETAIL_FIXES = None
 PILOT_SHA256 = "2f2847717a93106f28ec57091827351f0210fbadf20fa3fcacd457de58d9912c"
 CODE, LIMIT = 0x5AD600, 0x5ADA00
 
 
 class Layout(unittest.TestCase):
+    def test_complete_revisions_use_the_corresponding_menu_and_reject_unknown_input(self):
+        from src.patcher import battle_hd_complete_notices, battle_hd_complete_shortcuts
+        from src.patcher import retail_main_menu, retail_shortcuts
+        for recipe, parent in ((battle_hd_complete_shortcuts, battle_hd_complete_notices),
+                               (retail_shortcuts, retail_main_menu)):
+            self.assertIs(recipe.parent, parent)
+            self.assertNotEqual(recipe.CANDIDATE_SHA256, parent.CANDIDATE_SHA256)
+            self.assertNotEqual(recipe.PROBE_SHA256, parent.PROBE_SHA256)
+            self.assertTrue(recipe.STAGE.endswith("-validation"))
+            self.assertLessEqual(len(recipe.STAGE), 512)
+            with self.assertRaises(ValueError):
+                recipe._install(b"unknown")
+            with self.assertRaises(ValueError):
+                recipe.build_candidate(b"unknown", "1920x1080")
+
     def test_call_inventory_and_installation(self):
         self.assertEqual(keys.COMMANDS, COMMANDS)
         for complete in (False, True):
@@ -202,6 +217,13 @@ class Commands(end.Keyboard):
         self.assertFalse(self.actions)
 
     def test_installed_keyboard_and_human_loop(self):
+        if CANDIDATE or RETAIL_FIXES:
+            from src.patcher import battle_hd_complete_shortcuts, retail_shortcuts
+            recipe = retail_shortcuts if RETAIL_FIXES else battle_hd_complete_shortcuts
+            image = (CANDIDATE or RETAIL_FIXES).read_bytes()
+            keys.pe._identity(image, recipe.CANDIDATE_SHA256, "map shortcuts candidate")
+            self.check_installed_commands(image, CODE, end.STATE, complete=True)
+            return
         if FRAMED:
             from src.patcher import framed_shortcuts as framed
             path, size = FRAMED
@@ -224,7 +246,7 @@ class Commands(end.Keyboard):
                                           complete=False)
             return
         if not ORIGINAL:
-            self.skipTest("supply --original EXE for the in-memory 1080p pilot or --framed ORIGINAL WxH")
+            self.skipTest("supply --candidate EXE, --retail-fixes EXE, --framed ORIGINAL WxH or --original EXE")
         # Keep a reproducible reference on the same E-only build used by the mouse comparison.
         original = ORIGINAL.read_bytes()
         parent, _, _ = end.recipe.build_candidate(original, end.recipe.RESOLUTION)
@@ -283,7 +305,12 @@ if __name__ == "__main__":
     options = argparse.ArgumentParser(add_help=False)
     local = options.add_mutually_exclusive_group()
     local.add_argument("--original", type=Path)
+    local.add_argument("--candidate", type=Path)
+    local.add_argument("--retail-fixes", type=Path)
     local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
     args, sys.argv[1:] = options.parse_known_args()
     ORIGINAL, FRAMED = args.original, args.framed
+    CANDIDATE, RETAIL_FIXES = args.candidate, args.retail_fixes
+    if any((ORIGINAL, FRAMED, CANDIDATE, RETAIL_FIXES)) and not uc:
+        options.error("Unicorn is required for installed tests")
     unittest.main()

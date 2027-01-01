@@ -17,7 +17,7 @@ import presets
 import run
 from src import display_plan
 from src.patcher import retail_fixes as fixes, retail_main_menu as menu
-from src.patcher import retail_combat, retail_fixes_solo as current
+from src.patcher import retail_combat, retail_fixes_solo as current, retail_shortcuts as shortcuts
 
 try:
     import unicorn as uc
@@ -31,18 +31,20 @@ class RetailFixes(unittest.TestCase):
         opt = run.parse_args(["--retail-fixes", "--prepare"])
         self.assertFalse(opt.automatic or opt.launch)
         self.assertEqual((opt.profile, opt.resolution, opt.stage),
-                         ("completehd", "1920x1080", menu.STAGE))
+                         ("completehd", "1920x1080", shortcuts.STAGE))
         selection = presets.resolve_plan(renderer=opt.profile, resolution=opt.resolution, stage=opt.stage,
                                          manifest=presets.load_manifest())
-        self.assertEqual(selection.recipe_revision, menu.REVISION)
+        self.assertEqual(selection.recipe_revision, shortcuts.REVISION)
+        self.assertIs(shortcuts.parent, menu)
         self.assertIs(menu.parent, current)
-        for version in (fixes, current, menu):
+        for version in (fixes, current, menu, shortcuts):
             with self.subTest(stage=version.STAGE):
                 self.assertEqual(multires._builder(opt.profile, version.STAGE).build_candidate, version.build_candidate)
                 directory, _, description = multires.profile_layout(opt.profile, version.STAGE)
                 self.assertIn(version.REVISION, directory)
                 self.assertEqual("turn prompts in single-player" in description, version is not fixes)
-                self.assertEqual("directly at the main menu" in description, version is menu)
+                self.assertEqual("directly at the main menu" in description, version in (menu, shortcuts))
+                self.assertEqual("F5 opens Save" in description, version is shortcuts)
                 self.assertTrue(display_plan.is_retail_fixes_stage(version.STAGE))
                 self.assertIn("WASD or the arrow keys", description)
                 self.assertIn("Press E to end your turn", description)
@@ -51,7 +53,7 @@ class RetailFixes(unittest.TestCase):
         self.assertTrue(normal.automatic)
         self.assertEqual(normal.stage, display_plan.battle_stage("completehd", "1920x1080"))
         self.assertEqual(display_plan.battle_revision(normal.profile, normal.resolution, normal.stage),
-                         display_plan.BATTLE_COMPLETE_NOTICES_REVISION)
+                         display_plan.BATTLE_COMPLETE_SHORTCUTS_REVISION)
         self.assertIn("Map notices", multires.profile_layout(normal.profile, normal.stage)[2])
         description = multires.profile_layout(opt.profile, opt.stage)[2]
         self.assertIn("gameplay and save fixes", description)
@@ -61,12 +63,13 @@ class RetailFixes(unittest.TestCase):
         self.assertNotEqual(normal.stage, opt.stage)
         self.assertLess(len(opt.stage), 512)
         self.assertLess(len(normal.stage), 512)
-        self.assertTrue(normal.stage.endswith("-haze-start-validation"))
+        self.assertTrue(normal.stage.endswith("-haze-hotkeys-validation"))
         for revision in display_plan.PREVIOUS_COMPLETE_BATTLE_SUFFIXES:
             stage = display_plan.previous_complete_battle_stage(revision)
             self.assertNotIn(stage, (normal.stage, opt.stage))
             self.assertEqual(display_plan.battle_revision(normal.profile, normal.resolution, stage), revision)
-        self.assertTrue(opt.stage.endswith("-haze-fix5-ui-validation"))
+        self.assertTrue(opt.stage.endswith("-haze-fix5-kb-validation"))
+        self.assertTrue(menu.STAGE.endswith("-haze-fix5-ui-validation"))
         self.assertTrue(current.STAGE.endswith("-box-fix5-validation"))
         self.assertTrue(fixes.STAGE.endswith("-box-fix4-validation"))
         self.assertEqual(fixes.parent.REVISION, display_plan.BATTLE_COMPLETE_WINDOW_REVISION)
@@ -114,6 +117,13 @@ class RetailFixes(unittest.TestCase):
         files.update(("src/patcher/complete_main_menu.py", "src/patcher/menu_start.py", "src/patcher/retail_main_menu.py"))
         self.assertTrue(files.issubset(package_resources.SOURCE_FILES))
         status = multires.source_status("completehd", menu.STAGE)
+        self.assertTrue(status["passed"], status.get("error"))
+        self.assertTrue(files.issubset(status["checks"]))
+        self.assertFalse(status["runtime_executed"])
+        files.update(("src/patcher/complete_map_shortcuts.py", "src/patcher/retail_shortcuts.py",
+                      "src/patcher/map_shortcuts.py"))
+        self.assertTrue(files.issubset(package_resources.SOURCE_FILES))
+        status = multires.source_status("completehd", shortcuts.STAGE)
         self.assertTrue(status["passed"], status.get("error"))
         self.assertTrue(files.issubset(status["checks"]))
         self.assertFalse(status["runtime_executed"])

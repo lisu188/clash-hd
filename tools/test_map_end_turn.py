@@ -244,14 +244,17 @@ class Keyboard(unittest.TestCase):
             self.assertEqual(receipt["parent_sha256"], recipe.CANDIDATE_SHA256)
             state = STATE
         elif RETAIL_FIXES:
-            from src.patcher import retail_fixes, retail_fixes_solo
+            from src.patcher import retail_fixes, retail_fixes_solo, retail_main_menu, retail_shortcuts
             image = RETAIL_FIXES.read_bytes()
-            if recipe.pe._sha(image) != retail_fixes.CANDIDATE_SHA256:
-                recipe.pe._identity(image, retail_fixes_solo.CANDIDATE_SHA256, "retail fixes candidate")
+            previous = (retail_fixes, retail_fixes_solo, retail_main_menu)
+            if recipe.pe._sha(image) not in {m.CANDIDATE_SHA256 for m in previous}:
+                recipe.pe._identity(image, retail_shortcuts.CANDIDATE_SHA256, "retail fixes candidate")
             state = STATE
         elif CANDIDATE:
+            from src.patcher import battle_hd_complete_shortcuts
             image = CANDIDATE.read_bytes()
-            recipe.pe._identity(image, recipe.CANDIDATE_SHA256, "End Turn candidate")
+            if recipe.pe._sha(image) != recipe.CANDIDATE_SHA256:
+                recipe.pe._identity(image, battle_hd_complete_shortcuts.CANDIDATE_SHA256, "End Turn candidate")
             state = STATE
         else:
             self.skipTest("supply --candidate EXE, --retail-fixes EXE, --world200 FOLDER or --framed ORIGINAL WxH")

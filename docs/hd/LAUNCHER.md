@@ -211,9 +211,9 @@ The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
 In single-player the skirmish also skips both turn announcements, including
 after you resume a save. You still choose **Lead** or **Auto**.
 
-The eight automatic Framed presets and custom Framed sizes add six more
-keys. Press one at a time without a modifier and release it before the next
-command.
+The nine automatic HD presets, custom Framed sizes and the optional 1080p
+gameplay fixes add six more keys. Press one at a time without a modifier
+and release it before the next command.
 
 | Key | On your turn |
 | --- | --- |
@@ -228,8 +228,9 @@ You can cancel either dialog without changing a save. You can still type
 these letters in save names. To leave Build without plotting a route,
 click an empty space in the army roster. Clicking terrain can plot a route,
 just as it does when you open Build with the mouse.
-See the [Framed checks](../../reports/map-shortcuts-framed-20270101.json)
-and the [1080p pilot](../../reports/map-shortcuts-pilot-20270101.json).
+See the [Framed checks](../../reports/map-shortcuts-framed-20270101.json),
+[1080p checks](../../reports/map-shortcuts-1080-20270101.json) and
+[1080p checks with fixes enabled](../../reports/map-shortcuts-retail-fixes-20270101.json).
 
 At the eight Framed presets and custom sizes, **Play** opens the main
 menu without the logo or intro sequence. The game centers its 640×480
@@ -459,9 +460,11 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `4cda6c8a`.
-It opens at the main menu and keeps later movies enabled. Press **E** to end
-your turn. The earlier End Turn build `c25d216b` remains available with a
+At 1920×1080 the source launcher defaults to experimental build `81804ba8`.
+It adds the [map shortcuts](#adventure-map-shortcuts) to `4cda6c8a`,
+which opens at the main menu and keeps later movies enabled. Request that
+predecessor with the full stage ending in `-haze-start-validation`.
+The earlier End Turn build `c25d216b` remains available with a
 stage ending in `-haze-endturn-validation`.
 The English main menu now spells **Campaign** correctly and centers the
 word on the button in both states. The other automatic Framed presets and
@@ -732,7 +735,9 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
-| Default 1080p | `battle\<revision>\bundle-ed82421eb5462a29\1920x1080\` |
+| Default 1080p | `battle\<revision>\bundle-c36be0937199634f\1920x1080\` |
+| Optional 1080p gameplay fixes | `battle\<revision>\bundle-a7d4f496aaa838db\1920x1080\` |
+| Previous 1080p Campaign label build | `battle\<revision>\bundle-ed82421eb5462a29\1920x1080\` |
 | Previous 1080p single-player build | `battle\<revision>\bundle-ab2132b5e861f48a\1920x1080\` |
 | Previous 1080p WASD build | `battle\<revision>\bundle-63d2ce0cc473f8f1\1920x1080\` |
 | Other expanded battles | `battle\<revision>\<WxH>\` |

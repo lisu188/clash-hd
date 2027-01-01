@@ -19,7 +19,7 @@ from unicorn.x86_const import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.patcher import retail_fixes_solo as fixes
+from src.patcher import retail_shortcuts as fixes
 
 # The parent maps two 1080p backdrops through 0xA44000. Keep every
 # simulated game object, Win32 stub and the stack outside the image.
@@ -784,8 +784,15 @@ def verify(image, original):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--original", required=True, type=Path)
+    parser.add_argument("--candidate", type=Path, help="verify an existing current keyboard build")
     args = parser.parse_args()
     original = args.original.read_bytes()
-    candidate, metadata, probe = fixes.build_candidate(original, fixes.RESOLUTION)
-    print(metadata["candidate_sha256"], metadata["probe_sha256"])
+    if args.candidate:
+        fixes.pe._identity(original, fixes.BASE_SHA256, "retail executable")
+        candidate = args.candidate.read_bytes()
+        fixes.pe._identity(candidate, fixes.CANDIDATE_SHA256, "retail fixes candidate")
+        print(fixes.CANDIDATE_SHA256)
+    else:
+        candidate, metadata, probe = fixes.build_candidate(original, fixes.RESOLUTION)
+        print(metadata["candidate_sha256"], metadata["probe_sha256"])
     verify(candidate, original)
