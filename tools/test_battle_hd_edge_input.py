@@ -53,7 +53,7 @@ from src.patcher import battle_hd_complete_wasd as previous_wasd
 from src.patcher import battle_hd_complete_solo as previous_solo
 from src.patcher import battle_hd_complete_campaign as previous_campaign
 from src.patcher import battle_hd_complete_end_turn as previous_end
-from src.patcher import battle_hd_complete_notices as current_tactical
+from src.patcher import battle_hd_complete_shortcuts as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -168,7 +168,7 @@ class BattleSelection(unittest.TestCase):
                          ("completehd", "1920x1080", current_tactical.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", current_tactical.REVISION,
-                          "bundle-" + run.multires.NOTICES_METADATA_SHA256[:16], "1920x1080"))
+                          "bundle-" + run.multires.SHORTCUTS_METADATA_SHA256[:16], "1920x1080"))
         self.assertEqual(end.candidate_dir.relative_to(end.candidates_root).parts,
                          ("battle", previous_end.REVISION,
                           "bundle-" + run.multires.END_TURN_METADATA_SHA256[:16], "1920x1080"))
@@ -282,6 +282,12 @@ class BattleSelection(unittest.TestCase):
         self.assertIn("centered frame", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertIn("Lead or Auto", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertIn("Map notices", run.multires.profile_layout("completehd", complete.stage)[2])
+        notices = current_tactical.parent
+        self.assertEqual(run.multires._builder("completehd", notices.STAGE).build_candidate, notices.build_candidate)
+        self.assertIn("Map notices", run.multires.profile_layout("completehd", notices.STAGE)[2])
+        for action in ("Tab selects", "Space centers", "N cycles", "B opens", "F5 opens Save", "F9 opens Load"):
+            self.assertIn(action, run.multires.profile_layout("completehd", complete.stage)[2])
+            self.assertNotIn(action, run.multires.profile_layout("completehd", notices.STAGE)[2])
         self.assertIn("Lead or Auto", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertNotIn("Map notices", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertIn("WASD", run.multires.profile_layout("completehd", complete.stage)[2])

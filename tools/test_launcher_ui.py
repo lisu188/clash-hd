@@ -815,6 +815,7 @@ class LauncherWidgetTests(unittest.TestCase):
                 self.assertIn('3×', self.app.scale_preview.cget('text'))
                 self.assert_visible_bounds(self.app.shell)
                 for widget in (self.app.monitor_combo, self.app.custom_row, self.app.retail_toggle,
+                               self.app.autoscout_toggle,
                                self.app.scale_preview, self.app.validation_label):
                     self.assertTrue(widget.winfo_ismapped())
                 self.app._show_home(self.directory)
@@ -838,7 +839,13 @@ class LauncherWidgetTests(unittest.TestCase):
             self.root.update()
             self.assertTrue(self.app.retail_toggle.winfo_ismapped())
             self.assertFalse(self.app.retail_fixes_var.get())
+            self.assertTrue(self.app.autoscout_toggle.winfo_ismapped())
+            self.assertFalse(self.app.autoscout_var.get())
+            self.app.autoscout_toggle.invoke()
+            self.assertEqual(self.app._selected_plan().stage, gui.autoscout_stage())
+            self.assertIn('hold Shift', self.app.display_hint.cget('text'))
             self.app.retail_toggle.invoke()
+            self.assertFalse(self.app.autoscout_var.get())
             enabled = self.app._selected_plan()
             self.assertEqual(enabled.stage, gui.retail_fixes_stage())
             self.app.settings_button.invoke()
@@ -847,6 +854,8 @@ class LauncherWidgetTests(unittest.TestCase):
             self.assertIn('Fixes on', self.app.home_label.cget('text'))
             self.assertIn('WASD or arrows', self.app.component_list.cget('text'))
             self.assertIn('E to end turn', self.app.component_list.cget('text'))
+            self.assertIn('Tab next army', self.app.component_list.cget('text'))
+            self.assertIn('F9 load menu', self.app.component_list.cget('text'))
             with (patch.object(self.app, '_accept_experimental', return_value=True),
                   patch.object(self.app, '_may_continue', return_value=False) as confirm):
                 self.app.play_button.invoke()
@@ -855,13 +864,18 @@ class LauncherWidgetTests(unittest.TestCase):
             launch.assert_not_called()
             self.app.home_size.set('1280x720')
             self.assertIn('disabled', self.app.retail_toggle.state())
+            self.assertIn('disabled', self.app.autoscout_toggle.state())
             self.assertNotIn('Fixes on', self.app.home_label.cget('text'))
             self.assertEqual(self.app._selected_plan().stage, presets.hd_recipe('1280x720')[1])
             self.app.home_size.set('1920x1080')
             self.assertEqual(self.app._selected_plan().stage, enabled.stage)
+            self.app.autoscout_toggle.invoke()
+            self.assertFalse(self.app.retail_fixes_var.get())
+            self.assertEqual(self.app._selected_plan().stage, gui.autoscout_stage())
             self.app._save_settings()
             self.create_app()
             self.assertFalse(self.app.retail_fixes_var.get())
+            self.assertFalse(self.app.autoscout_var.get())
             self.assertEqual(self.app._selected_plan().stage, presets.hd_recipe('1920x1080')[1])
 
     def test_preparation_keeps_tk_dispatching_and_logs_on_the_ui_thread(self):

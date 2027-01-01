@@ -3,6 +3,9 @@
 # Exact paths leave unrelated legacy working files alone.
 /src/patcher/autoscout.c text eol=lf
 /src/patcher/autoscout_native.py text eol=lf
+/src/patcher/map_shift_bar.py text eol=lf
+/src/patcher/map_autoscout.py text eol=lf
+/src/patcher/battle_hd_complete_autoscout.py text eol=lf
 /.codex/config.toml -text whitespace=cr-at-eol
 /.gitignore -text whitespace=cr-at-eol
 /AGENTS.md -text whitespace=cr-at-eol
@@ -467,6 +470,9 @@
 /src/patcher/map_tabs.py text eol=lf
 /src/patcher/map_end_turn.py text eol=lf
 /src/patcher/map_shortcuts.py text eol=lf
+/src/patcher/complete_map_shortcuts.py text eol=lf
+/src/patcher/battle_hd_complete_shortcuts.py text eol=lf
+/src/patcher/retail_shortcuts.py text eol=lf
 /src/patcher/battle_hd_complete_end_turn.py text eol=lf
 /src/patcher/castle_tables.py text eol=lf
 /tools/test_classic_all_presets_candidate.py text eol=lf

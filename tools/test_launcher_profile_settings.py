@@ -280,6 +280,8 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
                 self.assertEqual(plan.resolution, size)
                 self.assertEqual("WASD" in app.component_list.cget("text"), size != "800x600")
                 self.assertEqual("E to end turn" in app.component_list.cget("text"), size != "800x600")
+                for hint in ("Tab next army", "Space center", "N next building", "B build", "F5 save menu", "F9 load menu"):
+                    self.assertEqual(hint in app.component_list.cget("text"), size != "800x600")
                 if size == "800x600":
                     self.assertEqual(plan.renderer, "classic")
                     self.assertEqual(plan.stage, run.core.patch_clash95_hd.DEFAULT_STAGE)
@@ -288,8 +290,6 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
                 else:
                     self.assertEqual(plan.renderer, "modalwidgets")
                     self.assertEqual(plan.stage, tabs_preset_stage())
-                    for hint in ("Tab next army", "Space center", "N next building", "B build", "F5 save menu", "F9 load menu"):
-                        self.assertIn(hint, app.component_list.cget("text"))
                     self.assertIn("Shaded map behind the castle", app.component_list.cget("text"))
                     self.assertIn("Centered Save, Load and Options", app.component_list.cget("text"))
                     self.assertIn("Battles open over the shaded map", app.display_hint.cget("text"))

@@ -30,8 +30,9 @@ import presentation
 import presets
 import settings as settings_mod
 from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
-                              BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISIONS,
-                              framed_presets, is_battle_selection, is_retail_fixes_stage,
+                              BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISIONS, MAP_SHORTCUTS_REVISIONS,
+                              AUTOSCOUT_REVISION, autoscout_stage, framed_presets,
+                              is_battle_selection, is_retail_fixes_stage,
                               retail_fixes_stage, shortcuts_preset_stage, tabs_preset_stage)
 
 
@@ -478,10 +479,15 @@ class LauncherApp:
         self.component_list.pack(anchor="w")
         if self.automatic:
             self.retail_fixes_var = tk.BooleanVar(value=False)
+            self.autoscout_var = tk.BooleanVar(value=False)
             self.retail_toggle = ttk.Checkbutton(
                 graphics, text="Gameplay and save fixes (1080p)",
-                variable=self.retail_fixes_var, command=self.refresh_display_plan)
+                variable=self.retail_fixes_var, command=lambda: self._choose_option(self.autoscout_var))
             self.retail_toggle.grid(row=6, column=0, columnspan=2, sticky="w", pady=(self._px(5), 0))
+            self.autoscout_toggle = ttk.Checkbutton(
+                graphics, text="Shift bar and Autoscout (1080p)",
+                variable=self.autoscout_var, command=lambda: self._choose_option(self.retail_fixes_var))
+            self.autoscout_toggle.grid(row=7, column=0, columnspan=2, sticky="w")
 
         view = ttk.LabelFrame(tab, text="Adventure map", padding=gap)
         view.grid(row=1, column=0, sticky="nsew", padx=(0, gap), pady=(gap, 0))
@@ -823,10 +829,11 @@ class LauncherApp:
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in framed.CUSTOM_RECIPES or plan.stage in framed_presets()
-        shortcuts = plan.stage in (framed.CUSTOM_STAGE, framed.SHORTCUTS_CUSTOM_STAGE,
-                                   tabs_preset_stage(), shortcuts_preset_stage())
-        if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
-                                                   *RETAIL_FIXES_REVISIONS):
+        shortcuts = (plan.stage in (framed.CUSTOM_STAGE, framed.SHORTCUTS_CUSTOM_STAGE,
+                                    tabs_preset_stage(), shortcuts_preset_stage())
+                     or display.recipe_revision in MAP_SHORTCUTS_REVISIONS)
+        if castle or shortcuts or display.recipe_revision in (
+                BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION, AUTOSCOUT_REVISION, *RETAIL_FIXES_REVISIONS):
             features[0] = "WASD or arrows to pan · E to end turn"
         elif display.recipe_revision in BATTLE_COMPLETE_WASD_REVISIONS:
             features[0] = "Scroll map with WASD or arrows"
@@ -868,6 +875,9 @@ class LauncherApp:
         if display.recipe_revision in RETAIL_FIXES_REVISIONS:
             menu_label = "1080p · Fixes on"
             hint = "Experimental gameplay and save fixes are enabled for this session."
+        elif display.recipe_revision == AUTOSCOUT_REVISION:
+            menu_label = "1080p · Autoscout"
+            hint = "Select an army, hold Shift and click the compass. Scouting starts next turn."
         self.home_label.configure(text=menu_label)
         self.display_hint.configure(text=hint)
         self.profile_label.configure(text=f"{title} at {plan.resolution.replace('x', ' × ')}   ·   {badge}")
@@ -886,12 +896,18 @@ class LauncherApp:
             self.viewport_label.configure(text="Map dimensions unavailable for this build.")
             self.validation_label.configure(text="Only the build selection has been checked.")
 
+    def _choose_option(self, other) -> None:
+        # These are separate experimental builds. Neither choice is saved.
+        other.set(False)
+        self.refresh_display_plan()
+
     def refresh_display_plan(self, *_args) -> None:
         if not hasattr(self, "display_label"):
             return
         self._show_scaling()
         if hasattr(self, "retail_toggle"):
             self.retail_toggle.configure(state="disabled")
+            self.autoscout_toggle.configure(state="disabled")
         if hasattr(self, "custom_row"):
             if self.resolution_var.get() == "custom":
                 self.custom_row.grid()
@@ -902,6 +918,7 @@ class LauncherApp:
             renderer = plan.renderer
             if hasattr(self, "retail_toggle") and plan.resolution == "1920x1080":
                 self.retail_toggle.configure(state="normal")
+                self.autoscout_toggle.configure(state="normal")
             display = core.display_for_plan(plan)
             info = presets.resolution_info(plan.resolution, renderer=renderer, stage=plan.stage, manifest=self.manifest)
             left, top, right, bottom = display.terrain
@@ -946,6 +963,8 @@ class LauncherApp:
             renderer, stage = presets.hd_recipe(resolution)
             if resolution == "1920x1080" and hasattr(self, "retail_fixes_var") and self.retail_fixes_var.get():
                 stage = retail_fixes_stage()
+            elif resolution == "1920x1080" and hasattr(self, "autoscout_var") and self.autoscout_var.get():
+                stage = autoscout_stage()
             self.profile_var.set(renderer)
         else:
             stage = self.explicit_stage
@@ -1092,8 +1111,9 @@ class LauncherApp:
             monitor, plan.resolution, manifest=self.manifest,
             profile=None if self.automatic else plan.renderer,
             stage=None if self.automatic else self.explicit_stage,
-            required="The ‘Gameplay and save fixes’ option"
-            if is_retail_fixes_stage(plan.stage) else "")
+            required=("The ‘Shift bar and Autoscout’ option" if plan.stage == autoscout_stage() else
+                      "The ‘Gameplay and save fixes’ option"
+                      if is_retail_fixes_stage(plan.stage) else ""))
         if offer is None:
             return plan
         message = (f"{plan.resolution} cannot fit on {monitor.name} ({monitor.size}) at integer scale.\n\n"

@@ -38,7 +38,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, framed_presets, latest_repair_stage, multires_repair_stage,
     previous_complete_battle_stage, is_retail_fixes_stage, retail_fixes_stage,
-    RETAIL_MENU_REVISION)
+    AUTOSCOUT_REVISION, RETAIL_SHORTCUTS_REVISION, autoscout_stage)
 
 
 class _ProfileSelection(argparse.Action):
@@ -71,6 +71,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="use experimental windowed fullscreen on Windows with borderless")
     stage_group = parser.add_mutually_exclusive_group()
     stage_group.add_argument("--stage", default=None)
+    stage_group.add_argument("--autoscout", action="store_true",
+                             help="enable Shift actions and Autoscout on standard maps at 1920x1080")
     stage_group.add_argument("--retail-fixes", action="store_true",
                              help="test gameplay and save repairs on standard maps in Complete HD at 1920x1080")
     stage_group.add_argument("--battle-hd", action="store_true",
@@ -93,11 +95,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--package-selftest", type=Path, metavar="REPORT_JSON",
                         help="write source preflight and every HD successor plan without opening the GUI or game")
     args = parser.parse_args(argv)
-    if args.retail_fixes:
+    if args.retail_fixes or args.autoscout:
+        flag = "--autoscout" if args.autoscout else "--retail-fixes"
         if (args.world_mode == "large200" or (args.profile_explicit and args.profile != "completehd")
                 or args.resolution not in (None, "1920x1080")):
-            parser.error("--retail-fixes requires standard maps and Complete HD at 1920x1080.")
-        args.profile, args.stage, args.resolution = "completehd", retail_fixes_stage(), "1920x1080"
+            parser.error(f"{flag} requires standard maps and Complete HD at 1920x1080.")
+        args.profile, args.resolution = "completehd", "1920x1080"
+        args.stage = autoscout_stage() if args.autoscout else retail_fixes_stage()
     # Explicit profile and stage flags still reproduce earlier builds.
     # A normal launch follows the same automatic resolution policy as Tk.
     if args.world_mode == "large200":
@@ -262,7 +266,8 @@ def package_selftest(report_path: Path) -> int:
 
     battle_checks = {(profile, size): check_battle(profile, size, battle_stage(profile, size), revision)
                      for (profile, size), (_, revision) in BATTLE_RECIPES.items()}
-    retail = check_battle("completehd", "1920x1080", retail_fixes_stage(), RETAIL_MENU_REVISION)
+    retail = check_battle("completehd", "1920x1080", retail_fixes_stage(), RETAIL_SHORTCUTS_REVISION)
+    scouting = check_battle("completehd", "1920x1080", autoscout_stage(), AUTOSCOUT_REVISION)
     previous_battles = {revision: check_battle("completehd", "1920x1080", previous_complete_battle_stage(revision), revision)
                         for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES}
     cells = []
@@ -311,7 +316,7 @@ def package_selftest(report_path: Path) -> int:
     passed = (certified == [("classic", "800x600", "stable")] and skirmish["passed"] and all(item["passed"] for item in cells) and len(cells) == len(profiles) * len(resolutions)
               and len(repair_cells) == len(cells) and all(item["passed"] for item in repair_cells)
               and len(latest_cells) == len(cells) and all(item["passed"] for item in latest_cells)
-              and retail["passed"] and all(check["passed"] for check in battle_checks.values())
+              and retail["passed"] and scouting["passed"] and all(check["passed"] for check in battle_checks.values())
               and all(check["passed"] for check in previous_battles.values())
               and all(row["passed"] for row in native_checks) and (not frozen or bundle_verified)
               and manifest.get("default_renderer") == "classic" and manifest.get("default") == "800x600"
@@ -322,6 +327,7 @@ def package_selftest(report_path: Path) -> int:
               "launcher_version": core.LAUNCHER_VERSION,
               "experimental_large200": skirmish,
               "experimental_retail_fixes": retail,
+              "experimental_autoscout": scouting,
               "standalone_executable": frozen, "bundled_sources_verified": bundle_verified,
               "default_profile": default_profile, "default_resolution": presets.HD_DEFAULT, "default_stage": default_stage,
               "automatic_recipes": automatic, "classic_default_resolution": manifest["default"],
@@ -365,6 +371,7 @@ def _play_monitor(args: argparse.Namespace, resolution: str) -> presentation.Mon
     if selected.temporary:
         _display_notice(selected.notice)
     required = ("World200" if args.world_mode == "large200" else
+                "Shift bar and Autoscout" if args.stage == autoscout_stage() else
                 "Gameplay and save fixes" if is_retail_fixes_stage(args.stage) else "")
     offer = presentation.check_fit(selected.monitor, resolution, required=required,
                                    profile=None if args.automatic else args.profile,

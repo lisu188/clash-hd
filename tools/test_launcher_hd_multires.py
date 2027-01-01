@@ -76,6 +76,22 @@ class MultiresLauncherTests(unittest.TestCase):
         return BACKENDS[profile].plan_candidate(resolution=resolution, clash_dir=self.game,
             candidates_root=self.root / "candidates", expected_base_sha=core.sha256_bytes(self.original))
 
+    def test_long_1366_output_error_suggests_a_shorter_candidates_folder_only_on_windows(self):
+        plan = self.plan("modalwidgets", "1366x768")
+        suffix = "/" + plan.candidate_exe.with_suffix(".candidate.json").name
+        for system, size, hint in (("nt", 260, True), ("nt", 259, False), ("posix", 260, False)):
+            with self.subTest(system=system, size=size), patch.object(completehd, "os", SimpleNamespace(name=system)):
+                folder = Path("C:/ClashTests/launcher") / "preset"
+                target = plan.in_directory(folder / ("x" * (size - len(str(folder)) - 1 - len(suffix))))
+                path = target.candidate_exe.with_suffix(".candidate.json")
+                self.assertEqual(len(str(path)), size)
+                error = FileNotFoundError(2, "No such file or directory", str(path))
+                with patch.object(completehd, "_expected", side_effect=error):
+                    with self.assertRaises(core.LauncherError) as caught:
+                        completehd.ensure_candidate(target)
+                self.assertIs(caught.exception.__cause__, error)
+                self.assertEqual("shorter Candidates folder" in str(caught.exception), hint)
+
     def test_every_successor_cell_has_isolated_identity_and_preserves_default(self):
         directories = set()
         for profile in BACKENDS:
@@ -546,6 +562,23 @@ class PreparedWasdTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedChoiceTests)
 
 
+class PreparedShortcutsTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_shortcuts as module
+    metadata_hash = multires.SHORTCUTS_METADATA_SHA256
+
+    def test_menu_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedNoticesTests)
+
+
+class PreparedRetailShortcutsTests(PreparedEntryFooterTests):
+    from src.patcher import retail_shortcuts as module
+    metadata_hash = multires.RETAIL_SHORTCUTS_METADATA_SHA256
+
+    def test_retail_and_standard_bundles_remain_separate(self):
+        self.assert_separate_bundle(PreparedRetailMenuTests)
+        self.assert_separate_bundle(PreparedShortcutsTests)
+
+
 class PreparedNoticesTests(PreparedEntryFooterTests):
     from src.patcher import battle_hd_complete_notices as module
     metadata_hash = multires.NOTICES_METADATA_SHA256
@@ -560,6 +593,14 @@ class PreparedEndTurnTests(PreparedEntryFooterTests):
 
     def test_campaign_bundle_remains_separate(self):
         self.assert_separate_bundle(PreparedCampaignTests)
+
+
+class PreparedAutoscoutTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_autoscout as module
+    metadata_hash = multires.AUTOSCOUT_METADATA_SHA256
+
+    def test_end_turn_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedEndTurnTests)
 
 
 class PreparedSoloTests(PreparedEntryFooterTests):

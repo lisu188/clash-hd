@@ -2,6 +2,14 @@
 
 This file intentionally contains only source-level project state.
 
+## Optional Autoscout on 2027-01-01
+
+The [Shift bar and Autoscout](AUTOSCOUT.md) standard 1080p experiment
+has its own `--autoscout` selection. Its first [hidden comparison](../../reports/autoscout-1080-20270101.json)
+uses the End Turn parent. Neither the stock six buttons nor the preset
+defaults are replaced. Keep the movement and assignment state outside
+the save. Verify both the actual x86 callbacks and the native order path.
+
 ## Direct start on 2027-01-01
 
 For 1920×1080, the main menu build `4cda6c8a` extends the End Turn
@@ -82,6 +90,17 @@ fault remains open.
 
 ## Adventure map keys on 2027-01-01
 
+The [1080p keyboard build](../../reports/map-shortcuts-1080-20270101.json)
+(`81804ba8`) extends `4cda6c8a`. The [optional gameplay build](../../reports/map-shortcuts-retail-fixes-20270101.json)
+(`8b815acb`) extends `b5854e10`. Both reuse the same four keyboard edits at
+`0x5AD600`, `0x47BFFC`, `0x40B0CF` and `0x40B0E5`. Keep the code below
+`0x5ADA00` and the input state at `0x64EB1C`. The two menu stages remain
+available explicitly. Use `--candidate <prepared-exe>` or
+`--retail-fixes <prepared-exe>` with `tools/test_map_shortcuts.py` to
+exercise all seven actions on an authenticated image. The hidden replays
+compare the sequence after Next Building with mouse input as well. A
+previous army can be selected again before the list wraps.
+
 The [1080p shortcut pilot](../../reports/map-shortcuts-pilot-20270101.json)
 compares plain Tab, Space, N, B, F5 and F9 against the End Turn build.
 `src/patcher/map_shortcuts.py` shares one state byte and the three End Turn
@@ -136,11 +155,17 @@ The original 1366×768 probe checked both the installed vertical minimap
 helper and the padding it had replaced. The new probe checks the final
 helper and rejects comparisons that disagree with the executable.
 
-World200 v15 uses `c25d216b`. The [seed 13 End Turn replay](../../reports/map-end-turn-world200-20270101.json)
+World200 v16 uses `81804ba8`. Its [seed 13 replay](../../reports/map-shortcuts-world200-20270101.json)
+checks cycling, construction, returning from a pan, private slot I/O and
+two separate E presses after reload. The direct entry route checks the
+indexed surface instruction it inherits from the menu build. Keep that
+check before registering any startup edits. The v15 receipt retains
+`c25d216b`. Its [End Turn replay](../../reports/map-end-turn-world200-20270101.json)
 checks two separate E presses and the return to Red while the key is held.
 Run `python -B tools/test_solo_turns.py --world200 <candidate-folder> -v`
 against the current receipt and image. Use `--world200 <candidate-folder>`
-with both keyboard tests for the installed skirmish branches.
+with `tools/test_map_shortcuts.py`, `tools/test_map_wasd.py` and
+`tools/test_map_end_turn.py` for the installed skirmish branches.
 The [skirmish and battle replays](../../reports/solo-turns-world200-20270101.json)
 cover return to the map and the two tactical handoffs. In `steps.lead_field`,
 wait for playable controls with a sole human on the patched build. Earlier
@@ -262,9 +287,9 @@ verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-w
 then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
 Version 5 keeps those edits and adds the [single-player turn calls](../../reports/solo-turns-retail-fixes-20270101.json).
 The exact `-box-fix4-validation` stage still selects the previous builder.
-Use `--retail-fixes <prepared-exe>` with both keyboard tests and
-`python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on v5.
-The automatic `4cda6c8a` build also has the dimmed
+Use `--retail-fixes <prepared-exe>` with all three keyboard tests and
+`python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on the current build.
+The automatic `81804ba8` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a

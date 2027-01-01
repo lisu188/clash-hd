@@ -1,8 +1,40 @@
 # Autoscout
 
-The experimental movement code targets human turns on standard Complete HD maps.
-The first checkpoint contains the movement policy and its CPU tests. It has no
-launcher selection or effect on the default game.
+## Using the experimental build
+
+In the launcher's settings choose **1920 × 1080** and check **Shift bar and
+Autoscout (1080p)**. This optional Complete HD build is for standard maps.
+It is separate from the gameplay and save fixes, Framed and World200 builds.
+The launcher forgets this choice on exit. The ordinary resolution presets
+and the stable build are unchanged.
+
+On the ordinary human map, holding either Shift key temporarily replaces the
+six action buttons with a second page. Its upper-left button shows an
+original brass compass on a rolled chart. The green check marks an assigned
+army. A lock means no whole army is selected, and an hourglass means the
+player has a pending order. The other five recesses have no commands.
+Release Shift to recover all six actions, including Build. A small compass
+marks the selected scout on the normal bar.
+
+1. Select the whole army, including any builders and escorts.
+2. Hold either Shift key and click the compass once. Repeat for as many
+   of your armies as you want. The army keeps its points until your next turn.
+3. After the usual turn notices, each scout moves in army-slot order.
+   The turn stays open for your commands.
+4. Click the compass again to turn scouting off. A manual order takes
+   priority. Finish or cancel an existing route before enabling Autoscout.
+
+An enemy sighting switches that scout off until you explicitly assign it
+again. It keeps any unspent movement. Other scouts may finish. Assignments
+are in memory only. Saving does not cancel them. Loading a game or starting
+another map clears them. No save conversion is needed.
+
+For a command-line preview without launching the game, use
+`python -B src/launcher/run.py --autoscout --describe-plan`. To play, use
+`python -B src/launcher/run.py --autoscout --launch --yes-launch` with your
+own copy of Clash.
+
+## Movement and visibility
 
 An assignment belongs to one whole army and its player. At the start of a
 human turn, the scout searches the player's explored tiles for the cheapest
@@ -31,6 +63,8 @@ $compiler = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\VC
 python -B tools/compile_autoscout.py --compiler $compiler --check
 python -B tools/test_compile_autoscout.py -v
 python -B tools/test_map_autoscout.py -v
+python -B tools/test_map_shift_bar.py -v
+python -B tools/test_autoscout_candidate.py -v
 ```
 
 For intentional updates use `--write` and review the generated changes.
@@ -40,3 +74,9 @@ objects. The Unicorn tests execute the generated instructions at two image
 bases against synthetic callbacks. They test turn ownership, affordability,
 single-step orders, visibility changes, independent armies and session reset.
 They do not establish native movement, visual or physical input behavior.
+
+The Shift tests exercise the game's two map call sites with synthetic
+buffers and callbacks. They check page switching, click ownership, the five
+empty cells, focus and modal guards, map redraws and all four tile bounds.
+The compass is a new indexed sprite in `src/patcher/map_shift_bar.py`.
+No originals or captured pixels are bundled.
