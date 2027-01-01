@@ -1,6 +1,8 @@
 # Frozen source and evidence hashes depend on exact bytes.
 # Preserve recorded line endings for these checkpoint paths on every platform.
 # Exact paths leave unrelated legacy working files alone.
+/src/patcher/autoscout.c text eol=lf
+/src/patcher/autoscout_native.py text eol=lf
 /.codex/config.toml -text whitespace=cr-at-eol
 /.gitignore -text whitespace=cr-at-eol
 /AGENTS.md -text whitespace=cr-at-eol
