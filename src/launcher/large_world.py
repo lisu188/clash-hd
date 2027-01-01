@@ -80,9 +80,10 @@ def _reason(exc: Exception) -> str:
 
 def _load(path: Path) -> persistence.SaveSnapshot:
     try:
-        return persistence.load_save(path)
+        item = persistence.load_save(path)
     except (ValueError, OSError) as exc:
         raise ValueError(f"{Path(path).name} cannot be resumed. {_reason(exc)}") from exc
+    return live_slots.skirmish_input(item)
 
 
 def saved_game(path: Path) -> SavedGame:
