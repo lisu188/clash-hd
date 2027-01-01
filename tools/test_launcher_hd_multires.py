@@ -76,6 +76,22 @@ class MultiresLauncherTests(unittest.TestCase):
         return BACKENDS[profile].plan_candidate(resolution=resolution, clash_dir=self.game,
             candidates_root=self.root / "candidates", expected_base_sha=core.sha256_bytes(self.original))
 
+    def test_long_1366_output_error_suggests_a_shorter_candidates_folder_only_on_windows(self):
+        plan = self.plan("modalwidgets", "1366x768")
+        suffix = "/" + plan.candidate_exe.with_suffix(".candidate.json").name
+        for platform, size, hint in (("win32", 260, True), ("win32", 259, False), ("linux", 260, False)):
+            with self.subTest(platform=platform, size=size), patch.object(sys, "platform", platform):
+                folder = Path("C:/ClashTests/launcher") / "preset"
+                target = plan.in_directory(folder / ("x" * (size - len(str(folder)) - 1 - len(suffix))))
+                path = target.candidate_exe.with_suffix(".candidate.json")
+                self.assertEqual(len(str(path)), size)
+                error = FileNotFoundError(2, "No such file or directory", str(path))
+                with patch.object(completehd, "_expected", side_effect=error):
+                    with self.assertRaises(core.LauncherError) as caught:
+                        completehd.ensure_candidate(target)
+                self.assertIs(caught.exception.__cause__, error)
+                self.assertEqual("shorter Candidates folder" in str(caught.exception), hint)
+
     def test_every_successor_cell_has_isolated_identity_and_preserves_default(self):
         directories = set()
         for profile in BACKENDS:

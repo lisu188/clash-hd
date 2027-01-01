@@ -66,6 +66,11 @@ closing the prompt all return to the launcher before preparation. The
 200 × 200 skirmish and the **Gameplay and save fixes** option each need
 1920×1080. Select a larger display or choose Windowed to keep those features.
 
+Some presets use longer folder names than others. If Windows reports a
+long output path after **Use once**, open **Launcher settings** and set
+**Candidates** to a shorter path such as `C:\ClashTests\launcher`. Choose
+**Apply folders** and retry. Leave the game folder unchanged.
+
 Closing the launcher window during play hides it. The launcher continues
 to manage the game window and exits after the game ends and any skirmish
 saves have been collected. If a display disappears during play, it tries

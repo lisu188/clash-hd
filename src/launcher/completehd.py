@@ -302,6 +302,17 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
             progress(f"{'Prepared' if missing else 'Reused'} {plan.renderer} candidate: {plan.candidate_exe}")
         return {"reused": not missing, **record}
     except (OSError, ValueError, ImportError) as exc:
+        # A one-game preset can have a longer directory name than the saved preset.
+        # Only suggest a shorter path after Windows has actually failed to use it.
+        if (sys.platform == "win32" and isinstance(exc, OSError) and isinstance(exc.filename, (str, Path))
+                and (isinstance(exc, FileNotFoundError) or getattr(exc, "winerror", None) == 206)
+                and Path(exc.filename) in (plan.candidate_dir, *_paths(plan))
+                and len(str(exc.filename).encode("utf-16-le", "surrogatepass")) >= 260 * 2):
+            raise core.FolderError(
+                f"The output path for {plan.resolution} may be too long for Windows. "
+                f"Choose a shorter Candidates folder in Launcher settings, such as {core.DEFAULT_CANDIDATES_ROOT}, "
+                f"then select Apply folders and retry.\n\n{exc}"
+            ) from exc
         raise core.LauncherError(f"Complete-HD preparation failed: {exc}") from exc
 
 
