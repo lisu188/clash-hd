@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from contextlib import ExitStack
+from dataclasses import replace
 from pathlib import Path
 import os
 import struct
@@ -734,6 +735,30 @@ class LauncherWidgetTests(unittest.TestCase):
             self.app.monitor_combo.event_generate('<<ComboboxSelected>>')
             self.app._save_settings()
             self.assertEqual(settings.load_settings()['monitor'], 'auto')
+
+    def test_matching_monitors_show_positions_and_keep_the_selected_device_after_reordering(self):
+        primary = replace(LAPTOP, name='Generic PnP Monitor', width=1920, height=1080)
+        other = replace(primary, identity=STUDIO.identity, primary=False, left=-1920)
+        displays = [other, primary]
+        app = self.app
+        with patch.object(core, 'monitors', return_value=displays), \
+                patch.object(core, 'select_monitor', side_effect=lambda key, _: presentation.choose_monitor(displays, key)):
+            app.show_settings()
+            app.display_mode_combo.current(1)
+            self.root.update()
+            self.assertIn('Primary', app.monitor_combo.cget('values')[2])
+            app.monitor_combo.current(1)
+            app.monitor_combo.event_generate('<<ComboboxSelected>>')
+            self.assertIn('Left', app.monitor_combo.get())
+            for x, y, label in ((1920, 0, 'Right'), (-200, -1080, 'Above'), (0, 1080, 'Below')):
+                displays[:] = [primary, replace(other, left=x, top=y)]
+                app._refresh_monitors()
+                self.assertIn(label, app.monitor_combo.get())
+                self.assertEqual(app._play_monitor().identity, other.identity)
+            displays[:] = [replace(m, name='Studio') for m in displays]
+            app._refresh_monitors()
+            self.assertIn('Below', app.monitor_combo.get())
+            self.assertIn('Studio', app.monitor_combo.get())
 
     def test_play_once_uses_a_separate_actual_plan_and_saves_the_original_settings(self):
         app = self.app

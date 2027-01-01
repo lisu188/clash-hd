@@ -9,6 +9,7 @@
     "linux_xvfb_tk_passed": 65,
     "tk_skipped": 0,
     "monitor_roundtrip": "Automatic chose the primary. A selected secondary survived restart and switching to Windowed.",
+    "monitor_label_followup": "Windows reported two Generic PnP monitors. The launcher showed Primary and Left. An additional Tk test kept the selected device across layout and enumeration changes. All 66 Tk tests passed on Windows and Linux.",
     "preparation_check": "Ran the extracted launcher with --prepare in both display modes at each size. Each pair kept the same folder, executable hash, stage, build ID, deployment ID, wrapper and configuration. No game started during preparation.",
     "prepared": [
       {
@@ -42,6 +43,7 @@
     "ddraw_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
     "dxcfg_ini_sha256": "f3d03e3f2c38082e4046859e60b0968b2349ed9c1f1ce02d5f51a0ea3fa17073",
     "configuration_trace": "Hidden x86 CDB observed all eight profile reads from dxcfg.ini beside each executable. Standard Play used a separate installation working directory. World200 ran in its private session folder. Both traces stopped after the last read.",
+    "startup_trace": "Separate hidden x86 CDB runs continued to the error dialog in ordinary windowed mode. Standard Play and World200 each read the same eight values eight times, then reported DDERR_UNSUPPORTEDMODE. These runs used the no-audio-device diagnostic and stopped before the dialog opened.",
     "returned_settings": {
       "display": "application",
       "presentation": "windowed",

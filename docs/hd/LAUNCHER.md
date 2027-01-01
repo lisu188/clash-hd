@@ -52,9 +52,12 @@ The launcher remembers your choice. Select **Windowed** there to go back
 on the next launch. There is no in-game mode switch.
 
 **Automatic** uses the display containing most of the launcher when you
-press Play. To use another screen, choose it under **Monitor**. If it is
-disconnected, the launcher explains that it will use Automatic temporarily.
-Reconnect the display before the next game to use it again.
+press Play. To use another screen, choose it under **Monitor**. For generic
+or matching monitor names, **Primary**, **Left**, **Right**, **Above** and
+**Below** describe the current Windows layout relative to the primary
+display. The launcher remembers the device even if its position changes.
+If it is disconnected, the launcher explains that it will use Automatic
+temporarily. Reconnect the display before the next game to use it again.
 
 If the picture is too large, **Use once** prepares a compatible resolution
 for this game. The prompt names the new HD preset and any experimental
