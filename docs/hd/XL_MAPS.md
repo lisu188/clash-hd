@@ -47,3 +47,20 @@ The suite also checked 347 displaced transfers, replay back to the parent,
 inputs. These are isolated CPU checks. Neither the choice of a map in
 the menu nor the lifetime of a complete match was exercised here.
 The protected stable stage is unchanged.
+
+## Private save pairs
+
+The [session marker](../../src/world200/xl_slots.py) binds one save to
+one facts file. The two sets of ten numbered rows use different names
+in a private `slots` directory. For example, Standard row 3 has
+`s30.dat` and `s30.fac` in bank 0. Its next save goes to bank 1.
+The same XL row uses `x30.bin` and `x30.fac` in bank 0. A new session
+stages existing saves at generation 0. The generation's low bit selects
+the bank. Slot 10 is reserved.
+
+Each 52-byte `.ok` file contains the 16-byte label, `XLS1`, map type,
+slot, generation, binary length and CRC32, facts length and CRC32, then
+the CRC32 of the preceding 48 bytes. The integers are little-endian
+32-bit values. The CRCs detect accidental mismatches. The launcher
+still checks the game records. Neither public save format receives this
+marker. Run `python -B tools/test_xl_slots.py` for the framing tests.
