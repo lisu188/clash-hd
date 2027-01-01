@@ -268,6 +268,7 @@ SOURCE_FILES = (
     "src/world200/publication.py",
     "src/world200/xl_files.py",
     "src/world200/xl_flow.py",
+    "src/world200/xl_generator.py",
     "src/world200/xl_layout.py",
     "src/world200/xl_slots.py",
     "tools/build_framed_army_candidate.py",
