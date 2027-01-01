@@ -6,6 +6,8 @@ are retained compatibility data. The dedicated loader reconstructs native fact
 handles. Live v3 snapshots retain the engine's exact packed route descriptors
 while v2 reference saves retain their original format. FAC framing and known
 references are checked, not arbitrary CLIPS semantics or gameplay validity.
+Version 4 records the original XL participants independently of activity and
+FAC history. The preceding two-player revisions keep their original rules.
 Native FACs retain events and deferred retraction facts, so their site/event
 facts are not required to equal the current terrain or construction state.
 """
@@ -24,11 +26,17 @@ import tempfile
 from types import MappingProxyType
 
 from .model import NATIVE_STATE_BYTES, WorldBuffers, WorldLayout
-from .generator import GENERATOR_REVISION, REVISIONS
+from .generator import GENERATOR_REVISION, REVISIONS, XL_GENERATOR_REVISION
 
 MAGIC = b"CLHD200\0"
 VERSION = 2
 LIVE_VERSION = 3
+XL_VERSION = 4
+# Transport only, in the final two reserved route DWORDs of the private slot.
+# Public route padding stays zero; v4 carries membership in its JSON header.
+XL_PRIVATE_TAG = b"W2X1"
+XL_PRIVATE_PARTICIPANTS_OFFSET = 8184
+XL_PRIVATE_TAG_OFFSET = 8188
 MAX_FILE_BYTES = 8 * 1024 * 1024
 MAX_HEADER_BYTES = 128 * 1024
 MAX_FAC_BYTES = 4 * 1024 * 1024
@@ -56,7 +64,14 @@ def _json(value: object) -> bytes:
                       allow_nan=False).encode("ascii")
 
 
-def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dict, dict]:
+def _participant_slots(mask: int) -> tuple[int, ...]:
+    _require(type(mask) is int and 0 <= mask < 32 and mask.bit_count() >= 2,
+             "XL participants must name two to five original seats")
+    return tuple(slot for slot in range(5) if mask & 1 << slot)
+
+
+def _native_records(native: bytes, world: WorldBuffers, *,
+                    participant_mask: int | None = None) -> tuple[dict, dict, dict, dict]:
     """Check recovered references without claiming complete native validation."""
     _require(type(native) is bytes and len(native) == NATIVE_STATE_BYTES, "native state size differs")
     layout = world.layout
@@ -66,23 +81,36 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
     _require(i32(140017) == -1, "only free-game native state is supported")
     _require(0 <= i32(140008) < layout.width and 0 <= i32(140012) < layout.height,
              "native camera is outside expanded world")
+    original = (0, 1) if participant_mask is None else _participant_slots(participant_mask)
     players, participants = {}, {}
     for slot in range(5):
         p = PLAYER_BASE + PLAYER_STRIDE * slot
         active = i32(p)
         _require(active in (0, 1), "invalid active-player flag")
-        if slot in (0, 1):
+        if participant_mask is not None:
+            _require(b"\0" in native[p + 4:p + 15], "unterminated native player name")
+        if slot in original:
             mode, intelligence, religion = i32(p + 27), i32(p + 31), i32(p + 39)
             _require(mode in (0, 1) and intelligence in range(3) and religion in (0, 1), "invalid player fields")
             # Defeat changes activity, not the fixed human/AI participant roles.
-            _require(mode == 1 - slot, "world200 requires player zero human and player one AI")
+            if participant_mask is None:
+                _require(mode == 1 - slot, "world200 requires player zero human and player one AI")
+            else:
+                _require(i32(p + 23) in (0, 1), "invalid player minimap flag")
+                _require(0 <= i32(p + 15) < layout.width and 0 <= i32(p + 19) < layout.height,
+                         "saved participant camera is outside expanded world")
             participants[slot] = (mode, intelligence, religion)
         if active:
-            _require(slot in participants, "world200 supports player slots 0 and 1")
+            _require(slot in participants, "world200 supports player slots 0 and 1" if participant_mask is None
+                     else "active player is outside original participants")
             _require(0 <= i32(p + 15) < layout.width and 0 <= i32(p + 19) < layout.height,
                      "saved player camera is outside expanded world")
             players[slot] = participants[slot]
-    _require(players and set(players) <= {0, 1}, "world200 supports player slots 0 and 1")
+    if participant_mask is None:
+        _require(players and set(players) <= {0, 1}, "world200 supports player slots 0 and 1")
+    else:
+        _require(bool(players), "XL save has no active player")
+        _require(any(fields[0] for fields in participants.values()), "XL original roster requires a human")
     _require(i32(147139) in players and i32(147143) in players, "turn/view owner is inactive")
     expected = [0xFFFF] * layout.cell_count
 
@@ -144,7 +172,10 @@ def _native_records(native: bytes, world: WorldBuffers) -> tuple[dict, dict, dic
         _require(owner in participants, "building owner is outside supported participants")
         # 0043EB50 counts all twelve independent garrison positions. Recruitment
         # and a siege can leave empty positions before surviving defenders.
-        units(p + 18, 12, owner, packed=False)
+        occupied = units(p + 18, 12, owner, packed=False)
+        if participant_mask is not None:
+            _require(owner in players or (kind == 0 and not occupied),
+                     "inactive participant retains a castle or garrison")
         footprint(native[p], native[p + 1], 2 if kind in (1, 2) else 1, slot | 0x8000)
         buildings[slot] = owner
     actual = struct.unpack("<" + str(layout.cell_count) + "H", world.occupancy)
@@ -196,7 +227,8 @@ def _fac_forms(data: bytes) -> list[list[str]]:
     return forms
 
 
-def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants: dict) -> None:
+def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants: dict, *,
+                  original_roster: bool = False) -> None:
     forms = _fac_forms(data)
     _require(forms.count(["initial-fact"]) == 1 and forms.count(["misja", "-1"]) == 1,
              "FAC requires one initial and free-game mission fact")
@@ -213,7 +245,10 @@ def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants:
         name = form[0]
         if name == "gameinfo":
             _require(len(form) == 9, "malformed FAC player reference")
-            slot = number(form[2], 2)
+            slot = number(form[2], 5 if original_roster else 2)
+            _require(slot in expected_players, "FAC player is outside original participants")
+            if original_roster:
+                _require(slot not in seen_players, "duplicate FAC participant")
             _require(form == expected_players[slot], "FAC players differ from native state")
             seen_players.add(slot)
         elif name in ("zamek_place", "swiatynia", "skarb", "pulapka"):
@@ -227,11 +262,18 @@ def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants:
             number(form[2], 100)
         elif name == "schemat":
             _require(len(form) == 4, "malformed FAC scheme reference")
-            number(form[1], 2); number(form[2], 100)
+            owner = number(form[1], 5 if original_roster else 2)
+            _require(owner in participants, "FAC scheme owner is outside original participants")
+            number(form[2], 100)
             _require(form[3] in ("1", "2", "3"), "FAC scheme is outside native range")
+        elif original_roster and name == "zginal-zamek":
+            _require(len(form) == 3, "malformed FAC destroyed-building reference")
+            _require(number(form[1], 5) in participants, "FAC event owner is outside original participants")
+            number(form[2], 100)
         elif name in ("initial-fact", "misja"):
             _require(form == (["initial-fact"] if name == "initial-fact" else ["misja", "-1"]), "unsupported FAC mission")
-    _require(set(players) <= seen_players, "FAC omits an active player")
+    _require(set(participants if original_roster else players) <= seen_players,
+             "FAC omits an original participant" if original_roster else "FAC omits an active player")
     # Rules_Log asserts events; native saves can contain both construction and
     # completion events for one completed castle. Site removal likewise asserts
     # a separate (kasuj ...) fact. Defeat does not retract initial gameinfo.
@@ -241,7 +283,7 @@ def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants:
     # scenarios have a separate exact FAC/content check in generator.validate_fac.
 
 
-def native_route_summary(book: bytes, native: bytes) -> tuple[dict, ...]:
+def native_route_summary(book: bytes, native: bytes, *, participants: int | None = None) -> tuple[dict, ...]:
     """Validate the game-side continuation descriptors and project their goals.
 
     The route book preserves the exact native order kind, approach, bridge
@@ -253,6 +295,7 @@ def native_route_summary(book: bytes, native: bytes) -> tuple[dict, ...]:
 
     _require(type(book) is bytes and len(book) == ROUTE_BYTES, "invalid native route book size")
     _require(type(native) is bytes and len(native) == NATIVE_STATE_BYTES, "native state size differs")
+    owners = (0, 1) if participants is None else _participant_slots(participants)
     end = ARMIES * ROUTE_ENTRY.size
     counter, = struct.unpack_from("<I", book, end)
     _require(not any(book[end + 4:]), "nonzero native route book padding")
@@ -272,9 +315,12 @@ def native_route_summary(book: bytes, native: bytes) -> tuple[dict, ...]:
                  "invalid native route generation")
         generations.add(generation)
         army = ARMY_BASE + slot * ARMY_STRIDE
-        _require(owner <= 1 and owner == native[army + 4] and
+        _require(owner in owners and owner == native[army + 4] and
                  0 <= struct.unpack_from("<h", native, army + 6)[0] <= 40,
                  "native route references an inactive or differently owned army")
+        if participants is not None:
+            _require(struct.unpack_from("<i", native, PLAYER_BASE + owner * PLAYER_STRIDE)[0] == 1,
+                     "native route owner is inactive")
         count, = struct.unpack_from("<i", native, army + 316)
         _require(0 <= count <= 100 and (hx, hy) == struct.unpack_from("<BB", native, army + 320),
                  "native route handoff differs from its queue")
@@ -297,6 +343,7 @@ class SaveSnapshot:
     generator_revision: str = GENERATOR_REVISION
     routes: tuple[Mapping[str, int | str], ...] = ()
     native_routes: bytes | None = None
+    participants: int | None = None
 
     def __post_init__(self) -> None:
         _require(self.native_routes is None or type(self.native_routes) is bytes,
@@ -321,10 +368,17 @@ def validate_snapshot(snapshot: SaveSnapshot) -> None:
     _require((world.layout.width, world.layout.height) == (200, 200), "HD save requires a 200x200 world")
     WorldBuffers(world.layout, world.terrain, world.occupancy, world.traps, world.visibility)
     _uint(snapshot.seed, 0xFFFFFFFF, "seed")
-    _require(type(snapshot.generator_revision) is str and snapshot.generator_revision in REVISIONS,
+    _require(type(snapshot.generator_revision) is str and snapshot.generator_revision in (*REVISIONS, XL_GENERATOR_REVISION),
              "unsupported generator revision. A newer Clash HD made this save")
-    players, participants, armies, _ = _native_records(snapshot.native_state, world)
-    _validate_fac(snapshot.fac, world.layout, players, participants)
+    original_roster = snapshot.generator_revision == XL_GENERATOR_REVISION
+    if original_roster:
+        _participant_slots(snapshot.participants)
+        _require(snapshot.native_routes is not None, "XL saves require the live native route book")
+    else:
+        _require(snapshot.participants is None, "legacy saves cannot carry XL participants")
+    players, participants, armies, _ = _native_records(snapshot.native_state, world,
+                                                      participant_mask=snapshot.participants)
+    _validate_fac(snapshot.fac, world.layout, players, participants, original_roster=original_roster)
     _require(type(snapshot.routes) is tuple and len(snapshot.routes) <= 500, "invalid route collection")
     seen = set()
     for route in snapshot.routes:
@@ -336,7 +390,8 @@ def validate_snapshot(snapshot: SaveSnapshot) -> None:
         _require(route["army_id"] not in seen, "duplicate army route")
         seen.add(route["army_id"])
     if snapshot.native_routes is not None:
-        projected = native_route_summary(snapshot.native_routes, snapshot.native_state)
+        projected = native_route_summary(snapshot.native_routes, snapshot.native_state,
+                                         participants=snapshot.participants)
         _require(projected == snapshot.routes, "route metadata differs from the native route book")
 
 
@@ -349,13 +404,18 @@ def encode_save(snapshot: SaveSnapshot) -> bytes:
     if snapshot.native_routes is not None:
         names, version = LIVE_SECTION_NAMES, LIVE_VERSION
         sections += (snapshot.native_routes,)
+    if snapshot.participants is not None:
+        version = XL_VERSION
     table, offset = [], 0
     for name, section in zip(names, sections):
         table.append({"name": name, "offset": offset, "size": len(section)})
         offset += len(section)
-    header = _json({"width": 200, "height": 200, "seed": snapshot.seed,
-                    "generator_revision": snapshot.generator_revision,
-                    "routes": [dict(route) for route in snapshot.routes], "sections": table})
+    fields = {"width": 200, "height": 200, "seed": snapshot.seed,
+              "generator_revision": snapshot.generator_revision,
+              "routes": [dict(route) for route in snapshot.routes], "sections": table}
+    if version == XL_VERSION:
+        fields["participants"] = snapshot.participants
+    header = _json(fields)
     _require(len(header) <= MAX_HEADER_BYTES, "save header exceeds bound")
     payload = PREFIX.pack(MAGIC, version, len(header)) + header + b"".join(sections)
     _require(len(payload) + 32 <= MAX_FILE_BYTES, "save exceeds bound")
@@ -365,8 +425,8 @@ def encode_save(snapshot: SaveSnapshot) -> bytes:
 def decode_save(data: bytes) -> SaveSnapshot:
     _require(type(data) is bytes and PREFIX.size + 32 < len(data) <= MAX_FILE_BYTES, "invalid save size")
     magic, version, header_size = PREFIX.unpack_from(data)
-    _require(magic == MAGIC and version in (VERSION, LIVE_VERSION), "unsupported HD save magic or version")
-    names = LIVE_SECTION_NAMES if version == LIVE_VERSION else SECTION_NAMES
+    _require(magic == MAGIC and version in (VERSION, LIVE_VERSION, XL_VERSION), "unsupported HD save magic or version")
+    names = SECTION_NAMES if version == VERSION else LIVE_SECTION_NAMES
     _require(0 < header_size <= MAX_HEADER_BYTES and PREFIX.size + header_size < len(data) - 32, "invalid save header length")
     _require(hashlib.sha256(data[:-32]).digest() == data[-32:], "save digest differs")
     raw_header = data[PREFIX.size:PREFIX.size + header_size]
@@ -375,7 +435,12 @@ def decode_save(data: bytes) -> SaveSnapshot:
         _require(_json(header) == raw_header, "save header is not canonical")
     except (UnicodeError, json.JSONDecodeError, RecursionError, OverflowError) as error:
         raise ValueError("malformed save header") from error
-    _require(type(header) is dict and set(header) == {"width", "height", "seed", "generator_revision", "routes", "sections"}, "save header keys differ")
+    keys = {"width", "height", "seed", "generator_revision", "routes", "sections"}
+    if version == XL_VERSION:
+        keys.add("participants")
+    _require(type(header) is dict and set(header) == keys, "save header keys differ")
+    _require((version == XL_VERSION) == (header["generator_revision"] == XL_GENERATOR_REVISION),
+             "save version and generator revision differ")
     _require(type(header["width"]) is type(header["height"]) is int and (header["width"], header["height"]) == (200, 200), "unsupported save dimensions")
     _require(type(header["sections"]) is list and len(header["sections"]) == len(names), "save section count differs")
     start, offset, sections = PREFIX.size + header_size, 0, {}
@@ -392,7 +457,7 @@ def decode_save(data: bytes) -> SaveSnapshot:
     world = WorldBuffers(WorldLayout(200, 200), *(sections[name] for name in ("terrain", "occupancy", "traps", "visibility")))
     snapshot = SaveSnapshot(sections["label"], sections["native_state"], world, sections["fac"],
                             header["seed"], header["generator_revision"], tuple(header["routes"]),
-                            sections.get("native_routes"))
+                            sections.get("native_routes"), header.get("participants"))
     validate_snapshot(snapshot)
     return snapshot
 
