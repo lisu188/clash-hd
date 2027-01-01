@@ -5,10 +5,12 @@ This file intentionally contains only source-level project state.
 ## Optional Autoscout on 2027-01-01
 
 The [Shift bar and Autoscout](AUTOSCOUT.md) standard 1080p experiment
-has its own `--autoscout` selection. Its first [hidden comparison](../../reports/autoscout-1080-20270101.json)
-uses the End Turn parent. Neither the stock six buttons nor the preset
-defaults are replaced. Keep the movement and assignment state outside
-the save. Verify both the actual x86 callbacks and the native order path.
+has its own `--autoscout` selection. Build `a6d37b46` extends the
+`81804ba8` map shortcuts build. The [hidden comparison](../../reports/autoscout-shortcuts-1080-20270101.json)
+covers a complete turn, contact, five scouts, manual orders, Build,
+Save and Load. The [first comparison](../../reports/autoscout-1080-20270101.json)
+applies only to the earlier End Turn parent. Keep assignments and stop
+reasons outside saves. This option leaves the default presets unchanged.
 
 ## Direct start on 2027-01-01
 
