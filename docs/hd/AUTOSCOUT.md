@@ -1,8 +1,16 @@
 # Autoscout
 
 The experimental movement code targets human turns on standard Complete HD maps.
-The first checkpoint contains the movement policy and its CPU tests. It has no
-launcher selection or effect on the default game.
+The movement policy and Shift action bar are separate components. Neither
+component changes the default game.
+
+On the ordinary human map, holding either Shift key temporarily replaces the
+six action buttons with a second page. Its upper-left button shows an
+original brass compass on a rolled chart. The green check marks an assigned
+army. A lock means no whole army is selected, and an hourglass means the
+player has a pending order. The other five recesses have no commands.
+Release Shift to recover all six actions, including Build. A small compass
+marks the selected scout on the normal bar.
 
 An assignment belongs to one whole army and its player. At the start of a
 human turn, the scout searches the player's explored tiles for the cheapest
@@ -31,6 +39,7 @@ $compiler = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\VC
 python -B tools/compile_autoscout.py --compiler $compiler --check
 python -B tools/test_compile_autoscout.py -v
 python -B tools/test_map_autoscout.py -v
+python -B tools/test_map_shift_bar.py -v
 ```
 
 For intentional updates use `--write` and review the generated changes.
@@ -40,3 +49,9 @@ objects. The Unicorn tests execute the generated instructions at two image
 bases against synthetic callbacks. They test turn ownership, affordability,
 single-step orders, visibility changes, independent armies and session reset.
 They do not establish native movement, visual or physical input behavior.
+
+The Shift tests exercise the game's two map call sites with synthetic
+buffers and callbacks. They check page switching, click ownership, the five
+empty cells, focus and modal guards, map redraws and all four tile bounds.
+The compass is a new indexed sprite in `src/patcher/map_shift_bar.py`.
+No originals or captured pixels are bundled.
