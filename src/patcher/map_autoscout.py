@@ -2,7 +2,7 @@
 
 import struct
 
-from . import autoscout_native as native, battle_hd_complete_end_turn as parent
+from . import autoscout_native as native, battle_hd_complete_shortcuts as parent
 from . import complete_center_backdrop as bg, map_shift_bar as bar, pe_extension as pe
 
 GROUP = "adventure-map-autoscout"
@@ -11,7 +11,7 @@ TURN_SITE = 0x40B0BB
 STORE_EXIT = bytes.fromhex("8915 f8025200")
 # autoscout.c uses no absolute fields. Its private scratch follows the artwork.
 CODE_WINDOW, ART_WINDOW, STATE_BYTES = 0x40000, 0x4000, 0x24000
-STATUS, TOGGLE, TURN, RESET, INVALIDATE, POINTER, EXECUTE, BEFORE, AFTER, TRAP = range(10)
+STATUS, TOGGLE, TURN, RESET, INVALIDATE, POINTER, EXECUTE, BEFORE, AFTER, TRAP, HINT = range(11)
 
 
 class Overlay:
@@ -171,7 +171,8 @@ def install(plan):
 
     status = plan.code("status", action(STATUS))
     toggle = plan.code("toggle", action(TOGGLE))
-    bar.install(plan, status, toggle)
+    hint = plan.code("hint", action(HINT))
+    bar.install(plan, status, toggle, hint)
 
     def start(base):
         a = bg._Code(base)
@@ -205,6 +206,7 @@ def install(plan):
                 a.branch("0f84", "restore")
             if event == RESET:
                 a.store(plan.symbols["shift_bar_state"], 3)
+                a.store(plan.symbols["shift_bar_state"] + bar.HINT, 0)
             _dispatch(a, state, entry, event, reg)
             if second is not None:
                 _dispatch(a, state, entry, event, second)

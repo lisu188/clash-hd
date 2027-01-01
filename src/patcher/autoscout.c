@@ -20,7 +20,7 @@ typedef char require_x86[sizeof(void *) == 4 ? 1 : -1];
 #define OCC(k) U16_AT(s->game + 0x87d56 + (k) * 2)
 #define IN(x, y) ((unsigned)(x) < s->width && (unsigned)(y) < s->height)
 #define QUEUE(a) U32_AT((a) + 316)
-#define OFF(s, i) ((s)->owner[i] = 0)
+#define OFF(s, i) ((s)->owner[i] = (s)->reason[i] = 0)
 
 typedef struct {
     U8 *image, *game;
@@ -34,8 +34,10 @@ typedef struct {
     U32 distance[CELLS];
     U16 heap[CELLS + 1], index[CELLS];
     int count;
+    U8 reason[SLOTS]; /* caption only, cleared with the army's assignment */
 } State;
 typedef char check_reserve[sizeof(State) <= 0x24000 ? 1 : -1];
+enum { ENEMY_SEEN = 4, TRAP_TRIGGERED = 5 };
 
 /* Watcom's register ABI differs from cdecl. Native calls may change EBX,
  * ESI, EDI and EBP. The route planner alone consumes a fifth argument. */
@@ -145,6 +147,7 @@ static int selection(State *s, int toggle)
         return 1;
     }
     if (!toggle) return 1;
+    s->reason[id] = 0;
     s->owner[id] = (U8)(s->player + 1);
     return 2;
 }
@@ -293,10 +296,11 @@ static U16 next_step(State *s, U8 *a, U32 budget)
     return best;
 }
 
-static void stop(State *s)
+static void stop(State *s, U8 reason)
 {
     if (s->actor < SLOTS && s->owner[s->actor]) {
         OFF(s, s->actor);
+        s->reason[s->actor] = reason;
         ++s->stops;
     }
 }
@@ -334,7 +338,10 @@ static int order(State *s, U8 *a, int to, U32 budget)
         CALL(0x410010, a) != budget - charge)
         return -1;
     ++s->moves;
-    if (sight(s, 0)) return -1;
+    if (sight(s, 0)) {
+        stop(s, ENEMY_SEEN);
+        return -1;
+    }
     return 1;
 }
 
@@ -345,7 +352,7 @@ static void explore(State *s)
     int result;
     U16 to;
     if (!current(s, id) || QUEUE(a)) {
-        stop(s);
+        stop(s, 0);
         return;
     }
     clear(s->excluded, sizeof(s->excluded));
@@ -358,7 +365,7 @@ static void explore(State *s)
         if (to == NONE) break;
         result = order(s, a, to, budget);
         if (result < 0) {
-            stop(s);
+            stop(s, 0);
             break;
         }
         /* Every iteration spends points or eliminates one first step. */
@@ -387,15 +394,16 @@ static void turn(State *s)
 
 /* Invoked only by the checked call sites in map_autoscout.py. A replacement
  * map can reuse the same allocation. Successful load has its own event. */
-enum { STATUS, TOGGLE, TURN, RESET, INVALIDATE, POINTER, EXECUTE, BEFORE, AFTER, TRAP };
+enum { STATUS, TOGGLE, TURN, RESET, INVALIDATE, POINTER, EXECUTE, BEFORE, AFTER, TRAP, HINT };
 
 int dispatch(State *s, U8 *image, U32 event, U32 arg)
 {
     U8 *g;
     s->image = image;
     g = (U8 *)GLOBAL(0x5202e4);
-    if (event == RESET || (!s->busy && event <= TURN && s->game != g)) {
+    if (event == RESET || (!s->busy && (event <= TURN || event == HINT) && s->game != g)) {
         clear(s->owner, sizeof(s->owner));
+        clear(s->reason, sizeof(s->reason));
         clear(s->day, sizeof(s->day));
         s->game = g;
         s->actor = NONE;
@@ -410,7 +418,7 @@ int dispatch(State *s, U8 *image, U32 event, U32 arg)
             if (delta >= SLOTS * 725 || delta % 725) return 0;
             arg = delta / 725;
         }
-        if (arg < SLOTS && s->owner[arg]) {
+        if (arg < SLOTS && (s->owner[arg] || s->reason[arg])) {
             if (event == EXECUTE && ((s->busy && arg == s->actor) || !QUEUE(g + 0x23ee6 + arg * 725)))
                 return 0;
             OFF(s, arg);
@@ -418,25 +426,31 @@ int dispatch(State *s, U8 *image, U32 event, U32 arg)
         return 0;
     }
     if (s->busy) {
-        if (event >= BEFORE && s->actor < SLOTS && s->game == g) {
+        if (event >= BEFORE && event <= TRAP && s->actor < SLOTS && s->game == g) {
             /* The game can expose an ambusher before paying for the move.
              * Leave its trap check and normal zero-queue cleanup intact. */
             if (arg || (event == BEFORE && sight(s, 0))) {
                 if (event == BEFORE && QUEUE(STACK(s->actor)) == 1) QUEUE(STACK(s->actor)) = 0;
-                stop(s);
+                stop(s, event == TRAP ? TRAP_TRIGGERED : ENEMY_SEEN);
             }
         }
         return 0;
     }
-    if (event <= TURN) {
+    if (event <= TURN || event == HINT) {
         s->game = g;
         s->width = U32_AT(g + 0x222e0);
         s->height = U32_AT(g + 0x222e4);
         s->player = GLOBAL(0x5202ec);
         if (event == TURN)
             turn(s);
-        else
-            return selection(s, event == TOGGLE);
+        else {
+            int mode = selection(s, event == TOGGLE);
+            if (event == HINT && mode == 1) {
+                U8 reason = s->reason[GLOBAL(0x511b58)];
+                if (reason) return reason;
+            }
+            return mode;
+        }
     }
     return 0;
 }
