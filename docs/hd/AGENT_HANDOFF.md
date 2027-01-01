@@ -5,12 +5,15 @@ This file intentionally contains only source-level project state.
 ## Optional Autoscout on 2027-01-01
 
 The [Shift bar and Autoscout](AUTOSCOUT.md) standard 1080p experiment
-has its own `--autoscout` selection. Build `a6d37b46` extends the
-`81804ba8` map shortcuts build. The [hidden comparison](../../reports/autoscout-shortcuts-1080-20270101.json)
-covers a complete turn, contact, five scouts, manual orders, Build,
-Save and Load. The [first comparison](../../reports/autoscout-1080-20270101.json)
-applies only to the earlier End Turn parent. Keep assignments and stop
-reasons outside saves. This option leaves the default presets unchanged.
+has its own `--autoscout` selection. Build `c23d81cb` extends the
+`81804ba8` map shortcuts build. Its [hidden replays](../../reports/autoscout-turns-1080-20270101.json)
+cover two human players over three days, enemy contact, an ambush, five
+scouts, manual routes across reload and both ways to open Build. The
+compass caption shows the army size before assignment. Shift clicks keep
+their page until mouse-up. Keep assignments and stop reasons outside saves.
+The [earlier shortcuts run](../../reports/autoscout-shortcuts-1080-20270101.json)
+and [End Turn run](../../reports/autoscout-1080-20270101.json) describe
+their own candidates. This option leaves the default presets unchanged.
 
 ## Direct start on 2027-01-01
 
