@@ -552,12 +552,18 @@ class LauncherWidgetTests(unittest.TestCase):
         observed = []
 
         def observe():
-            observed.append((self.app.activity_bar.winfo_ismapped(), self.app.elapsed_label.cget('text')))
+            # The worker's timeout bounds both Tk layout and its first progress update.
+            mapped = self.app.activity_bar.winfo_ismapped()
+            elapsed = self.app.elapsed_label.cget('text')
+            if not mapped or elapsed == 'Elapsed 0:00':
+                self.root.after(10, observe)
+                return
+            observed.append((mapped, elapsed))
             release.set()
 
         readings = iter([100.0])
         with patch.object(gui, 'monotonic', side_effect=lambda: next(readings, 162.4)):
-            self.root.after(160, observe)
+            self.root.after(0, observe)
             self.assertTrue(self.app._with_progress(lambda log: release.wait(5)))
         self.root.update()
         self.assertEqual(observed, [(True, 'Elapsed 1:02')])
@@ -683,6 +689,7 @@ class LauncherWidgetTests(unittest.TestCase):
         self.app.candidates_dir_var.set(str(self.directory / 'unapplied'))
         with (installation(game, b'synthetic'), patch.object(core, 'launch_game') as launch,
               patch.object(gui.filedialog, 'askdirectory', return_value=str(game / 'DATA')),
+              patch.object(core.process_hygiene_guard, 'process_snapshot_rows', return_value=([], 0, '')) as snapshot,
               patch.object(gui.messagebox, 'showerror') as error):
             self.app.choose_game_button.invoke()
             self.root.update()
@@ -707,6 +714,10 @@ class LauncherWidgetTests(unittest.TestCase):
             self.assertNotIn('disabled', self.app.play_button.state())
             self.assertNotIn('disabled', self.app.skirmish_button.state())
             self.assertIn('Play prepares HD', self.app.status_label.cget('text'))
+            snapshot.return_value = ([{'image_name': 'clash95_hd_session.exe', 'pid': '123'}], 0, '')
+            self.app.refresh_environment()
+            self.assertIn('Clash is running: clash95_hd_session.exe', self.app.status_label.cget('text'))
+            launch.assert_not_called()
             self.assertFalse((self.directory / 'candidates').exists())
 
     def test_discovered_game_waits_for_confirmation_then_restores_only_verified_artwork(self):
