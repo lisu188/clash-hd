@@ -64,3 +64,16 @@ the CRC32 of the preceding 48 bytes. The integers are little-endian
 32-bit values. The CRCs detect accidental mismatches. The launcher
 still checks the game records. Neither public save format receives this
 marker. Run `python -B tools/test_xl_slots.py` for the framing tests.
+
+The [PE writer](../../src/world200/patch_plan.py) can reserve up to 8 MiB
+of zero-filled working memory after the 4 MiB limit for initialized data.
+It preserves the backing file size and the existing read/write, non-executable
+permissions. The loader maps the extra bytes through the virtual section
+size. No third section is needed.
+
+The extended layout run now passes 42 checks. Reserving 1,299,611 bytes
+for the largest private save and 4,194,305 bytes for facts, including one
+byte each for detecting overlong inputs, kept the layout image at
+2,210,304 bytes. Both test bases had zeros throughout the working area.
+Rebuilding the [standalone v16 seed 13 image](../../reports/map-shortcuts-world200-20270101.json)
+without those reservations reproduced all 4,117,504 bytes exactly.
