@@ -20,14 +20,15 @@ import struct
 import tempfile
 import time
 
-from .generator import GENERATOR_REVISION
+from .generator import GENERATOR_REVISION, XL_GENERATOR_REVISION
 from .model import WorldBuffers, WorldLayout, integer
 from .native_routes import ARMIES, LEGACY_QUEUE, ROUTE_BYTES, TILE
 from .native_start import (LABEL_BYTES, LAYOUT_TAGS, MARKER, PLANES, SEED_OFFSET, SLOT_BYTES,
                            SLOT_COUNT, TAG_BYTES, transpose_cells)
 from .persistence import (ARMY_BASE, ARMY_STRIDE, MAX_FAC_BYTES, MAX_FILE_BYTES,
                           MAX_HEADER_BYTES, ROUTE_ENTRY, SaveDestinationChanged,
-                          SaveSnapshot, decode_save, encode_save, native_route_summary,
+                          SaveSnapshot, XL_PRIVATE_PARTICIPANTS_OFFSET, XL_PRIVATE_TAG,
+                          XL_PRIVATE_TAG_OFFSET, decode_save, encode_save, native_route_summary,
                           save_atomic, validate_snapshot)
 
 MARGIN = 64 * 1024**2
@@ -134,7 +135,11 @@ def _pack(snapshot: SaveSnapshot) -> bytes:
     item = _for_game(snapshot)
     world = item.world
     book = item.native_routes
-    if item.generator_revision in LAYOUT_TAGS:
+    if item.generator_revision == XL_GENERATOR_REVISION:
+        book = bytearray(book)
+        struct.pack_into("<I", book, XL_PRIVATE_PARTICIPANTS_OFFSET, item.participants)
+        book[XL_PRIVATE_TAG_OFFSET:] = XL_PRIVATE_TAG
+    elif item.generator_revision in LAYOUT_TAGS:
         book = book[:-TAG_BYTES] + LAYOUT_TAGS[item.generator_revision]
     payload = b"".join((item.label, item.native_state, transpose_cells(world.terrain, 14),
                         transpose_cells(world.occupancy, 2), transpose_cells(world.traps, 1),
@@ -159,14 +164,21 @@ def _unpack(data: bytes, fac: bytes) -> SaveSnapshot:
     seed, = struct.unpack_from("<I", data, SEED_OFFSET)
     book = data[SEED_OFFSET + 4:]
     revision = GENERATOR_REVISION
-    for layout, tag in LAYOUT_TAGS.items():
-        if book.endswith(tag):
-            revision = layout
-            book = book[:-TAG_BYTES] + bytes(TAG_BYTES)
-            break
+    participants = None
+    if book[XL_PRIVATE_TAG_OFFSET:] == XL_PRIVATE_TAG:
+        revision = XL_GENERATOR_REVISION
+        participants, = struct.unpack_from("<I", book, XL_PRIVATE_PARTICIPANTS_OFFSET)
+        book = book[:XL_PRIVATE_PARTICIPANTS_OFFSET].ljust(ROUTE_BYTES, b"\0")
+    else:
+        for layout, tag in LAYOUT_TAGS.items():
+            if book.endswith(tag):
+                revision = layout
+                book = book[:-TAG_BYTES] + bytes(TAG_BYTES)
+                break
     # Unknown tags remain nonzero and fail the route book padding check.
     item = SaveSnapshot(data[:LABEL_BYTES], native, world, fac, seed, revision,
-                        routes=native_route_summary(book, native), native_routes=book)
+                        routes=native_route_summary(book, native, participants=participants),
+                        native_routes=book, participants=participants)
     # The shared validator checks packed units, native owners, exact occupied
     # footprints (including invisible stacks), FAC references and turn state.
     validate_snapshot(item)
@@ -367,6 +379,13 @@ def _output_key(path: Path) -> bytes:
     return hashlib.sha256(os.fsencode(os.path.normcase(Path(path).resolve()))).digest()
 
 
+def skirmish_input(snapshot: SaveSnapshot) -> SaveSnapshot:
+    """The direct-start game recognizes the old two-player layouts only."""
+    if snapshot.generator_revision == XL_GENERATOR_REVISION:
+        raise ValueError("This save needs the integrated XL map build.")
+    return snapshot
+
+
 def prepare_slots(directory: Path, save_directory: Path, *, external: SaveSnapshot | None = None,
                   skipped: list[tuple[Path, str]] | None = None) -> tuple[int, ...]:
     """Stage all saved slots, recording both sides of the launch transaction.
@@ -382,6 +401,7 @@ def prepare_slots(directory: Path, save_directory: Path, *, external: SaveSnapsh
     """
     if external is not None:
         validate_snapshot(external)
+        skirmish_input(external)
     root = _directory(directory, create=True)
     output = _directory(save_directory, create=True)
     if root == output or any(root.iterdir()):
@@ -402,7 +422,7 @@ def _stage_session(root: Path, output: Path, external: SaveSnapshot | None,
             try:
                 data, _ = _managed(path)
                 if item is None and data is not None:
-                    item = decode_save(data)
+                    item = skirmish_input(decode_save(data))
             except (ValueError, OSError) as exc:
                 if skipped is None:
                     raise ValueError(f"{path} cannot be read ({exc})") from exc
