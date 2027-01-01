@@ -686,5 +686,6 @@
 /src/patcher/retail_combat.py text eol=lf
 /src/patcher/retail_economy.py text eol=lf
 /src/patcher/retail_fixes.py text eol=lf
+/src/patcher/retail_fixes_solo.py text eol=lf
 /src/patcher/retail_routes.py text eol=lf
 /src/patcher/retail_save.py text eol=lf

@@ -587,6 +587,20 @@ class BorderlessCommandLine(unittest.TestCase):
         self.launch.assert_not_called()
         self.wait.assert_not_called()
 
+    def test_broken_status_pipe_after_start_cannot_abandon_window_management(self):
+        output = Mock()
+
+        def detach(*args, **kwargs):
+            output.write.side_effect = BrokenPipeError("reader closed")
+            return self.launch.return_value
+
+        self.launch.side_effect = detach
+        with redirect_stdout(output), redirect_stderr(io.StringIO()):
+            code = self.run.main(["--display-mode", "borderless", "--launch", "--yes-launch"])
+        self.launch.assert_called_once()
+        self.wait.assert_called_once()
+        self.assertEqual(code, 23)
+
     def test_cli_temporary_automatic_is_announced_without_saving(self):
         self.select.return_value = replace(self.selection, temporary=True)
         with patch.object(self.run.settings_mod, "save_settings") as save:

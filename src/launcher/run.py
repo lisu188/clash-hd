@@ -37,7 +37,8 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, framed_presets, latest_repair_stage, multires_repair_stage,
-    previous_complete_battle_stage, retail_fixes_stage, RETAIL_FIXES_REVISION)
+    previous_complete_battle_stage, previous_retail_fixes_stage, retail_fixes_stage,
+    RETAIL_FIXES_REVISION)
 
 
 class _ProfileSelection(argparse.Action):
@@ -345,8 +346,16 @@ def package_selftest(report_path: Path) -> int:
     return 0 if passed else 1
 
 
+def _session_message(message: str, stream=None) -> None:
+    # Losing a terminal or pipe must not interrupt window tracking or save collection.
+    try:
+        print(message, file=stream, flush=True)
+    except (OSError, ValueError):
+        pass
+
+
 def _display_notice(message: str) -> None:
-    print(message, file=sys.stderr, flush=True)
+    _session_message(message, sys.stderr)
 
 
 def _play_monitor(args: argparse.Namespace, resolution: str) -> presentation.Monitor | None:
@@ -356,7 +365,7 @@ def _play_monitor(args: argparse.Namespace, resolution: str) -> presentation.Mon
     if selected.temporary:
         _display_notice(selected.notice)
     required = ("World200" if args.world_mode == "large200" else
-                "Gameplay and save fixes" if args.stage == retail_fixes_stage() else "")
+                "Gameplay and save fixes" if args.stage in (retail_fixes_stage(), previous_retail_fixes_stage()) else "")
     offer = presentation.check_fit(selected.monitor, resolution, required=required,
                                    profile=None if args.automatic else args.profile,
                                    stage=None if args.automatic else args.stage)
@@ -415,11 +424,10 @@ def _skirmish(args: argparse.Namespace) -> int:
         raise
     session.started()
     process = core.launch_game(session.plan, confirmed=True)
-    print(f"Playing seed {request.seed} (PID {process.pid}). Leave this launcher running to collect HD saves.",
-          flush=True)
+    _session_message(f"Playing seed {request.seed} (PID {process.pid}). Leave this launcher running to collect HD saves.")
     code = core.wait_for_game(process, monitor, large_world.RESOLUTION, _display_notice)
     for line in session.collect().lines():
-        print(line)
+        _session_message(line)
     session.finish()
     return code
 
@@ -503,7 +511,7 @@ def _main(args: argparse.Namespace) -> int:
                 backend.verify_launch(plan)
         monitor = core.recheck_monitor(monitor, plan.resolution, _display_notice)
         process = core.launch_game(plan, confirmed=True)
-        print(f"Launched PID {process.pid}: {plan.candidate_exe}")
+        _session_message(f"Launched PID {process.pid}: {plan.candidate_exe}")
         if monitor is not None:
             return core.wait_for_game(process, monitor, plan.resolution, _display_notice)
         return 0

@@ -203,10 +203,13 @@ proves no visible window, no real mouse and no promotion.
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
-`complete_hd_retail_fixes_1080_v4` build. It extends the `de31739e` window,
+`complete_hd_retail_fixes_1080_v5` build. It extends the `de31739e` window,
 verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-wasd-retail-fixes-20270101.json),
 then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
-Use `--retail-fixes <prepared-exe>` with both keyboard tests.
+Version 5 keeps those edits and adds the [single-player turn calls](../../reports/solo-turns-retail-fixes-20270101.json).
+The exact `-box-fix4-validation` stage still selects the previous builder.
+Use `--retail-fixes <prepared-exe>` with both keyboard tests and
+`python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on v5.
 The automatic `c25d216b` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
