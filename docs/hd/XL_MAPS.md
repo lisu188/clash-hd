@@ -96,8 +96,15 @@ native dialogs have separate checks.
 `complete-hd-map-keys-1920x1080-xl-pairs-validation` combines the verified
 layout with [five save and restore hooks](../../src/world200/xl_pairs.py).
 The CPU image is 2,219,520 bytes with SHA-256
-`f140e5a8d1270a721e238311646842bdabab72dbac62dd3eeed1a9ebbf5e213c`.
+`0376933c93e3c97f500f9464520c6590b0b7b89941a7795931ead2257b0bfe95`.
 It is a local test fixture. It does not expose a launcher choice.
+
+Generation zero denotes an unchanged input staged at launch. A first
+save to a previously empty row starts at generation one in bank 1.
+This matters on exit. The earlier writer tagged that save as zero,
+so collection retained the run and reported a changed input instead of
+publishing the new turn. A regression saves to empty Standard and XL rows,
+collects both files and opens the results in a second private session.
 
 The writer verifies the last committed pair before clearing the *other*
 bank's marker. It writes the binary and asks the original game to serialize
@@ -119,7 +126,7 @@ python -B tools/test_xl_pairs.py -v
 python -B tools/test_xl_pairs.py --original $original --parent $parent -v
 ```
 
-The full run passed eleven tests. All 104 failed replacements, covering two
+The full run exercises twelve tests. All 104 failed replacements, covering two
 layouts and two image bases, retained the earlier turn both immediately
 and in a fresh CPU instance. The optional run exercises the actual save
 and reload bodies, including Standard camera conversion, native army scans

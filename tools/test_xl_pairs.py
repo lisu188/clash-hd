@@ -21,7 +21,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.launcher import xl_sessions
+from src.launcher import xl_collection, xl_sessions
 from src.world200 import (candidate, landscape, landscape_v4, live_slots, native_start as start,
                           persistence, xl_pairs, xl_slots)
 from tools.test_world200_native_start import HANDLE, RecordingPlan, word, LABEL, GAME
@@ -181,6 +181,34 @@ class Transactions(unittest.TestCase):
     def setUpClass(cls):
         cls.plan = source_plan()
 
+    def test_first_native_save_in_an_empty_row_is_collected_and_restaged(self):
+        for delta in DELTAS:
+            with tempfile.TemporaryDirectory() as folder:
+                root = Path(folder).resolve()
+                run, game, saves = root / "first", root / "game", root / "profile" / "saves"
+                for directory in (run, game / "save", saves):
+                    directory.mkdir(parents=True)
+                session = xl_sessions.Session(run, game, saves)
+                self.assertEqual(session.stage().staged, ())
+                m = Session(self.plan, delta)
+                for mode in (0, 1):
+                    m.install_data(mode)
+                    m.write(LABEL, b"xl1".ljust(16, b"\0"))
+                    self.assertEqual(m.save(2), 1)
+                for name, data in m.files.items():
+                    (session.directory / name.removeprefix(SLOTS).decode()).write_bytes(data)
+                result = xl_collection.collect(session)
+                self.assertFalse(result.problems, result)
+                self.assertEqual(set(result.written), {game / "save/2.dat", saves / "2.chdsav"})
+                fresh = xl_sessions.Session(root / "second", game, saves)
+                fresh.run.mkdir()
+                self.assertEqual(fresh.stage().staged, ((0, 2), (1, 2)))
+                for mode in (0, 1):
+                    turn = xl_sessions.read_slot(fresh.directory, mode, 2).current
+                    self.assertEqual(turn.generation, 0)
+                    self.assertEqual(turn.binary[:16], b"xl1".ljust(16, b"\0"))
+                    self.assertEqual(turn.fac, payload(mode)[1])
+
     def test_alternate_generations_in_both_banks_and_modes(self):
         for delta in DELTAS:
             m = Session(self.plan, delta)
@@ -190,7 +218,7 @@ class Transactions(unittest.TestCase):
                 for index in range(3):
                     self.assertEqual(m.save(), 1)
                     generation, binary, fac = m.verified(mode)
-                    self.assertEqual(generation, index)
+                    self.assertEqual(generation, index + 1)
                     self.assertEqual(fac, m.fac)
                     self.assertEqual(binary[140024:140032], m.read(GAME + 140008, 8))
                     self.assertEqual(m.load(mode), 1)
@@ -199,7 +227,7 @@ class Transactions(unittest.TestCase):
                     m.advance()
             self.assertEqual(len(m.files), 12)
             self.assertEqual(len([v for v in m.events if v[0] == "move"]), 6)
-            self.assertEqual(m.verified(0)[0], 2)
+            self.assertEqual(m.verified(0)[0], 3)
 
     def test_synthetic_previous_pair_survives_every_failed_overwrite(self):
         for delta in DELTAS:

@@ -19,7 +19,7 @@ from .xl_slots import DAT_BYTES, MARKER_BYTES
 MAGIC, MODE, SLOT, GENERATION, SIZE, CHECKSUM, FAC_SIZE, FAC_CRC, COMMIT = range(16, 52, 4)
 SEEN_BYTES = MARKER_BYTES + 1
 STAGE = "complete-hd-map-keys-1920x1080-xl-pairs-validation"
-IMAGE_SHA256 = "f140e5a8d1270a721e238311646842bdabab72dbac62dd3eeed1a9ebbf5e213c"
+IMAGE_SHA256 = "0376933c93e3c97f500f9464520c6590b0b7b89941a7795931ead2257b0bfe95"
 
 
 def _set(a: _Body, field: int, value: int):
@@ -397,7 +397,9 @@ def _next(a: _Body, s):
     a.branch("0f84", "fail")  # no ambiguous generation wrap
     a.branch("e9", "chosen")
     a.label("first")
-    a.emit("31c9")
+    # Generation zero belongs exclusively to unchanged launcher inputs.
+    # A first-ever save must be collected even when no bank was staged.
+    a.imm("b9", 1)
     a.label("chosen")
     a.emit("8b44241c")
     a.ptr("890d", meta + GENERATION)
