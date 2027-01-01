@@ -478,5 +478,86 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         app.play_button.configure.assert_called_with(state="disabled")
 
 
+class BorderlessCommandLine(unittest.TestCase):
+    def setUp(self):
+        import run
+        self.run = run
+        self.monitor = run.presentation.Monitor("desk", "Desk", 0, 0, 2560, 1440, True)
+        self.selection = run.presentation.Selection(self.monitor)
+        self.small = run.presentation.Selection(replace(self.monitor, width=1366, height=768))
+        self.settings = dict(run.settings_mod.defaults(), display_mode="borderless", monitor="saved")
+        self.launch = self.patched(run.core, "launch_game")
+        self.select = self.patched(run.core, "select_monitor", return_value=self.selection)
+        self.wait = self.patched(run.core, "wait_for_game", return_value=23)
+        self.patched(run.settings_mod, "load_settings", return_value=self.settings)
+        self.patched(run.core, "require_installation")
+        self.patched(run.completehd, "preparation")
+        self.build = self.patched(run.completehd, "ensure_candidate", return_value={})
+        self.deploy = self.patched(run.completehd, "deploy_runtime_files", return_value={"wrapper": "copied"})
+        self.verify = self.patched(run.completehd, "verify_launch")
+
+    def patched(self, target, key, **kwargs):
+        change = patch.object(target, key, **kwargs)
+        self.addCleanup(change.stop)
+        return change.start()
+
+    def cli(self, *args):
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            code = self.run.main(list(args))
+        return code, output.getvalue()
+
+    def test_explicit_opt_in_only_and_same_build_identity(self):
+        self.assertEqual(self.cli("--launch")[0], 2)
+        self.assertEqual(self.cli("--display-mode", "borderless", "--launch")[0], 2)
+        self.launch.assert_not_called()
+        for flags in (("--describe-plan", "--client-size", "3840", "2160"), ("--prepare",)):
+            self.assertEqual(self.cli("--display-mode", "borderless", *flags)[0], 0)
+        self.select.assert_not_called()
+        self.launch.assert_not_called()
+        self.assertEqual(self.cli("--launch", "--yes-launch")[0], 0)
+        ordinary = self.launch.call_args.args[0]
+        self.select.assert_not_called()
+        self.wait.assert_not_called()
+        self.assertEqual(self.cli("--display-mode", "borderless", "--launch", "--yes-launch")[0], 23)
+        self.assertEqual(self.launch.call_args.args[0], ordinary)
+        self.assertEqual(self.select.call_args_list[0].args[0], "saved")
+        self.assertEqual(self.select.call_count, 2)
+        self.assertEqual(self.wait.call_args.args[:3], (self.launch.return_value, self.monitor, "1920x1080"))
+
+    def test_offer_or_fixed_requirement_precedes_any_output(self):
+        self.select.return_value = self.small
+        for flags in ((), ("--retail-fixes",), ("--profile", "completehd", "--resolution", "1920x1080", "--battle-hd")):
+            code, output = self.cli("--display-mode", "borderless", "--launch", "--yes-launch", *flags)
+            self.assertEqual(code, 1)
+            if flags:
+                self.assertNotIn("--resolution 1366x768", output)
+                self.assertIn("1920x1080", output)
+            else:
+                self.assertIn("--resolution 1366x768", output)
+                self.assertIn("Modal Widgets", output)
+        self.build.assert_not_called()
+        self.deploy.assert_not_called()
+        self.launch.assert_not_called()
+
+    def test_monitor_change_during_preparation_prevents_start(self):
+        self.select.side_effect = [self.selection, self.small]
+        code, output = self.cli("--display-mode", "borderless", "--launch", "--yes-launch")
+        self.assertEqual(code, 1)
+        self.assertIn("1366x768", output)
+        self.verify.assert_called_once()
+        self.launch.assert_not_called()
+        self.wait.assert_not_called()
+
+    def test_cli_temporary_automatic_is_announced_without_saving(self):
+        self.select.return_value = replace(self.selection, temporary=True)
+        with patch.object(self.run.settings_mod, "save_settings") as save:
+            code, output = self.cli("--display-mode", "borderless", "--launch", "--yes-launch")
+        self.assertEqual(code, 23)
+        self.assertIn("Automatic", output)
+        self.assertEqual(self.settings["monitor"], "saved")
+        save.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
