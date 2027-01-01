@@ -3,9 +3,10 @@
 The optional 1920×1080 build starts at the main menu. It applies the
 version 5 fixes to the tactical window `de31739e` and uses a separate output
 directory and shares the installation's normal save files. The automatic
-1080p build `81804ba8` centers the English **Campaign** label and dims
+1080p build `5dee95ea` centers the English **Campaign** label and dims
 the map behind **Lead** and **Auto**. The optional gameplay build keeps
-the earlier menu artwork and prompt. In both builds, use **W A S D**
+the earlier menu artwork and prompt. In both builds, **System** and **Map** stay at the
+top left and **End Turn** at the top right. Use **W A S D**
 or the arrow keys to scroll the adventure map. Press **E** by itself
 to end one turn. Release it before the next press. Both builds also have
 the [six other map shortcuts](LAUNCHER.md#adventure-map-shortcuts).
@@ -141,10 +142,14 @@ The launcher adds two startup edits to skip the opening movies and keep
 later movies enabled. It verifies the resulting `complete_hd_retail_menu_1080_v1`
 build against SHA-256
 `b5854e10d53c116744a5dcb2827885d74ce1dcf9d8e1f52d7bb24d2bfd33c6f9`.
-The current `complete_hd_retail_hotkeys_1080_v1` adds four edits over this
+The keyboard build `complete_hd_retail_hotkeys_1080_v1` adds four edits over this
 menu build. The result must match SHA-256
 `8b815acb6b22e4c596d68926f43445d694be07d3d0bbec7be28315ecc521dd8b`.
 See the [map shortcut replay](../../reports/map-shortcuts-retail-fixes-20270101.json).
+The launcher adds the [corner controls](../../reports/map-tabs-1080-20270101.json)
+in `complete_hd_retail_tabs_1080_v1`. Its SHA-256 must match
+`80224398b083e503371d3b809268de29cf9c1e001734c39a5a751a6e742ea2a4`.
+The full stage ending in `-fix5-kb-validation` selects the keyboard build.
 The full stage ending in `-fix5-ui-validation` selects the preceding menu build.
 The full stages ending in `-box-fix4-validation` and `-box-fix5-validation`
 still select the earlier versions. The original executable stays in place.

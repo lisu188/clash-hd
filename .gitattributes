@@ -472,8 +472,11 @@
 /src/patcher/map_end_turn.py text eol=lf
 /src/patcher/map_shortcuts.py text eol=lf
 /src/patcher/complete_map_shortcuts.py text eol=lf
+/src/patcher/complete_map_tabs.py text eol=lf
 /src/patcher/battle_hd_complete_shortcuts.py text eol=lf
+/src/patcher/battle_hd_complete_tabs.py text eol=lf
 /src/patcher/retail_shortcuts.py text eol=lf
+/src/patcher/retail_tabs.py text eol=lf
 /src/patcher/battle_hd_complete_end_turn.py text eol=lf
 /src/patcher/castle_tables.py text eol=lf
 /tools/test_classic_all_presets_candidate.py text eol=lf
