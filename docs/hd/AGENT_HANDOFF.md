@@ -80,9 +80,11 @@ The original 1366×768 probe checked both the installed vertical minimap
 helper and the padding it had replaced. The new probe checks the final
 helper and rejects comparisons that disagree with the executable.
 
-World200 v14 uses the same 1080p parent. Keep the v13 receipt bound
-to `d5aaf685`. The [seed 13 checks](../../reports/map-wasd-world200-20270101.json)
-cover the separate skirmish entry point and map camera.
+World200 v15 uses `c25d216b`. The [seed 13 End Turn replay](../../reports/map-end-turn-world200-20270101.json)
+checks two separate E presses and the return to Red while the key is held.
+Use `--world200 <candidate-folder>` with both keyboard tests for the
+installed skirmish branches. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
+bound to `8e007a53` and the v13 receipt to `d5aaf685`.
 
 ## Centered battle window on 2026-12-29
 
