@@ -156,7 +156,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 plan = presets.resolve_plan(renderer="framed", resolution=key, manifest=self.manifest)
                 self.assertEqual(plan, resolve_display_plan(renderer="framed", resolution=key))
                 self.assertEqual(plan.stage, self.framed.CUSTOM_STAGE)
-                self.assertEqual(plan.recipe_revision, self.framed.framed_custom.REVISION)
+                self.assertEqual(plan.recipe_revision, self.framed.framed_solo.REVISION)
                 self.assertTrue(plan.bounded_world_renderer)
                 small = plan.world_view(5, 6, 70, 50)
                 self.assertFalse(small.native_full_loop_safe)
@@ -212,12 +212,16 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         import completehd
         import multires
         from src import display_plan
-        from src.patcher import framed_custom
+        from src.patcher import framed_custom, framed_solo
 
-        stage = display_plan.castle_preset_stage()
-        revision = display_plan.CASTLE_PRESET_REVISION
-        self.assertTrue(stage.endswith("-turn-wasd-validation"))
-        self.assertIn("src/patcher/map_wasd.py", framed_custom.extra_sources())
+        stage = display_plan.solo_preset_stage()
+        revision = display_plan.SOLO_PRESET_REVISION
+        self.assertTrue(stage.endswith("-turn-wasd-solo-validation"))
+        previous = display_plan.castle_preset_stage()
+        self.assertTrue(previous.endswith("-turn-wasd-validation"))
+        self.assertIn("src/patcher/map_wasd.py", framed_solo.extra_sources())
+        self.assertIn("src/patcher/solo_turns.py", framed_solo.extra_sources())
+        self.assertNotIn("src/patcher/solo_turns.py", framed_custom.extra_sources())
         expected = ("802x602", "1024x768", "1280x720", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
         self.assertEqual(display_plan.CASTLE_PRESETS, expected)
         for key in expected:
@@ -238,8 +242,13 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 self.assertEqual(view.tile_at(x, 16), (0, 0))
                 self.assertIsNone(view.tile_at(x-1, 16))
                 adapter = multires._builder(profile, stage)
-                self.assertIs(adapter.build_candidate, framed_custom.build_preset)
-                self.assertIs(adapter.source_hashes, framed_custom.extra_sources)
+                self.assertIs(adapter.build_candidate, framed_solo.build_preset)
+                self.assertIs(adapter.source_hashes, framed_solo.extra_sources)
+                old = multires.plan_candidate(**kwargs, stage=previous)
+                self.assertNotEqual(old.candidate_dir, directory)
+                self.assertTrue(self.core.display_for_plan(old).centers_small_maps)
+                self.assertIs(multires._builder(profile, previous).build_candidate, framed_custom.build_preset)
+                self.assertIs(multires._builder(profile, previous).source_hashes, framed_custom.extra_sources)
                 self.assertEqual(adapter.RESOLUTIONS, expected)
                 info = presets.resolution_info(key, renderer=profile, stage=stage, manifest=self.manifest)
                 self.assertEqual(info["status"], "experimental")
@@ -257,13 +266,16 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertNotEqual(presets.hd_recipe(key)[1], stage)
                 self.assertFalse(multires.selected("modalwidgets", key, stage, self.manifest))
-                with self.assertRaises(ValueError):
-                    framed_custom.build_preset(b"", key)
+                with self.assertRaisesRegex(ValueError, "unsupported castle preset"):
+                    framed_solo.build_preset(b"", key)
+        for key in ("800x600", "1920x1080", *expected):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "reserved Framed size"):
+                framed_solo.build_candidate(b"", key)
         for profile in ("classic", "framed", "completehd"):
             self.assertFalse(multires.selected(profile, "1366x768", stage, self.manifest))
-        with patch.object(framed_custom, "PRESET_REVISION", "foreign"), self.assertRaises(self.core.LauncherError):
+        with patch.object(framed_solo, "PRESET_REVISION", "foreign"), self.assertRaises(self.core.LauncherError):
             multires._builder("modalwidgets", stage)
-        with patch.object(framed_custom, "PRESETS", expected[:-1]), self.assertRaises(self.core.LauncherError):
+        with patch.object(framed_solo, "PRESETS", expected[:-1]), self.assertRaises(self.core.LauncherError):
             multires._builder("modalwidgets", stage)
         self.assertFalse((self.root / "builds").exists())
 
@@ -274,8 +286,13 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         legacy = self.framed.plan_candidate(stage=self.framed.STAGE, **kwargs)
         self.assertEqual(custom.stage, self.framed.CUSTOM_STAGE)
         self.assertEqual(legacy.stage, self.framed.STAGE)
-        self.assertTrue(custom.stage.endswith("-turn-wasd-validation"))
-        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd/1918x1078")
+        previous = self.framed.plan_candidate(stage=self.framed.PREVIOUS_CUSTOM_STAGE, **kwargs)
+        self.assertTrue(previous.stage.endswith("-turn-wasd-validation"))
+        self.assertEqual(self.core.display_for_plan(previous).recipe_revision, self.framed.framed_custom.REVISION)
+        self.assertEqual(previous.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd/1918x1078")
+        self.assertTrue(custom.stage.endswith("-turn-wasd-solo-validation"))
+        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-solo/1918x1078")
+        self.assertNotEqual(previous.candidate_dir, custom.candidate_dir)
         self.assertNotEqual(custom.candidate_dir, legacy.candidate_dir)
         self.assertFalse(self.core.display_for_plan(legacy).bounded_world_renderer)
         self.assertEqual(self.core.display_for_plan(custom).stage, custom.stage)

@@ -27,8 +27,9 @@ from src.patcher.hd_multires_complete_peasants_list import STAGE as PEASANTS_LIS
 from src.patcher.hd_multires_complete_present_bounds import STAGE as PEASANTS_PRESENT_STAGE
 from src.patcher.hd_multires_complete_castle_hud import STAGE as CASTLE_HUD_STAGE
 from src.patcher import hd_multires_candidate as multires
-from src.display_plan import battle_resolution, castle_preset_stage, latest_repair_stage, multires_repair_stage
+from src.display_plan import battle_resolution, castle_preset_stage, latest_repair_stage, multires_repair_stage, solo_preset_stage
 from src.patcher.framed_custom import SUFFIX as CUSTOM_SUFFIX
+from src.patcher.framed_solo import SUFFIX as SOLO_SUFFIX
 
 from cdb_surface_dump_to_png import PNG_SIGNATURE, indices_to_rgb_rows, load_palette, png_chunk
 
@@ -51,7 +52,9 @@ def framed_stage(stage: str | None, resolution: str | None = None) -> bool:
         if resolution is not None and resolution != size:
             raise ValueError("Complete HD battle stage requires " + size)
         return True
-    if stage in (FRAMED_STAGE, castle_preset_stage(), FRAMED_STAGE.removesuffix("-validation") + CUSTOM_SUFFIX,
+    if stage in (FRAMED_STAGE, castle_preset_stage(), solo_preset_stage(),
+                 FRAMED_STAGE.removesuffix("-validation") + CUSTOM_SUFFIX,
+                 FRAMED_STAGE.removesuffix("-validation") + SOLO_SUFFIX,
                  COMPLETE_HD_STAGE, BATTLE_FRAMED_STAGE, MOUSE_POLL_STAGE,
                  CASTLE_PRIMARY_STAGE, PEASANTS_STAGE, PEASANTS_LIST_STAGE, PEASANTS_PRESENT_STAGE, CASTLE_HUD_STAGE) or any(
             stage in (multires.stage(profile), multires_repair_stage(profile), latest_repair_stage(profile))

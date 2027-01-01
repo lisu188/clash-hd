@@ -109,7 +109,21 @@ preferences carry over.
 | 802×602, 1024×768, 1280×720, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Experimental framed map, castle rooms, System dialogs and battle window |
 | Other supported custom sizes | Same experimental layout as the eight presets above |
 
-In automatic HD builds from **current source**, hold **W** to scroll up,
+In automatic HD builds from **current source**, you can give orders as
+soon as your turn starts in single-player. The map skips the player
+picture and the battlefield skips “Your turn”, including after the
+computer moves. This works at all nine experimental presets and supported
+custom sizes. There is no setting to change. Lead or Auto, mission
+briefings and retreat confirmation still appear.
+
+The game checks for active human players at each turn, including after
+loading a save. With two or more, both handoff windows stay in place,
+even in battles against the computer. When only one human is left,
+the prompts stop. Classic 800×600 and the RC1 download keep both prompts.
+See the hidden replays at [1920×1080](../../reports/solo-turns-1080-20270101.json)
+and [1366×768](../../reports/solo-turns-framed-20270101.json).
+
+In these HD builds, hold **W** to scroll up,
 **A** left, **S** down or **D** right on the adventure map. The arrow
 keys still work. Pressing both keys for one direction keeps the same
 speed, and save names still accept all four letters. This applies to
@@ -339,16 +353,6 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
 At 1920×1080 the source launcher defaults to experimental build `bd62a795`.
-In single-player games, you can give orders as soon as your turn starts.
-The map skips the player picture and the battlefield skips “Your turn”,
-including after the computer moves. There is no setting to change.
-Lead or Auto, mission briefings and retreat confirmation still appear.
-
-The game checks for active human players at each turn, including after
-loading a save. With two or more, both handoff windows stay in place,
-even in battles against the computer. When only one human is left,
-the prompts stop. See the [turn replays](../../reports/solo-turns-1080-20270101.json).
-
 The earlier `8e007a53` build remains available by the exact stage ending
 in `-haze-wasd-validation`. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
 
@@ -616,8 +620,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-solo\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_solo_v11\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

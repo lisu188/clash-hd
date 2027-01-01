@@ -41,6 +41,47 @@ class TurnPatch(unittest.TestCase):
             self.assertIn(target, range(recipe.CODE, recipe.CODE + len(code)))
             self.assertTrue(purpose)
 
+    def test_framed_padding_and_preimages(self):
+        from unittest.mock import patch
+        from src.patcher import framed_solo
+
+        pe = framed_solo.pe
+        base, start, end = 0x400000, 0x31E00, 0x32000
+        # A file-backed code section ends with 512 zero bytes before the
+        # page-aligned backdrop. RVA equals file offset in this fixture.
+        image = bytearray(end + 512)
+        image[end:] = b"\x90" * 512
+        for site, target in PROMPTS.items():
+            struct.pack_into("<Bi", image, site - base, 0xE8, target - site - 5)
+        struct.pack_into("<BIBI", image, 0x2DA32, 0xBB, 384, 0xBA, 683)
+        struct.pack_into("<IIHH", image, 0x1000, 0x31000, 12, 0, 0)
+        sections = (pe.Section(b".text", 0, 0, 0x1000, 0x30000, 0x1000, pe.RX_CODE),
+                    pe.Section(b".hdwgt", 0, 0, 0x31000, 0x1200, 0x31000, pe.RX_CODE),
+                    pe.Section(b".hdshade", 0, 0x1000, 0x33000, 0, 0, 0xC0000080))
+        view = pe.PEImage(0, 0, base, 4096, 512, 0x34000, 512, 0x31200, sections, 0x1000, 12)
+
+        def install(data, offset=start):
+            record = dict(va=base + offset, offset=offset, group="framed-castle-backdrop",
+                          old_hex="", new_hex=data[offset:].hex())
+            with patch.object(pe, "inspect_pe", return_value=view):
+                return framed_solo._install(bytes(data), [record], dict(code_va=base + end))
+
+        output, edits = install(image)
+        self.assertEqual([e.va for e in edits], [base + start, MAP, BATTLE])
+        self.assertEqual(output[end:], image[end:])
+        self.assertEqual(len(output), len(image))
+        for offset in (MAP - base, BATTLE - base, 0x2DA32, 0x2DA37, start, end - 1):
+            with self.subTest(offset=hex(offset)), self.assertRaises(ValueError):
+                corrupt = bytearray(image)
+                corrupt[offset] ^= 1
+                install(corrupt)
+        with self.assertRaises(ValueError):
+            install(image, end - 16)
+        with self.assertRaises(ValueError):
+            overlap = bytearray(image)
+            struct.pack_into("<H", overlap, 0x1008, 0x3E00)
+            install(overlap)
+
     def test_unknown_executables_fail_closed(self):
         self.assertTrue(recipe.STAGE.endswith("-solo-validation"))
         self.assertLessEqual(len(recipe.STAGE), 512)
@@ -181,11 +222,25 @@ class TurnCalls(unittest.TestCase):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--candidate", type=Path)
+    local = parser.add_mutually_exclusive_group()
+    local.add_argument("--candidate", type=Path)
+    local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
     args, rest = parser.parse_known_args()
+    if (args.candidate or args.framed) and not uc:
+        parser.error("Unicorn is required for installed tests")
+    if args.framed:
+        from src.patcher import framed_solo
+
+        path, size = args.framed
+        preset = size in framed_solo.PRESETS
+        build = framed_solo.build_preset if preset else framed_solo.build_candidate
+        TurnCalls.image, meta, _ = build(Path(path).read_bytes(), size)
+        records = meta["patch_records" if preset else "edits"]
+        if sum(r.get("group") == solo_turns.GROUP for r in records) != 3:
+            parser.error("expected a code block and two turn calls")
+        width, height = map(int, size.split("x"))
+        TurnCalls.center = (width // 2, height // 2)
     if args.candidate:
-        if not uc:
-            parser.error("Unicorn is required for installed tests")
         TurnCalls.center = (896, 540)  # Complete HD centers on the field, excluding the sidebar.
         TurnCalls.image = args.candidate.read_bytes()
         recipe.pe._identity(TurnCalls.image, recipe.CANDIDATE_SHA256, "Complete HD solo candidate")

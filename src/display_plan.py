@@ -115,6 +115,7 @@ HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 CASTLE_PRESETS = ("802x602", "1024x768", "1280x720", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
 CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10"
+SOLO_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_solo_v11"
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 RESOLUTION_RE = re.compile(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}")
@@ -202,7 +203,13 @@ def castle_preset_stage() -> str:
     return multires_stage("modalwidgets").removesuffix("-validation") + "-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-validation"
 
 
+def solo_preset_stage() -> str:
+    return castle_preset_stage().removesuffix("-validation") + "-solo-validation"
+
+
 def multires_revision(renderer: str, stage: str | None) -> str:
+    if renderer == "modalwidgets" and stage == solo_preset_stage():
+        return SOLO_PRESET_REVISION
     if renderer == "modalwidgets" and stage == castle_preset_stage():
         return CASTLE_PRESET_REVISION
     if stage == latest_repair_stage(renderer):
@@ -255,7 +262,7 @@ def is_multires_selection(renderer: str, resolution: str, stage: str | None = No
     standard = renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
     if stage is None:
         return standard
-    if renderer == "modalwidgets" and stage == castle_preset_stage():
+    if renderer == "modalwidgets" and stage in (castle_preset_stage(), solo_preset_stage()):
         return resolution in CASTLE_PRESETS
     return is_battle_selection(renderer, resolution, stage) or (
         standard and stage in (multires_stage(renderer), multires_repair_stage(renderer), latest_repair_stage(renderer)))
@@ -307,7 +314,7 @@ class DisplayPlan:
 
     @property
     def centers_small_maps(self) -> bool:
-        return self.bounded_world_renderer and (self.recipe_revision == CASTLE_PRESET_REVISION
+        return self.bounded_world_renderer and (self.recipe_revision in (CASTLE_PRESET_REVISION, SOLO_PRESET_REVISION)
             or self.renderer == "framed" and is_custom_size(self.resolution))
 
     def world_view(self, map_width: int, map_height: int, scroll_x: int = 0, scroll_y: int = 0) -> WorldPlan:
@@ -352,8 +359,11 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
             required_stage = patcher.DEFAULT_STAGE + "-combinedui-partialtiles-initialpaint-framed-validation"
             if renderer == "framed" and is_custom_size(resolution) and stage != required_stage:
                 _require(minimap, "invalid_feature", "The custom Framed recipe requires the corrected minimap.")
+                base = required_stage.removesuffix("-validation")
                 custom = importlib.import_module("src.patcher.framed_custom")
-                required_stage = required_stage.removesuffix("-validation") + custom.SUFFIX
+                if stage != base + custom.SUFFIX:
+                    custom = importlib.import_module("src.patcher.framed_solo")
+                required_stage = base + custom.SUFFIX
                 selected_revision = custom.REVISION
                 bounded_world = True
             if renderer in ("completehd", "modalwidgets"):

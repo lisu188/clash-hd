@@ -172,6 +172,7 @@ SOURCE_FILES = (
     "src/patcher/framed_system_menu.py",
     "src/patcher/framed_tactical.py",
     "src/patcher/framed_custom.py",
+    "src/patcher/framed_solo.py",
     "src/patcher/castle_tables.py",
     "src/patcher/framed_full_paint.py",
     "src/patcher/framed_input.py",

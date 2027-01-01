@@ -6,7 +6,10 @@ This file intentionally contains only source-level project state.
 
 Complete HD at 1920×1080 now selects `complete_hd_tactical_solo_1080_v1`
 (`bd62a795`). The earlier `-haze-wasd-validation` build is still available
-by exact stage. Classic and the protected stable stage are unchanged.
+by exact stage. The other eight automatic HD presets and supported
+custom sizes use `-turn-wasd-solo-validation`. The previous Framed
+`-turn-wasd-validation` stages still select the earlier builders and
+directories. Classic and the protected stable stage are unchanged.
 
 `src/patcher/solo_turns.py` intercepts the two announcement calls at
 `0x40ac1a` (map) and `0x42e4b2` (battle). It reads all five player records
@@ -23,6 +26,13 @@ Run `python -B tools/test_solo_turns.py -v` with Unicorn installed and see
 the [turn replays](../../reports/solo-turns-1080-20270101.json) for the
 separate hidden input checks and their limits.
 
+For Framed, run `python -B tools/test_solo_turns.py --framed C:\Clash\clash95.exe 1366x768 -v`.
+The [Framed checks](../../reports/solo-turns-framed-20270101.json)
+separate the size and x86 tests from the hidden 1366×768 replays.
+One hotseat attempt stopped during loading at `0x462aec` before either
+turn call. The same save subsequently reached both battle handoffs on
+the new and previous builds. The cause of the load fault remains open.
+
 ## Adventure map keys on 2027-01-01
 
 The earlier 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
@@ -36,8 +46,8 @@ Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 `--candidate <path-to-prepared-exe>` for the additional camera tests.
 The previous `-haze-choice-validation` stage remains available explicitly.
 
-The other eight automatic HD presets and the custom builder share the
-same key helpers in `-tactical-turn-wasd-validation`. Use
+The Framed presets and the custom builder retain the same key helpers
+introduced in `-tactical-turn-wasd-validation`. Use
 `python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
 for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
 The original 1366×768 probe checked both the installed vertical minimap
