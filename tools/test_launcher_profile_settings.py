@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src/launcher"))
 import settings
 import run
+from src.display_plan import pages_preset_stage
 
 
 class ProfileSettingsTests(unittest.TestCase):
@@ -286,7 +287,7 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
                     self.assertEqual(plan.stage, stage)
                 else:
                     self.assertEqual(plan.renderer, "modalwidgets")
-                    self.assertEqual(plan.stage, run.solo_preset_stage())
+                    self.assertEqual(plan.stage, pages_preset_stage())
                     self.assertIn("Shaded map behind the castle", app.component_list.cget("text"))
                     self.assertIn("Centered Save, Load and Options", app.component_list.cget("text"))
                     self.assertIn("Battles open over the shaded map", app.display_hint.cget("text"))
@@ -294,7 +295,7 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
         app._save_settings()
         reopened = self.gui.LauncherApp(self.root)
         self.assertEqual(reopened.resolution_var.get(), "1280x720")
-        self.assertEqual(reopened._selected_plan().stage, run.solo_preset_stage())
+        self.assertEqual(reopened._selected_plan().stage, pages_preset_stage())
         reopened.resolution_var.set("1920x1080")
         self.assertEqual(reopened._selected_plan().stage, stage)
         reopened.resolution_var.set("custom")

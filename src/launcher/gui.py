@@ -31,8 +31,8 @@ import presets
 import settings as settings_mod
 from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
                               RETAIL_FIXES_REVISIONS,
-                              castle_preset_stage, is_battle_selection, previous_retail_fixes_stage,
-                              retail_fixes_stage, solo_preset_stage)
+                              framed_presets, is_battle_selection, previous_retail_fixes_stage,
+                              retail_fixes_stage)
 
 
 STATUS_BADGES = {
@@ -822,7 +822,7 @@ class LauncherApp:
             features = ["Classic adventure map", "Centered main menu", "Right-aligned minimap"]
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
-        castle = plan.stage in (*framed.CUSTOM_RECIPES, castle_preset_stage(), solo_preset_stage())
+        castle = plan.stage in framed.CUSTOM_RECIPES or plan.stage in framed_presets()
         if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, *RETAIL_FIXES_REVISIONS):
             features[0] = "WASD or arrows to pan · E to end turn"
         elif display.recipe_revision in BATTLE_COMPLETE_WASD_REVISIONS:

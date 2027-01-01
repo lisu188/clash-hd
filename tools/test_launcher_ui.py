@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src/launcher'))
 import bootstrap
 bootstrap.ensure_repo_paths()
+from src.display_plan import pages_preset_stage
 import completehd
 import core
 import framed
@@ -1122,7 +1123,7 @@ class LauncherWidgetTests(unittest.TestCase):
                 self.app.resolution_var.set(size)
                 self.root.update()
                 self.assertEqual(self.app.profile_var.get(), 'modalwidgets')
-                self.assertEqual(self.app._selected_plan().stage, gui.solo_preset_stage())
+                self.assertEqual(self.app._selected_plan().stage, pages_preset_stage())
                 self.assertIn('Experimental', self.app.profile_badge.cget('text'))
                 self.assertIn(pixels, self.app.viewport_label.cget('text'))
                 self.assertIn(tiles, self.app.viewport_label.cget('text'))
