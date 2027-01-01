@@ -90,3 +90,42 @@ zlib, read sharing and failures at open, seek, transfer, flush, delete and
 close. Five tests passed with Unicorn 2.1.4. They model the Windows calls
 and do not establish physical storage behavior. The save transaction and
 native dialogs have separate checks.
+
+## Interrupted saves and rejected loads
+
+`complete-hd-map-keys-1920x1080-xl-pairs-validation` combines the verified
+layout with [five save and restore hooks](../../src/world200/xl_pairs.py).
+The CPU image is 2,219,520 bytes with SHA-256
+`f140e5a8d1270a721e238311646842bdabab72dbac62dd3eeed1a9ebbf5e213c`.
+It is a local test fixture. It does not expose a launcher choice.
+
+The writer verifies the last committed pair before clearing the *other*
+bank's marker. It writes the binary and asks the original game to serialize
+its facts there. It checks both streams, flushes them, reads both back and
+verifies a temporary marker before renaming it to `.ok`. A failed operation
+leaves the previous generation available. The private directory belongs to
+one running process. Competing launchers publish through the separate
+[collection path](XL_SESSIONS.md).
+
+Preflight checks the label, dimensions, mission, turn and view owners,
+player fields, XL generation tag and original participants. It freezes the
+marker before teardown. The loader requires that exact marker and checks
+both streams again under the new layout. It reads the binary from memory
+and holds a read-only handle on the facts until the native parser returns.
+The loader never selects the next newest generation on a failed read.
+
+```powershell
+python -B tools/test_xl_pairs.py -v
+python -B tools/test_xl_pairs.py --original $original --parent $parent -v
+```
+
+The full run passed eleven tests. All 104 failed replacements, covering two
+layouts and two image bases, retained the earlier turn both immediately
+and in a fresh CPU instance. The optional run exercises the actual save
+and reload bodies, including Standard camera conversion, native army scans
+and object relinking calls. It checks loaded fog, five-seat order ownership,
+legacy layouts, a second save after defeat and rejection before redraw.
+File services and the rules engine are modeled. This does not demonstrate
+physical storage failure, real Windows sharing, dialog interaction or
+gameplay. The [session flow](XL_FLOW.md) and [picker](XL_PICKER.md) have
+their own integration checks.
