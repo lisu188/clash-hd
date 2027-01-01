@@ -3,36 +3,36 @@
   "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
   "resolution": "1366x768",
   "baseline": {
-    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-validation",
-    "candidate_sha256": "2a7f5dae6d651d41237a8661ef206b87c3c9bb5253b7fbfbad979d1d41fda3b7",
-    "probe_sha256": "5339d8530b1a607733f20c3a269e75525e5207fe72897cf8b8c69447e1f25cb1"
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-validation",
+    "candidate_sha256": "1c09659feef6c7d45fb30a6314b64d5201173cf7eb427f6cf9655581c4150607",
+    "probe_sha256": "327f821453c50e97b194f8729f7e76021e170b8f347b8db6e1506c972172135f"
   },
   "updated": {
-    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-solo-validation",
-    "revision": "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_solo_v12",
-    "candidate_sha256": "97d7cf4e8a53efec840543bff7003324c3e44f77a5db4f05ddb77600855f05b0",
-    "probe_sha256": "189c9a453fe1f94c7350d8395211f6ba6886be4e460f26daaadab3721508ec25",
-    "metadata_sha256": "72ce9eeade0dd8d7f377c068d402b2615fa0f48e9d7081838ca18cc3b65e2406"
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-validation",
+    "revision": "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_v13",
+    "candidate_sha256": "ef302fdb86c43632285483f826fe280fc43613fac53aa6d1d26f1aad17dbb85b",
+    "probe_sha256": "6ef43054a22c4dae4a1a5ff9f14ebb41919320ae38eb51ce7545e3780cc463c2",
+    "metadata_sha256": "34f15dfa6069b43311d915866726184fbf6b1aff5b1df8b9b436cff0ab8bdbca"
   },
   "launch": "hidden x86 CDB, non-presenting DD, private virtual DirectInput",
   "muted": true,
   "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
   "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
   "loaded_byte_comparisons": {
-    "baseline": 2534410,
-    "updated": 2535451
+    "baseline": 2535464,
+    "updated": 2536520
   },
   "method": [
     "Filenames in each private run include result.json, cdb.log and shots. The game used private saves. The installed saves and executable were checked before and after each run.",
     "Count calls and returns around 0x40ac1a and 0x42e4b2. At 0x40a820 count the map picture. At 0x42d730 count only calls returning to 0x42e4b7.",
     "A wait requires a window that keeps polling the mouse without returning for two more seconds. Only the baseline and hotseat routes press to dismiss it. The solo routes require a return and zero announcement entries.",
-    "Load the quiet map in slot 0 and end the turn from the menu. Pan after each handoff. In slot 8 select the army at (65,31), attack (67,33), choose Lead, move, end the turn, check enemy movement, then request and confirm retreat.",
+    "Load the quiet map in slot 0 and end the turn with E held for half a second. Pan after each handoff. In slot 8 select the army at (65,31), attack (67,33), choose Lead, move, end the turn, check enemy movement, then request and confirm retreat.",
     "Hotseat fixtures change only the controller of active player index 2 in a regular private copy. Index 1 is AI. The opponent in the tactical encounter is AI player index 4.",
     "Ordinary map checks compare all four frame edges and six button cells against native art on two consecutive identical software-surface samples. Caption text and pointer occlusion are outside the comparison. Modal screens are separate."
   ],
   "scenarios": [
     {
-      "run": "cpBeforeMap-bb488c",
+      "run": "ePriorMap-e09ab1",
       "case": "baseline",
       "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
       "active_humans": [
@@ -53,7 +53,7 @@
       "first_pans": 1
     },
     {
-      "run": "cpBeforeBattle-2a948c",
+      "run": "ePriorBattle-ce7b22",
       "case": "baseline",
       "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
       "active_humans": [
@@ -67,7 +67,7 @@
       "ai_moved_and_retreat_confirmed": true
     },
     {
-      "run": "cpSoloMap-1ae1eb",
+      "run": "eSoloMap-ef7604",
       "case": "solo",
       "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
       "active_humans": [
@@ -90,7 +90,7 @@
       "first_pans": 2
     },
     {
-      "run": "cpSoloBattle-1eb1f4",
+      "run": "eSoloBattle-4787c3",
       "case": "solo",
       "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
       "active_humans": [
@@ -104,7 +104,7 @@
       "ai_moved_and_retreat_confirmed": true
     },
     {
-      "run": "cpHotMap-7a6a8f",
+      "run": "eHotMap-f36c38",
       "case": "hot",
       "save_sha256": "04a7c30d75a0ea4a23e5171ad0a41cc9cc431e29588af99bc6e69fcb80eba3b9",
       "active_humans": [
@@ -126,7 +126,7 @@
       "first_pans": 1
     },
     {
-      "run": "cpHotBattle-282707",
+      "run": "eHotBattle-a0f42e",
       "case": "hot",
       "save_sha256": "7d14a2b6714115f23dd15039e85ff06e08e7c701f404ae0da2b8f03c9aeb5241",
       "active_humans": [
@@ -179,21 +179,22 @@
       "baseline_sha256": "38727c169b8e7c2a05b8fe0159f26026685089425b56efb962b762633f80a6dd",
       "passing_retries": [
         "hot1366battle2-4e4091",
-        "control1366battle-01624c",
         "hot1366battle3-85e6d3"
-      ]
+      ],
+      "previous_build_control": "control1366battle-01624c"
     }
   ],
   "installed_checks": {
     "commands": [
       "python -B tools/test_solo_turns.py --framed <original> <WxH> -v",
-      "python -B tools/test_map_wasd.py --framed <original> <WxH> -v"
+      "python -B tools/test_map_wasd.py --framed <original> <WxH> -v",
+      "python -B tools/test_map_end_turn.py --framed <original> <WxH> -v"
     ],
-    "scope": "In memory, build the previous and new images from the verified original. Check that the Campaign hook and all eight keyboard hooks remain installed. Compare the three edits against the previous image, preserve relocations, check both debugger scripts against file-backed bytes and require all previous probe addresses. Exercise four turn cases and three map keyboard cases per image using Unicorn. The held-button tests use the installed release loop and simulated polling.",
+    "scope": "In memory, build the previous and new images from the verified original. Check that the Campaign hook and all eight keyboard hooks remain installed. Compare the three edits against the previous image, preserve relocations, check both debugger scripts against file-backed bytes and require all previous probe addresses. Exercise four turn cases and three map keyboard cases per image using Unicorn. Check the three installed E-key hooks and exercise the E dispatch in each image. The held-button tests use the installed release loop and simulated polling.",
     "used_bytes": 277,
     "stages": {
-      "preset": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-solo-validation",
-      "custom": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-solo-validation"
+      "preset": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-validation",
+      "custom": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-validation"
     },
     "results": [
       {
@@ -201,144 +202,156 @@
         "mode": "preset",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "97d7cf4e8a53efec840543bff7003324c3e44f77a5db4f05ddb77600855f05b0",
-        "probe_sha256": "189c9a453fe1f94c7350d8395211f6ba6886be4e460f26daaadab3721508ec25",
-        "previous_candidate_sha256": "2a7f5dae6d651d41237a8661ef206b87c3c9bb5253b7fbfbad979d1d41fda3b7",
-        "previous_addresses": 793670,
-        "addresses": 793680,
-        "tests": 7
+        "candidate_sha256": "ef302fdb86c43632285483f826fe280fc43613fac53aa6d1d26f1aad17dbb85b",
+        "probe_sha256": "6ef43054a22c4dae4a1a5ff9f14ebb41919320ae38eb51ce7545e3780cc463c2",
+        "previous_candidate_sha256": "1c09659feef6c7d45fb30a6314b64d5201173cf7eb427f6cf9655581c4150607",
+        "previous_addresses": 794197,
+        "addresses": 794207,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "802x602",
         "mode": "preset",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "b1f5e789d4387603fd9f875633168626422dbe6da57b7a013d94a26c3090483a",
-        "probe_sha256": "d615691d7902876a50c042c81961e112067e7b8156b96106eac32722a2ca660c",
-        "previous_candidate_sha256": "2bca0188bbabff2f042fe060aa6ef1c0e5e35a6fb4dab5cdcad46e5d500c91c1",
-        "previous_addresses": 792646,
-        "addresses": 792656,
-        "tests": 7
+        "candidate_sha256": "4a4605fdf116351e1c5d47a9b7726441191ee36d1e0362537e82be7b6784e488",
+        "probe_sha256": "aa667d475c95a0b8e75822c947466feffa6bcf6ff13638cd30c209094bfa66cd",
+        "previous_candidate_sha256": "5554e020aecb472b6abac09c91455f48960303f033c7f57551ae02c35cde7099",
+        "previous_addresses": 793173,
+        "addresses": 793183,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "1918x1078",
         "mode": "custom",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "05bce71e5e54cbeed509ef1e904dff4b2277835333e692e42492fb06ec5cc409",
-        "probe_sha256": "24511c3b52a9bc1c3ce08459ee5814dab02db8e0df9d0dff40865cff7f0298d9",
-        "previous_candidate_sha256": "85fb44a6f73d470b033900815e125eb407b96d2149ee77b34f98cee26db08322",
-        "previous_addresses": 794182,
-        "addresses": 794192,
-        "tests": 7
+        "candidate_sha256": "8c490987cc13156c37b837e7e37346d0a77be408879dc79c2e57505d149794a6",
+        "probe_sha256": "ff7cd0938ed9001b63e4f996635eccbdf55dbbe5f5fd7efa7ad217792dd32a91",
+        "previous_candidate_sha256": "3ed50318c12a3e6e2919308d93a61599cf11a5188131d1be78afb2d8b67d02d0",
+        "previous_addresses": 794709,
+        "addresses": 794719,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "1024x768",
         "mode": "preset",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "0bfae496f03871266e1055bb75b50e37af561e98fd929c6f42cd93aea92d211e",
-        "probe_sha256": "bbbdec99b181906dfa02fe134779052902c1213dcb0ff696725896f1022d5c38",
-        "previous_candidate_sha256": "05fdddf1a26fae0d227028400c5a185ff22ece8f6aeaec2beefc9c5109d5912a",
-        "previous_addresses": 792646,
-        "addresses": 792656,
-        "tests": 7
+        "candidate_sha256": "f3d16e94534e7a8f06784633ba66e876d483e2919de121900fe91a98a1a0adf5",
+        "probe_sha256": "ea97f93a3ae621f536c10f5a347a06baadfc34538fd850f5ff95c8c24d44811e",
+        "previous_candidate_sha256": "3e93598f560fb2ce665da36cfe209fc74ca656c643f9ef547125dff9db7ad5a6",
+        "previous_addresses": 792661,
+        "addresses": 792671,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "1280x720",
         "mode": "preset",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "8a60fa3c8798bc35fa6b9c7ffd90d3267d689c8dfb542a79d2671279d0b7cd8a",
-        "probe_sha256": "b4356b5182934d46e1a5eedfafe5248da22ebc131850cfacf0b769cd501986d1",
-        "previous_candidate_sha256": "50f103b7d856629bc633bc1838cfb0e6e091416df2516ce3c7d1bff44e3b1f62",
-        "previous_addresses": 793158,
-        "addresses": 793168,
-        "tests": 7
+        "candidate_sha256": "f9d2f5dd7370149e9a66724af73a39f9f38ff4ebaabdc92eedbe60178ebcb8af",
+        "probe_sha256": "7bc768d7c676c8859621ccfb89a33ff965c2aa2f1b3b703a1c9a954135200675",
+        "previous_candidate_sha256": "7b662f327dff10e758740f6ac008d2da4a27abaac7baf7e2dab50d2f0df257aa",
+        "previous_addresses": 793173,
+        "addresses": 793183,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "1280x960",
         "mode": "preset",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "edf680b1c7c2c0952283149fe08dfb9d449810bf8624c2abc54e2d50cad4d98d",
-        "probe_sha256": "2d22935e12b4ff1497085718a8d09f2c804c692e587d86c5e316ebd032d9f5dc",
-        "previous_candidate_sha256": "5e4737203e6140715f802255f7f45af83292219a549c6ea22939d6395123b8bb",
-        "previous_addresses": 793670,
-        "addresses": 793680,
-        "tests": 7
+        "candidate_sha256": "4b89b39036559dff628f51f2c9e03adec03f762ae08fee1555f1e5bccb76a21b",
+        "probe_sha256": "3a821b91b562f28c420889757e1fa91efc4b8a30685a05586d61357b98fa26e4",
+        "previous_candidate_sha256": "176b56f33682cbf17ba3c9752bb64993a43f0b75e2ec794cf0497b72274f97a2",
+        "previous_addresses": 793685,
+        "addresses": 793695,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "2560x1440",
         "mode": "preset",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "ec04a639ea86cfbab72ffc600c6010c58da34ba628702bf7734bc3782d8057a6",
-        "probe_sha256": "9a6dd6ff2c9839f74e0fadf909e57606297e643d87bb05e8058761c65edc8753",
-        "previous_candidate_sha256": "6e7a4b1194edecfe5499a726cc160e43877ed41c56182dc712397f8ad48ca340",
-        "previous_addresses": 793670,
-        "addresses": 793680,
-        "tests": 7
+        "candidate_sha256": "43c3191cf42aaa2d47215f41ea9a5589e937b70c4b18a7e8d6fa13162b8450e0",
+        "probe_sha256": "d5df964505ee9d0ee57f396bee7830a7c7bbb21f3a96809973a62260985136d7",
+        "previous_candidate_sha256": "e66fabdc7ffa04200c4a6e1130d8e9fffe582bf0779d33e9b6d52d1acf8a19d7",
+        "previous_addresses": 794197,
+        "addresses": 794207,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "3440x1440",
         "mode": "preset",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "1b8fc91191fd247e457fe9db1be2bc486da6e1eef8821de16ad9cd461b969059",
-        "probe_sha256": "cf1d8f56c353d6e8f01cc4bd1c604013fa93d00f79546fb5e31360807689acdf",
-        "previous_candidate_sha256": "06535a91847834093d3518f588a7a5a9a0344429ad17801ed37ab34044f80829",
-        "previous_addresses": 795206,
-        "addresses": 795216,
-        "tests": 7
+        "candidate_sha256": "ea8a895fa81a4a5f4e356de487a65de1695a08af134497aa0278e7648861e044",
+        "probe_sha256": "a9bc47843c22cb762ba266b16e413edb5a46f055690833172859d439b0e2a51c",
+        "previous_candidate_sha256": "b0064a96ff6e23d7217b5111a583484afc7bac25b11bf74cf6c1a04a632ed814",
+        "previous_addresses": 795733,
+        "addresses": 795743,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "3840x2160",
         "mode": "preset",
         "code_va": "0x66be00",
         "padding_bytes": 512,
-        "candidate_sha256": "8913ca0c5fa454385dee0395c541e76c9f11fffe0957148a606a958b0b80024a",
-        "probe_sha256": "f31174e9bf00c0bb23c6a804e23fb0bd96ec8a71bca955cc8170e7ac4ee0399f",
-        "previous_candidate_sha256": "e65dd3c7d96a75c55c466c522400b452a8542001fc39e31cf71c5977ffef133f",
-        "previous_addresses": 798278,
-        "addresses": 798288,
-        "tests": 7
+        "candidate_sha256": "5064601838a4c7efa1556fa2299f9cad0934b92f07cf91082a524046c5753c86",
+        "probe_sha256": "94cae5114e0d01d46e4409fe115fb3dfedf748fcf2cdfacb570042cf2869749c",
+        "previous_candidate_sha256": "fdf0c21d10cc66ac8dc581dddca20dfb66d0369986f6339b44b30883f1552c7e",
+        "previous_addresses": 798805,
+        "addresses": 798815,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "804x602",
         "mode": "custom",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "cf3f2ff5986804737d1e17d8d5a272ded72544728234ab55c7b582f0f42ff48a",
-        "probe_sha256": "51dfcf90085dd95a3638db5c609f158c59e130c1807b9b4d0e242385b0a42b74",
-        "previous_candidate_sha256": "8a339552b40cd1406766ac66bb86a0f80d5c1f2514e98a570bc6090f526f76da",
-        "previous_addresses": 792646,
-        "addresses": 792656,
-        "tests": 7
+        "candidate_sha256": "f2e6b3ca83cc559e5e8e2082900e8d11eabe714793b55795202270cf3a57dc1e",
+        "probe_sha256": "6ed00d9d01cda1f27bf1fda48692da91db352d12026071467f42d82eceefe749",
+        "previous_candidate_sha256": "2663a5156d10bd48a96e715b82f6fc2c7437a856c58a0c13269c13c18a660421",
+        "previous_addresses": 793173,
+        "addresses": 793183,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "800x602",
         "mode": "custom",
         "code_va": "0x66ae00",
         "padding_bytes": 512,
-        "candidate_sha256": "8e095a33f58bdb1ea9747d6bc1e9ad3e228675fa0be98a21710c7c342343dbd5",
-        "probe_sha256": "e539d0d79543f7a9cc6961bd4785072fe43860e91ac55d13954b6481b6974a10",
-        "previous_candidate_sha256": "81f960856e610ee7f6ba93fde0be01bbdc1ee6737bd3376bcb131a9c7ac35b75",
-        "previous_addresses": 792646,
-        "addresses": 792656,
-        "tests": 7
+        "candidate_sha256": "fe35f680ff05ee2e209afc501314d10ecf17ab7806a7b32d59f9cd6483a05bfa",
+        "probe_sha256": "859f04ee21eb00bd80a5fa490ad574e315a1c99218716b6d71248b55421a4050",
+        "previous_candidate_sha256": "f58857facf6e12c6012526656c91f35a0a292a1dd2d43b145cc04f99a35f068c",
+        "previous_addresses": 793173,
+        "addresses": 793183,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       },
       {
         "resolution": "3840x2158",
         "mode": "custom",
         "code_va": "0x66be00",
         "padding_bytes": 512,
-        "candidate_sha256": "1628e7e28e65664ee410b498ab1823b92cafa98b41cc3b590aa9cf238793aaf0",
-        "probe_sha256": "f31d39d958c0e941a5b374d61c2c5b51eeae52600c807d37cf644a215da3f509",
-        "previous_candidate_sha256": "23aa224960ee5b174ee29ad6ffac24a33bd91a782bc732b85f0a17da5c45efd7",
-        "previous_addresses": 798278,
-        "addresses": 798288,
-        "tests": 7
+        "candidate_sha256": "0ea90e9d43596ab25ec1109726775df51e66f118f835b4a2272e06cb886334f5",
+        "probe_sha256": "f75373729f03200a7d5ee1c5315ddd112315b2ef4333ad04f4d53a6da7000f75",
+        "previous_candidate_sha256": "72893a88b620a28a9c735aa0ff8d33fed44642fc8097a8990aedad7588c24e6f",
+        "previous_addresses": 798805,
+        "addresses": 798815,
+        "tests": 7,
+        "installed_end_turn_dispatch": true
       }
     ]
   }

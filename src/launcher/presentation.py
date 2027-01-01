@@ -49,6 +49,11 @@ class Selection:
     monitor: Monitor
     temporary: bool = False
 
+    @property
+    def notice(self) -> str:
+        return ("The saved monitor is unavailable or ambiguous. Using Automatic for this game "
+                f"({self.monitor.size}). Your saved choice is unchanged.")
+
 
 def choose_monitor(monitors: list[Monitor], saved: str, launcher: Rect | None = None) -> Selection:
     """Match one device, otherwise use the largest overlap with the launcher or the primary."""
@@ -77,8 +82,9 @@ class SizeOffer:
     stage: str | None
     experimental: bool
 
-    def describe(self, original_profile: str) -> str:
-        message = f"Use {self.resolution} ({PROFILE_NAMES[self.profile]}) for this game?"
+    def describe(self, original_profile: str, *, cli: bool = False) -> str:
+        message = (f"Try --resolution {self.resolution} ({PROFILE_NAMES[self.profile]})." if cli else
+                   f"Use {self.resolution} ({PROFILE_NAMES[self.profile]}) for this game?")
         if original_profile != self.profile:
             message += f" This changes the preset from {PROFILE_NAMES[original_profile]} to {PROFILE_NAMES[self.profile]}."
         if self.experimental:
@@ -97,6 +103,25 @@ def compatible_size(monitor: Monitor, manifest: dict, *, profile: str | None = N
         info = presets.resolution_info(option.key, renderer=renderer, stage=selected, manifest=manifest)
         if info["recipe_eligible"]:
             return SizeOffer(option.key, renderer, selected, info["status"] == "experimental")
+    return None
+
+
+def check_fit(monitor: Monitor, resolution: str, *, profile: str | None = None, stage: str | None = None,
+              required: str = "", manifest: dict | None = None) -> SizeOffer | None:
+    """Return no offer for an exact fit. Never silently change a selected feature."""
+    try:
+        monitor.picture(resolution)
+    except DisplayError as error:
+        if required:
+            raise DisplayError(f"{error} {required} requires {resolution}. "
+                               "Choose a larger monitor or use Windowed.") from error
+        offer = compatible_size(monitor, manifest if manifest is not None else presets.load_manifest(),
+                                profile=profile, stage=stage)
+        if offer is None:
+            minimum = "800x600" if profile is None or stage is None else resolution
+            raise DisplayError(f"{error} No compatible preset fits. Choose a monitor of at least "
+                               f"{minimum} or use Windowed.") from error
+        return offer
     return None
 
 
@@ -127,6 +152,8 @@ def follow_game(process, target: Monitor, resolution: str, desktop, *, clock=mon
                     raise DisplayError("Could not find the game's main window within 20 seconds.")
             else:
                 missing_since = clock()
+                if previous is None or window.handle != previous.handle:
+                    attempts, retry_at = 0, 0
                 if previous != window or not window.focused or window.minimized:
                     desktop.release()
                 if not window.minimized:
@@ -143,7 +170,9 @@ def follow_game(process, target: Monitor, resolution: str, desktop, *, clock=mon
                             if attempts >= 8:
                                 raise DisplayError("The wrapper could not keep the requested window size.")
                             desktop.place(window, picture)
-                            attempts, retry_at = attempts + 1, clock() + .25
+                            # DirectDraw can spend seconds setting up before it processes a resize.
+                            attempts += 1
+                            retry_at = clock() + min(attempts, 2)
                     else:
                         # Only a fresh measurement after placement permits confinement.
                         attempts, retry_at = 0, 0

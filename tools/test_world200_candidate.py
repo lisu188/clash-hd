@@ -31,8 +31,8 @@ class SourceBoundary(unittest.TestCase):
         self.assertEqual((current.stage, current.parent.CANDIDATE_SHA256), (recipe.STAGE, recipe.PARENT_SHA256))
         self.assertEqual([old.parent.CANDIDATE_SHA256[:8] for old in older], [
             "543240de", "543240de", "d803d70d", "2735900f", "a694dd9b", "a694dd9b", "fe98e208",
-            "cf7ccf40", "f8017e64", "fa27547b", "de31739e", "de31739e", "d5aaf685"])
-        self.assertEqual([r.human_name for r in (*older[-3:], current)], ["Player", "Red", "Red", "Red"])
+            "cf7ccf40", "f8017e64", "fa27547b", "de31739e", "de31739e", "d5aaf685", "8e007a53"])
+        self.assertEqual([r.human_name for r in (*older[-4:], current)], ["Player", "Red", "Red", "Red", "Red"])
         self.assertEqual(len({r.stage for r in recipe.RECIPES.values()}), len(recipe.RECIPES) - 1)  # v1 and v2 share one
         for old in older:
             self.assertNotEqual(old.stage, current.stage)

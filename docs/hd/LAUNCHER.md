@@ -43,6 +43,35 @@ with both `--launch --yes-launch`. Starting the game is never part of the eviden
 The launcher never ships or downloads DLLs for the game. It uses the DirectDraw
 wrapper already in your GOG folder.
 
+## Experimental windowed fullscreen on Windows
+
+The command line opts into this mode for one game with both launch flags.
+Ordinary commands remain windowed, including after saving a different
+preference in the launcher.
+
+```powershell
+python -B src/launcher/run.py --display-mode borderless --resolution 1920x1080 --launch --yes-launch
+```
+
+Keep the launcher running until the game ends. The command returns the game
+exit code. It uses the saved monitor when available and the primary monitor
+for Automatic. If a saved display is disconnected, the launcher explains
+the temporary choice and remembers the original display.
+
+The launcher centers the largest whole-number image that fits. For instance,
+1920×1080 at 2× fills a 3840×2160 monitor. At 1× on 2560×1440, the black
+margins are 320 pixels on each side and 180 above and below. While the game
+has focus the cursor stays inside the picture. Alt+Tab releases it.
+The desktop resolution and `dxcfg_windowed.ini` stay unchanged.
+
+If 1× cannot fit, the command stops before preparation and suggests a
+compatible `--resolution` when possible. A 200×200 game or the optional
+gameplay and save fixes still requires 1920×1080. The launcher checks again
+before starting the game in case a monitor was disconnected during the build.
+`--prepare`, dry runs and plan inspection never manage a game window.
+`--client-size` describes a hypothetical client for `--describe-plan`.
+Use `--display-mode windowed` to return to an ordinary window on the next launch.
+
 ## Python source on Linux
 
 Run `python3 -B src/launcher/run.py` from the extracted source directory with
@@ -135,7 +164,8 @@ same effect as choosing **End Turn** in the top menu. Release the key
 before using it again. Holding it through the other players' turns
 leaves you in control when your next turn starts. You can still type
 **E** in save names. See the [End Turn replay](../../reports/map-end-turn-20270101.json).
-The separate retail fixes and World200 builds keep their own controls.
+The [200×200 skirmish](WORLD200.md) uses the same keys from recipe v15.
+The optional gameplay and save fixes build has separate controls.
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
