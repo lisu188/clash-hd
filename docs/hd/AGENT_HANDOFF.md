@@ -2,6 +2,15 @@
 
 This file intentionally contains only source-level project state.
 
+## Direct start on 2027-01-01
+
+For 1920×1080, the main menu build `4cda6c8a` extends the End Turn
+build with shaded map notices. The optional gameplay build `b5854e10`
+keeps the v5 gameplay fixes, E shortcut and immediate single-player
+turns. Both create the indexed primary before skipping only
+the startup movie call. Keep earlier stages replayable. Classic 800×600
+uses the game's own `-n` argument for the whole session.
+
 ## Windowed fullscreen on 2027-01-01
 
 The [Windows launcher](LAUNCHER.md#experimental-windowed-fullscreen-on-windows)
@@ -90,7 +99,7 @@ replacements. The probe checks only the installed targets. Run
 `python -B tools/test_map_shortcuts.py --framed C:\Clash\clash95.exe 1366x768 -v`
 to check the installed calls and reverse the four keyboard edits in memory.
 
-The automatic 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
+The earlier 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
 (`c25d216b`), the eight automatic Framed presets and custom Framed sizes
 accept **E** for End Turn. The [End Turn replay](../../reports/map-end-turn-20270101.json)
 records the input and evidence limits. Use the full stage ending in
@@ -239,14 +248,14 @@ proves no visible window, no real mouse and no promotion.
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
-`complete_hd_retail_fixes_1080_v5` build. It extends the `de31739e` window,
+main menu build based on `complete_hd_retail_fixes_1080_v5`. It extends the `de31739e` window,
 verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-wasd-retail-fixes-20270101.json),
 then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
 Version 5 keeps those edits and adds the [single-player turn calls](../../reports/solo-turns-retail-fixes-20270101.json).
 The exact `-box-fix4-validation` stage still selects the previous builder.
 Use `--retail-fixes <prepared-exe>` with both keyboard tests and
 `python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on v5.
-The automatic `c25d216b` build also has the dimmed
+The automatic `4cda6c8a` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
@@ -314,6 +323,19 @@ Keep Wine gameplay, installed-wrapper testing and manual input open.
 The public [frame fixtures](FRAMED_OFFLINE_VALIDATION.md) use PyPNG and
 NumPy. Separately authorized client capture uses MSS. The player ZIP
 requires no image-processing packages.
+
+## Map notices at 1920×1080 on 2026-12-30
+
+The December 30 validation build used `complete_hd_notices_1080_v1` (`81c88be5`).
+It shades the map behind native notices and leaves the parchment edges alone.
+It skips notices owned by a battle or another window. The separate player
+handoff still covers the previous map.
+
+The [private display results](../../reports/completehd-map-notices-1080-20261230.json)
+cover Auto, the next day, a marriage proposal and the map after declining it.
+All four edges and six actions matched on both ordinary maps. The other
+three notice entry points have CPU coverage only. Run
+`python -B tools/test_complete_center_backdrop.py` with Unicorn installed.
 
 ## Shaded battle choice at 1920×1080 on 2026-12-29
 

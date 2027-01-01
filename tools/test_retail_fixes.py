@@ -16,7 +16,7 @@ import package_resources
 import presets
 import run
 from src import display_plan
-from src.patcher import retail_fixes as fixes
+from src.patcher import retail_fixes as fixes, retail_main_menu as menu
 from src.patcher import retail_combat, retail_fixes_solo as current
 
 try:
@@ -31,27 +31,44 @@ class RetailFixes(unittest.TestCase):
         opt = run.parse_args(["--retail-fixes", "--prepare"])
         self.assertFalse(opt.automatic or opt.launch)
         self.assertEqual((opt.profile, opt.resolution, opt.stage),
-                         ("completehd", "1920x1080", current.STAGE))
+                         ("completehd", "1920x1080", menu.STAGE))
         selection = presets.resolve_plan(renderer=opt.profile, resolution=opt.resolution, stage=opt.stage,
                                          manifest=presets.load_manifest())
-        self.assertEqual(selection.recipe_revision, current.REVISION)
-        self.assertEqual(multires._builder(opt.profile, opt.stage).build_candidate, current.build_candidate)
-        directory, _, description = multires.profile_layout(opt.profile, opt.stage)
-        self.assertIn(current.REVISION, directory)
-        self.assertIn("turn prompts in single-player", description)
-        self.assertIn("WASD or the arrow keys", description)
-        self.assertIn("Press E to end your turn", description)
-        self.assertNotIn("Lead or Auto", description)
+        self.assertEqual(selection.recipe_revision, menu.REVISION)
+        self.assertIs(menu.parent, current)
+        for version in (fixes, current, menu):
+            with self.subTest(stage=version.STAGE):
+                self.assertEqual(multires._builder(opt.profile, version.STAGE).build_candidate, version.build_candidate)
+                directory, _, description = multires.profile_layout(opt.profile, version.STAGE)
+                self.assertIn(version.REVISION, directory)
+                self.assertEqual("turn prompts in single-player" in description, version is not fixes)
+                self.assertEqual("directly at the main menu" in description, version is menu)
+                self.assertTrue(display_plan.is_retail_fixes_stage(version.STAGE))
+                self.assertIn("WASD or the arrow keys", description)
+                self.assertIn("Press E to end your turn", description)
+                self.assertNotIn("Lead or Auto", description)
         normal = run.parse_args(["--resolution", opt.resolution])
         self.assertTrue(normal.automatic)
         self.assertEqual(normal.stage, display_plan.battle_stage("completehd", "1920x1080"))
         self.assertEqual(display_plan.battle_revision(normal.profile, normal.resolution, normal.stage),
-                         display_plan.BATTLE_COMPLETE_END_TURN_REVISION)
+                         display_plan.BATTLE_COMPLETE_NOTICES_REVISION)
+        self.assertIn("Map notices", multires.profile_layout(normal.profile, normal.stage)[2])
+        description = multires.profile_layout(opt.profile, opt.stage)[2]
+        self.assertIn("gameplay and save fixes", description)
+        self.assertNotIn("map dims", description)
         self.assertEqual(fixes.parent.STAGE, display_plan.previous_complete_battle_stage(
             display_plan.BATTLE_COMPLETE_WINDOW_REVISION))
         self.assertNotEqual(normal.stage, opt.stage)
         self.assertLess(len(opt.stage), 512)
-        self.assertTrue(opt.stage.endswith("-box-fix5-validation"))
+        self.assertLess(len(normal.stage), 512)
+        self.assertTrue(normal.stage.endswith("-haze-start-validation"))
+        for revision in display_plan.PREVIOUS_COMPLETE_BATTLE_SUFFIXES:
+            stage = display_plan.previous_complete_battle_stage(revision)
+            self.assertNotIn(stage, (normal.stage, opt.stage))
+            self.assertEqual(display_plan.battle_revision(normal.profile, normal.resolution, stage), revision)
+        self.assertTrue(opt.stage.endswith("-haze-fix5-ui-validation"))
+        self.assertTrue(current.STAGE.endswith("-box-fix5-validation"))
+        self.assertTrue(fixes.STAGE.endswith("-box-fix4-validation"))
         self.assertEqual(fixes.parent.REVISION, display_plan.BATTLE_COMPLETE_WINDOW_REVISION)
         self.assertIsNone(display_plan.battle_revision("framed", opt.resolution, opt.stage))
         self.assertIsNone(display_plan.battle_revision("completehd", "1280x720", opt.stage))
@@ -91,6 +108,12 @@ class RetailFixes(unittest.TestCase):
         files.update(("src/patcher/retail_fixes_solo.py", current.solo.SOURCE))
         self.assertTrue(files.issubset(package_resources.SOURCE_FILES))
         status = multires.source_status("completehd", current.STAGE)
+        self.assertTrue(status["passed"], status.get("error"))
+        self.assertTrue(files.issubset(status["checks"]))
+        self.assertFalse(status["runtime_executed"])
+        files.update(("src/patcher/complete_main_menu.py", "src/patcher/menu_start.py", "src/patcher/retail_main_menu.py"))
+        self.assertTrue(files.issubset(package_resources.SOURCE_FILES))
+        status = multires.source_status("completehd", menu.STAGE)
         self.assertTrue(status["passed"], status.get("error"))
         self.assertTrue(files.issubset(status["checks"]))
         self.assertFalse(status["runtime_executed"])

@@ -139,7 +139,8 @@ check **Gameplay and save fixes (1080p)**. Choose **Create HD exe** to prepare
 the separate experimental build, or **Back to menu** and **Play** to use it.
 The menu shows **1080p · Fixes on** while this build is selected. The command-line
 equivalent for preparation is `python -B src/launcher/run.py --retail-fixes --prepare`.
-The box starts unchecked. Single-player turns on the map and battlefield
+The box starts unchecked. Both builds skip the opening movies.
+Single-player turns on the map and battlefield
 start without an acknowledgement whether the box is checked or clear.
 Hotseat still asks for one. The optional build uses the earlier tactical
 window. Uncheck the box for the dimmed **Lead** and **Auto** prompt.
@@ -154,6 +155,11 @@ Choose **Play** on the main screen. The first launch selects
 castle screens, army controls and expanded tactical battles. The launcher
 asks before starting an experimental build. **Create HD exe** only prepares
 a copy. The original executable stays intact.
+
+At **1920×1080**, the current launcher starts directly at the game menu.
+Later movies stay enabled. For **800×600 Classic**, it uses the game's
+own `-n` switch. That disables all movies for this session and leaves the
+stable build unchanged. RC1 predates this change.
 
 While the launcher works, the footer shows elapsed time and a moving bar.
 The first 1080p preparation can take a few minutes. The footer reports
@@ -453,8 +459,10 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `c25d216b`.
-This adds E for End Turn to the Campaign build (`b7522beb`).
+At 1920×1080 the source launcher defaults to experimental build `4cda6c8a`.
+It opens at the main menu and keeps later movies enabled. Press **E** to end
+your turn. The earlier End Turn build `c25d216b` remains available with a
+stage ending in `-haze-endturn-validation`.
 The English main menu now spells **Campaign** correctly and centers the
 word on the button in both states. The other automatic Framed presets and
 custom Framed sizes use the same [menu correction](../../reports/campaign-label-20270101.json).
@@ -466,9 +474,9 @@ Use the full stage ending in `-haze-campaign-validation` to request `b7522beb`.
 The previous `bd62a795` and `8e007a53` builds remain available by stages
 ending in `-haze-solo-validation` and `-haze-wasd-validation` respectively. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
 
-This build keeps the shaded prompt from `d5aaf685`.
-The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
-The choice keeps its parchment outline. The game restores the map when you dismiss it.
+The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json)
+and [marriage proposals](../../reports/completehd-map-notices-1080-20261230.json).
+Both keep their own parchment outline. Dismissing them restores the map.
 The earlier `de31739e` stage ends in `-relative-return-haze-box-validation`.
 
 The battlefield and unit panel share one centered frame over the shaded map.
@@ -662,7 +670,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-endturn-validation`. An explicit profile can select a
+`-relative-return-haze-start-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
