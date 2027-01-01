@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).parent)]
-from src.patcher import framed_backdrop as mod
+from src.patcher import framed_backdrop as mod, framed_pages as menu_pages
 from src.patcher.framed_viewport import FramedViewport
 import test_complete_center_backdrop as fixtures
 import test_complete_center_trim as trim
@@ -57,6 +57,119 @@ def expected(size, original, source, target):
             for _ in range(passes):
                 result[address] = shade[result[address]]
     return bytes(result)
+
+
+class Pages(unittest.TestCase):
+    def test_movies_menus_and_players_use_the_same_origin(self):
+        for w, h in (*SIZES, (1366, 768), (1280, 720), (800, 2160), (3840, 600), (1920, 1080)):
+            with self.subTest(width=w, height=h):
+                left, top = (w - 640) // 2, (h - 480) // 2
+                g = menu_pages.geometry(w, h, bg.STATE)
+                code, controls = menu_pages.emit_pages(0x66D000, g)
+                rows = {at: new for at, old, new, purpose in controls}
+                self.assertEqual(len(rows), len(controls))
+                # Multiplayer must call the installed Load adapters. The
+                # corresponding 1080p address holds data in a Framed image.
+                copy = mod.maps._code(left, top)[1]
+                load = {site: mod.maps.PADDING for site in (0x448D5F, 0x448ED2, 0x4493F8)}
+                load.update(dict.fromkeys((0x448D7E, 0x449389), copy))
+                calls = {at: at + 5 + struct.unpack_from("<i", new, 1)[0]
+                         for at, new in rows.items() if new[0] == 0xE8}
+                for at, target in load.items():
+                    self.assertEqual(calls[at], target, hex(at))
+                for at in calls.keys() - load.keys():
+                    self.assertIn(calls[at], range(0x66D000, 0x66D000 + len(code)), hex(at))
+                # Skip only the startup call. Both movie players and the
+                # native argument parser must remain available afterwards.
+                depth, entry = 0x4013E7, 0x4479F0
+                self.assertEqual(rows[depth], struct.pack("<BI", 0xBB, 8))
+                before, = (old for at, old, _, _ in controls if at == entry)
+                self.assertEqual(before, b"\xe8" + struct.pack("<i", 0x447840 - entry - 5))
+                self.assertEqual(rows[entry], b"\x90" * 5)
+                for leave in (0x4014EF, 0x447840, 0x4485C2, 0x461D98, 0x461F81):
+                    self.assertFalse(any(at <= leave < at + len(new) for at, new in rows.items()))
+                self.assertTrue(all(old != new and len(old) == len(new) and why
+                                    for _, old, new, why in controls))
+                self.assertLessEqual(len(code), 512)
+                self.assertEqual(struct.unpack("<4i", rows[0x519A00]), (left, top, left + 640, top + 480))
+                self.assertEqual(rows[0x4E9950], b"\x90\x90")
+                for at, value in ((0x4622A9, top + 80), (0x4622BF, top + 100),
+                                  (0x448019, left + 176), (0x448239, top + 129),
+                                  (0x448DBB, top + 144), (0x4480CF, left + 356),
+                                  (0x4480E5, top + 134), (0x451AED, h - 1), (0x451AFA, w - 1),
+                                  (0x4052C2, h), (0x4054AC, w), (0x40520F, w * h)):
+                    self.assertEqual(int.from_bytes(rows[at][-4:], "little"), value)
+                if (w, h) == (1920, 1080):
+                    from src.patcher import complete_center_pages as pages
+                    from src.patcher import complete_center_story as story
+                    from src.patcher import complete_center_window_places as places
+                    reference = dict(places.place_edits()) | dict(pages.page_edits())
+                    reference["intro"] = story.coordinate_edits()
+                    fixed = {at: after for group in reference.values() for at, _, after, _ in group
+                             if at < places.CODE and at != pages.SHADED}
+                    self.assertEqual(set(rows), set(fixed) | {depth, entry})
+                    for at, expected in fixed.items():
+                        if expected[0] != 0xE8:
+                            self.assertEqual(rows[at], expected, hex(at))
+
+    @unittest.skipUnless(fixtures.uc, "Unicorn x86 CPU required")
+    def test_return_to_title_and_movie_calls_at_both_load_addresses(self):
+        from test_complete_center_map_menu import Emulated, dword, x86
+        from src.patcher import complete_center_pages as pages
+        from src.patcher import complete_center_window_places as places
+
+        cpu = Emulated()
+        for w, h, delta in ((1366, 768, 0), (802, 602, 0x600000), (3840, 2160, 0x600000)):
+            vm = cpu.memory(delta)
+            g = menu_pages.geometry(w, h, 0x66E000)
+            code, edits = menu_pages.emit_pages(0x66D000, g)
+            vm.mem_write(0x66D000 + delta, code)
+            rows = {at: new for at, _, new, _ in edits}
+            for at, new in rows.items():
+                vm.mem_write(at + delta, new)
+
+            def word(at, value=None):
+                if value is not None:
+                    vm.mem_write(at + delta, dword(value))
+                return int.from_bytes(vm.mem_read(at + delta, 4), "little")
+
+            left, top = (w - 640) // 2, (h - 480) // 2
+            stack = cpu.STACK + 0x1000
+            big, small = 0x580000 + delta, 0x581000 + delta
+            # The native initializer takes its bit depth in EBX. With 16
+            # it leaves the 8-bit primary null until the last intro exits.
+            cpu.run_to(vm, 0x4013E7, 0x4013EC, delta, {}, {"EBX": 16}, None)
+            self.assertEqual(vm.reg_read(x86.UC_X86_REG_EBX), 8)
+            before = {"EAX": big, "EBX": 1, "ECX": small, "EDX": 7}
+            cpu.run_to(vm, 0x4479F0, 0x4479F5, delta, {}, before, None)
+            for name, value in before.items():
+                self.assertEqual(vm.reg_read(getattr(x86, "UC_X86_REG_" + name)), value)
+            word(pages.PICTURE, small)
+            vm.mem_write(pages.STORE + delta, b"\xa3" + dword(pages.PICTURE + delta))
+            cpu.run_to(vm, pages.STORE - 5, pages.STORE + 5, delta, {}, {"EAX": big}, None)
+            self.assertEqual((word(pages.PICTURE), word(g.menu_picture)), (big, small))
+            word(pages.WORK, big)
+            vm.mem_write(big, struct.pack("<HH", w, h))
+            word(0x5800B8, 0x582000 + delta)
+            word(0x582000, 0x583000 + delta)
+            seen = cpu.run_to(vm, 0x40BA83, 0x40BA89, delta, {0x583000: b"\xc3", pages.CLEAR: b"\xc3"},
+                              {"EAX": big}, lambda vm, at: at)
+            self.assertEqual(seen, [0x583000, pages.CLEAR])
+            self.assertEqual((word(pages.PICTURE), word(pages.WORK), word(g.menu_picture)), (small, small, 0))
+
+            def regs(vm, _at):
+                return vm.reg_read(x86.UC_X86_REG_EAX), vm.reg_read(x86.UC_X86_REG_EBX)
+
+            for at, target, eax, ebx in ((0x4657C9, places.NEW, 40 + 1024, 0),
+                                         (0x4622D6, places.PLAY, 40, left + 100)):
+                seen = cpu.run_to(vm, at, at + 5, delta, {target: b"\xc3"}, {"EAX": 40, "EBX": 0}, regs)
+                self.assertEqual(seen, [(eax, ebx)])
+            vm.mem_write(stack - 4 + 0x94, dword(296))
+            cpu.run_to(vm, 0x462260, 0x462260 + len(rows[0x462260]),
+                       delta, {}, {"EAX": 0x1234, "EDX": 168}, None)
+            state = cpu.registers(vm)
+            self.assertEqual((state["EBX"], state["ECX"]), (left + 80, top + 80))
+            self.assertEqual(struct.unpack("<II", vm.mem_read(stack - 8, 8)), (left + 375, top + 247))
 
 
 class Geometry(unittest.TestCase):

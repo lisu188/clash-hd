@@ -36,8 +36,8 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_COMPLETE_PANEL_REVISION, BATTLE_COMPLETE_LOAD_ROWS_REVISION,
     PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
-    PresentationTransform, battle_resolution, battle_stage, castle_preset_stage, latest_repair_stage, multires_repair_stage,
-    previous_complete_battle_stage, previous_retail_fixes_stage, retail_fixes_stage, solo_preset_stage,
+    PresentationTransform, battle_resolution, battle_stage, framed_presets, latest_repair_stage, multires_repair_stage,
+    previous_complete_battle_stage, previous_retail_fixes_stage, retail_fixes_stage,
     RETAIL_FIXES_REVISION)
 
 
@@ -162,7 +162,7 @@ def build_plan(args: argparse.Namespace) -> core.CandidatePlan:
 
 def _experimental_stage(profile, stage):
     return (battle_resolution(profile, stage) is not None
-            or (profile == "modalwidgets" and stage in (castle_preset_stage(), solo_preset_stage()))
+            or (profile == "modalwidgets" and stage in framed_presets())
             or stage in (multires_repair_stage(profile), latest_repair_stage(profile)))
 
 

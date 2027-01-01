@@ -35,7 +35,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_SOLO_REVISION, PREVIOUS_RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISIONS,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
-    CASTLE_PRESETS, castle_preset_stage, solo_preset_stage,
+    CASTLE_PRESETS, framed_presets,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
 # Raw candidate JSON from a full GOG build of each 1080p revision.
@@ -227,8 +227,8 @@ def _builder(profile, stage=None):
             ("__file__", "STAGE", "REVISION", "BASE_SHA256", "build_candidate", "source_hashes")},
             RESOLUTIONS=resolutions,
             _write_bundle=importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle)
-    if profile == "modalwidgets" and stage in (castle_preset_stage(), solo_preset_stage()):
-        module = "framed_solo" if stage == solo_preset_stage() else "framed_custom"
+    if profile == "modalwidgets" and stage in (presets := framed_presets()):
+        module, _ = presets[stage]
         component = importlib.import_module("src.patcher." + module)
         if component.PRESET_REVISION != multires_revision(profile, stage) or tuple(component.PRESETS) != CASTLE_PRESETS:
             raise core.LauncherError("Unexpected castle canvas preset or revision.")
