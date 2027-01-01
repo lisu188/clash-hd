@@ -25,7 +25,8 @@ from src.patcher import battle_hd_complete_unit_table as unit_table
 from src.patcher import battle_hd_complete_window as window
 from src.patcher import battle_hd_complete_choice as choice
 from src.patcher import battle_hd_complete_wasd as wasd
-from src.patcher import battle_hd_complete_end_turn as parent
+from src.patcher import battle_hd_complete_end_turn as end_turn
+from src.patcher import battle_hd_complete_shortcuts as parent
 from src.patcher.pe_extension import ORIGINAL_SHA256, _old_relocations, inspect_pe
 from . import (landscape, landscape_v4, native_costs, native_draw, native_end, native_memory, native_neighbors,
                native_planes, native_routes, native_start)
@@ -34,7 +35,7 @@ from .generator import GENERATOR_REVISION, HUMAN_NAME, generate_world
 from .native_audit import authenticate_original
 from .patch_plan import PARENT_SHA256, STAGE, PatchPlan
 
-REVISION = "world200_completehd_1080_v15"
+REVISION = "world200_completehd_1080_v16"
 RESOLUTION = "1920x1080"
 SCHEMA = "clash95_world200_validation_v1"
 FILENAME = "clash95_world200.exe"
@@ -101,6 +102,9 @@ RECIPES = {
     "world200_completehd_1080_v14": Recipe(
         "complete-hd-wasd-1920x1080-world200-validation", wasd,
         "dfc5cff5ec5eae9f086ad87d4a80b0a94cb80094c26c945c0d5314bdfeaf2091", landscape_v4.REVISION, SOURCES, HUMAN_NAME),
+    "world200_completehd_1080_v15": Recipe(
+        "complete-hd-wasd-end-turn-1920x1080-world200-validation", end_turn,
+        "8a483671e28859886b82c4bb72bee5c86e5bd0d33e37375e836c13129265994e", landscape_v4.REVISION, SOURCES, HUMAN_NAME),
     REVISION: Recipe(STAGE, parent, PARENT_SOURCE_CLOSURE_SHA256, landscape_v4.REVISION, SOURCES, HUMAN_NAME),
 }
 

@@ -20,11 +20,11 @@ from src.world200.native_audit import authenticate_original, audit_original, dec
 
 SCHEMA = "clash95_world200_consumer_review_v1"
 ROOT = Path(__file__).resolve().parents[2]
-PARENT_CANDIDATE_SHA256 = "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00"
+PARENT_CANDIDATE_SHA256 = "81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef"
 # The private issuer now reuses compiled code by exact input bytes and path.
-# All 168 source identities here use the repository's recorded line endings.
-# They include the 162 of the previously reviewed 8e007a53 parent, unchanged.
-PARENT_SOURCE_CLOSURE_SHA256 = "8a483671e28859886b82c4bb72bee5c86e5bd0d33e37375e836c13129265994e"
+# All 175 source identities here use the repository's recorded line endings.
+# They include the 168 of the previously reviewed c25d216b parent, unchanged.
+PARENT_SOURCE_CLOSURE_SHA256 = "b0575830476052d85236d243009f446674bd2ff041780b90adfe511715a5dde7"
 DOMAINS = frozenset(("lifetime", "terrain", "occupancy", "traps", "visibility",
                      "pathfinding", "minimap", "persistence", "input", "rendering"))
 
@@ -239,6 +239,14 @@ NATIVE_CONSUMERS = (
 
 
 SOURCE_CONSUMERS = (
+    SourceConsumer('map_key_selection', ('input', 'occupancy'),
+                   'src/patcher/map_shortcuts.py', '_selection',
+                   "Checks a selected army against both live map extents before centering or testing for a builder.",
+                   "Retain the 500 army records and unsigned coordinate checks through tile 199 on both axes."),
+    SourceConsumer('map_key_building', ('input',),
+                   'src/patcher/map_shortcuts.py', '_building',
+                   "Scans 100 building records for an eligible owned building before dispatching Next Building.",
+                   "Keep the record count independent of map dimensions and accept building coordinates above 127."),
     SourceConsumer('terrain_cell_pointer', ('terrain', 'rendering'),
                    'src/patcher/partial_tile_clip.py', 'emit_edge_dispatch',
                    "Reads gameData dimensions at +0x222E0/+0x222E4; rejects outside 1..100; combines camera X/Y at +0x222E8/+0x222EC; then forms gameData+1400*X+14*Y before native tile call.",
@@ -384,7 +392,7 @@ def _source_records(root, sources, consumers):
 
 
 def audit_parent_sources():
-    from src.patcher import battle_hd_complete_end_turn as parent
+    from src.patcher import battle_hd_complete_shortcuts as parent
 
     if parent.CANDIDATE_SHA256 != PARENT_CANDIDATE_SHA256:
         raise ValueError("World200 parent candidate changed; consumer review is stale")

@@ -241,7 +241,7 @@ class Keyboard(unittest.TestCase):
             receipt = json.loads((WORLD200 / candidate.MANIFEST).read_bytes())
             candidate._identity(image, receipt)
             self.assertEqual(receipt["recipe_revision"], candidate.REVISION)
-            self.assertEqual(receipt["parent_sha256"], recipe.CANDIDATE_SHA256)
+            self.assertEqual(receipt["parent_sha256"], candidate.PARENT_SHA256)
             state = STATE
         elif RETAIL_FIXES:
             from src.patcher import retail_fixes, retail_fixes_solo, retail_main_menu, retail_shortcuts

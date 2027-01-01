@@ -225,8 +225,9 @@ The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
 In single-player the skirmish also skips both turn announcements, including
 after you resume a save. You still choose **Lead** or **Auto**.
 
-The nine automatic HD presets, custom Framed sizes and the optional 1080p
-gameplay fixes add six more keys. Press one at a time without a modifier
+The nine automatic HD presets, custom Framed sizes, the optional 1080p
+gameplay fixes and [200×200 skirmishes from v16](WORLD200.md) add six more keys.
+Press one at a time without a modifier
 and release it before the next command.
 
 | Key | On your turn |

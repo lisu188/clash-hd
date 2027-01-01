@@ -41,6 +41,12 @@ class RecordingPlan:
         self.symbols = {}
         self.chunks = {}
         self.data_next, self.code_next = 0x800000, 0x700000
+        self.surface_setup = bytes.fromhex("bb08000000")
+
+    def read(self, va, size):
+        if (va, size) != (0x4013E7, 5):
+            raise ValueError("unexpected inherited site")
+        return self.surface_setup
 
     def data(self, name, payload, *, reserve=0):
         addr = self.data_next
@@ -76,6 +82,13 @@ class RecordingPlan:
 
 
 class StartSourceTests(unittest.TestCase):
+    def test_require_the_inherited_indexed_surface_before_registration(self):
+        plan = RecordingPlan(generate_world(13))
+        plan.surface_setup = bytes.fromhex("bb10000000")
+        with self.assertRaisesRegex(ValueError, "indexed surface"):
+            start.install(plan)
+        self.assertFalse(plan.symbols)
+
     def test_bad_launch_arguments_rejected_before_registration(self):
         world = generate_world(0)
         for plan in (RecordingPlan(world, True), RecordingPlan(world, 11),
@@ -90,6 +103,7 @@ class StartSourceTests(unittest.TestCase):
         for seed, slot in ((0, 0), (0xFFFFFFFF, 10)):
             plan = RecordingPlan(generate_world(seed), slot)
             start.install(plan)
+            self.assertNotIn(0x4013E7, plan.chunks)
             self.assertEqual(plan.chunks[plan.symbols["world200_seed"]][0], word(seed))
             self.assertEqual(plan.chunks[plan.symbols["world200_format_bin"]][0], b"world200\\%d.bin\0")
             self.assertEqual(plan.chunks[plan.symbols["world200_format_fac"]][0], b"world200\\%d.fac\0")

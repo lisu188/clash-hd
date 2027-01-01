@@ -596,6 +596,10 @@ def install(plan: PatchPlan) -> None:
     if plan.resume_slot is not None and (type(plan.resume_slot) is not int or
                                          not 0 <= plan.resume_slot < SLOT_COUNT):
         raise ValueError("invalid World200 resume slot")
+    # The 1080p parent already chooses 8 bpp. World200 bypasses the menu
+    # and needs that primary for the back surface published at 0x404715.
+    if plan.read(0x4013E7, 5) != bytes.fromhex("bb08000000"):
+        raise ValueError("World200 requires the inherited indexed surface")
     buffers = world.to_world_buffers()
     terrain = plan.data("world200_initial_terrain", transpose_cells(buffers.terrain, 14))
     expected = plan.data("world200_expected_occupancy", transpose_cells(buffers.occupancy, 2))
@@ -610,10 +614,6 @@ def install(plan: PatchPlan) -> None:
     # The native rule engine has already loaded at 004013C5. Use the existing
     # direct game's WorldMap_Initialize and cleanup, irrespective of retail
     # command-line mode. No campaign or retail load menu is reachable here.
-    # 00404715 publishes the indexed back surface only for 8 bpp. The
-    # skipped movie/menu path normally switches out of the 16-bit mode.
-    plan.edit(0x4013E7, bytes.fromhex("bb10000000"), bytes.fromhex("bb08000000"),
-              "Create the indexed gameplay back surface before entering the direct world route")
     plan.edit(0x40141E, bytes.fromhex("80f9727574"),
               b"\xe9" + struct.pack("<i", 0x401555 - 0x401423),
               "Enter the dedicated World200 world bootstrap after strategic rules setup")
