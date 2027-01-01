@@ -34,10 +34,12 @@ game's combat rules can spend all remaining points. Other scouts may finish.
 Assignments are in memory only. Saving does not cancel them. Loading a game
 or starting another map clears them. No save conversion is needed.
 
-The standard adventure shortcuts work with this option. Use Tab to select
-the next army, Space to center the view, N for the next building and B to
-open Build. F5 and F9 open Save and Load. E ends the turn. Opening and
-cancelling Build, Save or Load leaves your assignment in place.
+On the ordinary map, System and Map stay at the top left and End Turn
+at the top right. Use Tab to select the next army, Space to center the
+view, N for the next building and B to open Build. F5 and F9 open Save
+and Load. E ends the turn. Opening and cancelling Build, Save or Load
+leaves your assignment in place. When using Build, Road or Trap, both
+Shift keys leave the six construction buttons in place.
 
 For a command-line preview without launching the game, use
 `python -B src/launcher/run.py --autoscout --describe-plan`. To play, use
@@ -79,7 +81,7 @@ python -B tools/test_autoscout_candidate.py -v
 
 For a locally prepared executable, add `--candidate PATH_TO_EXE` to the last
 command. It checks the candidate hash, both scout sections, all 22 call
-sites and the inherited map shortcut callbacks.
+sites, the inherited map shortcut callbacks and the corner controls.
 
 For intentional updates use `--write` and review the generated changes.
 The compiler helper accepts only a single code section with internal relative
