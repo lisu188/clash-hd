@@ -95,6 +95,7 @@ jobs:
           python -B tools/test_complete_center_map_focus.py -v
           python -B tools/test_framed_custom.py -v
           python -B tools/test_framed_backdrop.py -v
+          python -B tools/test_map_tabs.py -v
           python -B tools/test_map_end_turn.py -v
           python -B tools/test_map_shortcuts.py -v
           python -B tools/test_framed_map_commands.py -v

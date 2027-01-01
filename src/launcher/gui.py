@@ -33,7 +33,7 @@ from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE
                               BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISIONS, MAP_SHORTCUTS_REVISIONS,
                               AUTOSCOUT_REVISION, autoscout_stage, framed_presets,
                               is_battle_selection, is_retail_fixes_stage,
-                              retail_fixes_stage, shortcuts_preset_stage)
+                              retail_fixes_stage, shortcuts_preset_stage, tabs_preset_stage)
 
 
 STATUS_BADGES = {
@@ -829,7 +829,8 @@ class LauncherApp:
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in framed.CUSTOM_RECIPES or plan.stage in framed_presets()
-        shortcuts = (plan.stage in (framed.CUSTOM_STAGE, shortcuts_preset_stage())
+        shortcuts = (plan.stage in (framed.CUSTOM_STAGE, framed.SHORTCUTS_CUSTOM_STAGE,
+                                    tabs_preset_stage(), shortcuts_preset_stage())
                      or display.recipe_revision in MAP_SHORTCUTS_REVISIONS)
         if castle or shortcuts or display.recipe_revision in (
                 BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION, AUTOSCOUT_REVISION, *RETAIL_FIXES_REVISIONS):

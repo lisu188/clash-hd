@@ -173,6 +173,15 @@ builds and shared games still require the card before each dismissal.
 Run `python -B tools/test_world200_play.py` to check both paths. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
 bound to `8e007a53` and the v13 receipt to `d5aaf685`.
 
+## Framed map controls on 2027-01-01
+
+The automatic Framed presets and custom sizes end in `-solo-pages-keys-tabs-validation`.
+Keep the native System and Map offsets and move only End Turn by the extra
+width. Keep the minimap under the button. The idle map reuses the game's
+localized picture for one day. The interactive dropdown still owns input.
+Run `python -B tools/test_map_tabs.py` with Unicorn installed. The [map checks](../../reports/map-tabs-framed-20270101.json)
+include the original 640×480 positions, two HD sizes and a day change.
+
 ## Framed main menu on 2027-01-01
 
 The Framed shortcuts inherit the menu from the stage ending in
@@ -291,7 +300,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_v15`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_tabs_v16`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle
