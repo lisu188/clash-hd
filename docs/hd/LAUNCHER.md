@@ -116,6 +116,13 @@ speed, and save names still accept all four letters. This applies to
 the nine experimental presets and to custom sizes. Classic 800×600
 and the RC1 download keep their original keyboard controls.
 
+On your turn, press **E** by itself on the adventure map. It has the
+same effect as choosing **End Turn** in the top menu. Release the key
+before using it again. Holding it through the other players' turns
+leaves you in control when your next turn starts. You can still type
+**E** in save names. See the [End Turn replay](../../reports/map-end-turn-20270101.json).
+The separate retail fixes and World200 builds keep their own controls.
+
 At the eight Framed presets and custom sizes, **Play** opens the main
 menu without the logo or intro sequence. The game centers its 640×480
 menu pages and keeps the movies you can reach later. The portraits,
@@ -343,7 +350,8 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `b7522beb`.
+At 1920×1080 the source launcher defaults to experimental build `c25d216b`.
+This adds E for End Turn to the Campaign build (`b7522beb`).
 The English main menu now spells **Campaign** correctly and centers the
 word on the button in both states. The other automatic Framed presets and
 custom Framed sizes use the same [menu correction](../../reports/campaign-label-20270101.json).
@@ -360,6 +368,7 @@ loading a save. With two or more, both handoff windows stay in place,
 even in battles against the computer. When only one human is left,
 the prompts stop. See the [turn replays](../../reports/solo-turns-1080-20270101.json).
 
+Use the full stage ending in `-haze-campaign-validation` to request `b7522beb`.
 The previous `bd62a795` and `8e007a53` builds remain available by stages
 ending in `-haze-solo-validation` and `-haze-wasd-validation` respectively. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
 
@@ -559,7 +568,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-campaign-validation`. An explicit profile can select a
+`-relative-return-haze-endturn-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
@@ -629,8 +638,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-pages\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_pages_v12\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-pages\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_pages_v13\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 
