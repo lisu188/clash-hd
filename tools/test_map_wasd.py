@@ -1,6 +1,7 @@
 """Exercise the map's key queries. Optional local builds run in Unicorn only."""
 import argparse
 from importlib import import_module
+import json
 from pathlib import Path
 import struct
 import sys
@@ -18,7 +19,7 @@ except ImportError:
 
 # Scan codes and resulting camera deltas in the native poll order.
 KEYS = ((0xCB, 0x1E, -1, 0), (0xCD, 0x20, 1, 0), (0xC8, 0x11, 0, -1), (0xD0, 0x1F, 0, 1))
-CANDIDATE = FRAMED = None
+CANDIDATE = FRAMED = WORLD200 = RETAIL_FIXES = None
 
 
 class Layout(unittest.TestCase):
@@ -80,10 +81,21 @@ class Layout(unittest.TestCase):
 class MapCamera(unittest.TestCase):
     """Run both installed scroll loops with the actual key reader and a fixed clock."""
 
+    world_size = 100
     max_scroll = (71, 84)
 
     @classmethod
     def setUpClass(cls):
+        if WORLD200:
+            from src.world200 import candidate
+            image = (WORLD200 / candidate.FILENAME).read_bytes()
+            receipt = json.loads((WORLD200 / candidate.MANIFEST).read_bytes())
+            candidate._identity(image, receipt)
+            if receipt["recipe_revision"] != candidate.REVISION:
+                raise ValueError("expected the current World200 revision")
+            cls.world_size, cls.max_scroll = 200, (171, 184)
+            cls.load_image(image)
+            return
         if FRAMED:
             from src.patcher import framed_custom
             from src.patcher.framed_viewport import FramedViewport
@@ -97,8 +109,14 @@ class MapCamera(unittest.TestCase):
             cls.max_scroll = layout.world_view(100, 100).max_scroll
             cls.load_image(image)
             return
+        if RETAIL_FIXES:
+            from src.patcher import retail_fixes
+            image = RETAIL_FIXES.read_bytes()
+            pe._identity(image, retail_fixes.CANDIDATE_SHA256, "retail fixes candidate")
+            cls.load_image(image)
+            return
         if not CANDIDATE:
-            raise unittest.SkipTest("supply --candidate EXE or --framed ORIGINAL WxH for camera tests")
+            raise unittest.SkipTest("supply --candidate EXE, --retail-fixes EXE, --world200 FOLDER or --framed ORIGINAL WxH")
         from src.display_plan import battle_stage
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/launcher"))
         import multires
@@ -131,7 +149,7 @@ class MapCamera(unittest.TestCase):
         vm.mem_write(0x5451CC, keys)
         vm.mem_write(0x545140, struct.pack("<I", blocked))
         vm.mem_write(0x5202A0, struct.pack("<I", last))
-        vm.mem_write(0x100222E0, struct.pack("<4i", 100, 100, *start))
+        vm.mem_write(0x100222E0, struct.pack("<4i", self.world_size, self.world_size, *start))
         vm.mem_write(0x100FFF00, struct.pack("<I", 0x100FFF80))
         vm.reg_write(x86.UC_X86_REG_ESP, 0x100FFF00)
         self.draws.clear()
@@ -158,6 +176,8 @@ class MapCamera(unittest.TestCase):
 
     def test_native_limits_and_chords(self):
         for moving in (False, True):
+            for corner, keys in (((0, 0), [0x1E, 0x11]), (self.max_scroll, [0x20, 0x1F])):
+                self.assertEqual(self.poll(keys, corner, moving=moving)[0], corner)
             for x, y in ((0, 0), self.max_scroll, (33, 40)):
                 for mask in range(16):
                     keys = [pair for i, pair in enumerate(KEYS) if mask & (1 << i)]
@@ -178,6 +198,8 @@ if __name__ == "__main__":
     local = options.add_mutually_exclusive_group()
     local.add_argument("--candidate", type=Path)
     local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
+    local.add_argument("--world200", type=Path)
+    local.add_argument("--retail-fixes", type=Path)
     args, rest = options.parse_known_args()
-    CANDIDATE, FRAMED = args.candidate, args.framed
+    CANDIDATE, FRAMED, WORLD200, RETAIL_FIXES = args.candidate, args.framed, args.world200, args.retail_fixes
     unittest.main(argv=[sys.argv[0], *rest])

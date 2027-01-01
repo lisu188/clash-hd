@@ -28,7 +28,8 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
-from src.display_plan import BATTLE_COMPLETE_WASD_REVISION, castle_preset_stage, is_battle_selection, retail_fixes_stage
+from src.display_plan import (BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_WASD_REVISION,
+                              RETAIL_FIXES_REVISION, castle_preset_stage, is_battle_selection, retail_fixes_stage)
 
 
 STATUS_BADGES = {
@@ -691,7 +692,8 @@ class LauncherApp:
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in (framed.CUSTOM_STAGE, castle_preset_stage())
-        if castle or display.recipe_revision == BATTLE_COMPLETE_WASD_REVISION:
+        if castle or display.recipe_revision in (BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION,
+                                                  RETAIL_FIXES_REVISION):
             features[0] = "Scroll map with WASD or arrows"
         if renderer in ("completehd", "modalwidgets") or castle:
             features.append("Army portraits and unit controls")

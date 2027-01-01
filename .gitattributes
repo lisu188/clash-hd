@@ -452,6 +452,7 @@
 /src/patcher/framed_map_commands.py text eol=lf
 /src/patcher/framed_map_edges.py text eol=lf
 /src/patcher/map_wasd.py text eol=lf
+/src/patcher/solo_turns.py text eol=lf
 /src/patcher/framed_system_menu.py text eol=lf
 /src/patcher/menu_start.py text eol=lf
 /src/patcher/framed_tactical.py text eol=lf

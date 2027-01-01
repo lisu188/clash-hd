@@ -343,8 +343,19 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `8e007a53`.
-See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
+At 1920×1080 the source launcher defaults to experimental build `bd62a795`.
+In single-player games, you can give orders as soon as your turn starts.
+The map skips the player picture and the battlefield skips “Your turn”,
+including after the computer moves. There is no setting to change.
+Lead or Auto, mission briefings and retreat confirmation still appear.
+
+The game checks for active human players at each turn, including after
+loading a save. With two or more, both handoff windows stay in place,
+even in battles against the computer. When only one human is left,
+the prompts stop. See the [turn replays](../../reports/solo-turns-1080-20270101.json).
+
+The earlier `8e007a53` build remains available by the exact stage ending
+in `-haze-wasd-validation`. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
 
 This build keeps the shaded prompt from `d5aaf685`.
 The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
@@ -510,8 +521,8 @@ pointer. The red coordinates on Mission 1 also appear in the original
 game. [Opening caption checks](../../reports/completehd-briefing-footer-1080-20261215.json)
 [Briefing and terrain checks](../../reports/completehd-map-caption-1080-20261215.json) [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
 
-At the start of your turn, the game centers one of seven original pictures
-and the player name. Click to return to the map. Closing Save or canceling
+In hotseat play, the game centers one of seven original pictures and
+the next player's name. Click to return to the map. Closing Save or canceling
 a slot menu restores the area beneath the pointer.
 [Turn and save checks](../../reports/completehd-turn-slots-1080-20261212.json)
 
@@ -542,7 +553,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-wasd-validation`. An explicit profile can select a
+`-relative-return-haze-solo-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
@@ -604,7 +615,7 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
-| Default 1080p | `battle\<revision>\bundle-63d2ce0cc473f8f1\1920x1080\` |
+| Default 1080p | `battle\<revision>\bundle-ab2132b5e861f48a\1920x1080\` |
 | Other expanded battles | `battle\<revision>\<WxH>\` |
 | HD repairs | `multires\<revision>\<profile>\<WxH>\` |
 | Classic scalar path | `<WxH>\` |
