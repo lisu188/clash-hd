@@ -13,6 +13,36 @@ from src import display_plan
 
 
 class CurrentRecipeTests(unittest.TestCase):
+    def test_framed_preset_requires_exact_launcher_selection_in_the_matrix(self):
+        from src.launcher import presets
+        for size in (*display_plan.HD_MULTIRES_RESOLUTIONS, "802x602", "1918x1078", "800x600"):
+            profile, stage = presets.hd_recipe(size)
+            eligible = size in display_plan.HD_MULTIRES_RESOLUTIONS and profile == "modalwidgets"
+            args = ("modalwidgets", size, display_plan.notices_preset_stage(), display_plan.NOTICES_PRESET_REVISION)
+            with self.subTest(size=size):
+                self.assertEqual(current.is_preset_identity(*args), eligible)
+                self.assertFalse(current.is_latest_identity(*args))
+                if eligible:
+                    self.assertEqual(stage, args[2])
+                else:
+                    with self.assertRaisesRegex(ValueError, "unregistered Framed preset"):
+                        current.rebuild_preset(b"", size, profile="modalwidgets")
+        fixed = ("modalwidgets", "1366x768", display_plan.notices_preset_stage(), display_plan.NOTICES_PRESET_REVISION)
+        for i, bad in enumerate(("framed", "1920x1080", fixed[2] + "-old", fixed[3] + "-old")):
+            for value in (bad, []):
+                self.assertFalse(current.is_preset_identity(*fixed[:i], value, *fixed[i+1:]))
+        for old_stage, (_, old_revision) in display_plan.framed_presets().items():
+            if old_stage != fixed[2]:
+                self.assertFalse(current.is_preset_identity(*fixed[:2], old_stage, old_revision))
+        with patch.object(presets, "hd_recipe", return_value=("modalwidgets", fixed[2] + "-unknown")):
+            self.assertFalse(current.is_preset_identity(*fixed))
+            with self.assertRaisesRegex(ValueError, "unregistered Framed preset"):
+                current.rebuild_preset(b"", fixed[1], profile=fixed[0])
+        from src.patcher import framed_notices
+        with patch.object(framed_notices, "build_preset", side_effect=AssertionError("public alias called")):
+            with self.assertRaises(ValueError):
+                current.rebuild_preset(b"unknown original", fixed[1], profile=fixed[0])
+
     def test_exact_identity_for_every_current_map_cell(self):
         for profile in display_plan.RECIPE_REVISION:
             stage = display_plan.latest_repair_stage(profile)

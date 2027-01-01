@@ -196,6 +196,12 @@ def _latest_repair_identity(identity: dict) -> bool:
                               identity.get("stage"), identity.get("recipe_revision"))
 
 
+def _framed_preset_identity(identity: dict) -> bool:
+    from hd_multires_current_recipe import is_preset_identity
+    return is_preset_identity(identity.get("profile"), identity.get("resolution"),
+                              identity.get("stage"), identity.get("recipe_revision"))
+
+
 def _battle_identity(identity: dict) -> bool:
     """An admitted explicit launcher tactical-battle stage (tools/hd_multires_battle_recipe.py)."""
     from hd_multires_battle_recipe import is_battle_identity
@@ -205,7 +211,7 @@ def _battle_identity(identity: dict) -> bool:
 
 def candidate_artifact_limit(identity: dict, name: str, *, json_default=None, binary_default=None) -> int:
     """Large sidecars belong only to the multiresolution successor or a frozen recipe's own profile."""
-    repair = _latest_repair_identity(identity)
+    repair = _latest_repair_identity(identity) or _framed_preset_identity(identity)
     battle = _battle_identity(identity)
     if _multires_identity(identity) or repair or battle:
         if name == "metadata":
@@ -270,13 +276,15 @@ def _rebuild(profile: str, resolution: str, original: bytes, display, repo_root:
         raise ValueError("production reconstruction requires the fixed repository ROOT")
     revision = display.recipe_revision
     identity = {"profile": profile, "resolution": resolution, "stage": display.stage, "recipe_revision": revision}
-    if _latest_repair_identity(identity):
+    preset = _framed_preset_identity(identity)
+    if preset or _latest_repair_identity(identity):
         import hd_multires_current_recipe as current
         if Path(current.__file__).resolve() != (ROOT / "tools/hd_multires_current_recipe.py").resolve():
             raise ValueError("HD repair verifier belongs to another checkout")
-        image, metadata, probe = current.rebuild(original, resolution, profile=profile)
+        issue = current.rebuild_preset if preset else current.rebuild
+        image, metadata, probe = issue(original, resolution, profile=profile)
         if (any(metadata[key] != value for key, value in identity.items())
-                or metadata["launcher_registered"] is not True
+                or (metadata["validation_stage_only"] if preset else metadata["launcher_registered"]) is not True
                 or metadata["candidate_sha256"] != sha(image) or metadata["probe_sha256"] != sha(probe.encode("ascii"))):
             raise ValueError("launcher repair reconstruction differs from its fixed identity")
         pins = metadata["source_hashes"]
@@ -507,10 +515,11 @@ def authenticate_candidate(cell_id: str, spec: Any, base: Path, manifest: dict,
             maximum = legacy_bound
         if name == "probe" and selected_hd and (_multires_identity(values["metadata"])
                                                 or _latest_repair_identity(values["metadata"])
+                                                or _framed_preset_identity(values["metadata"])
                                                 or _battle_identity(values["metadata"])):
             maximum = MULTIRES_PROBE_BYTES
         path, value = read_reference(reference, base, object_required=name == "metadata", maximum=maximum)
-        if name == "metadata" and _latest_repair_identity(value):
+        if name == "metadata" and (_latest_repair_identity(value) or _framed_preset_identity(value)):
             if not selected_hd or value["profile"] != profile or value["resolution"] != resolution:
                 raise ValueError("HD repair belongs to a different launcher selection")
         elif name == "metadata" and _battle_identity(value):
@@ -558,11 +567,12 @@ def authenticate_candidate(cell_id: str, spec: Any, base: Path, manifest: dict,
     else:
         if not advertised:
             raise ValueError("candidate preset is not advertised by the actual launcher profile")
-        if _latest_repair_identity(metadata):
+        preset = _framed_preset_identity(metadata)
+        if preset or _latest_repair_identity(metadata):
             display = presets.resolve_plan(renderer=profile, resolution=resolution, stage=metadata["stage"], manifest=manifest)
             if display.recipe_revision != revision or display.stage != metadata["stage"]:
                 raise ValueError("explicit launcher repair selection differs")
-            selection_scope = "launcher_explicit_repair_recipe"
+            selection_scope = "launcher_framed_preset_recipe" if preset else "launcher_explicit_repair_recipe"
         elif _battle_identity(metadata):
             display = presets.resolve_plan(renderer=profile, resolution=resolution, stage=metadata["stage"], manifest=manifest)
             if display.recipe_revision != revision or display.stage != metadata["stage"]:

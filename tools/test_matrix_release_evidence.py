@@ -103,6 +103,14 @@ class MatrixReleaseTests(unittest.TestCase):
                 wrong = dict(identity, stage=latest_repair_stage("framed"))
                 self.assertEqual(matrix.candidate_artifact_limit(wrong, "metadata"), matrix.MAX_JSON_BYTES)
 
+    def test_framed_preset_authenticates_construction_only(self):
+        from src.display_plan import notices_preset_stage
+        report = self.fixture("modalwidgets", "1366x768", stage=notices_preset_stage()).evaluate()
+        self.assertTrue(report["candidate_authentication_passed"], report["failures"])
+        self.assertEqual(report["candidate_context"]["recipe_selection_scope"], "launcher_framed_preset_recipe")
+        self.assertTrue(report["lanes"]["resolution_coverage"]["passed"])
+        self.assert_blocked(report)
+
     def test_explicit_tactical_battle_replays_only_its_own_selection(self):
         from src.display_plan import BATTLE_FRAMED_1080_REVISION, BATTLE_RECIPES, battle_stage
         stage = battle_stage("completehd", "1920x1080")

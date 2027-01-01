@@ -27,6 +27,7 @@ from src.display_plan import battle_stage, latest_repair_stage
 
 SCHEMA = "hd_multires_candidate_bundle_v1"
 CURRENT_SCHEMA = "hd_multires_latest_map_candidate_bundle_v1"
+PRESET_SCHEMA = "hd_multires_framed_preset_bundle_v1"
 # An explicit launcher tactical-battle stage, reissued with the canonical HD probe.
 BATTLE_SCHEMA = "hd_multires_battle_candidate_bundle_v1"
 QUALIFICATION_SCHEMA = "hd_multires_selected_qualification_v1"
@@ -106,15 +107,21 @@ def _selected(cell_id):
     return cell_id.split("/")
 
 
+def _schema(latest_repair, battle, framed_preset):
+    if sum((latest_repair, battle, framed_preset)) > 1:
+        raise ValueError("choose either the latest map repair or a tactical-battle stage or a Framed preset")
+    if framed_preset:
+        return PRESET_SCHEMA
+    return CURRENT_SCHEMA if latest_repair else BATTLE_SCHEMA if battle else SCHEMA
+
+
 def _authenticate_bundle(path: Path, rebuild, expected_original_sha: str, *, latest_repair=False,
-                         battle=False) -> dict:
-    if latest_repair and battle:
-        raise ValueError("a bundle is either the latest map repair or a tactical-battle stage")
+                         battle=False, framed_preset=False) -> dict:
+    schema = _schema(latest_repair, battle, framed_preset)
     path = plain_path(path)
     bundle_raw = read_file(path, 2 * 1024 * 1024)
     bundle = policy.parse_evidence_json(bundle_raw, "HD bundle")
-    schema = CURRENT_SCHEMA if latest_repair else BATTLE_SCHEMA if battle else SCHEMA
-    bounds = MAX_BYTES if latest_repair or battle else V1_MAX_BYTES
+    bounds = V1_MAX_BYTES if schema == SCHEMA else MAX_BYTES
     if type(bundle) is not dict or set(bundle) != {"schema", "cell_id", "artifacts"} or bundle["schema"] != schema:
         raise ValueError("fixed HD candidate bundle schema required")
     profile, resolution = _selected(bundle["cell_id"])
@@ -133,9 +140,12 @@ def _authenticate_bundle(path: Path, rebuild, expected_original_sha: str, *, lat
     presets.validate_manifest(catalog)
     if battle and (profile, resolution) not in battle_recipe.display_plan.BATTLE_RECIPES:
         raise ValueError("no admitted tactical-battle release recipe for this exact cell")
-    selected_stage = (latest_repair_stage(profile) if latest_repair else
+    selected_stage = (current_recipe.preset_stage(profile, resolution) if framed_preset else
+                      latest_repair_stage(profile) if latest_repair else
                       battle_stage(profile, resolution) if battle else None)
     display = presets.resolve_plan(renderer=profile, resolution=resolution, stage=selected_stage, manifest=catalog)
+    if framed_preset and not current_recipe.is_preset_identity(profile, resolution, display.stage, display.recipe_revision):
+        raise ValueError("launcher does not select this Framed preset")
     if latest_repair and not current_recipe.is_latest_identity(profile, resolution, display.stage, display.recipe_revision):
         raise ValueError("launcher does not select the current map recipe for this exact cell")
     if battle and not battle_recipe.is_battle_identity(profile, resolution, display.stage, display.recipe_revision):
@@ -145,6 +155,8 @@ def _authenticate_bundle(path: Path, rebuild, expected_original_sha: str, *, lat
     if (loaded["executable"][1] != image or canonical(recorded) != canonical(metadata)
             or loaded["probe"][1] != probe.encode("utf-8")):
         raise ValueError("candidate bundle differs from the independently reconstructed recipe")
+    if framed_preset and (metadata.get("profile"), metadata.get("resolution")) != (profile, resolution):
+        raise ValueError("Framed preset belongs to a different cell")
     if (metadata["stage"] != display.stage or metadata["recipe_revision"] != display.recipe_revision
             or metadata["bounded_small_world_integrated"] is not display.bounded_world_renderer):
         raise ValueError("launcher plan and reconstructed candidate differ")
@@ -165,7 +177,7 @@ def _authenticate_bundle(path: Path, rebuild, expected_original_sha: str, *, lat
         launcher_manifest_sha256=sha(catalog_raw))
     return dict(identity=identity, artifacts=artifacts, source_hashes=metadata["source_hashes"],
         source_authentication_passed=True, bounded_small_world_installed=metadata["bounded_small_world_integrated"],
-        expanded_battle_installed=metadata["expanded_battle_installed"],
+        expanded_battle_installed=None if framed_preset else metadata["expanded_battle_installed"],
         runtime_evidence_verified=False, manual_input_proof=False, promotion_ready=False)
 
 
@@ -178,11 +190,14 @@ def _bind_authenticator():
     build, _ = values["create_issuer"]()
     implement = _authenticate_bundle
     current_build = current_recipe.rebuild
+    preset_build = current_recipe.rebuild_preset
     battle_build = battle_recipe.rebuild
     original_sha = "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae"
 
     def authenticate_bundle(path):
         declaration = read_json(path)
+        if type(declaration) is dict and declaration.get("schema") == PRESET_SCHEMA:
+            return implement(path, preset_build, original_sha, framed_preset=True)
         if type(declaration) is dict and declaration.get("schema") == CURRENT_SCHEMA:
             return implement(path, current_build, original_sha, latest_repair=True)
         if type(declaration) is dict and declaration.get("schema") == BATTLE_SCHEMA:
@@ -244,9 +259,8 @@ def _reserve(path: Path, pending: int):
 
 
 def prepare_bundle(original_path: Path, output_root: Path, cell_id: str, *, latest_repair=False,
-                   battle=False) -> Path:
-    if latest_repair and battle:
-        raise ValueError("prepare either the latest map repair or a tactical-battle stage")
+                   battle=False, framed_preset=False) -> Path:
+    schema = _schema(latest_repair, battle, framed_preset)
     profile, resolution = _selected(cell_id)
     original_path = plain_path(original_path)
     output_root = plain_path(output_root, existing=False)
@@ -261,7 +275,8 @@ def prepare_bundle(original_path: Path, output_root: Path, cell_id: str, *, late
         raise FileExistsError("candidate bundle destination exists; choose a fresh output root")
     _reserve(output_root, 128 * 1024 * 1024)
     original = read_file(original_path, MAX_BYTES["base_executable"])
-    rebuild = (current_recipe.rebuild if latest_repair else battle_recipe.rebuild if battle
+    rebuild = (current_recipe.rebuild_preset if framed_preset else
+               current_recipe.rebuild if latest_repair else battle_recipe.rebuild if battle
                else candidate.build_candidate)
     image, metadata, probe = rebuild(original, resolution, profile=profile)
     payloads = {"executable": image, "metadata": encode(metadata), "probe": probe.encode()}
@@ -272,7 +287,6 @@ def prepare_bundle(original_path: Path, output_root: Path, cell_id: str, *, late
     for name, data in payloads.items():
         _write_new(paths[name], data)
     refs = {"base_executable": reference(original_path), **{name: reference(p) for name, p in paths.items()}}
-    schema = CURRENT_SCHEMA if latest_repair else BATTLE_SCHEMA if battle else SCHEMA
     _write_new(manifest, encode(dict(schema=schema, cell_id=cell_id, artifacts=refs)))
     return manifest
 
@@ -282,6 +296,8 @@ def main() -> int:
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--latest-repair", action="store_true",
                         help="prepare the launcher's explicit latest repaired map stage")
+    parser.add_argument("--framed-preset", action="store_true",
+                        help="prepare the automatic Framed build for a named modalwidgets matrix cell")
     parser.add_argument("--battle", action="store_true",
                         help="prepare the launcher's explicit tactical-battle stage with the canonical HD probe")
     parser.add_argument("--original", type=Path, default=Path("C:/Clash/clash95.exe"))
@@ -294,17 +310,25 @@ def main() -> int:
     if args.prepare:
         if args.output_root is None:
             parser.error("--prepare requires --output-root")
+        if args.framed_preset:
+            if args.battle or args.latest_repair or not args.cell:
+                parser.error("--framed-preset requires explicit --cell values and no other stage option")
+            for cell in args.cell:
+                try:
+                    current_recipe.preset_stage(*_selected(cell))
+                except ValueError:
+                    parser.error(f"{cell} is not an automatic Framed preset")
         if args.battle and args.latest_repair:
             parser.error("--battle and --latest-repair select different stages")
         if args.battle and not args.cell:
             parser.error("--battle requires an explicit --cell with an admitted tactical recipe")
         for cell_id in args.cell or SELECTED_IDS:
             manifest = prepare_bundle(args.original, args.output_root, cell_id, latest_repair=args.latest_repair,
-                                      battle=args.battle)
+                                      battle=args.battle, framed_preset=args.framed_preset)
             bundles.append(manifest)
             print(json.dumps(dict(prepared=cell_id, bundle=str(manifest))), flush=True)
-    elif args.output_root or args.cell or args.latest_repair or args.battle:
-        parser.error("--output-root/--cell/--latest-repair/--battle require --prepare")
+    elif args.output_root or args.cell or args.latest_repair or args.battle or args.framed_preset:
+        parser.error("--output-root/--cell/--latest-repair/--battle/--framed-preset require --prepare")
     report = selected_report(bundles)
     if args.report:
         _write_new(args.report, encode(report))
