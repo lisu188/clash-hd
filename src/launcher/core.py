@@ -1133,10 +1133,15 @@ def launch_game(
             f"{plan.clash_dir} and retry; the launcher never ships DLLs."
         )
     require_installation(plan.clash_dir)
+    argv = [str(plan.candidate_exe)]
     if plan.renderer == "classic" and plan.resolution == "800x600":
         _check_classic_candidate(plan, sha256_bytes(plan.candidate_exe.read_bytes()))
+        if plan.stage == patch_clash95_hd.DEFAULT_STAGE:
+            # Keep Classic byte-identical. Its native switch skips all movies.
+            # HD builds skip only the intro inside the verified candidate.
+            argv.append("-n")
     starter = popen if popen is not None else _start
-    return starter([str(plan.candidate_exe)], cwd=str(plan.working_directory))
+    return starter(argv, cwd=str(plan.working_directory))
 
 
 def _linux_tool(name: str) -> str | None:
