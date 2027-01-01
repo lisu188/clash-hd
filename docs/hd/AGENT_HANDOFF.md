@@ -173,6 +173,19 @@ builds and shared games still require the card before each dismissal.
 Run `python -B tools/test_world200_play.py` to check both paths. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
 bound to `8e007a53` and the v13 receipt to `d5aaf685`.
 
+## Complete HD map controls on 2027-01-01
+
+For standard maps at 1920×1080, the default stage ends in `-haze-tabs-validation`
+(`5dee95ea`). The gameplay and save repairs use `-haze-f5tabs-validation`
+(`80224398`). Their keyboard parents remain available. World200 v16
+still uses `81804ba8`. Autoscout has its own stage.
+
+Both stages reuse the Framed map code at `0x5AC000`. The two cache words
+begin at `0x64EB80`. Leave the day counter, minimap and shortcuts under
+native control. Run `python -B tools/test_map_tabs.py --candidate <prepared-exe>`
+for either stage to recover its keyboard parent and exercise all seven
+commands. See the [1080p checks](../../reports/map-tabs-1080-20270101.json).
+
 ## Framed map controls on 2027-01-01
 
 The automatic Framed presets and custom sizes end in `-solo-pages-keys-tabs-validation`.
@@ -287,9 +300,9 @@ verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-w
 then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
 Version 5 keeps those edits and adds the [single-player turn calls](../../reports/solo-turns-retail-fixes-20270101.json).
 The exact `-box-fix4-validation` stage still selects the previous builder.
-Use `--retail-fixes <prepared-exe>` with all three keyboard tests and
-`python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on the current build.
-The automatic `81804ba8` build also has the dimmed
+Use `tools/test_map_tabs.py --candidate <prepared-exe>` with the current
+build. Match the earlier keyboard and solo tests to their own pinned
+predecessors. The automatic `5dee95ea` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
@@ -335,10 +348,9 @@ The renderer samples its trim from the current map edges, excluding the
 caption. The snapshot and shaded image occupy zero-filled writable memory.
 
 The [System menu report](../../reports/framed-system-menu-20261227.json)
-records a separate retest. The earlier 1918×1078 build placed its dialogs
-at the original coordinates and damaged the map edges on return. The
-current builder centers the top menu, restores its backing pixels and
-moves each dialog with its controls. Only castle rooms receive a frame.
+covers the repair for misplaced 1918×1078 dialogs and damaged map edges.
+The current builds anchor the tabs in the corners and move each dialog
+with its controls. Castle rooms keep their added frame.
 Save, Load and Options draw their own outlines over the shaded snapshot.
 A successful Load hands control to the incoming map. Cancelling restores
 the previous view. Visible wrapper, physical input, small maps, tactical

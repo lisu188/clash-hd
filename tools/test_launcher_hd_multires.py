@@ -579,6 +579,23 @@ class PreparedRetailShortcutsTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedShortcutsTests)
 
 
+class PreparedTabsTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_tabs as module
+    metadata_hash = multires.TABS_METADATA_SHA256
+
+    def test_shortcut_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedShortcutsTests)
+
+
+class PreparedRetailTabsTests(PreparedEntryFooterTests):
+    from src.patcher import retail_tabs as module
+    metadata_hash = multires.RETAIL_TABS_METADATA_SHA256
+
+    def test_other_bundles_remain_separate(self):
+        self.assert_separate_bundle(PreparedRetailShortcutsTests)
+        self.assert_separate_bundle(PreparedTabsTests)
+
+
 class PreparedNoticesTests(PreparedEntryFooterTests):
     from src.patcher import battle_hd_complete_notices as module
     metadata_hash = multires.NOTICES_METADATA_SHA256

@@ -1,0 +1,95 @@
+{
+  "schema": "clash-hd/complete-map-tabs/v1",
+  "date": "2027-01-01",
+  "resolution": "1920x1080",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "offline": "For each candidate the launcher rebuilt the executable, metadata and probe from the original in memory. All three files matched the independent staged build byte for byte. Undoing all 22 edits recovered the exact keyboard parent. CPU emulation exercised the seven keys.",
+  "method": "Hidden x86 CDB and muted, non-presenting software surface. Virtual DirectInput on isolated saves. Both sessions opened the main menu before input without disabling later movies. System, Map, Options, return, minimap toggle, three camera clicks and End Turn hover were exercised. Saves were unchanged and the jobs closed.",
+  "cases": [
+    {
+      "revision": "complete_hd_map_tabs_1080_v1",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-tabs-validation",
+      "parent_sha256": "81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef",
+      "candidate_sha256": "5dee95ea8c73c1ba323952c3b68708d0cd515a443770f825dd36dd21f55b8313",
+      "metadata_sha256": "3e2f24c7bdc8d5e3ab4cc11b6c57c38a208d24451f00113677205780e536c310",
+      "probe_sha256": "86c1b0e44556f23e9dc16e0abbaef4f77f135f00e5a1bf2a9b2f53753608f102",
+      "source_files": 178,
+      "source_closure_sha256": "f0449b99fd6d7d790e1804e6b5dc983a6fb6415cd251b239671d5e342a76254d",
+      "patch_records": 14607,
+      "stage_edits_reversed": 22,
+      "prestart_checked_bytes": 1815532,
+      "stable_captures": 24,
+      "tear_flags": 0,
+      "map_captures_with_all_six_actions": 20,
+      "minimap_camera_origins": [
+        [
+          42,
+          36
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          71,
+          84
+        ]
+      ],
+      "empty_surface_retries": 1,
+      "result_sha256": "71040d06f0812f2c8d02e3771743e9b1336659806307176ff20ad88fe7cbf754"
+    },
+    {
+      "revision": "complete_hd_retail_tabs_1080_v1",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-f5tabs-validation",
+      "parent_sha256": "8b815acb6b22e4c596d68926f43445d694be07d3d0bbec7be28315ecc521dd8b",
+      "candidate_sha256": "80224398b083e503371d3b809268de29cf9c1e001734c39a5a751a6e742ea2a4",
+      "metadata_sha256": "89c8d939993110fff6fd2ec39edcfb0b8d8fcf9a23902b60680b638f84d3d324",
+      "probe_sha256": "7136d0a2dd8c75116659dfba2a12743a70d91890b3db939f840c9d33cf9d856c",
+      "source_files": 176,
+      "source_closure_sha256": "b485cabeeeb1e5abe1cb97355ef650f28183b2cd57801efa9e05ae3baeea01d0",
+      "patch_records": 15773,
+      "stage_edits_reversed": 22,
+      "prestart_checked_bytes": 1887724,
+      "stable_captures": 24,
+      "tear_flags": 0,
+      "map_captures_with_all_six_actions": 20,
+      "minimap_camera_origins": [
+        [
+          42,
+          36
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          71,
+          84
+        ]
+      ],
+      "empty_surface_retries": 0,
+      "result_sha256": "f2c110969ba366719aeaf52426db35203354c53605a95e9bbffcea69f3f5b03a"
+    }
+  ],
+  "comparison": {
+    "reference_result_sha256": "1d596badb80d47128f6144325e6ee81cf0dc4c2b42a592d117ed376f6cafc5d1",
+    "geometry": "The original 640-wide picture places System and Map at x=32..223. Only End Turn moves by 1280 pixels. The minimap stays at (1674,16) under it.",
+    "original_idle_pixels_per_build": 8673,
+    "original_index_differences": [
+      0,
+      0
+    ],
+    "matched_map_edge_sets_between_builds": 20
+  },
+  "earlier_attempts": [
+    {
+      "result_sha256": "6f733c016c9770fb88d7115e5818f9588690202344212281d86d3e062102930f",
+      "failure": "No consecutive matching pictures after closing Map."
+    },
+    {
+      "result_sha256": "91bdec7cd9037cd8345c7bd2b53a6d044fda8bb5776617ed07281b81cf0f1821",
+      "failure": "Empty surface descriptor during the load transition."
+    }
+  ],
+  "limits": "Validation only. No desktop, physical input or stable promotion claim."
+}

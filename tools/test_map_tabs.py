@@ -1,10 +1,15 @@
-"""Exercise the map tabs without a game, wrapper, display or retail picture."""
+"""Exercise corner tabs headlessly, with optional local 1080p candidate replay."""
+
+import argparse
+from pathlib import Path
 import struct
+import sys
 import unittest
 
 from test_complete_center_map_menu import DELTAS, Emulated, branch, dword, uc, x86
 from src.patcher import map_tabs as tabs
 
+CANDIDATE = None
 CODE, STATE, CENTER = 0x5AC000, 0x64E000, 0x62F600
 TICK, OPEN, HIT, RELEASE = 0x40E8D6, 0x40EA53, 0x40EA91, 0x40B095
 GAME, PICTURE, VTABLE, FREE = 0x680000, 0x690000, 0x691000, 0x692000
@@ -121,5 +126,48 @@ class Menu(Emulated):
         self.assertEqual(run(RELEASE), [0x40ED20])
 
 
+class CompleteHD(unittest.TestCase):
+    def test_only_authenticated_shortcut_builds_are_accepted(self):
+        from src.patcher import battle_hd_complete_tabs, retail_tabs
+        for recipe in (battle_hd_complete_tabs, retail_tabs):
+            with self.subTest(stage=recipe.STAGE):
+                self.assertLess(len(recipe.STAGE), 512)
+                self.assertNotEqual(recipe.parent.CANDIDATE_SHA256, recipe.CANDIDATE_SHA256)
+                self.assertLess(recipe.parent.source_hashes().items(), recipe.source_hashes().items())
+                with self.assertRaises(ValueError):
+                    recipe._install(b"unknown predecessor")
+                with self.assertRaises(ValueError):
+                    recipe.build_candidate(b"unknown game", recipe.RESOLUTION)
+
+    @unittest.skipUnless(uc, "Unicorn is required for 32-bit instruction execution")
+    def test_installed_tabs_and_keyboard(self):
+        if not CANDIDATE:
+            self.skipTest("supply --candidate with either prepared 1080p tab build")
+        from src.patcher import battle_hd_complete_tabs, retail_tabs, complete_map_shortcuts as keys
+        from test_map_shortcuts import Commands
+        image = CANDIDATE.read_bytes()
+        recipes = {m.CANDIDATE_SHA256: m for m in (battle_hd_complete_tabs, retail_tabs)}
+        digest = tabs.pe._sha(image)
+        self.assertIn(digest, recipes)
+        recipe = recipes[digest]
+        view = tabs.pe.inspect_pe(image)
+        code, rows = tabs.emit(CODE, STATE, 1920, CENTER)
+        restored = bytearray(image)
+        for va, old, new, purpose in [*rows, (CODE, bytes(len(code)), code, "helpers")]:
+            at = view.file_offset(va - view.image_base, len(new))
+            self.assertEqual(restored[at:at + len(new)], new, purpose)
+            restored[at:at + len(old)] = old
+        self.assertEqual(tabs.pe._sha(restored), recipe.parent.CANDIDATE_SHA256)
+        built, edits = recipe._install(bytes(restored))
+        self.assertEqual(built, image)
+        self.assertEqual(len(edits), 22)
+        Commands("test_installed_keyboard_and_human_loop").check_installed_commands(
+            image, keys.CODE, keys.STATE, complete=True)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--candidate", type=Path)
+    args, sys.argv[1:] = parser.parse_known_args()
+    CANDIDATE = args.candidate
     unittest.main()

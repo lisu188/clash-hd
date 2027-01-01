@@ -43,6 +43,8 @@ ORIGINAL = "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae"
 # Known builds: recipe, and whether the map behind a castle gets the shade and the carved frame.
 # A new build needs a new line here, so that its shade rule is a decision and not a guess.
 BUILDS = {
+    "5dee95ea8c73c1ba323952c3b68708d0cd515a443770f825dd36dd21f55b8313": ("complete_hd_map_tabs_1080_v1", True),
+    "80224398b083e503371d3b809268de29cf9c1e001734c39a5a751a6e742ea2a4": ("complete_hd_retail_tabs_1080_v1", True),
     "4cda6c8a0970bbb21c66fdd7775e1ab5465311d77cde648d65eab11765d53025": ("complete_hd_main_menu_1080_v1", True),
     "81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef": ("complete_hd_map_hotkeys_1080_v1", True),
     "8b815acb6b22e4c596d68926f43445d694be07d3d0bbec7be28315ecc521dd8b": ("complete_hd_retail_hotkeys_1080_v1", True),
