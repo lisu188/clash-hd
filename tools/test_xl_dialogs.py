@@ -280,7 +280,7 @@ class Dialogs(unittest.TestCase):
                 m.put(ui.GAME_DONE, 0)
                 m.put(ui.GAME_ROW, 3)
                 m.write(ui.ROW_TEXT + delta, b"my new game".ljust(17, b"\0"))
-                m.failure = "move", path(mode, 0, "tmp")
+                m.failure = "move", path(mode, 1, "tmp")
                 m.call(0x444950)
                 self.assertEqual(m.get(ui.GAME_DONE), 0)
                 self.assertEqual(m.string(ui.ROW_TEXT + delta), b"my new game")
