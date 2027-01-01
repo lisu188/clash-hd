@@ -278,6 +278,7 @@ SOURCE_FILES = (
     "src/world200/xl_flow.py",
     "src/world200/xl_generator.py",
     "src/world200/xl_layout.py",
+    "src/world200/xl_notice.py",
     "src/world200/xl_pairs.py",
     "src/world200/xl_picker.py",
     "src/world200/xl_slots.py",
