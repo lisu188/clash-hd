@@ -734,6 +734,29 @@ class LauncherApp:
             self.root.after_cancel(self._preview_timer)
             self._preview_timer = None
 
+    @staticmethod
+    def _monitor_description(monitor, displays):
+        """Distinguish generic or matching model names using the current Windows layout."""
+        name = monitor.name
+        if name in ("Display", "Generic PnP Monitor", "Generic Non-PnP Monitor"):
+            name = ""
+        if name and sum(m.name == name for m in displays) == 1:
+            return name
+        primary = next((m for m in displays if m.primary), None)
+        if monitor.primary:
+            position = "Primary"
+        elif primary and monitor.bounds[2] <= primary.left:
+            position = "Left"
+        elif primary and monitor.left >= primary.bounds[2]:
+            position = "Right"
+        elif primary and monitor.bounds[3] <= primary.top:
+            position = "Above"
+        elif primary and monitor.top >= primary.bounds[3]:
+            position = "Below"
+        else:
+            return name or "Display"
+        return f"{position} · {name}" if name else position
+
     def _refresh_monitors(self):
         try:
             displays = core.monitors()
@@ -742,7 +765,7 @@ class LauncherApp:
         choices = {"auto": "Automatic"}
         for index, monitor in enumerate(displays, 1):
             if monitor.identity and sum(m.identity == monitor.identity for m in displays) == 1:
-                name = monitor.name.removeprefix("Generic PnP Monitor") or "Display"
+                name = self._monitor_description(monitor, displays)
                 choices[monitor.identity] = f"{index} · {monitor.size} · {name}"
         # A missing preference has its own entry so choosing Automatic is an explicit reset.
         choices.setdefault(self._monitor_id, "Unavailable · Automatic")
