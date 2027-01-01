@@ -60,6 +60,7 @@ def main() -> int:
         ("Standard and XL save generations", [py, "-B", "tools/test_xl_slots.py"]),
         ("Standard and XL native file calls", [py, "-B", "tools/test_xl_files.py"]),
         ("Standard and XL interrupted overwrites", [py, "-B", "tools/test_xl_pairs.py"]),
+        ("XL saved order cohorts", [py, "-B", "tools/test_xl_pair_orders.py"]),
         ("Standard and XL dialog decisions", [py, "-B", "tools/test_xl_dialogs.py"]),
         ("world200 native start and private slots", [py, "-B", "tools/test_world200_native_start.py"]),
         ("Standard and XL session flow", [py, "-B", "tools/test_world200_xl_flow.py"]),

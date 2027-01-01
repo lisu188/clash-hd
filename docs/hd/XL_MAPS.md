@@ -137,6 +137,32 @@ physical storage failure, real Windows sharing, dialog interaction or
 gameplay. The [session flow](XL_FLOW.md) and [picker](XL_PICKER.md) have
 their own integration checks.
 
+The separate saved-order check uses the same layout and pair image:
+
+```powershell
+python -B tools/test_xl_pair_orders.py -v
+python -B tools/test_xl_pair_orders.py --original $original --parent $parent -v
+```
+
+Its source check validates the v2, v3 and v4 fixture framing. The optional
+run adds eight CPU replays across the two image bases. A native order is
+partially consumed, saved, framed in each public version and loaded after
+a Standard save. Native movement crosses the restored queue's endpoint,
+refills it and survives another save and Standard-to-XL load before reaching
+the original destination. Final world planes, route bytes and the moving
+army match uninterrupted execution with identical action-point grants.
+Only the moving player's fog expands; the other four planes stay unchanged.
+The v4 cohort retains all five original seats and setup facts after modeled
+defeats of seats zero and two. The remaining order belongs to seat four's
+army seven. A separate v2 empty-queue case consumes its one-time staging
+marker and replans without a replacement order.
+
+These [results](../../reports/xl-pair-orders-20270101.json) execute original
+save, load and movement bodies with authored layout and route hooks. The
+elimination history is synthetic, and allocation, file calls, rules and
+presentation remain modeled. They do not prove native elimination, the
+outer turn loop, Windows persistence or gameplay acceptance.
+
 ## Dialog decisions
 
 The [native handlers](../../src/world200/xl_dialogs.py) keep the type
