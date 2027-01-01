@@ -36,9 +36,9 @@ class GOG(unittest.TestCase):
               patch.object(core.shutil, "which", return_value="/usr/bin/wine") as which,
               patch.object(core, "allow_foreground"),
               patch.object(core.subprocess, "Popen") as start):
-            self.assertIs(core._start([str(target)], cwd=str(self.game)), start.return_value)
+            self.assertIs(core._start([str(target), "-n"], cwd=str(self.game)), start.return_value)
             which.assert_called_once_with("wine", path="/usr/local/bin:/usr/bin:/bin")
-            start.assert_called_once_with(["/usr/bin/wine", str(target.resolve())], cwd=str(self.game))
+            start.assert_called_once_with(["/usr/bin/wine", str(target.resolve()), "-n"], cwd=str(self.game))
             which.return_value = None
             with self.assertRaisesRegex(core.LauncherError, "Wine"):
                 core._start([str(target)], cwd=str(self.game))

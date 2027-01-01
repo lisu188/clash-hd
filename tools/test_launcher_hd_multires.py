@@ -546,6 +546,14 @@ class PreparedWasdTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedChoiceTests)
 
 
+class PreparedNoticesTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_notices as module
+    metadata_hash = multires.NOTICES_METADATA_SHA256
+
+    def test_end_turn_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedEndTurnTests)
+
+
 class PreparedEndTurnTests(PreparedEntryFooterTests):
     from src.patcher import battle_hd_complete_end_turn as module
     metadata_hash = multires.END_TURN_METADATA_SHA256
@@ -578,6 +586,17 @@ class PreparedRetailFixesTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedWindowTests)
         self.assert_separate_bundle(PreparedChoiceTests)
         self.assert_separate_bundle(PreparedEndTurnTests)
+        self.assert_separate_bundle(PreparedNoticesTests)
+
+
+class PreparedRetailMenuTests(PreparedEntryFooterTests):
+    from src.patcher import retail_main_menu as module
+    metadata_hash = multires.RETAIL_MENU_METADATA_SHA256
+
+    def test_retail_and_standard_bundles_remain_separate(self):
+        self.assert_separate_bundle(PreparedRetailFixesTests)
+        self.assert_separate_bundle(PreparedRetailSoloTests)
+        self.assert_separate_bundle(PreparedNoticesTests)
 
 
 class PreparedRetailSoloTests(PreparedEntryFooterTests):

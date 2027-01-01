@@ -30,8 +30,8 @@ import presentation
 import presets
 import settings as settings_mod
 from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
-                              RETAIL_FIXES_REVISIONS,
-                              framed_presets, is_battle_selection, previous_retail_fixes_stage,
+                              BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISIONS,
+                              framed_presets, is_battle_selection, is_retail_fixes_stage,
                               retail_fixes_stage)
 
 
@@ -734,6 +734,29 @@ class LauncherApp:
             self.root.after_cancel(self._preview_timer)
             self._preview_timer = None
 
+    @staticmethod
+    def _monitor_description(monitor, displays):
+        """Distinguish generic or matching model names using the current Windows layout."""
+        name = monitor.name
+        if name in ("Display", "Generic PnP Monitor", "Generic Non-PnP Monitor"):
+            name = ""
+        if name and sum(m.name == name for m in displays) == 1:
+            return name
+        primary = next((m for m in displays if m.primary), None)
+        if monitor.primary:
+            position = "Primary"
+        elif primary and monitor.bounds[2] <= primary.left:
+            position = "Left"
+        elif primary and monitor.left >= primary.bounds[2]:
+            position = "Right"
+        elif primary and monitor.bounds[3] <= primary.top:
+            position = "Above"
+        elif primary and monitor.top >= primary.bounds[3]:
+            position = "Below"
+        else:
+            return name or "Display"
+        return f"{position} · {name}" if name else position
+
     def _refresh_monitors(self):
         try:
             displays = core.monitors()
@@ -742,7 +765,7 @@ class LauncherApp:
         choices = {"auto": "Automatic"}
         for index, monitor in enumerate(displays, 1):
             if monitor.identity and sum(m.identity == monitor.identity for m in displays) == 1:
-                name = monitor.name.removeprefix("Generic PnP Monitor") or "Display"
+                name = self._monitor_description(monitor, displays)
                 choices[monitor.identity] = f"{index} · {monitor.size} · {name}"
         # A missing preference has its own entry so choosing Automatic is an explicit reset.
         choices.setdefault(self._monitor_id, "Unavailable · Automatic")
@@ -800,7 +823,8 @@ class LauncherApp:
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in framed.CUSTOM_RECIPES or plan.stage in framed_presets()
-        if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, *RETAIL_FIXES_REVISIONS):
+        if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
+                                                   *RETAIL_FIXES_REVISIONS):
             features[0] = "WASD or arrows to pan · E to end turn"
         elif display.recipe_revision in BATTLE_COMPLETE_WASD_REVISIONS:
             features[0] = "Scroll map with WASD or arrows"
@@ -1065,7 +1089,7 @@ class LauncherApp:
             profile=None if self.automatic else plan.renderer,
             stage=None if self.automatic else self.explicit_stage,
             required="The ‘Gameplay and save fixes’ option"
-            if plan.stage in (retail_fixes_stage(), previous_retail_fixes_stage()) else "")
+            if is_retail_fixes_stage(plan.stage) else "")
         if offer is None:
             return plan
         message = (f"{plan.resolution} cannot fit on {monitor.name} ({monitor.size}) at integer scale.\n\n"
