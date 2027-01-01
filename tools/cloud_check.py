@@ -36,6 +36,7 @@ def main() -> int:
         ("launcher Standard pair publication", [py, "-B", "tools/test_launcher_xl_standard.py"]),
         ("launcher integrated save collection", [py, "-B", "tools/test_launcher_xl_collection.py"]),
         ("launcher integrated game lifetime", [py, "-B", "tools/test_launcher_xl_runs.py"]),
+        ("launcher Standard and XL game preparation", [py, "-B", "tools/test_launcher_xl_game.py"]),
         ("patch resolution", [py, "tools/test_patch_resolution.py"]),
         ("patch definition guard", [py, "tools/test_patch_definition_guard.py"]),
         ("resolution manifest guard", [py, "tools/test_resolution_manifest_guard.py"]),

@@ -41,6 +41,7 @@ SOURCE_FILES = (
     "src/launcher/large_world_assets.py",
     "src/launcher/skirmish_sessions.py",
     "src/launcher/xl_collection.py",
+    "src/launcher/xl_game.py",
     "src/launcher/xl_runs.py",
     "src/launcher/xl_sessions.py",
     "src/launcher/xl_standard.py",
