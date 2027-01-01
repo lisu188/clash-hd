@@ -52,9 +52,12 @@ The launcher remembers your choice. Select **Windowed** there to go back
 on the next launch. There is no in-game mode switch.
 
 **Automatic** uses the display containing most of the launcher when you
-press Play. To use another screen, choose it under **Monitor**. If it is
-disconnected, the launcher explains that it will use Automatic temporarily.
-Reconnect the display before the next game to use it again.
+press Play. To use another screen, choose it under **Monitor**. For generic
+or matching monitor names, **Primary**, **Left**, **Right**, **Above** and
+**Below** describe the current Windows layout relative to the primary
+display. The launcher remembers the device even if its position changes.
+If it is disconnected, the launcher explains that it will use Automatic
+temporarily. Reconnect the display before the next game to use it again.
 
 If the picture is too large, **Use once** prepares a compatible resolution
 for this game. The prompt names the new HD preset and any experimental
@@ -84,9 +87,15 @@ the temporary choice and remembers the original display.
 
 The launcher centers the largest whole-number image that fits. For instance,
 1920×1080 at 2× fills a 3840×2160 monitor. At 1× on 2560×1440, the black
-margins are 320 pixels on each side and 180 above and below. While the game
-has focus the cursor stays inside the picture. Alt+Tab releases it.
+margins are 320 pixels on each side and 180 above and below. The launcher
+requests mouse confinement inside the picture while the game has focus
+and releases its restriction when you switch apps.
 The desktop resolution and `dxcfg_windowed.ini` stay unchanged.
+
+[Headless checks](../../reports/windowed-fullscreen-20270101.json) verified
+the game window sizes. The installed GOG wrapper stopped at a startup
+dialog on the hidden desktop in both modes. Final scaling, mouse alignment
+and Alt+Tab still need verification on a visible desktop.
 
 If 1× cannot fit, the command stops before preparation and suggests a
 compatible `--resolution` when possible. The launcher checks again
@@ -199,6 +208,11 @@ The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
 [gameplay and save fixes](RETAIL_FIXES.md) from version 4 use the same keys.
 In single-player the skirmish also skips both turn announcements, including
 after you resume a save. You still choose **Lead** or **Auto**.
+
+At the eight Framed presets and custom sizes, **Play** opens the main
+menu without the logo or intro sequence. The game centers its 640×480
+menu pages and keeps the movies you can reach later. The portraits,
+names and map list on **Multi player** move with the picture.
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
@@ -704,8 +718,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_v13\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_v14\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

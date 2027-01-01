@@ -11,6 +11,25 @@ turns. Both create the indexed primary before skipping only
 the startup movie call. Keep earlier stages replayable. Classic 800×600
 uses the game's own `-n` argument for the whole session.
 
+## Windowed fullscreen on 2027-01-01
+
+The [Windows launcher](LAUNCHER.md#experimental-windowed-fullscreen-on-windows)
+can manage the game window for one session. Windowed remains the default.
+Keep the saved monitor separate from the current target. Reuse the same
+integer-scaled wrapper template and game build for either display mode.
+Run `python -B tools/test_launcher_windowed_fullscreen.py` for the display
+policy and `python -B tools/test_launcher_world200.py` for save collection
+after a display failure. Include the isolated Tk job for the one-time offer.
+
+The [headless results](../../reports/windowed-fullscreen-20270101.json)
+separate three checks. Both standard Play and World200 read all eight
+wrapper settings beside the prepared executable. The installed wrapper
+stopped at a startup dialog on a hidden desktop in both modes. A separate
+non-presenting replay of `c25d216b` measured the client on two physical
+monitors and one simulated target. The Win32 fixture checked the black
+background and simulated focus and confinement. Visible composition,
+physical input and real Alt+Tab remain open. No stage or release changed.
+
 ## English Campaign button on 2027-01-01
 
 The earlier 1080p recipe `complete_hd_campaign_label_1080_v1` (`b7522beb`),
@@ -34,8 +53,8 @@ Complete HD at 1920×1080 inherits single-player turns from
 `complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
 `-haze-solo-validation` build remains available by exact stage.
 The other eight automatic HD presets and supported
-custom sizes use `-turn-wasd-campaign-e-solo-validation`. The previous Framed
-`-turn-wasd-campaign-e-validation` stages still select the earlier builders and
+custom sizes use `-turn-wasd-campaign-e-solo-pages-validation`. The previous
+`-e-solo-validation` and `-e-validation` stages still select their builders and
 directories. Classic and the protected stable stage are unchanged.
 
 `src/patcher/solo_turns.py` intercepts the two announcement calls at
@@ -111,6 +130,20 @@ wait for playable controls with a sole human on the patched build. Earlier
 builds and shared games still require the card before each dismissal.
 Run `python -B tools/test_world200_play.py` to check both paths. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
 bound to `8e007a53` and the v13 receipt to `d5aaf685`.
+
+## Framed main menu on 2027-01-01
+
+The automatic Framed presets and custom sizes now end in
+`-tactical-turn-wasd-campaign-e-solo-pages-validation`. See the [startup checks](../../reports/framed-main-menu-20270101.json).
+The game normally creates an indexed primary after the last intro. Create
+it at startup before skipping that call. Skipping the call alone left the
+first menu with no primary. Keep movie playback enabled for later scenes.
+Use the Framed Load adapters for Multiplayer names, portraits and map rows.
+The corresponding 1080p pointer address contains data in these builds.
+
+Run `python -B tools/test_framed_backdrop.py Pages` with Unicorn installed.
+The private surface captures and simulated inputs do not establish physical
+input, wrapper presentation or stable promotion.
 
 ## Centered battle window on 2026-12-29
 
@@ -216,7 +249,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_v13`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_v14`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

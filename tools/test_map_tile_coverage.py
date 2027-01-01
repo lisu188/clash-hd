@@ -12,7 +12,7 @@ from pathlib import Path
 
 import map_tile_coverage as coverage
 from capture_geometry import Image
-from src.display_plan import castle_preset_stage, solo_preset_stage
+from src.display_plan import castle_preset_stage, solo_preset_stage, pages_preset_stage
 
 
 def write_fixture_png(path: Path, width: int = 160, height: int = 120) -> None:
@@ -81,10 +81,12 @@ class CoverageTests(unittest.TestCase):
             self.assertEqual(area,(w-64)*(h-32))
 
     def test_castle_preset_uses_clipped_map_and_framed_command_mask(self):
-        stage = solo_preset_stage()
+        stage = pages_preset_stage()
         profile = coverage.framed_coverage_geometry(stage, 1366, 768, minimap_enabled=False)
         previous = coverage.framed_coverage_geometry(castle_preset_stage(), 1366, 768, minimap_enabled=False)
         self.assertEqual(profile, dict(previous, stage=stage))
+        solo = coverage.framed_coverage_geometry(solo_preset_stage(), 1366, 768, minimap_enabled=False)
+        self.assertEqual(profile, dict(solo, stage=stage))
         self.assertEqual(profile["stage"], stage)
         self.assertEqual(profile["terrain"], [32, 16, 1333, 751])
         self.assertEqual(profile["masks"], [("framed_commands", (1142, 688, 1333, 751))])
