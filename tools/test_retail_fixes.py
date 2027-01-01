@@ -44,7 +44,7 @@ class RetailFixes(unittest.TestCase):
         self.assertTrue(normal.automatic)
         self.assertEqual(normal.stage, display_plan.battle_stage("completehd", "1920x1080"))
         self.assertEqual(display_plan.battle_revision(normal.profile, normal.resolution, normal.stage),
-                         display_plan.BATTLE_COMPLETE_CAMPAIGN_REVISION)
+                         display_plan.BATTLE_COMPLETE_END_TURN_REVISION)
         self.assertEqual(fixes.parent.STAGE, display_plan.previous_complete_battle_stage(
             display_plan.BATTLE_COMPLETE_WINDOW_REVISION))
         self.assertNotEqual(normal.stage, opt.stage)

@@ -4,7 +4,7 @@ This file intentionally contains only source-level project state.
 
 ## English Campaign button on 2027-01-01
 
-The automatic 1080p recipe `complete_hd_campaign_label_1080_v1` (`b7522beb`),
+The earlier 1080p recipe `complete_hd_campaign_label_1080_v1` (`b7522beb`),
 the other automatic Framed presets and custom Framed sizes correct **campain**
 to **campaign**. The call at `0x447A6A` loads the main menu sprites, then
 checks the language, table layout and encoded payload before moving any
@@ -21,11 +21,12 @@ The stable stage and RC1 download are unchanged.
 
 ## Single-player turns on 2027-01-01
 
-The Campaign build inherits the turn behavior from `complete_hd_tactical_solo_1080_v1`
-(`bd62a795`). The earlier `-haze-wasd-validation` build is still available
-by exact stage. The other eight automatic HD presets and supported
-custom sizes use `-turn-wasd-campaign-solo-validation`. The previous Framed
-`-turn-wasd-campaign-validation` stages still select the earlier builders and
+Complete HD at 1920×1080 inherits single-player turns from
+`complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
+`-haze-solo-validation` build remains available by exact stage.
+The other eight automatic HD presets and supported
+custom sizes use `-turn-wasd-campaign-e-solo-validation`. The previous Framed
+`-turn-wasd-campaign-e-validation` stages still select the earlier builders and
 directories. Classic and the protected stable stage are unchanged.
 
 `src/patcher/solo_turns.py` intercepts the two announcement calls at
@@ -53,8 +54,26 @@ fault remains open.
 
 ## Adventure map keys on 2027-01-01
 
+The automatic 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
+(`c25d216b`), the eight automatic Framed presets and custom Framed sizes
+accept **E** for End Turn. The [End Turn replay](../../reports/map-end-turn-20270101.json)
+records the input and evidence limits. Use the full stage ending in
+`-haze-campaign-validation` to request the preceding build. The protected stage is unchanged.
+
+`src/patcher/map_end_turn.py` opens the shortcut at the human map's
+input pump. The redraw can poll again before the menu decision, so keep
+the first valid press until that decision. Block held keys, modified
+presses, failed reads and input from other screens. Return zero at the
+same call site as the End Turn menu action. Leave the global keyboard
+reader, internal turn flags and save-name input alone.
+
+Run `python -B tools/test_map_end_turn.py` with Unicorn installed. Add
+`--candidate <path-to-prepared-exe>` to exercise the installed 1080p
+keyboard and human turn branches. Use `--framed C:\Clash\clash95.exe 1366x768`
+for the same checks on an in-memory Framed build.
+
 The earlier 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
-(`8e007a53`) adds WASD to the two adventure map scroll loops, including
+(`8e007a53`) added WASD to the two adventure map scroll loops, including
 the one used during army movement. Keep the global keyboard reader intact.
 The [before and after replay](../../reports/map-wasd-1080-20270101.json)
 uses the same save and virtual keyboard. The movement loop was checked
@@ -164,7 +183,7 @@ The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
 `complete_hd_retail_fixes_1080_v3` build. It extends the `de31739e` window,
 verifies the version 2 repairs and adds the [same WASD controls](../../reports/map-wasd-retail-fixes-20270101.json)
-as automatic 1080p. The automatic `b7522beb` build also has the dimmed
+as automatic 1080p. The automatic `c25d216b` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
@@ -175,7 +194,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_v11`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_v12`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle
