@@ -1,0 +1,105 @@
+# Standard and XL session flow
+
+`src/world200/xl_flow.py` supplies the native lifecycle for the experimental
+1920×1080 menu integration. It is an installer for an authenticated patch plan,
+not a launch recipe. It does not expose XL maps, change the stable stage,
+construct a map, or read or write a save. The picker and the file-pair verifier
+are separate integration work.
+
+## Interface
+
+Install the layout provider first. Before `xl_flow.install(plan)`, register:
+
+| Symbol | Contract |
+| --- | --- |
+| `xl_mode` | DWORD, initially 0: Standard; 1: XL. Outside game data. |
+| `xl_switch_layout` | EAX = requested mode. Return EAX = 1 or 0, preserving other registers. Invalid modes leave the current mode unchanged. |
+| `xl_create_game` | EAX = catalog ID 20 or 21, EDX = five 1,423-byte lobby records. Return EAX = 1 or 0, preserving other registers. |
+| `xl_load_pair` | EAX = slot 0–9, EDX = mode 0 or 1. Consume the same pair frozen by preflight. Return EAX = 1 or 0, preserving other registers. |
+
+Callbacks use the native register convention, consume no stack arguments and
+must return with a balanced stack. Constructor and loader failures leave native
+resource globals accurate so the flow can release partial state. They must not
+run `PlayGame`, change `xl_mode`, independently unload the world, or enter a menu.
+The mode is selected before `WorldMap_Initialize`, after the previous world has
+finished cleanup. The callbacks run with `xl_ready = 0`.
+
+The flow exports `xl_queue_load(EAX=slot, EDX=mode)`, returning a Boolean and
+preserving all other general registers. Call it only after successful preflight
+has frozen a matching pair. It stores `xl_pending_slot` and `xl_pending_mode`
+together and changes no active-world state. Invalid arguments leave the previous
+request intact. Slots 0–9 are ordinary player slots; slot 10 is reserved.
+Call `xl_cancel_load()` when canceling or changing the Load view. It clears both
+pending fields to −1 and preserves general registers. Neither function changes
+the native pending slot; the existing in-game action sets that after confirmation.
+
+The selected slot must match the pending request before loading. Main-menu and
+secondary Load callers use the same dispatcher. An in-game load leaves the old
+mode selected through native render-hook, minimap, sprite and world cleanup.
+Only then does the flow select the target layout and initialize its resources.
+
+`xl_last_map` starts at 20. Only a completed New Game setup updates it; loads,
+campaigns and failed XL construction leave it unchanged. The original Standard
+setup returns a player-record offset, including zero on a valid player-0 start.
+The flow deliberately does not interpret that result as a Boolean.
+
+## Lifetime and recovery
+
+`xl_phase` records resource ownership: 0 before initialization or after cleanup,
+1 after `WorldMap_Initialize`, and 2 during construction/loading or a live world.
+`xl_ready` becomes 1 only immediately before entering `PlayGame`. `xl_running`
+guards the one outer session loop. These values, the pending pair and remembered
+map stay outside the fixed game image and saves.
+
+The hooks at `0x40BAB6` and `0x40BACC` return reload and next-mission outcomes to
+that loop. They do not recursively enter another `PlayGame`. Campaign setup still
+uses `0x460370`, including its original mission pages and options preservation.
+Its internal Play call returns to the loop while the loop is active. Fresh
+campaigns and continuations select Standard before initialization. The existing
+mission decision retains final missions 9 and 19 and uses the loaded mission.
+
+On failure, `xl_release_partial()` consumes the phase before destroying the
+minimap, unloading resources and resetting rules. It clears the minimap and
+palette pointers, which native destruction leaves behind. Calling it again has
+no effect. `xl_finish_menu()` clears pending requests and turn flags, restores
+the saved centered menu picture through the existing Complete HD adapter, and
+clears the failed mission identity. A native scroll reports failure in Polish,
+English or German; an unknown language uses Polish. `xl_error` remains 1 until
+the next successful initialization for diagnostic inspection.
+
+The normal menu loop owns its subsequent redraw. The error path does not pretend
+that a partially restored old match can continue. A rejected preflight must stay
+in the existing dialog without starting this transition.
+
+The original direct command-line game bootstraps are outside this integration
+contract. The integrated launcher must enter the normal main menu. The protected
+stable and standalone World200 recipes remain unchanged.
+
+## Verification on 1 January 2027
+
+```powershell
+python -B tools/test_world200_xl_flow.py -v
+python -B tools/test_world200_xl_flow.py --parent $parent -v
+```
+
+The local parent must have SHA-256
+`81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef`.
+The optional command authenticates that image, verifies every displaced byte,
+builds the patch plan in memory, and executes the parent's actual campaign and
+post-cleanup control spans with modeled external callbacks. No candidate file,
+game process, wrapper, display, input injection or save file is produced.
+
+All 16 checks passed with Unicorn 2.1.4 and the authenticated parent. The CPU
+checks run at preferred base `0x400000` and relocated base `0x2400000`. They cover
+valid Standard zero and sparse-offset returns; both XL IDs; invalid IDs; failed
+construction and layout switching; both menu Load callers; Standard/XL reloads;
+late failure followed by another Standard and XL start; canceled and mismatched
+requests; both campaigns and their terminal missions; three error languages;
+1,000 repeated loads; and 100 campaign/load cycles with constant Play stack depth.
+The original reload-tail control reaches Play after a forced load failure and
+grows the stack; the installed flow skips Play and restores the menu once.
+
+External constructor, file, resource and drawing functions are modeled in those
+CPU checks. They do not prove a rendered menu, real allocation failure handling,
+five-player game setup, native FAC restoration, physical input or a complete
+integrated game. Hidden runtime and the packaged integrated build remain required.
