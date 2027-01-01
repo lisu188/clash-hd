@@ -120,6 +120,8 @@ SOURCE_FILES = (
     "src/patcher/battle_hd_complete_unit_table.py",
     "src/patcher/battle_hd_complete_window.py",
     "src/patcher/battle_hd_complete_choice.py",
+    "src/patcher/battle_hd_complete_wasd.py",
+    "src/patcher/map_wasd.py",
     "src/patcher/battle_hd_complete_pages.py",
     "src/patcher/battle_hd_complete_lightning.py",
     "src/patcher/battle_hd_complete_map_menu.py",

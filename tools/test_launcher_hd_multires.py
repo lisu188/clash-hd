@@ -538,6 +538,14 @@ class PreparedChoiceTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedWindowTests)
 
 
+class PreparedWasdTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_wasd as module
+    metadata_hash = multires.WASD_METADATA_SHA256
+
+    def test_choice_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedChoiceTests)
+
+
 class PreparedRetailFixesTests(PreparedEntryFooterTests):
     from src.patcher import retail_fixes as module
     metadata_hash = multires.RETAIL_FIXES_METADATA_SHA256
