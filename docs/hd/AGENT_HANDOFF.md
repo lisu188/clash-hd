@@ -46,9 +46,10 @@ separate hidden input checks and their limits.
 For Framed, run `python -B tools/test_solo_turns.py --framed C:\Clash\clash95.exe 1366x768 -v`.
 The [Framed checks](../../reports/solo-turns-framed-20270101.json)
 separate the size and x86 tests from the hidden 1366×768 replays.
-One hotseat attempt stopped during loading at `0x462aec` before either
-turn call. The same save subsequently reached both battle handoffs on
-the new and previous builds. The cause of the load fault remains open.
+One earlier hotseat attempt before the Campaign label change stopped
+during loading at `0x462aec` before either turn call. Two retries
+reached both battle handoffs on the same fixture. The cause of the load
+fault remains open.
 
 ## Adventure map keys on 2027-01-01
 
