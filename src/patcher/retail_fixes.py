@@ -7,23 +7,28 @@ import struct
 from . import battle_hd_complete_window as parent
 from . import complete_center_unit_table as units
 from . import hd_multires_repairs as generic
+from . import map_end_turn as end_turn
 from . import map_wasd as wasd
 from . import pe_extension as pe
 from . import retail_combat, retail_economy, retail_routes, retail_save
 
 BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION, RESOLUTIONS = parent.RESOLUTION, parent.RESOLUTIONS
-STAGE = parent.STAGE.removesuffix("-validation") + "-fix3-validation"
-REVISION = "complete_hd_retail_fixes_1080_v3"
+STAGE = parent.STAGE.removesuffix("-validation") + "-fix4-validation"
+REVISION = "complete_hd_retail_fixes_1080_v4"
 V2_SHA256 = "ede81a8481f99cf1beca6058852f0b377cf9aefe82c5721abe1cfd24b46d2e5a"
-CANDIDATE_SHA256 = "cf4b3ceb22d1011571f51ae21e4b9a4a78d6f5538acb64ea449295b98d40a3b3"
-PROBE_SHA256 = "ea6a9cb04cc41e71f469ca1b2244f2479fd1e8c0a7ff5d92725345919ce7deb5"
+V3_SHA256 = "cf4b3ceb22d1011571f51ae21e4b9a4a78d6f5538acb64ea449295b98d40a3b3"
+CANDIDATE_SHA256 = "d967678f7d7d1e6c1e00fdd6096155e63d417a8497766c0b1bc6e52fda088523"
+PROBE_SHA256 = "f3fdade10c4fbad25a5c4d8d90e0080ee0c65d325598058266d10084eb710037"
+# Reserve space between the battle window and the WASD adapter.
+END_TURN_CODE = parent.window.LIMIT - 1024
+END_TURN_STATE = parent.window.LEFT + 8
 MODULES = (retail_combat, retail_economy, retail_routes, retail_save)
 GROUP = "complete-hd-retail-fixes"
 
 
 def source_hashes():
-    paths = [Path(__file__), Path(wasd.__file__), *(Path(m.__file__) for m in MODULES)]
+    paths = [Path(__file__), Path(wasd.__file__), Path(end_turn.__file__), *(Path(m.__file__) for m in MODULES)]
     return parent.source_hashes() | {"src/patcher/" + path.name: pe._sha(path.read_bytes())
                                      for path in paths}
 
@@ -155,7 +160,11 @@ def issue(original, image, ancestry, parent_probe):
     repaired, edits, hooks = _install(image)
     pe._identity(repaired, V2_SHA256, "retail gameplay and save repairs")
     limit = parent.window.LIMIT
-    final, keys = wasd.install(repaired, limit - 80, limit)
+    panned, keys = wasd.install(repaired, limit - 80, limit)
+    pe._identity(panned, V3_SHA256, "retail fixes with WASD")
+    pe._require(parent.window.CODE + len(parent.window.emit()[0]) <= END_TURN_CODE
+                and END_TURN_STATE + 1 <= parent.window.trim.PAINT, "End Turn overlaps battle window")
+    final, turn = end_turn.install_complete(panned, END_TURN_CODE, limit - 80, END_TURN_STATE)
     pe._identity(final, CANDIDATE_SHA256, "retail fixes candidate")
     view = pe.inspect_pe(final)
     pe._require(_unit_table(final, view) == _unit_table(original, pe.inspect_pe(original)),
@@ -165,14 +174,15 @@ def issue(original, image, ancestry, parent_probe):
                                              view=view) == final, "retail fixes replay differs")
     for row in records:
         row.update(candidate_stage=STAGE, group=GROUP,
-                   rationale="Complete HD with WASD map scrolling, gameplay fixes and save repairs")
-    meta = dict(ancestry, stage=STAGE, recipe_revision=REVISION, schema="clash95_retail_fixes_v3",
+                   rationale="Complete HD with WASD map scrolling, E for End Turn, gameplay fixes and save repairs")
+    meta = dict(ancestry, stage=STAGE, recipe_revision=REVISION, schema="clash95_retail_fixes_v4",
                 candidate_sha256=CANDIDATE_SHA256, candidate_bytes=len(final), source_hashes=sources,
                 predecessor_candidate_sha256=parent.CANDIDATE_SHA256, predecessor_probe_sha256=parent.PROBE_SHA256,
                 retail_hooks=hooks, patch_records=records, validation_stage_only=True,
                 runtime_verified=False, manual_input_proof=False,
                 promotion_ready=False, stage_edits=[dict(e.metadata(), stage=STAGE, group=GROUP) for e in edits])
     meta["stage_edits"].extend(dict(e.metadata(), stage=STAGE, group=wasd.GROUP) for e in keys)
+    meta["stage_edits"].extend(dict(e.metadata(), stage=STAGE, group=end_turn.GROUP) for e in turn)
     reads = generic._inherited_reads(view, ancestry["probe_contract"])
     probe, contract = generic.parent.render_probe(final, meta, reads)
     old = contract["acceptance_marker"]

@@ -11,6 +11,42 @@ def turn_banner(g, side):
     return bool(g.word(BOARD)) and g.word(0x5202EC) == side and g.word(0x5199D8) == 0x4617A0
 
 
+def immediate_turn(g, side):
+    """Only the new 1080p call and one active human permit a direct handoff."""
+    from src.patcher import battle_hd_complete_solo as recipe
+
+    _, calls = recipe.solo.emit(recipe.CODE)
+    site, _, target, _ = next(call for call in calls if call[0] == recipe.solo.BATTLE_CALL)
+    if g.word(site + 1) != target - site - 5:
+        return False
+    game = g.word(recipe.solo.GAME)
+    if not game:
+        return False
+    humans = []
+    for index in range(5):
+        slot = game + 0x222F8 + index * 0x58F
+        active = g.word(slot)
+        if not active:
+            continue
+        human = g.word(slot + 27)
+        if active != 1 or human not in (0, 1):
+            return False
+        if human:
+            humans.append(index)
+    return humans == [side]
+
+
+def wait_for_turn(g, side, timeout):
+    """Require the original card in older builds and shared games, then wait for orders."""
+    if not immediate_turn(g, side):
+        if not g.until(lambda: turn_banner(g, side), timeout):
+            return False
+        g.press(1, 0.2, 1.5)
+        timeout = 6
+    return g.until(lambda: g.word(BOARD) and g.word(0x5202EC) == side
+                   and g.word(0x5199D8) == 0x42E8B0 and not g.word(0x532068), timeout)
+
+
 def cell(g, column, row):
     """Use the native grid, including its narrower variants. The sidebar is outside it."""
     board = g.word(BOARD)

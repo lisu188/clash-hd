@@ -93,8 +93,14 @@ helper and rejects comparisons that disagree with the executable.
 
 World200 v15 uses `c25d216b`. The [seed 13 End Turn replay](../../reports/map-end-turn-world200-20270101.json)
 checks two separate E presses and the return to Red while the key is held.
-Use `--world200 <candidate-folder>` with both keyboard tests for the
-installed skirmish branches. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
+Run `python -B tools/test_solo_turns.py --world200 <candidate-folder> -v`
+against the current receipt and image. Use `--world200 <candidate-folder>`
+with both keyboard tests for the installed skirmish branches.
+The [skirmish and battle replays](../../reports/solo-turns-world200-20270101.json)
+cover return to the map and the two tactical handoffs. In `steps.lead_field`,
+wait for playable controls with a sole human on the patched build. Earlier
+builds and shared games still require the card before each dismissal.
+Run `python -B tools/test_world200_play.py` to check both paths. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
 bound to `8e007a53` and the v13 receipt to `d5aaf685`.
 
 ## Framed main menu on 2027-01-01
@@ -197,9 +203,11 @@ proves no visible window, no real mouse and no promotion.
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
-`complete_hd_retail_fixes_1080_v3` build. It extends the `de31739e` window,
-verifies the version 2 repairs and adds the [same WASD controls](../../reports/map-wasd-retail-fixes-20270101.json)
-as automatic 1080p. The automatic `c25d216b` build also has the dimmed
+`complete_hd_retail_fixes_1080_v4` build. It extends the `de31739e` window,
+verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-wasd-retail-fixes-20270101.json),
+then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
+Use `--retail-fixes <prepared-exe>` with both keyboard tests.
+The automatic `c25d216b` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a

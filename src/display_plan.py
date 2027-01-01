@@ -56,7 +56,7 @@ BATTLE_COMPLETE_TRIM_REVISION = "complete_hd_tactical_trim_1080_v1"
 BATTLE_COMPLETE_BACKDROP_REVISION = "complete_hd_tactical_backdrop_1080_v1"
 BATTLE_COMPLETE_CONTROLS_REVISION = "complete_hd_tactical_controls_1080_v1"
 BATTLE_COMPLETE_ENTRY_FOOTER_REVISION = "complete_hd_tactical_entry_footer_1080_v1"
-RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v3"
+RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v4"
 BATTLE_COMPLETE_WALK_BATCH_REVISION = "complete_hd_tactical_walk_batch_1080_v1"
 BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION = "complete_hd_tactical_briefing_footer_1080_v1"
 BATTLE_COMPLETE_MENU_BACKING_REVISION = "complete_hd_tactical_menu_backing_1080_v1"
@@ -246,7 +246,7 @@ def battle_stage(renderer="classic", resolution="1280x720") -> str:
 
 def retail_fixes_stage() -> str:
     window = previous_complete_battle_stage(BATTLE_COMPLETE_WINDOW_REVISION)
-    return window.removesuffix("-validation") + "-fix3-validation"
+    return window.removesuffix("-validation") + "-fix4-validation"
 
 
 def previous_complete_battle_stage(revision=BATTLE_COMPLETE_1080_REVISION) -> str:

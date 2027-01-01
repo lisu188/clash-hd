@@ -187,8 +187,10 @@ same effect as choosing **End Turn** in the top menu. Release the key
 before using it again. Holding it through the other players' turns
 leaves you in control when your next turn starts. You can still type
 **E** in save names. See the [End Turn replay](../../reports/map-end-turn-20270101.json).
-The [200×200 skirmish](WORLD200.md) uses the same keys from recipe v15.
-The optional gameplay and save fixes build has separate controls.
+The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
+[gameplay and save fixes](RETAIL_FIXES.md) from version 4 use the same keys.
+In single-player the skirmish also skips both turn announcements, including
+after you resume a save. You still choose **Lead** or **Auto**.
 
 At the eight Framed presets and custom sizes, **Play** opens the main
 menu without the logo or intro sequence. The game centers its 640×480
@@ -254,8 +256,9 @@ the concrete renderer and status at each size. Only Classic 800×600 is stable.
 ## How to play a 200 × 200 map
 
 This experimental mode is a skirmish between you and one computer opponent on
-a generated map at 1920 × 1080. It uses the same build as the normal 1080p
-game. Your campaigns, their saves and your normal resolution stay as they are.
+a generated map at 1920 × 1080. It builds on the 1080p game and starts
+directly on the skirmish map. Your campaigns, their saves and your normal
+resolution stay as they are.
 
 Choose **200 × 200 skirmish…** on the main screen. In RC1, look under
 **Main settings → Adventure map**. Leave **Map seed** blank for a random map or enter a number
@@ -422,8 +425,9 @@ This adds E for End Turn to the Campaign build (`b7522beb`).
 The English main menu now spells **Campaign** correctly and centers the
 word on the button in both states. The other automatic Framed presets and
 custom Framed sizes use the same [menu correction](../../reports/campaign-label-20270101.json).
-It changes the in-memory artwork only. Classic 800×600, the optional
-gameplay fixes, large200 and the RC1 download keep their existing builds.
+The correction changes only the in-memory artwork. The 200×200 game
+opens directly on the map. Classic 800×600, the optional gameplay fixes
+and the RC1 download keep their original menu artwork.
 
 Use the full stage ending in `-haze-campaign-validation` to request `b7522beb`.
 The previous `bd62a795` and `8e007a53` builds remain available by stages
