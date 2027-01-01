@@ -116,7 +116,9 @@ zero padding in the bounded-world append separate from the later backdrop
 and menu extensions. The edit history contains the End Turn calls and their
 replacements. The probe checks only the installed targets. Run
 `python -B tools/test_map_shortcuts.py --framed C:\Clash\clash95.exe 1366x768 -v`
-to check the installed calls and reverse the four keyboard edits in memory.
+to reverse the four keyboard edits on their original parent, then check
+all seven commands both before and after the corner menu changes. Use
+`1918x1078` for the custom path.
 
 The earlier 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
 (`c25d216b`), the eight automatic Framed presets and custom Framed sizes
