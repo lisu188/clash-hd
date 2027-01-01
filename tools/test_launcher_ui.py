@@ -847,7 +847,7 @@ class LauncherWidgetTests(unittest.TestCase):
                 self.app.resolution_var.set(size)
                 self.root.update()
                 self.assertEqual(self.app.profile_var.get(), 'modalwidgets')
-                self.assertEqual(self.app._selected_plan().stage, gui.castle_preset_stage())
+                self.assertEqual(self.app._selected_plan().stage, gui.solo_preset_stage())
                 self.assertIn('Experimental', self.app.profile_badge.cget('text'))
                 self.assertIn(pixels, self.app.viewport_label.cget('text'))
                 self.assertIn(tiles, self.app.viewport_label.cget('text'))

@@ -37,7 +37,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, castle_preset_stage, latest_repair_stage, multires_repair_stage,
-    previous_complete_battle_stage, retail_fixes_stage, RETAIL_FIXES_REVISION)
+    previous_complete_battle_stage, retail_fixes_stage, solo_preset_stage, RETAIL_FIXES_REVISION)
 
 
 class _ProfileSelection(argparse.Action):
@@ -161,12 +161,12 @@ def build_plan(args: argparse.Namespace) -> core.CandidatePlan:
 
 def _experimental_stage(profile, stage):
     return (battle_resolution(profile, stage) is not None
-            or (profile == "modalwidgets" and stage == castle_preset_stage())
+            or (profile == "modalwidgets" and stage in (castle_preset_stage(), solo_preset_stage()))
             or stage in (multires_repair_stage(profile), latest_repair_stage(profile)))
 
 
 def _source_preflight(profile, stage):
-    if profile == "framed" and stage == framed.CUSTOM_STAGE:
+    if profile == "framed" and stage in framed.CUSTOM_RECIPES:
         return framed.source_status(stage)
     if _experimental_stage(profile, stage):
         return multires.source_status(profile, stage)
