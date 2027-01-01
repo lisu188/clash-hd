@@ -1,0 +1,213 @@
+{
+  "validation_only": true,
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "resolution": "1920x1080",
+  "launch": "hidden x86 CDB, non-presenting DD, private virtual DirectInput",
+  "muted": true,
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "method": [
+    "In both fresh skirmishes start seed 13 and choose End Turn from the top menu. Count map returns at 0x40ac1f and entries into 0x40a820. Require a first pan after the handoff and audit four edges and six buttons on consecutive identical map samples.",
+    "In a separate v15 run load the unmodified day 36 save from a private copy. Order army 1 at (44,32) to attack army 7 at (45,34). Choose Lead and run tools/world200_play/steps.py lead_field. No edits to units, terrain or controllers.",
+    "Count turn calls at 0x42e4b2 and returns at 0x42e4b7. Count 0x42d730 only with that return address. Check the first move and enemy displacement. Require the confirmation dialog before confirming retreat.",
+    "Five clicks after Lead select a unit, move it, end the turn, request retreat and confirm. Builds with the original turn calls and hotseat add two clicks on the turn cards.",
+    "The standard-map hotseat fixture changes the controller of active player index 2. The enemy in that encounter remains computer-controlled. The failing and fixed solo replays use the same save and candidate."
+  ],
+  "skirmish": {
+    "seed": 13,
+    "verified_v14_and_v15_receipts": true,
+    "identical_skirmish_edits_except_stage": 762,
+    "changed_bytes_matching_parent_differences": 813,
+    "fresh": [
+      {
+        "stage": "complete-hd-wasd-1920x1080-world200-validation",
+        "recipe": "world200_completehd_1080_v14",
+        "parent_sha256": "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688",
+        "candidate_sha256": "c8993b870e6b96bf5c55ee5df04e3b7e02cb39b611a5ac33d687a5e5e93a19a5",
+        "probe_sha256": "90aec8492af8b45e271fc3edb90cc43d0cdf2a0881d83fbef779d181c994baa2",
+        "loaded_bytes": 4039168,
+        "run": "beforeWorld-89180d",
+        "case": "baseline",
+        "active_humans": [
+          0
+        ],
+        "site": "MAP",
+        "returns": 1,
+        "waits_for_dismissal": 1,
+        "ordinary_map_checks": 3,
+        "days": [
+          1,
+          2
+        ],
+        "players": [
+          0,
+          0
+        ],
+        "first_pans": 1
+      },
+      {
+        "stage": "complete-hd-wasd-end-turn-1920x1080-world200-validation",
+        "recipe": "world200_completehd_1080_v15",
+        "parent_sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00",
+        "candidate_sha256": "aa113e5e553e4569a14511c95e44d95aa0255c83e789eb581610db437a3ca224",
+        "probe_sha256": "9785202f8729b2ac0c5573ab6fd32a4a8d15c509513c6ce95261f1a0c315b375",
+        "loaded_bytes": 4039168,
+        "run": "world15Solo-61a6a3",
+        "case": "solo",
+        "active_humans": [
+          0
+        ],
+        "site": "MAP",
+        "returns": 2,
+        "waits_for_dismissal": 0,
+        "ordinary_map_checks": 5,
+        "days": [
+          1,
+          2,
+          3
+        ],
+        "players": [
+          0,
+          0,
+          0
+        ],
+        "first_pans": 2
+      }
+    ],
+    "resumed": {
+      "slot": 4,
+      "day": 36,
+      "probe_sha256": "0c5e86f96e70c5adca0db31701aa0ca84cdc4386cd85eed143605105e5144aeb",
+      "run": "world15Field-181788",
+      "case": "solo",
+      "stage": "complete-hd-wasd-end-turn-1920x1080-world200-validation",
+      "candidate_sha256": "445ce7503865ad09c702eecd912ec44c8d9b183e8964c0f30b9fbfe7f4664cfe",
+      "save_sha256": "15b93dc24853140b2e987f6cf779afd233cae78b94e9a8486ac71edaea50bcce",
+      "loaded_comparisons": 4039168,
+      "calls": 2,
+      "returns": 2,
+      "cards": 0,
+      "clicks_after_lead": 5,
+      "verified_move_and_ai_return": true,
+      "retreat_confirmed": true,
+      "result": "pass"
+    }
+  },
+  "standard_battles": [
+    {
+      "run": "leadBefore-36e709",
+      "case": "solo",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-solo-validation",
+      "candidate_sha256": "bd62a7954d61457b37c3ed8427146869a44dd32cfd850cfd9d19e433f90f0da7",
+      "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+      "loaded_comparisons": 1815532,
+      "calls": 1,
+      "returns": 1,
+      "cards": 0,
+      "clicks_after_lead": 0,
+      "verified_move_and_ai_return": false,
+      "retreat_confirmed": false,
+      "result": "Old driver timed out waiting for a card after the game returned control."
+    },
+    {
+      "run": "leadAfter-f0d452",
+      "case": "solo",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-solo-validation",
+      "candidate_sha256": "bd62a7954d61457b37c3ed8427146869a44dd32cfd850cfd9d19e433f90f0da7",
+      "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+      "loaded_comparisons": 1815532,
+      "calls": 2,
+      "returns": 2,
+      "cards": 0,
+      "clicks_after_lead": 5,
+      "verified_move_and_ai_return": true,
+      "retreat_confirmed": true,
+      "result": "pass"
+    },
+    {
+      "run": "leadLegacy-92b2ad",
+      "case": "baseline",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-wasd-validation",
+      "candidate_sha256": "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688",
+      "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+      "loaded_comparisons": 1815532,
+      "calls": 2,
+      "returns": 2,
+      "cards": 2,
+      "clicks_after_lead": 7,
+      "verified_move_and_ai_return": true,
+      "retreat_confirmed": true,
+      "result": "pass"
+    },
+    {
+      "run": "leadActive-4c3edd",
+      "case": "solo",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-campaign-validation",
+      "candidate_sha256": "b7522beb6ecdbf93a66b2caefc07dc871a082872c292d01546a2f7f5792dd7bf",
+      "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+      "loaded_comparisons": 1815532,
+      "calls": 2,
+      "returns": 2,
+      "cards": 0,
+      "clicks_after_lead": 5,
+      "verified_move_and_ai_return": true,
+      "retreat_confirmed": true,
+      "result": "pass"
+    },
+    {
+      "run": "leadShared-bb0fec",
+      "case": "hot",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-campaign-validation",
+      "candidate_sha256": "b7522beb6ecdbf93a66b2caefc07dc871a082872c292d01546a2f7f5792dd7bf",
+      "save_sha256": "7d14a2b6714115f23dd15039e85ff06e08e7c701f404ae0da2b8f03c9aeb5241",
+      "loaded_comparisons": 1815532,
+      "calls": 2,
+      "returns": 2,
+      "cards": 2,
+      "clicks_after_lead": 7,
+      "verified_move_and_ai_return": true,
+      "retreat_confirmed": true,
+      "result": "pass"
+    },
+    {
+      "run": "e1080Field-55eb5d",
+      "case": "solo",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-endturn-validation",
+      "candidate_sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00",
+      "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+      "loaded_comparisons": 1815532,
+      "calls": 2,
+      "returns": 2,
+      "cards": 0,
+      "clicks_after_lead": 5,
+      "verified_move_and_ai_return": true,
+      "retreat_confirmed": true,
+      "result": "pass"
+    },
+    {
+      "run": "e1080Shared-1ecf73",
+      "case": "hot",
+      "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-endturn-validation",
+      "candidate_sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00",
+      "save_sha256": "7d14a2b6714115f23dd15039e85ff06e08e7c701f404ae0da2b8f03c9aeb5241",
+      "loaded_comparisons": 1815532,
+      "calls": 2,
+      "returns": 2,
+      "cards": 2,
+      "clicks_after_lead": 7,
+      "verified_move_and_ai_return": true,
+      "retreat_confirmed": true,
+      "result": "pass"
+    }
+  ],
+  "commands": [
+    "python -B tools/test_world200_play.py",
+    "python -B tools/test_solo_turns.py --world200 <candidate-folder> -v",
+    "python -B tools/test_map_end_turn.py --world200 <candidate-folder> -v",
+    "python -B tools/test_map_wasd.py --world200 <candidate-folder> -v"
+  ],
+  "limits": [
+    "The battlefield driver stops after accepting retreat. The separate standard-map replays cover the subsequent map.",
+    "Hidden software surfaces and virtual input only. No visible play, physical input or stage promotion."
+  ]
+}

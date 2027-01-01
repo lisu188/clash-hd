@@ -93,8 +93,14 @@ helper and rejects comparisons that disagree with the executable.
 
 World200 v15 uses `c25d216b`. The [seed 13 End Turn replay](../../reports/map-end-turn-world200-20270101.json)
 checks two separate E presses and the return to Red while the key is held.
-Use `--world200 <candidate-folder>` with both keyboard tests for the
-installed skirmish branches. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
+Run `python -B tools/test_solo_turns.py --world200 <candidate-folder> -v`
+against the current receipt and image. Use `--world200 <candidate-folder>`
+with both keyboard tests for the installed skirmish branches.
+The [skirmish and battle replays](../../reports/solo-turns-world200-20270101.json)
+cover return to the map and the two tactical handoffs. In `steps.lead_field`,
+wait for playable controls with a sole human on the patched build. Earlier
+builds and shared games still require the card before each dismissal.
+Run `python -B tools/test_world200_play.py` to check both paths. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
 bound to `8e007a53` and the v13 receipt to `d5aaf685`.
 
 ## Centered battle window on 2026-12-29

@@ -116,21 +116,24 @@ class TurnCalls(unittest.TestCase):
 
     def replay(self, site, players, current, *, skip, delta=0, null=False, held=0):
         vm = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_32)
-        vm.mem_map(0x400000 + delta, 0x300000)
-        vm.mem_map(0x1000000, 0x40000)
+        # The skirmish and optional fixes extend the image beyond the battle sections.
+        size = recipe.pe.inspect_pe(self.image).image_size if self.image is not None else 0x300000
+        vm.mem_map(0x400000 + delta, size)
+        game = 0x10000000
+        vm.mem_map(game, 0x40000)
         self.install(vm, delta)
-        vm.mem_write(0x5202E4 + delta, word(0 if null else 0x1000000))
+        vm.mem_write(0x5202E4 + delta, word(0 if null else game))
         vm.mem_write(0x5202EC + delta, word(current))
         vm.mem_write(0x545150 + delta, word(0x5196A0 + delta))
         for index, (active, human) in enumerate(players):
-            address = 0x10222F8 + index * 0x58F
+            address = game + 0x222F8 + index * 0x58F
             vm.mem_write(address, word(active))
             vm.mem_write(address + 23, word(0))   # A separate setting in native saves.
             vm.mem_write(address + 27, word(human))
         registers = [getattr(x86, "UC_X86_REG_E" + r) for r in
                      ("AX", "BX", "CX", "DX", "SI", "DI", "BP", "SP", "FLAGS")]
         initial = [0x514E2C + delta, 1, 3, current, 0x124, 0 if site == BATTLE else 0xFFFFFFFF,
-                   0xFEED, 0x103FF00, 0x246]
+                   0xFEED, game + 0x3FF00, 0x246]
         for reg, value in zip(registers, initial):
             vm.reg_write(reg, value)
         calls = []
@@ -225,9 +228,20 @@ if __name__ == "__main__":
     local = parser.add_mutually_exclusive_group()
     local.add_argument("--candidate", type=Path)
     local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
+    local.add_argument("--world200", type=Path)
     args, rest = parser.parse_known_args()
-    if (args.candidate or args.framed) and not uc:
+    if (args.candidate or args.framed or args.world200) and not uc:
         parser.error("Unicorn is required for installed tests")
+    if args.world200:
+        import json
+        from src.world200 import candidate
+
+        TurnCalls.image = (args.world200 / candidate.FILENAME).read_bytes()
+        receipt = json.loads((args.world200 / candidate.MANIFEST).read_bytes())
+        candidate._identity(TurnCalls.image, receipt)
+        if receipt["recipe_revision"] != candidate.REVISION:
+            parser.error("expected the current World200 revision")
+        TurnCalls.center = (896, 540)
     if args.framed:
         from src.patcher import framed_solo
 
