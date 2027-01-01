@@ -62,6 +62,7 @@ def main() -> int:
         ("world200 native start and private slots", [py, "-B", "tools/test_world200_native_start.py"]),
         ("Standard and XL session flow", [py, "-B", "tools/test_world200_xl_flow.py"]),
         ("Standard and XL New Game picker", [py, "-B", "tools/test_world200_xl_picker.py"]),
+        ("XL hotseat outcomes", [py, "-B", "tools/test_world200_xl_end.py"]),
         ("world200 live save conversion", [py, "-B", "tools/test_world200_live_slots.py"]),
         ("world200 x86 slot contract", [py, "-B", "tools/test_world200_slot_cpu.py"]),
         ("world200 image contract", [py, "-B", "tools/test_world200_candidate.py"]),
