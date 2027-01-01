@@ -262,6 +262,8 @@ SOURCE_FILES = (
     "src/world200/patch_plan.py",
     "src/world200/persistence.py",
     "src/world200/publication.py",
+    "src/world200/xl_layout.py",
+    "src/world200/xl_slots.py",
     "tools/build_framed_army_candidate.py",
     "tools/build_framed_candidate.py",
     "tools/build_framed_modal_candidate.py",
