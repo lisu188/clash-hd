@@ -12,7 +12,9 @@ from pathlib import Path
 
 import map_tile_coverage as coverage
 from capture_geometry import Image
-from src.display_plan import castle_preset_stage, solo_preset_stage, pages_preset_stage, shortcuts_preset_stage, tabs_preset_stage
+from src.display_plan import (battle_stage, castle_preset_stage, notices_preset_stage, pages_preset_stage,
+                              retail_fixes_stage, shortcuts_preset_stage, solo_preset_stage, tabs_preset_stage)
+from src.patcher import framed_notices, framed_tabs
 
 
 def write_fixture_png(path: Path, width: int = 160, height: int = 120) -> None:
@@ -97,12 +99,18 @@ class CoverageTests(unittest.TestCase):
             coverage.framed_coverage_geometry(stage + "-typo", 1366, 768, minimap_enabled=False)
 
     def test_corner_tabs_cover_only_the_two_native_slices_inside_the_map(self):
-        for stage in (tabs_preset_stage(), coverage.FRAMED_STAGE.removesuffix("-validation") + coverage.TABS_SUFFIX):
+        for stage in (tabs_preset_stage(), notices_preset_stage(),
+                      coverage.custom_stage(framed_tabs), coverage.custom_stage(framed_notices)):
             view = coverage.framed_coverage_geometry(stage, 1366, 768, minimap_enabled=True,
                                                      minimap_width=214, minimap_height=214)
             self.assertEqual(view["masks"], [("framed_commands", (1142, 688, 1333, 751)),
                                              ("system_map", (32, 16, 223, 35)), ("end_turn", (1152, 16, 1324, 35)),
                                              ("hd_minimap", (1120, 16, 1333, 229))])
+
+        for stage in (battle_stage("completehd", "1920x1080"), retail_fixes_stage()):
+            view = coverage.framed_coverage_geometry(stage, 1920, 1080, minimap_enabled=False)
+            self.assertEqual(view["masks"], [("framed_commands", (1696, 1000, 1887, 1063)),
+                                             ("system_map", (32, 16, 223, 35)), ("end_turn", (1706, 16, 1878, 35))])
 
     def test_observed_minimap_does_not_hide_unrelated_terrain_and_disabled_has_no_mask(self):
         image=Image(1280,720,[(0,0,0)]*(1280*720))

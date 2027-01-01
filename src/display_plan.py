@@ -148,6 +148,7 @@ SOLO_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_e
 PAGES_PRESET_REVISION = SOLO_PRESET_REVISION.removesuffix("_v13") + "_pages_v14"
 SHORTCUTS_PRESET_REVISION = PAGES_PRESET_REVISION.removesuffix("_v14") + "_keys_v15"
 TABS_PRESET_REVISION = SHORTCUTS_PRESET_REVISION.removesuffix("_v15") + "_tabs_v16"
+NOTICES_PRESET_REVISION = TABS_PRESET_REVISION.removesuffix("_v16") + "_notices_v17"
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 RESOLUTION_RE = re.compile(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}")
@@ -251,12 +252,17 @@ def tabs_preset_stage() -> str:
     return shortcuts_preset_stage().removesuffix("-validation") + "-tabs-validation"
 
 
+def notices_preset_stage() -> str:
+    return tabs_preset_stage().removesuffix("-validation") + "-notices-validation"
+
+
 def framed_presets():
     return {castle_preset_stage(): ("framed_custom", CASTLE_PRESET_REVISION),
             solo_preset_stage(): ("framed_solo", SOLO_PRESET_REVISION),
             pages_preset_stage(): ("framed_pages", PAGES_PRESET_REVISION),
             shortcuts_preset_stage(): ("framed_shortcuts", SHORTCUTS_PRESET_REVISION),
-            tabs_preset_stage(): ("framed_tabs", TABS_PRESET_REVISION)}
+            tabs_preset_stage(): ("framed_tabs", TABS_PRESET_REVISION),
+            notices_preset_stage(): ("framed_notices", NOTICES_PRESET_REVISION)}
 
 
 def multires_revision(renderer: str, stage: str | None) -> str:

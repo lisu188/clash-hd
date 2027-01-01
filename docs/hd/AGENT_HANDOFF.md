@@ -81,9 +81,8 @@ Complete HD at 1920×1080 inherits single-player turns from
 `complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
 `-haze-solo-validation` build remains available by exact stage.
 The other eight automatic HD presets and supported
-custom sizes use `-turn-wasd-campaign-e-solo-pages-keys-tabs-validation`. The earlier
-`-e-solo-pages-validation`, `-e-solo-validation` and `-e-validation` stages still select their builders and
-directories. Classic and the protected stable stage are unchanged.
+custom sizes use `-turn-wasd-campaign-e-solo-pages-keys-tabs-notices-validation`.
+Earlier stages keep their builders and output directories. Classic and the protected stable stage are unchanged.
 
 `src/patcher/solo_turns.py` intercepts the two announcement calls at
 `0x40ac1a` (map) and `0x42e4b2` (battle). It reads all five player records
@@ -211,9 +210,23 @@ native control. Run `python -B tools/test_map_tabs.py --candidate <prepared-exe>
 for either stage to recover its keyboard parent and exercise all seven
 commands. See the [1080p checks](../../reports/map-tabs-1080-20270101.json).
 
+## Framed notices on 2027-01-01
+
+Preset v17 and custom v21 shade the map behind four types of notices.
+They use the existing battle prompt's map snapshot and restore the map
+when the last dialog closes. Keep the parchment's own outline. The
+[turn replay](../../reports/framed-notices-20270101.json) covers a marriage
+offer and the return to day 2. Run `python -B tools/test_framed_backdrop.py Pages Menus`
+with Unicorn to test the four stack layouts and nested windows.
+
+The adapter occupies 169 bytes in the last 192 bytes of the backdrop's
+alignment gap. The single-player turn code occupies its beginning.
+Keep the Complete HD notice source intact. The launcher and World200
+verify it when reusing their 1080p builds.
+
 ## Framed map controls on 2027-01-01
 
-The automatic Framed presets and custom sizes end in `-solo-pages-keys-tabs-validation`.
+Framed notices inherit the controls from `-solo-pages-keys-tabs-validation`.
 Keep the native System and Map offsets and move only End Turn by the extra
 width. Keep the minimap under the button. The idle map reuses the game's
 localized picture for one day. The interactive dropdown still owns input.
@@ -338,7 +351,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_tabs_v16`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_tabs_notices_v17`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

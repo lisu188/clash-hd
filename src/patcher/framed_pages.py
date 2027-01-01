@@ -77,7 +77,7 @@ def _pages(start, g, _image, info):
     return code, rows
 
 
-def _install(image, layout, info, emit):
+def _install(image, layout, info, emit, padding=None):
     # The existing backdrop reserves a whole number of pages of read-only
     # executable memory. Back only the extra file blocks we actually need.
     view = pe.inspect_pe(image)
@@ -92,9 +92,13 @@ def _install(image, layout, info, emit):
                 and info["end_turn_state_va"] == storage + 0xB24, "unexpected Framed interface layout")
     g = geometry(*layout, storage)
     pe._require(tuple(info["turn_picture"]) == g.window, "menu and handoff origins disagree")
-    code, rows = emit(base + rva, g, image, info)
-    tail = code + bytes(-len(code) % view.file_alignment)
-    pe._require(code and base + rva + len(tail) <= storage, "Framed interface exceeds RX reserve")
+    start, limit = (base + rva, storage) if padding is None else padding
+    if padding is not None:
+        pe._require(base + section.rva <= start < limit <= base + rva, "invalid Framed RX padding")
+    code, rows = emit(start, g, image, info)
+    pe._require(code and start + len(code) <= limit, "Framed interface exceeds RX reserve")
+    if padding is not None:
+        rows.append((start, bytes(len(code)), code, "install interface code in verified RX padding"))
     _, relocations = pe._old_relocations(image, view)
     edits = []
     for va, old, new, why in rows:
@@ -106,10 +110,13 @@ def _install(image, layout, info, emit):
         edits.append(pe.ByteEdit(off, at, va, old, new, why))
     spans = sorted((e.offset, e.offset + len(e.old)) for e in edits)
     pe._require(all(a[1] <= b[0] for a, b in zip(spans, spans[1:])), "overlapping menu controls")
-    for off, size in ((section.header_offset + 16, section.raw_size), (view.optional_offset + 4, view.size_of_code)):
-        edits.append(pe.ByteEdit(off, off, base + off, struct.pack("<I", size),
-                                struct.pack("<I", size + len(tail)), "extend the Framed interface code"))
-    edits.append(pe.ByteEdit(len(image), rva, base + rva, b"", tail, "append centered interface adapters"))
+    if padding is None:
+        tail = code + bytes(-len(code) % view.file_alignment)
+        pe._require(start + len(tail) <= storage, "Framed interface exceeds RX reserve")
+        for off, size in ((section.header_offset + 16, section.raw_size), (view.optional_offset + 4, view.size_of_code)):
+            edits.append(pe.ByteEdit(off, off, base + off, struct.pack("<I", size),
+                                    struct.pack("<I", size + len(tail)), "extend the Framed interface code"))
+        edits.append(pe.ByteEdit(len(image), rva, base + rva, b"", tail, "append centered interface adapters"))
     result = bytearray(image)
     for edit in edits:
         stop = edit.offset + len(edit.old)
@@ -126,7 +133,7 @@ def _install(image, layout, info, emit):
 
 @dataclass(frozen=True)
 class FramedExtension:
-    """Verify a Framed predecessor, append one RX block and preserve rollback data."""
+    """Verify a Framed predecessor, install its extension and preserve rollback data."""
     previous: ModuleType
     suffix: str
     revision: str
@@ -135,6 +142,7 @@ class FramedExtension:
     sources: Callable
     group: str
     emit: Callable
+    padding: Callable | None = None
 
     def _build(self, original, resolution, *, preset):
         previous = self.previous
@@ -162,7 +170,9 @@ class FramedExtension:
             meta["recipe_revision"] = self.preset_revision
         else:
             pe._require(stage.endswith(self.suffix), "Framed custom stage differs")
-        final, edits = _install(image, maps.parse_dimensions(resolution), meta["backdrop"], self.emit)
+        info = meta["backdrop"]
+        padding = self.padding(records, info) if self.padding else None
+        final, edits = _install(image, maps.parse_dimensions(resolution), info, self.emit, padding)
         records.extend(dict(edit.metadata(), stage=stage, group=self.group) for edit in edits)
         probe = parent._probe(final, meta["hooks"], records, stage, resolution)
         meta.update(stage=stage, schema=self.revision, predecessor_candidate_sha256=meta[digest_key],
