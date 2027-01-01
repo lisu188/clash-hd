@@ -55,6 +55,7 @@ def main() -> int:
         ("world200 native planes", [py, "-B", "tools/test_world200_native_planes.py"]),
         ("Standard and XL map selection", [py, "-B", "tools/test_xl_layout.py"]),
         ("Standard and XL save generations", [py, "-B", "tools/test_xl_slots.py"]),
+        ("Standard and XL native file calls", [py, "-B", "tools/test_xl_files.py"]),
         ("world200 native start and private slots", [py, "-B", "tools/test_world200_native_start.py"]),
         ("Standard and XL session flow", [py, "-B", "tools/test_world200_xl_flow.py"]),
         ("world200 live save conversion", [py, "-B", "tools/test_world200_live_slots.py"]),
