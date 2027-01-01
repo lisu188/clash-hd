@@ -124,6 +124,39 @@ class CommandLine(unittest.TestCase):
         self.prepare.assert_not_called()
         self.launch.assert_not_called()
 
+    def test_borderless_display_error_does_not_skip_wait_or_resume_collection(self):
+        item = synthetic_snapshot()
+        file = self.root / "turn.chdsav"
+        persistence.save_atomic(file, item)
+        sequence = []
+        session = self.prepare.return_value
+        session.started.side_effect = lambda: sequence.append("record")
+        self.launch.return_value.wait.side_effect = lambda: sequence.append("exit") or 23
+        session.collect.side_effect = lambda: sequence.append("collect") or live_slots.Collection((file,))
+        session.finish.side_effect = lambda: sequence.append("finish")
+        monitor = run.presentation.Monitor("desk", "Desk", -1920, 0, 1920, 1080)
+        with patch.object(core, "select_monitor", return_value=run.presentation.Selection(monitor)), \
+                patch.object(core, "_physical_pixels", side_effect=OSError("test display error")):
+            code, _ = self.cli(["--resume-save", str(file), "--display-mode", "borderless", "--launch", "--yes-launch"])
+        self.assertEqual(self.prepare.call_args.args[0].describe()["resume_slot"], 10)
+        self.assertEqual((code, sequence), (23, ["record", "exit", "collect", "finish"]))
+        self.launch.assert_called_once_with(session.plan, confirmed=True)
+        session.collect.assert_called_once_with()
+
+    def test_borderless_skirmish_requires_1080p_before_build_and_again_before_start(self):
+        panel = run.presentation.Monitor("desk", "Desk", 0, 0, 1920, 1080)
+        good = run.presentation.Selection(panel)
+        small = run.presentation.Selection(replace(panel, width=1366, height=768))
+        flags = ["--seed", "13", "--display-mode", "borderless", "--launch", "--yes-launch"]
+        with patch.object(core, "select_monitor", side_effect=[small, good, small]):
+            self.assertEqual(self.cli(flags)[0], 1)
+            self.prepare.assert_not_called()
+            self.assertEqual(self.cli(flags)[0], 1)
+        self.prepare.assert_called_once()
+        self.prepare.return_value.started.assert_not_called()
+        self.prepare.return_value.finish.assert_called_once()
+        self.launch.assert_not_called()
+
     def test_double_flag_waits_for_exit_before_collecting_even_on_nonzero_exit(self):
         item = synthetic_snapshot()
         file = self.root / "turn.chdsav"
