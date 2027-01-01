@@ -561,6 +561,10 @@ class AuthenticatedDrawCpu(unittest.TestCase):
             for y in (0, 1, 2, 199):
                 self.execute(0x417E2A, 0x416AE5 if y < 2 else 0x417E33, ESI=y)
 
+    def occupant_reader(self, va):
+        """The dedicated image reads the occupant in place."""
+        return va
+
     def test_native_full_painter_at_world_edges(self):
         # Empty glyphs and no hover marker allow the native software painter
         # to run without installed game art. Stop at the HD composition tail.
@@ -601,7 +605,7 @@ class AuthenticatedDrawCpu(unittest.TestCase):
                     self.assertEqual(cpu.mem_read(PIXELS, len(expected)), expected)
                     continue
                 self.assertEqual({pc for pc, *_ in reads},
-                                 {va for _, va, _, _ in draw._OCCUPANTS if va >= 0x416850})
+                                 {self.occupant_reader(va) for _, va, _, _ in draw._OCCUPANTS if va >= 0x416850})
                 for pc, pointer, addr, size in reads:
                     x, y = divmod((pointer - GD - TERRAIN) // 14, 200)
                     nx, ny = divmod((addr - GD - OCCUPANCY) // 2, 200)

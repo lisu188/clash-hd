@@ -6,6 +6,9 @@ Use the game's original GOG installation. Keep HD saves separate from campaigns.
 
 ## Current status
 
+The separate [XL menu experiment](XL_MAPS.md) tests both map layouts in
+one process. The following instructions cover the dedicated skirmish.
+
 **Experimental, 1920x1080 only.** A separate validation build starts a
 200x200 generated adventure map, supports long orders, plays native AI turns
 and resumes private HD saves. The protected stable stage, retail campaigns
