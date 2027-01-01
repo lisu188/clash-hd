@@ -51,6 +51,10 @@ class Layout(unittest.TestCase):
 
 @unittest.skipUnless(uc, "Unicorn is required to exercise the x86 adapters")
 class Keyboard(unittest.TestCase):
+    adapter = keys
+    address = CODE
+    dispatch_limit = 200
+
     def setup_map(self, complete, delta=0):
         self.delta, self.complete = delta, complete
         self.stack = 0x6FFF00 + delta
@@ -59,8 +63,8 @@ class Keyboard(unittest.TestCase):
         vm.mem_write(0x5199D8 + delta, struct.pack("<I", 0x40AD40 + delta))
         vm.mem_write(PUMP_CALL + delta, bytes.fromhex("e8fc540500"))
         vm.mem_write(PUMP + delta, b"\xc3")
-        code, calls = keys.emit(CODE, STATE, complete=complete)
-        vm.mem_write(CODE + delta, code)
+        code, calls = self.adapter.emit(self.address, STATE, complete=complete)
+        vm.mem_write(self.address + delta, code)
         for site, _, target, _ in calls:
             vm.mem_write(site + delta, struct.pack("<Bi", 0xE8, target - site - 5))
         vm.mem_write(0x575970 + delta, keys.controls.keyboard_adapter())
@@ -84,7 +88,7 @@ class Keyboard(unittest.TestCase):
             vm.reg_write(reg, value)
         vm.reg_write(x86.UC_X86_REG_EAX, eax)
         site += self.delta
-        vm.emu_start(site, site + 5, count=200)
+        vm.emu_start(site, site + 5, count=self.dispatch_limit if site == 0x40B0E5 + self.delta else 200)
         self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), site + 5)
         for reg, value in registers.items():
             self.assertEqual(vm.reg_read(reg), value)

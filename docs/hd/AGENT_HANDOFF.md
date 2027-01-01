@@ -73,6 +73,15 @@ fault remains open.
 
 ## Adventure map keys on 2027-01-01
 
+The [1080p shortcut pilot](../../reports/map-shortcuts-pilot-20270101.json)
+compares plain Tab, Space, N, B, F5 and F9 against the End Turn build.
+`src/patcher/map_shortcuts.py` shares one state byte and the three End Turn
+calls. Keep Shift and other modified chords free. With Unicorn installed,
+run `python -B tools/test_map_shortcuts.py -v`. Add
+`--original C:\Clash\clash95.exe` to rebuild the pilot in memory, reject
+altered bytes, and replay the installed calls. This reference is independent
+of the launcher's active build.
+
 The automatic 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
 (`c25d216b`), the eight automatic Framed presets and custom Framed sizes
 accept **E** for End Turn. The [End Turn replay](../../reports/map-end-turn-20270101.json)
