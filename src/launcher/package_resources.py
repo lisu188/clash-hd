@@ -276,6 +276,7 @@ SOURCE_FILES = (
     "src/world200/xl_pairs.py",
     "src/world200/xl_picker.py",
     "src/world200/xl_slots.py",
+    "src/world200/xl_start.py",
     "tools/build_framed_army_candidate.py",
     "tools/build_framed_candidate.py",
     "tools/build_framed_modal_candidate.py",

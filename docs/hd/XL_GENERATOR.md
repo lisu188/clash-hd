@@ -1,7 +1,8 @@
 # Two fixed five-seat XL landscapes
 
 `src/world200/xl_generator.py` supplies source-only inputs for the integrated
-game. It does not expose a menu entry or install the native constructor. The
+game. It does not expose a menu entry. The separate [native constructor](XL_START.md)
+consumes these layouts and lobby choices. The
 new revision is `world200_xl_generator_v1`; its separate public save contract
 is [version 4](XL_ROSTER.md). The older two-player generators retain their
 frozen v2, v3 and landscape-v4 encodings.
