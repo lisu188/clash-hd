@@ -32,7 +32,14 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_choice.py` (`d5aaf685`).
+`src/patcher/battle_hd_complete_wasd.py` (`8e007a53`).
+
+## Scrolling on 1 January 2027
+
+In the current source, recipe v14 reads **W**, **A**, **S** and **D**
+alongside the arrow keys on the adventure map. The standard map and
+the 200×200 skirmish use the same keyboard helpers. See the [seed 13
+comparison](../../reports/map-wasd-world200-20270101.json).
 
 ## Battle choice on 30 December 2026
 
@@ -78,7 +85,7 @@ display. Physical input and release qualification are separate.
 
 ## Native World200 integration
 
-The `complete-hd-battle-choice-1920x1080-world200-validation` stage uses
+The `complete-hd-wasd-1920x1080-world200-validation` stage uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -88,9 +95,10 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Recipes v13, v12 and v11 use generator v4 and
+Recipes v14 through v11 use generator v4 and
 `src/world200/native_end.py`. That module names the result on a scroll before
-the program closes, in the language of the game. Recipes v12 and v11 bind
+the program closes, in the language of the game. Recipe v13 retains
+the `d5aaf685` battle choice parent. Recipes v12 and v11 bind
 the earlier `de31739e` parent. Recipe v10 (stage
 `complete-hd-unit-table-1920x1080-world200-validation`) uses `fa27547b` with
 the same generator and ending. Recipe v9 (stage
@@ -119,7 +127,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local d5aaf685 parent and the isolated
+Run the following with the exact local 8e007a53 parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
