@@ -39,6 +39,7 @@ def main() -> int:
         ("autoscout compiler fixtures", [py, "-B", "tools/test_compile_autoscout.py"]),
         ("autoscout movement and sight", [py, "-B", "tools/test_map_autoscout.py"]),
         ("map Shift actions", [py, "-B", "tools/test_map_shift_bar.py"]),
+        ("installed Autoscout hooks", [py, "-B", "tools/test_autoscout_candidate.py"]),
         ("world200 storage and geometry", [py, "-B", "tools/test_world200_model.py"]),
         ("world200 authored x86 bank", [py, "-B", "tools/test_world200_native_bank.py"]),
         ("world200 authored x86 bank lifecycle", [py, "-B", "tools/test_world200_bank_lifecycle.py"]),
