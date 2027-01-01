@@ -9,7 +9,7 @@ the top left. The map was visible through the command panel. See the
 [tactical checks](../../reports/framed-tactical-20261228.json) for the
 build, geometry and limits of the follow-up.
 
-The experimental `-edges-encounter-tactical-validation` stage puts the field,
+The experimental `-edges-encounter-tactical-turn-validation` stage puts the field,
 controls and caption in one centered window over a shaded map. The original
 seven rows keep their 64-pixel cells. Allow 32 pixels for the left rail,
 160 for the sidebar and six for the shadow on either side. At 1366×768 a
@@ -23,8 +23,25 @@ its position and the return from Auto. The December 29 runs at 1280×720
 and 1366×768 checked Lead, the centered turn card, Next, the native defender
 retreat rule and movement. The turn card was 64 pixels left of center because
 the game adds an inset after positioning it. Both dialog calculations now
-allow for that inset. The result scroll, map return and physical controls
-still need separate checks.
+allow for that inset.
+
+On December 30, four tactical rounds at 1366×768 returned control to Wild
+Lands. The next player picture used a packed 640×480 row layout on the
+wider surface, leaving stripes and parts of the map visible. The Framed
+adapter now moves the picture from bottom to top, clears all four margins
+and centers the caption in each language. The separate in-battle turn
+prompt still uses the battlefield coordinates.
+
+The [player change checks](../../reports/framed-player-turn-20261230.json)
+cover nine local builds. At 1366×768 the muted virtual replay reached the
+day-two picture, verified the caption and all 741,888 margin pixels, then
+returned to the human map. A direct comparison with the installed chess
+picture found differences only under the caption. At 802×602 the camera
+reached both horizontal limits with drags and arrow keys. At both sizes
+all four map edges and six controls matched. The 1366×768 route skipped
+the result scroll. Physical input and the visible wrapper
+still need separate checks. Run `python -B tools/test_complete_center_turn.py`
+with Unicorn installed to test the picture and caption instructions.
 Run `python -B tools/test_framed_backdrop.py` with Unicorn installed and
 `python -B tools/test_launcher_multiresolution.py` for source checks.
 
@@ -69,7 +86,7 @@ proves no visible window, no real mouse and no promotion.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_v8`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

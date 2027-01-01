@@ -8,7 +8,7 @@ from importlib.util import find_spec
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.patcher import complete_center_turn as turn
+from src.patcher import complete_center_turn as turn, framed_backdrop as framed
 
 
 SITE, CODE, LIMIT = 0x40A8D6, 0x631C00, 0x632000
@@ -76,15 +76,51 @@ class TurnSurfaceTests(unittest.TestCase):
                     with self.subTest(caption=hex(caption), delta=hex(delta), size=size, mode=mode):
                         self.exercise(site=caption, size=size, mode=mode, delta=delta, flags=0x647)
 
-    def exercise(self, *, site=SITE, size=(1920, 1080), mode="valid", delta=0, flags=0x203):
+    def test_expanded_turn_rows_and_caption_for_presets_and_custom_sizes(self):
+        for width, height in ((800, 600), (802, 602), (1024, 768), (1280, 720), (1280, 960),
+                              (1366, 768), (1918, 1078), (2560, 1440), (3440, 1440), (3840, 2160)):
+            size = width, height
+            x, y = (width - 640) // 2, (height - 480) // 2
+            with self.subTest(size=size):
+                target = bytearray(width * height)
+                for row in range(480):
+                    at = (row + y) * width + x
+                    target[at:at+640] = PACKED[640*row:640*(row+1)]
+                actual = self.exercise(size=size, canvas=size, flags=0x647, delta=0x12000000)
+                self.assertTrue(actual == target, "picture or margins differ")
+                for site in CAPTIONS:
+                    self.exercise(site=site, size=size, canvas=size)
+
+    def test_framed_turn_leaves_unrelated_surfaces_and_caption_arguments_alone(self):
+        canvas = 1366, 768
+        for size, mode in (((640, 480), "valid"), ((1366, 766), "valid"), ((1364, 768), "valid"),
+                           (canvas, "no_surface"), (canvas, "no_pixels"), (canvas, "wrap")):
+            for site in (SITE, *CAPTIONS):
+                with self.subTest(site=hex(site), size=size, mode=mode):
+                    self.exercise(site=site, size=size, canvas=canvas, mode=mode, delta=0x12000000)
+
+    def exercise(self, *, site=SITE, size=(1920, 1080), mode="valid", delta=0, flags=0x203, canvas=None):
         import unicorn as uc
         from unicorn import x86_const as x
 
         cpu = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_32)
         cpu.mem_map(0x400000 + delta, 0x240000)
         cpu.mem_map(0x800000, 0x3000)
-        for address, _, code, _ in turn.coordinate_edits():
-            cpu.mem_write(address + delta, code)
+        if canvas:
+            g = framed.geometry(framed.maps.FramedViewport(*canvas), 0x810000, 0x900000)
+            code, calls = framed.turn_adapter(CODE, g)
+            self.assertEqual([va for va, *_ in calls], [SITE, *CAPTIONS])
+            cpu.mem_write(CODE + delta, code)
+            for va, old, target, purpose in calls:
+                self.assertTrue(purpose)
+                self.assertIn(target, range(CODE, CODE + len(code)))
+                expected = bytes.fromhex("b806000000") if va == SITE else struct.pack("<Bi", 0xE8, TEXT - va - 5)
+                self.assertEqual(old, expected)
+                cpu.mem_write(va + delta, framed.maps._branch(0xE8, va, target))
+        else:
+            for address, _, code, _ in turn.coordinate_edits():
+                cpu.mem_write(address + delta, code)
+        expected_size = canvas or (1920, 1080)
         surface = 0 if mode == "no_surface" else 0x800000
         pixels = {"no_pixels": 0, "wrap": 0xFFF00000}.get(mode, 0x900040)
         cpu.mem_write(0x5202E0 + delta, struct.pack("<I", surface))
@@ -98,7 +134,7 @@ class TurnSurfaceTests(unittest.TestCase):
             cpu.mem_map(pixels - 64, mapped)
             frame = PACKED + b"\xD3" * (length - len(PACKED))
             cpu.mem_write(pixels - 64, left_guard + frame + right_guard)
-            if size != (1920, 1080):
+            if size != expected_size:
                 cpu.mem_protect(pixels - 64, mapped, uc.UC_PROT_READ)
 
         sp = 0x802000
@@ -123,8 +159,8 @@ class TurnSurfaceTests(unittest.TestCase):
         self.assertEqual(cpu.reg_read(x.UC_X86_REG_EAX), 0xDEADBEEF if caption else 6)
         if caption:
             self.assertEqual(cpu.reg_read(x.UC_X86_REG_ESP), sp - 4)
-            if mode == "valid" and size == (1920, 1080):
-                args = (0, 1919, 670, *args[3:])
+            if mode == "valid" and size == expected_size:
+                args = (0, size[0] - 1, (size[1] - 480) // 2 + 370, *args[3:])
             self.assertEqual(struct.unpack("<9I", cpu.mem_read(sp - 4, 36)),
                              (site + delta + 5, *args))
         else:
@@ -137,7 +173,7 @@ class TurnSurfaceTests(unittest.TestCase):
             self.assertEqual(cpu.mem_read(pixels - 64, 64), left_guard)
             self.assertEqual(cpu.mem_read(pixels + length, 64), right_guard)
             result = cpu.mem_read(pixels, length)
-            if size != (1920, 1080):
+            if size != expected_size:
                 self.assertTrue(result == frame)
             return result
 
