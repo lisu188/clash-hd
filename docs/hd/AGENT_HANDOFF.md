@@ -15,6 +15,14 @@ Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 `--candidate <path-to-prepared-exe>` for the additional camera tests.
 The previous `-haze-choice-validation` stage remains available explicitly.
 
+The other eight automatic HD presets and the custom builder share the
+same key helpers in `-tactical-turn-wasd-validation`. Use
+`python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
+for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
+The original 1366×768 probe checked both the installed vertical minimap
+helper and the padding it had replaced. The new probe checks the final
+helper and rejects comparisons that disagree with the executable.
+
 ## Centered battle window on 2026-12-29
 
 The 1366×768 capture after choosing **Lead** showed a partial battle at

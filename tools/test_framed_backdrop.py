@@ -1,8 +1,11 @@
 """Exercise framed castles, parchment dialogs and encounters on synthetic displays."""
 from pathlib import Path
+import re
 import struct
 import sys
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).parent)]
 from src.patcher import framed_backdrop as mod
@@ -57,6 +60,32 @@ def expected(size, original, source, target):
 
 
 class Geometry(unittest.TestCase):
+    def test_probe_checks_installed_minimap_helper(self):
+        maps = mod.maps
+        clip = maps.minimap.clip
+        base = 0x400000
+        start = maps.minimap.CAVE_RVA
+        helper = maps.intersection.HELPER_RVA
+        code = maps.intersection.VERTICAL_CLIP
+        image = bytearray(start + len(clip.MINIMAP_CLIP_CAVE))
+        hook = maps.minimap.HOOK_RVA
+        image[hook:hook + len(clip.MINIMAP_CLIP_HOOK)] = clip.MINIMAP_CLIP_HOOK
+        image[start:] = clip.MINIMAP_CLIP_CAVE
+        image[helper:] = code
+        view = SimpleNamespace(image_base=base, headers_size=16, sections=(), file_offset=lambda rva, n: rva)
+        edits = [dict(va=base + helper, new_hex=code.hex())]
+        with patch.object(maps.pe, "inspect_pe", return_value=view):
+            probe = maps._probe(bytes(image), [], [], "test-validation", "1366x768", edits)
+            checked = set()
+            for address, value in re.findall(r"by\(([0-9a-f]+)\) != ([0-9a-f]+)", probe):
+                rva = int(address, 16) - base
+                self.assertEqual(int(value, 16), image[rva], hex(rva))
+                checked.add(rva)
+            self.assertTrue(set(range(start, len(image))) <= checked)
+            image[helper] ^= 1
+            with self.assertRaises(ValueError):
+                maps._probe(bytes(image), [], [], "test-validation", "1366x768", edits)
+
     def test_exact_1080p_rails_and_castle_entry(self):
         g = shape((1920, 1080))
         self.assertEqual(list(mod.strips(g)), list(mod.trim.strips()))
