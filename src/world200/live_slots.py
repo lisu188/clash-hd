@@ -8,7 +8,9 @@ The marker is written last by the producer and checked before any publication.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from contextlib import contextmanager
+from dataclasses import dataclass, field, replace
+import errno
 import hashlib
 import os
 from pathlib import Path
@@ -16,6 +18,7 @@ import shutil
 import stat
 import struct
 import tempfile
+import time
 
 from .generator import GENERATOR_REVISION
 from .model import WorldBuffers, WorldLayout, integer
@@ -31,6 +34,11 @@ MARGIN = 64 * 1024**2
 _RETAIL_SAVE = Path(r"C:\Clash\save") if os.name == "nt" else None
 _BASELINE = ".world200.session"
 _MAGIC = b"W200SL01"
+_RECEIPT = b"W200SL02"
+_NUMBERED = 4
+_RECOVERED = 8
+RESUME_SLOT = SLOT_COUNT - 1
+_LOCK_TIMEOUT = 30
 _ROW = struct.Struct("<B32s32s")  # presence bits, destination hash, staged hash
 _BASELINE_SIZE = len(_MAGIC) + 32 + SLOT_COUNT * _ROW.size + 32
 
@@ -39,6 +47,7 @@ _BASELINE_SIZE = len(_MAGIC) + 32 + SLOT_COUNT * _ROW.size + 32
 class _Fingerprint:
     destination: bytes | None
     staged: bytes | None
+    kept: int = 0  # Receipt for a collected turn. Staged inputs need no receipt.
 
 
 @dataclass(frozen=True)
@@ -46,13 +55,13 @@ class Collection:
     """What became of the finished saves in one private session folder."""
 
     written: tuple[Path, ...] = ()
-    # The numbered file that somebody else changed, and the separate new turn.
+    # The protected numbered file and the separate new turn.
     recovered: tuple[tuple[Path, Path], ...] = ()
     problems: tuple[str, ...] = ()
 
     def lines(self) -> tuple[str, ...]:
         return (*(f"HD save written to {path}" for path in self.written),
-                *(f"{path.name} changed in the save folder during the game. It was left alone. "
+                *(f"{path.name} was left alone. "
                   f"This game was saved separately as {copy}" for path, copy in self.recovered),
                 *(f"Could not keep the save in {problem}" for problem in self.problems))
 
@@ -182,7 +191,7 @@ def _directory(directory: Path, *, create: bool = False) -> Path:
         except FileNotFoundError:
             if not create:
                 raise
-            parent.mkdir()
+            parent.mkdir(exist_ok=True)
             info = parent.lstat()
         if not _plain(info) or not stat.S_ISDIR(info.st_mode):
             raise ValueError("World200 slots require a directory without links or reparse points")
@@ -204,6 +213,46 @@ def _reserve(directory: Path, size: int) -> None:
     # that the player has already saved must also fit on a nearly full drive.
     if shutil.disk_usage(directory).free - size < MARGIN:
         raise ValueError("not enough free disk space for this save")
+
+
+@contextmanager
+def collection_lock(save_directory: Path):
+    """Keep cooperating launcher processes on one side of the final comparison.
+
+    The empty sibling file stays in place. Removing it could let a third process
+    lock a different file while another collector was waiting for this one.
+    Closing the handle, including on process exit, releases the operating system lock.
+    """
+    output = Path(save_directory).absolute()
+    try:
+        _directory(output)
+    except FileNotFoundError:
+        _directory(output.parent, create=True)
+    lock = output.resolve().with_name(".world200.collection.lock")
+    if os.path.lexists(lock):
+        _identity(lock.lstat())
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    with os.fdopen(os.open(lock, flags, 0o600), "r+b", buffering=0) as handle:
+        fd = handle.fileno()
+        deadline = time.monotonic() + _LOCK_TIMEOUT
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if exc.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                    raise
+                if time.monotonic() >= deadline:
+                    raise TimeoutError("another launcher is collecting World200 saves") from exc
+                time.sleep(0.05)
+        if _identity(os.fstat(fd)) != _identity(lock.lstat()):
+            raise ValueError("World200 collection lock changed")
+        yield
 
 
 def _files(directory: Path, slot: int) -> tuple[Path, Path, Path]:
@@ -322,8 +371,8 @@ def prepare_slots(directory: Path, save_directory: Path, *, external: SaveSnapsh
                   skipped: list[tuple[Path, str]] | None = None) -> tuple[int, ...]:
     """Stage all saved slots, recording both sides of the launch transaction.
 
-    An external resume occupies private slot 10. Until the game writes different
-    bytes to it, collection leaves the user's own slot 10 completely alone.
+    An external resume occupies private slot 10. The player chooses an ordinary
+    row to save it. A private write to 10 never replaces a managed save.
 
     One damaged save, or one of a newer version, must not block every game. With
     a ``skipped`` list its place starts empty and the list gets the file and the
@@ -338,12 +387,18 @@ def prepare_slots(directory: Path, save_directory: Path, *, external: SaveSnapsh
     if root == output or any(root.iterdir()):
         raise ValueError("World200 needs a fresh private session directory")
     _reserve(root, _BASELINE_SIZE)
+    with collection_lock(output):
+        return _stage_session(root, output, external, skipped)
+
+
+def _stage_session(root: Path, output: Path, external: SaveSnapshot | None,
+                   skipped: list[tuple[Path, str]] | None) -> tuple[int, ...]:
     rows, staged = [], []
     # Opening exclusively before staging also makes an interrupted preparation
     # distinguishable from a standalone synthetic slot with no session.
     with (root / _BASELINE).open("xb") as stream:
         for slot in range(SLOT_COUNT):
-            path, item = slot_path(output, slot), external if slot == 10 else None
+            path, item = slot_path(output, slot), external if slot == RESUME_SLOT else None
             try:
                 data, _ = _managed(path)
                 if item is None and data is not None:
@@ -363,9 +418,10 @@ def prepare_slots(directory: Path, save_directory: Path, *, external: SaveSnapsh
 
 
 def _fingerprints(output: Path, rows: list[_Fingerprint]) -> bytes:
-    payload = bytearray(_MAGIC + _output_key(output))
+    magic = _RECEIPT if any(row.kept for row in rows) else _MAGIC
+    payload = bytearray(magic + _output_key(output))
     for row in rows:
-        flags = int(row.destination is not None) | (int(row.staged is not None) << 1)
+        flags = int(row.destination is not None) | (int(row.staged is not None) << 1) | row.kept
         payload.extend(_ROW.pack(flags, row.destination or bytes(32), row.staged or bytes(32)))
     return bytes(payload + hashlib.sha256(payload).digest())
 
@@ -377,9 +433,9 @@ def _remember(root: Path, output: Path, rows: list[_Fingerprint]) -> None:
         with os.fdopen(fd, "wb") as stream:
             _write(stream, _fingerprints(output, rows))
         os.replace(name, root / _BASELINE)
-    except OSError:
-        # The saves themselves are safe. Collecting them again changes nothing.
+    except BaseException:
         Path(name).unlink(missing_ok=True)
+        raise
 
 
 def _baseline(root: Path, output: Path, required: bool) -> list[_Fingerprint] | None:
@@ -391,16 +447,17 @@ def _baseline(root: Path, output: Path, required: bool) -> list[_Fingerprint] | 
             raise ValueError(f"missing World200 session fingerprints at {path}") from None
         return None
     data = _read(path, _identity(info), _BASELINE_SIZE)
-    if (len(data) != _BASELINE_SIZE or not data.startswith(_MAGIC)
+    if (len(data) != _BASELINE_SIZE or not data.startswith((_MAGIC, _RECEIPT))
             or hashlib.sha256(data[:-32]).digest() != data[-32:]):
         raise ValueError(f"invalid World200 session fingerprints at {path}")
     if data[len(_MAGIC):len(_MAGIC) + 32] != _output_key(output):
         raise ValueError("World200 session belongs to a different save directory")
     rows = []
     for flags, managed, live in _ROW.iter_unpack(data[len(_MAGIC) + 32:-32]):
-        if flags not in (0, 2, 3):
+        if flags not in (0, 2, 3) and not (data.startswith(_RECEIPT)
+                                          and flags in (3 | _NUMBERED, 3 | _RECOVERED)):
             raise ValueError("invalid World200 session slot flags")
-        rows.append(_Fingerprint(managed if flags & 1 else None, live if flags & 2 else None))
+        rows.append(_Fingerprint(managed if flags & 1 else None, live if flags & 2 else None, flags & ~3))
     return rows
 
 
@@ -409,27 +466,41 @@ def _date(path: Path, saved: int) -> None:
     os.utime(path, ns=(saved, saved))
 
 
-def _recover(output: Path, slot: int, snapshot: SaveSnapshot, saved: int) -> Path:
-    """Save a validated conflicting turn under a fresh, exclusive name."""
-    data = encode_save(snapshot)
-    output = _directory(output)
-    _reserve(output, len(data))
-    fd, name = tempfile.mkstemp(prefix=f"recovered-slot-{slot}-", suffix=".chdsav", dir=output)
-    path = Path(name)
-    created = os.fstat(fd)
+def _recovery_path(output: Path, slot: int, digest: bytes) -> Path:
+    return output / f"recovered-slot-{slot}-{digest.hex()}.chdsav"
+
+
+def _kept(output: Path, slot: int, row: _Fingerprint) -> bool:
+    """Recheck the file recorded for this turn immediately before cleanup."""
+    if not row.kept:
+        return True
     try:
-        with os.fdopen(fd, "wb") as stream:
-            _write(stream, data)
-        if _read(path, _identity(path.lstat()), MAX_FILE_BYTES) != data:
-            raise ValueError("recovery file changed while saving")
+        path = (_recovery_path(output, slot, row.destination) if row.kept == _RECOVERED
+                else slot_path(output, slot))
+        return _digest(_managed(path)[0]) == row.destination
+    except (ValueError, OSError):
+        return False
+
+
+def _recover(output: Path, slot: int, snapshot: SaveSnapshot, saved: int) -> tuple[Path, bytes]:
+    """Retry the same name if publication finished before the receipt did."""
+    data = encode_save(snapshot)
+    digest = hashlib.sha256(data).digest()
+    path = _recovery_path(output, slot, digest)
+    existing, _ = _managed(path)
+    created = existing is None
+    if created:
+        _reserve(output, len(data))
+        save_atomic(path, snapshot, expected_identity=None)
+        existing, _ = _managed(path)
+    if existing != data:
+        raise ValueError(f"{path} differs from the recovered turn")
+    if created:
         _date(path, saved)
-    except BaseException:
-        _remove_created(path, created)
-        raise
-    return path
+    return path, digest
 
 
-def _publish(path: Path, snapshot: SaveSnapshot, before: _Fingerprint | None, saved: int) -> bool:
+def _publish(path: Path, snapshot: SaveSnapshot, before: _Fingerprint | None, saved: int) -> tuple[bool, bytes]:
     try:
         current, identity = _managed(path)
     except (ValueError, OSError) as exc:
@@ -438,25 +509,26 @@ def _publish(path: Path, snapshot: SaveSnapshot, before: _Fingerprint | None, sa
         # A previously readable (or absent) destination is now unreadable.
         # Preserve both the file and the new turn.
         raise SaveDestinationChanged("cannot verify original destination") from exc
+    data = encode_save(snapshot)
     if before is not None and _digest(current) != before.destination:
-        if current == encode_save(snapshot):
-            return False  # This exact turn was already collected.
+        if current == data:
+            return False, hashlib.sha256(data).digest()  # Already collected.
         raise SaveDestinationChanged("destination differs from launch")
     if current is not None and _for_game(decode_save(current)) == snapshot:
-        return False
+        return False, hashlib.sha256(current).digest()
     _reserve(path.parent, SLOT_BYTES + len(snapshot.fac) + MAX_HEADER_BYTES)
     save_atomic(path, snapshot, expected_identity=identity)
-    if _managed(path)[0] != encode_save(snapshot):
+    if _managed(path)[0] != data:
         raise ValueError(f"{path} differs from the save that was written")
     _date(path, saved)
-    return True
+    return True, hashlib.sha256(data).digest()
 
 
 def collect_slots(directory: Path, save_directory: Path, *,
                   require_baseline: bool = False) -> tuple[Path, ...]:
     """Collect every slot or raise with all conflicts and rejected slots."""
     result = collect(directory, save_directory, require_baseline=require_baseline)
-    errors = [f"slot {path.stem} ({path} changed outside the game. Your new turn was saved "
+    errors = [f"slot {path.stem} ({path} changed outside the game or is reserved. Your new turn was saved "
               f"separately. Resume it from {copy})" for path, copy in result.recovered]
     errors.extend(result.problems)
     if errors:
@@ -474,42 +546,86 @@ def collect(directory: Path, save_directory: Path, *, require_baseline: bool = F
     sessions require their launch-time fingerprints, including empty slots.
     A repeated call finds nothing new until the game writes to a slot again.
     """
-    root = _directory(directory)
-    baseline = _baseline(root, save_directory, require_baseline)
-    results, recovered, problems = [], [], []
-    changed = False
-    for slot in range(SLOT_COUNT):
-        marker = _files(root, slot)[2]
+    with collection_lock(save_directory):
+        result = collect_locked([directory], save_directory, require_baseline=require_baseline)[directory]
+    if isinstance(result, Exception):
+        raise result
+    return result
+
+
+@dataclass
+class _Session:
+    root: Path
+    baseline: list[_Fingerprint] | None
+    written: list[Path] = field(default_factory=list)
+    recovered: list[tuple[Path, Path]] = field(default_factory=list)
+    problems: list[str] = field(default_factory=list)
+    changed: bool = False
+
+    def take(self, slot: int, save_directory: Path, marker: tuple) -> None:
+        binary, fac = _read_pair(self.root, slot)
+        if _identity(_files(self.root, slot)[2].lstat()) != marker:
+            raise ValueError("World200 marker changed during collection")
+        before = None if self.baseline is None else self.baseline[slot]
+        live = _live_digest(binary, fac)
+        if before is not None and live == before.staged and _kept(save_directory, slot, before):
+            return
+        snapshot = _unpack(binary, fac)
+        output = _directory(save_directory, create=True)
+        path = slot_path(output, slot)
         try:
+            # Old sessions have no flag distinguishing an imported turn from
+            # the contents of slot 10. Only the ten ordinary rows are writable.
+            if before is not None and (slot == RESUME_SLOT or before.kept == _RECOVERED):
+                raise SaveDestinationChanged("private resume or recovery slot")
+            written, destination = _publish(path, snapshot, before, marker[3])
+            if written:
+                self.written.append(path)
+            kept = _NUMBERED
+        except SaveDestinationChanged:
+            copy, destination = _recover(output, slot, snapshot, marker[3])
+            self.recovered.append((path, copy))
+            kept = _RECOVERED
+        if self.baseline is not None:
+            self.baseline[slot] = _Fingerprint(destination, live, kept)
+            self.changed = True
+
+
+def collect_locked(directories: list[Path], save_directory: Path, *,
+                   require_baseline: bool = True) -> dict[Path, Collection | OSError | ValueError]:
+    """Collect all inactive sessions under one collection_lock, newest turn per slot first."""
+    sessions, results, jobs = {}, {}, []
+    for path in directories:
+        try:
+            root = _directory(path)
+            session = _Session(root, _baseline(root, save_directory, require_baseline))
+        except (ValueError, OSError) as exc:
+            results[path] = exc
+            continue
+        sessions[path] = session
+        for slot in range(SLOT_COUNT):
             try:
-                info = marker.lstat()
+                marker = _identity(_files(root, slot)[2].lstat())
             except FileNotFoundError:
                 continue
-            if _identity(info)[2] < LABEL_BYTES + len(MARKER):
+            except (ValueError, OSError) as exc:
+                session.problems.append(f"slot {slot} ({exc})")
                 continue
-            binary, fac = _read_pair(root, slot)
-            before = None if baseline is None else baseline[slot]
-            live = _live_digest(binary, fac)
-            if before is not None and live == before.staged:
-                continue
-            snapshot = _unpack(binary, fac)
-            output = _directory(save_directory, create=True)
-            path = slot_path(output, slot)
-            try:
-                if _publish(path, snapshot, before, info.st_mtime_ns):
-                    results.append(path)
-                destination = _digest(_managed(path)[0])
-            except SaveDestinationChanged:
-                recovered.append((path, _recover(output, slot, snapshot, info.st_mtime_ns)))
-                destination = before and before.destination
+            if marker[2] >= LABEL_BYTES + len(MARKER):
+                jobs.append((slot, -marker[3], path, marker))
+    for slot, _, path, marker in sorted(jobs):
+        try:
+            sessions[path].take(slot, save_directory, marker)
         except (ValueError, OSError) as exc:
-            problems.append(f"slot {slot} ({exc})")
-            continue
-        if baseline is not None:
-            baseline[slot], changed = _Fingerprint(destination, live), True
-    if changed:
-        _remember(root, _directory(save_directory), baseline)
-    return Collection(tuple(results), tuple(recovered), tuple(problems))
+            sessions[path].problems.append(f"slot {slot} ({exc})")
+    for path, session in sessions.items():
+        if session.changed:
+            try:
+                _remember(session.root, _directory(save_directory), session.baseline)
+            except (ValueError, OSError) as exc:
+                session.problems.append(f"session fingerprints ({exc})")
+        results[path] = Collection(tuple(session.written), tuple(session.recovered), tuple(session.problems))
+    return results
 
 
 def settled(directory: Path, save_directory: Path) -> bool:
@@ -523,6 +639,8 @@ def settled(directory: Path, save_directory: Path) -> bool:
     for slot in range(SLOT_COUNT):
         present = [os.path.lexists(path) for path in _files(root, slot)]
         try:
+            if not _kept(save_directory, slot, rows[slot]):
+                return False
             if any(present) and _live_digest(*_read_pair(root, slot)) != rows[slot].staged:
                 return False
         except (ValueError, OSError):
