@@ -17,7 +17,7 @@ import presets
 import run
 from src import display_plan
 from src.patcher import retail_fixes as fixes
-from src.patcher import retail_combat
+from src.patcher import retail_combat, retail_fixes_solo as current
 
 try:
     import unicorn as uc
@@ -31,13 +31,14 @@ class RetailFixes(unittest.TestCase):
         opt = run.parse_args(["--retail-fixes", "--prepare"])
         self.assertFalse(opt.automatic or opt.launch)
         self.assertEqual((opt.profile, opt.resolution, opt.stage),
-                         ("completehd", "1920x1080", fixes.STAGE))
+                         ("completehd", "1920x1080", current.STAGE))
         selection = presets.resolve_plan(renderer=opt.profile, resolution=opt.resolution, stage=opt.stage,
                                          manifest=presets.load_manifest())
-        self.assertEqual(selection.recipe_revision, fixes.REVISION)
-        self.assertEqual(multires._builder(opt.profile, opt.stage).build_candidate, fixes.build_candidate)
+        self.assertEqual(selection.recipe_revision, current.REVISION)
+        self.assertEqual(multires._builder(opt.profile, opt.stage).build_candidate, current.build_candidate)
         directory, _, description = multires.profile_layout(opt.profile, opt.stage)
-        self.assertIn(fixes.REVISION, directory)
+        self.assertIn(current.REVISION, directory)
+        self.assertIn("turn prompts in single-player", description)
         self.assertIn("WASD or the arrow keys", description)
         self.assertIn("Press E to end your turn", description)
         self.assertNotIn("Lead or Auto", description)
@@ -50,10 +51,25 @@ class RetailFixes(unittest.TestCase):
             display_plan.BATTLE_COMPLETE_WINDOW_REVISION))
         self.assertNotEqual(normal.stage, opt.stage)
         self.assertLess(len(opt.stage), 512)
-        self.assertTrue(opt.stage.endswith("-box-fix4-validation"))
+        self.assertTrue(opt.stage.endswith("-box-fix5-validation"))
         self.assertEqual(fixes.parent.REVISION, display_plan.BATTLE_COMPLETE_WINDOW_REVISION)
         self.assertIsNone(display_plan.battle_revision("framed", opt.resolution, opt.stage))
         self.assertIsNone(display_plan.battle_revision("completehd", "1280x720", opt.stage))
+
+    def test_previous_gameplay_fixes_are_still_selectable(self):
+        profile = "completehd"
+        self.assertTrue(fixes.STAGE.endswith("-box-fix4-validation"))
+        plan = presets.resolve_plan(renderer=profile, resolution="1920x1080", stage=fixes.STAGE,
+                                    manifest=presets.load_manifest())
+        self.assertEqual(plan.recipe_revision, fixes.REVISION)
+        self.assertIs(multires._builder(profile, fixes.STAGE).build_candidate, fixes.build_candidate)
+        directory, _, description = multires.profile_layout(profile, fixes.STAGE)
+        self.assertIn(fixes.REVISION, directory)
+        self.assertIn("WASD or the arrow keys", description)
+        self.assertIn("gameplay and save fixes", description)
+        self.assertIn("Press E to end your turn", description)
+        self.assertNotIn("turn prompts", description)
+        self.assertNotEqual(directory, multires.profile_layout(profile, current.STAGE)[0])
 
     def test_unsupported_combinations(self):
         for other in (["--battle-hd"], ["--hd-repairs"], ["--stage", "another"],
@@ -71,6 +87,13 @@ class RetailFixes(unittest.TestCase):
         self.assertTrue(status["passed"], status.get("error"))
         self.assertTrue(files.issubset(status["checks"]))
         self.assertFalse(status["runtime_executed"])
+        self.assertIs(current.parent, fixes)
+        files.update(("src/patcher/retail_fixes_solo.py", current.solo.SOURCE))
+        self.assertTrue(files.issubset(package_resources.SOURCE_FILES))
+        status = multires.source_status("completehd", current.STAGE)
+        self.assertTrue(status["passed"], status.get("error"))
+        self.assertTrue(files.issubset(status["checks"]))
+        self.assertFalse(status["runtime_executed"])
 
     def test_unrecognized_images_never_build(self):
         with patch.object(fixes.parent, "build_candidate") as parent:
@@ -79,6 +102,12 @@ class RetailFixes(unittest.TestCase):
             parent.assert_not_called()
         with self.assertRaises(ValueError):
             fixes._install(b"other version")
+        with patch.object(fixes, "build_candidate") as previous:
+            with self.assertRaises(ValueError):
+                current.build_candidate(b"other game version", current.RESOLUTION)
+            previous.assert_not_called()
+        with self.assertRaises(ValueError):
+            current._install(b"other version")
 
     def test_checked_edits(self):
         # Use invented bytes. Exercise the same writer as the authenticated PE.

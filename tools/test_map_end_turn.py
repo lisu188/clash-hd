@@ -240,9 +240,10 @@ class Keyboard(unittest.TestCase):
             self.assertEqual(receipt["parent_sha256"], recipe.CANDIDATE_SHA256)
             state = STATE
         elif RETAIL_FIXES:
-            from src.patcher import retail_fixes
+            from src.patcher import retail_fixes, retail_fixes_solo
             image = RETAIL_FIXES.read_bytes()
-            recipe.pe._identity(image, retail_fixes.CANDIDATE_SHA256, "retail fixes candidate")
+            if recipe.pe._sha(image) != retail_fixes.CANDIDATE_SHA256:
+                recipe.pe._identity(image, retail_fixes_solo.CANDIDATE_SHA256, "retail fixes candidate")
             state = STATE
         elif CANDIDATE:
             image = CANDIDATE.read_bytes()
