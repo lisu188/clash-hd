@@ -95,7 +95,6 @@ class Earlier:
     folder: Path
     run: Path | None
     record: dict | None
-    saved: int = 0
 
     def busy(self) -> bool:
         """The game runs, or another open launcher still looks after this folder."""
@@ -111,7 +110,7 @@ def _folders(parent: Path, name: re.Pattern) -> list[Path]:
 
 
 def earlier(output: Path) -> list[Earlier]:
-    """Folders with the launcher's record or fingerprints, the most recent save first."""
+    """Folders with the launcher's record or fingerprints."""
     root = publication.checked_directory(output / "sessions")
     found = []
     for folder in _folders(root, _FOLDER) if root.is_dir() else ():
@@ -121,11 +120,10 @@ def earlier(output: Path) -> list[Earlier]:
                     runs and (runs[0] / "world200" / live_slots._BASELINE).is_file()):
                 continue
             run = runs[0] if runs else None
-            dates = [path.lstat().st_mtime_ns for path in (run / "world200").glob("*.ok")] if run else []
-            found.append(Earlier(folder, run, record, max(dates, default=0)))
+            found.append(Earlier(folder, run, record))
         except OSError:
             continue
-    return sorted(found, key=lambda item: item.saved, reverse=True)
+    return found
 
 
 def keep_options(item: Earlier, kept: Path) -> bool:
@@ -243,18 +241,29 @@ def collect(output: Path, saves: Path, *, options: Path | None = None,
     The most recent save gets its numbered file. An older save for the same
     number is then a conflict and becomes a separate file, never a replacement.
     """
-    result = Sweep()
+    if not (output / "sessions").is_dir():
+        return Sweep()
+    with live_slots.collection_lock(saves):
+        return _collect_locked(output, saves, options, progress)
+
+
+def _collect_locked(output: Path, saves: Path, options: Path | None, progress) -> Sweep:
+    result, inactive, directories = Sweep(), [], []
     for item in earlier(output):
         if item.busy():
             result.running += 1
             continue
         slots = item.run and item.run / "world200"
         if slots and slots.is_dir() and any(slots.iterdir()) and (item.record or {}).get("state") != "removing":
-            try:
-                got = live_slots.collect(slots, saves, require_baseline=True)
-            except (ValueError, OSError) as exc:
+            directories.append(slots)
+        inactive.append((item, slots))
+    collected = live_slots.collect_locked(directories, saves)
+    for item, slots in inactive:
+        got = collected.get(slots)
+        if got is not None:
+            if isinstance(got, Exception):
                 # An interrupted preparation or a game that saves to another folder.
-                progress(f"No saves taken from {item.folder}. {exc}")
+                progress(f"No saves taken from {item.folder}. {got}")
                 continue
             result.written.extend(got.written)
             result.recovered.extend(copy for _, copy in got.recovered)
