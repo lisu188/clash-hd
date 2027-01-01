@@ -13,7 +13,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.world200 import generator, native_start as n, xl_generator as maps, xl_start as start
-from src.world200 import xl_layout, persistence, live_slots
+from src.world200 import xl_layout, xl_pairs, xl_flow, persistence, live_slots
 from tools.test_world200_native_start import RecordingPlan, word, GAME, LABEL, STACK, STOP
 from tools.test_xl_files import Cpu, DELTAS
 
@@ -367,8 +367,9 @@ class CpuTests(unittest.TestCase):
         if not ORIGINAL:
             self.skipTest("optional original and authenticated parent")
         plan = xl_layout.prepare(Path(ORIGINAL).read_bytes(), Path(PARENT).read_bytes())
-        plan.data("xl_seed", bytes(4))
+        xl_pairs.install(plan)
         start.install(plan)
+        xl_flow.install(plan)
         image = plan.build()
         for delta in DELTAS:
             c = Constructor(plan, delta, image)
