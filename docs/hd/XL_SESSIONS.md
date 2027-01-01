@@ -45,10 +45,25 @@ there blocks publication and the private copy stays in place. Before removing
 a play folder, the launcher checks the recorded copies again. It can recover
 a missing copy from the private turn during the next sweep.
 
+## Five-seat saves in private slots
+
+The XL adapter writes the original participant mask to route-book bytes
+8184–8187 and the tag `W2X1` to bytes 8188–8191. They fit inside the
+existing 1,299,610-byte private slot. The adapter restores zero padding
+in the public route book and validates the mask against the player records,
+orders and facts before export. A player losing a match does not free
+that player's original seat for another participant.
+
+The older direct-start skirmish cannot load this revision. It leaves these
+files out of its private slots and explains why in **Resume**. A new turn
+written to the same numbered row is kept separately. The adapter alone
+does not enable five-seat native play.
+
 ## Source checks
 
 ```powershell
 python -B tools/test_world200_live_slots.py
+python -B tools/test_world200_xl_roster.py
 python -B tools/test_launcher_world200.py
 ```
 
