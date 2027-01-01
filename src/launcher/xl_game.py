@@ -136,7 +136,7 @@ class Session:
     candidate_sha256: str
     files: tuple[tuple[str, str], ...]
 
-    def verify(self) -> None:
+    def verify(self, *, release: bool = False) -> None:
         plan, slots = self.plan, self.slots
         core.assert_plan_paths(plan)
         run = publication.checked_directory(slots.run)
@@ -152,6 +152,8 @@ class Session:
         xl_runs.read(slots)
         if _files(slots) != self.files:
             raise ValueError("A file in the XL game changed after preparation.")
+        if release:
+            xl_runs.release(slots)
 
     def attach(self, pid: int, progress) -> None:
         try:
@@ -162,6 +164,10 @@ class Session:
             progress(f"Could not record the game process. Keeping the launcher open. {exc}")
 
     def finish(self, progress=lambda message: None) -> live_slots.Collection:
+        # A cancelled start can be discarded only with its original staged
+        # inputs. A changed pending row is never evidence of a game save.
+        if xl_runs.read(self.slots).get("pending"):
+            self.verify(release=True)
         report = xl_runs.collect(self.plan.candidates_root, self.slots.clash_dir, self.slots.saves,
                                  options=large_world.options_file(), finished=self.slots, progress=progress)
         if self.slots.run not in report.integrated:

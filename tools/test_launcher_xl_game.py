@@ -156,6 +156,9 @@ class Deployment(Fixture):
 
     def test_game_exits_before_collection_and_next_run_uses_the_new_turn(self):
         session = game.prepare(self.request, play=True)
+        self.assertTrue(xl_runs.read(session.slots)["pending"])
+        session.verify(release=True)
+        self.assertFalse(xl_runs.read(session.slots)["pending"])
         self.folder = session.slots.directory
         self.put_bank(0, 2, 1, standard(4))
         with patch.object(core, "in_use", return_value=True), self.assertRaisesRegex(ValueError, "wait"):
@@ -167,6 +170,26 @@ class Deployment(Fixture):
         other = game.prepare(self.request, play=True)
         self.assertEqual(sessions.read_slot(other.slots.directory, 0, 2).current.binary, standard(4)[0])
         self.assertFalse(other.finish().written)
+
+    def test_prelaunch_change_is_not_a_game_save_even_after_cancel_or_restart(self):
+        self.put_standard(2, standard(1))
+        session = game.prepare(self.request, play=True)
+        self.folder = session.slots.directory
+        self.put_bank(0, 2, 1, standard(2))
+        with self.assertRaises(ValueError):
+            session.verify()
+        with self.assertRaises(ValueError):
+            xl_runs.attach(session.slots, 12345)
+        with self.assertRaises(ValueError):
+            xl_runs.collect(self.output, self.install, self.session.saves, finished=session.slots)
+        with self.assertRaises(ValueError):
+            session.finish()
+        with patch.object(core, "same_process", return_value=False):
+            later = large_world.collect_earlier(self.output, clash_dir=self.install)
+        self.assertFalse(later.written or later.recovered)
+        self.assertTrue(session.slots.run.is_dir())
+        self.assertEqual(sessions._standard(session.slots.standard, 2), standard(1))
+        self.assertEqual(sessions.read_slot(self.folder, 0, 2).current.binary, standard(2)[0])
 
     def test_executable_changed_during_registration_never_reaches_play(self):
         register = xl_runs.register
@@ -182,6 +205,7 @@ class Deployment(Fixture):
     def test_attachment_error_still_allows_collection_after_the_game_exits(self):
         messages = []
         session = game.prepare(self.request, play=True)
+        session.verify(release=True)
         self.folder = session.slots.directory
         with patch.object(xl_runs, "attach", side_effect=OSError("disk")):
             session.attach(12345, messages.append)
@@ -191,12 +215,14 @@ class Deployment(Fixture):
 
     def test_inactive_session_collected_before_build_and_skirmish_can_collect_too(self):
         previous = game.prepare(self.request, play=True)
+        previous.verify(release=True)
         self.folder = previous.slots.directory
         self.put_bank(0, 6, 1, standard(3))
         with patch.object(core, "same_process", return_value=False):
             current = game.prepare(self.request, play=True)
         self.assertFalse(previous.slots.run.exists())
         self.assertEqual(sessions.read_slot(current.slots.directory, 0, 6).current.binary, standard(3)[0])
+        current.verify(release=True)
         self.folder = current.slots.directory
         self.put_bank(0, 6, 1, standard(7))
         with patch.object(core, "same_process", return_value=False):
