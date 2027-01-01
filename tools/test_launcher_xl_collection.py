@@ -17,6 +17,99 @@ from tools.test_launcher_xl_sessions import Fixture, standard
 from tools.test_world200_xl_roster import xl_snapshot
 
 
+class ImportTests(Fixture):
+    def setUp(self):
+        super().setUp()
+        self.source = self.session.run.parent / "other"
+        self.source.mkdir()
+        self.dat = self.source / "renamed.dat"
+        self.facts = self.dat.with_suffix(".fac")
+        self.external = self.source / "recovered-slot-2-private.chdsav"
+        binary, fac = standard(4)
+        self.dat.write_bytes(binary)
+        self.facts.write_bytes(fac)
+        self.xl = xl_snapshot()
+        self.external.write_bytes(persistence.encode_save(self.xl))
+
+    def test_import_only_changes_the_selected_row_in_this_run(self):
+        self.put_standard(2, standard(8))
+        xl = self.session.saves / "2.chdsav"
+        xl.write_bytes(persistence.encode_save(self.sample))
+        source = sessions.SaveCopy.choose(self.dat, 2)
+        self.assertEqual(source.target, "Standard slot 2 (row 3 from the top)")
+        self.session.stage(imported=source)
+        self.assertEqual(sessions.read_slot(self.folder, 0, 2).current.binary, standard(4)[0])
+        self.assertEqual(sessions.read_slot(self.folder, 1, 2).current.binary, live._pack(self.sample))
+        self.assertEqual(collection.collect(self.session), live.Collection())
+        self.assertEqual(sessions._standard(self.session.standard, 2), standard(8))
+        self.assertEqual(persistence.load_save(xl), self.sample)
+        other = replace(self.session, run=self.source.parent / "next")
+        other.run.mkdir()
+        other.stage()
+        self.assertEqual(sessions.read_slot(other.directory, 0, 2).current.binary, standard(8)[0])
+
+    def test_saving_in_game_can_replace_an_unchanged_numbered_master(self):
+        self.put_standard(7, standard(9))
+        self.session.stage(imported=sessions.SaveCopy.choose(self.dat, 7))
+        self.put_bank(0, 7, 1, standard(5))
+        report = collection.collect(self.session)
+        self.assertEqual(report.written, (self.session.standard / "7.dat",))
+        self.assertEqual(sessions._standard(self.session.standard, 7), standard(5))
+        self.assertEqual((self.dat.read_bytes(), self.facts.read_bytes()), standard(4))
+
+    def test_import_over_unsafe_or_changed_destination_recovers_separately(self):
+        self.put_standard(2, (standard(1)[0], standard(0)[1]))
+        result = self.session.stage(imported=sessions.SaveCopy.choose(self.dat, 2))
+        self.assertEqual((result.staged, len(result.skipped)), (((0, 2),), 1))
+        self.assertIsNone(self.session.baselines()[(0, 2)].destination)
+        self.assertEqual(collection.collect(self.session), live.Collection())
+        self.put_bank(0, 2, 1, standard(5))
+        (_, copy), = collection.collect(self.session).recovered
+        self.assertEqual(sessions._standard(copy.parent, 2), standard(5))
+        self.assertEqual((self.session.standard / "2.dat").read_bytes(), standard(1)[0])
+        other = replace(self.session, run=self.source.parent / "other-run")
+        other.run.mkdir()
+        self.folder = other.directory
+        master = self.session.saves / "3.chdsav"
+        master.write_bytes(persistence.encode_save(self.sample))
+        other.stage(imported=sessions.SaveCopy.choose(self.external, 3))
+        self.assertEqual(sessions.read_slot(self.folder, 1, 3).current.binary, live._pack(self.xl))
+        master.unlink()
+        self.put_bank(1, 3, 1, (live._pack(replace(self.xl, seed=22)), self.xl.fac))
+        (_, copy), = collection.collect(other).recovered
+        self.assertEqual(persistence.load_save(copy).seed, 22)
+        self.assertFalse(master.exists())
+        self.assertEqual(persistence.load_save(self.external), self.xl)
+
+    def test_empty_row_remains_absent_until_an_in_game_save(self):
+        source = sessions.SaveCopy.choose(self.external, 9)
+        self.session.stage(imported=source)
+        self.assertEqual(self.session.baselines()[(1, 9)].destination, ())
+        self.assertEqual(collection.collect(self.session), live.Collection())
+        master = self.session.saves / "9.chdsav"
+        self.assertFalse(master.exists())
+        self.put_bank(1, 9, 1, (live._pack(self.xl), self.xl.fac))
+        self.assertEqual(collection.collect(self.session).written, (master,))
+        self.assertEqual(persistence.load_save(master), self.xl)
+
+    def test_changed_selection_invalid_pair_busy_pair_and_slot_10_fail_before_staging(self):
+        for path, slot in ((self.facts, 5), (self.dat, 10), (self.external, -1), (self.external, True)):
+            with self.subTest(path=path, slot=slot), self.assertRaises(ValueError):
+                sessions.SaveCopy.choose(path, slot)
+        chosen = sessions.SaveCopy.choose(self.external, 1)
+        self.external.write_bytes(persistence.encode_save(self.sample))
+        with self.assertRaisesRegex(ValueError, "changed"):
+            self.session.stage(imported=chosen)
+        self.assertFalse(self.folder.exists())
+        self.facts.write_bytes(standard(3)[1])
+        with self.assertRaisesRegex(ValueError, "mission"):
+            sessions.SaveCopy.choose(self.dat, 1)
+        self.facts.write_bytes(standard(4)[1])
+        self.dat.with_suffix(".tmp").mkdir()
+        with self.assertRaisesRegex(ValueError, "pending"):
+            sessions.SaveCopy.choose(self.dat, 1)
+
+
 class CollectionTests(Fixture):
     def setUp(self):
         super().setUp()
@@ -131,6 +224,28 @@ class CollectionTests(Fixture):
         self.assertEqual(persistence.load_save(results[self.session.run].recovered[0][1]), replace(self.xl, seed=0))
         self.assertTrue(self.settled(self.session))
         self.assertTrue(self.settled(other))
+
+    def test_direct_skirmish_and_integrated_game_compete_by_turn_in_each_xl_row(self):
+        session = self.session
+        legacy = session.run.parent / "legacy"
+        live.prepare_slots(legacy, session.saves)
+        session.stage()
+        for slot in (3, 4):
+            live.stage_slot(legacy, slot, replace(self.sample, seed=100 + slot))
+            self.put_bank(1, slot, 1, self.large(200 + slot))
+            earlier, later = (500, 200) if slot == 3 else (250, 600)
+            os.utime(legacy / f"{slot}.ok", (earlier, earlier))
+            os.utime(self.folder / f"x{slot}1.ok", (later, later))
+        with live.collection_lock(session.saves):
+            games, old = collection.collect_together_locked([session], session.saves, [legacy])
+            self.assertTrue(live.settled(legacy, session.saves))
+            self.assertTrue(collection.settled_locked(session))
+        self.assertEqual(old[legacy].written, (session.saves / "3.chdsav",))
+        self.assertEqual(games[session.run].written, (self.public,))
+        self.assertEqual([persistence.load_save(session.saves / f"{slot}.chdsav").seed for slot in (3, 4)],
+                         [103, 204])
+        self.assertEqual(persistence.load_save(old[legacy].recovered[0][1]).seed, 104)
+        self.assertEqual(persistence.load_save(games[session.run].recovered[0][1]).seed, 203)
 
     def test_skipped_rows_and_receipt_retry_protect_files(self):
         self.public.write_bytes(b"malformed XL input")

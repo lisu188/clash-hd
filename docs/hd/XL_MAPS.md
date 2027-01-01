@@ -96,8 +96,15 @@ native dialogs have separate checks.
 `complete-hd-map-keys-1920x1080-xl-pairs-validation` combines the verified
 layout with [five save and restore hooks](../../src/world200/xl_pairs.py).
 The CPU image is 2,219,520 bytes with SHA-256
-`f140e5a8d1270a721e238311646842bdabab72dbac62dd3eeed1a9ebbf5e213c`.
+`0376933c93e3c97f500f9464520c6590b0b7b89941a7795931ead2257b0bfe95`.
 It is a local test fixture. It does not expose a launcher choice.
+
+Generation zero denotes an unchanged input staged at launch. A first
+save to a previously empty row starts at generation one in bank 1.
+This matters on exit. The earlier writer tagged that save as zero,
+so collection retained the run and reported a changed input instead of
+publishing the new turn. A regression saves to empty Standard and XL rows,
+collects both files and opens the results in a second private session.
 
 The writer verifies the last committed pair before clearing the *other*
 bank's marker. It writes the binary and asks the original game to serialize
@@ -119,7 +126,7 @@ python -B tools/test_xl_pairs.py -v
 python -B tools/test_xl_pairs.py --original $original --parent $parent -v
 ```
 
-The full run passed eleven tests. All 104 failed replacements, covering two
+The full run exercises twelve tests. All 104 failed replacements, covering two
 layouts and two image bases, retained the earlier turn both immediately
 and in a fresh CPU instance. The optional run exercises the actual save
 and reload bodies, including Standard camera conversion, native army scans
@@ -139,9 +146,19 @@ selected row and the old match. A failed save leaves the title editable.
 Both failures report the problem in the selected language. Only a
 successful preflight queues a transition.
 
+Load offers two controls above the list. Choosing Standard or XL clears
+the selection and redraws all ten titles. Save shows just the current type.
+The controls reuse a blank row of the game's own dialog and its selected
+and unselected fonts. A click on a separator leaves the selection alone.
+Changing rows cannot also confirm the new choice. Titles render literally,
+including percent signs.
+
 Run `python -B tools/test_xl_dialogs.py --original $original --parent $parent -v`.
-Four checks passed, including Load with only XL available, matching
-labels in the same numbered row, canceling a view change, failing the
-final save rename and retrying. This fixture exercises the original OK
-handlers at both bases with a modeled message callback and invokes the
-view selector directly. No New Game constructor or live window is needed.
+Seven checks passed at both image bases. The tests exercise the original
+OK handlers and input loops, including Load with only XL available, matching
+labels in the same numbered row, canceling a view change, a failed save
+rename and retry, tab edges, row boundaries and pointer restoration.
+Without the control changes the first painted pixel missed row zero and
+the XL tab left the previous selection unchanged. These are CPU checks
+with modeled graphics and message callbacks. They do not measure text
+clipping or demonstrate a visible window.

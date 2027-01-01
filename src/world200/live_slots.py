@@ -9,8 +9,10 @@ The marker is written last by the producer and checked before any publication.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 import errno
+from functools import partial
 import hashlib
 import os
 from pathlib import Path
@@ -611,10 +613,28 @@ class _Session:
             self.changed = True
 
 
+@dataclass(frozen=True)
+class PendingTurn:
+    """A completed save in either private format sharing a public XL row."""
+
+    slot: int
+    saved: int
+    directory: Path
+    publish: Callable[[], None]
+
+
 def collect_locked(directories: list[Path], save_directory: Path, *,
-                   require_baseline: bool = True) -> dict[Path, Collection | OSError | ValueError]:
+                   require_baseline: bool = True,
+                   integrated: Iterable[PendingTurn] = ()) -> dict[Path, Collection | OSError | ValueError]:
     """Collect all inactive sessions under one collection_lock, newest turn per slot first."""
-    sessions, results, jobs = {}, {}, []
+    sessions, results, jobs = {}, {}, list(integrated)
+
+    def publish(session, slot, marker):
+        try:
+            session.take(slot, save_directory, marker)
+        except (ValueError, OSError) as exc:
+            session.problems.append(f"slot {slot} ({exc})")
+
     for path in directories:
         try:
             root = _directory(path)
@@ -632,12 +652,9 @@ def collect_locked(directories: list[Path], save_directory: Path, *,
                 session.problems.append(f"slot {slot} ({exc})")
                 continue
             if marker[2] >= LABEL_BYTES + len(MARKER):
-                jobs.append((slot, -marker[3], path, marker))
-    for slot, _, path, marker in sorted(jobs):
-        try:
-            sessions[path].take(slot, save_directory, marker)
-        except (ValueError, OSError) as exc:
-            sessions[path].problems.append(f"slot {slot} ({exc})")
+                jobs.append(PendingTurn(slot, marker[3], path, partial(publish, session, slot, marker)))
+    for job in sorted(jobs, key=lambda x: (x.slot, -x.saved, x.directory)):
+        job.publish()
     for path, session in sessions.items():
         if session.changed:
             try:

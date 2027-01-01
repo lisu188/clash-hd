@@ -13,7 +13,7 @@ from src.world200 import live_slots as live, persistence, publication, xl_slots 
 _INITIAL = ".xl-initial"
 _MAGIC = b"XLSTAG01"
 _ROW = struct.Struct("<B32s32s32s")  # status, destination file(s), private pair
-_EMPTY, _BLOCKED, _STAGED = range(3)
+_EMPTY, _BLOCKED, _STAGED, _COPY_EMPTY, _COPY_BLOCKED = range(5)
 _ROWS = tuple((mode, slot) for mode in (slots.STANDARD, slots.XL) for slot in range(slots.ROWS))
 _ANSI = "mbcs" if os.name == "nt" else "utf-8"
 
@@ -153,6 +153,60 @@ def _digests(*data: bytes) -> tuple[bytes, ...]:
     return tuple(hashlib.sha256(part).digest() for part in data)
 
 
+def _copy_input(path: Path, slot: int) -> tuple[int, bytes, bytes]:
+    suffix = path.suffix.lower()
+    if suffix not in (".dat", ".chdsav"):
+        raise ValueError("choose a Standard .dat with its .fac or an XL .chdsav")
+    mode = slots.STANDARD if suffix == ".dat" else slots.XL
+    slots.stem(mode, slot, 0)
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError("choose an absolute save path")
+    publication._plain(path)
+    if mode == slots.STANDARD:
+        temporary = path.with_suffix(".tmp")
+        if os.path.lexists(temporary):
+            raise ValueError(f"the Standard save has a pending transaction at {temporary}")
+        facts = path.with_suffix(".fac")
+        if not facts.exists() and path.with_suffix(".FAC").exists():
+            facts = path.with_suffix(".FAC")
+        binary, fac = _read_files((path, facts), (slots.DAT_BYTES, persistence.MAX_FAC_BYTES))
+        if os.path.lexists(temporary):
+            raise ValueError("the Standard save changed while copying")
+        _validate_pair(mode, binary, fac)
+    else:
+        data, = _read_files((path,), (persistence.MAX_FILE_BYTES,))
+        item = persistence.decode_save(data)
+        binary, fac = live._pack(item), item.fac
+    return mode, binary, fac
+
+
+@dataclass(frozen=True)
+class SaveCopy:
+    """One user-selected file pair or HD save for one launch and one private row."""
+
+    path: Path
+    slot: int
+    mode: int
+    digest: bytes
+
+    @classmethod
+    def choose(cls, path: Path, slot: int) -> SaveCopy:
+        path = Path(path).absolute()
+        mode, binary, fac = _copy_input(path, slot)
+        return cls(path, slot, mode, live._live_digest(binary, fac))
+
+    def read(self) -> tuple[bytes, bytes]:
+        mode, binary, fac = _copy_input(self.path, self.slot)
+        if self.mode != mode or self.digest != live._live_digest(binary, fac):
+            raise ValueError("the selected save changed. Choose it again.")
+        return binary, fac
+
+    @property
+    def target(self) -> str:
+        kind = "Standard" if self.mode == slots.STANDARD else "XL"
+        return f"{kind} slot {self.slot} (row {self.slot + 1} from the top)"
+
+
 @dataclass(frozen=True)
 class Session:
     run: Path
@@ -167,7 +221,7 @@ class Session:
     def standard(self) -> Path:
         return self.clash_dir / "save"
 
-    def _header(self) -> bytes:
+    def check_directories(self, *, creating: bool = False) -> None:
         roots = (self.run, self.clash_dir, self.saves.parent)
         for path in (*roots, self.standard, self.saves):
             if not path.is_absolute() or ".." in path.parts or path.is_relative_to(publication.REPOSITORY):
@@ -175,10 +229,13 @@ class Session:
             publication._plain(path)
             if path.exists() and not path.is_dir():
                 raise ValueError(f"expected a directory at {path}")
-        if not self.run.is_dir() or not self.clash_dir.is_dir():
+        if (not creating and not self.run.is_dir()) or not self.clash_dir.is_dir():
             raise ValueError("the private run and game folders must exist")
         if any(a.is_relative_to(b) for i, a in enumerate(roots) for j, b in enumerate(roots) if i != j):
             raise ValueError("the game, private run and save profile must be separate")
+
+    def _header(self) -> bytes:
+        self.check_directories()
         return _MAGIC + b"".join(live._output_key(p) for p in (self.run, self.standard, self.saves))
 
     def _input(self, mode: int, slot: int) -> tuple[bytes, bytes, tuple[bytes, ...]] | None:
@@ -191,27 +248,36 @@ class Session:
         snapshot = persistence.decode_save(data)
         return live._pack(snapshot), snapshot.fac, _digests(data)
 
-    def stage(self) -> Staging:
+    def stage(self, *, imported: SaveCopy | None = None) -> Staging:
         """Create one private set before launch. A map switch never restages it."""
         header = self._header()
         staged, skipped = [], []
         with live.collection_lock(self.saves):
+            override = imported.read() if imported is not None else None
             self.directory.mkdir()
             payload = bytearray(header)
             for mode, slot in _ROWS:
                 try:
                     item = self._input(mode, slot)
+                    status = _EMPTY if item is None else _STAGED
                 except (ValueError, OSError) as exc:
                     skipped.append((mode, slot, str(exc)))
-                    payload.extend(_ROW.pack(_BLOCKED, b"", b"", b""))
+                    item, status = None, _BLOCKED
+                if imported is not None and (mode, slot) == (imported.mode, imported.slot):
+                    # Preserve the destination fingerprint *before* substituting
+                    # the chosen file. Only a new in-game generation can publish.
+                    destination = item[2] if item is not None else ()
+                    binary, fac = override
+                    status = {_EMPTY: _COPY_EMPTY, _BLOCKED: _COPY_BLOCKED}.get(status, status)
+                elif item is None:
+                    payload.extend(_ROW.pack(status, b"", b"", b""))
                     continue
-                if item is None:
-                    payload.extend(_ROW.pack(_EMPTY, b"", b"", b""))
-                    continue
-                binary, fac, destination = item
+                else:
+                    binary, fac, destination = item
                 stage_pair(self.directory, mode, slot, binary, fac)
                 staged.append((mode, slot))
-                payload.extend(_ROW.pack(_STAGED, destination[0], destination[1] if len(destination) == 2 else b"",
+                payload.extend(_ROW.pack(status, destination[0] if destination else b"",
+                                         destination[1] if len(destination) == 2 else b"",
                                          live._live_digest(binary, fac)))
             with (self.directory / _INITIAL).open("xb") as stream:
                 live._write(stream, payload + hashlib.sha256(payload).digest())
@@ -234,6 +300,8 @@ class Session:
                 result[row] = Baseline(destination, staged)
             elif status in (_EMPTY, _BLOCKED):
                 result[row] = Baseline(() if status == _EMPTY else None, None)
+            elif status in (_COPY_EMPTY, _COPY_BLOCKED):
+                result[row] = Baseline(() if status == _COPY_EMPTY else None, staged)
             else:
                 raise ValueError("unknown XL launch fingerprint state")
         return result

@@ -25,7 +25,9 @@ class PickerPlan(RecordingPlan):
         super().__init__(None)
         self.data_next = LAST + 16
         self.symbols["xl_last_map"] = LAST
+        self.symbols["xl_new_failed"] = LAST + 4
         self.chunks[LAST] = word(20), ()
+        self.chunks[LAST + 4] = word(0), ()
         self.preimage = {va: bytes.fromhex(value) for va, value in picker.SITES.items()}
 
     def read(self, va, size):
@@ -39,19 +41,20 @@ class PickerPlan(RecordingPlan):
 
 class SourceTests(unittest.TestCase):
     def test_bad_dependencies_and_each_old_byte_fail_before_registration(self):
-        for value in (None, True, 0, 0x100000000):
-            plan = PickerPlan()
-            plan.symbols["xl_last_map"] = value
-            old = plan.symbols.copy()
-            with self.assertRaisesRegex(ValueError, "dependency"):
-                picker.install(plan)
-            self.assertEqual(plan.symbols, old)
+        for name in picker.REQUIRED:
+            for value in (None, True, 0, 0x100000000):
+                plan = PickerPlan()
+                plan.symbols[name] = value
+                old = plan.symbols.copy()
+                with self.assertRaisesRegex(ValueError, "dependency"):
+                    picker.install(plan)
+                self.assertEqual(plan.symbols, old)
         for va in picker.SITES:
             plan = PickerPlan()
             plan.preimage[va] = b"\xcc" + plan.preimage[va][1:]
             with self.assertRaisesRegex(ValueError, "old bytes"):
                 picker.install(plan)
-            self.assertEqual(plan.symbols, {"xl_last_map": LAST})
+            self.assertEqual(plan.symbols, {"xl_last_map": LAST, "xl_new_failed": LAST + 4})
 
     def test_only_bounded_added_names_and_picker_sites_are_installed(self):
         plan = PickerPlan()
@@ -88,6 +91,7 @@ class CpuTests(unittest.TestCase):
         if native:
             plan = PatchPlan(PARENT.read_bytes())
             plan.data("xl_last_map", word(20))
+            plan.data("xl_new_failed", word(0))
             self.s = picker.install(plan)
             self.last = plan.symbols["xl_last_map"]
             raw = plan.build() if patched else plan.parent
@@ -358,6 +362,88 @@ class CpuTests(unittest.TestCase):
                 self.assertEqual(self.get(picker.SELECTED), 7 if patched else 20)
                 self.execute(0x4494B0)
                 self.assertEqual(self.get(picker.SCROLL), 9 if patched else 19)
+
+    def test_native_start_keeps_invalid_rosters_and_names_in_the_picker(self):
+        if PARENT is None:
+            self.skipTest("optional authenticated local parent")
+        for delta in (0, 0x2000000):
+            self.prepare(delta, native=True)
+            names = b"".join(bytes([65 + seat]) * 10 + b"\0" for seat in range(5))
+            for types, accepted in (([5, 5, 5, 5, 5], False), ([3, 5, 5, 5, 5], False),
+                                    ([0, 1, 5, 5, 5], False), ([5, 4, 5, 0, 3], True),
+                                    ([3, 4, 3, 4, 3], True)):
+                self.cpu.mem_write(0x544188 + delta, bytes(types))
+                self.cpu.mem_write(0x5441A0 + delta, names)
+                self.put(picker.SELECTED, 21)
+                self.put(0x544190, 0)
+                self.put(0x543D78, 0)
+                self.execute(0x448E10)
+                self.assertEqual(self.get(0x544190), int(accepted))
+                self.assertEqual(self.get(0x543D78), int(accepted))
+                self.assertEqual(bytes(self.cpu.mem_read(0x544188 + delta, 5)), bytes(types))
+                self.assertEqual(bytes(self.cpu.mem_read(0x5441A0 + delta, 55)), names)
+
+    def test_failed_xl_start_restores_choices_after_native_defaults_once(self):
+        if PARENT is None:
+            self.skipTest("optional authenticated local parent")
+        import unicorn
+        from tools.test_world200_xl_flow import CpuTests as FlowCpu
+        parent = PatchPlan(PARENT.read_bytes())
+        fields = _old_relocations(parent.parent, parent.pe)[1]
+        chosen_types = bytes((5, 4, 0, 3, 5))
+        chosen_names = b"".join(name.ljust(11, b"\0") for name in
+                                (b"Closed", b"Long name!", b"\x98\x80AI", b"A%name", b"Fifth"))
+        defaults = b"Default\0\0\0\0" * 5
+        for delta in (0, 0x2000000):
+            for outcome in ("constructor", "layout", "success", "later-load", "cancel"):
+                f = FlowCpu()
+                f.prepare(delta)
+                f.plan.preimage.update({va: bytes.fromhex(value) for va, value in picker.SITES.items()})
+                picker.install(f.plan)
+                for address, (payload, relocations) in f.plan.chunks.items():
+                    f.write_code(address, payload, relocations)
+                address, size = 0x447E92, 0x6D
+                rva = address - parent.pe.image_base
+                f.write_code(address, parent.read(address, size),
+                             [v - rva for v in fields if rva <= v < rva + size])
+                f.write_code(0x447EE9, *f.plan.chunks[0x447EE9])
+
+                def defaults_callback(_cpu, address, _size, _context):
+                    if address - delta == 0x473FD8:
+                        f.cpu.mem_write(f.reg("ax"), bytes([f.reg("dx") & 255]) * f.reg("bx"))
+                    else:
+                        f.cpu.mem_write(0x5441A0 + delta, defaults)
+                    f.ret()
+
+                for address in (0x473FD8, 0x44E2A0):
+                    f.cpu.hook_add(unicorn.UC_HOOK_CODE, defaults_callback,
+                                   begin=address + delta, end=address + delta)
+                f.put(f.s["xl_last_map"], 19)
+                f.put(picker.SELECTED, 21)
+                f.put(0x544190, int(outcome != "cancel"))
+                f.cpu.mem_write(0x544188 + delta, chosen_types)
+                f.cpu.mem_write(0x5441A0 + delta, chosen_names)
+                f.execute(0x44814B, resume=0x448150)
+                if outcome != "cancel":
+                    f.create_failure = outcome == "constructor"
+                    f.switch_failure = outcome == "layout"
+                    f.new(21)
+                if outcome == "later-load":
+                    f.queued(3, 0)
+                    f.load_failure = True
+                    f.execute("load_and_play", ax=3)
+                f.execute("menu_notice")
+                for reopening in range(2):
+                    f.execute(0x447E92, resume=0x447EFF, bx=5)
+                    restore = reopening == 0 and outcome in ("constructor", "layout")
+                    self.assertEqual(bytes(f.cpu.mem_read(0x544188 + delta, 5)),
+                                     chosen_types if restore else bytes((3, 0, 2, 1, 5)))
+                    self.assertEqual(bytes(f.cpu.mem_read(0x5441A0 + delta, 55)),
+                                     chosen_names if restore else defaults)
+                    expected_map = 21 if outcome in ("success", "later-load") else 19
+                    self.assertEqual(f.state("last_map"), expected_map)
+                    self.assertEqual(f.get(picker.SELECTED), expected_map)
+                    self.assertEqual(f.get(picker.NAME_EDIT), 0xFFFFFFFF)
 
 
 if __name__ == "__main__":

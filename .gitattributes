@@ -13,6 +13,8 @@
 /src/world200/xl_dialogs.py text eol=lf
 /src/world200/xl_pairs.py text eol=lf
 /src/world200/xl_slots.py text eol=lf
+/src/world200/xl_start.py text eol=lf
+/tools/test_xl_start.py text eol=lf
 /.codex/config.toml -text whitespace=cr-at-eol
 /.gitignore -text whitespace=cr-at-eol
 /AGENTS.md -text whitespace=cr-at-eol

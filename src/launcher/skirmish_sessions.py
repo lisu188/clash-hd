@@ -19,6 +19,7 @@ import tempfile
 
 import core
 import large_world_assets as assets
+from src.launcher import xl_collection
 from src.world200 import candidate, live_slots, publication
 
 RECORD = "launcher-session.json"
@@ -223,14 +224,23 @@ class Sweep:
     problems: list[str] = field(default_factory=list)
     running: int = 0
     removed: int = 0
+    integrated: dict[Path, live_slots.Collection] = field(default_factory=dict)
+
+    def include(self, got: live_slots.Collection, directory: Path, progress) -> None:
+        self.written.extend(got.written)
+        self.recovered.extend(copy for _, copy in got.recovered)
+        self.problems.extend(f"{problem} in {directory}" for problem in got.problems)
+        for line in got.lines():
+            progress(line)
 
     def sentence(self) -> str:
         parts = []
         kept = len(self.written) + len(self.recovered)
+        source = "earlier game" if self.integrated else "earlier 200 × 200 game"
         if kept:
-            parts.append(f"Kept {kept} {'save' if kept == 1 else 'saves'} from an earlier 200 × 200 game.")
+            parts.append(f"Kept {kept} {'save' if kept == 1 else 'saves'} from an {source}.")
         if self.problems:
-            parts.append("A save from an earlier 200 × 200 game could not be kept. See Diagnostics.")
+            parts.append(f"A save from an {source} could not be kept. See Diagnostics.")
         return " ".join(parts)
 
 
@@ -247,9 +257,9 @@ def collect(output: Path, saves: Path, *, options: Path | None = None,
         return _collect_locked(output, saves, options, progress)
 
 
-def _collect_locked(output: Path, saves: Path, options: Path | None, progress) -> Sweep:
+def _collect_locked(output: Path, saves: Path, options: Path | None, progress, *, integrated=()) -> Sweep:
     result, inactive, directories = Sweep(), [], []
-    for item in earlier(output):
+    for item in earlier(output) if (output / "sessions").is_dir() else ():
         if item.busy():
             result.running += 1
             continue
@@ -257,7 +267,12 @@ def _collect_locked(output: Path, saves: Path, options: Path | None, progress) -
         if slots and slots.is_dir() and any(slots.iterdir()) and (item.record or {}).get("state") != "removing":
             directories.append(slots)
         inactive.append((item, slots))
-    collected = live_slots.collect_locked(directories, saves)
+    if integrated:
+        result.integrated, collected = xl_collection.collect_together_locked(integrated, saves, directories)
+        for run, got in result.integrated.items():
+            result.include(got, run, progress)
+    else:
+        collected = live_slots.collect_locked(directories, saves)
     for item, slots in inactive:
         got = collected.get(slots)
         if got is not None:
@@ -265,11 +280,7 @@ def _collect_locked(output: Path, saves: Path, options: Path | None, progress) -
                 # An interrupted preparation or a game that saves to another folder.
                 progress(f"No saves taken from {item.folder}. {got}")
                 continue
-            result.written.extend(got.written)
-            result.recovered.extend(copy for _, copy in got.recovered)
-            result.problems.extend(f"{problem} in {slots}" for problem in got.problems)
-            for line in got.lines():
-                progress(line)
+            result.include(got, slots, progress)
         if options is not None and keep_options(item, options):
             progress("Kept the options of that game for the next one.")
         if remove(item, saves):

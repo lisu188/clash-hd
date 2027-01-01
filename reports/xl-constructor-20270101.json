@@ -1,0 +1,96 @@
+{
+  "schema": "clash95_xl_constructor_cpu_v1",
+  "date": "2027-01-01",
+  "source_sha256": {
+    "src/world200/xl_start.py": "3e0dd853f842f52846e4fbbc71b7a6776f160b3a31e5f9167c688e010b6e0001",
+    "tools/test_xl_start.py": "dc5087ce3fd3631ff5618899600b2efb8abbb5c38e7b0e174ab6f9b3b172a722"
+  },
+  "parent_sha256": "81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef",
+  "composition": {
+    "layout": "complete-hd-map-keys-1920x1080-xl-layout-validation",
+    "new_native_hooks": [
+      "0x40D6D0",
+      "0x40D3BF"
+    ],
+    "code_bytes_added": 16390,
+    "code_bytes_total": 62369,
+    "initialized_data_bytes": 1120128,
+    "scratch_end_offset": 4291432,
+    "in_memory_image_sha256": "6de28624da723e422900eb8ff60a2b96d2cc3e7c67ee9dd851bae9a202f9a22c"
+  },
+  "checks": {
+    "methods": 9,
+    "passed": true,
+    "duration_seconds": 37.554,
+    "menu_combinations": 7776,
+    "accepted_menu_combinations": 6742,
+    "seat_sets": 26,
+    "map_ids": [
+      20,
+      21
+    ],
+    "image_bases": [
+      "0x400000",
+      "0x2400000"
+    ],
+    "genuine_cases_per_base": [
+      {
+        "map_id": 20,
+        "participants": 31,
+        "humans": 1
+      },
+      {
+        "map_id": 21,
+        "participants": 26,
+        "humans": 10
+      },
+      {
+        "map_id": 20,
+        "participants": 17,
+        "humans": 17
+      }
+    ],
+    "genuine_native_bodies": [
+      "map initialization tail",
+      "player reset",
+      "unit creation",
+      "unit grouping",
+      "castle construction",
+      "garrison per-turn setup",
+      "fog reveal propagation",
+      "player view setup"
+    ],
+    "independent_native_record_validator": true,
+    "full_terrain_unchanged": true,
+    "full_occupancy_matches_generator": true,
+    "garrison_and_economy_match_generator": true,
+    "package_resources_methods": 24,
+    "package_resources_passed": true,
+    "latest_main_composition": "layout, pairs, constructor, flow",
+    "latest_main_revision": "34f4e7c40aab3b8706c2754fd2b7b05bb375cc17"
+  },
+  "modeled_boundaries": [
+    "renderer and minimap allocation",
+    "rules callbacks and initial site-fact scans",
+    "QueryPerformanceCounter and QueryPerformanceFrequency imports"
+  ],
+  "limits": {
+    "game_process_started": false,
+    "candidate_file_written": false,
+    "actual_fac_verified": false,
+    "rendering_verified": false,
+    "real_allocation_cleanup_verified": false,
+    "ai_turns_verified": false,
+    "combat_verified": false,
+    "save_load_verified": false,
+    "manual_input_verified": false,
+    "stable_promoted": false
+  },
+  "source_only_cloud": {
+    "passed_lanes": 61,
+    "failed_lanes": 0,
+    "source_commit": "c77d55594dfcd6a29230aaf6fedb8a009a8f4f70",
+    "completed_before_latest_main_merge": true,
+    "optional_native_and_environment_skips_reported": true
+  }
+}

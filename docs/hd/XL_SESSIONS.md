@@ -66,6 +66,21 @@ Windows ANSI and fit in 240 bytes so the game can construct the sibling
 paths. Run `python -B tools/test_launcher_xl_sessions.py` for the synthetic
 staging and interrupted-write fixtures. This adapter does not launch a game.
 
+### Loading a copy into one row
+
+The session adapter can use a renamed or recovered save for one launch.
+Choose a Standard `.dat` alongside its matching `.fac`, or an XL
+`.chdsav`, and a slot from 0 to 9. Slot 0 is the first row in the
+selected Load view. The adapter checks the chosen files again immediately
+before staging and stops if their contents changed.
+
+The copy occupies that row only inside this game. Closing the game
+without saving leaves the numbered original alone. Starting another
+game uses the normal rows again. Saving to the same slot during play
+can replace the numbered original after exit if it still matches the
+preparation record. A damaged or changed original stays in place and
+the new turn goes to a recovery file or folder.
+
 ### Publishing a Standard turn after exit
 
 The [Standard collector](../../src/launcher/xl_standard.py) accepts a
@@ -99,7 +114,10 @@ Standard and XL rows independently under the same profile lock. It first
 checks each run's original staging record. It chooses the newest completed
 generation within each run, then compares those turns by the marker time
 for that particular row and map type across the inactive runs. A later
-Standard save cannot give an older XL save priority.
+Standard save cannot give an older XL save priority. The joint sweep
+compares direct-start skirmish and integrated XL markers in the same
+queue. Running the two collectors in sequence would favor whichever
+format ran first, even if the other had a newer turn in that row.
 
 An immutable receipt in the private `slots` directory identifies the run,
 map type, row, generation, private pair and exact published contents.
@@ -113,6 +131,23 @@ Run `python -B tools/test_launcher_xl_collection.py` for retries, two runs
 with opposite save order in the same row, v2 and v4 saves, and interrupted
 receipt writes. The launcher must check that a run is inactive before
 passing it to the collector.
+
+### Game lifetime and cleanup
+
+Each integrated run has a separate directory under
+`Candidates\xl-sessions\`. The [run manager](../../src/launcher/xl_runs.py)
+binds `xl-run.json` to that directory, the installation, the save profile,
+the original staging record and the deployed files. It tracks the launcher
+and game by process number and creation time, and checks whether the executable
+is still in use. A game can keep running after its launcher closes.
+
+The manager leaves `prepare-…` directories alone. It collects `play-…`
+directories after exit, or on a later start if the launcher stopped early.
+It checks the published copies again before removing a play directory.
+Unexpected files, links, altered program files, an incomplete bank or a
+failed receipt prevent automatic cleanup. Run
+`python -B tools/test_launcher_xl_runs.py` for the process and ownership tests.
+The child-process fixture waits on a pipe and never starts the game.
 
 ## How the launcher protects a completed turn
 
