@@ -20,6 +20,17 @@ BADGE = 4 * PITCH + 4
 PLAIN, MARKED, DISABLED_TILE, OFF, ON, QUEUED, HOVER_OFF, HOVER_ON, RESERVED = range(9)
 # Byte offsets in a private, process-local record.
 PREVIOUS, CLAIMED, SHIFT, LAST = range(4)
+HINT, LANGUAGE, CAPTION_TEXT = 4, 0x511130, 0x526F10
+SHOW, CLEAR, RESTORE, COMPARE = 0x4229A0, 0x422B50, 0x406980, 0x476330
+# Same language order and caption style as the map's own widget table.
+HINTS = (
+    ("Wybierz cala armie", "Select a whole army", "Ganze Armee auswaehlen"),
+    ("Zwiad od nastepnej tury", "Autoscout next turn", "Ab naechster Runde erkunden"),
+    ("Zakoncz zwiad", "Stop Autoscout", "Erkundung beenden"),
+    ("Najpierw anuluj trase", "Finish or cancel route first", "Erst die Route abbrechen"),
+    ("Wrog! Wznow zwiad", "Enemy spotted! Resume scouting", "Feind! Wieder erkunden"),
+    ("Pulapka! Wznow zwiad", "Trap! Resume scouting", "Falle! Wieder erkunden"),
+)
 
 
 # Original brass compass and unrolled chart, generated for this feature.
@@ -236,8 +247,61 @@ def _art(a, tiles, badge):
     a.emit("c3")
 
 
+def _caption(a, state, hint, messages):
+    """Use the native caption box only while the compass owns its hover."""
+    a.label("caption")
+    a.ref("83bd", menu.CAPTION)
+    a.emit("00")
+    a.branch("0f84", "caption.done")
+    a.ref("80bd", state + SHIFT)
+    a.emit("00")
+    a.branch("0f84", "caption.leave")
+    a.branch("e8", "hit")
+    a.emit("85c0")
+    a.branch("0f84", "caption.leave")
+    a.native(hint)
+    a.emit(f"83f8{len(HINTS):02x}")
+    a.branch("0f83", "caption.leave")
+    a.ref("0fb695", LANGUAGE)
+    a.emit("83fa02")
+    a.branch("0f86", "caption.locale")
+    a.emit("ba01000000")                    # English fallback
+    a.label("caption.locale")
+    a.emit("6bc060 c1e205 01d0")            # 3 languages × 32 bytes per message
+    a.ref("8d8405", messages)
+    a.ref("3b85", state + HINT)
+    a.branch("0f85", "caption.show")
+    # A full map redraw can replace the caption under a stationary mouse.
+    a.emit("50 89c2")
+    a.ref("8d85", CAPTION_TEXT)
+    a.native(COMPARE)
+    a.emit("85c0 58")
+    a.branch("0f84", "caption.done")
+    a.label("caption.show")
+    a.ref("8985", state + HINT)
+    a.emit("50 6a03")
+    a.native(SHOW)
+    a.emit("83c408 c3")
+    a.label("caption.leave")
+    a.emit("31c0")
+    a.ref("8785", state + HINT)
+    a.emit("85c0")
+    a.branch("0f84", "caption.done")
+    # A normal hover may already have written its own caption on release.
+    a.emit("50 89c2")
+    a.ref("8d85", CAPTION_TEXT)
+    a.native(COMPARE)
+    a.emit("85c0 58")
+    a.branch("0f85", "caption.done")
+    a.native(CLEAR)
+    a.native(RESTORE)
+    a.label("caption.done")
+    a.emit("c3")
+
+
 def _refresh(a, state):
     a.label("refresh")
+    a.branch("e8", "caption")
     a.branch("e8", "mode")
     a.ref("3a85", state + LAST)
     a.branch("0f85", "paint")
@@ -339,6 +403,7 @@ def _poll(a, state, status, toggle):
     a.branch("e9", "return")
 
     a.label("delegate")
+    a.store(state + HINT, 0)
     a.emit(f"c646{SHIFT:02x}00 807e{CLAIMED:02x}00")
     a.branch("0f84", "native")
     a.emit("619d 31c0 c3")                   # ownership changed before mouse-up
@@ -347,7 +412,7 @@ def _poll(a, state, status, toggle):
     a.native(POLL, 0xE9)
 
 
-def _emit(base, state, tiles, badge, status, toggle):
+def _emit(base, state, tiles, badge, status, toggle, hint, messages):
     a = bg._Code(base)
     _poll(a, state, status, toggle)
     a.label("compose")
@@ -360,20 +425,23 @@ def _emit(base, state, tiles, badge, status, toggle):
     a.branch("e8", "art")
     a.branch("e9", "return")
     _helpers(a, state, status)
+    _caption(a, state, hint, messages)
     _art(a, tiles, badge)
     _refresh(a, state)
     return a.finish(), a.address("compose")
 
 
-def install(plan, status, toggle):
-    """Add two rel32 calls. Both supplied functions return the selected army's state."""
-    state = plan.data("shift_bar_state", bytes((3, 0, 0, 0)))
+def install(plan, status, toggle, hint):
+    """Install two map calls and the private tiles, hints and mouse latch."""
+    state = plan.data("shift_bar_state", bytes((3, 0, 0, 0)) + bytes(4))
     tiles = plan.data("shift_bar_tiles", b"".join(_tile(i) for i in range(DISABLED_TILE, RESERVED + 1)))
     badge = plan.data("shift_bar_badge", _badge())
+    messages = plan.data("shift_bar_hints", b"".join(
+        text.encode("ascii").ljust(32, b"\0") for row in HINTS for text in row))
 
     def body(base):
         nonlocal compose
-        code, compose = _emit(base, state, tiles, badge, status, toggle)
+        code, compose = _emit(base, state, tiles, badge, status, toggle, hint, messages)
         return code
 
     compose = None

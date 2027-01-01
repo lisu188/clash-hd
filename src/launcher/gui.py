@@ -832,7 +832,7 @@ class LauncherApp:
         shortcuts = (plan.stage in (framed.CUSTOM_STAGE, shortcuts_preset_stage())
                      or display.recipe_revision in MAP_SHORTCUTS_REVISIONS)
         if castle or shortcuts or display.recipe_revision in (
-                BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION, AUTOSCOUT_REVISION, *RETAIL_FIXES_REVISIONS):
+                BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION, *RETAIL_FIXES_REVISIONS):
             features[0] = "WASD or arrows to pan · E to end turn"
         elif display.recipe_revision in BATTLE_COMPLETE_WASD_REVISIONS:
             features[0] = "Scroll map with WASD or arrows"

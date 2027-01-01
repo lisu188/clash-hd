@@ -14,20 +14,27 @@ original brass compass on a rolled chart. The green check marks an assigned
 army. A lock means no whole army is selected, and an hourglass means the
 player has a pending order. The other five recesses have no commands.
 Release Shift to recover all six actions, including Build. A small compass
-marks the selected scout on the normal bar.
+marks the selected scout on the normal bar. Hover over the Shift compass
+to see what clicking it will do or why it is locked. The caption also
+identifies an enemy sighting or trap that stopped the selected scout.
 
 1. Select the whole army, including any builders and escorts.
 2. Hold either Shift key and click the compass once. Repeat for as many
    of your armies as you want. The army keeps its points until your next turn.
 3. After the usual turn notices, each scout moves in army-slot order.
    The turn stays open for your commands.
-4. Click the compass again to turn scouting off. A manual order takes
+4. Hold Shift and click the compass again to turn scouting off. A manual order takes
    priority. Finish or cancel an existing route before enabling Autoscout.
 
 An enemy sighting switches that scout off until you explicitly assign it
 again. It keeps any unspent movement. Other scouts may finish. Assignments
 are in memory only. Saving does not cancel them. Loading a game or starting
 another map clears them. No save conversion is needed.
+
+The standard adventure shortcuts work with this option. Use Tab to select
+the next army, Space to center the view, N for the next building and B to
+open Build. F5 and F9 open Save and Load. E ends the turn. Opening and
+cancelling Build, Save or Load leaves your assignment in place.
 
 For a command-line preview without launching the game, use
 `python -B src/launcher/run.py --autoscout --describe-plan`. To play, use
@@ -66,6 +73,10 @@ python -B tools/test_map_autoscout.py -v
 python -B tools/test_map_shift_bar.py -v
 python -B tools/test_autoscout_candidate.py -v
 ```
+
+For a locally prepared executable, add `--candidate PATH_TO_EXE` to the last
+command. It checks the candidate hash, both scout sections, all 22 call
+sites and the inherited map shortcut callbacks.
 
 For intentional updates use `--write` and review the generated changes.
 The compiler helper accepts only a single code section with internal relative

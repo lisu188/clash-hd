@@ -2,15 +2,15 @@
 
 from pathlib import Path
 
-from . import battle_hd_complete_end_turn as parent, map_autoscout as scout
+from . import battle_hd_complete_shortcuts as parent, map_autoscout as scout
 
 pe, generic = parent.pe, parent.generic
 BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION, RESOLUTIONS = parent.RESOLUTION, parent.RESOLUTIONS
-STAGE = parent.STAGE.removesuffix("-endturn-validation") + "-scout-validation"
-REVISION = "complete_hd_autoscout_1080_v1"
-CANDIDATE_SHA256 = "6fa820d574aaee656a9f32443e70d693af26eb9bd2b979be3ee585202aa47195"
-PROBE_SHA256 = "f8844d37de2e3a5f415703e771ead29d6f30369a606eb1fda769ee3087e61b2a"
+STAGE = parent.STAGE.removesuffix("-hotkeys-validation") + "-scout-validation"
+REVISION = "complete_hd_autoscout_1080_v2"
+CANDIDATE_SHA256 = "a6d37b463c5f9da5c5f09fbb3dd707a6e3846e32c381e6896f28a14ff9643e0d"
+PROBE_SHA256 = "2f14093e5af0a990e341a07e71bc9242647657b9af0e644056596d4048631e67"
 
 
 def source_hashes():
@@ -41,7 +41,7 @@ def issue(original, image, ancestry, parent_probe):
         == (parent.STAGE, parent.REVISION, RESOLUTION, "completehd", parent.CANDIDATE_SHA256, parent.PROBE_SHA256)
         and ancestry.get("source_hashes") == parent.source_hashes()
         and pe._sha(parent_probe.encode("ascii")) == parent.PROBE_SHA256,
-        "authenticated End Turn predecessor required",
+        "authenticated map shortcuts predecessor required",
     )
     plan = scout.Overlay(image)
     scout.install(plan)
