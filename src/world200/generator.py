@@ -265,6 +265,10 @@ def _populate(seed, revision, start, sites, tiles, overlay, roads) -> GeneratedW
 
 def validate_world(world: GeneratedWorld) -> dict:
     """Validate the authored topology and start contract, without native claims."""
+    if type(world) is GeneratedWorld and world.generator_revision == XL_GENERATOR_REVISION:
+        from .xl_generator import validate_world as validate_xl_world
+        return validate_xl_world(world)
+
     def require(condition: bool, message: str) -> None:
         if not condition:
             raise ValueError(message)

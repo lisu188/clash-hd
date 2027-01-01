@@ -49,6 +49,8 @@ remain separate. Later builds need their own results.
 
 The [experimental XL roster contract](XL_ROSTER.md) defines original player
 membership for five-seat saves and keeps the existing v2/v3 rules separate.
+The [two XL landscapes](XL_GENERATOR.md) provide deterministic terrain and
+equal five-seat openings for a separate native constructor.
 
 Implementation guides under this directory document rendering, input,
 resolution, launcher, and patching work. Some historical notes describe local
