@@ -30,8 +30,9 @@ import presentation
 import presets
 import settings as settings_mod
 from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
-                              BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISIONS,
-                              AUTOSCOUT_REVISION, autoscout_stage, framed_presets, is_battle_selection, is_retail_fixes_stage,
+                              BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISIONS, MAP_SHORTCUTS_REVISIONS,
+                              AUTOSCOUT_REVISION, autoscout_stage, framed_presets,
+                              is_battle_selection, is_retail_fixes_stage,
                               retail_fixes_stage, shortcuts_preset_stage)
 
 
@@ -828,9 +829,10 @@ class LauncherApp:
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in framed.CUSTOM_RECIPES or plan.stage in framed_presets()
-        shortcuts = plan.stage in (framed.CUSTOM_STAGE, shortcuts_preset_stage())
-        if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
-                                                AUTOSCOUT_REVISION, *RETAIL_FIXES_REVISIONS):
+        shortcuts = (plan.stage in (framed.CUSTOM_STAGE, shortcuts_preset_stage())
+                     or display.recipe_revision in MAP_SHORTCUTS_REVISIONS)
+        if castle or shortcuts or display.recipe_revision in (
+                BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION, AUTOSCOUT_REVISION, *RETAIL_FIXES_REVISIONS):
             features[0] = "WASD or arrows to pan · E to end turn"
         elif display.recipe_revision in BATTLE_COMPLETE_WASD_REVISIONS:
             features[0] = "Scroll map with WASD or arrows"

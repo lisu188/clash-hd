@@ -1,0 +1,157 @@
+{
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-scout-validation",
+  "recipe_revision": "complete_hd_autoscout_1080_v1",
+  "patch_source_revision": "d2719e4367237e2a8651ae3eaecb98b0877dbeae",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00",
+  "candidate_sha256": "6fa820d574aaee656a9f32443e70d693af26eb9bd2b979be3ee585202aa47195",
+  "probe_sha256": "f8844d37de2e3a5f415703e771ead29d6f30369a606eb1fda769ee3087e61b2a",
+  "checked_bytes": 1905644,
+  "method": "Hidden desktop with x86 CDB, muted audio, non-presenting DirectDraw and a process-private virtual input device.",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "natural_turn": {
+    "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+    "player": 0,
+    "day": 2,
+    "slot": 0,
+    "units": [
+      1,
+      2,
+      9,
+      17,
+      33
+    ],
+    "origin": [
+      84,
+      67
+    ],
+    "final": [
+      81,
+      67
+    ],
+    "charges": [
+      4,
+      3,
+      5
+    ],
+    "remaining": 8,
+    "newly_explored": 15,
+    "new_contact": "Army 130 at (79,64)",
+    "queued": 0,
+    "assigned_after_contact": false,
+    "manual_reactivation": true,
+    "controls": "Both Shift keys, Shift released before mouse up, five inactive buttons, disabled compass, reactivation and switching off.",
+    "observations": [
+      "01-initial.png",
+      "02-shift_locked.png",
+      "04-selected.png",
+      "05-shift_off.png",
+      "06-assigned.png",
+      "07-shift_on.png",
+      "03-initial-restored.png",
+      "12-day-two-held.png",
+      "15-recovered.png"
+    ],
+    "bar": "All six cells and four frame borders matched on the listed hidden map surfaces. The active badge and Shift tiles were compared separately from the stock sprites."
+  },
+  "controlled_saves": "Separate copies. Only assignment bytes in HD workspace were primed at the first turn entry for automated branches. The original scout, movement budgets and exploration bytes were unchanged in the starting copies.",
+  "first_step": {
+    "save_sha256": "0e1f3e52e9db212efbc957d1f89ef7c1e5349ab6d9eff672c4765f027a1efadc",
+    "setup": "A foreign army on a clear tile at (79,67) just outside initial sight.",
+    "comparison": "End Turn parent manual, Autoscout off manual, Autoscout enabled",
+    "position": [
+      83,
+      68
+    ],
+    "before": [
+      20,
+      20,
+      24,
+      26,
+      36
+    ],
+    "after": [
+      16,
+      16,
+      20,
+      22,
+      32
+    ],
+    "revealed": [
+      [
+        80,
+        67
+      ],
+      [
+        80,
+        68
+      ],
+      [
+        80,
+        69
+      ]
+    ],
+    "charges": [
+      4
+    ],
+    "queued": 0,
+    "scout_switched_off": true,
+    "matches": "Exact position, queue, all five unit budgets and full occupancy and fog arrays. The starting parent and off frames matched. Their after frames differed at 80 pixels inside the map. All six buttons matched."
+  },
+  "no_new_contact": {
+    "save_sha256": "bcdb6c33df51edda787d505ceeb0afc018f803d7608ed6bbbeda71ba4b4208ec",
+    "charges": [
+      4,
+      3,
+      5,
+      5
+    ],
+    "points_left": 3,
+    "cheapest_next_step": 4,
+    "still_assigned": true
+  },
+  "five_armies": {
+    "save_sha256": "cb38667a6d5c47c16e6a21af51871819d96a62e78cf478d5b919956751bcd736",
+    "setup": "Four additional army records assigned to the human and a foreign army placed on the southern road.",
+    "orders": 19,
+    "explored": [
+      56,
+      157
+    ],
+    "armies": [
+      {
+        "slot": 0,
+        "remaining": 3,
+        "assigned": true
+      },
+      {
+        "slot": 4,
+        "remaining": 14,
+        "assigned": false
+      },
+      {
+        "slot": 5,
+        "remaining": 3,
+        "assigned": true
+      },
+      {
+        "slot": 7,
+        "remaining": 3,
+        "assigned": true
+      },
+      {
+        "slot": 14,
+        "remaining": 0,
+        "assigned": true
+      }
+    ]
+  },
+  "limitations": "The harness handled an unrelated opponent-turn encounter and the day notice. Autoscout chose no battle response. These observations cover the specified local scenarios only.",
+  "live_saves_unchanged": true,
+  "cleanup_verified": true,
+  "visible_runtime": false,
+  "manual_input_proof": false,
+  "promotion_ready": false
+}

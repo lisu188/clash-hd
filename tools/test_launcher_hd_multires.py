@@ -79,8 +79,8 @@ class MultiresLauncherTests(unittest.TestCase):
     def test_long_1366_output_error_suggests_a_shorter_candidates_folder_only_on_windows(self):
         plan = self.plan("modalwidgets", "1366x768")
         suffix = "/" + plan.candidate_exe.with_suffix(".candidate.json").name
-        for platform, size, hint in (("win32", 260, True), ("win32", 259, False), ("linux", 260, False)):
-            with self.subTest(platform=platform, size=size), patch.object(sys, "platform", platform):
+        for system, size, hint in (("nt", 260, True), ("nt", 259, False), ("posix", 260, False)):
+            with self.subTest(system=system, size=size), patch.object(completehd, "os", SimpleNamespace(name=system)):
                 folder = Path("C:/ClashTests/launcher") / "preset"
                 target = plan.in_directory(folder / ("x" * (size - len(str(folder)) - 1 - len(suffix))))
                 path = target.candidate_exe.with_suffix(".candidate.json")
@@ -560,6 +560,23 @@ class PreparedWasdTests(PreparedEntryFooterTests):
 
     def test_choice_bundle_remains_separate(self):
         self.assert_separate_bundle(PreparedChoiceTests)
+
+
+class PreparedShortcutsTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_shortcuts as module
+    metadata_hash = multires.SHORTCUTS_METADATA_SHA256
+
+    def test_menu_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedNoticesTests)
+
+
+class PreparedRetailShortcutsTests(PreparedEntryFooterTests):
+    from src.patcher import retail_shortcuts as module
+    metadata_hash = multires.RETAIL_SHORTCUTS_METADATA_SHA256
+
+    def test_retail_and_standard_bundles_remain_separate(self):
+        self.assert_separate_bundle(PreparedRetailMenuTests)
+        self.assert_separate_bundle(PreparedShortcutsTests)
 
 
 class PreparedNoticesTests(PreparedEntryFooterTests):

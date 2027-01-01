@@ -2,6 +2,14 @@
 
 This file intentionally contains only source-level project state.
 
+## Optional Autoscout on 2027-01-01
+
+The [Shift bar and Autoscout](AUTOSCOUT.md) standard 1080p experiment
+has its own `--autoscout` selection. Its first [hidden comparison](../../reports/autoscout-1080-20270101.json)
+uses the End Turn parent. Neither the stock six buttons nor the preset
+defaults are replaced. Keep the movement and assignment state outside
+the save. Verify both the actual x86 callbacks and the native order path.
+
 ## Direct start on 2027-01-01
 
 For 1920×1080, the main menu build `4cda6c8a` extends the End Turn
@@ -81,6 +89,17 @@ reached both battle handoffs on the same fixture. The cause of the load
 fault remains open.
 
 ## Adventure map keys on 2027-01-01
+
+The [1080p keyboard build](../../reports/map-shortcuts-1080-20270101.json)
+(`81804ba8`) extends `4cda6c8a`. The [optional gameplay build](../../reports/map-shortcuts-retail-fixes-20270101.json)
+(`8b815acb`) extends `b5854e10`. Both reuse the same four keyboard edits at
+`0x5AD600`, `0x47BFFC`, `0x40B0CF` and `0x40B0E5`. Keep the code below
+`0x5ADA00` and the input state at `0x64EB1C`. The two menu stages remain
+available explicitly. Use `--candidate <prepared-exe>` or
+`--retail-fixes <prepared-exe>` with `tools/test_map_shortcuts.py` to
+exercise all seven actions on an authenticated image. The hidden replays
+compare the sequence after Next Building with mouse input as well. A
+previous army can be selected again before the list wraps.
 
 The [1080p shortcut pilot](../../reports/map-shortcuts-pilot-20270101.json)
 compares plain Tab, Space, N, B, F5 and F9 against the End Turn build.
@@ -253,9 +272,9 @@ verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-w
 then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
 Version 5 keeps those edits and adds the [single-player turn calls](../../reports/solo-turns-retail-fixes-20270101.json).
 The exact `-box-fix4-validation` stage still selects the previous builder.
-Use `--retail-fixes <prepared-exe>` with both keyboard tests and
-`python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on v5.
-The automatic `4cda6c8a` build also has the dimmed
+Use `--retail-fixes <prepared-exe>` with all three keyboard tests and
+`python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on the current build.
+The automatic `81804ba8` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
