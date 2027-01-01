@@ -226,10 +226,10 @@ class Keyboard(unittest.TestCase):
 
     def test_installed_keyboard_and_human_loop(self):
         if FRAMED:
-            from src.patcher import framed_shortcuts
+            from src.patcher import framed_tabs
             path, size = FRAMED
-            preset = size in framed_shortcuts.PRESETS
-            build = framed_shortcuts.build_preset if preset else framed_shortcuts.build_candidate
+            preset = size in framed_tabs.PRESETS
+            build = framed_tabs.build_preset if preset else framed_tabs.build_candidate
             image, meta, _ = build(Path(path).read_bytes(), size)
             records = meta["patch_records" if preset else "edits"]
             self.assertEqual({e["va"] for e in records if e.get("group") == keys.GROUP},
@@ -241,7 +241,7 @@ class Keyboard(unittest.TestCase):
             receipt = json.loads((WORLD200 / candidate.MANIFEST).read_bytes())
             candidate._identity(image, receipt)
             self.assertEqual(receipt["recipe_revision"], candidate.REVISION)
-            self.assertEqual(receipt["parent_sha256"], recipe.CANDIDATE_SHA256)
+            self.assertEqual(receipt["parent_sha256"], candidate.PARENT_SHA256)
             state = STATE
         elif RETAIL_FIXES:
             from src.patcher import retail_fixes, retail_fixes_solo, retail_main_menu, retail_shortcuts

@@ -225,8 +225,9 @@ The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
 In single-player the skirmish also skips both turn announcements, including
 after you resume a save. You still choose **Lead** or **Auto**.
 
-The nine automatic HD presets, custom Framed sizes and the optional 1080p
-gameplay fixes add six more keys. Press one at a time without a modifier
+The nine automatic HD presets, custom Framed sizes, the optional 1080p
+gameplay fixes and [200×200 skirmishes from v16](WORLD200.md) add six more keys.
+Press one at a time without a modifier
 and release it before the next command.
 
 | Key | On your turn |
@@ -250,6 +251,11 @@ At the eight Framed presets and custom sizes, **Play** opens the main
 menu without the logo or intro sequence. The game centers its 640×480
 menu pages and keeps the movies you can reach later. The portraits,
 names and map list on **Multi player** move with the picture.
+
+On these maps, **System** and **Map** stay visible at the top left during
+your turn. **End Turn** shows the day at the top right. If you open the
+minimap, the button covers its top edge as in the original game. Click
+below the button to move the camera.
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
@@ -759,8 +765,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_v15\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys-tabs\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_tabs_v16\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

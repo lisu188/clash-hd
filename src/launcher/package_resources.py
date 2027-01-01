@@ -187,6 +187,8 @@ SOURCE_FILES = (
     "src/patcher/framed_pages.py",
     "src/patcher/framed_shortcuts.py",
     "src/patcher/map_shortcuts.py",
+    "src/patcher/framed_tabs.py",
+    "src/patcher/map_tabs.py",
     "src/patcher/map_end_turn.py",
     "src/patcher/map_autoscout.py",
     "src/patcher/map_shift_bar.py",

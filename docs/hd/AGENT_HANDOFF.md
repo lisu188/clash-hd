@@ -155,17 +155,32 @@ The original 1366×768 probe checked both the installed vertical minimap
 helper and the padding it had replaced. The new probe checks the final
 helper and rejects comparisons that disagree with the executable.
 
-World200 v15 uses `c25d216b`. The [seed 13 End Turn replay](../../reports/map-end-turn-world200-20270101.json)
+World200 v16 uses `81804ba8`. Its [seed 13 replay](../../reports/map-shortcuts-world200-20270101.json)
+checks cycling, construction, returning from a pan, private slot I/O and
+two separate E presses after reload. The direct entry route checks the
+indexed surface instruction it inherits from the menu build. Keep that
+check before registering any startup edits. The v15 receipt retains
+`c25d216b`. Its [End Turn replay](../../reports/map-end-turn-world200-20270101.json)
 checks two separate E presses and the return to Red while the key is held.
 Run `python -B tools/test_solo_turns.py --world200 <candidate-folder> -v`
 against the current receipt and image. Use `--world200 <candidate-folder>`
-with both keyboard tests for the installed skirmish branches.
+with `tools/test_map_shortcuts.py`, `tools/test_map_wasd.py` and
+`tools/test_map_end_turn.py` for the installed skirmish branches.
 The [skirmish and battle replays](../../reports/solo-turns-world200-20270101.json)
 cover return to the map and the two tactical handoffs. In `steps.lead_field`,
 wait for playable controls with a sole human on the patched build. Earlier
 builds and shared games still require the card before each dismissal.
 Run `python -B tools/test_world200_play.py` to check both paths. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
 bound to `8e007a53` and the v13 receipt to `d5aaf685`.
+
+## Framed map controls on 2027-01-01
+
+The automatic Framed presets and custom sizes end in `-solo-pages-keys-tabs-validation`.
+Keep the native System and Map offsets and move only End Turn by the extra
+width. Keep the minimap under the button. The idle map reuses the game's
+localized picture for one day. The interactive dropdown still owns input.
+Run `python -B tools/test_map_tabs.py` with Unicorn installed. The [map checks](../../reports/map-tabs-framed-20270101.json)
+include the original 640×480 positions, two HD sizes and a day change.
 
 ## Framed main menu on 2027-01-01
 
@@ -285,7 +300,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_v15`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_tabs_v16`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

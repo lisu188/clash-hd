@@ -1,8 +1,10 @@
 """Start the Framed single-player builds at the centered main menu."""
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 import struct
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 from src.display_plan import pages_preset_stage
 
@@ -69,7 +71,13 @@ def emit_pages(start, g):
     return bytes(code), rows
 
 
-def _install(image, layout, info):
+def _pages(start, g, _image, info):
+    code, rows = emit_pages(start, g)
+    info.update(page_controls=len(rows), movie_rect=g.window, menu_picture_va=g.menu_picture)
+    return code, rows
+
+
+def _install(image, layout, info, emit):
     # The existing backdrop reserves a whole number of pages of read-only
     # executable memory. Back only the extra file blocks we actually need.
     view = pe.inspect_pe(image)
@@ -84,7 +92,7 @@ def _install(image, layout, info):
                 and info["end_turn_state_va"] == storage + 0xB24, "unexpected Framed interface layout")
     g = geometry(*layout, storage)
     pe._require(tuple(info["turn_picture"]) == g.window, "menu and handoff origins disagree")
-    code, rows = emit_pages(base + rva, g)
+    code, rows = emit(base + rva, g, image, info)
     tail = code + bytes(-len(code) % view.file_alignment)
     pe._require(code and base + rva + len(tail) <= storage, "Framed interface exceeds RX reserve")
     _, relocations = pe._old_relocations(image, view)
@@ -113,49 +121,65 @@ def _install(image, layout, info):
     pe._require(after.sections[:-2] == view.sections[:-2] and after.sections[-1] == state
                 and after.image_size == view.image_size and pe._old_relocations(final, after)[1] == relocations,
                 "Framed menu changed the runtime layout")
-    info.update(page_controls=len(rows), movie_rect=g.window, menu_picture_va=g.menu_picture)
     return final, edits
 
 
-def _build(original, resolution, *, preset):
-    pe._identity(original, pe.ORIGINAL_SHA256, "retail executable")
-    sources = extra_sources()
-    build = parent.build_preset if preset else parent.build_candidate
-    image, meta, script = build(original, resolution)
-    source_key = "source_hashes" if preset else "source_sha256"
-    digest_key = "candidate_sha256" if preset else "output_sha256"
-    records = meta["patch_records" if preset else "edits"]
-    expected = parent.extra_sources()
-    if not preset:
-        del sources["tools/build_framed_candidate.py"], expected["tools/build_framed_candidate.py"]
-    pe._require(meta["schema"] == parent.REVISION and meta["resolution"] == resolution
-                and meta["original_sha256"] == pe.ORIGINAL_SHA256 and meta["validation_stage_only"] is True
-                and meta[source_key] == expected and expected.items() <= sources.items(), "unexpected Framed single-player build")
-    pe._identity(image, meta[digest_key], "Framed single-player image")
-    pe._identity(script.encode("ascii"), meta["probe_sha256"], "Framed single-player probe")
-    stage = meta["stage"].removesuffix("-validation") + "-pages-validation"
-    if preset:
-        pe._require(stage == pages_preset_stage() and meta["recipe_revision"] == parent.PRESET_REVISION,
-                    "Framed preset stage differs")
-        meta["recipe_revision"] = PRESET_REVISION
-    else:
-        pe._require(stage.endswith(SUFFIX), "Framed custom stage differs")
-    final, edits = _install(image, maps.parse_dimensions(resolution), meta["backdrop"])
-    records.extend(dict(edit.metadata(), stage=stage, group=GROUP) for edit in edits)
-    probe = parent._probe(final, meta["hooks"], records, stage, resolution)
-    meta.update(stage=stage, schema=REVISION, predecessor_candidate_sha256=meta[digest_key],
-                predecessor_probe_sha256=meta["probe_sha256"], probe_sha256=pe._sha(probe.encode("ascii")))
-    meta[digest_key], meta[source_key] = pe._sha(final), sources
-    for name, digest in sources.items():
-        pe._identity((maps.ROOT / name).read_bytes(), digest, name)
-    return final, meta, probe
+@dataclass(frozen=True)
+class FramedExtension:
+    """Verify a Framed predecessor, append one RX block and preserve rollback data."""
+    previous: ModuleType
+    suffix: str
+    revision: str
+    preset_revision: str
+    preset_stage: Callable
+    sources: Callable
+    group: str
+    emit: Callable
+
+    def _build(self, original, resolution, *, preset):
+        previous = self.previous
+        pe._identity(original, pe.ORIGINAL_SHA256, "retail executable")
+        sources = self.sources()
+        build = previous.build_preset if preset else previous.build_candidate
+        image, meta, script = build(original, resolution)
+        source_key = "source_hashes" if preset else "source_sha256"
+        digest_key = "candidate_sha256" if preset else "output_sha256"
+        records = meta["patch_records" if preset else "edits"]
+        expected = previous.extra_sources()
+        if not preset:
+            del sources["tools/build_framed_candidate.py"], expected["tools/build_framed_candidate.py"]
+        pe._require(meta["schema"] == previous.REVISION and meta["resolution"] == resolution
+                    and meta["original_sha256"] == pe.ORIGINAL_SHA256 and meta["validation_stage_only"] is True
+                    and meta[source_key] == expected and expected.items() <= sources.items(), "unexpected Framed predecessor")
+        pe._identity(image, meta[digest_key], "Framed predecessor image")
+        pe._identity(script.encode("ascii"), meta["probe_sha256"], "Framed predecessor probe")
+        prefix = previous.SUFFIX.removesuffix("-validation")
+        pe._require(self.suffix.startswith(prefix + "-"), "unexpected interface suffix")
+        stage = meta["stage"].removesuffix("-validation") + self.suffix[len(prefix):]
+        if preset:
+            pe._require(stage == self.preset_stage() and meta["recipe_revision"] == previous.PRESET_REVISION,
+                        "Framed preset stage differs")
+            meta["recipe_revision"] = self.preset_revision
+        else:
+            pe._require(stage.endswith(self.suffix), "Framed custom stage differs")
+        final, edits = _install(image, maps.parse_dimensions(resolution), meta["backdrop"], self.emit)
+        records.extend(dict(edit.metadata(), stage=stage, group=self.group) for edit in edits)
+        probe = parent._probe(final, meta["hooks"], records, stage, resolution)
+        meta.update(stage=stage, schema=self.revision, predecessor_candidate_sha256=meta[digest_key],
+                    predecessor_probe_sha256=meta["probe_sha256"], probe_sha256=pe._sha(probe.encode("ascii")))
+        meta[digest_key], meta[source_key] = pe._sha(final), sources
+        for name, digest in sources.items():
+            pe._identity((maps.ROOT / name).read_bytes(), digest, name)
+        return final, meta, probe
+
+    def build_candidate(self, original, resolution):
+        pe._require(parent.is_custom_size(resolution), "reserved Framed size")
+        return self._build(original, resolution, preset=False)
+
+    def build_preset(self, original, resolution):
+        pe._require(resolution in PRESETS, "unsupported castle preset")
+        return self._build(original, resolution, preset=True)
 
 
-def build_candidate(original, resolution):
-    pe._require(parent.is_custom_size(resolution), "reserved Framed size")
-    return _build(original, resolution, preset=False)
-
-
-def build_preset(original, resolution):
-    pe._require(resolution in PRESETS, "unsupported castle preset")
-    return _build(original, resolution, preset=True)
+_build = FramedExtension(parent, SUFFIX, REVISION, PRESET_REVISION, pages_preset_stage, extra_sources, GROUP, _pages)
+build_candidate, build_preset = _build.build_candidate, _build.build_preset
