@@ -20,11 +20,11 @@ from src.world200.native_audit import authenticate_original, audit_original, dec
 
 SCHEMA = "clash95_world200_consumer_review_v1"
 ROOT = Path(__file__).resolve().parents[2]
-PARENT_CANDIDATE_SHA256 = "d5aaf685dcaa6914f51a1107438645017cb9b7470ed722cb32ac546759546be0"
+PARENT_CANDIDATE_SHA256 = "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688"
 # The private issuer now reuses compiled code by exact input bytes and path.
-# All 158 source identities here use the repository's recorded line endings.
+# All 162 source identities here use the repository's recorded line endings.
 # They include the 94 of the previously reviewed 543240de parent, unchanged.
-PARENT_SOURCE_CLOSURE_SHA256 = "0a07ffcd889ef25a341bf088b3f622704830c5821616ef02921ed4813cfc82f2"
+PARENT_SOURCE_CLOSURE_SHA256 = "dfc5cff5ec5eae9f086ad87d4a80b0a94cb80094c26c945c0d5314bdfeaf2091"
 DOMAINS = frozenset(("lifetime", "terrain", "occupancy", "traps", "visibility",
                      "pathfinding", "minimap", "persistence", "input", "rendering"))
 
@@ -384,7 +384,7 @@ def _source_records(root, sources, consumers):
 
 
 def audit_parent_sources():
-    from src.patcher import battle_hd_complete_choice as parent
+    from src.patcher import battle_hd_complete_wasd as parent
 
     if parent.CANDIDATE_SHA256 != PARENT_CANDIDATE_SHA256:
         raise ValueError("World200 parent candidate changed; consumer review is stale")

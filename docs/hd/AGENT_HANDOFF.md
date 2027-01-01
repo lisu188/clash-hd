@@ -23,6 +23,10 @@ The original 1366×768 probe checked both the installed vertical minimap
 helper and the padding it had replaced. The new probe checks the final
 helper and rejects comparisons that disagree with the executable.
 
+World200 v14 uses the same 1080p parent. Keep the v13 receipt bound
+to `d5aaf685`. The [seed 13 checks](../../reports/map-wasd-world200-20270101.json)
+cover the separate skirmish entry point and map camera.
+
 ## Centered battle window on 2026-12-29
 
 The 1366×768 capture after choosing **Lead** showed a partial battle at
