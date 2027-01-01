@@ -12,6 +12,7 @@ import struct
 from src.patcher import complete_center_pages as pages
 from .native_end import LETTERS
 from .native_start import _Body, _body
+from . import xl_notice
 
 INITIALIZE, PLAY, SCENARIO, CAMPAIGN = 0x40B640, 0x40B660, 0x44D250, 0x460370
 GAME, SELECTED_MAP, NATIVE_PENDING = 0x5202E4, 0x5441D8, 0x511B64
@@ -131,8 +132,7 @@ def _menu_notice(a: _Body, s) -> None:
     a.emit("83f802 7602 31c0")
     a.imm("69c0", 128)
     a.ptr("05", s["error_text"])
-    a.imm("ba", 2)
-    a.transfer(0x445360)
+    a.transfer(s["menu_message"])
     a.label("done")
     a.emit("61 9d c3")
 
@@ -331,6 +331,7 @@ def install(plan) -> dict[str, int]:
     if plan.read(0x40BA83, len(restoration)) != restoration:
         raise ValueError("XL flow requires the Complete HD menu restoration")
     s = {name.removeprefix("xl_"): plan.symbols[name] for name in REQUIRED}
+    s["menu_message"] = xl_notice.install(plan)
     for name, value in (("pending_slot", -1), ("pending_mode", -1), ("last_map", 20),
                         ("phase", 0), ("ready", 0), ("running", 0),
                         ("next_mission", -1), ("error", 0), ("notice_pending", 0),

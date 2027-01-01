@@ -88,14 +88,24 @@ def _choose(a: _Body, s):
     a.result()
 
 
-def _message(a: _Body, texts):
+def _message(a: _Body, s, texts):
     a.emit("60")
     a.ptr("0fb605", native_end.LANGUAGE)
     a.emit("83f802 7602 31c0")
     a.imm("69c0", native_end.TEXT_BYTES)
     a.ptr("05", texts)
+    a.ptr("833d", s["xl_dialog"])
+    a.emit("00")
+    a.branch("0f84", "menu_message")
+    a.ptr("833d", s["xl_dialog"])
+    a.emit("03")
+    a.branch("0f84", "menu_message")
     a.imm("ba", native_end.SCROLL)
     a.transfer(native_end.MESSAGE)
+    a.branch("e9", "message_done")
+    a.label("menu_message")
+    a.transfer(s["xl_menu_message"])
+    a.label("message_done")
     a.emit("61")
 
 
@@ -118,7 +128,7 @@ def _confirm(a: _Body, s):
     a.branch("0f85", "accepted")
     a.label("error")
     _reset(a, s)
-    _message(a, s["xl_load_message"])
+    _message(a, s, s["xl_load_message"])
     a.branch("e9", "fail")
     a.label("accepted")
     a.result()
@@ -159,7 +169,7 @@ def _save(a: _Body, s):
     a.transfer(0x4443E0)
     a.emit("85c0")
     a.transfer(0x4449A4, "0f85")
-    _message(a, s["xl_save_message"])
+    _message(a, s, s["xl_save_message"])
     a.transfer(0x444981, "e9")  # skip close and leave the title editable
 
 
@@ -325,7 +335,7 @@ def _controls(plan: PatchPlan):
 
 def install(plan: PatchPlan) -> None:
     s = plan.symbols
-    for name in ("mode", "freeze", "frozen_valid", "queue_load", "cancel_load", "marker", "select"):
+    for name in ("mode", "freeze", "frozen_valid", "queue_load", "cancel_load", "marker", "select", "menu_message"):
         if "xl_" + name not in s:
             raise ValueError(f"missing XL dialog dependency: {name}")
     for name in ("dialog", "view"):

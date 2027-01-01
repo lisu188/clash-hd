@@ -32,12 +32,16 @@ class DialogSession(Session):
         import unicorn
         super().__init__(plan, delta, image)
         self.notices = []
+        self.notice_styles = []
         def message(cpu, ip, length, user):
-            assert self.reg("dx") == native_end.SCROLL
+            menu = ip == self.sym["xl_menu_message"]
+            if not menu:
+                assert self.reg("dx") == native_end.SCROLL
+            self.notice_styles.append("menu" if menu else "scroll")
             self.notices.append(self.string(self.reg("ax")))
             self.returned(0)
-        self.cpu.hook_add(unicorn.UC_HOOK_CODE, message, begin=native_end.MESSAGE + delta,
-                          end=native_end.MESSAGE + delta)
+        for address in (native_end.MESSAGE + delta, self.sym["xl_menu_message"]):
+            self.cpu.hook_add(unicorn.UC_HOOK_CODE, message, begin=address, end=address)
 
     def put(self, va, value):
         self.write(va + self.delta, word(value))
@@ -261,6 +265,7 @@ class Dialogs(unittest.TestCase):
                 self.assertEqual(m.state("frozen_valid"), 0)
                 self.assertEqual(m.state("pending_slot"), 0xFFFFFFFF)
             self.assertEqual(len(m.notices), 3)
+            self.assertEqual(m.notice_styles, ["menu", "scroll", "menu"])
 
     def test_browse_and_cancel_then_save_only_the_active_mode(self):
         for delta in DELTAS:
@@ -285,6 +290,7 @@ class Dialogs(unittest.TestCase):
                 self.assertEqual(m.get(ui.GAME_DONE), 0)
                 self.assertEqual(m.string(ui.ROW_TEXT + delta), b"my new game")
                 self.assertEqual(len(m.notices), 1)
+                self.assertEqual(m.notice_styles, ["scroll"])
                 self.assertTrue(all(m.files[k] == v for k, v in published(1 - mode).items()))
                 m.failure = None
                 m.call(0x444950)
