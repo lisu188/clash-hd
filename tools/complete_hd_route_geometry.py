@@ -44,6 +44,7 @@ ORIGINAL = "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae"
 # A new build needs a new line here, so that its shade rule is a decision and not a guess.
 BUILDS = {
     "d5aaf685dcaa6914f51a1107438645017cb9b7470ed722cb32ac546759546be0": ("complete_hd_tactical_choice_1080_v1", True),
+    "bd62a7954d61457b37c3ed8427146869a44dd32cfd850cfd9d19e433f90f0da7": ("complete_hd_tactical_solo_1080_v1", True),
     "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688": ("complete_hd_tactical_wasd_1080_v1", True),
     "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad": ("complete_hd_tactical_window_1080_v1", True),
     "fa27547b07bd98f6b1758c40764ba93a4a65937ec886819fbf15cd33d7c48852": ("complete_hd_tactical_unit_table_1080_v1", True),
