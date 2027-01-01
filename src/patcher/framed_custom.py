@@ -24,10 +24,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = "src/patcher/framed_custom.py"
 NATIVE = "src/patcher/native_present_bounds.py"
 NATIVE_SHA256 = "dd9e2802c5a705512f741c6f3afe9ddcf217fed4f1c2ed228ffbf680a142061d"
-SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-validation"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v14"
+SUFFIX = "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-pages-validation"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_pages_v15"
 PRESETS = CASTLE_PRESETS
-PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10"
+PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_pages_v11"
 GROUP = "framed-relative-mouse-and-centered-load"
 MOUSE, PADDING = 0x460A61, 0x4E9810
 RESTORE, CURSOR = 0x4024E0, 0x460BB0
@@ -709,7 +709,8 @@ def _build(original, resolution, *, preset):
     battle_start = command_start - backdrop["battle_hooks"]
     turn_start = battle_start - backdrop["turn_hooks"]
     battle_control = edge_control + backdrop["edge_controls"]
-    last_control = battle_control + backdrop["battle_controls"]
+    battle_end = battle_control + backdrop["battle_controls"]
+    last_control = battle_end + backdrop["page_controls"]
     controls = shade_edits[first_control:last_control]
     probe = _probe(output, hooks, changes + lifted[count:2 * count] + controls, stage, resolution, clipping)
     closure = {**base["source_sha256"], **sources}
@@ -733,11 +734,13 @@ def _build(original, resolution, *, preset):
     edits += [dict(e.metadata(), stage=stage, group=castle_tables.REVISION) for e in lifted]
     for index, edit in enumerate(shade_edits):
         group = "centered-encounter" if edit.va in encounter else "framed-castle-backdrop"
-        if turn_start - backdrop["wasd_hooks"] <= index < turn_start:
+        if battle_end <= index < last_control:
+            group = "centered-pages-and-films"
+        elif turn_start - backdrop["wasd_hooks"] <= index < turn_start:
             group = framed_backdrop.wasd.GROUP
         elif turn_start <= index < battle_start:
             group = "centered-turn-picture"
-        elif battle_start <= index < command_start or battle_control <= index < last_control:
+        elif battle_start <= index < command_start or battle_control <= index < battle_end:
             group = "centered-tactical-window"
         elif command_start <= index < battle_control:
             edge = edge_start <= index < first_control or index >= edge_control

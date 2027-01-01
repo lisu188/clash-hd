@@ -1,0 +1,139 @@
+{
+  "schema": "clash-hd/framed-main-menu/v1",
+  "date": "2027-01-01",
+  "base": "839dd051498150d25c56ce2883e8c8eca66848e9",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "source_files_including_builder": 91,
+  "source_closure_sha256": "4d343f1acdbb5c526378533a5e581bda1ce94ff6af0d1d12e9a8818236948aca",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-pages-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-pages-validation",
+  "public_checks": [
+    "python -B tools/check-public-boundary.py",
+    "python -B tools/cloud_check.py --mode cloud",
+    "python -B tools/test_framed_backdrop.py Pages"
+  ],
+  "offline": {
+    "page_and_startup_edits": 104,
+    "map_key_hooks": 8,
+    "hooks_per_build": 194,
+    "replayed_and_reversed": 7310,
+    "later_movie_calls_preserved": true,
+    "builds": [
+      {
+        "resolution": "802x602",
+        "origin": [
+          81,
+          61
+        ],
+        "records": 813,
+        "candidate_sha256": "03cceda7028b8b5a60773288423266355b1b0ece17c1ffaa1cbc7f73fa66ea3a",
+        "probe_sha256": "7e42c7f47aac3ac3423081e1522277d7454b0e150327742addcb08a6d8414310"
+      },
+      {
+        "resolution": "1024x768",
+        "origin": [
+          192,
+          144
+        ],
+        "records": 812,
+        "candidate_sha256": "812fe21a08d69193007318ef70472a6a57da7c2a2840e15ff88a689b0eea229b",
+        "probe_sha256": "f820683f5b00f3b267554a0241db1816988a6a9225e2911be969bfb1f17bb145"
+      },
+      {
+        "resolution": "1280x720",
+        "origin": [
+          320,
+          120
+        ],
+        "records": 812,
+        "candidate_sha256": "5f760f106bac700f927a03f32feb0470927dda1df8781da2920e8e402a008b41",
+        "probe_sha256": "4cc9e205c2046dc132dcb471b3a1a29cf14b4b522c78bdfd66fa0a009f95ba66"
+      },
+      {
+        "resolution": "1280x960",
+        "origin": [
+          320,
+          240
+        ],
+        "records": 812,
+        "candidate_sha256": "6c054d571a78377f8a5674ebbd0393b98bc7db5ed9f76179d4eb7af430a7b344",
+        "probe_sha256": "987e3048665848aa0e77df561007a830f03c86c420381457fe604c26da7f592b"
+      },
+      {
+        "resolution": "1366x768",
+        "origin": [
+          363,
+          144
+        ],
+        "records": 813,
+        "candidate_sha256": "00dd367df508489c8b8b23ee4959ba652ed3f061dbbbfb3b3da938add3d24c19",
+        "probe_sha256": "2e942828a3a209b6f3dd4be68383eb69abfc1968e8a231b3214b9fa0b45c1415"
+      },
+      {
+        "resolution": "1918x1078",
+        "origin": [
+          639,
+          299
+        ],
+        "records": 813,
+        "candidate_sha256": "288bc9ecf2cabfd8ef543b549944f2ead7f35def912611d3d943a87a7d177e6b",
+        "probe_sha256": "839a54d65bdd19a7cd1a697379a7b4dabb77ad705de6960328f7f076113aaded"
+      },
+      {
+        "resolution": "2560x1440",
+        "origin": [
+          960,
+          480
+        ],
+        "records": 811,
+        "candidate_sha256": "9a2578f103027f38b0b27e0e0892ee33d7069db2e2a21681ce128e87cd590077",
+        "probe_sha256": "9c0ad47b2620bd830339147bdc4387b24b04fc46b765b560263775f85d473675"
+      },
+      {
+        "resolution": "3440x1440",
+        "origin": [
+          1400,
+          480
+        ],
+        "records": 812,
+        "candidate_sha256": "1842fb1d57cfeca2154336a3f2fbbe90c913b86acf791f86f0324d53f06d75c2",
+        "probe_sha256": "afefe708d2bf15eb6161befd2b7a1cc57a68b690e474b66917d2ee8049303547"
+      },
+      {
+        "resolution": "3840x2160",
+        "origin": [
+          1600,
+          840
+        ],
+        "records": 812,
+        "candidate_sha256": "04ad53bcd9dbf6be143fe91218be0f66613aefa8e95b74ee978d1b1f84cb44db",
+        "probe_sha256": "c6c295ac60d90e46b84ac6e0fa2abf52ff197091fe2cd988f3978719f89ee2c9"
+      }
+    ]
+  },
+  "private_check": {
+    "resolution": "1366x768",
+    "method": "Muted hidden game with virtual DirectInput and indexed software surface captures",
+    "result_sha256": "fe6fc19507750e8fda85a914cdd423c27712087b66f98b7d047ea1557d6a019c",
+    "first_input_after_menu": true,
+    "movie_flag": 1,
+    "centered_menu": [
+      363,
+      144,
+      1003,
+      624
+    ],
+    "route": [
+      "Main menu",
+      "Multiplayer",
+      "Select next map",
+      "Return arrow",
+      "Options"
+    ],
+    "stable_frames": 5,
+    "tear_flags": 0,
+    "cleanup_verified": true,
+    "save_files_unchanged": true
+  },
+  "scope": "Validation builds. Physical input, final wrapper output and later movie playback remain unverified. No stable promotion."
+}

@@ -7,10 +7,13 @@ from types import SimpleNamespace
 from . import battle_hd_complete_menu_backing as backing, complete_center_menu as top
 from . import complete_center_slots as slots, complete_center_save_cursor as cursor
 from . import complete_center_pages as pages, complete_center_backdrop as bg
+from . import complete_center_window_places as places, menu_start
 from . import framed_custom as maps, pe_extension as pe
 
 SOURCE = "src/patcher/framed_system_menu.py"
 PINS = (
+    (menu_start, "3a125e62d110ad38f918ef73b5583aa656d9a8467bea511aefbef2fbf401c85c"),
+    (places, "680547c325077981213417e55ab34a5adeaac1a74a599e21199b03f073753327"),
     (backing, "67d2a71740984c9bf891166ccbf212de0bafde39a130cf17541746965dcca075"),
     (top, "d9f82ea7fd8c210550c10436fde2526a2cb63cf5190aa7843b43122439f6eecb"),
     (slots, "10e0a79803fa6c5e9317bf7942805eb0e3f6e0632202b12e84795162d5653537"),
@@ -84,6 +87,45 @@ def emit_controls(start, layout):
     pe._require(tail[0] == at and tail[1] == bytes(len(tail[2])), "unexpected Save return adapter")
     rows.extend(redirects)
     return code + tail[2], rows
+
+
+def emit_pages(start, g):
+    """Use one screen origin for films, menu surfaces, text and input."""
+    left, top = g.window[:2]
+    size = dict(W=g.width, H=g.height)
+    shift = dict(DX=left, DY=top)
+    frames = dict(KEEP=(left + 200, top + 100), HARBOUR=(left + 100, top + 100),
+                  FILM_FRAME=(left + 80, top + 80), FILM=(left + 100, top + 100))
+    code = bytearray()
+    labels = {}
+    steps = maps._at(places.steps, CODE=start, LIMIT=start + 512, **shift, **frames)
+    for name, at, body in steps():
+        pe._require(at == start + len(code), "window step address differs")
+        labels[name] = at
+        code.extend(body)
+    call = maps._at(places._call, STEP=labels)
+    rows = [*menu_start.STARTUP,
+            (0x519A00, struct.pack("<4i", 0, 0, 640, 480), struct.pack("<4i", *g.window),
+             "Center full-screen films selected after startup at their original size.")]
+    for emit in (places.windows, places.films):
+        for purpose, edits in maps._at(emit, _call=call, **shift, **size, **frames)():
+            rows.extend((*row, purpose) for row in edits)
+
+    # Map construction replaces the 640x480 menu picture. Keep its pointer
+    # in the private RW section and put it back before drawing the next page.
+    # The Framed menu already handles its own shaded cursor in emit_shade.
+    page_labels = {}
+    for name, make, _ in pages.PARTS:
+        if name != "shaded":
+            page_labels[name] = start + len(code)
+            code.extend(maps._at(make, SMALL=g.menu_picture, **size, **shift)(page_labels[name]))
+    page = maps._at(pages.page_edits, STEP=pages.STEP | page_labels, steps=lambda: (),
+                    POINTER=maps.PADDING, COPY=maps._code(left, top)[1], **size, **shift)
+    for group, edits in page():
+        if group != "window-pointer":
+            rows.extend(edits)
+    pe._require(len(code) <= 512, "page adapters exceed reserved space")
+    return bytes(code), rows
 
 
 def emit_shade(a, g):

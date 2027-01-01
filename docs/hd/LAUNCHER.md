@@ -116,6 +116,11 @@ speed, and save names still accept all four letters. This applies to
 the nine experimental presets and to custom sizes. Classic 800×600
 and the RC1 download keep their original keyboard controls.
 
+At the eight Framed presets and custom sizes, **Play** opens the main
+menu without the logo or intro sequence. The game centers its 640×480
+menu pages and keeps the movies you can reach later. The portraits,
+names and map list on **Multi player** move with the picture.
+
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
 640×480 panels on whole pixels. At sizes such as 1918×1078, the last tiles
@@ -605,8 +610,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-pages\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_pages_v11\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

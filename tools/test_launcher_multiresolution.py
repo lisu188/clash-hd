@@ -216,7 +216,7 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
 
         stage = display_plan.castle_preset_stage()
         revision = display_plan.CASTLE_PRESET_REVISION
-        self.assertTrue(stage.endswith("-turn-wasd-validation"))
+        self.assertTrue(stage.endswith("-turn-wasd-pages-validation"))
         self.assertIn("src/patcher/map_wasd.py", framed_custom.extra_sources())
         expected = ("802x602", "1024x768", "1280x720", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
         self.assertEqual(display_plan.CASTLE_PRESETS, expected)
@@ -274,8 +274,8 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         legacy = self.framed.plan_candidate(stage=self.framed.STAGE, **kwargs)
         self.assertEqual(custom.stage, self.framed.CUSTOM_STAGE)
         self.assertEqual(legacy.stage, self.framed.STAGE)
-        self.assertTrue(custom.stage.endswith("-turn-wasd-validation"))
-        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd/1918x1078")
+        self.assertTrue(custom.stage.endswith("-turn-wasd-pages-validation"))
+        self.assertEqual(custom.candidate_dir, self.root / "builds/framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-pages/1918x1078")
         self.assertNotEqual(custom.candidate_dir, legacy.candidate_dir)
         self.assertFalse(self.core.display_for_plan(legacy).bounded_world_renderer)
         self.assertEqual(self.core.display_for_plan(custom).stage, custom.stage)

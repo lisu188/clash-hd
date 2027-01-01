@@ -16,12 +16,26 @@ Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 The previous `-haze-choice-validation` stage remains available explicitly.
 
 The other eight automatic HD presets and the custom builder share the
-same key helpers in `-tactical-turn-wasd-validation`. Use
+same key helpers introduced in `-tactical-turn-wasd-validation`. Use
 `python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
 for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
 The original 1366×768 probe checked both the installed vertical minimap
 helper and the padding it had replaced. The new probe checks the final
 helper and rejects comparisons that disagree with the executable.
+
+## Framed main menu on 2027-01-01
+
+The automatic Framed presets and custom sizes now end in
+`-tactical-turn-wasd-pages-validation`. See the [startup checks](../../reports/framed-main-menu-20270101.json).
+The game normally creates an indexed primary after the last intro. Create
+it at startup before skipping that call. Skipping the call alone left the
+first menu with no primary. Keep movie playback enabled for later scenes.
+Use the Framed Load adapters for Multiplayer names, portraits and map rows.
+The corresponding 1080p pointer address contains data in these builds.
+
+Run `python -B tools/test_framed_backdrop.py Pages` with Unicorn installed.
+The private surface captures and simulated inputs do not establish physical
+input, wrapper presentation or stable promotion.
 
 ## Centered battle window on 2026-12-29
 
@@ -122,7 +136,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_pages_v11`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

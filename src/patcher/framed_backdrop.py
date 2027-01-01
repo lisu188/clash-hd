@@ -44,7 +44,7 @@ def geometry(layout, state, storage):
         source=storage + 0x200, target=storage + 0x600, table=storage + 0xA00,
         active=storage + 0xB00, ready=storage + 0xB04, header=storage + 0xB08, buffer=storage + 0xB0C,
         build_menu=storage + 0xB10, encounter=storage + 0xB14, paint=storage + 0xC00, dim=storage + 0xD00,
-        left=storage + 0xB18, side=storage + 0xB1C, field=storage + 0xB20,
+        left=storage + 0xB18, side=storage + 0xB1C, field=storage + 0xB20, menu_picture=storage + 0xB24,
         snapshot=storage + 4096, shaded=storage + 4096 + w*h, end=storage + 4096 + 2*w*h)
 
 
@@ -317,7 +317,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     painter = commands.painter_site(parent, panel)
     pe._require(g.buffer + 4 <= g.build_menu and g.build_menu + 4 <= g.encounter
                 and g.encounter + 4 <= g.left and g.left + 4 <= g.side and g.side + 4 <= g.field
-                and g.field + 4 <= g.paint, "invalid menu slots")
+                and g.field + 4 <= g.menu_picture and g.menu_picture + 4 <= g.paint, "invalid menu slots")
     selected = commands.portrait_entry(parent, army)
     adapters, calls, controls = commands.emit(start + len(code), layout, g.build_menu, painter, selected)
     code += adapters
@@ -330,6 +330,8 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     code += picture
     keyboard, key_calls = wasd.emit(start + len(code))
     code += keyboard
+    pages, page_controls = menus.emit_pages(start + len(code), g)
+    code += pages
     pe._require(len(code) <= CODE_RESERVE, "map command code exceeds reserved space")
     first, end = entries["mirror"], entries["try_leave"]
     pe._require(0 < end - first < 4096, "unexpected physical mirror extent")
@@ -360,11 +362,11 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     table, fields = pe._old_relocations(parent, view)
     edits, added, _, removed = pe._prepare_hooks(parent, view, hooks, (), fields, start, len(code))
     pe._require(not added and not removed, "unexpected backdrop relocations")
-    for va, old, new, why in (*controls, *limits, *positions):
+    for va, old, new, why in (*controls, *limits, *positions, *page_controls):
         rva = va - base
         off = view.file_offset(rva, len(old))
         pe._require(len(old) == len(new) and old != new and parent[off:off+len(old)] == old,
-                    "unexpected map command control")
+                    f"unexpected map or page control at {va:#x}")
         pe._require(all(at not in fields for at in range(rva - 3, rva + len(old))),
                     "map command overlaps a relocation")
         edits.append(pe.ByteEdit(off, rva, va, old, new, why))
@@ -385,7 +387,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
             (slot, header, "reserve two writable, non-executable surfaces for the active size")):
         edits.append(pe.ByteEdit(off, off, base + off, parent[off:off+len(value)], value, why))
     edits.append(pe.ByteEdit(len(parent), last.rva + last.raw_size, start - gap, b"", tail,
-                             "append relative room, menu, map, battle, player turn and WASD code"))
+                             "append room, menu, map, battle, turn, WASD and film adapters"))
     result = bytearray(parent)
     for edit in edits:
         stop = edit.offset + len(edit.old)
@@ -405,6 +407,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
                               hook_count=len(hooks), entries=labels, wasd_hooks=len(key_calls),
                               command_hooks=len(calls), command_controls=len(controls),
                               turn_hooks=len(turn_calls), turn_picture=g.window,
+                              page_controls=len(page_controls), movie_rect=g.window, menu_picture_va=g.menu_picture,
                               battle_hooks=len(combat), battle_controls=len(positions),
                               battle_columns=tactical.capacity(g.width), battle_backdrop="shaded-map",
                               edge_hooks=len(projections), edge_controls=len(limits), fade_pixels=edges.FADE,
