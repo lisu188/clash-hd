@@ -1,5 +1,6 @@
 """Exercise E via synthetic DirectInput samples or an authenticated local HD build."""
 import argparse
+import json
 from pathlib import Path
 import struct
 import sys
@@ -19,7 +20,7 @@ CODE, STATE = 0x5ADC00, 0x64EB1C
 PUMP_CALL, PUMP = 0x40B0CF, 0x4605D0
 DEVICE, KEYBOARD = 0x545198, 0x5451CC
 E = 0x12
-CANDIDATE = FRAMED = None
+CANDIDATE = FRAMED = WORLD200 = RETAIL_FIXES = None
 
 
 class Layout(unittest.TestCase):
@@ -221,21 +222,34 @@ class Keyboard(unittest.TestCase):
 
     def test_installed_keyboard_and_human_loop(self):
         if FRAMED:
-            from src.patcher import framed_custom
+            from src.patcher import framed_solo
             path, size = FRAMED
-            preset = size in framed_custom.PRESETS
-            build = framed_custom.build_preset if preset else framed_custom.build_candidate
+            preset = size in framed_solo.PRESETS
+            build = framed_solo.build_preset if preset else framed_solo.build_candidate
             image, meta, _ = build(Path(path).read_bytes(), size)
             records = meta["patch_records" if preset else "edits"]
             self.assertEqual({e["va"] for e in records if e.get("group") == keys.GROUP},
                              {PUMP_CALL, keys.MENU_CALL, keys.controls.KEY_RESULT})
             state = meta["backdrop"]["end_turn_state_va"]
+        elif WORLD200:
+            from src.world200 import candidate
+            image = (WORLD200 / candidate.FILENAME).read_bytes()
+            receipt = json.loads((WORLD200 / candidate.MANIFEST).read_bytes())
+            candidate._identity(image, receipt)
+            self.assertEqual(receipt["recipe_revision"], candidate.REVISION)
+            self.assertEqual(receipt["parent_sha256"], recipe.CANDIDATE_SHA256)
+            state = STATE
+        elif RETAIL_FIXES:
+            from src.patcher import retail_fixes
+            image = RETAIL_FIXES.read_bytes()
+            recipe.pe._identity(image, retail_fixes.CANDIDATE_SHA256, "retail fixes candidate")
+            state = STATE
         elif CANDIDATE:
             image = CANDIDATE.read_bytes()
             recipe.pe._identity(image, recipe.CANDIDATE_SHA256, "End Turn candidate")
             state = STATE
         else:
-            self.skipTest("supply --candidate EXE or --framed ORIGINAL WxH for the installed branches")
+            self.skipTest("supply --candidate EXE, --retail-fixes EXE, --world200 FOLDER or --framed ORIGINAL WxH")
         self.check_installed_branches(image, state, complete=not FRAMED)
 
     def check_installed_branches(self, image, state, *, complete):
@@ -281,6 +295,8 @@ if __name__ == "__main__":
     local = options.add_mutually_exclusive_group()
     local.add_argument("--candidate", type=Path)
     local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
+    local.add_argument("--world200", type=Path)
+    local.add_argument("--retail-fixes", type=Path)
     args, sys.argv[1:] = options.parse_known_args()
-    CANDIDATE, FRAMED = args.candidate, args.framed
+    CANDIDATE, FRAMED, WORLD200, RETAIL_FIXES = args.candidate, args.framed, args.world200, args.retail_fixes
     unittest.main()

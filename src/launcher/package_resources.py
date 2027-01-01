@@ -179,6 +179,7 @@ SOURCE_FILES = (
     "src/patcher/menu_start.py",
     "src/patcher/framed_tactical.py",
     "src/patcher/framed_custom.py",
+    "src/patcher/framed_solo.py",
     "src/patcher/map_end_turn.py",
     "src/patcher/castle_tables.py",
     "src/patcher/framed_full_paint.py",

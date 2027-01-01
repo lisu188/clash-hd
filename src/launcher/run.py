@@ -29,6 +29,7 @@ import completehd
 import modalwidgets
 import multires
 import ini as ini_mod  # noqa: E402
+import presentation
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
 from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FACILITIES_REVISION,
@@ -36,7 +37,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
     PresentationTransform, battle_resolution, battle_stage, castle_preset_stage, latest_repair_stage, multires_repair_stage,
-    previous_complete_battle_stage, retail_fixes_stage, RETAIL_MENU_REVISION)
+    previous_complete_battle_stage, retail_fixes_stage, solo_preset_stage, RETAIL_MENU_REVISION)
 
 
 class _ProfileSelection(argparse.Action):
@@ -65,6 +66,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prepare", action="store_true", help="build and deploy without starting the game")
     parser.add_argument("--resolution", default=None)
     parser.add_argument("--scaling", default=None)
+    parser.add_argument("--display-mode", choices=("windowed", "borderless"),
+                        help="use experimental windowed fullscreen on Windows with borderless")
     stage_group = parser.add_mutually_exclusive_group()
     stage_group.add_argument("--stage", default=None)
     stage_group.add_argument("--retail-fixes", action="store_true",
@@ -158,12 +161,12 @@ def build_plan(args: argparse.Namespace) -> core.CandidatePlan:
 
 def _experimental_stage(profile, stage):
     return (battle_resolution(profile, stage) is not None
-            or (profile == "modalwidgets" and stage == castle_preset_stage())
+            or (profile == "modalwidgets" and stage in (castle_preset_stage(), solo_preset_stage()))
             or stage in (multires_repair_stage(profile), latest_repair_stage(profile)))
 
 
 def _source_preflight(profile, stage):
-    if profile == "framed" and stage == framed.CUSTOM_STAGE:
+    if profile == "framed" and stage in framed.CUSTOM_RECIPES:
         return framed.source_status(stage)
     if _experimental_stage(profile, stage):
         return multires.source_status(profile, stage)
@@ -342,6 +345,29 @@ def package_selftest(report_path: Path) -> int:
     return 0 if passed else 1
 
 
+def _display_notice(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+def _play_monitor(args: argparse.Namespace, resolution: str) -> presentation.Monitor | None:
+    if not (args.launch and args.yes_launch and args.display_mode == "borderless"):
+        return None
+    selected = core.select_monitor(settings_mod.load_settings()["monitor"])
+    if selected.temporary:
+        _display_notice(selected.notice)
+    required = ("World200" if args.world_mode == "large200" else
+                "Gameplay and save fixes" if args.stage == retail_fixes_stage() else "")
+    offer = presentation.check_fit(selected.monitor, resolution, required=required,
+                                   profile=None if args.automatic else args.profile,
+                                   stage=None if args.automatic else args.stage)
+    if offer:
+        raise core.LauncherError(f"{resolution} cannot fit on {selected.monitor.size}. "
+                                 + offer.describe(args.profile, cli=True))
+    _display_notice(f"Experimental windowed fullscreen on {selected.monitor.size}. "
+                    "Leave the launcher running until the game exits.")
+    return selected.monitor
+
+
 def _skirmish(args: argparse.Namespace) -> int:
     import large_world
     if args.launch and not args.yes_launch:
@@ -374,6 +400,7 @@ def _skirmish(args: argparse.Namespace) -> int:
         return 0
     if not (args.prepare or args.launch):
         raise core.LauncherError("Choose how to prepare or inspect the 200x200 map.")
+    monitor = _play_monitor(args, large_world.RESOLUTION)
     session = large_world.prepare(request, play=args.launch,
                                   progress=lambda message: print(message, file=sys.stderr, flush=True))
     if args.prepare:
@@ -381,11 +408,16 @@ def _skirmish(args: argparse.Namespace) -> int:
                        candidate_sha256=session.candidate_sha256, staged_slots=session.staged_slots)
         print(json.dumps(payload, indent=2))
         return 0
+    try:
+        monitor = core.recheck_monitor(monitor, large_world.RESOLUTION, _display_notice)
+    except (ValueError, core.LauncherError, OSError):
+        session.finish()
+        raise
     session.started()
     process = core.launch_game(session.plan, confirmed=True)
     print(f"Playing seed {request.seed} (PID {process.pid}). Leave this launcher running to collect HD saves.",
           flush=True)
-    code = process.wait()
+    code = core.wait_for_game(process, monitor, large_world.RESOLUTION, _display_notice)
     for line in session.collect().lines():
         print(line)
     session.finish()
@@ -446,6 +478,7 @@ def _main(args: argparse.Namespace) -> int:
             )
             return 2
         plan = build_plan(args)
+        monitor = _play_monitor(args, plan.resolution)
         core.require_installation(plan.clash_dir)
         info = presets.resolution_info(plan.resolution, renderer=plan.renderer, stage=plan.stage,
                                        scaling_mode=plan.scaling_mode)
@@ -468,8 +501,11 @@ def _main(args: argparse.Namespace) -> int:
                 return 1
             if backend is not core:
                 backend.verify_launch(plan)
+        monitor = core.recheck_monitor(monitor, plan.resolution, _display_notice)
         process = core.launch_game(plan, confirmed=True)
         print(f"Launched PID {process.pid}: {plan.candidate_exe}")
+        if monitor is not None:
+            return core.wait_for_game(process, monitor, plan.resolution, _display_notice)
         return 0
 
     try:
@@ -478,15 +514,18 @@ def _main(args: argparse.Namespace) -> int:
         print(f"Tk is not available in this Python: {exc}")
         print("Install a python.org Python 3.10+ build with Tk support.")
         return 1
-    if args.automatic:
-        return gui.start_gui(initial_resolution=args.resolution)
-    return gui.start_gui(initial_profile=args.profile, initial_stage=args.stage, initial_resolution=args.resolution)
+    options = {"initial_resolution": args.resolution}
+    if args.display_mode is not None:
+        options["initial_display_mode"] = args.display_mode
+    if not args.automatic:
+        options.update(initial_profile=args.profile, initial_stage=args.stage)
+    return gui.start_gui(**options)
 
 
 def main(argv: list[str] | None = None) -> int:
     try:
         return _main(parse_args(argv))
-    except (core.LauncherError, core.DisplayPlanError, presets.ManifestError, OSError) as exc:
+    except (core.LauncherError, core.DisplayPlanError, presets.ManifestError, presentation.DisplayError, OSError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 

@@ -328,6 +328,18 @@ def select_monitor(saved: str, launcher: int | None = None) -> presentation.Sele
         return presentation.choose_monitor(_monitors(), saved, bounds)
 
 
+def recheck_monitor(monitor: presentation.Monitor | None, resolution: str, notify,
+                    launcher: int | None = None) -> presentation.Monitor | None:
+    """Keep the Play-time target through preparation, including a one-time size choice."""
+    if monitor is None:
+        return None
+    selected = select_monitor(monitor.identity or "auto", launcher)
+    if selected.temporary:
+        notify(selected.notice)
+    selected.monitor.picture(resolution)
+    return selected.monitor
+
+
 class _BlackMargins:
     """A non-activating, launcher-owned black window directly behind the game."""
 
@@ -392,6 +404,7 @@ class _GameDesktop:
     """One Windows worker for one retained game process. No game input is translated here."""
 
     _FRAME = 0x00CF0000  # WS_OVERLAPPEDWINDOW
+    _MAXIMIZED = 0x01000000
     _EDGES = 0x00020301  # dialog, window, client and static edges
     _POPUP = 0x80000000
 
@@ -410,6 +423,8 @@ class _GameDesktop:
             "GetWindowThreadProcessId": (uint, void, void),
             "GetWindow": (void, void, uint),
             "IsWindowVisible": (number, void),
+            "IsWindowEnabled": (number, void),
+            "WaitForInputIdle": (uint, void, uint),
             "IsIconic": (number, void),
             "GetClassNameW": (number, void, ctypes.c_wchar_p, number),
             "GetForegroundWindow": (void,),
@@ -428,6 +443,11 @@ class _GameDesktop:
         for name, (result, *arguments) in signatures.items():
             fn = getattr(self._user, name)
             fn.restype, fn.argtypes = result, arguments
+
+    def wait_for_startup(self):
+        # A wrapper may be changing styles before the game first pumps its queue.
+        # A busy render loop need never go idle. Still allow observation after 5s.
+        self._user.WaitForInputIdle(int(self.process._handle), 5000)
 
     @contextmanager
     def focus_events(self):
@@ -475,7 +495,7 @@ class _GameDesktop:
     def _owned(self, handle):
         pid = wintypes.DWORD()
         self._user.GetWindowThreadProcessId(handle, ctypes.byref(pid))
-        if (pid.value != self.process.pid or self.process.poll() is not None
+        if (pid.value != self.process.pid or self.process.poll() is not None or not self._user.IsWindowEnabled(handle)
                 or not self._user.IsWindowVisible(handle) or self._user.GetWindow(handle, 4)):  # GW_OWNER
             return False
         name = ctypes.create_unicode_buffer(64)
@@ -516,7 +536,7 @@ class _GameDesktop:
         if not client or not self._owned(handle):
             return None
         style, extended = self._style(handle, -16), self._style(handle, -20)
-        frameless = bool(style & self._POPUP) and not (style & self._FRAME or extended & self._EDGES)
+        frameless = bool(style & self._POPUP) and not (style & (self._FRAME | self._MAXIMIZED) or extended & self._EDGES)
         return presentation.GameWindow(handle, self.process.pid, client, frameless,
                                        self._user.GetForegroundWindow() == handle, bool(self._user.IsIconic(handle)))
 
@@ -541,13 +561,13 @@ class _GameDesktop:
         style, extended = self._style(handle, -16), self._style(handle, -20)
         if self._original is None:
             self._original = style, extended, window.client
-        self._position(handle, (style & ~self._FRAME) | self._POPUP, extended & ~self._EDGES, bounds)
+        self._position(handle, (style & ~(self._FRAME | self._MAXIMIZED)) | self._POPUP, extended & ~self._EDGES, bounds)
 
     def restore(self, window, monitor):
         if self._last != window.handle or not self._owned(window.handle):
             return
         style, extended, previous = self._original or (self._style(window.handle, -16), 0, window.client)
-        style = (style & ~self._POPUP) | self._FRAME
+        style = (style & ~(self._POPUP | self._MAXIMIZED)) | self._FRAME
         left, top, right, bottom = monitor.bounds
         self._position(window.handle, style, extended,
                        (left, top, min(right, left + previous[2] - previous[0]),
@@ -596,6 +616,7 @@ def wait_for_game(process, monitor: presentation.Monitor | None, resolution: str
         try:
             with _physical_pixels():
                 desktop = _GameDesktop(process)
+                desktop.wait_for_startup()
                 with desktop.focus_events():
                     presentation.follow_game(process, monitor, resolution, desktop)
         except Exception as exc:

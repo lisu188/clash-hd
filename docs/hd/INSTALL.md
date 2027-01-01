@@ -17,6 +17,10 @@ To play again, open **ClashHDLauncher.exe** and click **Play**. Select **800×60
 
 The Windows launcher is unsigned. Use the project's release page and check the download against its published SHA-256 if in doubt. Do not disable your security software to run a download.
 
+### Windowed fullscreen in the current source
+
+Windows launchers built from the current source include experimental [windowed fullscreen](LAUNCHER.md#experimental-windowed-fullscreen-on-windows). RC1 predates this option. Open **Settings → Main settings → Display** and select **Windowed fullscreen**. Leave **Monitor** on **Automatic** to follow the launcher, or pick a screen. Select **Back to menu** and **Play**. Integer scaling can leave black margins. To return to an ordinary window, select **Windowed** before the next game.
+
 ## Troubleshooting
 
 Open **Diagnostics** in the launcher to check your installation. On the new menu, open **Settings** first. Use **Refresh** after fixing a problem.

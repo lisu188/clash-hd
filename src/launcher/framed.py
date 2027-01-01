@@ -8,13 +8,19 @@ from typing import Any, Callable
 import core
 import multires
 from src.display_plan import is_custom_size
-from src.patcher import framed_custom
+from src.patcher import framed_custom, framed_solo
 
 PROFILE = "framed"
 DIRECTORY = "framed-minimap"
 STAGE = core.patch_clash95_hd.DEFAULT_STAGE + "-combinedui-partialtiles-initialpaint-framed-validation"
-CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_custom.SUFFIX
-CUSTOM_DIRECTORY = "framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e"
+PREVIOUS_CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_custom.SUFFIX
+CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_solo.SUFFIX
+PREVIOUS_CUSTOM_DIRECTORY = "framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e"
+CUSTOM_DIRECTORY = PREVIOUS_CUSTOM_DIRECTORY + "-solo"
+CUSTOM_RECIPES = {
+    PREVIOUS_CUSTOM_STAGE: (PREVIOUS_CUSTOM_DIRECTORY, framed_custom),
+    CUSTOM_STAGE: (CUSTOM_DIRECTORY, framed_solo),
+}
 BUILDER_SHA256 = "fbe2f2c571154312329ab23603d8de45fb8ec5fafcdfd10bad4049876dfb14bc"
 BUILD_REPORT = "framed-build.json"
 PROBE = "framed-probe.cdb"
@@ -34,9 +40,9 @@ def source_status(stage: str = STAGE) -> dict[str, Any]:
     result = source_preflight(core.REPO_ROOT)
     if result.get("builder_sha256") != BUILDER_SHA256:
         result = dict(result, passed=False, error="The reviewed framed builder source has changed.")
-    if stage == CUSTOM_STAGE:
+    if stage in CUSTOM_RECIPES:
         try:
-            sources = framed_custom.extra_sources()
+            sources = CUSTOM_RECIPES[stage][1].extra_sources()
             for name, digest in sources.items():
                 if core.sha256_bytes((core.REPO_ROOT / name).read_bytes()) != digest:
                     raise ValueError(f"Custom Framed source verification failed for {name}.")
@@ -62,8 +68,8 @@ def _bindings(stage: str = STAGE) -> dict[str, str]:
 def _directory(plan: core.CandidatePlan) -> Path:
     if plan.stage == STAGE:
         name = DIRECTORY
-    elif plan.stage == CUSTOM_STAGE and is_custom_size(plan.resolution):
-        name = CUSTOM_DIRECTORY
+    elif plan.stage in CUSTOM_RECIPES and is_custom_size(plan.resolution):
+        name = CUSTOM_RECIPES[plan.stage][0]
     else:
         raise core.LauncherError("Framed stage does not match the selected resolution.")
     return plan.candidates_root / name / plan.resolution
@@ -72,7 +78,7 @@ def _directory(plan: core.CandidatePlan) -> Path:
 def plan_candidate(*, stage: str | None = None, **kwargs: Any) -> core.CandidatePlan:
     if multires.selected(PROFILE, kwargs.get("resolution", "800x600"), stage, kwargs.get("manifest")):
         return multires.plan_candidate(profile=PROFILE, stage=stage, **kwargs)
-    if stage not in (None, STAGE, CUSTOM_STAGE):
+    if stage not in (None, STAGE, *CUSTOM_RECIPES):
         raise core.LauncherError("The framed profile cannot be combined with another --stage.")
     multires.require_packaged_sources()
     plan = core.plan_candidate(stage=stage, renderer=PROFILE, **kwargs)
@@ -122,8 +128,8 @@ def _json_bytes(value: dict[str, Any]) -> bytes:
 
 
 def _build(original: bytes, resolution: str, stage: str = STAGE) -> tuple[bytes, dict[str, Any], str]:
-    if stage == CUSTOM_STAGE and is_custom_size(resolution):
-        return framed_custom.build_candidate(original, resolution)
+    if stage in CUSTOM_RECIPES and is_custom_size(resolution):
+        return CUSTOM_RECIPES[stage][1].build_candidate(original, resolution)
     if stage != STAGE:
         raise core.LauncherError("Unsupported Framed build recipe.")
     builder = importlib.import_module("build_framed_candidate")
@@ -172,7 +178,7 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
                 "display_plan": display.to_dict(),
                 "build_id": display.build_identity(core.sha256_bytes(original), bindings),
                 "patch_count": len(metadata.get("selected_patches", [])) +
-                               len(metadata["edits"] if plan.stage == CUSTOM_STAGE else metadata.get("hooks", [])),
+                               len(metadata["edits"] if plan.stage in CUSTOM_RECIPES else metadata.get("hooks", [])),
                 "profile": PROFILE, "minimap_viewport": True, "source_sha256": bindings,
                 "artifact_sha256": {path.name: core.sha256_bytes(content) for path, content in artifacts.items()},
                 "game_runtime_executed": False, "manual_input_proof": False, "promotion_ready": False}
@@ -201,7 +207,7 @@ def _verify_artifacts(plan: core.CandidatePlan, record: dict[str, Any], *, deplo
             raise core.LauncherError(f"Framed artifact changed or is missing: {path}")
     if record.get("output_sha256") != hashes[plan.candidate_exe.name]:
         raise core.LauncherError("Framed output identity does not match its artifact manifest.")
-    if plan.stage == CUSTOM_STAGE:
+    if plan.stage in CUSTOM_RECIPES:
         # A local manifest and matching file hashes alone cannot authorize modified code.
         image, metadata, probe = _build(original, plan.resolution, plan.stage)
         expected = (image, _json_bytes(metadata), probe.encode("utf-8"))

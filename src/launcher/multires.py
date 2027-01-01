@@ -36,7 +36,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_SOLO_REVISION, RETAIL_FIXES_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
-    CASTLE_PRESETS, CASTLE_PRESET_REVISION, castle_preset_stage,
+    CASTLE_PRESETS, castle_preset_stage, solo_preset_stage,
     is_multires_selection, latest_repair_stage, multires_repair_stage, multires_revision, multires_stage)
 
 # Raw candidate JSON from a full GOG build of each 1080p revision.
@@ -57,11 +57,11 @@ WINDOW_METADATA_SHA256 = "b538c257a56bed23d5d27c5317579daaae331a31308c67ff70f39f
 CHOICE_METADATA_SHA256 = "b78a6e69f8cedfdb95c1fffe8841567703f9dc9c6ac9151c431269aedc94a832"
 WASD_METADATA_SHA256 = "63d2ce0cc473f8f1624cc02881850546beecd1d97d56bcf0512b28a9cc770a48"
 NOTICES_METADATA_SHA256 = "0e34625568b4e517fcc451f33f3b8c1d339da8092d9b63dc12bb877414421a4b"
-RETAIL_MENU_METADATA_SHA256 = "8427ef76819af95e4afda1c0ea4bbe0694975d6f48e9872541c7ac9ba186ecdd"
+RETAIL_MENU_METADATA_SHA256 = "3af28f23d0044d65e16e26afa5e23d51e0137ae7937a4f3d023243a31ef963a8"
 SOLO_METADATA_SHA256 = "ab2132b5e861f48ab7785790e363afbd1d66ec3f5d950aa5b961de9da4c2db2f"
 CAMPAIGN_METADATA_SHA256 = "ed82421eb5462a298b950db1fda139aaa13c986c0d738cadd367eb80fcb956b7"
 END_TURN_METADATA_SHA256 = "2170cf26aab4827628615e389a4727a5b4b5767de7e33035f3ff7c64c6a0ec25"
-RETAIL_FIXES_METADATA_SHA256 = "70b80b71f96e4b829bb9e4755f01c1a101e7e48079230aa1cf2b1e7a2592c66e"
+RETAIL_FIXES_METADATA_SHA256 = "f46e4bf10146e3d467edfbf317dc5e32147c3edfe2465ace197bdcc6a2147d64"
 # Bound reads by the actual serialized length for each pinned digest.
 # Some records exceed 16 MiB. Keep smaller recipes bounded too.
 _REPLAY_1080 = {
@@ -80,11 +80,11 @@ _REPLAY_1080 = {
     BATTLE_COMPLETE_CHOICE_REVISION: ("battle_hd_complete_choice", 16_516_506, CHOICE_METADATA_SHA256),
     BATTLE_COMPLETE_WASD_REVISION: ("battle_hd_complete_wasd", 16_323_472, WASD_METADATA_SHA256),
     BATTLE_COMPLETE_NOTICES_REVISION: ("battle_hd_complete_notices", 16_765_459, NOTICES_METADATA_SHA256),
-    RETAIL_MENU_REVISION: ("retail_main_menu", 17_646_247, RETAIL_MENU_METADATA_SHA256),
+    RETAIL_MENU_REVISION: ("retail_main_menu", 17_648_340, RETAIL_MENU_METADATA_SHA256),
     BATTLE_COMPLETE_SOLO_REVISION: ("battle_hd_complete_solo", 16_467_957, SOLO_METADATA_SHA256),
     BATTLE_COMPLETE_CAMPAIGN_REVISION: ("battle_hd_complete_campaign", 16_717_364, CAMPAIGN_METADATA_SHA256),
     BATTLE_COMPLETE_END_TURN_REVISION: ("battle_hd_complete_end_turn", 16_457_784, END_TURN_METADATA_SHA256),
-    RETAIL_FIXES_REVISION: ("retail_fixes", 18_018_365, RETAIL_FIXES_METADATA_SHA256),
+    RETAIL_FIXES_REVISION: ("retail_fixes", 18_277_114, RETAIL_FIXES_METADATA_SHA256),
 }
 REPLAY_1080_MODULES = {rev: name for rev, (name, _, _) in _REPLAY_1080.items()}
 REPLAY_1080_METADATA_BYTES = {rev: size for rev, (_, size, _) in _REPLAY_1080.items()}
@@ -165,7 +165,8 @@ def profile_layout(profile, stage=None):
         if revision in (BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_CAMPAIGN_REVISION,
                         BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION):
             description += " Skip map and battle turn prompts in single-player games."
-        if revision in (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION):
+        if revision in (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
+                        RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION):
             description += " Press E to end your turn on the adventure map."
         if revision == BATTLE_COMPLETE_NOTICES_REVISION:
             description += " Map notices also dim the background."
@@ -234,9 +235,10 @@ def _builder(profile, stage=None):
             ("__file__", "STAGE", "REVISION", "BASE_SHA256", "build_candidate", "source_hashes")},
             RESOLUTIONS=resolutions,
             _write_bundle=importlib.import_module("src.patcher.complete_hd_candidate")._write_bundle)
-    if profile == "modalwidgets" and stage == castle_preset_stage():
-        component = importlib.import_module("src.patcher.framed_custom")
-        if component.PRESET_REVISION != CASTLE_PRESET_REVISION or tuple(component.PRESETS) != CASTLE_PRESETS:
+    if profile == "modalwidgets" and stage in (castle_preset_stage(), solo_preset_stage()):
+        module = "framed_solo" if stage == solo_preset_stage() else "framed_custom"
+        component = importlib.import_module("src.patcher." + module)
+        if component.PRESET_REVISION != multires_revision(profile, stage) or tuple(component.PRESETS) != CASTLE_PRESETS:
             raise core.LauncherError("Unexpected castle canvas preset or revision.")
         return SimpleNamespace(
             __file__=component.__file__, STAGE=stage, REVISION=component.PRESET_REVISION,

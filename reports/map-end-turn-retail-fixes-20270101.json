@@ -1,0 +1,52 @@
+{
+  "resolution": "1920x1080",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad",
+  "candidate_sha256": "d967678f7d7d1e6c1e00fdd6096155e63d417a8497766c0b1bc6e52fda088523",
+  "recipe_revision": "complete_hd_retail_fixes_1080_v4",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-fix4-validation",
+  "probe_sha256": "f3fdade10c4fbad25a5c4d8d90e0080ee0c65d325598058266d10084eb710037",
+  "metadata_sha256": "f46e4bf10146e3d467edfbf317dc5e32147c3edfe2465ace197bdcc6a2147d64",
+  "checked_executable_bytes_per_run": 1887724,
+  "method": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+  "replay": "Use Red's day 1 save at camera (70,59). Press E over the adventure map. In a separate run type eae in an empty slot of a private copy.",
+  "baseline": {
+    "run": "fix-v3-b84f19",
+    "candidate_sha256": "cf4b3ceb22d1011571f51ae21e4b9a4a78d6f5538acb64ea449295b98d40a3b3",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-fix3-validation",
+    "ended_turn": false,
+    "held_seconds": 2.516,
+    "keyboard_reads": 109
+  },
+  "current": {
+    "run": "fix-tap-76c265",
+    "first_handoff_after_reads": 1,
+    "initial_player": 0,
+    "next_player": 1,
+    "day": 1,
+    "stopped_after_handoff": true
+  },
+  "save_dialog": {
+    "run": "fix-save-561a60",
+    "typed_and_read_back": "eae",
+    "day": 1,
+    "returned_to_same_position": true
+  },
+  "byte_replay": "Rebuilt the exact version 2 gameplay and save repairs and version 3 keyboard patch. The 25 repair hooks and 53 existing edits match apart from stage labels. The 220 differing bytes match the End Turn change in automatic 1080p.",
+  "surface": "Consecutive identical software surfaces. All four edges and six buttons passed on the human maps. Checked the save dialog separately.",
+  "source_checks": [
+    "python -B tools/test_map_end_turn.py --retail-fixes <prepared-exe> -v",
+    "python -B tools/test_map_wasd.py --retail-fixes <prepared-exe> -v",
+    "python -B tools/test_retail_fixes.py -v"
+  ],
+  "live_saves_unchanged": true,
+  "cleanup_verified": true,
+  "validation_stage_only": true,
+  "visible_runtime": false,
+  "manual_input_proof": false,
+  "promotion_ready": false
+}

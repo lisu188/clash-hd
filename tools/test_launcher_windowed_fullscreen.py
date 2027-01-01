@@ -172,6 +172,23 @@ class SessionTests(unittest.TestCase):
             self.assertLess(len(desktop.actions), 20)
             desktop.process.terminate.assert_not_called()
 
+    def test_slow_initial_display_setup_is_not_mistaken_for_a_refused_resize(self):
+        # The real wrapper can take several seconds to dispatch the first size message.
+        starting = replace(GAME, client=(0, 0, 5760, 3240))
+        desktop = self.desktop(*([starting] * 60), GAME)
+        self.follow(desktop)
+        self.assertIn(("clip", 10, PICTURE), desktop.actions)
+        self.assertLessEqual(len([a for a in desktop.actions if a[0] == "place"]), 5)
+
+    def test_placement_clears_the_games_initial_maximized_flag(self):
+        desktop = object.__new__(core._GameDesktop)
+        desktop._owned = Mock(return_value=True)
+        desktop._style = Mock(side_effect=[0x95000000, 0])
+        desktop._original = None
+        desktop._position = Mock()
+        desktop.place(GAME, PICTURE)
+        self.assertEqual(desktop._position.call_args.args[1], 0x94000000)
+
     def test_monitor_change_releases_before_relocating_and_restores_if_too_small(self):
         second = replace(PANEL, identity="second", left=-3840, width=3840, height=2160)
         desktop = self.desktop(GAME, GAME, replace(GAME, client=second.bounds),
@@ -224,6 +241,21 @@ class DesktopBoundaryTests(unittest.TestCase):
         self.desktop.release()
         self.assertEqual(self.user.ClipCursor.call_count, 3)
         self.assertIsNone(self.desktop._clip)
+
+    def test_startup_wait_is_bounded_and_a_disabled_main_window_is_left_to_its_dialog(self):
+        self.desktop.process = Mock(pid=GAME.pid, _handle=99)
+        self.desktop.process.poll.return_value = None
+        self.desktop._last = GAME.handle
+        del self.desktop._owned
+        self.user.GetWindowThreadProcessId.side_effect = lambda handle, ptr: setattr(ptr._obj, "value", GAME.pid)
+        self.user.GetWindow.return_value = None
+        self.user.IsWindowEnabled.return_value = False
+        self.user.GetClassNameW.side_effect = lambda handle, ptr, size: setattr(ptr, "value", "Clash")
+        self.assertFalse(self.desktop._owned(GAME.handle))
+        self.user.IsWindowEnabled.return_value = True
+        self.assertTrue(self.desktop._owned(GAME.handle))
+        self.desktop.wait_for_startup()
+        self.user.WaitForInputIdle.assert_called_once_with(99, 5000)
 
     def test_skip_wrapper_owned_clip_and_recheck_ownership_geometry_and_focus_at_write(self):
         self.desktop._restriction.return_value = PICTURE

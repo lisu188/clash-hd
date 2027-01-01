@@ -5,8 +5,8 @@ This file intentionally contains only source-level project state.
 ## Direct start on 2027-01-01
 
 For 1920×1080, the main menu build `4cda6c8a` extends the End Turn
-build with shaded map notices. The optional gameplay build `3925fdb6`
-keeps the v3 fixes. Both create the indexed primary before skipping only
+build with shaded map notices. The optional gameplay build `25815fbf`
+keeps the v4 fixes and the E shortcut. Both create the indexed primary before skipping only
 the startup movie call. Keep earlier stages replayable. Classic 800×600
 uses the game's own `-n` argument for the whole session.
 
@@ -32,7 +32,10 @@ The stable stage and RC1 download are unchanged.
 Complete HD at 1920×1080 inherits single-player turns from
 `complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
 `-haze-solo-validation` build remains available by exact stage.
-Classic and the protected stable stage are unchanged.
+The other eight automatic HD presets and supported
+custom sizes use `-turn-wasd-campaign-e-solo-validation`. The previous Framed
+`-turn-wasd-campaign-e-validation` stages still select the earlier builders and
+directories. Classic and the protected stable stage are unchanged.
 
 `src/patcher/solo_turns.py` intercepts the two announcement calls at
 `0x40ac1a` (map) and `0x42e4b2` (battle). It reads all five player records
@@ -48,6 +51,14 @@ center coordinates. Keep the existing campaign gates for older builds.
 Run `python -B tools/test_solo_turns.py -v` with Unicorn installed and see
 the [turn replays](../../reports/solo-turns-1080-20270101.json) for the
 separate hidden input checks and their limits.
+
+For Framed, run `python -B tools/test_solo_turns.py --framed C:\Clash\clash95.exe 1366x768 -v`.
+The [Framed checks](../../reports/solo-turns-framed-20270101.json)
+separate the size and x86 tests from the hidden 1366×768 replays.
+One earlier hotseat attempt before the Campaign label change stopped
+during loading at `0x462aec` before either turn call. Two retries
+reached both battle handoffs on the same fixture. The cause of the load
+fault remains open.
 
 ## Adventure map keys on 2027-01-01
 
@@ -80,17 +91,25 @@ Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 `--candidate <path-to-prepared-exe>` for the additional camera tests.
 The previous `-haze-choice-validation` stage remains available explicitly.
 
-The other eight automatic HD presets and the custom builder share the
-same key helpers in `-tactical-turn-wasd-campaign-e-validation`. Use
+The Framed presets and the custom builder retain the same key helpers
+introduced in `-tactical-turn-wasd-validation`. Use
 `python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
 for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
 The original 1366×768 probe checked both the installed vertical minimap
 helper and the padding it had replaced. The new probe checks the final
 helper and rejects comparisons that disagree with the executable.
 
-World200 v14 uses the same 1080p parent. Keep the v13 receipt bound
-to `d5aaf685`. The [seed 13 checks](../../reports/map-wasd-world200-20270101.json)
-cover the separate skirmish entry point and map camera.
+World200 v15 uses `c25d216b`. The [seed 13 End Turn replay](../../reports/map-end-turn-world200-20270101.json)
+checks two separate E presses and the return to Red while the key is held.
+Run `python -B tools/test_solo_turns.py --world200 <candidate-folder> -v`
+against the current receipt and image. Use `--world200 <candidate-folder>`
+with both keyboard tests for the installed skirmish branches.
+The [skirmish and battle replays](../../reports/solo-turns-world200-20270101.json)
+cover return to the map and the two tactical handoffs. In `steps.lead_field`,
+wait for playable controls with a sole human on the patched build. Earlier
+builds and shared games still require the card before each dismissal.
+Run `python -B tools/test_world200_play.py` to check both paths. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
+bound to `8e007a53` and the v13 receipt to `d5aaf685`.
 
 ## Centered battle window on 2026-12-29
 
@@ -177,12 +196,14 @@ proves no visible window, no real mouse and no promotion.
 ## Optional standard-map gameplay fixes at 1920×1080
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
-window as their parent. Select `--retail-fixes` for the separate main
-menu build based on `complete_hd_retail_fixes_1080_v3`. It extends the
-`de31739e` window, verifies the version 2 repairs and adds the
-[same WASD controls](../../reports/map-wasd-retail-fixes-20270101.json)
-as automatic 1080p. The automatic build also has the dimmed prompt.
-Keep the stages, metadata and output directories separate.
+window as their parent. Select `--retail-fixes` for the separate
+main menu build based on `complete_hd_retail_fixes_1080_v4`.
+It extends the `de31739e` window,
+verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-wasd-retail-fixes-20270101.json),
+then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
+Use `--retail-fixes <prepared-exe>` with both keyboard tests.
+The automatic `4cda6c8a` build also has the dimmed
+prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
 local original, `python -B tools/verify_retail_fixes.py --original C:\Clash\clash95.exe`

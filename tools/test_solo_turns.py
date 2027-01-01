@@ -41,6 +41,47 @@ class TurnPatch(unittest.TestCase):
             self.assertIn(target, range(recipe.CODE, recipe.CODE + len(code)))
             self.assertTrue(purpose)
 
+    def test_framed_padding_and_preimages(self):
+        from unittest.mock import patch
+        from src.patcher import framed_solo
+
+        pe = framed_solo.pe
+        base, start, end = 0x400000, 0x31E00, 0x32000
+        # A file-backed code section ends with 512 zero bytes before the
+        # page-aligned backdrop. RVA equals file offset in this fixture.
+        image = bytearray(end + 512)
+        image[end:] = b"\x90" * 512
+        for site, target in PROMPTS.items():
+            struct.pack_into("<Bi", image, site - base, 0xE8, target - site - 5)
+        struct.pack_into("<BIBI", image, 0x2DA32, 0xBB, 384, 0xBA, 683)
+        struct.pack_into("<IIHH", image, 0x1000, 0x31000, 12, 0, 0)
+        sections = (pe.Section(b".text", 0, 0, 0x1000, 0x30000, 0x1000, pe.RX_CODE),
+                    pe.Section(b".hdwgt", 0, 0, 0x31000, 0x1200, 0x31000, pe.RX_CODE),
+                    pe.Section(b".hdshade", 0, 0x1000, 0x33000, 0, 0, 0xC0000080))
+        view = pe.PEImage(0, 0, base, 4096, 512, 0x34000, 512, 0x31200, sections, 0x1000, 12)
+
+        def install(data, offset=start):
+            record = dict(va=base + offset, offset=offset, group="framed-castle-backdrop",
+                          old_hex="", new_hex=data[offset:].hex())
+            with patch.object(pe, "inspect_pe", return_value=view):
+                return framed_solo._install(bytes(data), [record], dict(code_va=base + end))
+
+        output, edits = install(image)
+        self.assertEqual([e.va for e in edits], [base + start, MAP, BATTLE])
+        self.assertEqual(output[end:], image[end:])
+        self.assertEqual(len(output), len(image))
+        for offset in (MAP - base, BATTLE - base, 0x2DA32, 0x2DA37, start, end - 1):
+            with self.subTest(offset=hex(offset)), self.assertRaises(ValueError):
+                corrupt = bytearray(image)
+                corrupt[offset] ^= 1
+                install(corrupt)
+        with self.assertRaises(ValueError):
+            install(image, end - 16)
+        with self.assertRaises(ValueError):
+            overlap = bytearray(image)
+            struct.pack_into("<H", overlap, 0x1008, 0x3E00)
+            install(overlap)
+
     def test_unknown_executables_fail_closed(self):
         self.assertTrue(recipe.STAGE.endswith("-solo-validation"))
         self.assertLessEqual(len(recipe.STAGE), 512)
@@ -75,21 +116,24 @@ class TurnCalls(unittest.TestCase):
 
     def replay(self, site, players, current, *, skip, delta=0, null=False, held=0):
         vm = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_32)
-        vm.mem_map(0x400000 + delta, 0x300000)
-        vm.mem_map(0x1000000, 0x40000)
+        # The skirmish and optional fixes extend the image beyond the battle sections.
+        size = recipe.pe.inspect_pe(self.image).image_size if self.image is not None else 0x300000
+        vm.mem_map(0x400000 + delta, size)
+        game = 0x10000000
+        vm.mem_map(game, 0x40000)
         self.install(vm, delta)
-        vm.mem_write(0x5202E4 + delta, word(0 if null else 0x1000000))
+        vm.mem_write(0x5202E4 + delta, word(0 if null else game))
         vm.mem_write(0x5202EC + delta, word(current))
         vm.mem_write(0x545150 + delta, word(0x5196A0 + delta))
         for index, (active, human) in enumerate(players):
-            address = 0x10222F8 + index * 0x58F
+            address = game + 0x222F8 + index * 0x58F
             vm.mem_write(address, word(active))
             vm.mem_write(address + 23, word(0))   # A separate setting in native saves.
             vm.mem_write(address + 27, word(human))
         registers = [getattr(x86, "UC_X86_REG_E" + r) for r in
                      ("AX", "BX", "CX", "DX", "SI", "DI", "BP", "SP", "FLAGS")]
         initial = [0x514E2C + delta, 1, 3, current, 0x124, 0 if site == BATTLE else 0xFFFFFFFF,
-                   0xFEED, 0x103FF00, 0x246]
+                   0xFEED, game + 0x3FF00, 0x246]
         for reg, value in zip(registers, initial):
             vm.reg_write(reg, value)
         calls = []
@@ -181,12 +225,48 @@ class TurnCalls(unittest.TestCase):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--candidate", type=Path)
+    local = parser.add_mutually_exclusive_group()
+    local.add_argument("--candidate", type=Path)
+    local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
+    local.add_argument("--world200", type=Path)
     args, rest = parser.parse_known_args()
+    if (args.candidate or args.framed or args.world200) and not uc:
+        parser.error("Unicorn is required for installed tests")
+    if args.world200:
+        import json
+        from src.world200 import candidate
+
+        TurnCalls.image = (args.world200 / candidate.FILENAME).read_bytes()
+        receipt = json.loads((args.world200 / candidate.MANIFEST).read_bytes())
+        candidate._identity(TurnCalls.image, receipt)
+        if receipt["recipe_revision"] != candidate.REVISION:
+            parser.error("expected the current World200 revision")
+        TurnCalls.center = (896, 540)
+    if args.framed:
+        from src.patcher import framed_solo
+
+        path, size = args.framed
+        preset = size in framed_solo.PRESETS
+        build = framed_solo.build_preset if preset else framed_solo.build_candidate
+        TurnCalls.image, meta, _ = build(Path(path).read_bytes(), size)
+        records = meta["patch_records" if preset else "edits"]
+        if sum(r.get("group") == solo_turns.GROUP for r in records) != 3:
+            parser.error("expected a code block and two turn calls")
+        width, height = map(int, size.split("x"))
+        TurnCalls.center = (width // 2, height // 2)
     if args.candidate:
-        if not uc:
-            parser.error("Unicorn is required for installed tests")
         TurnCalls.center = (896, 540)  # Complete HD centers on the field, excluding the sidebar.
         TurnCalls.image = args.candidate.read_bytes()
-        recipe.pe._identity(TurnCalls.image, recipe.CANDIDATE_SHA256, "Complete HD solo candidate")
+        if recipe.pe._sha(TurnCalls.image) != recipe.CANDIDATE_SHA256:
+            # The automatic 1080p recipe can inherit this earlier, still selectable build.
+            from importlib import import_module
+            from src.display_plan import battle_stage
+
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/launcher"))
+            import multires
+
+            stage = battle_stage("completehd", "1920x1080")
+            revision = multires._builder("completehd", stage).REVISION
+            active = import_module("src.patcher." + multires.REPLAY_1080_MODULES[revision])
+            recipe.pe._identity(TurnCalls.image, active.CANDIDATE_SHA256, "active 1080p candidate")
     unittest.main(argv=[sys.argv[0], *rest])
