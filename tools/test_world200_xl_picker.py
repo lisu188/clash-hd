@@ -76,7 +76,8 @@ class SourceTests(unittest.TestCase):
         xl_flow.install(plan)
         picker.install(plan)
         self.assertGreater(len(plan.build()), len(plan.parent))
-        self.assertEqual({edit.va for edit in plan.edits}, set(picker.SITES) | set(xl_flow.SITES))
+        self.assertEqual({edit.va for edit in plan.edits},
+                         set(picker.SITES) | set(xl_flow.SITES) | set(xl_flow.xl_notice.SITES))
 
 
 @unittest.skipUnless(find_spec("unicorn"), "requires unicorn==2.1.4")

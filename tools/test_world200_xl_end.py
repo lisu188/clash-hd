@@ -78,7 +78,8 @@ class SourceTests(unittest.TestCase):
             plan.code(name, lambda _: b"\xb8\x01\0\0\0\xc3")
         xl_flow.install(plan)
         ending.install(plan)
-        self.assertEqual({edit.va for edit in plan.edits}, set(xl_flow.SITES) | set(ending.SITES))
+        self.assertEqual({edit.va for edit in plan.edits},
+                         set(xl_flow.SITES) | set(ending.SITES) | set(xl_flow.xl_notice.SITES))
         self.assertGreater(len(plan.build()), len(plan.parent))
 
 

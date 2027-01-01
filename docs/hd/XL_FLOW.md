@@ -161,3 +161,33 @@ External constructor, file, resource and drawing functions are modeled in those
 CPU checks. They do not prove a rendered menu, real allocation failure handling,
 five-player game setup, native FAC restoration, physical input or a complete
 integrated game. Hidden runtime and the packaged integrated build remain required.
+
+## Menu notice colors
+
+The deferred notice now uses `src/world200/xl_notice.py`, shared with the main
+and secondary Load preflight failures. The previous tactical parchment used
+gameplay palette indices against the menu palette, producing a turquoise panel
+with dark text in the retained hidden `late2-10e3c5` failed-load frame.
+
+Two authenticated instruction spans, `0x4453EC` and `0x4457BA`, select a menu
+style only while `xl_menu_message` owns the native information window. The
+400×120 panel stays inside the centered 640×480 menu at `(760,480)`. Its frame
+and field use the nearest gray entries in the current menu palette. Text uses
+the menu-remapped font 18. The native routine still owns backing allocation,
+rectangle capture, input wait, restoration and release. The wrapper restores
+the caller's font, renderer, registers, flags and prior style state. In-game
+Load and Save failures retain the normal gameplay parchment.
+
+```powershell
+python -B tools/test_xl_notice.py -v
+python -B tools/test_xl_notice.py --parent $parent -v
+```
+
+The six checks include an original-code replay at both image bases with
+rendering and input callbacks modeled. They verify the exact saved rectangle,
+untouched outside pixels, complete restoration including a modeled glyph,
+native wait/release order, and the unchanged ordinary parchment path. The
+control with the style hook removed still enters the original parchment load.
+The source lane skips those three original-backed checks without a local
+parent. These CPU results do not establish actual font appearance, wrapper
+colors or physical dismissal; a new hidden rendering replay remains required.

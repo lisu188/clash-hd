@@ -29,7 +29,7 @@ class FlowPlan(RecordingPlan):
         self.symbols.update(xl_mode=MODE, xl_switch_layout=SWITCH,
                             xl_create_game=CREATE, xl_load_pair=LOAD)
         self.chunks[MODE] = bytes(4), ()
-        self.preimage = {va: bytes.fromhex(value) for va, value in flow.SITES.items()}
+        self.preimage = {va: bytes.fromhex(value) for va, value in (flow.SITES | flow.xl_notice.SITES).items()}
         self.preimage[0x40BA83] = flow.pages._call(
             0x40BA83, "8b98f1220200", flow.pages.STEP["put-back"], "menu")[2]
 
@@ -52,7 +52,7 @@ class SourceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "dependency"):
                     flow.install(plan)
                 self.assertEqual(plan.symbols, before)
-        for site in (*flow.SITES, 0x40BA83):
+        for site in (*flow.SITES, *flow.xl_notice.SITES, 0x40BA83):
             plan = FlowPlan()
             plan.preimage[site] = b"\xcc" + plan.preimage[site][1:]
             with self.assertRaises(ValueError):
@@ -62,7 +62,7 @@ class SourceTests(unittest.TestCase):
     def test_only_menu_entries_are_installed_and_state_is_outside_game(self):
         plan = FlowPlan()
         symbols = flow.install(plan)
-        self.assertEqual(set(flow.SITES), {va for va in plan.chunks if va < 0x600000})
+        self.assertEqual(set(flow.SITES) | set(flow.xl_notice.SITES), {va for va in plan.chunks if va < 0x600000})
         self.assertNotIn(0x40155F, plan.chunks)
         for name in ("pending_slot", "pending_mode", "last_map", "phase", "ready", "running"):
             self.assertGreaterEqual(symbols["xl_" + name], MODE)
@@ -78,7 +78,7 @@ class SourceTests(unittest.TestCase):
         flow.install(plan)
         image = plan.build()
         self.assertGreater(len(image), len(plan.parent))
-        self.assertEqual({edit.va for edit in plan.edits}, set(flow.SITES))
+        self.assertEqual({edit.va for edit in plan.edits}, set(flow.SITES) | set(flow.xl_notice.SITES))
 
 
 @unittest.skipUnless(find_spec("unicorn"), "requires unicorn==2.1.4")
@@ -127,7 +127,7 @@ class CpuTests(unittest.TestCase):
         self.write_code(0x4603E4, bytes.fromhex("83c41c5f5e595bc3"))
         callbacks = (SWITCH, CREATE, LOAD, flow.INITIALIZE, flow.SCENARIO,
                      flow.UNLOAD, flow.DESTROY_MINIMAP, flow.RESET_RULES,
-                     flow.pages.STEP["put-back"], 0x445360, 0x460360,
+                     flow.pages.STEP["put-back"], self.s["xl_menu_message"], 0x460360,
                      0x444490, 0x462480, 0x4623C0, 0x460F90,
                      CLEANUP, VICTORY, flow.PLAY + 4, 0x44AD60)
         for address in callbacks:
@@ -271,7 +271,7 @@ class CpuTests(unittest.TestCase):
             self.events.append(("menu", bool(self.get(MENU_SMALL))))
             self.put(MENU_SMALL, 0)
             self.set_reg("bx", struct.unpack("<I", self.cpu.mem_read(GAME + flow.MISSION, 4))[0])
-        elif site == 0x445360:
+        elif site == self.s["xl_menu_message"]:
             self.assertFalse(self.menu_black, "error dialog opened while the palette was black")
             self.assertEqual(self.resources, 0)
             self.assertEqual(self.state("ready"), 0)
