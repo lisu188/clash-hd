@@ -45,6 +45,7 @@ SOURCE_FILES = (
     "src/launcher/probe_text.py",
     "src/launcher/multires.py",
     "src/launcher/package_resources.py",
+    "src/launcher/presentation.py",
     "src/launcher/presets.py",
     "src/launcher/run.py",
     "src/launcher/settings.py",
