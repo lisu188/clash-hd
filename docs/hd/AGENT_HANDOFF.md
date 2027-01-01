@@ -2,6 +2,16 @@
 
 This file intentionally contains only source-level project state.
 
+## Integrated XL menu on 2027-01-01
+
+The [experimental 1080p builder](XL_MAPS.md) combines the keyboard parent,
+both map layouts, the original picker, five-seat initialization, campaign
+and match flow, save pairs and both Load views. Run
+`python -B tools/test_xl_candidate.py` and add `--original` and `--parent`
+for private replay. Keep the existing standalone World200 recipe and
+protected stage separate. The launcher controls and the exact packaged
+game require their own checks.
+
 ## XL generator on 2027-01-01
 
 The [two five-seat landscapes](XL_GENERATOR.md) use the separate

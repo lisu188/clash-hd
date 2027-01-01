@@ -1,8 +1,72 @@
 # Original and XL maps in one game
 
-The first 1920×1080 experiment checks which map each game routine reads.
-The launcher and the original New Game list are unchanged at this checkpoint.
+The experimental 1920×1080 build keeps the original game menu, 20 original
+maps and campaigns. Open **Multi player** for [Valdoren XL and Kharadan XL](XL_PICKER.md).
+Both maps use 200×200 tiles. Valdoren is selected on first opening. Later
+openings remember the last successful New Game until the process exits.
 Keep the [dedicated World200 game](WORLD200.md) available for comparison.
+
+The [native constructor](XL_START.md) uses the existing five player controls.
+Each active seat starts with a castle, 250 gold, 100 peasants, a builder and
+a peasant in the garrison and four field armies. Computer players retain the
+original difficulty and turn rules. The two landscapes are fixed across
+player choices. See [terrain generation and starts](XL_GENERATOR.md).
+
+Use the **Standard** and **XL** headings in either Load dialog to choose
+between two sets of ten rows. Saving always uses the current type. The
+[session](XL_SESSIONS.md) keeps the live files separate until the game ends.
+Standard files keep their DAT and FAC layout. New XL maps use [CHDSAV v4](XL_ROSTER.md)
+to retain the original players even after elimination. Older two-player
+World200 v2 and v3 saves keep their existing readers.
+
+## Integrated candidate on 1 January 2027
+
+The [builder](../../src/world200/xl_candidate.py) authenticates the original
+and its Complete HD keyboard parent `81804ba8`. The stage is
+`complete-hd-map-keys-1920x1080-xl-validation`. It keeps the original menu
+startup and the existing E, Tab, Space, N, B, F5 and F9 bindings. It adds
+no keyboard assignment. [Session flow](XL_FLOW.md) owns cleanup and retries.
+After a failed XL minimap allocation, the final LoadGame result must be zero.
+This result is independent of the original Standard return convention.
+
+The first pinned image `234506770c0ec0614a197e02073f285ff4e90a64fb5648ba0bb478046139b41b`
+is 3,364,352 bytes. It has 791 native edits spanning 6,670 parent bytes
+(6,294 byte values change), five header records and two added sections.
+Code with relocations occupies 142,848 file bytes. The two terrain planes
+and persistent state occupy 1,128,448 file bytes. The loader supplies
+zero-filled working space for game construction and save verification.
+
+Run the public checks before the optional private check.
+
+```powershell
+python -B tools/test_xl_candidate.py -v
+python -B tools/test_xl_candidate.py --original $original --parent $parent -v
+```
+
+Six checks passed with local inputs. They include forward and reverse
+edit replay, startup preservation, both embedded landscapes, invalid image
+rejection and native restore with successful and failed minimap creation
+at two image bases. The CPU test models the allocator, files and rules.
+
+The preceding development image `ab597ab7` was tested on a hidden desktop
+with non-presenting DirectDraw, private input and x86 CDB. A Valdoren game
+saved, loaded Standard and returned to the new XL save. A second session
+started Kharadan with five players, saved in the same numbered row as a
+Standard game, and loaded Standard, Valdoren, Kharadan, Valdoren, Standard
+and Kharadan. All seven Play entries used one stack address and one window.
+Both turn files round-tripped through the launcher collector. These runs
+predate the failed-start choice recovery change. They establish neither
+physical input nor final wrapper composition. The protected stage is unchanged.
+
+On `23450677`, run `turn-5ff5fb` loaded the collected five-seat Kharadan
+save from the main menu in a new process. All 798 records matched at
+startup. E advanced to day two. Each computer moved its original armies
+and created a fifth. Saving and surrendering showed the XL defeat notice
+and restored the same menu window. New Game still opened on Valdoren.
+The launcher collector decoded the day-two v4 file with all five original
+seats, and repacking reproduced both private streams exactly. Ordinary
+map frames matched all four edge bands and six action cells. The top
+pull-down and shaded defeat dialog were checked separately.
 
 ## Layout check on 1 January 2027
 

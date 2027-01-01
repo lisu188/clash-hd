@@ -50,6 +50,41 @@ class QualificationTests(unittest.TestCase):
             qualification._authenticate_bundle(path, rebuild, qualification.sha(original))))
         return stack
 
+    def test_framed_preset_rechecks_the_schema_cell_and_all_artifacts(self):
+        from src import display_plan
+        path, files, raw, image, meta, probe = self.bundle("modalwidgets/1366x768")
+        meta.update(stage=display_plan.notices_preset_stage(), recipe_revision=display_plan.NOTICES_PRESET_REVISION)
+        del meta["expanded_battle_installed"]
+        files["metadata"].write_bytes(qualification.encode(meta))
+        bundle = json.loads(path.read_bytes())
+        bundle["schema"] = qualification.PRESET_SCHEMA
+
+        def check(**options):
+            bundle["artifacts"] = {name: qualification.reference(p) for name, p in files.items()}
+            path.write_bytes(qualification.encode(bundle))
+            return qualification._authenticate_bundle(path, lambda *a, **k: (image, meta, probe),
+                                                       qualification.sha(raw), framed_preset=True, **options)
+
+        result = check()
+        self.assertTrue(result["source_authentication_passed"])
+        for flag in ("runtime_evidence_verified", "manual_input_proof", "promotion_ready", "expanded_battle_installed"):
+            self.assertFalse(result[flag])
+        for options in ({"latest_repair": True}, {"battle": True}):
+            with self.assertRaises(ValueError):
+                check(**options)
+        for key in ("executable", "metadata", "probe"):
+            old = files[key].read_bytes()
+            files[key].write_bytes(b"{}")
+            with self.assertRaisesRegex(ValueError, "independently reconstructed"):
+                check()
+            files[key].write_bytes(old)
+        bundle["cell_id"] = "classic/1366x768"
+        with self.assertRaisesRegex(ValueError, "unregistered Framed preset"):
+            check()
+        bundle["schema"] = qualification.CURRENT_SCHEMA
+        with self.assertRaisesRegex(ValueError, "schema"):
+            check()
+
     def test_inventory_is_exactly_thirty_two_and_keeps_full_release_target(self):
         report = qualification.selected_report([])
         self.assertEqual(len(report["cells"]), 32)

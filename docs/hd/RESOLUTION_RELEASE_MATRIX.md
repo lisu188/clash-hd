@@ -40,6 +40,28 @@ and source files with the deployed artifacts. This applies to
 Each repaired executable needs its own runtime observations. An earlier
 standard-map run cannot qualify a newer executable at the same resolution.
 
+### Check the Framed preset selected by the launcher
+
+Use a fresh output directory under `C:\ClashTests` and your own supported
+GOG installation. For example, to check 1366×768 on Windows, run
+
+```powershell
+python -B tools/hd_multires_qualification.py --prepare --framed-preset --cell modalwidgets/1366x768 --original C:/Clash/clash95.exe --output-root C:/ClashTests/preset-check-01
+```
+
+The launcher maps these Framed presets to the internal `modalwidgets`
+profile. Only named presets in the release matrix qualify for this
+command. The 802×602 test size, custom dimensions and the dedicated
+1080p build use other paths. Run the same command with just
+`--bundle C:/ClashTests/preset-check-01/modalwidgets/1366x768/bundle.json`
+to recheck an existing bundle against the current sources.
+
+The `hd_multires_framed_preset_bundle_v1` check compares the executable,
+metadata, probe and source hashes. A match verifies construction and
+launcher selection. It leaves expanded battle acceptance, gameplay,
+manual input and promotion pending. The older map and battle receipts
+remain tied to their own builds.
+
 The December 4 geometry replay authenticated the loaded image in 32 standard
 HD sessions and one current Modal Widgets 1920×1080 session. All 24 standard
 Framed, Complete HD and Modal Widgets sessions and the current session matched
