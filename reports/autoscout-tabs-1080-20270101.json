@@ -1,0 +1,42 @@
+{
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-scout-validation",
+  "recipe_revision": "complete_hd_autoscout_1080_v4",
+  "patch_source_revision": "9949dd14ce8598ae791429a0cefd69840cef0d3f",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "5dee95ea8c73c1ba323952c3b68708d0cd515a443770f825dd36dd21f55b8313",
+  "candidate_sha256": "0982697fcea1f7ab147ad8ea009fbfab7ef640961e63d1716e284c3b4cf47d79",
+  "probe_sha256": "ab8adc77028518f4452444976609709ea7d360aa089ba80167df7767c61cc1b0",
+  "launcher_metadata_sha256": "73d1cfd703cdd5b6327f35ffaf55cc82b1d04a7e2ed2e8ade77ef7bdf89c825b",
+  "checked_bytes": 1907180,
+  "method": "Isolated hidden desktop, x86 CDB, muted game, non-presenting DirectDraw, private virtual keyboard and pointer.",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "previous_observations": "autoscout-turns-1080-20270101.json",
+  "regression": "The local candidate test failed on the previous build at the corner helper and passed on this one. Checked the inherited tab instructions, hit fields, all 22 Autoscout sites and both new sections.",
+  "controls": {
+    "parent_shift_off": "Identical starting frame. After a manual step all 59 different pixels were inside the pointer area, within (1501,800) to (1514,805). The six buttons and top controls matched.",
+    "native_tabs": "System opened Save. Cancelling preserved the assignment. Map switched to Units and back to All. The 214 by 213 area under End Turn and the top controls matched the corresponding separate parent run, including through Shift.",
+    "construction": "B and the hammer opened the same grid. Left and right Shift preserved all 12288 construction pixels separately in Build, Road and Trap. Closing each mode preserved the assignment.",
+    "observations": "Stable English software surfaces. Compared all six command cells and four edges on the ordinary map, with separate construction checks. Compared corner art to an independent parent run at the same day and minimap state.",
+    "matched_map_frames": 67,
+    "construction_frames": 12,
+    "minimap_frames": 4
+  },
+  "scenarios": {
+    "ordinary_save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+    "slot": 0,
+    "player": 0,
+    "day": 2,
+    "charges": [4, 3, 5],
+    "newly_explored": 15,
+    "points_left": 8,
+    "queued": 0,
+    "assigned_after_contact": false,
+    "comparison": "Replayed the ordinary save and the controlled copies listed in the previous observations against this candidate. Movement budgets, sighting and hotseat behavior, five-army results, Build, saved routes, manual control and the ambush outcome matched. The test driver handled the modal prompts.",
+    "steps": "One verified four-point step to contact. Without contact, the next day used all 20 points. The five-army case committed 19 steps, with slot 4 stopped at 14 and three later armies moving."
+  },
+  "capture_notes": "The first comparison used bare frame artwork and then the minimap-off view while filters showed the minimap. The corresponding parent views accounted for both differences. A missing buffer, changed descriptor and unstable hover samples interrupted separate captures. Replayed without game changes and required matching consecutive samples.",
+  "validation_only": true,
+  "visible_input_or_wrapper_verified": false
+}
