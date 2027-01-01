@@ -8,9 +8,9 @@ pe, generic = parent.pe, parent.generic
 BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION, RESOLUTIONS = parent.RESOLUTION, parent.RESOLUTIONS
 STAGE = parent.STAGE.removesuffix("-hotkeys-validation") + "-scout-validation"
-REVISION = "complete_hd_autoscout_1080_v2"
-CANDIDATE_SHA256 = "a6d37b463c5f9da5c5f09fbb3dd707a6e3846e32c381e6896f28a14ff9643e0d"
-PROBE_SHA256 = "2f14093e5af0a990e341a07e71bc9242647657b9af0e644056596d4048631e67"
+REVISION = "complete_hd_autoscout_1080_v3"
+CANDIDATE_SHA256 = "c23d81cb38c98414ac2f9db21227c0466b4ab2bbb7dfad4d5d73e87612f2e934"
+PROBE_SHA256 = "58faed409ac86379f92edc46f7c0ca3e25506b376e0e46ade0ef582b135fbe62"
 
 
 def source_hashes():

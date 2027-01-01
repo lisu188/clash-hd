@@ -77,3 +77,16 @@ byte each for detecting overlong inputs, kept the layout image at
 2,210,304 bytes. Both test bases had zeros throughout the working area.
 Rebuilding the [standalone v16 seed 13 image](../../reports/map-shortcuts-world200-20270101.json)
 without those reservations reproduced all 4,117,504 bytes exactly.
+
+The [native file routines](../../src/world200/xl_files.py) construct the
+same four filenames as the [launcher](XL_SESSIONS.md) from the executable
+path. They reject invalid rows, long paths and redirected slot directories.
+A read requires the exact size measured on the same handle. The parser can
+hold a read-only handle that excludes writes and deletion. A new file
+requires an unused name and a complete write, flush and close.
+
+`python -B tools/test_xl_files.py -v` checks the 160 paths, CRC32 against
+zlib, read sharing and failures at open, seek, transfer, flush, delete and
+close. Five tests passed with Unicorn 2.1.4. They model the Windows calls
+and do not establish physical storage behavior. The save transaction and
+native dialogs have separate checks.
