@@ -215,13 +215,37 @@ class Scouting(unittest.TestCase):
         b.put(army(0) + 316, 1)
         b.run(BEFORE)
         self.assertEqual(b.get(army(0) + 316), 1)  # manual case
-        b.put(b.state + 20, 1)  # inside turn, actor zero
+        b.put(b.state + 20, 1)  # inside turn
+        b.put(b.state + 24, 0)  # the selected actor owns this pending order
         b.run(TURN)
         b.run(BEFORE)
         self.assertEqual(b.get(army(0) + 316), 0)
         self.assertEqual(b.charges, [])
         self.assertEqual(b.budgets(0), [20])
         b.put(b.state + 20, 0)
+        self.assertEqual(b.run(STATUS), 1)
+
+    def test_interrupted_order_never_leaves_an_automatic_step_in_a_save(self):
+        for replacement in (False, True):
+            b = self.board()
+
+            def suspend(board, i):
+                board.put(board.va(0x52698C), 1)
+                board.put(army(i) + 316, 1)
+                if replacement:
+                    board.put(army(i) + 320, 0x00040203)
+
+            b.on_move = suspend
+            b.run(TURN)
+            self.assertEqual(b.get(army(0) + 316), int(replacement))
+            self.assertEqual(len(b.charges), 1)
+
+    def test_replacing_the_game_allocation_cannot_transfer_assignments(self):
+        b = self.board()
+        copy = GAME + 0x400000
+        b.cpu.mem_map(copy, 0x100000)
+        b.cpu.mem_write(copy, bytes(b.cpu.mem_read(GAME, 586398)))
+        b.put(b.va(0x5202E4), copy)
         self.assertEqual(b.run(STATUS), 1)
 
     def test_partial_selection_full_stack_and_manual_order(self):

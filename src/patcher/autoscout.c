@@ -135,12 +135,15 @@ static int selection(State *s, int toggle)
         for (i = 0; i < 10; ++i)
             if (GLOBAL(0x526f78 + 4 * i)) return 0;
     }
+    if (QUEUE(STACK(id))) {
+        OFF(s, id);
+        return 3;
+    }
     if (s->owner[id] == s->player + 1) {
         if (!toggle) return 2;
         OFF(s, id);
         return 1;
     }
-    if (QUEUE(STACK(id))) return 3;
     if (!toggle) return 1;
     s->owner[id] = (U8)(s->player + 1);
     return 2;
@@ -323,9 +326,11 @@ static int order(State *s, U8 *a, int to, U32 budget)
         return 0;
     }
     invoke(AT(0x410330), s->actor, 1, 0, 0);
-    if (!ready(s) || !current(s, s->actor)) return -1;
+    /* A dialog may own the screen on return. Discard only the same army's
+     * unconsumed scout order, even while the normal controls are blocked. */
+    if ((U32)s->game != GLOBAL(0x5202e4) || !current(s, s->actor) || STACK(s->actor) != a) return -1;
     if (QUEUE(a) == 1 && U32_AT(a + 320) == waypoint) QUEUE(a) = 0;
-    if (!s->owner[s->actor] || QUEUE(a) || U16_AT(a) != nx || U16_AT(a + 2) != ny ||
+    if (!ready(s) || !s->owner[s->actor] || QUEUE(a) || U16_AT(a) != nx || U16_AT(a + 2) != ny ||
         CALL(0x410010, a) != budget - charge)
         return -1;
     ++s->moves;
@@ -389,14 +394,14 @@ int dispatch(State *s, U8 *image, U32 event, U32 arg)
     U8 *g;
     s->image = image;
     g = (U8 *)GLOBAL(0x5202e4);
-    if (event == RESET) {
+    if (event == RESET || (!s->busy && event <= TURN && s->game != g)) {
         clear(s->owner, sizeof(s->owner));
         clear(s->day, sizeof(s->day));
         s->game = g;
         s->actor = NONE;
         s->busy = 0;
         s->moves = s->stops = s->passes = 0;
-        return 0;
+        if (event == RESET) return 0;
     }
     if (!g) return 0;
     if (event == INVALIDATE || event == POINTER || event == EXECUTE) {
