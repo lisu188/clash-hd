@@ -3,8 +3,9 @@
 The optional `complete_hd_retail_fixes_1080_v3` build uses the Complete HD
 1920×1080 tactical window `de31739e` as its parent. It has a separate output
 directory and shares the installation's normal save files. The automatic
-1080p build `bd62a795` dims the map behind **Lead** and **Auto**. The optional
-gameplay build keeps the earlier prompt. In both builds, use **W A S D**
+1080p build `b7522beb` centers the English **Campaign** label and dims
+the map behind **Lead** and **Auto**. The optional gameplay build keeps
+the earlier menu and prompt. In both builds, use **W A S D**
 or the arrow keys to scroll the adventure map. The letters still enter
 text in the save dialog. Enabling these fixes leaves the stable stage,
 automatic presets and large200 private slots unchanged.

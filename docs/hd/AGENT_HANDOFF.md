@@ -2,9 +2,26 @@
 
 This file intentionally contains only source-level project state.
 
+## English Campaign button on 2027-01-01
+
+The automatic 1080p recipe `complete_hd_campaign_label_1080_v1` (`b7522beb`),
+the other automatic Framed presets and custom Framed sizes correct **campain**
+to **campaign**. The call at `0x447A6A` loads the main menu sprites, then
+checks the language, table layout and encoded payload before moving any
+ink. Normal and pressed lettering have equal left and right margins of 39
+and 41 pixels respectively. The original archive stays untouched.
+
+Run `python -B tools/test_campaign_label.py -v` with Unicorn installed.
+Add `--maximum-res C:\Clash\DATA\maximum.res` locally to check both
+decoded buttons against the installed artwork. The
+[menu report](../../reports/campaign-label-20270101.json) distinguishes
+hidden software-surface observations from physical input. The 1080p
+`-haze-solo-validation` predecessor remains available by exact stage.
+The stable stage and RC1 download are unchanged.
+
 ## Single-player turns on 2027-01-01
 
-Complete HD at 1920×1080 now selects `complete_hd_tactical_solo_1080_v1`
+The Campaign build inherits the turn behavior from `complete_hd_tactical_solo_1080_v1`
 (`bd62a795`). The earlier `-haze-wasd-validation` build is still available
 by exact stage. Classic and the protected stable stage are unchanged.
 
@@ -37,7 +54,7 @@ Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 The previous `-haze-choice-validation` stage remains available explicitly.
 
 The other eight automatic HD presets and the custom builder share the
-same key helpers in `-tactical-turn-wasd-validation`. Use
+same key helpers in `-tactical-turn-wasd-campaign-validation`. Use
 `python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
 for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
 The original 1366×768 probe checked both the installed vertical minimap
@@ -136,7 +153,7 @@ The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
 `complete_hd_retail_fixes_1080_v3` build. It extends the `de31739e` window,
 verifies the version 2 repairs and adds the [same WASD controls](../../reports/map-wasd-retail-fixes-20270101.json)
-as automatic 1080p. The automatic `bd62a795` build also has the dimmed
+as automatic 1080p. The automatic `b7522beb` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
@@ -147,7 +164,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_v11`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle
