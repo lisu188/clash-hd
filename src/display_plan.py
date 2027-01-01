@@ -42,6 +42,7 @@ BATTLE_COMPLETE_UNIT_TABLE_REVISION = "complete_hd_tactical_unit_table_1080_v1"
 BATTLE_COMPLETE_WINDOW_REVISION = "complete_hd_tactical_window_1080_v1"
 BATTLE_COMPLETE_CHOICE_REVISION = "complete_hd_tactical_choice_1080_v1"
 BATTLE_COMPLETE_WASD_REVISION = "complete_hd_tactical_wasd_1080_v1"
+BATTLE_COMPLETE_SOLO_REVISION = "complete_hd_tactical_solo_1080_v1"
 BATTLE_COMPLETE_MAP_MENU_REVISION = "complete_hd_tactical_map_menu_1080_v1"
 BATTLE_COMPLETE_KEEP_RETURN_REVISION = "complete_hd_tactical_keep_return_1080_v1"
 BATTLE_COMPLETE_CASTLE_CLICK_REVISION = "complete_hd_tactical_castle_click_1080_v1"
@@ -62,6 +63,7 @@ _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-load
 _ENTRY_FOOTER_SUFFIX = (_NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation")
 _CONTROLS_SUFFIX = _ENTRY_FOOTER_SUFFIX.removesuffix("-validation") + "-relative-return-validation"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    BATTLE_COMPLETE_WASD_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-wasd-validation",
     BATTLE_COMPLETE_CHOICE_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-choice-validation",
     BATTLE_COMPLETE_WINDOW_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-validation",
     BATTLE_COMPLETE_MAP_MENU_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-menu-validation",
@@ -107,7 +109,7 @@ BATTLE_RECIPES = {
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
         PREVIOUS_COMPLETE_BATTLE_SUFFIXES[BATTLE_COMPLETE_BACKDROP_REVISION].removesuffix("-validation")
-        + "-wasd-validation", BATTLE_COMPLETE_WASD_REVISION),
+        + "-solo-validation", BATTLE_COMPLETE_SOLO_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
