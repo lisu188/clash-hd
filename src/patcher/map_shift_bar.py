@@ -25,11 +25,16 @@ SHOW, CLEAR, RESTORE, COMPARE = 0x4229A0, 0x422B50, 0x406980, 0x476330
 # Same language order and caption style as the map's own widget table.
 HINTS = (
     ("Wybierz cala armie", "Select a whole army", "Ganze Armee auswaehlen"),
-    ("Zwiad od nastepnej tury", "Autoscout next turn", "Ab naechster Runde erkunden"),
+    ("Zwiad od jutra (1 oddzial)", "Autoscout next turn (1 unit)", "Ab morgen erkunden (1 Trupp)"),
     ("Zakoncz zwiad", "Stop Autoscout", "Erkundung beenden"),
     ("Najpierw anuluj trase", "Finish or cancel route first", "Erst die Route abbrechen"),
     ("Wrog! Wznow zwiad", "Enemy spotted! Resume scouting", "Feind! Wieder erkunden"),
     ("Pulapka! Wznow zwiad", "Trap! Resume scouting", "Falle! Wieder erkunden"),
+    *((
+        f"Zwiad od jutra ({n} {'oddzialy' if n < 5 else 'oddzialow'})",
+        f"Autoscout next turn ({n} units)",
+        f"Ab morgen erkunden ({n} Trupps)",
+    ) for n in range(2, 11)),
 )
 
 
@@ -160,9 +165,16 @@ def _helpers(a, state, status):
     # The parent clears its 256-byte array after a failed keyboard read.
     # Sample both Shift keys without taking ownership of any other key.
     a.check(DISABLED, 0, "reject")
+    # Keep a Shift click on its original page until mouse-up. The poll
+    # clears CLAIMED on release and clears SHIFT when the map loses control.
+    a.ref("6681bd", state + CLAIMED)
+    a.emit("0101")                           # CLAIMED and SHIFT are both set
+    a.branch("0f84", "pressed")
     a.ref("8a85", KEYS + 0x2A)
     a.ref("0a85", KEYS + 0x36)
     a.emit("2580000000 c3")
+    a.label("pressed")
+    a.emit("b880000000 c3")
 
     a.label("hit")
     a.ref("8a8d", SCALE)

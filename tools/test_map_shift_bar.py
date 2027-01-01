@@ -68,7 +68,7 @@ class Layout(unittest.TestCase):
         self.assertNotIn(181, off)
         self.assertNotIn(181, reserved)
         self.assertNotIn(0, off + on + reserved)
-        self.assertEqual(len(bar.HINTS), 6)
+        self.assertEqual(len(bar.HINTS), 15)
         self.assertEqual({len(row) for row in bar.HINTS}, {3})
         for row in bar.HINTS:
             for text in row:
@@ -211,10 +211,12 @@ class Interaction(unittest.TestCase):
         self.assertEqual(self.tile(), bar._tile(bar.HOVER_ON))
         self.poll(RIGHT, 1)
         self.poll(None, 1)
+        self.assertEqual(self.tile(), bar._tile(bar.HOVER_ON))
         self.poll(LEFT, 1)
         self.poll(None, 1)
         self.assertEqual(self.toggles, 1)
-        self.assertEqual(self.native, [(1728, 1016, 0), (0, 1016, 0), (0, 1016, 1)])
+        # A continuing press must not leave the Shift page and enter it again.
+        self.assertEqual(self.native, [(1728, 1016, 0), (0, 1016, 0)])
         self.assertEqual(self.poll(None), 2)
         first = self.tile()
         changed = {(i % 64, i // 64) for i, pixel in enumerate(first) if pixel != 49}
@@ -256,7 +258,7 @@ class Interaction(unittest.TestCase):
                 self.assertEqual(len(self.captions), n)
         self.visible = b"redrawn"
         self.poll()
-        self.assertEqual(self.captions[-1], bar.HINTS[5][1])
+        self.assertEqual(self.captions[-1], "Autoscout next turn (10 units)")
         self.poll(x=1780)
         self.assertIsNone(self.captions[-1])
         self.poll()
