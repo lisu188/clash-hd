@@ -225,6 +225,7 @@ SOURCE_FILES = (
     "src/patcher/retail_combat.py",
     "src/patcher/retail_economy.py",
     "src/patcher/retail_fixes.py",
+    "src/patcher/retail_fixes_solo.py",
     "src/patcher/retail_main_menu.py",
     "src/patcher/complete_main_menu.py",
     "src/patcher/retail_routes.py",

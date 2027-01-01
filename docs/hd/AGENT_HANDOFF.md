@@ -5,8 +5,9 @@ This file intentionally contains only source-level project state.
 ## Direct start on 2027-01-01
 
 For 1920×1080, the main menu build `4cda6c8a` extends the End Turn
-build with shaded map notices. The optional gameplay build `25815fbf`
-keeps the v4 fixes and the E shortcut. Both create the indexed primary before skipping only
+build with shaded map notices. The optional gameplay build `b5854e10`
+keeps the v5 gameplay fixes, E shortcut and immediate single-player
+turns. Both create the indexed primary before skipping only
 the startup movie call. Keep earlier stages replayable. Classic 800×600
 uses the game's own `-n` argument for the whole session.
 
@@ -197,11 +198,13 @@ proves no visible window, no real mouse and no promotion.
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
-main menu build based on `complete_hd_retail_fixes_1080_v4`.
-It extends the `de31739e` window,
+main menu build based on `complete_hd_retail_fixes_1080_v5`. It extends the `de31739e` window,
 verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-wasd-retail-fixes-20270101.json),
 then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
-Use `--retail-fixes <prepared-exe>` with both keyboard tests.
+Version 5 keeps those edits and adds the [single-player turn calls](../../reports/solo-turns-retail-fixes-20270101.json).
+The exact `-box-fix4-validation` stage still selects the previous builder.
+Use `--retail-fixes <prepared-exe>` with both keyboard tests and
+`python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on v5.
 The automatic `4cda6c8a` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
@@ -213,7 +216,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_v12`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_v13`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

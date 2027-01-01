@@ -157,6 +157,28 @@ class CommandLine(unittest.TestCase):
         self.prepare.return_value.finish.assert_called_once()
         self.launch.assert_not_called()
 
+    def test_closed_console_during_display_failure_still_collects_saves(self):
+        monitor = run.presentation.Monitor("desk", "Desk", 0, 0, 1920, 1080)
+        output = io.StringIO()
+        sequence = []
+        session = self.prepare.return_value
+
+        def detach(*args, **kwargs):
+            output.close()
+            return self.launch.return_value
+
+        self.launch.side_effect = detach
+        self.launch.return_value.wait.side_effect = lambda: sequence.append("exit") or 23
+        session.collect.side_effect = lambda: sequence.append("collect") or live_slots.Collection((self.root / "1.chdsav",))
+        session.finish.side_effect = lambda: sequence.append("finish")
+        with redirect_stderr(output), redirect_stdout(output), \
+                patch.object(core, "select_monitor", return_value=run.presentation.Selection(monitor)), \
+                patch.object(core, "_physical_pixels", side_effect=OSError("test display error")) as display:
+            code = run.main(MODE + ["--seed", "13", "--display-mode", "borderless", "--launch", "--yes-launch"])
+        self.launch.assert_called_once()
+        display.assert_called_once()
+        self.assertEqual((code, sequence), (23, ["exit", "collect", "finish"]))
+
     def test_double_flag_waits_for_exit_before_collecting_even_on_nonzero_exit(self):
         item = synthetic_snapshot()
         file = self.root / "turn.chdsav"

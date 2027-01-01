@@ -1,15 +1,15 @@
 """Go directly to the 1080p main menu with opt-in gameplay and save repairs."""
 
-from . import retail_fixes as parent
+from . import retail_fixes_solo as parent
 from .complete_main_menu import MenuBuild
 
 pe, generic = parent.pe, parent.generic
 BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION, RESOLUTIONS = parent.RESOLUTION, parent.RESOLUTIONS
-STAGE = parent.STAGE.removesuffix("-box-fix4-validation") + "-fix4-ui-validation"
+STAGE = parent.STAGE.removesuffix("-box-fix5-validation") + "-fix5-ui-validation"
 REVISION = "complete_hd_retail_menu_1080_v1"
-CANDIDATE_SHA256 = "25815fbf89b15e000c605e5caac19212ac47208dd63f19b538b29fa1d7d5734a"
-PROBE_SHA256 = "09f0a2695b6ec0ad6fd904ecb1c39ff396bd48b3d3e5fb18a9090f0714beae7c"
+CANDIDATE_SHA256 = "b5854e10d53c116744a5dcb2827885d74ce1dcf9d8e1f52d7bb24d2bfd33c6f9"
+PROBE_SHA256 = "c743cd45ed715e7b1c97ec5d328ddefe9ab4c45c8f8875d1609ef545aac5604b"
 
 _build = MenuBuild(parent, __file__, STAGE, REVISION, CANDIDATE_SHA256, PROBE_SHA256)
 _install = _build.install

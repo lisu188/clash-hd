@@ -130,8 +130,10 @@ check **Gameplay and save fixes (1080p)**. Choose **Create HD exe** to prepare
 the separate experimental build, or **Back to menu** and **Play** to use it.
 The menu shows **1080p · Fixes on** while this build is selected. The command-line
 equivalent for preparation is `python -B src/launcher/run.py --retail-fixes --prepare`.
-The box starts unchecked. Like the default 1080p build, this version skips
-the opening movies. The optional build uses the earlier tactical
+The box starts unchecked. Both builds skip the opening movies.
+Single-player turns on the map and battlefield
+start without an acknowledgement whether the box is checked or clear.
+Hotseat still asks for one. The optional build uses the earlier tactical
 window. Uncheck the box for the dimmed **Lead** and **Auto** prompt.
 Other sizes and the 200×200 skirmish use their existing recipes.
 Back up the entire save folder before testing. See the

@@ -1,15 +1,21 @@
 # Gameplay and save fixes for standard maps
 
-The optional `complete_hd_retail_fixes_1080_v4` build uses the Complete HD
-1920×1080 tactical window `de31739e` as its parent. It has a separate output
+The optional 1920×1080 build starts at the main menu. It applies the
+version 5 fixes to the tactical window `de31739e` and uses a separate output
 directory and shares the installation's normal save files. The automatic
-1080p build `c25d216b` centers the English **Campaign** label and dims
+1080p build `4cda6c8a` centers the English **Campaign** label and dims
 the map behind **Lead** and **Auto**. The optional gameplay build keeps
-the earlier menu and prompt. In both builds, use **W A S D**
+the earlier menu artwork and prompt. In both builds, use **W A S D**
 or the arrow keys to scroll the adventure map. Press **E** by itself
 to end one turn. Release it before the next press. The letters still
 enter text in the save dialog. Enabling these fixes leaves the stable stage,
 automatic presets and large200 private slots unchanged.
+
+In both builds, the adventure map and battlefield accept orders as soon
+as a single-player turn is ready. This also applies after a load or the
+computer's turn. The game still asks whether to lead the battle and
+whether to retreat. With two active humans the map and battle
+announcements still wait for a click, even when the enemy is the computer.
 
 ## Try it
 
@@ -123,9 +129,17 @@ It then installs eight checked map calls and the shared keyboard helpers.
 It checks the resulting version 3 executable against SHA-256
 `cf4b3ceb22d1011571f51ae21e4b9a4a78d6f5538acb64ea449295b98d40a3b3`.
 Version 4 adds the End Turn shortcut at the same three sites as automatic
-1080p and verifies the final SHA-256
+1080p and verifies the version 4 SHA-256
 `d967678f7d7d1e6c1e00fdd6096155e63d417a8497766c0b1bc6e52fda088523`.
-The original executable and older launcher folders stay in place.
+Version 5 adds the two announcement calls and their shared helper in
+`src/patcher/retail_fixes_solo.py`. It verifies SHA-256
+`6dfa1afae19bb5d3f5716f604bfb858f10b04395e372aa31b13c64784d759af8`.
+The launcher adds two startup edits to skip the opening movies and keep
+later movies enabled. It verifies the resulting `complete_hd_retail_menu_1080_v1`
+build against SHA-256
+`b5854e10d53c116744a5dcb2827885d74ce1dcf9d8e1f52d7bb24d2bfd33c6f9`.
+The full stages ending in `-box-fix4-validation` and `-box-fix5-validation`
+still select the earlier versions. The original executable stays in place.
 
 `src/patcher/retail_fixes.py` checks the original and parent identities,
 expected instruction bytes and relocation coverage. The emitted candidate
@@ -133,7 +147,8 @@ metadata records each edit, address, offset, old and new bytes, and reason.
 Gameplay repairs and merged relocations live in the read-only executable
 `.fix95` section. The keyboard helpers use reserved space in the parent.
 The version 2 Windows loader check matched 20,430 chunks before game entry.
-See the [version 3 map replay](../../reports/map-wasd-retail-fixes-20270101.json)
-and [version 4 End Turn replay](../../reports/map-end-turn-retail-fixes-20270101.json)
+See the [version 3 map replay](../../reports/map-wasd-retail-fixes-20270101.json),
+[version 4 End Turn replay](../../reports/map-end-turn-retail-fixes-20270101.json)
+and [version 5 turn replays](../../reports/solo-turns-retail-fixes-20270101.json)
 for the hidden desktop results. Physical input, visible play, actual storage
 errors and extended AI turns still need validation.

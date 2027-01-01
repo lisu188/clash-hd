@@ -58,7 +58,9 @@ BATTLE_COMPLETE_TRIM_REVISION = "complete_hd_tactical_trim_1080_v1"
 BATTLE_COMPLETE_BACKDROP_REVISION = "complete_hd_tactical_backdrop_1080_v1"
 BATTLE_COMPLETE_CONTROLS_REVISION = "complete_hd_tactical_controls_1080_v1"
 BATTLE_COMPLETE_ENTRY_FOOTER_REVISION = "complete_hd_tactical_entry_footer_1080_v1"
-RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v4"
+PREVIOUS_RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v4"
+RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v5"
+RETAIL_FIXES_REVISIONS = (PREVIOUS_RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION)
 BATTLE_COMPLETE_WALK_BATCH_REVISION = "complete_hd_tactical_walk_batch_1080_v1"
 BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION = "complete_hd_tactical_briefing_footer_1080_v1"
 BATTLE_COMPLETE_MENU_BACKING_REVISION = "complete_hd_tactical_menu_backing_1080_v1"
@@ -71,7 +73,8 @@ _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-load
 _ENTRY_FOOTER_SUFFIX = (_NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation")
 _CONTROLS_SUFFIX = _ENTRY_FOOTER_SUFFIX.removesuffix("-validation") + "-relative-return-validation"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
-    RETAIL_FIXES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-fix4-validation",
+    PREVIOUS_RETAIL_FIXES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-fix4-validation",
+    RETAIL_FIXES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-fix5-validation",
     BATTLE_COMPLETE_END_TURN_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-endturn-validation",
     BATTLE_COMPLETE_CAMPAIGN_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-campaign-validation",
     BATTLE_COMPLETE_SOLO_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-solo-validation",
@@ -239,9 +242,18 @@ def battle_stage(renderer="classic", resolution="1280x720") -> str:
     return importlib.import_module("patch_clash95_hd").BATTLE_HD_STAGE + recipe[0]
 
 
+def previous_retail_fixes_stage() -> str:
+    return previous_complete_battle_stage(PREVIOUS_RETAIL_FIXES_REVISION)
+
+
+def is_retail_fixes_stage(stage) -> bool:
+    return stage in (retail_fixes_stage(), previous_retail_fixes_stage(),
+                     previous_complete_battle_stage(RETAIL_FIXES_REVISION))
+
+
 def retail_fixes_stage() -> str:
     fixes = previous_complete_battle_stage(RETAIL_FIXES_REVISION)
-    return fixes.removesuffix("-box-fix4-validation") + "-fix4-ui-validation"
+    return fixes.removesuffix("-box-fix5-validation") + "-fix5-ui-validation"
 
 
 def previous_complete_battle_stage(revision=BATTLE_COMPLETE_1080_REVISION) -> str:

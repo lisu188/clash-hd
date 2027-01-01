@@ -30,8 +30,9 @@ import presentation
 import presets
 import settings as settings_mod
 from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
-                              BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION,
-                              castle_preset_stage, is_battle_selection, retail_fixes_stage, solo_preset_stage)
+                              BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISIONS,
+                              castle_preset_stage, is_battle_selection, is_retail_fixes_stage,
+                              retail_fixes_stage, solo_preset_stage)
 
 
 STATUS_BADGES = {
@@ -800,7 +801,7 @@ class LauncherApp:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in (*framed.CUSTOM_RECIPES, castle_preset_stage(), solo_preset_stage())
         if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
-                                                   RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION):
+                                                   *RETAIL_FIXES_REVISIONS):
             features[0] = "WASD or arrows to pan · E to end turn"
         elif display.recipe_revision in BATTLE_COMPLETE_WASD_REVISIONS:
             features[0] = "Scroll map with WASD or arrows"
@@ -837,7 +838,7 @@ class LauncherApp:
                 hint = "Battles open over the shaded map."
         else:
             hint = "This session uses your command-line selection."
-        if plan.stage == retail_fixes_stage():
+        if display.recipe_revision in RETAIL_FIXES_REVISIONS:
             menu_label = "1080p · Fixes on"
             hint = "Experimental gameplay and save fixes are enabled for this session."
         self.home_label.configure(text=menu_label)
@@ -1064,7 +1065,8 @@ class LauncherApp:
             monitor, plan.resolution, manifest=self.manifest,
             profile=None if self.automatic else plan.renderer,
             stage=None if self.automatic else self.explicit_stage,
-            required="The ‘Gameplay and save fixes’ option" if plan.stage == retail_fixes_stage() else "")
+            required="The ‘Gameplay and save fixes’ option"
+            if is_retail_fixes_stage(plan.stage) else "")
         if offer is None:
             return plan
         message = (f"{plan.resolution} cannot fit on {monitor.name} ({monitor.size}) at integer scale.\n\n"
