@@ -11,7 +11,9 @@ part of the evidence refresh.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import ctypes
+from ctypes import wintypes
 import hashlib
 import json
 import os
@@ -21,6 +23,7 @@ import sys
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
+from time import monotonic
 from typing import Any, Callable
 
 import bootstrap
@@ -32,6 +35,7 @@ import process_hygiene_guard  # noqa: E402
 
 import gog  # noqa: E402
 import ini as ini_mod  # noqa: E402
+import presentation  # noqa: E402
 import presets  # noqa: E402
 import settings as settings_mod  # noqa: E402
 from src.display_plan import DisplayPlan, DisplayPlanError, deployment_identity, resolve_display_plan
@@ -229,6 +233,374 @@ def _windows(library: str, name: str, result, *arguments):
     function = getattr(ctypes.WinDLL(library, use_last_error=True), name)
     function.restype, function.argtypes = result, arguments
     return function
+
+
+@contextmanager
+def _physical_pixels():
+    """Scope per-monitor DPI awareness to the caller. Never change Tk's process defaults."""
+    if sys.platform != "win32":
+        raise LauncherError("Windowed fullscreen requires Windows. Choose Windowed to play on this system.")
+    try:
+        change = _windows("user32", "SetThreadDpiAwarenessContext", ctypes.c_void_p, ctypes.c_void_p)
+    except AttributeError as exc:
+        raise LauncherError("Windowed fullscreen requires per-monitor DPI support. Choose Windowed.") from exc
+    previous = change(-4)  # DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+    if not previous:
+        raise LauncherError("Cannot measure physical screen pixels. Choose Windowed.")
+    try:
+        yield
+    finally:
+        change(previous)
+
+
+class _MonitorInfo(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("monitor", wintypes.RECT), ("work", wintypes.RECT),
+                ("flags", wintypes.DWORD), ("device", ctypes.c_wchar * 32)]
+
+
+class _DisplayDevice(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("name", ctypes.c_wchar * 32),
+                ("label", ctypes.c_wchar * 128), ("flags", wintypes.DWORD),
+                ("interface", ctypes.c_wchar * 128), ("key", ctypes.c_wchar * 128)]
+
+
+def _monitor_device(device: str) -> tuple[str, str]:
+    enum = _windows("user32", "EnumDisplayDevicesW", wintypes.BOOL,
+                    wintypes.LPCWSTR, wintypes.DWORD, ctypes.POINTER(_DisplayDevice), wintypes.DWORD)
+    outputs = []
+    item = _DisplayDevice()
+    item.size = ctypes.sizeof(item)
+    index = 0
+    while enum(device, index, ctypes.byref(item), 1):  # EDD_GET_DEVICE_INTERFACE_NAME
+        if item.flags & 1 and item.interface:
+            outputs.append((item.interface, item.label))
+        index += 1
+    # Mirrored / virtual outputs without one stable interface are Automatic only.
+    if len(outputs) != 1:
+        return "", "Display"
+    interface, name = outputs[0]
+    return "monitor-" + sha256_bytes(interface.casefold().encode("utf-8")), name or "Display"
+
+
+def _monitors() -> list[presentation.Monitor]:
+    void = ctypes.c_void_p
+    info = _windows("user32", "GetMonitorInfoW", wintypes.BOOL, void, void)
+    monitors = []
+    callback = ctypes.WINFUNCTYPE(wintypes.BOOL, void, void, void, void)
+
+    @callback
+    def collect(handle, _dc, _rect, _context):
+        item = _MonitorInfo()
+        item.size = ctypes.sizeof(item)
+        if not info(handle, ctypes.byref(item)):
+            return False
+        monitors.append(item)
+        return True
+
+    if not _windows("user32", "EnumDisplayMonitors", wintypes.BOOL, void, void, callback, void)(
+            None, None, collect, None) or not monitors:
+        raise LauncherError("Cannot enumerate monitors. Check the display connection or choose Windowed.")
+    result = []
+    for item in monitors:
+        identity, name = _monitor_device(item.device)
+        rect = item.monitor
+        result.append(presentation.Monitor(identity, name, rect.left, rect.top,
+                      rect.right - rect.left, rect.bottom - rect.top, bool(item.flags & 1)))
+    return result
+
+
+def monitors() -> list[presentation.Monitor]:
+    with _physical_pixels():
+        return _monitors()
+
+
+def select_monitor(saved: str, launcher: int | None = None) -> presentation.Selection:
+    with _physical_pixels():
+        bounds = None
+        if launcher is not None:
+            void = ctypes.c_void_p
+            root = _windows("user32", "GetAncestor", void, void, wintypes.UINT)(launcher, 2)
+            rect = wintypes.RECT()
+            if not root or not _windows("user32", "GetWindowRect", wintypes.BOOL, void, void)(
+                    root, ctypes.byref(rect)):
+                raise LauncherError("Cannot locate the launcher on a monitor. Choose Windowed or try again.")
+            bounds = rect.left, rect.top, rect.right, rect.bottom
+        return presentation.choose_monitor(_monitors(), saved, bounds)
+
+
+class _BlackMargins:
+    """A non-activating, launcher-owned black window directly behind the game."""
+
+    def __init__(self, user):
+        void, number, uint, text = ctypes.c_void_p, ctypes.c_int, ctypes.c_uint, ctypes.c_wchar_p
+
+        class WindowClass(ctypes.Structure):
+            _fields_ = [("style", uint), ("proc", void), ("class_extra", number), ("window_extra", number),
+                        ("instance", void), ("icon", void), ("cursor", void), ("background", void),
+                        ("menu", text), ("name", text)]
+
+        self._user = user
+        self._instance = _windows("kernel32", "GetModuleHandleW", void, text)(None)
+        self._name = f"ClashHD.Margins.{id(self)}"
+        self._shown = None
+        self._unregister = _windows("user32", "UnregisterClassW", number, text, void)
+        self._destroy = _windows("user32", "DestroyWindow", number, void)
+        self._hide = _windows("user32", "ShowWindow", number, void, number)
+        self._update = _windows("user32", "UpdateWindow", number, void)
+        self._dispatch = _windows("user32", "DispatchMessageW", ctypes.c_ssize_t, void)
+        wc = WindowClass()
+        wc.instance, wc.name = self._instance, self._name
+        wc.proc = ctypes.cast(user.DefWindowProcW, void)
+        wc.background = _windows("gdi32", "GetStockObject", void, number)(4)  # BLACK_BRUSH
+        if not wc.background or not _windows("user32", "RegisterClassW", wintypes.ATOM, void)(ctypes.byref(wc)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        create = _windows("user32", "CreateWindowExW", void, uint, text, text, uint,
+                          number, number, number, number, void, void, void, void)
+        # NOACTIVATE | TOOLWINDOW, initially hidden POPUP. No entry in Alt+Tab.
+        self.handle = create(0x08000080, self._name, "", 0x80000000, 0, 0, 0, 0,
+                             None, None, self._instance, None)
+        if not self.handle:
+            error = ctypes.WinError(ctypes.get_last_error())
+            self._unregister(self._name, self._instance)
+            raise error
+
+    def show(self, game, bounds):
+        if self._shown == (game, bounds):
+            return
+        left, top, right, bottom = bounds
+        # NOACTIVATE | SHOWWINDOW. Preserve the game's own position in the Z order.
+        if not self._user.SetWindowPos(self.handle, game, left, top, right - left, bottom - top, 0x0050):
+            raise ctypes.WinError(ctypes.get_last_error())
+        self._shown = game, bounds
+        self._update(self.handle)
+
+    def pump(self, message):
+        if self._user.PeekMessageW(ctypes.byref(message), self.handle, 0, 0, 1):
+            self._dispatch(ctypes.byref(message))
+
+    def hide(self):
+        if self._shown:
+            self._hide(self.handle, 0)
+            self._shown = None
+
+    def close(self):
+        self._destroy(self.handle)
+        self._unregister(self._name, self._instance)
+
+
+class _GameDesktop:
+    """One Windows worker for one retained game process. No game input is translated here."""
+
+    _FRAME = 0x00CF0000  # WS_OVERLAPPEDWINDOW
+    _EDGES = 0x00020301  # dialog, window, client and static edges
+    _POPUP = 0x80000000
+
+    def __init__(self, process):
+        self.process = process
+        self._clip = self._original = self._margins = None
+        self._refresh = 0
+        self._screens = []
+        self._last = None
+        self._user = ctypes.WinDLL("user32", use_last_error=True)
+        void, number, uint = ctypes.c_void_p, ctypes.c_int, ctypes.c_uint
+        self._enum_proc = ctypes.WINFUNCTYPE(number, void, void)
+        self._event_proc = ctypes.WINFUNCTYPE(None, void, uint, void, number, number, uint, uint)
+        signatures = {
+            "EnumWindows": (number, self._enum_proc, void),
+            "GetWindowThreadProcessId": (uint, void, void),
+            "GetWindow": (void, void, uint),
+            "IsWindowVisible": (number, void),
+            "IsIconic": (number, void),
+            "GetClassNameW": (number, void, ctypes.c_wchar_p, number),
+            "GetForegroundWindow": (void,),
+            "GetClientRect": (number, void, void),
+            "ClientToScreen": (number, void, void),
+            "GetWindowLongW": (uint, void, number),
+            "SetWindowLongW": (uint, void, number, uint),
+            "SetWindowPos": (number, void, void, number, number, number, number, uint),
+            "GetClipCursor": (number, void),
+            "ClipCursor": (number, void),
+            "SetWinEventHook": (void, uint, uint, void, self._event_proc, uint, uint, uint),
+            "UnhookWinEvent": (number, void),
+            "MsgWaitForMultipleObjectsEx": (uint, uint, void, uint, uint, uint),
+            "PeekMessageW": (number, void, void, uint, uint, uint),
+        }
+        for name, (result, *arguments) in signatures.items():
+            fn = getattr(self._user, name)
+            fn.restype, fn.argtypes = result, arguments
+
+    @contextmanager
+    def focus_events(self):
+        # Out-of-context foreground notifications wake this worker even between polls.
+        # Only the notification is needed. No code runs inside another application.
+        self._focus_changed = False
+
+        @self._event_proc
+        def changed(*_):
+            self._focus_changed = True
+
+        hook = self._user.SetWinEventHook(3, 3, None, changed, 0, 0, 0)  # EVENT_SYSTEM_FOREGROUND
+        if not hook:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            yield
+        finally:
+            self._user.UnhookWinEvent(hook)
+            try:
+                self.release()
+            finally:
+                if self._margins:
+                    self._margins.close()
+
+    def pause(self):
+        # The worker has no GUI windows. Pump events here, never on the Tk thread.
+        if self._user.MsgWaitForMultipleObjectsEx(0, None, 32, 0x04FF, 4) == 0xFFFFFFFF:
+            raise ctypes.WinError(ctypes.get_last_error())
+        message = wintypes.MSG()
+        # A persistent WM_PAINT must never prevent the next focus check.
+        self._user.PeekMessageW(ctypes.byref(message), -1, 0, 0, 1)
+        if self._margins:
+            self._margins.pump(message)
+        if self._focus_changed:
+            self._focus_changed = False
+            self.release()
+            self._refresh = 0
+
+    def displays(self):
+        if monotonic() >= self._refresh:
+            self._screens = _monitors()
+            self._refresh = monotonic() + .25
+        return self._screens
+
+    def _owned(self, handle):
+        pid = wintypes.DWORD()
+        self._user.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+        if (pid.value != self.process.pid or self.process.poll() is not None
+                or not self._user.IsWindowVisible(handle) or self._user.GetWindow(handle, 4)):  # GW_OWNER
+            return False
+        name = ctypes.create_unicode_buffer(64)
+        self._user.GetClassNameW(handle, name, len(name))
+        return name.value == "Clash"
+
+    def _style(self, handle, index):
+        ctypes.set_last_error(0)
+        value = self._user.GetWindowLongW(handle, index)
+        if not value and ctypes.get_last_error():
+            raise ctypes.WinError(ctypes.get_last_error())
+        return value
+
+    def _client(self, handle):
+        rect = wintypes.RECT()
+        if (self._user.GetClientRect(handle, ctypes.byref(rect))
+                and self._user.ClientToScreen(handle, ctypes.byref(rect))
+                and self._user.ClientToScreen(handle, ctypes.byref(rect, 2 * ctypes.sizeof(wintypes.LONG)))):
+            return rect.left, rect.top, rect.right, rect.bottom
+        return None
+
+    def observe(self):
+        handle = self._last
+        if not handle or not self._owned(handle):
+            self._last = self._original = None
+            matches = []
+
+            @self._enum_proc
+            def collect(hwnd, _):
+                if self._owned(hwnd):
+                    matches.append(hwnd)
+                return True
+
+            if not self._user.EnumWindows(collect, None) or len(matches) != 1:
+                return None
+            self._last = handle = matches[0]
+        client = self._client(handle)
+        if not client or not self._owned(handle):
+            return None
+        style, extended = self._style(handle, -16), self._style(handle, -20)
+        frameless = bool(style & self._POPUP) and not (style & self._FRAME or extended & self._EDGES)
+        return presentation.GameWindow(handle, self.process.pid, client, frameless,
+                                       self._user.GetForegroundWindow() == handle, bool(self._user.IsIconic(handle)))
+
+    def _position(self, handle, style, extended, bounds):
+        for index, value in ((-16, style), (-20, extended)):
+            if not self._owned(handle):
+                return
+            if value != self._style(handle, index):
+                ctypes.set_last_error(0)
+                if not self._user.SetWindowLongW(handle, index, value) and ctypes.get_last_error():
+                    raise ctypes.WinError(ctypes.get_last_error())
+        left, top, right, bottom = bounds
+        # NOZORDER | NOACTIVATE | FRAMECHANGED | ASYNCWINDOWPOS
+        if self._owned(handle) and not self._user.SetWindowPos(
+                handle, None, left, top, right - left, bottom - top, 0x4034):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+    def place(self, window, bounds):
+        handle = window.handle
+        if not self._owned(handle):
+            return
+        style, extended = self._style(handle, -16), self._style(handle, -20)
+        if self._original is None:
+            self._original = style, extended, window.client
+        self._position(handle, (style & ~self._FRAME) | self._POPUP, extended & ~self._EDGES, bounds)
+
+    def restore(self, window, monitor):
+        if self._last != window.handle or not self._owned(window.handle):
+            return
+        style, extended, previous = self._original or (self._style(window.handle, -16), 0, window.client)
+        style = (style & ~self._POPUP) | self._FRAME
+        left, top, right, bottom = monitor.bounds
+        self._position(window.handle, style, extended,
+                       (left, top, min(right, left + previous[2] - previous[0]),
+                        min(bottom, top + previous[3] - previous[1])))
+
+    def _restriction(self):
+        rect = wintypes.RECT()
+        if not self._user.GetClipCursor(ctypes.byref(rect)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return rect.left, rect.top, rect.right, rect.bottom
+
+    def show_margins(self, window, bounds):
+        if self._margins is None:
+            self._margins = _BlackMargins(self._user)
+        if self._owned(window.handle) and self._user.GetForegroundWindow() == window.handle:
+            self._margins.show(window.handle, bounds)
+
+    def release(self):
+        # A newly focused application may already have set its own restriction.
+        if self._clip is not None:
+            if self._restriction() == self._clip and not self._user.ClipCursor(None):
+                raise ctypes.WinError(ctypes.get_last_error())
+            self._clip = None
+        if self._margins:
+            self._margins.hide()
+
+    def confine(self, window, picture):
+        handle = window.handle
+        # The wrapper may already own the exact picture. Avoid duplicate writes.
+        if self._restriction() == picture:
+            return
+        self._clip = None
+        if (self._client(handle) != window.client or not self._owned(handle)
+                or self._user.IsIconic(handle) or self._user.GetForegroundWindow() != handle):
+            return
+        if not self._user.ClipCursor(ctypes.byref(wintypes.RECT(*picture))):
+            raise ctypes.WinError(ctypes.get_last_error())
+        self._clip = picture
+        if self._user.GetForegroundWindow() != handle or not self._owned(handle):
+            self.release()
+
+
+def wait_for_game(process, monitor: presentation.Monitor | None, resolution: str, notify) -> int:
+    """A display error must never abandon a running game or its pending save collection."""
+    if monitor is not None:
+        try:
+            with _physical_pixels():
+                desktop = _GameDesktop(process)
+                with desktop.focus_events():
+                    presentation.follow_game(process, monitor, resolution, desktop)
+        except Exception as exc:
+            notify(f"Windowed fullscreen stopped. {exc} The launcher will still wait for the game to exit.")
+    return process.wait()
 
 
 def process_started(pid: int) -> float | None:

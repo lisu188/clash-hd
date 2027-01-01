@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from time import monotonic
 
 import presets
 from src.display_plan import DisplayPlanError, PresentationTransform
@@ -97,3 +98,64 @@ def compatible_size(monitor: Monitor, manifest: dict, *, profile: str | None = N
         if info["recipe_eligible"]:
             return SizeOffer(option.key, renderer, selected, info["status"] == "experimental")
     return None
+
+
+@dataclass(frozen=True)
+class GameWindow:
+    handle: int
+    pid: int
+    client: Rect
+    frameless: bool
+    focused: bool
+    minimized: bool
+
+
+def follow_game(process, target: Monitor, resolution: str, desktop, *, clock=monotonic) -> None:
+    """Track only the launched child. The caller still owns waiting and save collection."""
+    width, height = presets.parse_resolution_key(resolution)
+    window = None
+    missing_since = clock()
+    attempts, retry_at = 0, 0
+    try:
+        while process.poll() is None:
+            previous, window = window, None  # A failed observation invalidates the last handle.
+            window = desktop.observe()
+            if window is None or window.pid != process.pid:
+                desktop.release()
+                window = None
+                if clock() - missing_since >= 20:
+                    raise DisplayError("Could not find the game's main window within 20 seconds.")
+            else:
+                missing_since = clock()
+                if previous != window or not window.focused or window.minimized:
+                    desktop.release()
+                if not window.minimized:
+                    displays = desktop.displays()
+                    if target not in displays:
+                        desktop.release()
+                        fitting = [m for m in displays if m.width >= width and m.height >= height]
+                        target = choose_monitor(fitting or displays, target.identity, target.bounds).monitor
+                        attempts, retry_at = 0, 0
+                    picture = target.picture(resolution)
+                    if not window.frameless or window.client != picture:
+                        desktop.release()
+                        if clock() >= retry_at:
+                            if attempts >= 8:
+                                raise DisplayError("The wrapper could not keep the requested window size.")
+                            desktop.place(window, picture)
+                            attempts, retry_at = attempts + 1, clock() + .25
+                    else:
+                        # Only a fresh measurement after placement permits confinement.
+                        attempts, retry_at = 0, 0
+                        if window.focused:
+                            if picture != target.bounds:
+                                desktop.show_margins(window, target.bounds)
+                            desktop.confine(window, picture)
+            desktop.pause()
+    except Exception:
+        desktop.release()
+        if window is not None and window.pid == process.pid and process.poll() is None:
+            desktop.restore(window, target)
+        raise
+    finally:
+        desktop.release()
