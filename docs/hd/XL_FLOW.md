@@ -172,7 +172,9 @@ with dark text in the retained hidden `late2-10e3c5` failed-load frame.
 Two authenticated instruction spans, `0x4453EC` and `0x4457BA`, select a menu
 style only while `xl_menu_message` owns the native information window. The
 400×120 panel stays inside the centered 640×480 menu at `(760,480)`. Its frame
-and field use the nearest gray entries in the current menu palette. Text uses
+and field use the nearest gray entries in the current menu palette. The panel
+has its own 400×120 memory surface and uses the native copy to the DirectDraw
+primary; it never treats the primary's `+4` field as linear pixels. Text uses
 the menu-remapped font 18. The native routine still owns backing allocation,
 rectangle capture, input wait, restoration and release. The wrapper restores
 the caller's font, renderer, registers, flags and prior style state. In-game
@@ -183,11 +185,18 @@ python -B tools/test_xl_notice.py -v
 python -B tools/test_xl_notice.py --parent $parent -v
 ```
 
-The six checks include an original-code replay at both image bases with
+The seven checks include an original-code replay at both image bases with
 rendering and input callbacks modeled. They verify the exact saved rectangle,
 untouched outside pixels, complete restoration including a modeled glyph,
 native wait/release order, and the unchanged ordinary parchment path. The
 control with the style hook removed still enters the original parchment load.
-The source lane skips those three original-backed checks without a local
+The source lane skips those four original-backed checks without a local
 parent. These CPU results do not establish actual font appearance, wrapper
 colors or physical dismissal; a new hidden rendering replay remains required.
+
+The first styled candidate, `0eff212f`, retained in hidden run
+`C:\ClashTests\xl-4195\late3-d71814`, displayed neither error. Its guard
+required a linear primary pointer, so it returned before `0x445360`. The CPU
+fixture now models a DirectDraw primary with no pixel pointer and retains the
+old guard as a failing control. That original failure remains separate from
+the corrected memory-surface implementation and its pending hidden replay.

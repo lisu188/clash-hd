@@ -11,6 +11,7 @@ PRIMARY, DEVICE, PALETTE = 0x51D4C0, 0x511230, 0x543D80
 FONT, REMAP, ACTIVE_FONT, TEXT = 0x40BAE0, 0x40C1F0, 0x520728, 0x40BEE0
 TEXT_CURSOR = 0x511EC0
 MESSAGE, ALLOCATE, SURFACE = 0x445360, 0x461C00, 0x403D70
+CONSTRUCT, MEMORY_VTABLE, COPY = 0x401E00, 0x50EE24, 0x4024E0
 LEFT, TOP, WIDTH, HEIGHT = 760, 480, 400, 120
 SITES = {0x4453EC: "83fb010f8324040000", 0x4457BA: "b8c0d45100"}
 
@@ -34,18 +35,32 @@ def _nearest(a: _Body):
 
 def _draw(a: _Body, s):
     a.emit("60 fc")
+    # The primary is a DirectDraw device, not a linear pixel allocation.
+    # Construct an independent, bounded memory view and blit it natively.
+    a.ptr("b8", s["xl_notice_surface"])
+    a.imm("ba", WIDTH)
+    a.imm("bb", HEIGHT)
+    a.transfer(CONSTRUCT)
+    a.emit("c74004")
+    a.absolute(s["xl_notice_pixels"], "menu notice owned pixels")
+    a.emit("c780b8000000")
+    a.absolute(MEMORY_VTABLE, "menu notice memory surface methods")
     for inset, gray in ((0, 32), (1, 240), (3, 205)):
         a.imm("b8", gray)
         a.transfer(s["xl_notice_gray"])
-        a.ptr("8b3d", PRIMARY + 4)
-        a.imm("81c7", (TOP + inset) * 1920 + LEFT + inset)
+        a.ptr("bf", s["xl_notice_pixels"] + inset * WIDTH + inset)
         a.imm("ba", HEIGHT - 2 * inset)
         a.label(f"row{inset}")
         a.imm("b9", WIDTH - 2 * inset)
         a.emit("f3aa")
-        a.imm("81c7", 1920 - WIDTH + 2 * inset)
+        a.imm("81c7", 2 * inset)
         a.emit("4a")
         a.branch("0f85", f"row{inset}")
+    for value in (TOP, LEFT, HEIGHT - 1, WIDTH - 1):
+        a.imm("68", value)
+    a.emit("31db 31c9 31d2")
+    a.ptr("b8", s["xl_notice_surface"])
+    a.transfer(COPY)
     a.ptr("c705", DEVICE)
     a.absolute(PRIMARY, "menu notice drawing surface")
     a.imm("b8", 18)
@@ -67,9 +82,9 @@ def _open(a: _Body, s):
     a.ptr("813d", PRIMARY)
     a.u32(1080 << 16 | 1920)
     a.branch("0f85", "done")
-    a.ptr("833d", PRIMARY + 4)
-    a.emit("00")
-    a.branch("0f84", "done")
+    a.ptr("833d", PRIMARY + 0xD4)
+    a.emit("08")
+    a.branch("0f85", "done")
     for address in (ACTIVE_FONT, DEVICE, TEXT_CURSOR, s["xl_notice_active"]):
         a.ptr("ff35", address)
     a.imm("b8", 18)
@@ -96,6 +111,8 @@ def install(plan) -> int:
             raise ValueError(f"wrong XL notice old bytes at {va:08X}")
     s = plan.symbols
     plan.data("xl_notice_active", bytes(4))
+    plan.data("xl_notice_surface", bytes(188))
+    plan.data("xl_notice_pixels", bytes(WIDTH * HEIGHT))
     for name, emit in (("notice_gray", _nearest), ("menu_message", lambda a: _open(a, s))):
         body, fields = _body(emit)
         plan.code("xl_" + name, body, fixups=fields)

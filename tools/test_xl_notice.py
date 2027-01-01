@@ -59,8 +59,9 @@ class Palette(unittest.TestCase):
         ui.install(p)
         for delta in DELTAS:
             m = Cpu(p, delta)
-            for dimensions, pixels in ((640 | 480 << 16, GAME), (1920 | 1080 << 16, 0)):
-                m.write(ui.PRIMARY + delta, word(dimensions) + word(pixels))
+            for dimensions, depth in ((640 | 480 << 16, 8), (1920 | 1080 << 16, 16)):
+                m.write(ui.PRIMARY + delta, word(dimensions) + word(0))
+                m.write(ui.PRIMARY + 0xD4 + delta, word(depth))
                 m.write(ui.ACTIVE_FONT + delta, word(21))
                 self.assertEqual(m.call("menu_message", LABEL), LABEL)
                 self.assertEqual(m.dword(ui.ACTIVE_FONT + delta), 21)
@@ -74,7 +75,9 @@ class NoticeCpu(Cpu):
         self.cpu.mem_map(BACKING, 0x20000)
         self.write(BACKING + 0xB8, word(VTABLE))
         self.write(VTABLE, word(FREE))
-        self.write(ui.PRIMARY + delta, word(1920 | 1080 << 16) + word(GAME))
+        # A DirectDraw primary has no linear pixel pointer at +4.
+        self.write(ui.PRIMARY + delta, word(1920 | 1080 << 16) + word(0))
+        self.write(ui.PRIMARY + 0xD4 + delta, word(8))
         self.write(ui.PALETTE + delta, bytes(c for i in range(256) for c in (i, i, i)))
         self.write(ui.ACTIVE_FONT + delta, word(21))
         self.write(ui.TEXT_CURSOR + delta, word(7))
@@ -131,6 +134,15 @@ class NoticeCpu(Cpu):
                 for row in range(h):
                     self.write(BACKING + 0x1000 + row * w, self.read(GAME + (y + row) * 1920 + x, w))
                 self.events.append("save")
+            elif ax == self.sym["xl_notice_surface"]:
+                assert self.reg("dx") == 0
+                assert self.dword(ax) == ui.WIDTH | ui.HEIGHT << 16
+                assert self.dword(ax + 0xB8) == ui.MEMORY_VTABLE + self.delta
+                assert self.dword(ax + 4) == self.sym["xl_notice_pixels"]
+                for row in range(h):
+                    self.write(GAME + (dest_y + row) * 1920 + dest_x,
+                               self.read(self.dword(ax + 4) + (y + row) * ui.WIDTH + x, w))
+                self.events.append("panel")
             else:
                 assert ax == BACKING and self.reg("dx") == 0
                 for row in range(h):
@@ -173,7 +185,7 @@ class Native(unittest.TestCase):
             self.assertEqual(m.call("menu_message", LABEL), LABEL)
             self.assertEqual(m.cpu.reg_read(UC_X86_REG_EFLAGS), 0x247)
             self.assertEqual(m.remaps, [(18, ui.PALETTE + delta)])
-            self.assertEqual(m.events, ["allocate", "save", "wait", "restore", "free"])
+            self.assertEqual(m.events, ["allocate", "save", "panel", "wait", "restore", "free"])
             self.assertEqual(m.read(GAME, len(m.original)), m.original)
             self.assertEqual(m.dword(ui.ACTIVE_FONT + delta), 21)
             self.assertEqual(m.dword(ui.TEXT_CURSOR + delta), 7)
@@ -183,6 +195,8 @@ class Native(unittest.TestCase):
                                        b"Cannot load this game.\nChoose another save.")])
             self.assertEqual(m.copies, [(0, BACKING, ui.LEFT, ui.TOP, ui.LEFT + ui.WIDTH - 1,
                                         ui.TOP + ui.HEIGHT - 1, 0, 0),
+                                       (m.sym["xl_notice_surface"], 0, 0, 0,
+                                        ui.WIDTH - 1, ui.HEIGHT - 1, ui.LEFT, ui.TOP),
                                        (BACKING, 0, 0, 0, ui.WIDTH - 1, ui.HEIGHT - 1, ui.LEFT, ui.TOP)])
             for y in range(1080):
                 row = m.frame[y * 1920:(y + 1) * 1920]
@@ -211,6 +225,19 @@ class Native(unittest.TestCase):
             self.assertFalse(m.drawn)
             self.assertFalse(m.remaps)
             self.assertEqual(m.dword(m.sym["xl_notice_active"]), 0)
+
+    def test_old_linear_primary_guard_silently_skips_the_same_message(self):
+        for delta in DELTAS:
+            m = NoticeCpu(self.plan, delta, self.image)
+            entry = m.sym["xl_menu_message"]
+            guard = b"\x83\x3d" + word(ui.PRIMARY + 0xD4 + delta) + b"\x08\x0f\x85"
+            code = m.read(entry, 192)
+            self.assertEqual(code.count(guard), 1)
+            old_guard = b"\x83\x3d" + word(ui.PRIMARY + 4 + delta) + b"\x00\x0f\x84"
+            m.write(entry + code.index(guard), old_guard)
+            self.assertEqual(m.call("menu_message", LABEL), LABEL)
+            self.assertFalse(m.events)
+            self.assertFalse(m.drawn)
 
     def test_without_style_hook_same_call_still_loads_gameplay_parchment(self):
         for delta in DELTAS:
