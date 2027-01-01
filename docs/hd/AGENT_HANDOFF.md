@@ -189,9 +189,11 @@ proves no visible window, no real mouse and no promotion.
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
-`complete_hd_retail_fixes_1080_v3` build. It extends the `de31739e` window,
-verifies the version 2 repairs and adds the [same WASD controls](../../reports/map-wasd-retail-fixes-20270101.json)
-as automatic 1080p. The automatic `c25d216b` build also has the dimmed
+`complete_hd_retail_fixes_1080_v4` build. It extends the `de31739e` window,
+verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-wasd-retail-fixes-20270101.json),
+then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
+Use `--retail-fixes <prepared-exe>` with both keyboard tests.
+The automatic `c25d216b` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a

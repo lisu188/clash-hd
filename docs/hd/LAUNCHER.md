@@ -45,6 +45,30 @@ wrapper already in your GOG folder.
 
 ## Experimental windowed fullscreen on Windows
 
+In the current source, open **Settings → Main settings → Display** and
+choose **Windowed fullscreen** under **Display mode**. Check **Scaling**
+for the expected size and margins. Choose **Back to menu** and **Play**.
+The launcher remembers your choice. Select **Windowed** there to go back
+on the next launch. There is no in-game mode switch.
+
+**Automatic** uses the display containing most of the launcher when you
+press Play. To use another screen, choose it under **Monitor**. If it is
+disconnected, the launcher explains that it will use Automatic temporarily.
+Reconnect the display before the next game to use it again.
+
+If the picture is too large, **Use once** prepares a compatible resolution
+for this game. The prompt names the new HD preset and any experimental
+status. Your selected resolution stays the same. **Cancel**, **Esc** and
+closing the prompt all return to the launcher before preparation. The
+200 × 200 skirmish and the **Gameplay and save fixes** option each need
+1920×1080. Select a larger display or choose Windowed to keep those features.
+
+Closing the launcher window during play hides it. The launcher continues
+to manage the game window and exits after the game ends and any skirmish
+saves have been collected. If a display disappears during play, it tries
+another screen. When no screen fits, it attempts to restore an ordinary
+window. Check **Diagnostics** for display errors.
+
 The command line opts into this mode for one game with both launch flags.
 Ordinary commands remain windowed, including after saving a different
 preference in the launcher.
@@ -65,8 +89,7 @@ has focus the cursor stays inside the picture. Alt+Tab releases it.
 The desktop resolution and `dxcfg_windowed.ini` stay unchanged.
 
 If 1× cannot fit, the command stops before preparation and suggests a
-compatible `--resolution` when possible. A 200×200 game or the optional
-gameplay and save fixes still requires 1920×1080. The launcher checks again
+compatible `--resolution` when possible. The launcher checks again
 before starting the game in case a monitor was disconnected during the build.
 `--prepare`, dry runs and plan inspection never manage a game window.
 `--client-size` describes a hypothetical client for `--describe-plan`.
@@ -164,10 +187,10 @@ same effect as choosing **End Turn** in the top menu. Release the key
 before using it again. Holding it through the other players' turns
 leaves you in control when your next turn starts. You can still type
 **E** in save names. See the [End Turn replay](../../reports/map-end-turn-20270101.json).
-The [200×200 skirmish](WORLD200.md) uses the same keys from recipe v15.
-In single-player it also skips both turn announcements, including after
-you resume a saved skirmish. You still choose **Lead** or **Auto**.
-The optional gameplay and save fixes build has separate controls.
+The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
+[gameplay and save fixes](RETAIL_FIXES.md) from version 4 use the same keys.
+In single-player the skirmish also skips both turn announcements, including
+after you resume a save. You still choose **Lead** or **Auto**.
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
