@@ -139,9 +139,19 @@ selected row and the old match. A failed save leaves the title editable.
 Both failures report the problem in the selected language. Only a
 successful preflight queues a transition.
 
+Load offers two controls above the list. Choosing Standard or XL clears
+the selection and redraws all ten titles. Save shows just the current type.
+The controls reuse a blank row of the game's own dialog and its selected
+and unselected fonts. A click on a separator leaves the selection alone.
+Changing rows cannot also confirm the new choice. Titles render literally,
+including percent signs.
+
 Run `python -B tools/test_xl_dialogs.py --original $original --parent $parent -v`.
-Four checks passed, including Load with only XL available, matching
-labels in the same numbered row, canceling a view change, failing the
-final save rename and retrying. This fixture exercises the original OK
-handlers at both bases with a modeled message callback and invokes the
-view selector directly. No New Game constructor or live window is needed.
+Seven checks passed at both image bases. The tests exercise the original
+OK handlers and input loops, including Load with only XL available, matching
+labels in the same numbered row, canceling a view change, a failed save
+rename and retry, tab edges, row boundaries and pointer restoration.
+Without the control changes the first painted pixel missed row zero and
+the XL tab left the previous selection unchanged. These are CPU checks
+with modeled graphics and message callbacks. They do not measure text
+clipping or demonstrate a visible window.
