@@ -49,7 +49,8 @@ from src.patcher import battle_hd_complete_castle_build as previous_castle
 from src.patcher import battle_hd_complete_unit_table as previous_units
 from src.patcher import battle_hd_complete_window as previous_window
 from src.patcher import battle_hd_complete_choice as previous_choice
-from src.patcher import battle_hd_complete_wasd as current_tactical
+from src.patcher import battle_hd_complete_wasd as previous_wasd
+from src.patcher import battle_hd_complete_end_turn as current_tactical
 
 
 class BattleSelection(unittest.TestCase):
@@ -80,6 +81,8 @@ class BattleSelection(unittest.TestCase):
                 window = run.build_plan(run.parse_args(["--stage", previous_window.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 choice = run.build_plan(run.parse_args(["--stage", previous_choice.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                wasd = run.build_plan(run.parse_args(["--stage", previous_wasd.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 valid_units = run.build_plan(run.parse_args(["--stage", previous_units.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -156,6 +159,9 @@ class BattleSelection(unittest.TestCase):
                          ("completehd", "1920x1080", current_tactical.STAGE))
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", current_tactical.REVISION,
+                          "bundle-" + run.multires.END_TURN_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(wasd.candidate_dir.relative_to(wasd.candidates_root).parts,
+                         ("battle", previous_wasd.REVISION,
                           "bundle-" + run.multires.WASD_METADATA_SHA256[:16], "1920x1080"))
         self.assertEqual(choice.candidate_dir.relative_to(choice.candidates_root).parts,
                          ("battle", previous_choice.REVISION,
@@ -183,6 +189,9 @@ class BattleSelection(unittest.TestCase):
                          previous_castle.build_candidate)
         self.assertEqual(run.core.display_for_plan(window).recipe_revision, previous_window.REVISION)
         self.assertEqual(run.core.display_for_plan(choice).recipe_revision, previous_choice.REVISION)
+        self.assertEqual(run.core.display_for_plan(wasd).recipe_revision, previous_wasd.REVISION)
+        self.assertEqual(run.multires._builder("completehd", wasd.stage).build_candidate,
+                         previous_wasd.build_candidate)
         self.assertEqual(run.multires._builder("completehd", choice.stage).build_candidate,
                          previous_choice.build_candidate)
         self.assertEqual(run.multires._builder("completehd", window.stage).build_candidate,
@@ -246,6 +255,8 @@ class BattleSelection(unittest.TestCase):
         self.assertIn("centered frame", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertIn("Lead or Auto", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertIn("WASD", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertIn("Press E", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertNotIn("Press E", run.multires.profile_layout("completehd", wasd.stage)[2])
         self.assertNotIn("WASD", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertIn("Lead or Auto", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertNotIn("Lead or Auto", run.multires.profile_layout("completehd", window.stage)[2])

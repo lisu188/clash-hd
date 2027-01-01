@@ -68,7 +68,7 @@ Open **Diagnostics**. If the launcher shows a **Settings** button, open it first
 
 ## Source and development
 
-With an experimental HD resolution selected automatically in the current source, hold **W**, **A**, **S** or **D** to scroll the adventure map up, left, down or right. Arrow keys work alongside them. Classic 800×600 and the RC1 download keep the original controls.
+With an experimental HD resolution selected automatically in the current source, hold **W**, **A**, **S** or **D** to scroll the adventure map up, left, down or right. Arrow keys work alongside them. Press **E** by itself on the adventure map to end your turn. Holding it down ends only one turn. Classic 800×600 and the RC1 download keep the original controls.
 
 The [source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) is for people who want to run the [Python launcher](docs/hd/INSTALL.md#run-from-source) or change the code. For Windows players, choose **ClashHD-Windows-x64.zip** under release assets. The two automatic GitHub source archives do not include the launcher EXE.
 

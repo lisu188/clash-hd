@@ -4,8 +4,26 @@ This file intentionally contains only source-level project state.
 
 ## Adventure map keys on 2027-01-01
 
-The automatic 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
-(`8e007a53`) adds WASD to the two adventure map scroll loops, including
+The automatic 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
+(`e02e8eba`), the eight automatic Framed presets and custom Framed sizes
+accept **E** for End Turn. The [End Turn replay](../../reports/map-end-turn-20270101.json)
+records the input and evidence limits. The earlier `-haze-wasd-validation`
+build is still available explicitly. The protected stage is unchanged.
+
+`src/patcher/map_end_turn.py` opens the shortcut at the human map's
+input pump. The redraw can poll again before the menu decision, so keep
+the first valid press until that decision. Block held keys, modified
+presses, failed reads and input from other screens. Return zero at the
+same call site as the End Turn menu action. Leave the global keyboard
+reader, internal turn flags and save-name input alone.
+
+Run `python -B tools/test_map_end_turn.py` with Unicorn installed. Add
+`--candidate <path-to-prepared-exe>` to exercise the installed 1080p
+keyboard and human turn branches. Use `--framed C:\Clash\clash95.exe 1366x768`
+for the same checks on an in-memory Framed build.
+
+The preceding 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
+(`8e007a53`) added WASD to the two adventure map scroll loops, including
 the one used during army movement. Keep the global keyboard reader intact.
 The [before and after replay](../../reports/map-wasd-1080-20270101.json)
 uses the same save and virtual keyboard. The movement loop was checked
@@ -16,7 +34,7 @@ Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 The previous `-haze-choice-validation` stage remains available explicitly.
 
 The other eight automatic HD presets and the custom builder share the
-same key helpers in `-tactical-turn-wasd-validation`. Use
+same key helpers in `-tactical-turn-wasd-e-validation`. Use
 `python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
 for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
 The original 1366×768 probe checked both the installed vertical minimap
@@ -126,7 +144,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_e_v11`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

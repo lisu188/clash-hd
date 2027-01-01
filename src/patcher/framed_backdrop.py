@@ -7,7 +7,8 @@ from types import SimpleNamespace
 
 from . import complete_center_backdrop as bg, complete_center_trim as trim, complete_center_turn as turn
 from . import framed_custom as maps, framed_map_commands as commands, framed_map_edges as edges
-from . import framed_system_menu as menus, framed_tactical as tactical, map_wasd as wasd, pe_extension as pe
+from . import framed_system_menu as menus, framed_tactical as tactical, pe_extension as pe
+from . import map_end_turn, map_wasd as wasd
 
 SOURCE = "src/patcher/framed_backdrop.py"
 CODE_RESERVE = 0x3000
@@ -22,6 +23,7 @@ PINS = (
 def sources():
     result = {**menus.sources(), **commands.sources(), SOURCE: pe._sha(Path(__file__).read_bytes()),
               edges.SOURCE: pe._sha(Path(edges.__file__).read_bytes()),
+              map_end_turn.SOURCE: pe._sha(Path(map_end_turn.__file__).read_bytes()),
               wasd.SOURCE: pe._sha(Path(wasd.__file__).read_bytes()),
               tactical.SOURCE: pe._sha(Path(tactical.__file__).read_bytes())}
     for module, digest in PINS:
@@ -44,7 +46,7 @@ def geometry(layout, state, storage):
         source=storage + 0x200, target=storage + 0x600, table=storage + 0xA00,
         active=storage + 0xB00, ready=storage + 0xB04, header=storage + 0xB08, buffer=storage + 0xB0C,
         build_menu=storage + 0xB10, encounter=storage + 0xB14, paint=storage + 0xC00, dim=storage + 0xD00,
-        left=storage + 0xB18, side=storage + 0xB1C, field=storage + 0xB20,
+        left=storage + 0xB18, side=storage + 0xB1C, field=storage + 0xB20, end_key=storage + 0xB24,
         snapshot=storage + 4096, shaded=storage + 4096 + w*h, end=storage + 4096 + 2*w*h)
 
 
@@ -317,7 +319,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     painter = commands.painter_site(parent, panel)
     pe._require(g.buffer + 4 <= g.build_menu and g.build_menu + 4 <= g.encounter
                 and g.encounter + 4 <= g.left and g.left + 4 <= g.side and g.side + 4 <= g.field
-                and g.field + 4 <= g.paint, "invalid menu slots")
+                and g.field + 4 <= g.end_key and g.end_key + 1 <= g.paint, "invalid menu slots")
     selected = commands.portrait_entry(parent, army)
     adapters, calls, controls = commands.emit(start + len(code), layout, g.build_menu, painter, selected)
     code += adapters
@@ -330,6 +332,8 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     code += picture
     keyboard, key_calls = wasd.emit(start + len(code))
     code += keyboard
+    shortcut, end_calls = map_end_turn.emit(start + len(code), g.end_key, complete=False)
+    code += shortcut
     pe._require(len(code) <= CODE_RESERVE, "map command code exceeds reserved space")
     first, end = entries["mirror"], entries["try_leave"]
     pe._require(0 < end - first < 4096, "unexpected physical mirror extent")
@@ -352,7 +356,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
         why = "map backdrop " + name
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
                                   why, (pe.CodeRelocation(1, "rel32", target, why),)))
-    for va, old, target, why in (*key_calls, *turn_calls, *combat, *calls, *projections):
+    for va, old, target, why in (*end_calls, *key_calls, *turn_calls, *combat, *calls, *projections):
         opcode = 0xE9 if va in tactical.JUMPS or va == commands.group.PORTRAITS else 0xE8
         new = maps._branch(opcode, va, target) + b"\x90" * (len(old) - 5)
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
@@ -385,7 +389,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
             (slot, header, "reserve two writable, non-executable surfaces for the active size")):
         edits.append(pe.ByteEdit(off, off, base + off, parent[off:off+len(value)], value, why))
     edits.append(pe.ByteEdit(len(parent), last.rva + last.raw_size, start - gap, b"", tail,
-                             "append relative room, menu, map, battle, player turn and WASD code"))
+                             "append relative room, menu, map, battle, player turn and map keyboard code"))
     result = bytearray(parent)
     for edit in edits:
         stop = edit.offset + len(edit.old)
@@ -403,6 +407,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     return image, edits, dict(code_va=start, storage_va=storage, storage_bytes=size,
                               menu_backdrop="shaded-map", menu_frame=False, encounter_backdrop="shaded-map",
                               hook_count=len(hooks), entries=labels, wasd_hooks=len(key_calls),
+                              end_turn_hooks=len(end_calls), end_turn_state_va=g.end_key,
                               command_hooks=len(calls), command_controls=len(controls),
                               turn_hooks=len(turn_calls), turn_picture=g.window,
                               battle_hooks=len(combat), battle_controls=len(positions),

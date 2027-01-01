@@ -116,6 +116,13 @@ speed, and save names still accept all four letters. This applies to
 the nine experimental presets and to custom sizes. Classic 800×600
 and the RC1 download keep their original keyboard controls.
 
+On your turn, press **E** by itself on the adventure map. It has the
+same effect as choosing **End Turn** in the top menu. Release the key
+before using it again. Holding it through the other players' turns
+leaves you in control when your next turn starts. You can still type
+**E** in save names. See the [End Turn replay](../../reports/map-end-turn-20270101.json).
+The separate retail fixes and World200 builds keep their own controls.
+
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
 640×480 panels on whole pixels. At sizes such as 1918×1078, the last tiles
@@ -338,8 +345,9 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `8e007a53`.
-See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
+At 1920×1080 the source launcher defaults to experimental build `e02e8eba`.
+It includes E for End Turn and the scrolling controls from `8e007a53`.
+See the [WASD replay](../../reports/map-wasd-1080-20270101.json).
 
 This build keeps the shaded prompt from `d5aaf685`.
 The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
@@ -537,7 +545,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-wasd-validation`. An explicit profile can select a
+`-relative-return-haze-endturn-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
@@ -605,8 +613,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-e\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_e_v11\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 
