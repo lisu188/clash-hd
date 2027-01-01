@@ -446,8 +446,13 @@ int dispatch(State *s, U8 *image, U32 event, U32 arg)
         else {
             int mode = selection(s, event == TOGGLE);
             if (event == HINT && mode == 1) {
-                U8 reason = s->reason[GLOBAL(0x511b58)];
-                if (reason) return reason;
+                U32 id = GLOBAL(0x511b58);
+                int units = 1;
+                if (s->reason[id]) return s->reason[id];
+                /* The whole army was validated by selection. Extra start
+                 * captions for 2..10 units follow the stop messages. */
+                while (units < 10 && U16_AT(STACK(id) + 6 + 31 * units) != NONE) ++units;
+                if (units > 1) return TRAP_TRIGGERED + units - 1;
             }
             return mode;
         }

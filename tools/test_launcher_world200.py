@@ -556,6 +556,16 @@ class ResumeList(unittest.TestCase):
         self.assertIn("no longer exists", world.saved_game(self.root / "gone.chdsav").problem)
         self.assertEqual([bool(game.problem) for game in world.saved_games()].count(False), 1)
 
+    def test_legacy_resume_reports_that_an_xl_save_needs_the_new_build(self):
+        from tools.test_world200_xl_roster import xl_snapshot
+
+        path = world.save_folder() / "extra.chdsav"
+        path.parent.mkdir(parents=True)
+        persistence.save_atomic(path, xl_snapshot())
+        self.assertIn("XL", world.saved_game(path).problem)
+        with self.assertRaisesRegex(ValueError, "XL"):
+            world.request(clash_dir=self.root, candidates_root=self.root, scaling_mode="integer", resume_save=path)
+
 
 class PrivateResources(unittest.TestCase):
     def setUp(self):

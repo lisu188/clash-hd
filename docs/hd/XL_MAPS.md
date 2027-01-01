@@ -47,3 +47,46 @@ The suite also checked 347 displaced transfers, replay back to the parent,
 inputs. These are isolated CPU checks. Neither the choice of a map in
 the menu nor the lifetime of a complete match was exercised here.
 The protected stable stage is unchanged.
+
+## Private save pairs
+
+The [session marker](../../src/world200/xl_slots.py) binds one save to
+one facts file. The two sets of ten numbered rows use different names
+in a private `slots` directory. For example, Standard row 3 has
+`s30.dat` and `s30.fac` in bank 0. Its next save goes to bank 1.
+The same XL row uses `x30.bin` and `x30.fac` in bank 0. A new session
+stages existing saves at generation 0. The generation's low bit selects
+the bank. Slot 10 is reserved.
+
+Each 52-byte `.ok` file contains the 16-byte label, `XLS1`, map type,
+slot, generation, binary length and CRC32, facts length and CRC32, then
+the CRC32 of the preceding 48 bytes. The integers are little-endian
+32-bit values. The CRCs detect accidental mismatches. The launcher
+still checks the game records. Neither public save format receives this
+marker. Run `python -B tools/test_xl_slots.py` for the framing tests.
+
+The [PE writer](../../src/world200/patch_plan.py) can reserve up to 8 MiB
+of zero-filled working memory after the 4 MiB limit for initialized data.
+It preserves the backing file size and the existing read/write, non-executable
+permissions. The loader maps the extra bytes through the virtual section
+size. No third section is needed.
+
+The extended layout run now passes 42 checks. Reserving 1,299,611 bytes
+for the largest private save and 4,194,305 bytes for facts, including one
+byte each for detecting overlong inputs, kept the layout image at
+2,210,304 bytes. Both test bases had zeros throughout the working area.
+Rebuilding the [standalone v16 seed 13 image](../../reports/map-shortcuts-world200-20270101.json)
+without those reservations reproduced all 4,117,504 bytes exactly.
+
+The [native file routines](../../src/world200/xl_files.py) construct the
+same four filenames as the [launcher](XL_SESSIONS.md) from the executable
+path. They reject invalid rows, long paths and redirected slot directories.
+A read requires the exact size measured on the same handle. The parser can
+hold a read-only handle that excludes writes and deletion. A new file
+requires an unused name and a complete write, flush and close.
+
+`python -B tools/test_xl_files.py -v` checks the 160 paths, CRC32 against
+zlib, read sharing and failures at open, seek, transfer, flush, delete and
+close. Five tests passed with Unicorn 2.1.4. They model the Windows calls
+and do not establish physical storage behavior. The save transaction and
+native dialogs have separate checks.

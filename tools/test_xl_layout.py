@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.patcher.pe_extension import _old_relocations, inspect_pe
 from src.world200 import candidate, xl_layout as layout
-from src.world200.patch_plan import FOG, GAME_BYTES, OCCUPANCY, TERRAIN
+from src.world200.patch_plan import DATA_LIMIT, FOG, GAME_BYTES, OCCUPANCY, TERRAIN, PatchPlan
 from tools import test_world200_native_coverage as coverage, test_world200_native_draw as draw
 from tools import test_world200_native_routes as routes
 from tools import test_world200_native_costs as costs
@@ -31,6 +31,23 @@ EXTENDED = False
 
 
 class LayoutContract(unittest.TestCase):
+    def test_scratch_is_disjoint_and_bounded(self):
+        # Isolate the allocator from the authenticated PE constructor.
+        plan = object.__new__(PatchPlan)
+        plan.data_va, plan.symbols, plan._zero_end, plan._data = 0x800000, {}, 0, bytearray()
+        start = plan.scratch("payload", 1299611)
+        self.assertEqual(start, plan.data_va + DATA_LIMIT)
+        self.assertEqual(plan.data("label", bytes(16)), plan.data_va)
+        second = plan.scratch("fac", 4194305)
+        self.assertEqual(second & 15, 0)
+        self.assertGreaterEqual(second, start + 1299611)
+        self.assertEqual(len(plan._data), 16)
+        for args in (("label", 1), ("fac", 1), ("", 1), ("last", True),
+                     ("last", 0), ("last", -1), ("huge", 3 * 1024 * 1024)):
+            with self.assertRaises(ValueError):
+                plan.scratch(*args)
+        self.assertEqual(plan._zero_end, second + 4194305 - plan.data_va)
+
     def test_short_branch_and_moved_pointer(self):
         # A forward skip over MOV EAX,[addr] and a conditional back edge.
         raw = bytes.fromhex("7405 a100205200 75f7")
@@ -71,6 +88,21 @@ class MixedLayouts(unittest.TestCase):
         cls.reference, _ = candidate.build_candidate(ORIGINAL.read_bytes(), seed=13, parent_image=cls.parent)
         cls.switch = cls.plan.symbols["xl_switch_layout"]
         cls.mode = cls.plan.symbols["xl_mode"]
+
+    def test_zero_filled_working_memory_costs_no_file_bytes(self):
+        plan = layout.prepare(ORIGINAL.read_bytes(), self.parent)
+        first = plan.scratch("payload", 1299611)
+        last = plan.scratch("fac", 4194305) + 4194304
+        image = plan.build()
+        self.assertEqual(len(image), len(self.raw))
+        view = inspect_pe(image)
+        self.assertTrue(view.contains_memory(first - view.image_base, last - first + 1))
+        self.assertFalse(view.contains_memory(last - view.image_base + 1))
+        self.assertLess(view.sections[-1].raw_size, DATA_LIMIT)
+        for base in BASES:
+            mapped = _load_image(image, view, _old_relocations(image, view)[1], base)
+            self.assertFalse(any(mapped[first - view.image_base:last + 1 - view.image_base]))
+        candidate._replay(ORIGINAL.read_bytes(), self.parent, image, plan.records(image))
 
     def test_ownership_preimages_and_replay(self):
         plan = self.plan

@@ -22,6 +22,7 @@ from src.world200 import persistence as saves
 from src.world200.native_routes import LEGACY_QUEUE, ROUTE_BYTES
 from src.world200.native_start import SLOT_BYTES
 from tools.test_world200_persistence import synthetic_snapshot
+from tools.test_world200_xl_roster import XL_MASK, eliminate, xl_snapshot
 
 
 class LiveSlotTests(unittest.TestCase):
@@ -55,6 +56,43 @@ class LiveSlotTests(unittest.TestCase):
             slots._unpack(after[:-4] + b"W2G5", current.fac)
         with self.assertRaisesRegex(ValueError, "padding"):
             saves.encode_save(replace(restored, native_routes=after[-ROUTE_BYTES:]))
+
+    def test_xl_transport_preserves_eliminated_seats_and_seat_five_routes(self):
+        first = xl_snapshot()
+        for item in (first, eliminate(first, 0), eliminate(first, 4)):
+            data = slots._pack(item)
+            self.assertEqual(len(data), 1299610)
+            self.assertEqual(struct.unpack_from("<I4s", data, 1299602), (XL_MASK, b"W2X1"))
+            self.assertEqual(data[-8192:-8], item.native_routes[:-8])
+            restored = slots._unpack(data, item.fac)
+            self.assertEqual(restored, item)
+            self.assertEqual(restored.native_routes[-8:], bytes(8))
+            self.assertEqual(saves.decode_save(saves.encode_save(restored)), item)
+
+    def test_xl_transport_rejects_bad_membership_or_disguised_layout(self):
+        item = xl_snapshot()
+        data = slots._pack(item)
+        for mask, tag in ((0, b"W2X1"), (1, b"W2X1"), (33, b"W2X1"), (9, b"W2X1"),
+                          (XL_MASK, b"W2X2"), (XL_MASK, b"W2G4"), (XL_MASK, bytes(4))):
+            with self.subTest(mask=mask, tag=tag), self.assertRaises(ValueError):
+                slots._unpack(data[:-8] + struct.pack("<I4s", mask, tag), item.fac)
+
+    def test_legacy_skirmish_cannot_stage_a_five_seat_save(self):
+        self.saves.mkdir()
+        target = self.saves / "3.chdsav"
+        item = xl_snapshot()
+        saves.save_atomic(target, item)
+        saves.save_atomic(self.saves / "2.chdsav", self.legacy)
+        skipped = []
+        self.assertEqual(slots.prepare_slots(self.directory, self.saves, skipped=skipped), (2,))
+        self.assertEqual(skipped[0][0], target)
+        self.assertIn("XL", skipped[0][1])
+        self.game_save(self.legacy, 3)
+        result = slots.collect(self.directory, self.saves, require_baseline=True)
+        self.assertEqual(len(result.recovered), 1)
+        self.assertEqual(saves.load_save(target), item)
+        with self.assertRaisesRegex(ValueError, "XL"):
+            slots.prepare_slots(self.directory.with_name("another"), self.saves, external=item)
 
     def test_sparse_garrison_preserves_slots_and_validates_every_survivor(self):
         state = bytearray(self.legacy.native_state)

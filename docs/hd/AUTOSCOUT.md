@@ -13,10 +13,12 @@ six action buttons with a second page. Its upper-left button shows an
 original brass compass on a rolled chart. The green check marks an assigned
 army. A lock means no whole army is selected, and an hourglass means the
 player has a pending order. The other five recesses have no commands.
-Release Shift to recover all six actions, including Build. A small compass
-marks the selected scout on the normal bar. Hover over the Shift compass
-to see what clicking it will do or why it is locked. The caption also
-identifies an enemy sighting or trap that stopped the selected scout.
+Release Shift to recover all six actions, including Build. If you release
+Shift during a click, the second page stays visible until you release the
+mouse button. A small compass marks the selected scout on the normal bar.
+Hover over the Shift compass before assigning an army to see how many
+units will move. The caption also explains why the button is locked or
+whether an enemy sighting or trap stopped the selected scout.
 
 1. Select the whole army, including any builders and escorts.
 2. Hold either Shift key and click the compass once. Repeat for as many
@@ -27,9 +29,10 @@ identifies an enemy sighting or trap that stopped the selected scout.
    priority. Finish or cancel an existing route before enabling Autoscout.
 
 An enemy sighting switches that scout off until you explicitly assign it
-again. It keeps any unspent movement. Other scouts may finish. Assignments
-are in memory only. Saving does not cancel them. Loading a game or starting
-another map clears them. No save conversion is needed.
+again. It keeps any unspent movement. If an ambush forces combat, the
+game's combat rules can spend all remaining points. Other scouts may finish.
+Assignments are in memory only. Saving does not cancel them. Loading a game
+or starting another map clears them. No save conversion is needed.
 
 The standard adventure shortcuts work with this option. Use Tab to select
 the next army, Space to center the view, N for the next building and B to
@@ -84,7 +87,10 @@ calls. It rejects imports, external data, unmanaged fixups and malformed
 objects. The Unicorn tests execute the generated instructions at two image
 bases against synthetic callbacks. They test turn ownership, affordability,
 single-step orders, visibility changes, independent armies and session reset.
-They do not establish native movement, visual or physical input behavior.
+An independent search enumerates paths on 32 small maps and checks the
+first waypoint against the cheapest reachable destinations and their
+visibility gains. These tests do not establish native movement, visual
+or physical input behavior.
 
 The Shift tests exercise the game's two map call sites with synthetic
 buffers and callbacks. They check page switching, click ownership, the five
