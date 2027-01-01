@@ -56,6 +56,7 @@ def main() -> int:
         ("Standard and XL map selection", [py, "-B", "tools/test_xl_layout.py"]),
         ("Standard and XL save generations", [py, "-B", "tools/test_xl_slots.py"]),
         ("Standard and XL native file calls", [py, "-B", "tools/test_xl_files.py"]),
+        ("Standard and XL interrupted overwrites", [py, "-B", "tools/test_xl_pairs.py"]),
         ("world200 native start and private slots", [py, "-B", "tools/test_world200_native_start.py"]),
         ("Standard and XL session flow", [py, "-B", "tools/test_world200_xl_flow.py"]),
         ("Standard and XL New Game picker", [py, "-B", "tools/test_world200_xl_picker.py"]),
