@@ -1,0 +1,144 @@
+{
+  "resolution": "1366x768",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys-tabs-validation",
+  "recipe_revision": "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_tabs_v16",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "b25358a9220e753b1caa3f59ed12e39dcebb8336d609342b8d4a64af7a270cc4",
+  "candidate_sha256": "adee859db32cbcdbbb4ec6ad230121b296fa7e0c757dc209f6e828849ad8ad1a",
+  "probe_sha256": "1122417f59b65e39c5ea98902a0693cd476703178ff3913bfabe7fd89c897815",
+  "group": "adventure-map-shortcuts",
+  "adapter_sha256": "a00f3b03f42ff0af071040a21be0a8aa551444955df44ce3debcc6a1cf6e3064",
+  "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+  "mouse_reference": {
+    "run": "frame-nav-baseline-41bcca",
+    "sha256": "671039e8f2b200e45e1323b4b4d332df7d6865b45c92966e29e91ff77534aa2b"
+  },
+  "navigation": {
+    "run": "corners-nav-keys-ed6bcf",
+    "compared_to_mouse": [
+      "unit-0",
+      "unit-1",
+      "unit-2",
+      "unit-3",
+      "building"
+    ],
+    "selected": [
+      0,
+      12,
+      104,
+      0
+    ],
+    "map_origins": [
+      [
+        55,
+        26
+      ],
+      [
+        80,
+        12
+      ],
+      [
+        36,
+        32
+      ],
+      [
+        55,
+        26
+      ]
+    ],
+    "tab_reads": [
+      71,
+      70,
+      71,
+      71
+    ],
+    "space_from": [
+      50,
+      26
+    ],
+    "space_to": [
+      55,
+      26
+    ],
+    "building": 2,
+    "building_origin": [
+      63,
+      27
+    ],
+    "unchanged": "Army positions, units, action points and movement queues, current day and player."
+  },
+  "build": {
+    "run": "corners-nav-build2-10c65a",
+    "selected_builder": 0,
+    "identical_panel_pixels": 12288,
+    "no_builder": 12,
+    "nested_commands_ignored": [
+      "Tab",
+      "E",
+      "N",
+      "Space",
+      "F5",
+      "F9"
+    ],
+    "cancel": "Click an empty army roster cell."
+  },
+  "dialogs": {
+    "run": "corners-nav-dialogs-857957",
+    "opened_and_cancelled": [
+      "F5 Save",
+      "F9 Load"
+    ],
+    "no_change_on_open_or_cancel": true,
+    "saved_name": "be ne",
+    "private_files_changed": [
+      "1.dat",
+      "1.fac"
+    ],
+    "moved": [
+      50,
+      26
+    ],
+    "restored": [
+      55,
+      26
+    ]
+  },
+  "surface": "Consecutive identical software surfaces. Four frame bands and six action cells checked on human maps. Build panel and shaded dialogs evaluated separately.",
+  "live_saves_unchanged": true,
+  "cleanup_verified": true,
+  "validation_stage_only": true,
+  "visible_runtime": false,
+  "manual_input_proof": false,
+  "promotion_ready": false,
+  "ordinary_map_frames_checked": 18,
+  "checks": [
+    "python -B tools/test_map_shortcuts.py --framed <original-exe> 1366x768 -v",
+    "python -B tools/test_map_shortcuts.py --framed <original-exe> 1918x1078 -v"
+  ],
+  "end_turn": {
+    "run": "corners-nav-tap-0e4f2d",
+    "handoff": 1,
+    "reads": 1
+  },
+  "loaded_executable_section_bytes": 1739776,
+  "corner_check": {
+    "original_result_sha256": "1d596badb80d47128f6144325e6ee81cf0dc4c2b42a592d117ed376f6cafc5d1",
+    "independent_result_sha256": "37d0e2e7283c882faef971766dbdfe4bc756340f5971b1de1ac790a042afa624",
+    "day": 1,
+    "top_band_pixels": 21856,
+    "changed_pixels_matching_original_controls": 8194,
+    "initial_runs": "The earlier plain frame check flagged 4,385 pixels of the new controls on the top edge in all four runs. Repeated all four with the full top band and both corner controls checked against the independent replay and original menu."
+  },
+  "limits": "Only 1366x768 used the hidden runtime. The E replay stops at the first handoff. No visible wrapper, physical input or stable promotion.",
+  "offline": "Reversed 24 corner control edits and four keyboard edits in order, verified both preceding SHA-256 values, confirmed the relocation table, followed all seven installed key paths and ran three camera tests per size.",
+  "offline_builds": {
+    "report": "map-tabs-framed-20270101.json",
+    "section": "combined_with_shortcuts.candidate_sha256_by_resolution",
+    "verified_sizes": 9
+  },
+  "custom_revision": "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_tabs_v20"
+}

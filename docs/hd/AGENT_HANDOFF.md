@@ -63,7 +63,7 @@ Complete HD at 1920×1080 inherits single-player turns from
 `complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
 `-haze-solo-validation` build remains available by exact stage.
 The other eight automatic HD presets and supported
-custom sizes use `-turn-wasd-campaign-e-solo-pages-keys-validation`. The earlier
+custom sizes use `-turn-wasd-campaign-e-solo-pages-keys-tabs-validation`. The earlier
 `-e-solo-pages-validation`, `-e-solo-validation` and `-e-validation` stages still select their builders and
 directories. Classic and the protected stable stage are unchanged.
 
@@ -120,7 +120,10 @@ replacements. The probe checks only the installed targets. Run
 `python -B tools/test_map_shortcuts.py --framed C:\Clash\clash95.exe 1366x768 -v`
 to reverse the four keyboard edits on their original parent, then check
 all seven commands both before and after the corner menu changes. Use
-`1918x1078` for the custom path.
+`1918x1078` for the custom path. The [corner menu replays](../../reports/map-shortcuts-tabs-20270101.json)
+compare keyboard and mouse selection on the same save. At 1366×768 the
+top border includes the two left tabs and End Turn. Check the original
+menu pixels as well as the surrounding frame.
 
 The earlier 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
 (`c25d216b`), the eight automatic Framed presets and custom Framed sizes
