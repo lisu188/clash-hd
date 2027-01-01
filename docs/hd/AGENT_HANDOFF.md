@@ -4,16 +4,73 @@ This file intentionally contains only source-level project state.
 
 ## Direct start on 2027-01-01
 
-For 1920×1080, the main menu build `2da07711` combines the tested WASD
-controls and battle choice with shaded map notices. The optional gameplay
-build `5c27687b` keeps the v2 fixes. Both create the indexed primary before
-skipping only the startup movie call. Keep earlier stages replayable.
-Classic 800×600 uses the game's own `-n` argument for the whole session.
+For 1920×1080, the main menu build `4cda6c8a` extends the End Turn
+build with shaded map notices. The optional gameplay build `3925fdb6`
+keeps the v3 fixes. Both create the indexed primary before skipping only
+the startup movie call. Keep earlier stages replayable. Classic 800×600
+uses the game's own `-n` argument for the whole session.
+
+## English Campaign button on 2027-01-01
+
+The earlier 1080p recipe `complete_hd_campaign_label_1080_v1` (`b7522beb`),
+the other automatic Framed presets and custom Framed sizes correct **campain**
+to **campaign**. The call at `0x447A6A` loads the main menu sprites, then
+checks the language, table layout and encoded payload before moving any
+ink. Normal and pressed lettering have equal left and right margins of 39
+and 41 pixels respectively. The original archive stays untouched.
+
+Run `python -B tools/test_campaign_label.py -v` with Unicorn installed.
+Add `--maximum-res C:\Clash\DATA\maximum.res` locally to check both
+decoded buttons against the installed artwork. The
+[menu report](../../reports/campaign-label-20270101.json) distinguishes
+hidden software-surface observations from physical input. The 1080p
+`-haze-solo-validation` predecessor remains available by exact stage.
+The stable stage and RC1 download are unchanged.
+
+## Single-player turns on 2027-01-01
+
+Complete HD at 1920×1080 inherits single-player turns from
+`complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
+`-haze-solo-validation` build remains available by exact stage.
+Classic and the protected stable stage are unchanged.
+
+`src/patcher/solo_turns.py` intercepts the two announcement calls at
+`0x40ac1a` (map) and `0x42e4b2` (battle). It reads all five player records
+on each handoff. Only a sole active human matching the incoming player
+skips the window. An inactive slot may still have the human flag. Shared
+and ambiguous states take the original calls, including a human fighting
+the computer while another human is active elsewhere.
+
+The map still draws one random number in the range 1–7. Timing can
+affect subsequent outcomes. Both paths wait for a held button to clear.
+The tactical path restores the native pointer and uses the installed
+center coordinates. Keep the existing campaign gates for older builds.
+Run `python -B tools/test_solo_turns.py -v` with Unicorn installed and see
+the [turn replays](../../reports/solo-turns-1080-20270101.json) for the
+separate hidden input checks and their limits.
 
 ## Adventure map keys on 2027-01-01
 
+The earlier 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
+(`c25d216b`), the eight automatic Framed presets and custom Framed sizes
+accept **E** for End Turn. The [End Turn replay](../../reports/map-end-turn-20270101.json)
+records the input and evidence limits. Use the full stage ending in
+`-haze-campaign-validation` to request the preceding build. The protected stage is unchanged.
+
+`src/patcher/map_end_turn.py` opens the shortcut at the human map's
+input pump. The redraw can poll again before the menu decision, so keep
+the first valid press until that decision. Block held keys, modified
+presses, failed reads and input from other screens. Return zero at the
+same call site as the End Turn menu action. Leave the global keyboard
+reader, internal turn flags and save-name input alone.
+
+Run `python -B tools/test_map_end_turn.py` with Unicorn installed. Add
+`--candidate <path-to-prepared-exe>` to exercise the installed 1080p
+keyboard and human turn branches. Use `--framed C:\Clash\clash95.exe 1366x768`
+for the same checks on an in-memory Framed build.
+
 The earlier 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
-(`8e007a53`) adds WASD to the two adventure map scroll loops, including
+(`8e007a53`) added WASD to the two adventure map scroll loops, including
 the one used during army movement. Keep the global keyboard reader intact.
 The [before and after replay](../../reports/map-wasd-1080-20270101.json)
 uses the same save and virtual keyboard. The movement loop was checked
@@ -22,6 +79,18 @@ separately in Unicorn. The protected stage is unchanged.
 Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 `--candidate <path-to-prepared-exe>` for the additional camera tests.
 The previous `-haze-choice-validation` stage remains available explicitly.
+
+The other eight automatic HD presets and the custom builder share the
+same key helpers in `-tactical-turn-wasd-campaign-e-validation`. Use
+`python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
+for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
+The original 1366×768 probe checked both the installed vertical minimap
+helper and the padding it had replaced. The new probe checks the final
+helper and rejects comparisons that disagree with the executable.
+
+World200 v14 uses the same 1080p parent. Keep the v13 receipt bound
+to `d5aaf685`. The [seed 13 checks](../../reports/map-wasd-world200-20270101.json)
+cover the separate skirmish entry point and map camera.
 
 ## Centered battle window on 2026-12-29
 
@@ -108,11 +177,12 @@ proves no visible window, no real mouse and no promotion.
 ## Optional standard-map gameplay fixes at 1920×1080
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
-window as their parent. The earlier `complete_hd_retail_fixes_1080_v2`
-build extends the `de31739e` window. Select `--retail-fixes` for its successor.
-Automatic selection inherits the `d5aaf685` dimmed prompt. Keep their stages,
-metadata and output directories separate. The earlier opt-in build predates
-the barracks repair.
+window as their parent. Select `--retail-fixes` for the separate main
+menu build based on `complete_hd_retail_fixes_1080_v3`. It extends the
+`de31739e` window, verifies the version 2 repairs and adds the
+[same WASD controls](../../reports/map-wasd-retail-fixes-20270101.json)
+as automatic 1080p. The automatic build also has the dimmed prompt.
+Keep the stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
 local original, `python -B tools/verify_retail_fixes.py --original C:\Clash\clash95.exe`
@@ -122,7 +192,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_v12`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

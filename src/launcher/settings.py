@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 from typing import Any, Callable
 
 
@@ -38,6 +39,8 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "profile_resolutions": {profile: "800x600" for profile in PROFILES},
     "battle_resolutions": {},
     "scaling_mode": "integer",
+    "display_mode": "windowed",
+    "monitor": "auto",
     "clash_dir": str(DEFAULT_CLASH_DIR),
     "candidates_root": str(DEFAULT_CANDIDATES_ROOT),
     "window_geometry": "",
@@ -119,6 +122,10 @@ def load_with_folder(path: Path | None = None) -> tuple[dict[str, Any], bool]:
                 data[key] = DEFAULT_SETTINGS[key]
     if data["last_profile"] not in PROFILES:
         data["last_profile"] = "classic"
+    if data["display_mode"] not in ("windowed", "borderless"):
+        data["display_mode"] = "windowed"
+    if not re.fullmatch(r"monitor-[0-9a-f]{64}", data["monitor"]):
+        data["monitor"] = "auto"
     stored = raw.get("profile_resolutions")
     if type(stored) is dict:
         data["profile_resolutions"].update({profile: stored[profile] for profile in PROFILES

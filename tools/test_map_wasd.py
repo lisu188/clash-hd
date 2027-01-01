@@ -1,5 +1,7 @@
-"""Exercise the map's key queries without a game. Optionally replay a local HD build."""
+"""Exercise the map's key queries. Optional local builds run in Unicorn only."""
+import argparse
 from importlib import import_module
+import json
 from pathlib import Path
 import struct
 import sys
@@ -17,7 +19,7 @@ except ImportError:
 
 # Scan codes and resulting camera deltas in the native poll order.
 KEYS = ((0xCB, 0x1E, -1, 0), (0xCD, 0x20, 1, 0), (0xC8, 0x11, 0, -1), (0xD0, 0x1F, 0, 1))
-CANDIDATE = None
+CANDIDATE = FRAMED = WORLD200 = RETAIL_FIXES = None
 
 
 class Layout(unittest.TestCase):
@@ -79,10 +81,42 @@ class Layout(unittest.TestCase):
 class MapCamera(unittest.TestCase):
     """Run both installed scroll loops with the actual key reader and a fixed clock."""
 
+    world_size = 100
+    max_scroll = (71, 84)
+
     @classmethod
     def setUpClass(cls):
+        if WORLD200:
+            from src.world200 import candidate
+            image = (WORLD200 / candidate.FILENAME).read_bytes()
+            receipt = json.loads((WORLD200 / candidate.MANIFEST).read_bytes())
+            candidate._identity(image, receipt)
+            if receipt["recipe_revision"] != candidate.REVISION:
+                raise ValueError("expected the current World200 revision")
+            cls.world_size, cls.max_scroll = 200, (171, 184)
+            cls.load_image(image)
+            return
+        if FRAMED:
+            from src.patcher import framed_custom
+            from src.patcher.framed_viewport import FramedViewport
+            path, size = FRAMED
+            build = framed_custom.build_preset if size in framed_custom.PRESETS else framed_custom.build_candidate
+            image, meta, _ = build(Path(path).read_bytes(), size)
+            records = meta["patch_records" if size in framed_custom.PRESETS else "edits"]
+            if sum(r.get("group") == wasd.GROUP for r in records) != 8:
+                raise ValueError("expected eight WASD map calls")
+            layout = FramedViewport(*map(int, size.split("x")))
+            cls.max_scroll = layout.world_view(100, 100).max_scroll
+            cls.load_image(image)
+            return
+        if RETAIL_FIXES:
+            from src.patcher import retail_fixes
+            image = RETAIL_FIXES.read_bytes()
+            pe._identity(image, retail_fixes.CANDIDATE_SHA256, "retail fixes candidate")
+            cls.load_image(image)
+            return
         if not CANDIDATE:
-            raise unittest.SkipTest("supply --candidate with a locally generated Complete HD build")
+            raise unittest.SkipTest("supply --candidate EXE, --retail-fixes EXE, --world200 FOLDER or --framed ORIGINAL WxH")
         from src.display_plan import battle_stage
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/launcher"))
         import multires
@@ -90,6 +124,10 @@ class MapCamera(unittest.TestCase):
         selected = import_module("src.patcher." + multires.REPLAY_1080_MODULES[revision])
         image = CANDIDATE.read_bytes()
         pe._identity(image, selected.CANDIDATE_SHA256, "active 1080p candidate")
+        cls.load_image(image)
+
+    @classmethod
+    def load_image(cls, image):
         view = pe.inspect_pe(image)
         cls.vm = vm = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_32)
         vm.mem_map(view.image_base, view.image_size)
@@ -97,8 +135,9 @@ class MapCamera(unittest.TestCase):
             if section.raw_offset and section.raw_size:
                 vm.mem_write(view.image_base + section.rva,
                              image[section.raw_offset:section.raw_offset + section.raw_size])
-        vm.mem_map(0x1000000, 0x100000)
-        vm.mem_write(0x5202E4, struct.pack("<I", 0x1000000))
+        # A UHD build reserves more than 16 MiB for its map surfaces.
+        vm.mem_map(0x10000000, 0x100000)
+        vm.mem_write(0x5202E4, struct.pack("<I", 0x10000000))
         vm.mem_write(0x4207B0, b"\xb8" + struct.pack("<I", 100) + b"\xc3")
         vm.mem_write(0x418700, b"\xc3")
         cls.draws = []
@@ -110,20 +149,20 @@ class MapCamera(unittest.TestCase):
         vm.mem_write(0x5451CC, keys)
         vm.mem_write(0x545140, struct.pack("<I", blocked))
         vm.mem_write(0x5202A0, struct.pack("<I", last))
-        vm.mem_write(0x10222E0, struct.pack("<4i", 100, 100, *start))
-        vm.mem_write(0x10FFF00, struct.pack("<I", 0x10FFF80))
-        vm.reg_write(x86.UC_X86_REG_ESP, 0x10FFF00)
+        vm.mem_write(0x100222E0, struct.pack("<4i", self.world_size, self.world_size, *start))
+        vm.mem_write(0x100FFF00, struct.pack("<I", 0x100FFF80))
+        vm.reg_write(x86.UC_X86_REG_ESP, 0x100FFF00)
         self.draws.clear()
         # Stop just before M/F1/F2 or, when the keyboard gate skips those too,
         # at the mouse continuation. The movement loop returns directly.
         exit_pc = 0x407F3C if last or blocked or 0x38 in held else 0x407E95
         entry = 0x407D20
         if moving:
-            entry, exit_pc = 0x40FEF0, 0x10FFF80
+            entry, exit_pc = 0x40FEF0, 0x100FFF80
         vm.emu_start(entry, exit_pc, count=500)
         self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), exit_pc)
         self.assertEqual(vm.mem_read(0x5451CC, 256), keys)
-        return struct.unpack("<2i", vm.mem_read(0x10222E8, 8)), len(self.draws)
+        return struct.unpack("<2i", vm.mem_read(0x100222E8, 8)), len(self.draws)
 
     def test_arrow_equivalence(self):
         for moving in (False, True):
@@ -137,7 +176,9 @@ class MapCamera(unittest.TestCase):
 
     def test_native_limits_and_chords(self):
         for moving in (False, True):
-            for x, y in ((0, 0), (71, 84), (33, 40)):
+            for corner, keys in (((0, 0), [0x1E, 0x11]), (self.max_scroll, [0x20, 0x1F])):
+                self.assertEqual(self.poll(keys, corner, moving=moving)[0], corner)
+            for x, y in ((0, 0), self.max_scroll, (33, 40)):
                 for mask in range(16):
                     keys = [pair for i, pair in enumerate(KEYS) if mask & (1 << i)]
                     arrows, letters = [pair[0] for pair in keys], [pair[1] for pair in keys]
@@ -153,8 +194,12 @@ class MapCamera(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    if "--candidate" in sys.argv:
-        index = sys.argv.index("--candidate")
-        CANDIDATE = Path(sys.argv.pop(index + 1))
-        sys.argv.pop(index)
-    unittest.main()
+    options = argparse.ArgumentParser(add_help=False)
+    local = options.add_mutually_exclusive_group()
+    local.add_argument("--candidate", type=Path)
+    local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
+    local.add_argument("--world200", type=Path)
+    local.add_argument("--retail-fixes", type=Path)
+    args, rest = options.parse_known_args()
+    CANDIDATE, FRAMED, WORLD200, RETAIL_FIXES = args.candidate, args.framed, args.world200, args.retail_fixes
+    unittest.main(argv=[sys.argv[0], *rest])

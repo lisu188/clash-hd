@@ -83,10 +83,10 @@ class Layout(unittest.TestCase):
             prompt.build_candidate(b"unknown", prompt.RESOLUTION)
 
     def test_notice_stage_rejects_unknown_images(self):
-        from src.patcher import battle_hd_complete_wasd as wasd
-        self.assertIs(messages.parent, wasd)
-        self.assertIs(wasd.parent, prompt)
-        self.assertTrue(messages.STAGE.endswith("-haze-wasd-ui-validation"))
+        from src.patcher import battle_hd_complete_end_turn as end
+        self.assertIs(messages.parent, end)
+        self.assertTrue(prompt.source_hashes().items() <= messages.source_hashes().items())
+        self.assertTrue(messages.STAGE.endswith("-haze-start-validation"))
         self.assertNotEqual(messages.CANDIDATE_SHA256, prompt.CANDIDATE_SHA256)
         with self.assertRaises(ValueError):
             messages._install(b"unknown")
@@ -97,7 +97,8 @@ class Layout(unittest.TestCase):
         choice = notices.choice
         code, labels = notices.emit()
         self.assertLessEqual(choice.window.CODE + len(choice.window.emit()[0]), notices.CODE)
-        self.assertLessEqual(notices.CODE + len(code), choice.CODE)
+        from src.patcher import battle_hd_complete_solo as solo
+        self.assertLessEqual(notices.CODE + len(code), solo.CODE)
         install, *hooks = notices.edits()
         self.assertEqual(install[:3], (notices.CODE, bytes(len(code)), code))
         self.assertEqual(len({h[0] for h in hooks}), 8)

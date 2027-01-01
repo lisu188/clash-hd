@@ -6,10 +6,10 @@ from .complete_main_menu import MenuBuild
 pe, generic = parent.pe, parent.generic
 BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION, RESOLUTIONS = parent.RESOLUTION, parent.RESOLUTIONS
-STAGE = parent.STAGE.removesuffix("-box-fix2-validation") + "-fix2-ui-validation"
+STAGE = parent.STAGE.removesuffix("-box-fix3-validation") + "-fix3-ui-validation"
 REVISION = "complete_hd_retail_menu_1080_v1"
-CANDIDATE_SHA256 = "5c27687bde3c611c5073c1f7b4b182f0d1783b1c7135d92ba8231908bdb2ebcc"
-PROBE_SHA256 = "473d29ca423d5bc668feb345b0893a29c26a9f19885dd2e60204807e98bae977"
+CANDIDATE_SHA256 = "3925fdb601f104fd230a1e892f418e30ca7d8072ba138fcbcf4452eac783cea7"
+PROBE_SHA256 = "10b61a9258ab3ea44269a2d41ea300b70fc3dc07c96d16604ca5c734ce4c4b2b"
 
 _build = MenuBuild(parent, __file__, STAGE, REVISION, CANDIDATE_SHA256, PROBE_SHA256)
 _install = _build.install

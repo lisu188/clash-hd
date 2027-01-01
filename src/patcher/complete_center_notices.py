@@ -3,7 +3,8 @@
 from . import complete_center_choice as choice
 
 bg, cursor = choice.bg, choice.cursor
-CODE = choice.CODE - 256
+# Leave the Solo and End Turn adapters at the end of the section intact.
+CODE = 0x5ACC00
 # First HIDE, final SHOW and the saved renderer relative to ESP before HIDE.
 SITES = (
     (0x4453C8, 0x4458A8, 0x04),
@@ -53,7 +54,7 @@ def emit():
 
     code = a.finish()
     if (choice.window.CODE + len(choice.window.emit()[0]) > CODE
-            or CODE + len(code) > choice.CODE or a.relocations):
+            or CODE + len(code) > choice.CODE - 1024 or a.relocations):
         raise ValueError("unexpected notice adapter extent")
     return code, {name: a.address(name) for name in a.labels}
 

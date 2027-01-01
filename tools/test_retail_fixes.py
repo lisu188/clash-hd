@@ -39,7 +39,10 @@ class RetailFixes(unittest.TestCase):
         for version in (fixes, menu):
             with self.subTest(stage=version.STAGE):
                 self.assertEqual(multires._builder(opt.profile, version.STAGE).build_candidate, version.build_candidate)
-                self.assertIn(version.REVISION, multires.profile_layout(opt.profile, version.STAGE)[0])
+                directory, _, description = multires.profile_layout(opt.profile, version.STAGE)
+                self.assertIn(version.REVISION, directory)
+                self.assertIn("WASD or the arrow keys", description)
+                self.assertNotIn("Lead or Auto", description)
         normal = run.parse_args(["--resolution", opt.resolution])
         self.assertTrue(normal.automatic)
         self.assertEqual(normal.stage, display_plan.battle_stage("completehd", "1920x1080"))
@@ -54,8 +57,13 @@ class RetailFixes(unittest.TestCase):
         self.assertNotEqual(normal.stage, opt.stage)
         self.assertLess(len(opt.stage), 512)
         self.assertLess(len(normal.stage), 512)
-        self.assertTrue(opt.stage.endswith("-haze-fix2-ui-validation"))
-        self.assertTrue(fixes.STAGE.endswith("-box-fix2-validation"))
+        self.assertTrue(normal.stage.endswith("-haze-start-validation"))
+        for revision in display_plan.PREVIOUS_COMPLETE_BATTLE_SUFFIXES:
+            stage = display_plan.previous_complete_battle_stage(revision)
+            self.assertNotIn(stage, (normal.stage, opt.stage))
+            self.assertEqual(display_plan.battle_revision(normal.profile, normal.resolution, stage), revision)
+        self.assertTrue(opt.stage.endswith("-haze-fix3-ui-validation"))
+        self.assertTrue(fixes.STAGE.endswith("-box-fix3-validation"))
         self.assertEqual(fixes.parent.REVISION, display_plan.BATTLE_COMPLETE_WINDOW_REVISION)
         self.assertIsNone(display_plan.battle_revision("framed", opt.resolution, opt.stage))
         self.assertIsNone(display_plan.battle_revision("completehd", "1280x720", opt.stage))
@@ -68,8 +76,9 @@ class RetailFixes(unittest.TestCase):
                 run.parse_args(["--retail-fixes", *other])
 
     def test_source_registration(self):
-        files = {f"src/patcher/{Path(m.__file__).name}" for m in (fixes, *fixes.MODULES)}
+        files = {f"src/patcher/{Path(m.__file__).name}" for m in (fixes, fixes.wasd, *fixes.MODULES)}
         self.assertTrue(files.issubset(package_resources.SOURCE_FILES))
+        self.assertTrue(files.issubset(fixes.source_hashes()))
         status = multires.source_status("completehd", fixes.STAGE)
         self.assertTrue(status["passed"], status.get("error"))
         self.assertTrue(files.issubset(status["checks"]))

@@ -49,6 +49,10 @@ from src.patcher import battle_hd_complete_castle_build as previous_castle
 from src.patcher import battle_hd_complete_unit_table as previous_units
 from src.patcher import battle_hd_complete_window as previous_window
 from src.patcher import battle_hd_complete_choice as previous_choice
+from src.patcher import battle_hd_complete_wasd as previous_wasd
+from src.patcher import battle_hd_complete_solo as previous_solo
+from src.patcher import battle_hd_complete_campaign as previous_campaign
+from src.patcher import battle_hd_complete_end_turn as previous_end
 from src.patcher import battle_hd_complete_notices as current_tactical
 
 
@@ -77,9 +81,15 @@ class BattleSelection(unittest.TestCase):
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 whole_pages = run.build_plan(run.parse_args(["--stage", previous_pages.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
-                choice = run.build_plan(run.parse_args(["--stage", previous_choice.STAGE,
+                end = run.build_plan(run.parse_args(["--stage", previous_end.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 window = run.build_plan(run.parse_args(["--stage", previous_window.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                campaign = run.build_plan(run.parse_args(["--stage", previous_campaign.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                solo = run.build_plan(run.parse_args(["--stage", previous_solo.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                wasd = run.build_plan(run.parse_args(["--stage", previous_wasd.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 choice = run.build_plan(run.parse_args(["--stage", previous_choice.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -159,6 +169,20 @@ class BattleSelection(unittest.TestCase):
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", current_tactical.REVISION,
                           "bundle-" + run.multires.NOTICES_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(end.candidate_dir.relative_to(end.candidates_root).parts,
+                         ("battle", previous_end.REVISION,
+                          "bundle-" + run.multires.END_TURN_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(campaign.candidate_dir.relative_to(campaign.candidates_root).parts,
+                         ("battle", previous_campaign.REVISION,
+                          "bundle-" + run.multires.CAMPAIGN_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(solo.candidate_dir.relative_to(solo.candidates_root).parts,
+                         ("battle", previous_solo.REVISION,
+                          "bundle-" + run.multires.SOLO_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(wasd.candidate_dir.relative_to(wasd.candidates_root).parts,
+                         ("battle", previous_wasd.REVISION,
+                          "bundle-" + run.multires.WASD_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(run.multires._builder("completehd", wasd.stage).build_candidate,
+                         previous_wasd.build_candidate)
         self.assertEqual(choice.candidate_dir.relative_to(choice.candidates_root).parts,
                          ("battle", previous_choice.REVISION,
                           "bundle-" + run.multires.CHOICE_METADATA_SHA256[:16], "1920x1080"))
@@ -183,11 +207,18 @@ class BattleSelection(unittest.TestCase):
         self.assertEqual(run.core.display_for_plan(better_walls).recipe_revision, previous_castle.REVISION)
         self.assertEqual(run.multires._builder("completehd", better_walls.stage).build_candidate,
                          previous_castle.build_candidate)
-        self.assertEqual(run.core.display_for_plan(choice).recipe_revision, previous_choice.REVISION)
-        self.assertEqual(run.multires._builder("completehd", choice.stage).build_candidate,
-                         previous_choice.build_candidate)
+        self.assertEqual(run.core.display_for_plan(end).recipe_revision, previous_end.REVISION)
+        self.assertEqual(run.multires._builder("completehd", end.stage).build_candidate,
+                         previous_end.build_candidate)
         self.assertEqual(run.core.display_for_plan(window).recipe_revision, previous_window.REVISION)
         self.assertEqual(run.core.display_for_plan(choice).recipe_revision, previous_choice.REVISION)
+        self.assertEqual(run.core.display_for_plan(campaign).recipe_revision, previous_campaign.REVISION)
+        self.assertEqual(run.multires._builder("completehd", campaign.stage).build_candidate,
+                         previous_campaign.build_candidate)
+        self.assertEqual(run.core.display_for_plan(solo).recipe_revision, previous_solo.REVISION)
+        self.assertEqual(run.multires._builder("completehd", solo.stage).build_candidate,
+                         previous_solo.build_candidate)
+        self.assertEqual(run.core.display_for_plan(wasd).recipe_revision, previous_wasd.REVISION)
         self.assertEqual(run.multires._builder("completehd", choice.stage).build_candidate,
                          previous_choice.build_candidate)
         self.assertEqual(run.multires._builder("completehd", window.stage).build_candidate,
@@ -254,6 +285,18 @@ class BattleSelection(unittest.TestCase):
         self.assertIn("Lead or Auto", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertNotIn("Map notices", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertIn("WASD", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertIn("WASD", run.multires.profile_layout("completehd", wasd.stage)[2])
+        self.assertIn("single-player", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertNotIn("single-player", run.multires.profile_layout("completehd", wasd.stage)[2])
+        self.assertIn("single-player", run.multires.profile_layout("completehd", solo.stage)[2])
+        self.assertIn("single-player", run.multires.profile_layout("completehd", campaign.stage)[2])
+        self.assertNotIn("Press E", run.multires.profile_layout("completehd", campaign.stage)[2])
+        self.assertNotIn("Press E", run.multires.profile_layout("completehd", solo.stage)[2])
+        self.assertIn("Press E", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertIn("Press E", run.multires.profile_layout("completehd", end.stage)[2])
+        self.assertNotIn("Map notices", run.multires.profile_layout("completehd", end.stage)[2])
+        self.assertIn("directly at the main menu", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertNotIn("Press E", run.multires.profile_layout("completehd", wasd.stage)[2])
         self.assertNotIn("WASD", run.multires.profile_layout("completehd", choice.stage)[2])
         self.assertNotIn("Lead or Auto", run.multires.profile_layout("completehd", window.stage)[2])
         self.assertEqual(army.candidate_dir.relative_to(army.candidates_root).parts,

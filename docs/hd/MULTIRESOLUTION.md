@@ -118,6 +118,31 @@ Saved game/candidate directory settings are honored by planning and environment
 checks. Changing resolution updates only the next-launch plan, not a running
 game or the wrapper's live display mode.
 
+The windowed fullscreen planner in `src/launcher/presentation.py` separates
+monitor preferences from the game build. It matches one saved device or uses
+the largest overlap with the launcher. With no launcher window it prefers the
+primary display. A missing or ambiguous device leaves the saved choice intact.
+Picture bounds use physical desktop pixels and exclude the right and bottom
+endpoints. For example, 1920x1080 on 2560x1440 occupies (320, 180) through
+(2239, 1259) inclusive. The planner can suggest the largest eligible named
+size by pixel count. These calculations alone do not measure a game window.
+
+The Windows session helper in `src/launcher/core.py` follows the retained
+child process and the visible, unowned `Clash` window. It measures the
+physical client corners after placement. For a fit with margins the game
+client occupies only the integer picture. A black launcher window covers
+the monitor behind it while the game has focus. This keeps fractional
+desktop sizes out of the game's client rectangle. Neither window requires
+a desktop mode change or an always-on-top flag.
+
+The helper rechecks ownership, focus and size before confining the pointer.
+It leaves an existing matching wrapper restriction alone and releases its own
+on focus loss, replacement or exit. A failure ends display management while
+the caller still waits for the child and collects any World200 saves.
+Run `python -B tools/test_launcher_windowed_fullscreen.py` for simulated
+monitor changes, pointer ownership and failure paths. These fixtures do
+not exercise real pointer movement, wrapper rendering or gameplay.
+
 List profile-scoped eligibility without installed game files or a process scan:
 
 ```powershell

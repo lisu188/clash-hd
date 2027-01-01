@@ -115,6 +115,20 @@ preferences carry over.
 | 802×602, 1024×768, 1280×720, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Experimental framed map, castle rooms, System dialogs and battle window |
 | Other supported custom sizes | Same experimental layout as the eight presets above |
 
+In automatic HD builds from **current source**, hold **W** to scroll up,
+**A** left, **S** down or **D** right on the adventure map. The arrow
+keys still work. Pressing both keys for one direction keeps the same
+speed, and save names still accept all four letters. This applies to
+the nine experimental presets and to custom sizes. Classic 800×600
+and the RC1 download keep their original keyboard controls.
+
+On your turn, press **E** by itself on the adventure map. It has the
+same effect as choosing **End Turn** in the top menu. Release the key
+before using it again. Holding it through the other players' turns
+leaves you in control when your next turn starts. You can still type
+**E** in save names. See the [End Turn replay](../../reports/map-end-turn-20270101.json).
+The separate retail fixes and World200 builds keep their own controls.
+
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
 640×480 panels on whole pixels. At sizes such as 1918×1078, the last tiles
@@ -337,17 +351,33 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `2da07711`.
-It opens at the main menu and keeps later movies enabled.
-Hold **W** to scroll up, **A** left, **S** down or **D** right on the
-adventure map. You can still use the arrow keys. Pressing both keys for
-one direction keeps the same speed. Save names still accept all four
-letters. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
+At 1920×1080 the source launcher defaults to experimental build `4cda6c8a`.
+It opens at the main menu and keeps later movies enabled. Press **E** to end
+your turn. The earlier End Turn build `c25d216b` remains available with a
+stage ending in `-haze-endturn-validation`.
+The English main menu now spells **Campaign** correctly and centers the
+word on the button in both states. The other automatic Framed presets and
+custom Framed sizes use the same [menu correction](../../reports/campaign-label-20270101.json).
+The correction applies in memory. Classic 800×600, the optional gameplay
+fixes, large200 and the RC1 download retain the original spelling.
+
+In single-player games, you can give orders as soon as your turn starts.
+The map skips the player picture and the battlefield skips “Your turn”,
+including after the computer moves. There is no setting to change.
+Lead or Auto, mission briefings and retreat confirmation still appear.
+
+The game checks for active human players at each turn, including after
+loading a save. With two or more, both handoff windows stay in place,
+even in battles against the computer. When only one human is left,
+the prompts stop. See the [turn replays](../../reports/solo-turns-1080-20270101.json).
+
+Use the full stage ending in `-haze-campaign-validation` to request `b7522beb`.
+The previous `bd62a795` and `8e007a53` builds remain available by stages
+ending in `-haze-solo-validation` and `-haze-wasd-validation` respectively. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
 
 The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json)
 and [marriage proposals](../../reports/completehd-map-notices-1080-20261230.json).
 Both keep their own parchment outline. Dismissing them restores the map.
-Build `8e007a53` remains available with the stage ending in `-haze-wasd-validation`.
 The earlier `de31739e` stage ends in `-relative-return-haze-box-validation`.
 
 The battlefield and unit panel share one centered frame over the shaded map.
@@ -509,8 +539,8 @@ pointer. The red coordinates on Mission 1 also appear in the original
 game. [Opening caption checks](../../reports/completehd-briefing-footer-1080-20261215.json)
 [Briefing and terrain checks](../../reports/completehd-map-caption-1080-20261215.json) [Layout and navigation checks](../../reports/completehd-centered-1080-20261212.json)
 
-At the start of your turn, the game centers one of seven original pictures
-and the player name. Click to return to the map. Closing Save or canceling
+In hotseat play, the game centers one of seven original pictures and
+the next player's name. Click to return to the map. Closing Save or canceling
 a slot menu restores the area beneath the pointer.
 [Turn and save checks](../../reports/completehd-turn-slots-1080-20261212.json)
 
@@ -541,7 +571,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-wasd-ui-validation`. An explicit profile can select a
+`-relative-return-haze-start-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
@@ -603,14 +633,16 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 
 | Recipe | Under `C:\ClashTests\launcher\` |
 | --- | --- |
-| Default 1080p | `battle\<revision>\bundle-63d2ce0cc473f8f1\1920x1080\` |
+| Default 1080p | `battle\<revision>\bundle-ed82421eb5462a29\1920x1080\` |
+| Previous 1080p single-player build | `battle\<revision>\bundle-ab2132b5e861f48a\1920x1080\` |
+| Previous 1080p WASD build | `battle\<revision>\bundle-63d2ce0cc473f8f1\1920x1080\` |
 | Other expanded battles | `battle\<revision>\<WxH>\` |
 | HD repairs | `multires\<revision>\<profile>\<WxH>\` |
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_v12\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

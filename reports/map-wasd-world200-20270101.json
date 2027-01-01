@@ -1,0 +1,53 @@
+{
+  "validation_only": true,
+  "resolution": "1920x1080",
+  "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "before": {
+    "run": "before-560522",
+    "stage": "complete-hd-battle-choice-1920x1080-world200-validation",
+    "candidate_sha256": "a36906a32739fe5b350f83610ad84d17e9c771eb42ae5d539388c3baa09342b0",
+    "loaded_bytes_checked": 4039168,
+    "start": [39, 74],
+    "end_by_key": {
+      "w": [39, 74],
+      "a": [39, 74],
+      "s": [39, 74],
+      "d": [39, 74],
+      "up": [39, 70],
+      "left": [36, 70],
+      "down": [36, 73],
+      "right": [39, 73]
+    },
+    "stable_ordinary_map_pairs": 2
+  },
+  "after": {
+    "run": "worldwasd-0e7918",
+    "stage": "complete-hd-wasd-1920x1080-world200-validation",
+    "candidate_sha256": "c8993b870e6b96bf5c55ee5df04e3b7e02cb39b611a5ac33d687a5e5e93a19a5",
+    "loaded_bytes_checked": 4039168,
+    "start": [39, 74],
+    "end_by_key": {
+      "w": [39, 71],
+      "a": [36, 71],
+      "s": [36, 74],
+      "d": [40, 74],
+      "up": [40, 70],
+      "left": [37, 70],
+      "down": [37, 73],
+      "right": [40, 73]
+    },
+    "stable_ordinary_map_pairs": 3
+  },
+  "observations": "The four letter keys began scrolling in the same directions as the arrows. The driver released each key after observing three changes or reaching the observation limit. Sample timing can include an extra step. All keys stopped on release. The day, army positions and action points stayed unchanged.",
+  "limits": "Stable frames from the hidden software surface. Four frame bands and six action cells checked on each ordinary map frame. No physical input, visible wrapper or promotion claim.",
+  "seed": 13,
+  "comparison": "The v14 verifier accepted the actual v13 build and its original receipt. Both images contain 762 World200 edits. Exactly 92 bytes differ between the two executables, identical in location and value to the standard map WASD changes.",
+  "world_size": "200x200",
+  "parent_sha256": "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688",
+  "entry": "Verified 4,039,168 loaded bytes at the initial breakpoint in each build. Checked the direct World200 jump and the four audio flags at private entry. The normal intro path was bypassed.",
+  "cpu_check": "python -B tools/test_map_wasd.py --world200 <local-candidate-directory> -v",
+  "cpu_scope": "Both installed loops and native keyboard reader, fixed clock and stubbed redraw, 16 key combinations at three positions including (0,0) and (171,184)."
+}

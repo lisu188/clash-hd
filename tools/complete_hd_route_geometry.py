@@ -43,10 +43,13 @@ ORIGINAL = "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae"
 # Known builds: recipe, and whether the map behind a castle gets the shade and the carved frame.
 # A new build needs a new line here, so that its shade rule is a decision and not a guess.
 BUILDS = {
-    "2da0771154155fdcbbad0be08771460948a897462cb7aa79227a045e768041df": ("complete_hd_main_menu_1080_v1", True),
-    "5c27687bde3c611c5073c1f7b4b182f0d1783b1c7135d92ba8231908bdb2ebcc": ("complete_hd_retail_menu_1080_v1", True),
+    "4cda6c8a0970bbb21c66fdd7775e1ab5465311d77cde648d65eab11765d53025": ("complete_hd_main_menu_1080_v1", True),
+    "3925fdb601f104fd230a1e892f418e30ca7d8072ba138fcbcf4452eac783cea7": ("complete_hd_retail_menu_1080_v1", True),
     "d5aaf685dcaa6914f51a1107438645017cb9b7470ed722cb32ac546759546be0": ("complete_hd_tactical_choice_1080_v1", True),
+    "bd62a7954d61457b37c3ed8427146869a44dd32cfd850cfd9d19e433f90f0da7": ("complete_hd_tactical_solo_1080_v1", True),
     "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688": ("complete_hd_tactical_wasd_1080_v1", True),
+    "b7522beb6ecdbf93a66b2caefc07dc871a082872c292d01546a2f7f5792dd7bf": ("complete_hd_campaign_label_1080_v1", True),
+    "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00": ("complete_hd_tactical_end_turn_1080_v1", True),
     "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad": ("complete_hd_tactical_window_1080_v1", True),
     "fa27547b07bd98f6b1758c40764ba93a4a65937ec886819fbf15cd33d7c48852": ("complete_hd_tactical_unit_table_1080_v1", True),
     # Older builds with known faults. They show that the checks find these faults.
