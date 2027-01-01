@@ -149,6 +149,7 @@ def _initialize(a: _Body, s) -> None:
     _store(a, s["ready"], 0)
     _store(a, s["error"], 0)
     _store(a, s["notice_pending"], 0)
+    _store(a, s["new_failed"], 0)
     # Native PlayGame frees these but leaves their addresses in the globals.
     _store(a, PALETTE, 0)
     _store(a, MINIMAP, 0)
@@ -230,6 +231,7 @@ def _run(a: _Body, s) -> None:
 
 def _new_prepare(a: _Body, s, *, standard_only=False) -> None:
     a.emit("60")
+    _store(a, s["new_failed"], 0)
     a.transfer(s["cancel_load"])
     a.ptr("a1", SELECTED_MAP)
     a.emit("83f813" if standard_only else "83f815")
@@ -239,6 +241,7 @@ def _new_prepare(a: _Body, s, *, standard_only=False) -> None:
     a.emit("85c0")
     a.branch("0f85", "done")
     a.label("fail")
+    _store(a, s["new_failed"], 1)
     a.transfer(s["recover"])
     a.label("done")
     a.emit("61 c3")
@@ -270,11 +273,13 @@ def _new_game(a: _Body, s) -> None:
     a.emit("85c0")
     a.branch("0f84", "fail")
     a.label("success")
+    _store(a, s["new_failed"], 0)
     a.emit("8b44241c")
     a.ptr("a3", s["last_map"])
     a.transfer(s["run"])
     a.branch("e9", "done")
     a.label("fail")
+    _store(a, s["new_failed"], 1)
     a.transfer(s["recover"])
     a.label("done")
     _result(a, 0)  # Match the displaced final PlayGame call, including failures.
@@ -328,7 +333,8 @@ def install(plan) -> dict[str, int]:
     s = {name.removeprefix("xl_"): plan.symbols[name] for name in REQUIRED}
     for name, value in (("pending_slot", -1), ("pending_mode", -1), ("last_map", 20),
                         ("phase", 0), ("ready", 0), ("running", 0),
-                        ("next_mission", -1), ("error", 0), ("notice_pending", 0)):
+                        ("next_mission", -1), ("error", 0), ("notice_pending", 0),
+                        ("new_failed", 0)):
         s[name] = plan.data("xl_" + name, struct.pack("<I", value & 0xFFFFFFFF))
     rows = [text.translate(LETTERS).encode("latin-1") for text in ERROR_TEXTS]
     if any(len(row) >= 128 for row in rows):
