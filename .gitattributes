@@ -507,7 +507,6 @@
 /tools/hidden_soak_loader_compare_native_adapter.py text eol=lf
 /tools/test_hidden_soak_loader_compare_native.py text eol=lf
 /tools/test_hidden_soak_loader_compare_native_engine.py text eol=lf
-/.github/workflows/hidden-soak-loader-compare-native.yml text eol=lf
 /src/patcher/battle_profile_primitive_request.py text eol=lf
 /tools/test_battle_profile_primitive_request.py text eol=lf
 /src/patcher/battle_profile_line_replay.py text eol=lf
@@ -523,7 +522,6 @@
 /tools/hidden_soak_loader_v3_adapter.py text eol=lf
 /tools/test_hidden_soak_loader_v3.py text eol=lf
 /tools/test_hidden_soak_loader_v3_engine.py text eol=lf
-/.github/workflows/hidden-soak-loader-v3.yml text eol=lf
 /src/patcher/battle_profile_lifecycle_v2.py text eol=lf
 /tools/test_battle_profile_lifecycle_v2.py text eol=lf
 /src/patcher/battle_profile_field_v3.py text eol=lf
