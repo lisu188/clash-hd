@@ -18,9 +18,9 @@ from .patch_plan import PARENT_SHA256
 STAGE = "complete-hd-map-keys-1920x1080-xl-validation"
 REVISION = "complete_hd_xl_1080_v1"
 RESOLUTION = "1920x1080"
-CANDIDATE_SHA256 = "234506770c0ec0614a197e02073f285ff4e90a64fb5648ba0bb478046139b41b"
+CANDIDATE_SHA256 = "0eff212f59949a87a2fa725b0c73ea085047ce136b28937d522bd4ba8383fcb3"
 SOURCES = ("persistence", "xl_candidate", "xl_dialogs", "xl_end", "xl_files",
-           "xl_flow", "xl_generator", "xl_layout", "xl_pairs", "xl_picker",
+           "xl_flow", "xl_generator", "xl_layout", "xl_notice", "xl_pairs", "xl_picker",
            "xl_slots", "xl_start")
 
 
