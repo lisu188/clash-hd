@@ -1,0 +1,174 @@
+{
+  "schema": "clash.framed-tactical.v1",
+  "built_from": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "scope": "Experimental automatic castle presets, including 1280x720, and custom resolutions. Explicit older profiles remain selectable.",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-validation",
+  "predecessor": {
+    "sha256": "ae373a8a61541f829f5c0a59fabd747c5bb779bca425a40df9bc7976f8349535",
+    "screen": "Lead, 1366x768, 16 columns",
+    "finding": "The partial field and command panel rendered over the old map at the top left."
+  },
+  "offline": {
+    "method": "Compose in memory from the local original. Validate the source hashes, replay the patch records, reverse all edits and verify every active hook. Compare the original castle unit and hint tables.",
+    "images": {
+      "802x602": {
+        "sha256": "22cba0caaee91c8322ec9f5e0dd0aeaa86e91857b224c9ad3840e018ef33d14d",
+        "edits": 697,
+        "probe_sha256": "152c3b29029449ddfd8e24fe02aa96858dae3efffed06ded00124ea92cb29713"
+      },
+      "1024x768": {
+        "sha256": "576944c876d6e126f16ffd2f0256c55d31799bf708821cb6714c5dfdc37bbaa8",
+        "edits": 696,
+        "probe_sha256": "dcb50274b851121c57edf9d3b84eb1e575c60d8068343d412de5ffb83f09033b"
+      },
+      "1280x720": {
+        "sha256": "7dc44d650b07cf22eeb686c08da2e2cd48ef0fa4baa7b4c7dbfa9c0151d88c63",
+        "edits": 696,
+        "probe_sha256": "d6d6e2fff6e788917b950598e3664c1c2544780728855e15121373b4eebe38a2"
+      },
+      "1280x960": {
+        "sha256": "221ad04e19e85c87f2984ef955d48b5b447a78432698167a71e8057cd8623023",
+        "edits": 696,
+        "probe_sha256": "32cab825ef9d17bd5fac9b61bbfc56b1577ac610c74df3e9f34333da700109e5"
+      },
+      "1366x768": {
+        "sha256": "4e55f9eb40490ab2fd6829aa0bf0c9e0a80d7355bd9b40b110b05df7d1a8b438",
+        "edits": 697,
+        "probe_sha256": "2d7a0c448ef0b33b798b8d944ec281f9adc604ce0f8915c37a3a502e3269b52d"
+      },
+      "1918x1078": {
+        "sha256": "55845cf93a64f279d0bfd44f0eb87273268c5bc2b9dd19ac972df20bdd903f80",
+        "edits": 697,
+        "probe_sha256": "e528b2accae4bb4ec62ad84e809c6dba546517e9e90e7a91167b8d4e8866a8ca"
+      },
+      "2560x1440": {
+        "sha256": "ca86177a381502d8d85d200a4796bb9baedab48a49a17dea1c066568f41d01f5",
+        "edits": 695,
+        "probe_sha256": "079c1a45c1b68f9b4da8a62d265c891fdd0469d8db5e0df8a5bb62373d6fc305"
+      },
+      "3440x1440": {
+        "sha256": "c2c293d502f39e28ea27943029293cf93b22c56a93c5efcb9e6c7239589d3daf",
+        "edits": 696,
+        "probe_sha256": "d4150141756c82a20f6521efaa5398b50ca1a5d1ec2788536ac6aae4dc1596fe"
+      },
+      "3840x2160": {
+        "sha256": "b259eae58cbb50b546a40d77542b8650ce752939f60258178be5d8f1e4af0b39",
+        "edits": 696,
+        "probe_sha256": "2de1285796fa5d2c1628a0eeccdc7176c0bda6a6953c570458b5ea911de432d8"
+      }
+    },
+    "tactical_hooks": 70,
+    "tactical_controls": 60,
+    "active_hooks": 182,
+    "build_date": "2026-12-29",
+    "source_closure_sha256": "ea1dae41bc81d7648dd9316b73dec33d5e0c1c7813eefed25adb35020653c09b",
+    "reversed_edits": 6266,
+    "turn_card": "Replacing only the two dialog widths at 0x42D7E8 and 0x42DB54 with their previous values reproduces all nine previous image digests from 33738ad0."
+  },
+  "emulation": {
+    "method": "Unicorn x86 with synthetic displays and separate local runs of original hit tests and paint calls. Draw callbacks record arguments before sprite lookup or publication.",
+    "image_offsets": [
+      "0x0",
+      "0x600000"
+    ],
+    "geometry_widths": 1521,
+    "geometry_heights": 781,
+    "column_counts": {
+      "min": 1,
+      "max": 20
+    },
+    "synthetic_screens": [
+      "802x602",
+      "844x768",
+      "1024x768",
+      "1280x960",
+      "1366x768"
+    ],
+    "original_hit_test_samples": {
+      "sidebar": 396,
+      "grid_pan_and_deployment": 960
+    },
+    "visibility_samples": 504,
+    "incremental_tile_calls": 672,
+    "supplemental_boards": {
+      "1280x720": [
+        14,
+        16,
+        20
+      ],
+      "1366x768": [
+        14
+      ],
+      "1918x1078": [
+        20
+      ]
+    },
+    "build": "The original calls and input samples used the earlier images from 33738ad0. The updated synthetic dialog checks cover both sites on all 1521 even widths."
+  },
+  "source_tests": {
+    "framed_backdrop": 10,
+    "launcher_package": 24,
+    "previous_33738ad0": {
+      "launcher_multiresolution": 29,
+      "launcher_profile_settings": 13,
+      "launcher_widgets": "Two of the settings tests used withdrawn Windows controls. No game launch."
+    }
+  },
+  "current_tactical_playtest": true,
+  "manual_input_proof": false,
+  "promotion_ready": false,
+  "virtual": {
+    "date": "2026-12-29",
+    "mode": "Muted x86 CDB on a private hidden desktop. DirectDraw software-surface proxy with presentation off, virtual DirectInput mouse and isolated saves.",
+    "method": "Verify the initial image, session receipt and per-frame hashes. Compare the ordinary map frame and all six cells with local resources. Compare battle margins with the shaded saved surface outside the six-pixel shadow.",
+    "results": {
+      "1280x720": {
+        "receipt_sha256": "509ecd2af1bc2278e2665e52bf2f4303a4b01f04f864ee0722e9c5ec3949a41f",
+        "frames": 23,
+        "stable_pairs": 20,
+        "tear_flags": 0,
+        "ordinary_map_edge_and_button_mismatches": 0,
+        "exterior_pointer_pixels": 437,
+        "battle_exterior": {
+          "pixels": 317424,
+          "changed": 317267,
+          "mismatches": 0
+        },
+        "window_half_open": [
+          32,
+          120,
+          1248,
+          600
+        ],
+        "visible_columns": 16,
+        "board_columns": 16
+      },
+      "1366x768": {
+        "receipt_sha256": "e2b90be5e46629c86e0dfce2d0fec787c6c741bc8a98c1bbfeb3c595c11af28a",
+        "frames": 23,
+        "stable_pairs": 20,
+        "tear_flags": 0,
+        "ordinary_map_edge_and_button_mismatches": 0,
+        "exterior_pointer_pixels": 437,
+        "battle_exterior": {
+          "pixels": 444912,
+          "changed": 444787,
+          "mismatches": 0
+        },
+        "window_half_open": [
+          75,
+          144,
+          1291,
+          624
+        ],
+        "visible_columns": 16,
+        "board_columns": 16
+      }
+    },
+    "controls": "Lead entered a 16 by 7 siege. Next changed selection from 2 to 3. The native defender rule blocked retreat. Moving unit 3 from (1,4) to (3,4) spent 10 of 20 points.",
+    "comparison": "The turn card at 1366x768 was 64 pixels left of center. It now matches the center of the 1920x1080 de31739e control. All four window edges and the 11718 command pixels matched at the turn card and after movement. At the same two points, the centered windows at 1280x720 and 1366x768 matched all 583680 pixels and the palette. Field textures varied from the 1080p run.",
+    "limits": "Ordinary map checks compare structural edges outside the native caption and all six controls. The computer turn replaces those controls with a banner. Moving the pointer to the old control location changes only its own footprint outside the battle. Both save sets were unchanged and the test processes exited."
+  },
+  "next_check": "Check the result scroll, return to a changed map, wider encounters and the remaining screen sizes. Final wrapper composition and physical input require separate verification."
+}

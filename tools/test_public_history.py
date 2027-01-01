@@ -171,10 +171,26 @@ class HistoryChecks(unittest.TestCase):
         self.git("hash-object", "-w", "--stdin", data=self.gallery().encode())
         self.assertIn("outside the root README", self.violations())
 
+    def test_preview_pair_is_complete_and_the_old_layout_is_still_scanned(self):
+        gallery = history.gallery
+        current = self.gallery()
+        for asset in ("launcher-windows-3544b25a.png", "battle-1366x768-74ec3b77.png"):
+            self.assertEqual(current.count(gallery.PREVIEW + asset), 2)
+            altered = current.replace(asset, "another-11111111.png", 1).encode()
+            self.assertEqual(gallery.review_copy(altered), altered)
+        old, sep, _ = current.partition("\n\n### After RC1\n\n")
+        self.assertTrue(sep)
+        old += "\n\n<!-- hd-gallery:end -->\n"
+        self.assertEqual(old.count(gallery.PREVIEW), 16)
+        self.assertEqual(gallery.render(old), current)
+        self.assertNotIn(gallery.PREVIEW.encode(), gallery.review_copy(old.encode()))
+        for extra in (gallery.PREVIEW + gallery.VIEWS[-1][2], gallery.panel(gallery.VIEWS[-1])):
+            self.assertIn(extra.encode(), gallery.review_copy((old + extra).encode()))
+
     def test_receipts_and_readme_refresh(self):
         gallery = history.gallery
-        self.assertEqual((gallery.RELEASE_ID, len(gallery.VIEWS), len(gallery.APPROVED)), (489974355, 8, 13))
-        self.assertEqual(len(set(gallery.APPROVED.values())), 13)
+        self.assertEqual((gallery.RELEASE_ID, len(gallery.VIEWS), len(gallery.APPROVED)), (489974355, 10, 15))
+        self.assertEqual(len(set(gallery.APPROVED.values())), 15)
         self.assertEqual(len(gallery.EARLIER_READMES), 2)
         self.assertEqual(set(gallery.ARCHIVE).intersection(v[2] for v in gallery.VIEWS), set())
         page = self.gallery()

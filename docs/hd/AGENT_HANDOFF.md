@@ -2,13 +2,110 @@
 
 This file intentionally contains only source-level project state.
 
+## Centered battle window on 2026-12-29
+
+The 1366×768 capture after choosing **Lead** showed a partial battle at
+the top left. The map was visible through the command panel. See the
+[tactical checks](../../reports/framed-tactical-20261228.json) for the
+build, geometry and limits of the follow-up.
+
+The experimental `-edges-encounter-tactical-turn-validation` stage puts the field,
+controls and caption in one centered window over a shaded map. The original
+seven rows keep their 64-pixel cells. Allow 32 pixels for the left rail,
+160 for the sidebar and six for the shadow on either side. At 1366×768 a
+16-column window spans [75, 1291) by [144, 624). The camera scrolls if the
+board is wider than the available columns. On return the game must redraw
+the map because the armies may have changed.
+
+The [encounter report](../../reports/framed-encounter-20261228.json) covers
+the earlier prompt only. Muted virtual runs at 802×602 and 1366×768 verified
+its position and the return from Auto. The December 29 runs at 1280×720
+and 1366×768 checked Lead, the centered turn card, Next, the native defender
+retreat rule and movement. The turn card was 64 pixels left of center because
+the game adds an inset after positioning it. Both dialog calculations now
+allow for that inset.
+
+On December 30, four tactical rounds at 1366×768 returned control to Wild
+Lands. The next player picture used a packed 640×480 row layout on the
+wider surface, leaving stripes and parts of the map visible. The Framed
+adapter now moves the picture from bottom to top, clears all four margins
+and centers the caption in each language. The separate in-battle turn
+prompt still uses the battlefield coordinates.
+
+The [player change checks](../../reports/framed-player-turn-20261230.json)
+cover nine local builds. At 1366×768 the muted virtual replay reached the
+day-two picture, verified the caption and all 741,888 margin pixels, then
+returned to the human map. A direct comparison with the installed chess
+picture found differences only under the caption. At 802×602 the camera
+reached both horizontal limits with drags and arrow keys. At both sizes
+all four map edges and six controls matched. The 1366×768 route skipped
+the result scroll. Physical input and the visible wrapper
+still need separate checks. Run `python -B tools/test_complete_center_turn.py`
+with Unicorn installed to test the picture and caption instructions.
+Run `python -B tools/test_framed_backdrop.py` with Unicorn installed and
+`python -B tools/test_launcher_multiresolution.py` for source checks.
+
+## Castle, army and Keep pictures on 2026-12-29
+
+Five geometry checks were open for Complete HD at 1920×1080: partial map
+tiles, the army panel, the castle and Keep windows, the castle rooms, and
+the map after leaving them. `tools/complete_hd_routes.py` records twelve
+routes of one executable on a hidden desktop with x86 CDB, each picture
+with the 256 colors of its moment. `tools/complete_hd_route_geometry.py`
+compares a build with the original and needs no game. That includes the map
+itself: the frame, the minimap, the buttons and the part of the land that the
+original shows, at two cameras. `de31739e` passes all five, and so does
+`d5aaf685`, which dims the map behind the battle choice.
+Six older builds fail where their known faults lie, and `fa27547b` passes
+the four that were recorded. The [route report](../../reports/completehd-route-geometry-1080-20261229.json)
+has the numbers and every excused place with its limit.
+
+For a new build, add its digest, its recipe and its shade rule to `BUILDS`
+in the comparison tool. Then record it and compare:
+
+```powershell
+python -B tools/complete_hd_routes.py --side hd --exe <build.exe> --sha256 <digest> --game <game copy> --save <0.dat> --proxy <ddraw.dll> --out <folder> --execute
+python -B tools/complete_hd_route_geometry.py --hd <folder>/hd --original <original folder>/original --out <result.json>
+```
+
+Record one side at a time. Each takes 10 to 40 minutes, depending on the
+load of the PC. Recordings of the original stay valid until the recorder
+changes, because its digest is part of every report. The comparison ends
+with exit code 0 only if all five checks pass.
+
+The caption line may be empty or show the original's text. The game names the
+land once the pointer has rested for two seconds, and a quick recording is
+over before that.
+
+`tools/matrix_route_geometry.py` adds the recordings to the geometry lane of
+a release cell. It composes the debugger text again from the two executables
+of the cell and reads every picture and its colors by their digests. The cell
+needs its map and pan captures first, and neither build has them yet. All of
+this is hidden evidence with forced routes or debugger-supplied clicks. It
+proves no visible window, no real mouse and no promotion.
+
+## Optional standard-map gameplay fixes at 1920×1080
+
+The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
+window as their parent. Select `--retail-fixes` for the separate
+`complete_hd_retail_fixes_1080_v2` build. It extends the `de31739e` window.
+Automatic selection keeps the `d5aaf685` dimmed prompt. Keep their stages,
+metadata and output directories separate. The earlier opt-in build predates
+the barracks repair.
+
+Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
+local original, `python -B tools/verify_retail_fixes.py --original C:\Clash\clash95.exe`
+also checks the actual filters, gate destruction, castle write-back and
+visibility planes. These are isolated CPU checks. Visible play, physical
+input, native save recovery and stable promotion remain open.
+
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_v6` for the
-seven presets in `src/display_plan.py` and the same builder for custom
-sizes. Keep the 800×600 Classic, 1280×720 battle and 1920×1080 Complete HD
-paths separate. Explicit earlier profiles and the RC1 download retain
-their previous behavior.
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_v9`
+for the eight presets in `src/display_plan.py`, including 1280×720. Custom
+sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
+separate. Explicit older profiles, including the previous 720p battle
+recipes, and the RC1 download retain their own paths.
 
 The [edge report](../../reports/framed-map-edges-20261227.json) covers the
 new map projection. The full draw owns unused margin pixels. Incremental
@@ -1391,7 +1488,8 @@ and binds the actual launcher/catalog, typed features and source closure.
 It replays resolution metadata and, from retained `hd_multires_hidden_session`
 runs, the three hidden-host soak lanes (`tools/matrix_soak_lanes.py`) and the
 hidden save/load round trip, day of turns and campaign route
-(`tools/matrix_continuity_lanes.py`). The other nine matrix-context runtime lanes
+(`tools/matrix_continuity_lanes.py`). Geometry is replayed in three layers, all
+eight checks only for Complete HD 1920x1080. The other eight matrix-context runtime lanes
 (including the legacy-only panel adapter),
 installed expanded battle and promotion remain unsupported. This does not
 change the legacy 1920x1080 context, advertise any missing preset or promote a

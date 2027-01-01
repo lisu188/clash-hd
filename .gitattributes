@@ -452,6 +452,7 @@
 /src/patcher/framed_map_commands.py text eol=lf
 /src/patcher/framed_map_edges.py text eol=lf
 /src/patcher/framed_system_menu.py text eol=lf
+/src/patcher/framed_tactical.py text eol=lf
 /src/patcher/framed_custom.py text eol=lf
 /src/patcher/castle_tables.py text eol=lf
 /tools/test_classic_all_presets_candidate.py text eol=lf
@@ -467,6 +468,7 @@
 /src/patcher/battle_profile_field.py text eol=lf
 /tools/test_battle_profile_field.py text eol=lf
 /.github/workflows/battle-field-source-contracts.yml text eol=lf
+/tools/run_battle_contracts.py text eol=lf
 /tools/hidden_soak_process_lease.py text eol=lf
 /tools/test_hidden_soak_process_lease.py text eol=lf
 /src/patcher/battle_profile_field_v2.py text eol=lf
@@ -505,13 +507,10 @@
 /tools/hidden_soak_loader_compare_native_adapter.py text eol=lf
 /tools/test_hidden_soak_loader_compare_native.py text eol=lf
 /tools/test_hidden_soak_loader_compare_native_engine.py text eol=lf
-/.github/workflows/hidden-soak-loader-compare-native.yml text eol=lf
 /src/patcher/battle_profile_primitive_request.py text eol=lf
 /tools/test_battle_profile_primitive_request.py text eol=lf
-/.github/workflows/battle-primitive-request-contracts.yml text eol=lf
 /src/patcher/battle_profile_line_replay.py text eol=lf
 /tools/test_battle_profile_line_replay.py text eol=lf
-/.github/workflows/battle-line-replay-contracts.yml text eol=lf
 /tools/resolution_recipe_authentication.py text eol=lf
 /tools/test_resolution_recipe_authentication.py text eol=lf
 /tools/test_battle_profile_native_line_original.py text eol=lf
@@ -523,21 +522,16 @@
 /tools/hidden_soak_loader_v3_adapter.py text eol=lf
 /tools/test_hidden_soak_loader_v3.py text eol=lf
 /tools/test_hidden_soak_loader_v3_engine.py text eol=lf
-/.github/workflows/hidden-soak-loader-v3.yml text eol=lf
 /src/patcher/battle_profile_lifecycle_v2.py text eol=lf
 /tools/test_battle_profile_lifecycle_v2.py text eol=lf
-/.github/workflows/battle-lifecycle-v2-contracts.yml text eol=lf
 /src/patcher/battle_profile_field_v3.py text eol=lf
 /tools/test_battle_profile_field_v3.py text eol=lf
-/.github/workflows/battle-field-v3-contracts.yml text eol=lf
 /src/patcher/battle_profile_routing_v2.py text eol=lf
 /tools/test_battle_profile_routing_v2.py text eol=lf
-/.github/workflows/battle-routing-v2-contracts.yml text eol=lf
 /reports/joined-loader-v3-ci-sixth-failure-20261006.json text eol=lf
 /reports/joined-loader-v3-ci-seventh-fixture-20261006.json text eol=lf
 /src/patcher/battle_profile_stack_lease_v2.py text eol=lf
 /tools/test_battle_profile_stack_lease_v2.py text eol=lf
-/.github/workflows/battle-stack-lease-v2-contracts.yml text eol=lf
 /reports/battle-stack-lease-v2-local-fixture-failure-20261006.json text eol=lf
 /src/patcher/battle_profile_content_v2.py text eol=lf
 /tools/test_battle_profile_content_v2.py text eol=lf
@@ -606,7 +600,6 @@
 /src/patcher/battle_profile_primitive_request_v2.py text eol=lf
 /tools/test_battle_profile_primitive_request_v2.py text eol=lf
 /reports/battle-primitive-request-v2-source-cpu-20261027.json text eol=lf
-/.github/workflows/battle-request-v2-contracts.yml text eol=lf
 /src/patcher/battle_profile_line_replay_v2.py text eol=lf
 /tools/test_battle_profile_line_replay_v2.py text eol=lf
 /reports/battle-line-replay-v2-authoring-20261027.json text eol=lf
@@ -681,3 +674,9 @@
 /src/world200/patch_plan.py text eol=lf
 /src/world200/persistence.py text eol=lf
 /src/world200/publication.py text eol=lf
+# Opt-in retail fixes are hashed as part of the launcher source inventory.
+/src/patcher/retail_combat.py text eol=lf
+/src/patcher/retail_economy.py text eol=lf
+/src/patcher/retail_fixes.py text eol=lf
+/src/patcher/retail_routes.py text eol=lf
+/src/patcher/retail_save.py text eol=lf

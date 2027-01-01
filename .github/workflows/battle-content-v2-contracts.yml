@@ -43,48 +43,61 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Install pinned synthetic CPU interpreter and instruction decoder
+      - &dependencies
+        name: Install pinned synthetic CPU interpreter and instruction decoder
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4 capstone==5.0.6
-      - name: Require all seventeen source and synthetic CPU methods without skips
-        run: |
+      - name: Check all 17 content and 13 field-loss methods without skips
+        env:
+          CHECKS: |-
+            python -B tools/test_battle_profile_content_v2.py
+            python -B tools/test_battle_profile_field_loss.py
+          EXPECTED_TESTS: 17 13
+        run: &parallel |
           python -B - <<'PY'
-          from pathlib import Path
-          import json
-          import sys
-          import unittest
-          sys.path.insert(0, str(Path('tools').resolve()))
-          import test_battle_profile_content_v2 as fixture
-          fixture.verify_frozen()
-          if fixture.parent_fixture.field_fixture.routing_fixture.lifetime.prior_fixture.machine_tools() is None:
-              raise ImportError('required Unicorn model tools unavailable')
-          before = fixture.source_closure()
-          print('source_closure_before ' + json.dumps(before, sort_keys=True), flush=True)
-          loader = unittest.TestLoader()
-          suite = unittest.TestSuite(loader.loadTestsFromTestCase(cls) for cls in
-                                     (fixture.PrototypeSourceTests, fixture.SourceTests, fixture.CPUTests))
-          result = unittest.TextTestRunner(verbosity=2, resultclass=fixture.TimedResult).run(suite)
-          after = fixture.source_closure()
-          print('source_closure_after ' + json.dumps(after, sort_keys=True), flush=True)
-          if before != after:
-              raise ValueError('Content source closure changed during fixture run')
-          print('content_model_stack ' + json.dumps(dict(
-              observations=fixture.Machine.content_stack_observations,
-              maximum_native_site_sp_to_low_point_bytes=fixture.Machine.maximum_content_stack_bytes,
-              checked_helper_interval_bytes=fixture.tool.HELPER_BYTES + 84,
-              native_stack_capacity_verified=False, whole_chain_capacity_verified=False,
-              runtime_verified=False)), flush=True)
-          print('uninstalled=True native_callbacks=modeled runtime_executed=False')
-          raise SystemExit(0 if result.wasSuccessful() and result.testsRun == 17 and not result.skipped else 1)
+          from concurrent.futures import ThreadPoolExecutor
+          import os, re, subprocess, sys
+
+          def check(script):
+              return subprocess.run([sys.executable, "-B", script], stdout=subprocess.PIPE,
+                                    stderr=subprocess.STDOUT)
+
+          scripts = []
+          for command in os.environ["CHECKS"].splitlines():
+              match command.split():
+                  case ["python", "-B", script]:
+                      scripts.append(script)
+                  case _:
+                      raise SystemExit(f"Unexpected fixture command: {command}")
+          if len(set(scripts)) != len(scripts) or len(scripts) not in (2, 4):
+              raise SystemExit("Expected two or four different fixtures")
+          # Each CLI rejects skips and compares the source closure before and after.
+          counts = os.environ.get("EXPECTED_TESTS", "").split()
+          if counts and len(counts) != len(scripts):
+              raise SystemExit("Expected one method count per fixture")
+          failed = []
+          with ThreadPoolExecutor(max_workers=len(scripts)) as pool:
+              for i, (script, result) in enumerate(zip(scripts, pool.map(check, scripts), strict=True)):
+                  print(f"::group::{script}", flush=True)
+                  sys.stdout.buffer.write(result.stdout)
+                  print("::endgroup::", flush=True)
+                  ran = re.findall(rb"^Ran ([0-9]+) tests in ", result.stdout, re.MULTILINE)
+                  if counts and ran != [counts[i].encode("ascii")]:
+                      print(f"::error::{script} expected {counts[i]} tests, saw {ran}")
+                      failed.append(script)
+                  elif result.returncode:
+                      failed.append(script)
+          if failed:
+              raise SystemExit(f"Failed checks: {failed}")
           PY
-      - name: Verify the uninstalled fresh post-Tile loss join without skips
-        run: python -B tools/test_battle_profile_field_loss.py
       - name: Record evidence limits
         if: always()
         run: |
@@ -109,23 +122,17 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - name: Install pinned synthetic CPU interpreter and instruction decoder
-        run: >-
-          python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4 capstone==5.0.6
-      - name: Verify eleven uninstalled native Tile scalar adapters without skips
-        run: python -B tools/test_battle_profile_tile_replay.py
-      - name: Verify seventeen uninstalled native content scalar adapters without skips
-        run: python -B tools/test_battle_profile_content_replay.py
-      - name: Verify uninstalled draw-only Count entry against an authored stub without skips
-        run: python -B tools/test_battle_profile_count_entry.py
-      - name: Verify uninstalled Count-body live-DY and saved-local correction without skips
-        run: python -B tools/test_battle_profile_count_body_v2.py
+      - *checkout
+      - *python
+      - *dependencies
+      - name: Check Tile, content and both Count adapters without skips
+        env:
+          CHECKS: |-
+            python -B tools/test_battle_profile_tile_replay.py
+            python -B tools/test_battle_profile_content_replay.py
+            python -B tools/test_battle_profile_count_entry.py
+            python -B tools/test_battle_profile_count_body_v2.py
+        run: *parallel
       - name: Verify original Count fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_count_original.py
       - name: Record evidence limits
@@ -159,23 +166,19 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - name: Install pinned synthetic CPU interpreter and instruction decoder
-        run: >-
-          python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4 capstone==5.0.6
-      - name: Verify uninstalled caller-specific Unit and Count source models without skips
-        run: python -B tools/test_battle_profile_adjacent_unit_v2.py
+      - *checkout
+      - *python
+      - *dependencies
+      - name: Check caller-specific and post-return models without skips
+        env:
+          CHECKS: |-
+            python -B tools/test_battle_profile_adjacent_unit_v2.py
+            python -B tools/test_battle_profile_continuation_v2.py
+        run: *parallel
       - name: Verify final-caller prefix fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_adjacent_prefix_original.py
       - name: Verify bounded Unit-return fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_adjacent_unit_return_original.py
-      - name: Verify fresh 43-window post-return source and authored CPU contracts without skips
-        run: python -B tools/test_battle_profile_continuation_v2.py
       - name: Verify fresh post-return original fixture authoring only without a retail runtime
         run: python -B tools/test_battle_profile_native_continuation_v2_original.py
       - name: Record evidence limits

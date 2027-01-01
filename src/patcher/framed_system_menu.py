@@ -18,6 +18,9 @@ PINS = (
     (pages, "fee419118ff7c09f2e6c0ec1ee99e1aa076ba636a5f2a359ef7f3b0896a20c4d"),
 )
 RESOURCE_CALL, RESTORE_RESOURCE, PENDING_SLOT = 0x40EC5C, 0x404A40, 0x511B64
+ENCOUNTER_CALLS = (("show_encounter", 0x41C94D, pages.HIDE), ("close_encounter", 0x41CFE5, pages.SHOW))
+ENCOUNTER_SIZE = (0x41C969, 0x41C993)
+ENCOUNTER_SITES = {*ENCOUNTER_SIZE, *(site for _, site, _ in ENCOUNTER_CALLS)}
 
 
 def sources():
@@ -72,6 +75,10 @@ def emit_controls(start, layout):
                               PADDING=maps.PADDING, CURSOR=maps.CURSOR, RESTORE=maps.RESTORE)
     rows.extend(maps._at(slots.coordinate_edits, startup=startup)())
     rows.extend(_options(dx, dy))
+    # One native origin drives both rosters, the choice buttons and hit tests.
+    for va, old, size in zip(ENCOUNTER_SIZE, (640, 480), (layout.width, layout.height)):
+        rows.append((va, maps._literal("b8", old), maps._literal("b8", size),
+                     "center Lead troops / Auto artwork and mouse bounds"))
     at = start + len(code)
     *redirects, tail = maps._at(cursor.coordinate_edits, CODE=at, LIMIT=at + cursor.LIMIT - cursor.CODE)()
     pe._require(tail[0] == at and tail[1] == bytes(len(tail[2])), "unexpected Save return adapter")
@@ -94,25 +101,77 @@ def emit_shade(a, g):
         a.branch("0f84", "menu_valid")
     a.branch("e9", "menu_done")
     a.label("menu_valid")
-    a.check(g.active, 0, "menu_done")
-    a.check(g.phase, 0, "menu_done")
-    a.check(0x532048, 0, "menu_done")
-    a.ref("8b85", bg.MAP)
+    a.branch("e8", "valid_map")
     a.emit("85c0")
     a.branch("0f84", "menu_done")
+    a.branch("e8", "shade_map")
+    a.label("menu_done")
+    a.emit("619d 837c240c00 c3")  # replay CMP [caller ESP+8],0
+
+    # Lead troops / Auto draws directly to the primary surface. The original
+    # routine saved its renderer at ESP+0xe4 before switching to the dialog.
+    # The call, flags and registers add 40 bytes. Keep the pointer hidden.
+    a.label("show_encounter")
+    a.native(pages.HIDE)
+    a.save()
+    a.ref("8d85", bg.MAP_OWNER)
+    a.emit("398424 0c010000")
+    a.branch("0f85", "encounter_done")
+    a.branch("e8", "valid_map")
+    a.emit("85c0")
+    a.branch("0f84", "encounter_done")
+    a.ref("8985", g.encounter)
+    a.branch("e8", "shade_map")
+    a.label("encounter_done")
+    a.emit("619dc3")
+
+    # Native dismissal only restores the prompt rectangle. Republish the
+    # whole current map once, after its renderer is back and before SHOW.
+    a.label("close_encounter")
+    a.save()
+    a.ref("8d85", bg.MAP_OWNER)
+    a.ref("3985", bg.RENDERER)
+    a.branch("0f85", "release_encounter")
+    a.branch("e8", "valid_map")
+    a.emit("85c0")
+    a.branch("0f84", "release_encounter")
+    a.ref("3b85", g.encounter)
+    a.branch("0f85", "release_encounter")
+    a.emit("8b5004")
+    a.ref("3b95", g.buffer)
+    a.branch("0f85", "release_encounter")
+    a.native(bg.PUBLISH)
+    a.label("release_encounter")
+    a.store(g.encounter, 0)
+    a.emit("619d")
+    a.native(pages.SHOW, 0xE9)
+
+    a.label("valid_map")
+    a.check(g.active, 0, "invalid_map")
+    a.check(g.phase, 0, "invalid_map")
+    a.check(0x532048, 0, "invalid_map")
+    a.label("valid_surface")
+    a.ref("8b85", bg.MAP)
+    a.emit("85c0")
+    a.branch("0f84", "invalid_map")
     dimensions = g.width | (g.height << 16)
     a.emit("8138")
     a.u32(dimensions)
-    a.branch("0f85", "menu_done")
+    a.branch("0f85", "invalid_map")
     a.emit("83780400")
-    a.branch("0f84", "menu_done")
+    a.branch("0f84", "invalid_map")
     a.ref("8d95", bg.MEMORY_VTABLE)
     a.emit("3990 b8000000")
-    a.branch("0f85", "menu_done")
+    a.branch("0f85", "invalid_map")
     a.ref("81bd", bg.PRIMARY)
     a.u32(dimensions)
-    a.branch("0f85", "menu_done")
-    a.check(bg.PRIMARY + 0xD4, 8, "menu_done")
+    a.branch("0f85", "invalid_map")
+    a.check(bg.PRIMARY + 0xD4, 8, "invalid_map")
+    a.emit("c3")
+    a.label("invalid_map")
+    a.emit("31c0c3")
+
+    a.label("shade_map")
     a.store(g.active, 2)
     a.snapshot()
     a.ref("8db5", g.source)
@@ -126,8 +185,7 @@ def emit_shade(a, g):
     a.restore()
     a.store(g.ready, 0)
     a.store(g.active, 0)
-    a.label("menu_done")
-    a.emit("619d 837c240c00 c3")  # replay CMP [caller ESP+8],0
+    a.emit("c3")
     a.label("menu_publish")
     a.code.extend(pages.show_shaded(a.address("menu_publish")))
 

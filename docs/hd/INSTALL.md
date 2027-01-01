@@ -19,7 +19,7 @@ The Windows launcher is unsigned. Use the project's release page and check the d
 
 ## Troubleshooting
 
-Open **Diagnostics** in the launcher to check your installation. Use **Refresh** after fixing a problem.
+Open **Diagnostics** in the launcher to check your installation. On the new menu, open **Settings** first. Use **Refresh** after fixing a problem.
 
 | What you see | What to do |
 | --- | --- |
@@ -70,6 +70,8 @@ The supported file is **1,232,384 bytes**. Its expected SHA-256 is
 Uppercase and lowercase hex digits are equivalent. If the hash differs, stop. Check that you selected the unmodified Windows game, then verify or reinstall it through GOG. Other builds may require different patches. Never disable the check or substitute a downloaded executable.
 
 ## Run from source
+
+The [new launcher menu](LAUNCHER.md#menu-in-the-current-source) is in the current source. Choose your installed game folder once. The launcher checks the files and shows the title picture from your game. Use **Settings** for the tabs and **Back to menu** for **Play**.
 
 This section is optional. Download the [project source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip) or use a compact source package. Extract it outside the game and output folders. Install Python 3 with Tcl/Tk. The source checks use Python 3.12.
 

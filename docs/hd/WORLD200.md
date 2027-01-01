@@ -9,7 +9,7 @@ Use the game's original GOG installation. Keep HD saves separate from campaigns.
 **Experimental, 1920x1080 only.** A separate validation build starts a
 200x200 generated adventure map, supports long orders, plays native AI turns
 and resumes private HD saves. The protected stable stage, retail campaigns
-and their 100-tile limits are unchanged. See the [v11 checks](#battle-window-parent-on-26-december-2026) and the
+and their 100-tile limits are unchanged. See the [v13 checks](#battle-choice-on-30-december-2026) and the
 [longer matches on v10](#unit-table-parent-on-25-december-2026).
 
 Use the [launcher skirmish dialog](LAUNCHER.md#how-to-play-a-200--200-map) or
@@ -32,12 +32,53 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_window.py` (`de31739e...`), the default
-of the 1080p launcher.
+`src/patcher/battle_hd_complete_choice.py` (`d5aaf685`).
+
+## Battle choice on 30 December 2026
+
+Recipe v13 keeps the map visible and shaded behind **Lead** and **Auto**.
+A muted match on seed 7 reached four encounters, including two in the
+same computer turn on day 22. All 1,766,400 pixels outside each choice
+matched the expected shade. All 38 ordinary map views retained four
+frame edges and six action buttons.
+
+The eight-unit army reached the tile beside the opposing castle on day 33.
+The next player change led to a centered defeat scroll over a bright map.
+Only the computer remained active. The run stopped before dismissal.
+A human conquest win through ordinary play is still open.
+See the [build and run measurements](../../reports/world200-battle-choice-20261230.json).
+
+## Player name and the day 43 result on 28 December 2026
+
+The turn card supplies its own word for the player. Recipe v12 uses
+`Red` for the first seat in new games so the English card no longer
+receives a second `Player`. An earlier save keeps its stored name. Before
+accepting a generated build, verify both the name and its location after
+the full terrain and occupancy arrays. That distinguishes v12 from v11,
+which has the same parent and terrain generator. Run the candidate tests
+with a local original. On v13 a fresh game showed **Player Red** at the next turn.
+Loading an earlier slot restored day 51 and its stored name, `Player`.
+
+In a separate muted virtual run on **v11**, the human side lost on day
+43 of seed 7. The game completed 42 computer turns and showed six Auto
+encounters on days 12, 27, 28 twice, 35 and 43. Only the computer player
+remained active at the defeat scroll. The two global result flags were
+still zero there. This check ends at the scroll and leaves a human
+conquest victory and result dismissal open.
+
+The 1920×1080 capture series contains 91 frames. All 43 ordinary map
+views matched the four frame edges and six command buttons. The six
+encounter prompts showed the computer's banner in that corner. Both
+defeat frames matched the map edges and buttons. The run left live and
+private saves unchanged. It used the virtual mouse and an isolated
+display. Physical input and release qualification are separate.
+
+- The candidate SHA-256 was `e23a6291c6e326014a4a42d099d0373130de6b23467dea1af55480b99a190d41`.
+- The local result SHA-256 was `d6227f413765e1d2b6bae79fdd7c9c92b83e6eddb2df1959a8153fbf8c9a8306`.
 
 ## Native World200 integration
 
-The `complete-hd-battle-window-1920x1080-world200-validation` successor uses
+The `complete-hd-battle-choice-1920x1080-world200-validation` stage uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -47,9 +88,10 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Candidate recipe v11 binds the `de31739e` parent, generator v4 and
+Recipes v13, v12 and v11 use generator v4 and
 `src/world200/native_end.py`. That module names the result on a scroll before
-the program closes, in the language of the game. Recipe v10 (stage
+the program closes, in the language of the game. Recipes v12 and v11 bind
+the earlier `de31739e` parent. Recipe v10 (stage
 `complete-hd-unit-table-1920x1080-world200-validation`) uses `fa27547b` with
 the same generator and ending. Recipe v9 (stage
 `complete-hd-castle-build-1920x1080-world200-validation`) bound `f8017e64` with the
@@ -77,7 +119,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local de31739e parent and the isolated
+Run the following with the exact local d5aaf685 parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
@@ -152,6 +194,15 @@ and matched the four frame edges and six controls. The game wrote a fresh
 save on day 51. Earlier stationary attempts ended in defeat before the
 target. The successful run stopped before a victory or defeat.
 
+On 29 December the [whole mouse catalogue](../../reports/world200-mouse-window-20261229.json)
+played the v11 build of seed 13 (`0532e255`), and all 61 steps worked. Its new
+group 8 covers what comes later in a game. A prepared army took the computer's
+castle. The castle opened with three rooms, three units left it and walked back
+in, and it still belonged to the player on the next day and in a loaded save. A
+soldier ordered in the barracks was ready after two days and left the castle. One
+army walked 157 cells from (53,84) to (174,172), one cell at a time, with 18
+clicks on its goal. The tool rested it before every click.
+
 The game runs below used earlier recipes.
 
 ## Unit table parent on 25 December 2026
@@ -184,7 +235,9 @@ layout v4.
 The [run record](../../reports/world200-unit-table-20261225.json) lists the digests
 and the pixel counts. All map back surfaces match the frame bands, the footer and the
 six action buttons. A further game on seed 7 had no winner after 50 days, where the probe
-stops. It is not in the record.
+stops. Six more games on seeds 1, 2, 3, 5, 8 and 21 were saved on day 26 and continued in
+a new process. Four of them ended on days 40, 42, 46 and 47. Seeds 2 and 5 had no winner on
+day 76, where that probe stops. None of them crashed. These seven games are not in the record.
 
 In a hidden game without a debugger the test built barracks in the first castle of seed 13
 and went down the list by mouse. It offers peasants, light infantry, pikemen, highlanders
@@ -1108,10 +1161,11 @@ $env:CLASH_PLAY_SESSION = '<a 200x200 session folder that the launcher has prepa
 python -B tools\world200_play\catalogue.py --exe <clash95_world200.exe>
 ```
 
-The seven groups cover far marches, splitting and joining armies, traps, treasures,
+The eight groups cover far marches, splitting and joining armies, traps, treasures,
 buildings at the far edge, castles and their rooms, every menu, saving and
-loading, both kinds of battle, computer turns over many days and the bottom edge of
-the map. Every step ends with a verdict and a picture. A verdict needs the right
+loading, both kinds of battle, computer turns over many days, the bottom edge of
+the map, and what comes later in a game: a taken castle, a trained soldier and an
+order over more than 100 cells. Every step ends with a verdict and a picture. A verdict needs the right
 values in the game's memory, an undamaged frame and the six exact action buttons.
 Group 7 compares the 200x200 game with the standard 1080p build (`--hd-exe`) and
 also needs `CLASH_PLAY_ASSETS`, a folder with the game data.

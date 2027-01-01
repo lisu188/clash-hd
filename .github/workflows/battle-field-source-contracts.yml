@@ -1,4 +1,4 @@
-name: Tactical field source contracts
+name: Tactical battle source contracts
 
 on:
   pull_request:
@@ -32,16 +32,102 @@ concurrency:
 
 jobs:
   contracts:
-    name: Owned field and modeled native tiles (${{ matrix.os }})
+    name: ${{ matrix.suite.name }} (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2022]
+        suite:
+          - key: field
+            name: Owned field and modeled native tiles
+            minutes: 15
+            scope: >-
+              Compare field queries, frame offsets, callback order, ABI and synthetic pixels with the
+              previous implementation across 36 layouts at two bases.
+          - key: content
+            name: Battle body content and bounded arrays
+            minutes: 15
+            scope: >-
+              Model fixed body calls, array values and native frame ancestry on 36 layouts at two bases.
+              Fault handling, original subregister destinations and Count-entry safety still require
+              integration.
+          - key: continuation
+            name: Prepared native operand and continuation contracts
+            minutes: 15
+            scope: >-
+              Model operands, Count entry and post-return paths on 36 layouts at two bases.
+              Unknown-control cancellation, receiver arguments, provider lifetime, clipping and native
+              restoration remain open.
+          - key: stack-lease
+            name: Owned stack lease and modeled native returns
+            minutes: 15
+            scope: >-
+              Check native return and callback models on 36 layouts at two bases. Immediate cancellation,
+              primitive arguments, clipping and recovery still require native verification.
+          - key: field-v3
+            name: Fresh field and modeled native tiles
+            minutes: 90
+            scope: >-
+              Require nine methods with no skips. Verify typed operands, both post-Tile return records
+              and the pinned terrain template across 36 layouts at two bases. Check fixed, global,
+              pointer, control and tail values before cached reads. Keep the provider area zero. Query
+              failure, clean denial and lost history have distinct results. The 1,280-byte local frame
+              provides no guarantee about native stack capacity or cancellation inside Tile.
+          - key: lifecycle-v2
+            name: Fresh lifecycle and modeled callbacks
+            minutes: 30
+            scope: >-
+              Require sixteen methods with no skips. Rebuild the frozen template at fresh addresses and
+              verify all operands, transfers and planned hook bytes. Model allocation, construction,
+              teardown and threads on 36 layouts at two bases. The provider area must remain zero. A
+              456-byte component bound cannot establish whole-chain capacity.
+          - key: line
+            name: Uninstalled line replay and modeled pixels
+            minutes: 20
+            scope: >-
+              Check two direct line call sites, cleanup, duplicate RET8 arguments, outputs and loss
+              handling at 36 layouts and two bases. Pixels and returns are synthetic. Run only the three
+              authoring checks for the original opcode fixture. original_opcode_cpu_verified=False.
+          - key: primitive
+            name: Uninstalled primitive requests and continuation
+            minutes: 15
+            scope: >-
+              Exercise thirteen primitive requests and 74 baseline adapters on 36 layouts at two bases.
+              Preserve register and stack arguments. Distinguish invalid, empty and prepared
+              intersections without dereferencing any sprite object.
+          - key: request-v2
+            name: Fresh owning queries and scalar returns
+            minutes: 30
+            scope: >-
+              Check 43 post-return windows and 13 query frames across 12 selected layouts at two bases
+              and both field modes. Verify saved Unit identity, EBP and native argument copies around
+              modeled thread calls. Invalid control reaches UD2. Eleven sprite and two line requests are
+              queries only. Four Line V2 authoring checks use synthetic symbols without executing the
+              line or proving pixel bounds.
+          - key: routing-v2
+            name: Fresh routing and modeled callbacks
+            minutes: 30
+            scope: >-
+              Require nine methods with no skips. Check typed operands and planned hook bytes after the
+              lifecycle model on 36 layouts at two bases. The provider area must remain zero. Both clean
+              denial and lost ownership stop at an unsafe endpoint after ABI restoration. The 1,280-byte
+              local frame cannot prove native fallback or total stack capacity.
+          - key: lease-v2
+            name: Fresh stack lease and modeled native returns
+            minutes: 90
+            scope: >-
+              Require seventeen methods with no skips. Verify typed operands, field and lease post-call
+              records, and independent descriptor copies for 36 layouts at two bases, two draw modes and
+              seven modeled native families. Distinguish clean denial, history loss and off-field denial.
+              Unknown control loss reaches an unsafe endpoint. The 192, 512 and 1,280 byte frames give no
+              whole-chain bound. Tile cancellation remains open.
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.suite.minutes }}
     defaults:
       run:
         shell: bash
+    env:
+      SUITE: ${{ matrix.suite.key }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -49,132 +135,54 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Install pinned synthetic CPU interpreter
-        run: >-
-          python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4
-      - name: Execute guarded fields and coordinate boundaries
+      - name: Install pinned synthetic CPU tools
         run: |
           set -euo pipefail
-          python -B tools/test_battle_profile_field.py --require-machine-tools
-          python -B tools/test_battle_profile_field_v2.py --require-machine-tools
-      - name: Summarize evidence boundaries
-        if: always()
+          packages=(unicorn==2.1.4)
+          if [[ "$SUITE" == request-v2 ]]; then
+            packages+=(capstone==5.0.6)
+          fi
+          python -m pip install --disable-pip-version-check --only-binary=:all: "${packages[@]}"
+      - name: Execute required source and synthetic CPU checks
         run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as output:
-              output.write('## Tactical field source contracts\n\n')
-              output.write('The native tile call is modeled in synthetic x86 memory. Test pixels are deterministic patterns, not game frames or screenshots.\n\n')
-              output.write('The versioned successor shares frame-relative receipt helpers and compares pixels, queries, callback order and the outer ABI against the frozen predecessor at all 36 geometries and two image bases.\n\n')
-              output.write('The field component remains uninstalled. Passing checks establish no native rendering, expanded-battle candidate, runtime input, composition, endurance, healthy map return or promotion.\n\n')
-              output.write('No proprietary original, game, debugger, renderer, compiler, capture or input driver runs in this job.\n')
-          PY
-
-  content:
-    name: Battle body content and bounded arrays (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2022]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - name: Install pinned synthetic CPU interpreter
-        run: >-
-          python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4
-      - name: Check fixed body operands, bounds and status ABI
-        run: python -B tools/test_battle_profile_content.py --require-machine-tools
-      - name: Summarize evidence boundaries
+          set -euo pipefail
+          case "$SUITE" in
+            field)
+              python -B tools/test_battle_profile_field.py --require-machine-tools
+              python -B tools/test_battle_profile_field_v2.py --require-machine-tools
+              ;;
+            content)
+              python -B tools/test_battle_profile_content.py --require-machine-tools
+              ;;
+            continuation)
+              python -B tools/test_battle_profile_continuation.py --require-machine-tools
+              ;;
+            stack-lease)
+              python -B tools/test_battle_profile_stack_lease.py --require-machine-tools
+              ;;
+            line)
+              python -B tools/test_battle_profile_line_replay.py --require-machine-tools
+              python -B tools/test_battle_profile_native_line_original.py
+              ;;
+            primitive)
+              python -B tools/test_battle_profile_primitive_request.py --require-machine-tools
+              ;;
+            request-v2)
+              python -B tools/test_battle_profile_primitive_request_v2.py
+              python -B tools/test_battle_profile_line_replay_v2.py
+              ;;
+            field-v3|lifecycle-v2|routing-v2|lease-v2)
+              python -B tools/run_battle_contracts.py "$SUITE" --workers 4
+              ;;
+            *) exit 2 ;;
+          esac
+      - name: Record evidence limits
         if: always()
-        run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as output:
-              output.write('## Uninstalled battle content reads\n\n')
-              output.write('Fixed body CALLs, original array values and native frame ancestry are modeled in synthetic x86 memory at all 36 geometries and two image bases.\n\n')
-              output.write('The value/status ABI requires future fault-aware adapters and original subregister destinations. No native instruction replay, hooks, Count-entry safety, provider/cancellation, arena clipping, expanded-battle acceptance, runtime or promotion is established.\n\n')
-              output.write('No proprietary original, game, debugger, renderer, compiler, capture or input driver runs in this job.\n')
-          PY
-
-  continuation:
-    name: Prepared native operand and continuation contracts (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2022]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - name: Install pinned synthetic CPU interpreter
-        run: >-
-          python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4
-      - name: Check source-owned native operands and continuation without skips
-        run: python -B tools/test_battle_profile_continuation.py --require-machine-tools
-      - name: Summarize evidence boundaries
-        if: always()
-        run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as output:
-              output.write('## Uninstalled native continuation preparation\n\n')
-              output.write('Original operand, Count-entry and post-return paths are modeled at all 36 geometries and two bases in synthetic x86 memory. No game instructions execute natively.\n\n')
-              output.write('All hooks remain absent. Unknown-control cancellation, provider/RLE, receiver/arguments, physical clipping, full integration and healthy native restoration remain unfinished.\n\n')
-              output.write('Passing source checks cannot establish expanded-battle candidates, runtime, input, composition, endurance, release or promotion. No proprietary original, game, debugger, compiler, renderer, capture or input driver runs in this job.\n')
-          PY
-
-  stack-lease:
-    name: Owned stack lease and modeled native returns (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2022]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - name: Install pinned synthetic CPU interpreter
-        run: >-
-          python -m pip install --disable-pip-version-check --only-binary=:all: unicorn==2.1.4
-      - name: Check owning stack and normal native return receipts
-        run: python -B tools/test_battle_profile_stack_lease.py --require-machine-tools
-      - name: Summarize evidence boundaries
-        if: always()
-        run: |
-          python - <<'PY'
-          import os
-          from pathlib import Path
-          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a', encoding='utf-8') as output:
-              output.write('## Uninstalled battle stack lease\n\n')
-              output.write('Native return and callback behavior is modeled in synthetic x86 memory at all 36 geometries and two image bases. Buffers are deterministic test patterns, not game screenshots.\n\n')
-              output.write('No hooks, immediate continuation cancellation, primitive argument/receiver safety, physical clipping, native runtime, healthy restoration or promotion are established.\n\n')
-              output.write('No proprietary original, game, debugger, renderer, compiler, capture or input driver runs in this job.\n')
-          PY
+        env:
+          SCOPE: ${{ matrix.suite.scope }}
+          LIMITS: >-
+            These checks use independently authored fixtures. They install no game hooks and run no retail
+            code, debugger, display capture or input driver. Native callbacks, sprite lifetimes, clipping,
+            composition, stack capacity, camera and dialog behavior, cancellation, map return, endurance,
+            manual controls, release acceptance and promotion require separate evidence.
+        run: printf '%s\n\n%s\n' "$SCOPE" "$LIMITS" >> "$GITHUB_STEP_SUMMARY"

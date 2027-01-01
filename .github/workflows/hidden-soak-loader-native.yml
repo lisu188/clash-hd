@@ -1,4 +1,4 @@
-name: Initial loader native source contracts
+name: Loader contracts
 
 on:
   pull_request:
@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   contracts:
-    name: Original loader archive mocks (${{ matrix.os }})
+    name: Portable loader contracts (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -38,22 +38,41 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Install pinned portable fixture dependencies
+      - &dependencies
+        name: Install pinned shared fixture dependencies
+        id: dependencies
         run: >-
           python -m pip install --disable-pip-version-check --only-binary=:all: -r tools/requirements-framed-offline.txt
       - name: Check supplied original archives without native execution
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
           python -B tools/test_hidden_soak_loader_native.py -v
           python -B tools/test_hidden_soak_loader_native_engine.py EngineSourceTests -v
           python -B tools/test_hidden_soak_loader_expected.py
+      - name: Check original supplied receipts without native execution
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/test_hidden_soak_loader_compare_native.py -v
+          python -B tools/test_hidden_soak_loader_compare_native_engine.py EngineSourceTests -v
+      - name: Verify supplied original grammar and emitted sources without native execution
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/test_hidden_soak_loader_v3.py -v
+          python -B tools/test_hidden_soak_loader_v3_engine.py EngineSourceTests -v
 
   engine:
     name: Original loader reads on a synthetic x86 process
@@ -64,16 +83,11 @@ jobs:
       _NT_SYMBOL_PATH: '.'
       _NT_ALT_SYMBOL_PATH: ''
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.12'
-      - name: Install pinned shared fixture dependencies
-        run: >-
-          python -m pip install --disable-pip-version-check --only-binary=:all: -r tools/requirements-framed-offline.txt
-      - name: Verify the Microsoft system x86 debugger engine
+      - *checkout
+      - *python
+      - *dependencies
+      - &debugger
+        name: Verify the Microsoft system x86 debugger engine
         shell: pwsh
         run: |
           $engine = Join-Path $env:WINDIR 'SysWOW64\dbgeng.dll'
@@ -149,4 +163,249 @@ jobs:
           name: original-loader-native-fixture
           path: ${{ runner.temp }}/loader-native-artifacts/
           retention-days: 7
+          if-no-files-found: error
+
+  comparison:
+    name: Held immutable comparison on a synthetic x86 process
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      CLASH_LOADER_COMPARE_ENGINE_INTEGRATION: '1'
+      _NT_SYMBOL_PATH: '.'
+      _NT_ALT_SYMBOL_PATH: ''
+    steps:
+      - *checkout
+      - *python
+      - *dependencies
+      - *debugger
+      - name: Require the genuine synthetic held comparison without skips
+        shell: pwsh
+        run: |
+          $artifactRoot = Join-Path $env:RUNNER_TEMP 'loader-compare-native-artifacts'
+          New-Item -ItemType Directory -Path $artifactRoot -ErrorAction Stop | Out-Null
+          $env:CLASH_LOADER_COMPARE_ARTIFACT_DIR = $artifactRoot
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $installation) { throw 'MSVC x86 tools are required.' }
+          $devcmd = Join-Path $installation 'Common7\Tools\VsDevCmd.bat'
+          $entry = Join-Path $env:RUNNER_TEMP 'run-loader-compare-native-tests.py'
+          @'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          import unittest
+
+          sys.path.insert(0, str(Path('tools').resolve()))
+          import hidden_soak_loader_compare_native as native
+          import hidden_soak_loader_compare_native_adapter as adapter
+          suite = unittest.defaultTestLoader.loadTestsFromName('test_hidden_soak_loader_compare_native_engine.NativeEngineTests')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          root = Path(os.environ['CLASH_LOADER_COMPARE_ARTIFACT_DIR']).resolve()
+          reports = list(root.glob('loader-compare-native-*/engine-report.json'))
+          valid = len(reports) == 1
+          if valid:
+              report = json.loads(reports[0].read_text(encoding='ascii'))
+              observations = [row for row in report['cases'] if 'original_archive_path' in row]
+              compilers = [row for row in report['cases'] if 'original_compiler_returncode' in row]
+              valid = (
+                  report['schema'] == 'synthetic_loader_compare_native_engine_v2'
+                  and report['fixture_only'] is True
+                  and report['native_engine_fixture_completed'] is True
+                  and report['producer_source_sha256'] == hashlib.sha256(Path(native.__file__).read_bytes()).hexdigest()
+                  and report['expected_issuer_source_sha256'] == hashlib.sha256(Path(native.ROOT / native.EXPECTED).read_bytes()).hexdigest()
+                  and all(report[name] is False for name in native.FALSE_CLAIMS)
+                  and len(observations) == 1
+                  and len(compilers) == 1
+                  and compilers[0]['original_compiler_returncode'] == 0
+              )
+              if valid:
+                  observed = observations[0]
+                  archive = Path(observed['original_archive_path']).resolve()
+                  if not archive.is_relative_to(root):
+                      raise ValueError('Original archive escapes fixture artifact parent')
+                  raw = archive.read_bytes()
+                  replay = observed['source_comparison_report']
+                  directory = reports[0].parent
+                  compiler = compilers[0]
+                  retained = {
+                      'host.cpp': observed['generated_source_sha256'],
+                      'host.exe': observed['compiled_host_sha256'],
+                      'request.bin': compiler['request_sha256'],
+                      'expected.bin': replay['expected_payload_sha256'],
+                      'synthetic-loader.exe': replay['candidate_sha256'],
+                  }
+                  original_files_match = True
+                  for filename, expected_sha in retained.items():
+                      path = (directory / filename).resolve()
+                      if not path.is_relative_to(root):
+                          raise ValueError('Retained original artifact escapes fixture parent')
+                      original_files_match &= hashlib.sha256(path.read_bytes()).hexdigest() == expected_sha
+                  valid = (
+                      original_files_match
+                      and compiler['generated_source_sha256'] == observed['generated_source_sha256']
+                      and compiler['expected_payload_sha256'] == replay['expected_payload_sha256']
+                      and hashlib.sha256(raw).hexdigest() == observed['original_archive_sha256'] == replay['archive_sha256']
+                      and len(raw) == replay['archive_bytes']
+                      and observed['synthetic_native_immutable_comparison_replayed'] is True
+                      and replay['schema'] == 'loader_compare_replay_v2'
+                      and replay['fixture_only'] is True
+                      and replay['supplied_receipt_math_only'] is True
+                      and replay['immutable_comparison_replay_passed'] is True
+                      and all(replay[name] is False for name in adapter.FALSE_CLAIMS)
+                      and all(observed[name] is False for name in ('storage_durability_verified', 'native_job_cleanup_verified', 'host_cleanup_complete'))
+                  )
+          sys.exit(0 if result.wasSuccessful() and result.testsRun == 1 and not result.skipped and valid else 1)
+          '@ | Set-Content -Encoding utf8 $entry
+          $batch = Join-Path $env:RUNNER_TEMP 'run-loader-compare-native-tests.cmd'
+          @"
+          @echo off
+          call "$devcmd" -arch=x86 -host_arch=x64
+          if errorlevel 1 exit /b 1
+          python -B "$entry"
+          exit /b %errorlevel%
+          "@ | Set-Content -Encoding ascii $batch
+          & cmd.exe /d /c $batch
+          if ($LASTEXITCODE -ne 0) { throw 'Synthetic held comparison failed or was skipped; preserve original archives and diagnostics.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: original-held-loader-comparison-fixture
+          path: ${{ runner.temp }}/loader-compare-native-artifacts/
+          retention-days: 7
+          if-no-files-found: error
+
+  joined:
+    name: Joined initial loader on a synthetic x86 process
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      CLASH_LOADER_V3_ENGINE_TEST: '1'
+      CLASH_LOADER_V3_ENGINE_INTEGRATION: '1'
+      _NT_SYMBOL_PATH: '.'
+      _NT_ALT_SYMBOL_PATH: ''
+    steps:
+      - *checkout
+      - *python
+      - name: Require disk reserve before dependencies and native preparation
+        shell: pwsh
+        run: |
+          @'
+          import os
+          from pathlib import Path
+          import shutil
+          import sys
+          sys.path.insert(0, str(Path('tools').resolve()))
+          import hidden_soak_loader_v3 as source
+          usage = shutil.disk_usage(os.environ['RUNNER_TEMP'])
+          allowance = source.retention_budget()['fixed_required_peak_bytes']
+          print('Native fixture disk preflight:', usage.free, usage.total, allowance)
+          if usage.free - allowance <= usage.total // 10:
+              raise ValueError('Strict ten-percent reserve plus the bounded pending allowance required')
+          '@ | python -B -
+          if ($LASTEXITCODE -ne 0) { throw 'Native fixture reserve is unavailable.' }
+      - *dependencies
+      - *debugger
+      - name: Capture separate target compiler environments without runner credentials
+        shell: pwsh
+        run: |
+          $artifactRoot = Join-Path $env:RUNNER_TEMP 'loader-v3-native-artifacts'
+          New-Item -ItemType Directory -Path $artifactRoot -ErrorAction Stop | Out-Null
+          $env:CLASH_LOADER_V3_ARTIFACT_DIR = $artifactRoot
+          Add-Content -LiteralPath $env:GITHUB_ENV -Value "CLASH_LOADER_V3_ARTIFACT_DIR=$artifactRoot"
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $installation = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $installation) { throw 'MSVC x64 and x86 tools are required.' }
+          $devcmd = Join-Path $installation 'Common7\Tools\VsDevCmd.bat'
+          $snapshotEntry = Join-Path $env:RUNNER_TEMP 'capture-v3-compiler-environment.py'
+          @'
+          import json
+          import os
+          from pathlib import Path
+          import shutil
+          import sys
+
+          arch, output, compiler_output = sys.argv[1:]
+          fixed = {'PATH', 'INCLUDE', 'LIB', 'LIBPATH', 'SYSTEMROOT', 'WINDIR', 'TEMP', 'TMP',
+                   'COMSPEC', 'PATHEXT', 'SYSTEMDRIVE', 'PROGRAMFILES', 'PROGRAMFILES(X86)',
+                   'PROGRAMW6432', 'VSINSTALLDIR', 'VCINSTALLDIR', 'VCTOOLSINSTALLDIR',
+                   'WINDOWSSDKDIR', 'WINDOWSSDKVERSION', 'WINDOWSSDKBINPATH',
+                   'WINDOWSSDKVERBINPATH', 'UNIVERSALCRTSDKDIR', 'UCRTVERSION',
+                   'FRAMEWORKDIR', 'FRAMEWORKDIR32', 'FRAMEWORKVERSION', 'FRAMEWORKVERSION32'}
+          environment = {key: value for key, value in os.environ.items()
+                         if key.upper() in fixed or key.upper().startswith('VSCMD_')}
+          if os.environ.get('VSCMD_ARG_TGT_ARCH') != arch:
+              raise ValueError('Separate original target architecture environment required')
+          if any(os.environ.get(key) for key in ('CL', '_CL_')):
+              raise ValueError('Injected compiler switches are forbidden')
+          compiler = shutil.which('cl.exe')
+          if compiler is None:
+              raise ValueError('Target-specific compiler did not resolve')
+          Path(output).write_bytes(json.dumps(environment, sort_keys=True, separators=(',', ':'),
+                                  ensure_ascii=True, allow_nan=False).encode('ascii'))
+          Path(compiler_output).write_text(str(Path(compiler).resolve()), encoding='ascii')
+          print('Captured target compiler environment:', arch)
+          '@ | Set-Content -LiteralPath $snapshotEntry -Encoding utf8
+          foreach ($targetArch in @('x64', 'x86')) {
+            $environmentPath = Join-Path $artifactRoot "compiler-environment-$targetArch.json"
+            $compilerPathFile = Join-Path $artifactRoot "compiler-path-$targetArch.txt"
+            $batch = Join-Path $env:RUNNER_TEMP "capture-v3-compiler-$targetArch.cmd"
+            @"
+          @echo off
+          call "$devcmd" -arch=$targetArch -host_arch=x64
+          if errorlevel 1 exit /b 1
+          python -B "$snapshotEntry" "$targetArch" "$environmentPath" "$compilerPathFile"
+          exit /b %errorlevel%
+          "@ | Set-Content -LiteralPath $batch -Encoding ascii
+            & cmd.exe /d /c $batch
+            if ($LASTEXITCODE -ne 0) { throw "Compiler environment capture failed: $targetArch" }
+            $compilerPath = Get-Content -LiteralPath $compilerPathFile -Raw
+            $suffix = $targetArch.ToUpperInvariant()
+            Add-Content -LiteralPath $env:GITHUB_ENV -Value "CLASH_V3_CL_$suffix=$compilerPath"
+            Add-Content -LiteralPath $env:GITHUB_ENV -Value "CLASH_V3_ENV_$suffix=$environmentPath"
+          }
+      - name: Require one genuine joined native fixture with all eleven cases and no skips
+        shell: pwsh
+        run: |
+          $entry = Join-Path $env:RUNNER_TEMP 'run-loader-v3-tests.py'
+          @'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          import unittest
+
+          sys.path.insert(0, str(Path('tools').resolve()))
+          import hidden_soak_loader_v3 as source
+          suite = unittest.defaultTestLoader.loadTestsFromName('test_hidden_soak_loader_v3_engine.NativeEngineTests')
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          parent = Path(os.environ['CLASH_LOADER_V3_ARTIFACT_DIR']).resolve()
+          reports = list(parent.glob('loader-v3-*/engine-report.json'))
+          valid = len(reports) == 1
+          if valid:
+              report = json.loads(reports[0].read_bytes())
+              cases = report.get('cases', [])
+              valid = (report.get('schema') == 'synthetic_loader_v3_engine'
+                       and report.get('fixture_only') is True
+                       and report.get('native_engine_fixture_completed') is True
+                       and len(cases) == 11
+                       and [case.get('mode') for case in cases] == list(range(11))
+                       and all(case.get('completed') is True for case in cases)
+                       and all(report.get(key) is False for key in source.FALSE_CLAIMS)
+                       and all(report.get('source_hashes', {}).get(name) ==
+                               hashlib.sha256((Path('tools') / name).read_bytes()).hexdigest()
+                               for name in ('hidden_soak_loader_v3.py', 'hidden_soak_loader_v3_adapter.py',
+                                            'test_hidden_soak_loader_v3.py', 'test_hidden_soak_loader_v3_engine.py')))
+          sys.exit(0 if result.wasSuccessful() and result.testsRun == 1 and not result.skipped and valid else 1)
+          '@ | Set-Content -LiteralPath $entry -Encoding utf8
+          python -B $entry
+          if ($LASTEXITCODE -ne 0) { throw 'Joined synthetic loader fixture failed or skipped; retain every original.' }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: original-joined-loader-v3-fixture
+          path: ${{ runner.temp }}/loader-v3-native-artifacts/
+          retention-days: 90
           if-no-files-found: error

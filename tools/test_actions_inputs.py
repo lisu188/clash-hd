@@ -9,6 +9,8 @@ from collections import defaultdict
 from fnmatch import fnmatchcase
 from pathlib import Path
 
+from run_battle_contracts import SUITES
+
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github" / "workflows"
@@ -77,6 +79,16 @@ class WorkflowInputs(unittest.TestCase):
             self.assertIsNotNone(match, file.name)
             patterns = re.findall(r"'([^']+)'", match[1])
             self.assertFalse(any(item.startswith("!") for item in patterns))
+            if file.name == "battle-field-source-contracts.yml":
+                self.assertIn('python -B tools/run_battle_contracts.py "$SUITE" --workers 4', text)
+                keys = re.findall(r"^          - key: ([a-z0-9-]+)$", text, re.MULTILINE)
+                groups = re.findall(r"^            ([a-z0-9|-]+)\)\n"
+                                    r'              python -B tools/run_battle_contracts\.py ', text, re.MULTILINE)
+                self.assertEqual(len(groups), 1)
+                self.assertCountEqual(groups[0].split("|"), SUITES)
+                self.assertCountEqual([key for key in keys if key in SUITES], SUITES)
+                entries.add("tools/run_battle_contracts.py")
+                entries.update(f"tools/test_battle_profile_{suffix}.py" for suffix, _, _ in SUITES.values())
             scripts = re.findall(r"\btest_battle_profile[a-z0-9_]*\b", text)
             self.assertTrue(scripts, file.name)
             entries.update(f"tools/{script}.py" for script in scripts)

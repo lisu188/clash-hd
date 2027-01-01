@@ -5,12 +5,14 @@ The public evaluator always rebuilds the candidate through the production
 matrix authenticator and rereads the actual launcher catalog. Resolution
 coverage, the three hidden-host soak lanes (tools/matrix_soak_lanes.py) and the
 hidden save/load round trip, day of turns and campaign route
-(tools/matrix_continuity_lanes.py) have matrix-context replay. The other nine
-runtime lanes, installed expanded
-battle and promotion remain explicit failures.
+(tools/matrix_continuity_lanes.py) have matrix-context replay. Geometry has it
+in three layers, and only Complete HD 1920x1080 can reach the last one with all
+eight checks (tools/matrix_route_geometry.py). The other eight runtime lanes,
+installed expanded battle and promotion remain explicit failures.
 """
 from __future__ import annotations
 
+import importlib
 import json
 from pathlib import Path
 from typing import Any
@@ -26,6 +28,14 @@ LANE_SCHEMA = "matrix_cell_lane_evidence_v1"
 REQUIRED_LANES = tuple(evidence.LANES)
 IMPLEMENTED_LANES = ("resolution_coverage", *soak_lanes.LANES, *continuity_lanes.LANES)
 UNIMPLEMENTED_LANES = tuple(name for name in REQUIRED_LANES if name not in IMPLEMENTED_LANES)
+# Every class adds its checks to the one before it. The text says what is still missing, None means nothing.
+ROUTE_GEOMETRY = "hidden_cdb_route_geometry_v1"
+GEOMETRY_CLASSES = {
+    "hidden_cdb_geometry": ("matrix_map_geometry", "Only the loaded-image and frame/footer parts of geometry have a verifier."),
+    "hidden_cdb_pan_geometry_v1": ("matrix_pan_geometry",
+                                   "Loaded-image, frame/footer and moving minimap have source-artifact verifiers."),
+    ROUTE_GEOMETRY: ("matrix_route_geometry", None),
+}
 MAX_JSON_BYTES = 2 * 1024 * 1024
 MAX_CANDIDATE_BYTES = 32 * 1024 * 1024
 PRODUCER = "tools/matrix_release_evidence.py"
@@ -180,7 +190,7 @@ def _hidden_lane(name: str, lanes: Any, report: dict, report_path: Path, context
 
 def _lane(name: str, ref: Any, base: Path, context: dict, manifest: dict,
           launcher_ref: dict, retained_refs: list[tuple[dict, Path]]) -> dict:
-    failures, report, measured, report_path = [], {}, {}, None
+    failures, report, measured, report_path, geometry_type = [], {}, {}, None, None
     implemented = name in IMPLEMENTED_LANES
     try:
         report_path, _, report = _json_reference(ref, base, f"{name} lane")
@@ -190,11 +200,9 @@ def _lane(name: str, ref: Any, base: Path, context: dict, manifest: dict,
         if not context or not _same(report.get("identity"), context["identity"]):
             failures.append("lane identity differs from the freshly authenticated matrix cell")
         geometry_type = report.get("evidence_class") if name == "geometry" else None
-        if (geometry_type == "hidden_cdb_geometry" and "step" in report) or geometry_type == "hidden_cdb_pan_geometry_v1":
-            if geometry_type == "hidden_cdb_pan_geometry_v1":
-                import matrix_pan_geometry as geometry
-            else:
-                import matrix_map_geometry as geometry
+        if (type(geometry_type) is str and geometry_type in GEOMETRY_CLASSES
+                and (geometry_type != "hidden_cdb_geometry" or "step" in report)):
+            geometry = importlib.import_module(GEOMETRY_CLASSES[geometry_type][0])
             if not context or not _same(report.get("identity"), context["identity"]):
                 raise ValueError("partial geometry requires an exact reconstructed candidate identity")
             measured = geometry.replay(report, report_path, context, _reference_bytes, retained_refs)
@@ -236,12 +244,11 @@ def _lane(name: str, ref: Any, base: Path, context: dict, manifest: dict,
             failures.extend(f"source-artifact check failed: {key}" for key, value in measured.items() if not value["passed"])
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError, OverflowError, RecursionError) as exc:
         failures.append(f"{type(exc).__name__}: {exc}")
+    if geometry_type == ROUTE_GEOMETRY and measured:
+        implemented = True
     if not implemented:
         if name == "geometry" and measured:
-            scope = ("Loaded-image, frame/footer and moving minimap have source-artifact verifiers."
-                     if geometry_type == "hidden_cdb_pan_geometry_v1"
-                     else "Only the loaded-image and frame/footer parts of geometry have a verifier.")
-            failures.insert(0, scope)
+            failures.insert(0, GEOMETRY_CLASSES[geometry_type][1])
         else:
             failures.insert(0, f"matrix-context source-artifact verifier is not implemented for {name}")
     return {"lane": name, "implemented": implemented, "passed": not failures,
@@ -321,7 +328,7 @@ def evaluate_release_manifest(path: Path) -> dict:
             "launcher_manifest": launcher_ref, "candidate_context": context,
             "candidate_authentication_passed": bool(context) and not final_failures,
             "required_lanes": list(REQUIRED_LANES), "lanes": lanes,
-            "unimplemented_lane_verifiers": list(UNIMPLEMENTED_LANES),
+            "unimplemented_lane_verifiers": [name for name in UNIMPLEMENTED_LANES if not lanes[name]["implemented"]],
             "unimplemented_acceptance_requirements": ["candidate_bound_expanded_battle"],
             "source_consistency_passed": bool(context) and not final_failures,
             "runtime_evidence_verified": False, "whole_hd_acceptance_evaluated": False,

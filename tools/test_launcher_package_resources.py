@@ -31,15 +31,27 @@ class WindowsResourceTests(unittest.TestCase):
             self.assertEqual((w or 256, h or 256, planes, bits, start), (size, size, 1, 32, offset))
             self.assertEqual(struct.unpack_from("<IiiHH", raw, start), (40, size, 2*size, 1, 32))
             self.assertEqual(length, 40 + size * (size * 4 + ((size + 31) // 32) * 4))
+            # Windows can use either alpha or the legacy AND mask.
+            pixels = start + 40
+            mask = pixels + size * size * 4
+            stride = (size + 31) // 32 * 4
+            alpha = raw[pixels + 3:mask:4]
+            self.assertEqual(set(alpha), {0, 255})
+            for index, value in enumerate(alpha):
+                y, x = divmod(index, size)
+                hidden = raw[mask + y * stride + x // 8] & (128 >> (x % 8))
+                self.assertEqual(bool(hidden), value == 0)
             offset += length
         self.assertEqual(offset, len(raw))
 
     def test_windows_version_and_prerelease_flag(self):
         from prepare_launcher_bundle import windows_version
 
-        rc = windows_version("1.0.0-rc.1")
-        self.assertIn("ProductVersion', '1.0.0-rc.1'", rc)
-        self.assertIn("flags=2", rc)
+        for n in (1, 2):
+            rc = windows_version(f"1.0.0-rc.{n}")
+            self.assertIn(f"ProductVersion', '1.0.0-rc.{n}'", rc)
+            self.assertIn(f"filevers=(1, 0, 0, {n})", rc)
+            self.assertIn("flags=2", rc)
         self.assertIn("flags=0", windows_version("1.0.0"))
         for bad in ("1.0.0-rc", "1.2.3-rc.77777", "1.0.0'"):
             with self.assertRaises(ValueError):
@@ -375,6 +387,8 @@ class PackageSelftestTests(unittest.TestCase):
             self.assertEqual(recorded["launcher_version"], core.LAUNCHER_VERSION)
             self.assertEqual(recorded["default_profile"], "completehd")
             self.assertEqual(recorded["default_resolution"], "1920x1080")
+            self.assertTrue(recorded["experimental_retail_fixes"]["passed"])
+            self.assertEqual(recorded["experimental_retail_fixes"]["stage"], run.retail_fixes_stage())
             self.assertEqual(recorded["default_stage"], run.battle_stage("completehd", "1920x1080"))
             self.assertEqual(recorded["classic_default_resolution"], "800x600")
             automatic = {row["resolution"]: row for row in recorded["automatic_recipes"]}
@@ -429,8 +443,10 @@ class PackageSelftestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="clash-hd-selftest-") as directory:
             report = Path(directory) / "selftest.json"
             report.write_bytes(b"preserved previous result\n")
-            with contextlib.redirect_stderr(io.StringIO()):
+            with contextlib.redirect_stderr(io.StringIO()) as errors, patch.object(
+                    run.multires, "source_status", side_effect=AssertionError("unnecessary source scan")):
                 self.assertEqual(run.main(["--package-selftest", str(report)]), 1)
+            self.assertIn("already exists", errors.getvalue())
             self.assertEqual(report.read_bytes(), b"preserved previous result\n")
 
 

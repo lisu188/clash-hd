@@ -855,6 +855,15 @@ def beside(g, x, y):
     return next((c for c in around if free[c]), None) or next(c for c in around if g.cell(*c)["unit"] == "0xffff")
 
 
+def strong(g, i):
+    """poke: ten rested highlanders."""
+    unit = bytearray(g.raw(g.army(i)["va"] + 6, 0x1F))
+    struct.pack_into("<h", unit, 0, 16)
+    for k in range(10):
+        g.poke(g.army(i)["va"] + 6 + 0x1F * k, bytes(unit))
+    g.rest(i)
+
+
 def battles(g):
     """Group 5 on a fresh game: automatic attack, led battle, a turn with the computer's attack, the computer's castle."""
     who = team(g)
@@ -875,11 +884,7 @@ def battles(g):
     target = next(q for q in their_castles(g) if q["kind"] == 2)["id"]
     x, y = g.building(target)["at"]
     i = max(g.armies(me(g)), key=lambda q: len(q["units"]))["id"]
-    unit = bytearray(g.raw(g.army(i)["va"] + 6, 0x1F))
-    struct.pack_into("<h", unit, 0, 16)
-    for k in range(10):
-        g.poke(g.army(i)["va"] + 6 + 0x1F * k, bytes(unit))
-    g.rest(i)
+    strong(g, i)
     g.teleport(i, *beside(g, x, y + 1))
     g.look_at(x, y)
     before = g.building(target)["owner"]
@@ -887,6 +892,147 @@ def battles(g):
     seen = windows_away(g, "siege")
     fine, a = frame_ok(g, "after-siege")
     ok(g, "5 attack on the computer's castle", r["kind"] == "battle" and fine, f"poke: ten strong units; owner {before} -> {g.building(1)['owner']}, {r['mine']}, windows {seen}, stale {stale(g)}" + ("" if fine else f" {a}"))
+
+
+def garrison(g, b):
+    return [u for u in (g.read(g.building(b)["va"] + 0x12 + 0x1F * k, "<h")[0] for k in range(12)) if u != -1]
+
+
+def low_on_screen(g, x, y):
+    """Move the view so that a castle lies outside the window it opens in. Its click also reaches what is then under the pointer."""
+    g.look_at(x, y - 6 if y > 20 else y + 6)
+
+
+def enter(g, b):
+    """Open a castle by a click."""
+    x, y = g.building(b)["at"]
+    deselect(g)
+    low_on_screen(g, x, y)
+    g.on(x, y, wait=3.0)
+    return g.word(0x5199D8) == CASTLE
+
+
+def send_out(g, places):
+    """Open the garrison's room from the castle, choose the units at these places and send them out. Returns the new armies, seen from the map."""
+    ids = {a["id"] for a in g.armies()}
+    inside(g, 189, 400, wait=2.5)
+    for k in places:
+        inside(g, 142 + 71 * k, 107, 0.6)
+    g.frame("units-chosen")
+    inside(g, 553, 450, 1.5)
+    inside(g, 88, 450, 2.0)
+    inside(g, 69, 455, 3.0)
+    return [a for a in g.armies() if a["id"] not in ids]
+
+
+def taken(g):
+    """Group 8: take the computer's castle, use it like an own one, and find it again on the next day and in a loaded game."""
+    b = next(q for q in their_castles(g) if q["kind"] == 2)["id"]
+    x, y = g.building(b)["at"]
+    i = team(g)["many"]
+    strong(g, i)
+    g.teleport(i, *beside(g, x, y + 1))
+    g.look_at(x, y)
+    r = attack(g, i, (x, y + 1), "auto", "siege")
+    fine, a = frame_ok(g, "taken")
+    held = garrison(g, b)
+    ok(g, "8 the computer's castle is taken", r["kind"] == "battle" and g.building(b)["owner"] == me(g) and bool(held) and fine,
+       f"poke: ten strong units; castle at {(x, y)}, garrison {held}" + ("" if fine else f" {a}"))
+    opened = enter(g, b)
+    rooms = []
+    for door, out in (((189, 400), (88, 450)), ((318, 140), (41, 78)), ((555, 438), (88, 450))):
+        inside(g, *door, wait=2.5)
+        rooms.append(g.word(0x5199D8) == WINDOWS)
+        inside(g, *out, wait=2.0)
+        rooms.append(g.word(0x5199D8) == CASTLE)
+    ok(g, "8 the taken castle and three rooms open", opened and all(rooms), f"castle {opened}, rooms in and out {rooms}")
+    fresh = send_out(g, range(3))
+    fine, a = frame_ok(g, "units-out")
+    left = garrison(g, b)
+    out = len(fresh) == 1 and len(fresh[0]["units"]) == 3 and len(left) == len(held) - 3
+    ok(g, "8 three units leave the taken castle", out and fine, f"garrison {held} -> {left}, new army {[(q['id'], q['at'], q['units']) for q in fresh]}" + ("" if fine else f" {a}"))
+    if out:
+        i = fresh[0]["id"]
+        g.rest(i)
+        pick(g, i)
+        low_on_screen(g, x, y)
+        for _ in range(3):
+            g.on(x, y, wait=2.5)
+            if g.word(0x5199D8) != MAP:
+                break
+        opened = g.word(0x5199D8) == CASTLE
+        if opened:
+            inside(g, 69, 455, 3.0)
+        fine, a = frame_ok(g, "units-back")
+        ok(g, "8 they walk back into it", opened and sorted(garrison(g, b)) == sorted(held) and not g.army(i)["units"] and fine, f"garrison {garrison(g, b)}" + ("" if fine else f" {a}"))
+    deselect(g)
+    t = end_turn(g, 400)
+    fine, a = frame_ok(g, "taken-next-day")
+    ok(g, "8 the next day with the taken castle", t["ok"] and g.building(b)["owner"] == me(g) and fine, f"{t['story'][-3:]}" + ("" if fine else f" {a}"))
+    save_load(g, row=3)
+    ok(g, "8 the taken castle in the loaded game", g.building(b)["owner"] == me(g) and garrison(g, b) == held, f"garrison {garrison(g, b)}")
+
+
+def training(g):
+    """Group 8: buy licences in the barracks, order a soldier, wait until he is ready and send him out."""
+    b = next(q for q in g.buildings(me(g)) if q["kind"] == 2)["id"]
+    va, had = g.building(b)["va"], garrison(g, b)
+    for offset, data in ((0x1A0, b"\x1f"), (0x1B6, struct.pack("<i", 1400)), (0x1AE, struct.pack("<H", 600)), (0x192, b"\xff" * 12)):
+        g.poke(va + offset, data)  # poke: all five buildings, gold, people, no licence
+    licences = lambda: [k for k in g.read(va + 0x192, "<12b") if k != -1]
+    enter(g, b)
+    inside(g, 154, 312, 2.0)
+    inside(g, 222, 450, 1.8)
+    for _ in range(2):  # one licence, and one line down
+        inside(g, 188, 441, 2.2)
+        inside(g, 327, 92, 0.8)
+    g.frame("licences")
+    inside(g, 482, 52)
+    inside(g, 422, 441, 1.4)
+    g.frame("ordered")
+    order_ = g.read(va + 0x19E, "<2b")
+    ok(g, "8 a soldier is ordered in the barracks", len(licences()) == 2 and order_[0] == licences()[1] != 31, f"poke: gold, people and buildings; licences {licences()}, order (kind, days) {order_}")
+    inside(g, 72, 452, 1.8)
+    inside(g, 72, 452, 1.8)
+    inside(g, 69, 455, 3.0)
+    waited, t = 0, dict(ok=True)
+    while t["ok"] and garrison(g, b) == had and waited < 8:
+        t, waited = end_turn(g, 400), waited + 1
+    fine, a = frame_ok(g, "trained")
+    ok(g, "8 he is ready", garrison(g, b) == had + [order_[0]] and waited == order_[1] and fine, f"after {waited} days, garrison {had} -> {garrison(g, b)}" + ("" if fine else f" {a}"))
+    enter(g, b)
+    fresh = send_out(g, [len(had)])
+    fine, a = frame_ok(g, "soldier-out")
+    ok(g, "8 he leaves the castle", [q["units"] for q in fresh] == [[order_[0]]] and garrison(g, b) == had and fine, f"new army {[(q['id'], q['at'], q['units']) for q in fresh]}" + ("" if fine else f" {a}"))
+
+
+def long_order(g):
+    """Group 8: an order over more than 100 cells to its goal. The way is planned in segments of 48 steps, and a click on the goal goes on."""
+    n, i = g.read(g.data() + 0x222E0, "<i")[0], team(g)["scout"]
+    start = g.army(i)["at"]
+    goal = open_ground(g, (n - 25, n - 25) if start[0] < n // 2 else (25, 25), easy=True)
+    g.reveal(me(g))
+    pick(g, i)
+    g.look_at(*goal)
+    g.on(*goal, wait=1.5)
+    plan = [c[:2] for c in g.queue(i)]
+    walked, clicks, exact = [start], 0, True
+    while g.army(i)["at"] != goal and clicks < 40:
+        g.rest(i)  # poke
+        g.look_at(*goal)
+        g.on(*goal, wait=0.05)
+        clicks, begin, quiet = clicks + 1, time.monotonic(), time.monotonic()
+        while time.monotonic() - quiet < 2.5 and time.monotonic() - begin < 60:
+            at = g.army(i)["at"]
+            if at != walked[-1]:
+                walked.append(at)
+                quiet = time.monotonic()
+            time.sleep(0.015)
+        exact &= frame_ok(g, f"way-{clicks}")[0]
+    step = max((max(abs(p[0] - q[0]), abs(p[1] - q[1])) for p, q in zip(walked, walked[1:])), default=0)
+    ghosts = [c for c in walked[:-1] if g.read(g.occupant_at(*c), "<H")[0] == i]
+    ok(g, "8 an order over more than 100 cells", len(walked) > 101 and walked[-1] == goal and walked[1:len(plan) + 1] == plan and step == 1 and not ghosts and exact,
+       f"poke: fog lifted, army rested before every click; {start} -> {walked[-1]}, goal {goal}, {len(walked) - 1} cells with {clicks} clicks, first segment {len(plan)} cells, ghosts {ghosts}, frame exact {exact}")
 
 
 def leave(g):

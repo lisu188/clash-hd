@@ -1,0 +1,340 @@
+{
+ "schema": 1,
+ "date": "2026-12-29",
+ "subject": "200x200 play test with a hand-like mouse",
+ "candidate": {
+  "sha256": "0532e2551e5ae861c6b2860dc58169daf1262571ae82532b7c86983fc2ed065f",
+  "recipe": "world200_completehd_1080_v11",
+  "parent_sha256": "de31739e682d732c93d863a338d3e34e998f6e65667777b7d8efe272323831ad",
+  "seed": 13,
+  "layout": "v4",
+  "resolution": "1920x1080"
+ },
+ "method": {
+  "tool": "tools/world200_play/catalogue.py, groups 1 to 5, slot and 8",
+  "launch": "private desktop, no visible window, no debugger, software presentation off",
+  "input": "test dinput.dll with relative mouse steps, buttons and single keys; no Windows input was sent",
+  "prepared_situations": "A note that starts with 'poke' says what the tool wrote into the memory of its own game before the step.",
+  "group_8": "New: the computer's castle is taken, a soldier is trained, an army walks more than 100 cells. The first run of the castle part stopped because the tool's own click had also reached a room of the castle. The tool now moves the view first, and that part was played again in a new game."
+ },
+ "reading": {
+  "stale": "Pixels of the map that a full repaint changed afterwards, and their bounds. Water, trees and flags move, so small numbers are normal.",
+  "AP": "action points before and after"
+ },
+ "limits": [
+  "This is hidden evidence. It does not show that a person's mouse works.",
+  "Films for victory and defeat were not part of these groups.",
+  "The strong army, the gold, the people and the castle's buildings of group 8 were prepared in memory, and the marching army was rested before every click."
+ ],
+ "result": {
+  "steps": 61,
+  "worked": 61
+ },
+ "steps": [
+  {
+   "step": "1 order at (166, 175)",
+   "result": "works",
+   "note": "poke: placed there; plan 3 cells, walked 3, AP 16->2, stale [339, [400, 18, 1055, 778]]"
+  },
+  {
+   "step": "1 order at (136, 45)",
+   "result": "works",
+   "note": "poke: placed there; plan 3 cells, walked 3, AP 20->6, stale [1, [502, 208, 502, 208]]"
+  },
+  {
+   "step": "1 order at (182, 179)",
+   "result": "works",
+   "note": "poke: placed there; plan 3 cells, walked 3, AP 16->2, stale 0"
+  },
+  {
+   "step": "1 second day at (166, 175)",
+   "result": "works",
+   "note": "way back, plan 3, walked 3, AP 20->6"
+  },
+  {
+   "step": "1 second day at (136, 45)",
+   "result": "works",
+   "note": "way back, plan 3, walked 3, AP 24->10"
+  },
+  {
+   "step": "1 second day at (182, 179)",
+   "result": "works",
+   "note": "way back, plan 3, walked 3, AP 20->6"
+  },
+  {
+   "step": "1 split at (182, 179)",
+   "result": "works",
+   "note": "[1, 9, 1, 15] -> [9, 1, 15] + [(9, (181, 179), [1])], occupancy 0x9"
+  },
+  {
+   "step": "1 join at (182, 179)",
+   "result": "works",
+   "note": "[] | [1, 9, 1, 15], occupancy ['0xffff', '0x9']"
+  },
+  {
+   "step": "1 way (47, 97) to (47, 103)",
+   "result": "works",
+   "note": "poke: placed there, rested; plan 6, walked 6, AP 36->10, stale [19435, [307, 16, 1283, 769]]"
+  },
+  {
+   "step": "1 way (125, 68) to (131, 68)",
+   "result": "works",
+   "note": "poke: placed there, rested; plan 6, walked 6, AP 36->12, stale 0"
+  },
+  {
+   "step": "1 way (71, 125) to (71, 131)",
+   "result": "works",
+   "note": "poke: placed there, rested; plan 6, walked 6, AP 36->12, stale [31, [313, 303, 400, 1031]]"
+  },
+  {
+   "step": "2 road",
+   "result": "works",
+   "note": "road below (185, 80) and (184, 80): [True, True], army at (183, 80), stale [20, [317, 811, 336, 838]]"
+  },
+  {
+   "step": "2 trap",
+   "result": "works",
+   "note": "film seen True, AP (26, 26), builders left 7"
+  },
+  {
+   "step": "2 own trap: arrow leaves it",
+   "result": "works",
+   "note": "trap byte 1, army at (194, 82), stale 0 []"
+  },
+  {
+   "step": "2 own trap: STOP covers it",
+   "result": "works",
+   "note": "trap byte 0, army at (193, 82), stale 0 []"
+  },
+  {
+   "step": "2 treasure: nothing there",
+   "result": "works",
+   "note": "[('0x40ad40', False, 1)] windows [], AP (26, 26), tile now 4, units [17, 17, 17, 17, 17, 17, 17]"
+  },
+  {
+   "step": "2 treasure: a place to dig (poke: tile 752)",
+   "result": "works",
+   "note": "[('0x4617a0', True, 0)] windows [('015-find-0.png', '0x4617a0', 'film'), 'message'], AP (26, 26), tile now 0, units [17, 17, 17, 17, 17, 17, 17]"
+  },
+  {
+   "step": "2 build a Keep at (162, 119)",
+   "result": "works",
+   "note": "[{'id': 2, 'at': (162, 119), 'owner': 0, 'kind': 0, 'left': 100}], 7 units before, 7 inside, army record [], occupancy [(162, 119, '0x8002')], windows [], stale [21536, [313, 16, 1606, 1013]]"
+  },
+  {
+   "step": "2 build a fortress at (188, 60)",
+   "result": "works",
+   "note": "[{'id': 3, 'at': (187, 60), 'owner': 0, 'kind': 1, 'left': 300}], 4 units before, 4 inside, army record [], occupancy [(187, 60, '0x8003'), (187, 61, '0x8003'), (188, 60, '0x8003'), (188, 61, '0x8003')], windows [], stale 0"
+  },
+  {
+   "step": "2 build a castle at (161, 152)",
+   "result": "works",
+   "note": "[{'id': 4, 'at': (160, 152), 'owner': 0, 'kind': 2, 'left': 300}], 2 units before, 2 inside, army record [], occupancy [(160, 152, '0x8004'), (160, 153, '0x8004'), (161, 152, '0x8004'), (161, 153, '0x8004')], windows [], stale 0"
+  },
+  {
+   "step": "2 build a Keep at (185, 80)",
+   "result": "works",
+   "note": "[{'id': 2, 'at': (185, 80), 'owner': 0, 'kind': 0, 'left': 100}], 8 units before, 8 inside, army record [], occupancy [(185, 80, '0x8002')], windows [], stale 0"
+  },
+  {
+   "step": "3 castle opens by a click",
+   "result": "works",
+   "note": "castle 0 at (53, 82)"
+  },
+  {
+   "step": "3 room barracks",
+   "result": "works",
+   "note": "opened 0x4617a0, back in the castle True"
+  },
+  {
+   "step": "3 room court",
+   "result": "works",
+   "note": "opened 0x4617a0, back in the castle True"
+  },
+  {
+   "step": "3 room peasants",
+   "result": "works",
+   "note": "opened 0x4617a0, back in the castle True"
+  },
+  {
+   "step": "3 troops leave the castle",
+   "result": "works",
+   "note": "garrison [17, 0, -1, -1, -1, -1, -1, -1, -1, -1] -> [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1], new army [(8, (55, 84), [17, 0])]"
+  },
+  {
+   "step": "3 way out of the castle",
+   "result": "works",
+   "note": "stale [27, [771, 818, 908, 965]]"
+  },
+  {
+   "step": "3 harbour panel at (139,45)",
+   "result": "works",
+   "note": "the map's own harbour (-1, 0); window (744, 400, 984, 560), stale 0"
+  },
+  {
+   "step": "3 Keep while it is built: message",
+   "result": "works",
+   "note": "100 left"
+  },
+  {
+   "step": "3 Keep opens, two units leave, map afterwards",
+   "result": "works",
+   "note": "[17, 17, 17, 17, 17, 17, 17, 17, -1, -1] -> [17, -1, 17, -1, 17, 17, 17, 17, -1, -1], new army [(3, (185, 79), [17, 17])], stale 0"
+  },
+  {
+   "step": "4 map menu: none",
+   "result": "works",
+   "note": "filter (7, 0)"
+  },
+  {
+   "step": "4 map menu: units",
+   "result": "works",
+   "note": "filter (2, 1)"
+  },
+  {
+   "step": "4 map menu: buildings",
+   "result": "works",
+   "note": "filter (4, 1)"
+  },
+  {
+   "step": "4 map menu: all",
+   "result": "works",
+   "note": "filter (7, 1)"
+  },
+  {
+   "step": "4 system menu: mission leaves the map alone",
+   "result": "works",
+   "note": "renderer 0x40ad40, stale [18, [676, 737, 976, 907]]"
+  },
+  {
+   "step": "4 system menu: surrender opens and closes",
+   "result": "works",
+   "note": "stale 0, stack ['0x4865a5', '0x4865a5', '0x4741dc', '0x405829', '0x403d02', '0x4865a5', '0x4741dc']"
+  },
+  {
+   "step": "4 system menu: save opens and closes",
+   "result": "works",
+   "note": "stale [1, [1333, 457, 1333, 457]], stack ['0x460a61', '0x4207c0', '0x4605e4', '0x419dd9', '0x444f5f', '0x444920', '0x40ad40']"
+  },
+  {
+   "step": "4 system menu: load opens and closes",
+   "result": "works",
+   "note": "stale [8, [739, 308, 782, 329]], stack ['0x419dd9', '0x44503d', '0x444920', '0x40ad40', '0x409d07', '0x40ec3e', '0x40b0ea']"
+  },
+  {
+   "step": "4 system menu: options opens and closes",
+   "result": "works",
+   "note": "stale [13, [937, 875, 979, 911]], stack ['0x44a8c3', '0x45151e', '0x451310', '0x419780', '0x40ad40', '0x40ec3e', '0x40b0ea']"
+  },
+  {
+   "step": "4 system menu: quit opens and closes",
+   "result": "works",
+   "note": "stale [8, [806, 303, 844, 329]], stack ['0x460a61', '0x4207c0', '0x4605e4', '0x419dd9', '0x446bd6', '0x40ad40', '0x409cd6']"
+  },
+  {
+   "step": "4 the loaded game goes on: next day",
+   "result": "works",
+   "note": "[(4.5, 1, '0x40ad40', 1), (5.0, 0, '0x4617a0', 2), (6.5, 'banner'), (7.9, 0, '0x40ad40', 2)]"
+  },
+  {
+   "step": "4 leaving the game",
+   "result": "works",
+   "note": "process ended True, crashes []"
+  },
+  {
+   "step": "4 save by hand",
+   "result": "works",
+   "note": "slot 3, files {'world200\\\\3.bin': 1299610, 'world200\\\\3.fac': 4073, 'world200\\\\3.ok': 20} []"
+  },
+  {
+   "step": "4 load by hand",
+   "result": "works",
+   "note": "order before True; 60 woodland cells with the game's own animations; differences {}; windows [('0x40ad40', 'unknown')]"
+  },
+  {
+   "step": "4 the loaded game goes on: order",
+   "result": "works",
+   "note": "{'start': (53, 84), 'ap': 36, 'plan': 3, 'cost': 13, 'end': (55, 86), 'at': (55, 86), 'ap_left': 23, 'cells': 3, 'longest_step': 1, 'ghosts': [], 'here': '0x0', 'queue_left': 0, 'paid': 3, 'ok': True}"
+  },
+  {
+   "step": "5 automatic attack on an army",
+   "result": "works",
+   "note": "(8, 8, (144, 115)), foes [(4, (146, 115), 1), (5, (145, 115), 4), (7, (144, 118), 8)], stale [1800, [303, 489, 1488, 911]]"
+  },
+  {
+   "step": "5 led battle: a unit moves",
+   "result": "works",
+   "note": "unit, target, result [({'k': 1, 'kind': 1, 'side': 0, 'at': (1, 4), 'ap': 20, 'left': 100}, (3, 4), {'k': 1, 'kind': 1, 'side': 0, 'at': (3, 4), 'ap': 10, 'left': 100})], buttons [(1426, 670), (1489, 670), (1426, 701), (1426, 732), (1489, 701), (1433, 300)]"
+  },
+  {
+   "step": "5 led battle: the computer's turn",
+   "result": "works",
+   "note": "foes [(4, (14, 3)), (5, (14, 4)), (6, (14, 2)), (7, (14, 5))] -> [(4, (11, 3)), (5, (11, 4)), (6, (11, 2)), (7, (11, 5))]"
+  },
+  {
+   "step": "5 led battle: retreat, map afterwards",
+   "result": "works",
+   "note": "windows [('010-led-result-0.png', '0x4617a0', 'unknown')], stale [1837, [311, 436, 1422, 890]]"
+  },
+  {
+   "step": "5 the computer's turn beside its castle",
+   "result": "works",
+   "note": "[(4.4, 1, '0x40ad40', 1), (16.0, 0, '0x4617a0', 2), (17.5, 'banner'), (18.9, 0, '0x40ad40', 2)], stale [1889, [307, 299, 1361, 1033]]"
+  },
+  {
+   "step": "5 attack on the computer's castle",
+   "result": "works",
+   "note": "poke: ten strong units; owner 1 -> 0, (10, 0, (146, 118)), windows [], stale [2011, [239, 44, 1036, 909]]"
+  },
+  {
+   "step": "8 a soldier is ordered in the barracks",
+   "result": "works",
+   "note": "poke: gold, people and buildings; licences [0, 1], order (kind, days) (1, 2)"
+  },
+  {
+   "step": "8 he is ready",
+   "result": "works",
+   "note": "after 2 days, garrison [17, 0] -> [17, 0, 1]"
+  },
+  {
+   "step": "8 he leaves the castle",
+   "result": "works",
+   "note": "new army [(9, (55, 84), [1])]"
+  },
+  {
+   "step": "8 an order over more than 100 cells",
+   "result": "works",
+   "note": "poke: fog lifted, army rested before every click; (53, 84) -> (174, 172), goal (174, 172), 157 cells with 18 clicks, first segment 54 cells, ghosts [], frame exact True"
+  },
+  {
+   "step": "8 the computer's castle is taken",
+   "result": "works",
+   "note": "poke: ten strong units; castle at (145, 116), garrison [16, 16, 16, 16, 16, 16, 16, 16, 16, 16]"
+  },
+  {
+   "step": "8 the taken castle and three rooms open",
+   "result": "works",
+   "note": "castle True, rooms in and out [True, True, True, True, True, True]"
+  },
+  {
+   "step": "8 three units leave the taken castle",
+   "result": "works",
+   "note": "garrison [16, 16, 16, 16, 16, 16, 16, 16, 16, 16] -> [16, 16, 16, 16, 16, 16, 16], new army [(3, (145, 118), [16, 16, 16])]"
+  },
+  {
+   "step": "8 they walk back into it",
+   "result": "works",
+   "note": "garrison [16, 16, 16, 16, 16, 16, 16, 16, 16, 16]"
+  },
+  {
+   "step": "8 the next day with the taken castle",
+   "result": "works",
+   "note": "[(10.8, 'unknown'), (13.8, 'battle'), (16.4, 0, '0x40ad40', 2)]"
+  },
+  {
+   "step": "8 the taken castle in the loaded game",
+   "result": "works",
+   "note": "garrison [16, 16, 16, 16, 16, 16, 16, 16, 16, 16]"
+  }
+ ]
+}

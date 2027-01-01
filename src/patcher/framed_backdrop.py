@@ -5,13 +5,15 @@ from pathlib import Path
 import struct
 from types import SimpleNamespace
 
-from . import complete_center_backdrop as bg, complete_center_trim as trim
+from . import complete_center_backdrop as bg, complete_center_trim as trim, complete_center_turn as turn
 from . import framed_custom as maps, framed_map_commands as commands, framed_map_edges as edges
-from . import framed_system_menu as menus, pe_extension as pe
+from . import framed_system_menu as menus, framed_tactical as tactical, pe_extension as pe
 
 SOURCE = "src/patcher/framed_backdrop.py"
 CODE_RESERVE = 0x3000
 PINS = (
+    *tactical.PINS,
+    (turn, "111cdf8c5c217b49336e49595668c200f4ea2a2572a46cb8329148837b1181dc"),
     (bg, "c2d593ee322d719f034171aa7fdb05d6e82e4388fa95d20c90dab2ec1c6d589d"),
     (trim, "491490819f7ca6de6a331a7f850b4462cc0ac8ada6100cdc9b63a78183edbe32"),
 )
@@ -19,7 +21,8 @@ PINS = (
 
 def sources():
     result = {**menus.sources(), **commands.sources(), SOURCE: pe._sha(Path(__file__).read_bytes()),
-              edges.SOURCE: pe._sha(Path(edges.__file__).read_bytes())}
+              edges.SOURCE: pe._sha(Path(edges.__file__).read_bytes()),
+              tactical.SOURCE: pe._sha(Path(tactical.__file__).read_bytes())}
     for module, digest in PINS:
         path = Path(module.__file__)
         pe._identity(path.read_bytes(), digest, path.name)
@@ -39,7 +42,8 @@ def geometry(layout, state, storage):
         physical=state + 4, physical_pixels=state + 64, phase=state,
         source=storage + 0x200, target=storage + 0x600, table=storage + 0xA00,
         active=storage + 0xB00, ready=storage + 0xB04, header=storage + 0xB08, buffer=storage + 0xB0C,
-        build_menu=storage + 0xB10, paint=storage + 0xC00, dim=storage + 0xD00,
+        build_menu=storage + 0xB10, encounter=storage + 0xB14, paint=storage + 0xC00, dim=storage + 0xD00,
+        left=storage + 0xB18, side=storage + 0xB1C, field=storage + 0xB20,
         snapshot=storage + 4096, shaded=storage + 4096 + w*h, end=storage + 4096 + 2*w*h)
 
 
@@ -95,7 +99,7 @@ def _rectangle(a, g, name, rect, source=None):
 def _trim(a, g):
     # Only the castle borrows a rectangular canvas. The three parchment
     # dialogs draw their own contours directly over the shaded map.
-    a.check(g.active, 1, "trim.ready")
+    a.check(g.active, 1, "trim.battle")
     lookup = maps._at(trim._lookup, bg=SimpleNamespace(TARGET=g.target))
     lookup(a, "paint", g.source, g.paint, darken=False)
     lookup(a, "dim", g.target, g.dim, darken=True)
@@ -106,6 +110,12 @@ def _trim(a, g):
     a.ref("8d9d", g.paint)
     for i, (sx, sy, x, y, w, h) in enumerate(strips(g)):
         _rectangle(a, g, f"trim.{i}", (x, y, w, h), (sx, sy))
+    a.branch("e9", "trim.ready")
+    a.label("trim.battle")
+    a.check(g.active, tactical.OWNER, "trim.ready")
+    # Combat has its own frame. Soften its outer edge just once per palette.
+    lookup(a, "battle.dim", g.target, g.dim, darken=True)
+    tactical.shadow(a, g)
     a.label("trim.ready")
     a.store(g.ready, 1)
     a.emit("c3")
@@ -183,6 +193,7 @@ def emit(g, code_va, entries):
     _fade(a, g, entries["is_active"])
     menus.emit_shade(a, g)
     menus.emit_return(a, g)
+    tactical.shade(a, g)
     maps._at(bg._translate, READY=g.ready, TARGET=g.target, SOURCE=g.source, TABLE=g.table,
              SNAPSHOT=g.snapshot, SHADED=g.shaded, PIXELS=g.pixels)(a)
     # The palette cache skips trim on a repeated draw. Decorate once before
@@ -194,7 +205,86 @@ def emit(g, code_va, entries):
     _trim(a, g)
     code = a.finish()
     pe._require(len(code) <= CODE_RESERVE and not a.relocations, "unbounded castle backdrop")
-    return code, {name: a.address(name) for name in ("enter", "margin", "fade", "leave", "show_menu", "resume_map")}, clear
+    return code, {name: a.address(name) for name in ("enter", "margin", "fade", "leave", "show_menu", "resume_map",
+                                                    "show_encounter", "close_encounter",
+                                                    "tactical_enter", "tactical_setup", "tactical_frame", "tactical_leave")}, clear
+
+
+def turn_adapter(start, g):
+    """Expand a packed turn picture in place, even when it overlaps the canvas."""
+    left, top, _, bottom = g.window
+    w, h = turn.PICTURE_W, turn.PICTURE_H
+    # The first expanded row starts beyond the first packed row, and
+    # destination rows advance faster. Copying bottom up protects all unread
+    # rows, including the ones that occupy the new top margin.
+    pe._require(top * g.width >= w and 2 * left + w == g.width and top + h == bottom
+                and bottom + top == g.height, "invalid player turn canvas")
+    a = bg._Code(start)
+
+    def repeat(count, op):
+        a.emit("b9")
+        a.u32(count)
+        a.emit("f3" + op)
+
+    a.emit("9c 60")
+    a.branch("e8", "pixels")
+    a.branch("0f82", "done")
+    a.emit("fc 31c0 89f3 8dbe")           # cld, zero matte, keep base, point at last row
+    a.u32((bottom - 1) * g.width)
+    a.emit("81c6")
+    a.u32((h - 1) * w)
+    a.emit("ba")
+    a.u32(h)
+    a.label("row")
+    repeat(left, "aa")                    # byte margins can be odd
+    repeat(w // 4, "a5")
+    repeat(left, "aa")
+    for op, stride in (("81ee", w), ("81ef", g.width)):
+        a.emit(op)
+        a.u32(2 * stride)
+    a.emit("4a")
+    a.branch("0f85", "row")
+    for offset in (0, bottom * g.width):
+        a.emit("8dbb")
+        a.u32(offset)
+        repeat(top * g.width // 4, "ab")
+        if top * g.width % 4:
+            a.emit("66 ab")               # even widths leave at most one word
+    a.label("done")
+    old = bytes.fromhex("b806000000")
+    a.emit("61 9d" + old.hex() + "c3")     # replay mov eax,6 before the fade
+
+    caption = start + len(a.code)
+    a.emit("9c 60")
+    a.branch("e8", "pixels")
+    a.branch("0f82", "draw")
+    a.emit("c744242c")                     # right bound and baseline on the caller's stack
+    a.u32(g.width - 1)
+    a.emit("c7442430")
+    a.u32(top + 370)
+    a.label("draw")
+    a.emit("61 9d")
+    a.native(turn.DRAW_CAPTION, 0xE9)
+
+    a.label("pixels")
+    tactical._load(a, 6, turn.SURFACE)      # ESI, relative to the loaded image
+    a.emit("85f6")
+    a.branch("0f84", "skip")
+    a.emit("813e")
+    a.u32(g.width | g.height << 16)
+    a.branch("0f85", "skip")
+    a.emit("8b7604 85f6")
+    a.branch("0f84", "skip")
+    a.emit("89f2 81c2")
+    a.u32(g.pixels)
+    a.emit("c3")                           # carry also rejects a wrapping buffer
+    a.label("skip")
+    a.emit("f9 c3")
+    return a.finish(), [
+        (turn.SITE, old, start, "Expand the packed turn picture and clear the previous map."),
+        *((site, maps._branch(0xE8, site, turn.DRAW_CAPTION), caption,
+           "Center the turn caption on the expanded surface.") for site in turn.CAPTION_CALLS),
+    ]
 
 
 def install(parent, layout, owner, army, expected, *, bounded, original):
@@ -224,13 +314,19 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
     code, labels, clear = emit(g, start, entries)
     panel = owner["base_candidate"]["entry_vas"]["compose_panel"]
     painter = commands.painter_site(parent, panel)
-    pe._require(g.buffer + 4 <= g.build_menu and g.build_menu + 4 <= g.paint, "invalid build menu slot")
+    pe._require(g.buffer + 4 <= g.build_menu and g.build_menu + 4 <= g.encounter
+                and g.encounter + 4 <= g.left and g.left + 4 <= g.side and g.side + 4 <= g.field
+                and g.field + 4 <= g.paint, "invalid menu slots")
     selected = commands.portrait_entry(parent, army)
     adapters, calls, controls = commands.emit(start + len(code), layout, g.build_menu, painter, selected)
     code += adapters
     extra, projections, limits = edges.emit(start + len(code), parent, layout, owner["base_candidate"]["entry_vas"],
                                            army["army_entry_vas"], bounded, original=original)
     code += extra
+    battle, combat, positions = tactical.emit(start + len(code), g, labels)
+    code += battle
+    picture, turn_calls = turn_adapter(start + len(code), g)
+    code += picture
     pe._require(len(code) <= CODE_RESERVE, "map command code exceeds reserved space")
     first, end = entries["mirror"], entries["try_leave"]
     pe._require(0 < end - first < 4096, "unexpected physical mirror extent")
@@ -244,23 +340,24 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
             ("fade", bg.FADE_HEAD, bg.FADE, 0xE9),
             ("show_menu", bg.COMPARE, bg.MENU, 0xE8),
             ("resume_map", maps._branch(0xE8, menus.RESOURCE_CALL, menus.RESTORE_RESOURCE),
-             menus.RESOURCE_CALL, 0xE8)):
+             menus.RESOURCE_CALL, 0xE8),
+            *((name, maps._branch(0xE8, va, target), va, 0xE8) for name, va, target in menus.ENCOUNTER_CALLS)):
         if old is None:
             old = maps._branch(op, va, entries["try_" + name])
         target = labels[name]
         new = maps._branch(op, va, target) + b"\x90" * (len(old) - 5)
-        why = "castle backdrop " + name
+        why = "map backdrop " + name
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
                                   why, (pe.CodeRelocation(1, "rel32", target, why),)))
-    for va, old, target, why in (*calls, *projections):
-        opcode = 0xE9 if va == commands.group.PORTRAITS else 0xE8
+    for va, old, target, why in (*turn_calls, *combat, *calls, *projections):
+        opcode = 0xE9 if va in tactical.JUMPS or va == commands.group.PORTRAITS else 0xE8
         new = maps._branch(opcode, va, target) + b"\x90" * (len(old) - 5)
         hooks.append(pe.HookPatch(view.file_offset(va - base, len(old)), va - base, va, old, new,
                                   why, (pe.CodeRelocation(1, "rel32", target, why),)))
     table, fields = pe._old_relocations(parent, view)
     edits, added, _, removed = pe._prepare_hooks(parent, view, hooks, (), fields, start, len(code))
     pe._require(not added and not removed, "unexpected backdrop relocations")
-    for va, old, new, why in (*controls, *limits):
+    for va, old, new, why in (*controls, *limits, *positions):
         rva = va - base
         off = view.file_offset(rva, len(old))
         pe._require(len(old) == len(new) and old != new and parent[off:off+len(old)] == old,
@@ -285,7 +382,7 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
             (slot, header, "reserve two writable, non-executable surfaces for the active size")):
         edits.append(pe.ByteEdit(off, off, base + off, parent[off:off+len(value)], value, why))
     edits.append(pe.ByteEdit(len(parent), last.rva + last.raw_size, start - gap, b"", tail,
-                             "append relative room, menu, map command and edge code"))
+                             "append relative room, menu, map, battle and player turn code"))
     result = bytearray(parent)
     for edit in edits:
         stop = edit.offset + len(edit.old)
@@ -301,9 +398,12 @@ def install(parent, layout, owner, army, expected, *, bounded, original):
                 and maps.entry._read(image, start, len(code)) == code
                 and pe._old_relocations(image, after) == (table, fields), "unexpected backdrop PE changes")
     return image, edits, dict(code_va=start, storage_va=storage, storage_bytes=size,
-                              menu_backdrop="shaded-map", menu_frame=False,
+                              menu_backdrop="shaded-map", menu_frame=False, encounter_backdrop="shaded-map",
                               hook_count=len(hooks), entries=labels,
                               command_hooks=len(calls), command_controls=len(controls),
+                              turn_hooks=len(turn_calls), turn_picture=g.window,
+                              battle_hooks=len(combat), battle_controls=len(positions),
+                              battle_columns=tactical.capacity(g.width), battle_backdrop="shaded-map",
                               edge_hooks=len(projections), edge_controls=len(limits), fade_pixels=edges.FADE,
                               build_menu_va=g.build_menu, command_painter_va=painter,
                               temporary_portraits_va=commands.group.PORTRAITS,

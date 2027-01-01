@@ -175,7 +175,21 @@ reloads slot 4 into slot 2:
 - `post_return_map_health`: the route end and a non-flat frame follow the
   last day's return.
 
-The other nine runtime lanes in the new context remain unsupported, including
+`geometry` is replayed in three layers. Each layer pins the report of the one
+before it and adds its own checks:
+- `hidden_cdb_geometry`, from one map run: `loaded_candidate_contract` and
+  `frame_and_footer`.
+- `hidden_cdb_pan_geometry_v1`, from a ten- or thirty-minute pan:
+  `minimap_viewport`.
+- `hidden_cdb_route_geometry_v1`, from the recorded castle, army and Keep routes
+  of the build and of the original: `partial_tiles`, `army_panel`,
+  `modal_canvas`, `centered_native_screens` and `map_return`. Only Complete HD
+  1920x1080 has these routes. The replay accepts only
+  `tools/complete_hd_routes.py`, composes its debugger text again from the two
+  executables of the cell, reads every picture and its colors by their digests and
+  compares them again. The lane counts as unimplemented until this layer is present.
+
+The other eight runtime lanes in the new context remain unsupported, including
 `panel_command`: its legacy adapter is not authority for a different matrix
 identity. This count is separate from the legacy evaluator's fourteen missing
 verifiers. Expanded-battle and promotion acceptance also remain false. Neither

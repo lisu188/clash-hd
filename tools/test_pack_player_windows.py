@@ -39,7 +39,8 @@ class PlayerZip(unittest.TestCase):
                              [f"Licenses/{name}.txt" for name in sorted(self.terms)])
             self.assertEqual(z.read(player.APP), self.raw)
             start = z.read("START HERE.txt").decode()
-            for word in ("GOG", self.version, self.revision, player.APP, "1920 x 1080", "Play", "clash95.exe"):
+            for word in ("GOG", self.version, self.revision, player.APP, "1920 x 1080", "Play", "clash95.exe",
+                         "Choose game folder", "DATA", "Settings", "Back to menu"):
                 self.assertIn(word, start)
             for name, data in self.terms.items():
                 self.assertEqual(z.read(f"Licenses/{name}.txt"), data)

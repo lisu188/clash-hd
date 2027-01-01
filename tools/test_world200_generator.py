@@ -36,6 +36,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_one_human_one_ai_and_equal_native_human_assets(self):
         world = self.world
+        self.assertEqual(world.players[0].name, "Red")
         self.assertEqual([(p.id, p.active, p.human, p.intelligence) for p in world.players],
                          [(0, True, True, 1), (1, True, False, 1),
                           (2, False, False, 1), (3, False, False, 1), (4, False, False, 1)])
