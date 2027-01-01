@@ -129,3 +129,19 @@ File services and the rules engine are modeled. This does not demonstrate
 physical storage failure, real Windows sharing, dialog interaction or
 gameplay. The [session flow](XL_FLOW.md) and [picker](XL_PICKER.md) have
 their own integration checks.
+
+## Dialog decisions
+
+The [native handlers](../../src/world200/xl_dialogs.py) keep the type
+being browsed separate from the active world. The in-game dialogs start
+on the active type. Save cannot switch views. A rejected load keeps the
+selected row and the old match. A failed save leaves the title editable.
+Both failures report the problem in the selected language. Only a
+successful preflight queues a transition.
+
+Run `python -B tools/test_xl_dialogs.py --original $original --parent $parent -v`.
+Four checks passed, including Load with only XL available, matching
+labels in the same numbered row, canceling a view change, failing the
+final save rename and retrying. This fixture exercises the original OK
+handlers at both bases with a modeled message callback and invokes the
+view selector directly. No New Game constructor or live window is needed.
