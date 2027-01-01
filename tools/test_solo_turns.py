@@ -229,9 +229,16 @@ if __name__ == "__main__":
     local.add_argument("--candidate", type=Path)
     local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
     local.add_argument("--world200", type=Path)
+    local.add_argument("--retail-fixes", type=Path)
     args, rest = parser.parse_known_args()
-    if (args.candidate or args.framed or args.world200) and not uc:
+    if (args.candidate or args.framed or args.world200 or args.retail_fixes) and not uc:
         parser.error("Unicorn is required for installed tests")
+    if args.retail_fixes:
+        from src.patcher import retail_fixes_solo
+
+        TurnCalls.image = args.retail_fixes.read_bytes()
+        recipe.pe._identity(TurnCalls.image, retail_fixes_solo.CANDIDATE_SHA256, "retail fixes with solo turns")
+        TurnCalls.center = (896, 540)
     if args.world200:
         import json
         from src.world200 import candidate

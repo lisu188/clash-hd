@@ -1,0 +1,190 @@
+{
+  "validation_only": true,
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "resolution": "1920x1080",
+  "baseline": {
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-fix4-validation",
+    "candidate_sha256": "d967678f7d7d1e6c1e00fdd6096155e63d417a8497766c0b1bc6e52fda088523",
+    "probe_sha256": "f3fdade10c4fbad25a5c4d8d90e0080ee0c65d325598058266d10084eb710037",
+    "metadata_sha256": "f46e4bf10146e3d467edfbf317dc5e32147c3edfe2465ace197bdcc6a2147d64"
+  },
+  "updated": {
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-fix5-validation",
+    "revision": "complete_hd_retail_fixes_1080_v5",
+    "candidate_sha256": "6dfa1afae19bb5d3f5716f604bfb858f10b04395e372aa31b13c64784d759af8",
+    "probe_sha256": "40261de64825fa468c0b14152fd1d471fa8775458b7a8fda1d26018e52e6174b",
+    "metadata_sha256": "44d77883571805c76f4982ea215406c34c380010e4102bd91879eb67ccc70be0"
+  },
+  "launch": "hidden x86 CDB, non-presenting DD, private virtual DirectInput",
+  "muted": true,
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "loaded_byte_comparisons": {
+    "baseline": 1887724,
+    "updated": 1887724
+  },
+  "method": [
+    "Filenames in each private run include result.json, cdb.log and shots. The game used private saves. The installed saves and executable were checked before and after each run.",
+    "Count calls and returns around 0x40ac1a and 0x42e4b2. At 0x40a820 count the map picture. At 0x42d730 count only calls returning to 0x42e4b7.",
+    "A wait requires a window that keeps polling the mouse without returning for two more seconds. Only the baseline and hotseat routes press to dismiss it. The solo routes require a return and zero announcement entries.",
+    "Load the quiet map in slot 0 and end the turn from the menu. Pan after each handoff. In slot 8 select the army at (65,31), attack (67,33), choose Lead, move, end the turn, check enemy movement, then request and confirm retreat.",
+    "Hotseat fixtures change only the controller of active player index 2 in a regular private copy. Index 1 is AI. The opponent in the tactical encounter is AI player index 4.",
+    "Ordinary map checks compare all four frame edges and six button cells against native art on two consecutive identical software-surface samples. Caption text and pointer occlusion are outside the comparison. Modal screens are separate.",
+    "For the additional E check, hold E for half a second on the ordinary map instead of using the menu. Release it and pan after each of two turns."
+  ],
+  "scenarios": [
+    {
+      "run": "r4Map-de356e",
+      "case": "baseline",
+      "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+      "active_humans": [
+        0
+      ],
+      "site": "MAP",
+      "returns": 1,
+      "waits_for_dismissal": 1,
+      "ordinary_map_checks": 3,
+      "days": [
+        1,
+        2
+      ],
+      "players": [
+        0,
+        0
+      ],
+      "first_pans": 1
+    },
+    {
+      "run": "r4Battle-a76d7f",
+      "case": "baseline",
+      "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+      "active_humans": [
+        0
+      ],
+      "site": "BATTLE",
+      "returns": 2,
+      "waits_for_dismissal": 2,
+      "ordinary_map_checks": 1,
+      "first_order": "(1,3) to (3,3), 20 to 10 AP",
+      "ai_moved_and_retreat_confirmed": true
+    },
+    {
+      "run": "r5Map-349c48",
+      "case": "solo",
+      "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+      "active_humans": [
+        0
+      ],
+      "site": "MAP",
+      "returns": 2,
+      "waits_for_dismissal": 0,
+      "ordinary_map_checks": 5,
+      "days": [
+        1,
+        2,
+        3
+      ],
+      "players": [
+        0,
+        0,
+        0
+      ],
+      "first_pans": 2
+    },
+    {
+      "run": "r5Battle-320c9d",
+      "case": "solo",
+      "save_sha256": "94a0fc4697dd5b67820b43fffeaa6753e37f5dd4900b6cb48284f7eee473a1d0",
+      "active_humans": [
+        0
+      ],
+      "site": "BATTLE",
+      "returns": 2,
+      "waits_for_dismissal": 0,
+      "ordinary_map_checks": 1,
+      "first_order": "(1,3) to (3,3), 20 to 10 AP",
+      "ai_moved_and_retreat_confirmed": true
+    },
+    {
+      "run": "r5HotMap-2a24dd",
+      "case": "hot",
+      "save_sha256": "04a7c30d75a0ea4a23e5171ad0a41cc9cc431e29588af99bc6e69fcb80eba3b9",
+      "active_humans": [
+        0,
+        2
+      ],
+      "site": "MAP",
+      "returns": 1,
+      "waits_for_dismissal": 1,
+      "ordinary_map_checks": 3,
+      "days": [
+        1,
+        1
+      ],
+      "players": [
+        0,
+        2
+      ],
+      "first_pans": 1
+    },
+    {
+      "run": "r5HotBattle-300001",
+      "case": "hot",
+      "save_sha256": "7d14a2b6714115f23dd15039e85ff06e08e7c701f404ae0da2b8f03c9aeb5241",
+      "active_humans": [
+        0,
+        2
+      ],
+      "site": "BATTLE",
+      "returns": 2,
+      "waits_for_dismissal": 2,
+      "ordinary_map_checks": 1,
+      "first_order": "(1,3) to (3,3), 20 to 10 AP",
+      "ai_moved_and_retreat_confirmed": true
+    }
+  ],
+  "limits": [
+    "Hidden software surfaces and virtual input only. No visible wrapper, physical input or stable-stage promotion.",
+    "The map still consumes one picture draw. Game timing can change later random outcomes."
+  ],
+  "end_turn_shortcut": {
+    "run": "r5E-a3ebec",
+    "case": "solo",
+    "save_sha256": "4f2182409d209985a527f07c4116b19e44332416698d6acb0a3d35ae68db8a89",
+    "active_humans": [
+      0
+    ],
+    "site": "MAP",
+    "returns": 2,
+    "waits_for_dismissal": 0,
+    "ordinary_map_checks": 5,
+    "days": [
+      1,
+      2,
+      3
+    ],
+    "players": [
+      0,
+      0,
+      0
+    ],
+    "first_pans": 2
+  },
+  "installed_checks": {
+    "commands": [
+      "python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v",
+      "python -B tools/test_map_end_turn.py --retail-fixes <prepared-exe> -v",
+      "python -B tools/test_map_wasd.py --retail-fixes <prepared-exe> -v",
+      "python -B tools/verify_retail_fixes.py --original <original>"
+    ],
+    "previous_image_solo_subtest_failures": 27,
+    "updated_tests_passed": {
+      "solo_turns": 7,
+      "map_end_turn": 10,
+      "map_wasd": 6
+    },
+    "earlier_stage_edits_preserved": 57,
+    "turn_edits_added": 3,
+    "gameplay_checks": "Passed the recruitment, tactical, sight, fatigue, economy, garrison, siege, particles, temple, route and save checks, including 58 route comparisons and both capacity fallbacks."
+  }
+}

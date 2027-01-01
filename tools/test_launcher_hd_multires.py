@@ -572,12 +572,21 @@ class PreparedCampaignTests(PreparedEntryFooterTests):
 
 class PreparedRetailFixesTests(PreparedEntryFooterTests):
     from src.patcher import retail_fixes as module
-    metadata_hash = multires.RETAIL_FIXES_METADATA_SHA256
+    metadata_hash = multires.PREVIOUS_RETAIL_FIXES_METADATA_SHA256
 
     def test_gameplay_fixes_keep_their_own_bundle(self):
         self.assert_separate_bundle(PreparedWindowTests)
         self.assert_separate_bundle(PreparedChoiceTests)
         self.assert_separate_bundle(PreparedEndTurnTests)
+
+
+class PreparedRetailSoloTests(PreparedEntryFooterTests):
+    from src.patcher import retail_fixes_solo as module
+    metadata_hash = multires.RETAIL_FIXES_METADATA_SHA256
+
+    def test_updated_gameplay_fixes_keep_their_own_bundle(self):
+        self.assert_separate_bundle(PreparedRetailFixesTests)
+        self.assert_separate_bundle(PreparedSoloTests)
 
 
 if __name__ == "__main__":

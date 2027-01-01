@@ -19,7 +19,7 @@ from unicorn.x86_const import (
 )
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.patcher import retail_fixes as fixes
+from src.patcher import retail_fixes_solo as fixes
 
 # The parent maps two 1080p backdrops through 0xA44000. Keep every
 # simulated game object, Win32 stub and the stack outside the image.
