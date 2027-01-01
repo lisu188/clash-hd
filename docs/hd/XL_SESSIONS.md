@@ -21,6 +21,31 @@ and switching between Standard and XL remain separate work.
 * If another launcher is still collecting after 30 seconds, the private
   session stays in place. A later start can try again.
 
+## Staging for the integrated experiment
+
+The [session adapter](../../src/launcher/xl_sessions.py) places both
+sets of ten rows in a fresh `slots` directory beside the running game.
+Standard and XL can use the same label and row number. Each committed
+pair starts in bank 0 at generation 0 with its own [marker](XL_MAPS.md#private-save-pairs).
+The game can continue using these files across map switches. A second
+staging attempt cannot replace them.
+
+The launch record ties each row to the private directory, installation
+save directory and HD profile. It distinguishes missing files from damaged
+or unreadable entries. A pending Standard `N.tmp` folder, a lone file or
+a hard link blocks the row. The original files stay untouched. Standard
+staging checks file sizes, map dimensions, mission range and that the facts
+are nonempty and contain no NUL. The game's rules parser remains a separate
+check. XL also uses the public save validator.
+
+`read_slot` chooses the highest verified generation in that row. It reports
+an interrupted write or a mismatched pair even when another generation
+can be recovered. Within a row, moving an older file to a new date cannot
+make it the current generation. The executable path must round-trip through
+Windows ANSI and fit in 240 bytes so the game can construct the sibling
+paths. Run `python -B tools/test_launcher_xl_sessions.py` for the synthetic
+staging and interrupted-write fixtures. This adapter does not launch a game.
+
 ## How the launcher protects a completed turn
 
 The operating system locks the empty `.world200.collection.lock` file

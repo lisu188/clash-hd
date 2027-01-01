@@ -32,6 +32,7 @@ def main() -> int:
         ("launcher policy", [py, "tools/test_launcher_policy_guard.py"]),
         ("retail gameplay and saves", [py, "-B", "tools/test_retail_fixes.py"]),
         ("launcher 200x200 skirmish", [py, "-B", "tools/test_launcher_world200.py"]),
+        ("launcher Standard and XL saves", [py, "-B", "tools/test_launcher_xl_sessions.py"]),
         ("patch resolution", [py, "tools/test_patch_resolution.py"]),
         ("patch definition guard", [py, "tools/test_patch_definition_guard.py"]),
         ("resolution manifest guard", [py, "tools/test_resolution_manifest_guard.py"]),
