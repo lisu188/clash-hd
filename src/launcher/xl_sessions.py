@@ -167,7 +167,7 @@ class Session:
     def standard(self) -> Path:
         return self.clash_dir / "save"
 
-    def _header(self) -> bytes:
+    def check_directories(self, *, creating: bool = False) -> None:
         roots = (self.run, self.clash_dir, self.saves.parent)
         for path in (*roots, self.standard, self.saves):
             if not path.is_absolute() or ".." in path.parts or path.is_relative_to(publication.REPOSITORY):
@@ -175,10 +175,13 @@ class Session:
             publication._plain(path)
             if path.exists() and not path.is_dir():
                 raise ValueError(f"expected a directory at {path}")
-        if not self.run.is_dir() or not self.clash_dir.is_dir():
+        if (not creating and not self.run.is_dir()) or not self.clash_dir.is_dir():
             raise ValueError("the private run and game folders must exist")
         if any(a.is_relative_to(b) for i, a in enumerate(roots) for j, b in enumerate(roots) if i != j):
             raise ValueError("the game, private run and save profile must be separate")
+
+    def _header(self) -> bytes:
+        self.check_directories()
         return _MAGIC + b"".join(live._output_key(p) for p in (self.run, self.standard, self.saves))
 
     def _input(self, mode: int, slot: int) -> tuple[bytes, bytes, tuple[bytes, ...]] | None:
