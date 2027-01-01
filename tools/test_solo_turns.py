@@ -243,5 +243,16 @@ if __name__ == "__main__":
     if args.candidate:
         TurnCalls.center = (896, 540)  # Complete HD centers on the field, excluding the sidebar.
         TurnCalls.image = args.candidate.read_bytes()
-        recipe.pe._identity(TurnCalls.image, recipe.CANDIDATE_SHA256, "Complete HD solo candidate")
+        if recipe.pe._sha(TurnCalls.image) != recipe.CANDIDATE_SHA256:
+            # The automatic 1080p recipe can inherit this earlier, still selectable build.
+            from importlib import import_module
+            from src.display_plan import battle_stage
+
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/launcher"))
+            import multires
+
+            stage = battle_stage("completehd", "1920x1080")
+            revision = multires._builder("completehd", stage).REVISION
+            active = import_module("src.patcher." + multires.REPLAY_1080_MODULES[revision])
+            recipe.pe._identity(TurnCalls.image, active.CANDIDATE_SHA256, "active 1080p candidate")
     unittest.main(argv=[sys.argv[0], *rest])

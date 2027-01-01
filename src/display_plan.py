@@ -43,6 +43,10 @@ BATTLE_COMPLETE_WINDOW_REVISION = "complete_hd_tactical_window_1080_v1"
 BATTLE_COMPLETE_CHOICE_REVISION = "complete_hd_tactical_choice_1080_v1"
 BATTLE_COMPLETE_WASD_REVISION = "complete_hd_tactical_wasd_1080_v1"
 BATTLE_COMPLETE_SOLO_REVISION = "complete_hd_tactical_solo_1080_v1"
+BATTLE_COMPLETE_CAMPAIGN_REVISION = "complete_hd_campaign_label_1080_v1"
+BATTLE_COMPLETE_WASD_REVISIONS = (
+    BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_CAMPAIGN_REVISION,
+)
 BATTLE_COMPLETE_MAP_MENU_REVISION = "complete_hd_tactical_map_menu_1080_v1"
 BATTLE_COMPLETE_KEEP_RETURN_REVISION = "complete_hd_tactical_keep_return_1080_v1"
 BATTLE_COMPLETE_CASTLE_CLICK_REVISION = "complete_hd_tactical_castle_click_1080_v1"
@@ -50,7 +54,7 @@ BATTLE_COMPLETE_TRIM_REVISION = "complete_hd_tactical_trim_1080_v1"
 BATTLE_COMPLETE_BACKDROP_REVISION = "complete_hd_tactical_backdrop_1080_v1"
 BATTLE_COMPLETE_CONTROLS_REVISION = "complete_hd_tactical_controls_1080_v1"
 BATTLE_COMPLETE_ENTRY_FOOTER_REVISION = "complete_hd_tactical_entry_footer_1080_v1"
-RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v2"
+RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v3"
 BATTLE_COMPLETE_WALK_BATCH_REVISION = "complete_hd_tactical_walk_batch_1080_v1"
 BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION = "complete_hd_tactical_briefing_footer_1080_v1"
 BATTLE_COMPLETE_MENU_BACKING_REVISION = "complete_hd_tactical_menu_backing_1080_v1"
@@ -63,6 +67,7 @@ _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-load
 _ENTRY_FOOTER_SUFFIX = (_NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation")
 _CONTROLS_SUFFIX = _ENTRY_FOOTER_SUFFIX.removesuffix("-validation") + "-relative-return-validation"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    BATTLE_COMPLETE_SOLO_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-solo-validation",
     BATTLE_COMPLETE_WASD_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-wasd-validation",
     BATTLE_COMPLETE_CHOICE_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-choice-validation",
     BATTLE_COMPLETE_WINDOW_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-validation",
@@ -109,13 +114,13 @@ BATTLE_RECIPES = {
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
         PREVIOUS_COMPLETE_BATTLE_SUFFIXES[BATTLE_COMPLETE_BACKDROP_REVISION].removesuffix("-validation")
-        + "-solo-validation", BATTLE_COMPLETE_SOLO_REVISION),
+        + "-campaign-validation", BATTLE_COMPLETE_CAMPAIGN_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 CASTLE_PRESETS = ("802x602", "1024x768", "1280x720", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
-CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_v10"
-SOLO_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_solo_v11"
+CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_v11"
+SOLO_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_solo_v12"
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 RESOLUTION_RE = re.compile(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}")
@@ -200,7 +205,7 @@ def latest_repair_stage(renderer: str) -> str:
 
 
 def castle_preset_stage() -> str:
-    return multires_stage("modalwidgets").removesuffix("-validation") + "-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-validation"
+    return multires_stage("modalwidgets").removesuffix("-validation") + "-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-validation"
 
 
 def solo_preset_stage() -> str:
@@ -229,7 +234,7 @@ def battle_stage(renderer="classic", resolution="1280x720") -> str:
 
 def retail_fixes_stage() -> str:
     window = previous_complete_battle_stage(BATTLE_COMPLETE_WINDOW_REVISION)
-    return window.removesuffix("-validation") + "-fix2-validation"
+    return window.removesuffix("-validation") + "-fix3-validation"
 
 
 def previous_complete_battle_stage(revision=BATTLE_COMPLETE_1080_REVISION) -> str:

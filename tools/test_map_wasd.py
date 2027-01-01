@@ -19,7 +19,7 @@ except ImportError:
 
 # Scan codes and resulting camera deltas in the native poll order.
 KEYS = ((0xCB, 0x1E, -1, 0), (0xCD, 0x20, 1, 0), (0xC8, 0x11, 0, -1), (0xD0, 0x1F, 0, 1))
-CANDIDATE = FRAMED = WORLD200 = None
+CANDIDATE = FRAMED = WORLD200 = RETAIL_FIXES = None
 
 
 class Layout(unittest.TestCase):
@@ -109,8 +109,14 @@ class MapCamera(unittest.TestCase):
             cls.max_scroll = layout.world_view(100, 100).max_scroll
             cls.load_image(image)
             return
+        if RETAIL_FIXES:
+            from src.patcher import retail_fixes
+            image = RETAIL_FIXES.read_bytes()
+            pe._identity(image, retail_fixes.CANDIDATE_SHA256, "retail fixes candidate")
+            cls.load_image(image)
+            return
         if not CANDIDATE:
-            raise unittest.SkipTest("supply --candidate EXE, --world200 FOLDER or --framed ORIGINAL WxH")
+            raise unittest.SkipTest("supply --candidate EXE, --retail-fixes EXE, --world200 FOLDER or --framed ORIGINAL WxH")
         from src.display_plan import battle_stage
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src/launcher"))
         import multires
@@ -193,6 +199,7 @@ if __name__ == "__main__":
     local.add_argument("--candidate", type=Path)
     local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
     local.add_argument("--world200", type=Path)
+    local.add_argument("--retail-fixes", type=Path)
     args, rest = options.parse_known_args()
-    CANDIDATE, FRAMED, WORLD200 = args.candidate, args.framed, args.world200
+    CANDIDATE, FRAMED, WORLD200, RETAIL_FIXES = args.candidate, args.framed, args.world200, args.retail_fixes
     unittest.main(argv=[sys.argv[0], *rest])

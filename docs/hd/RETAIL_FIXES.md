@@ -1,11 +1,14 @@
 # Gameplay and save fixes for standard maps
 
-The optional `complete_hd_retail_fixes_1080_v2` build uses the Complete HD
+The optional `complete_hd_retail_fixes_1080_v3` build uses the Complete HD
 1920×1080 tactical window `de31739e` as its parent. It has a separate output
 directory and shares the installation's normal save files. The automatic
-1080p build `d5aaf685` dims the map behind **Lead** and **Auto**. The optional
-gameplay build keeps the earlier prompt. The stable stage, automatic
-presets and large200 private slots are unchanged.
+1080p build `b7522beb` centers the English **Campaign** label and dims
+the map behind **Lead** and **Auto**. The optional gameplay build keeps
+the earlier menu and prompt. In both builds, use **W A S D**
+or the arrow keys to scroll the adventure map. The letters still enter
+text in the save dialog. Enabling these fixes leaves the stable stage,
+automatic presets and large200 private slots unchanged.
 
 ## Try it
 
@@ -112,14 +115,20 @@ three wall tiers and four status levels, a low-AP refusal, the four-hit
 wall sequence and 150 visibility scans. The latter cover three map sizes,
 all four corners, mixed armies and repeat visits.
 
-The parent candidate starts with `de31739e`. Version 2 has executable SHA-256
+The parent candidate starts with `de31739e`. The patcher verifies all the
+gameplay and save repairs against the version 2 executable SHA-256
 `ede81a8481f99cf1beca6058852f0b377cf9aefe82c5721abe1cfd24b46d2e5a`.
+It then installs eight checked map calls and the shared keyboard helpers.
+Version 3 has executable SHA-256
+`cf4b3ceb22d1011571f51ae21e4b9a4a78d6f5538acb64ea449295b98d40a3b3`.
 The original executable and older launcher folders stay in place.
 
 `src/patcher/retail_fixes.py` checks the original and parent identities,
 expected instruction bytes and relocation coverage. The emitted candidate
 metadata records each edit, address, offset, old and new bytes, and reason.
-The new code and merged relocations live in the read-only executable
-`.fix95` section. On a private desktop, the Windows loader check matched
-20,430 chunks before game entry. Interactive play, actual storage errors,
-visual results and extended AI turns still need native validation.
+Gameplay repairs and merged relocations live in the read-only executable
+`.fix95` section. The keyboard helpers use reserved space in the parent.
+The version 2 Windows loader check matched 20,430 chunks before game entry.
+See the [version 3 map replay](../../reports/map-wasd-retail-fixes-20270101.json)
+for the hidden desktop results. Physical input, visible play, actual storage
+errors and extended AI turns still need validation.

@@ -15,7 +15,7 @@ DIRECTORY = "framed-minimap"
 STAGE = core.patch_clash95_hd.DEFAULT_STAGE + "-combinedui-partialtiles-initialpaint-framed-validation"
 PREVIOUS_CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_custom.SUFFIX
 CUSTOM_STAGE = STAGE.removesuffix("-validation") + framed_solo.SUFFIX
-PREVIOUS_CUSTOM_DIRECTORY = "framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd"
+PREVIOUS_CUSTOM_DIRECTORY = "framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign"
 CUSTOM_DIRECTORY = PREVIOUS_CUSTOM_DIRECTORY + "-solo"
 CUSTOM_RECIPES = {
     PREVIOUS_CUSTOM_STAGE: (PREVIOUS_CUSTOM_DIRECTORY, framed_custom),

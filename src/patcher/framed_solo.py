@@ -8,8 +8,8 @@ from . import framed_custom as parent, patch_clash95_hd as patcher, pe_extension
 
 SOURCE = "src/patcher/framed_solo.py"
 PRESETS = parent.PRESETS
-PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_solo_v11"
-REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_solo_v15"
+PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_solo_v12"
+REVISION = "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_solo_v16"
 SUFFIX = parent.SUFFIX.removesuffix("-validation") + "-solo-validation"
 
 

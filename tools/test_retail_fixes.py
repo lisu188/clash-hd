@@ -36,17 +36,20 @@ class RetailFixes(unittest.TestCase):
                                          manifest=presets.load_manifest())
         self.assertEqual(selection.recipe_revision, fixes.REVISION)
         self.assertEqual(multires._builder(opt.profile, opt.stage).build_candidate, fixes.build_candidate)
-        self.assertIn(fixes.REVISION, multires.profile_layout(opt.profile, opt.stage)[0])
+        directory, _, description = multires.profile_layout(opt.profile, opt.stage)
+        self.assertIn(fixes.REVISION, directory)
+        self.assertIn("WASD or the arrow keys", description)
+        self.assertNotIn("Lead or Auto", description)
         normal = run.parse_args(["--resolution", opt.resolution])
         self.assertTrue(normal.automatic)
         self.assertEqual(normal.stage, display_plan.battle_stage("completehd", "1920x1080"))
         self.assertEqual(display_plan.battle_revision(normal.profile, normal.resolution, normal.stage),
-                         display_plan.BATTLE_COMPLETE_SOLO_REVISION)
+                         display_plan.BATTLE_COMPLETE_CAMPAIGN_REVISION)
         self.assertEqual(fixes.parent.STAGE, display_plan.previous_complete_battle_stage(
             display_plan.BATTLE_COMPLETE_WINDOW_REVISION))
         self.assertNotEqual(normal.stage, opt.stage)
         self.assertLess(len(opt.stage), 512)
-        self.assertTrue(opt.stage.endswith("-box-fix2-validation"))
+        self.assertTrue(opt.stage.endswith("-box-fix3-validation"))
         self.assertEqual(fixes.parent.REVISION, display_plan.BATTLE_COMPLETE_WINDOW_REVISION)
         self.assertIsNone(display_plan.battle_revision("framed", opt.resolution, opt.stage))
         self.assertIsNone(display_plan.battle_revision("completehd", "1280x720", opt.stage))
@@ -59,8 +62,9 @@ class RetailFixes(unittest.TestCase):
                 run.parse_args(["--retail-fixes", *other])
 
     def test_source_registration(self):
-        files = {f"src/patcher/{Path(m.__file__).name}" for m in (fixes, *fixes.MODULES)}
+        files = {f"src/patcher/{Path(m.__file__).name}" for m in (fixes, fixes.wasd, *fixes.MODULES)}
         self.assertTrue(files.issubset(package_resources.SOURCE_FILES))
+        self.assertTrue(files.issubset(fixes.source_hashes()))
         status = multires.source_status("completehd", fixes.STAGE)
         self.assertTrue(status["passed"], status.get("error"))
         self.assertTrue(files.issubset(status["checks"]))
