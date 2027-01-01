@@ -691,7 +691,7 @@ class LauncherApp:
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in (framed.CUSTOM_STAGE, castle_preset_stage())
-        if castle or display.recipe_revision == BATTLE_COMPLETE_WASD_REVISION:
+        if castle or display.recipe_revision == BATTLE_COMPLETE_WASD_REVISION or plan.stage == retail_fixes_stage():
             features[0] = "Scroll map with WASD or arrows"
         if renderer in ("completehd", "modalwidgets") or castle:
             features.append("Army portraits and unit controls")
