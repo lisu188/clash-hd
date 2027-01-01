@@ -79,8 +79,8 @@ class MultiresLauncherTests(unittest.TestCase):
     def test_long_1366_output_error_suggests_a_shorter_candidates_folder_only_on_windows(self):
         plan = self.plan("modalwidgets", "1366x768")
         suffix = "/" + plan.candidate_exe.with_suffix(".candidate.json").name
-        for platform, size, hint in (("win32", 260, True), ("win32", 259, False), ("linux", 260, False)):
-            with self.subTest(platform=platform, size=size), patch.object(sys, "platform", platform):
+        for system, size, hint in (("nt", 260, True), ("nt", 259, False), ("posix", 260, False)):
+            with self.subTest(system=system, size=size), patch.object(completehd, "os", SimpleNamespace(name=system)):
                 folder = Path("C:/ClashTests/launcher") / "preset"
                 target = plan.in_directory(folder / ("x" * (size - len(str(folder)) - 1 - len(suffix))))
                 path = target.candidate_exe.with_suffix(".candidate.json")

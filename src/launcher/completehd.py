@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -304,7 +305,7 @@ def ensure_candidate(plan: core.CandidatePlan, progress: Callable[[str], None] |
     except (OSError, ValueError, ImportError) as exc:
         # A one-game preset can have a longer directory name than the saved preset.
         # Only suggest a shorter path after Windows has actually failed to use it.
-        if (sys.platform == "win32" and isinstance(exc, OSError) and isinstance(exc.filename, (str, Path))
+        if (os.name == "nt" and isinstance(exc, OSError) and isinstance(exc.filename, (str, Path))
                 and (isinstance(exc, FileNotFoundError) or getattr(exc, "winerror", None) == 206)
                 and Path(exc.filename) in (plan.candidate_dir, *_paths(plan))
                 and len(str(exc.filename).encode("utf-16-le", "surrogatepass")) >= 260 * 2):
