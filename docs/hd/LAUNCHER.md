@@ -84,9 +84,15 @@ the temporary choice and remembers the original display.
 
 The launcher centers the largest whole-number image that fits. For instance,
 1920×1080 at 2× fills a 3840×2160 monitor. At 1× on 2560×1440, the black
-margins are 320 pixels on each side and 180 above and below. While the game
-has focus the cursor stays inside the picture. Alt+Tab releases it.
+margins are 320 pixels on each side and 180 above and below. The launcher
+requests mouse confinement inside the picture while the game has focus
+and releases its restriction when you switch apps.
 The desktop resolution and `dxcfg_windowed.ini` stay unchanged.
+
+[Headless checks](../../reports/windowed-fullscreen-20270101.json) verified
+the game window sizes. The installed GOG wrapper stopped at a startup
+dialog on the hidden desktop in both modes. Final scaling, mouse alignment
+and Alt+Tab still need verification on a visible desktop.
 
 If 1× cannot fit, the command stops before preparation and suggests a
 compatible `--resolution` when possible. The launcher checks again

@@ -1,0 +1,107 @@
+{
+  "date": "2027-01-01",
+  "scope": "Experimental launcher presentation on Windows. Hidden diagnostics only.",
+  "launcher": {
+    "package_source": "9b18d364dd23817bc766fe5865eb23571d645ee6",
+    "version": "1.0.0-rc.2",
+    "packaged_gui_and_resource_selftests": "Passed on a private Windows desktop before packaging and again after extraction. No game launched by either self-test.",
+    "windows_tk_passed": 65,
+    "linux_xvfb_tk_passed": 65,
+    "tk_skipped": 0,
+    "monitor_roundtrip": "Automatic chose the primary. A selected secondary survived restart and switching to Windowed.",
+    "preparation_check": "Ran the extracted launcher with --prepare in both display modes at each size. Each pair kept the same folder, executable hash, stage, build ID, deployment ID, wrapper and configuration. No game started during preparation.",
+    "prepared": [
+      {
+        "resolution": "1920x1080",
+        "profile": "completehd",
+        "output_sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00"
+      },
+      {
+        "resolution": "1366x768",
+        "profile": "modalwidgets",
+        "output_sha256": "ef302fdb86c43632285483f826fe280fc43613fac53aa6d1d26f1aad17dbb85b"
+      },
+      {
+        "resolution": "800x600",
+        "profile": "classic",
+        "output_sha256": "5e162fa81df59533e0b99a0dcbc9ea24280dbec46411ae871e968d6536c08b33"
+      }
+    ]
+  },
+  "game": {
+    "canvas": "1920x1080",
+    "recipe": "complete_hd_tactical_end_turn_1080_v1",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-endturn-validation",
+    "candidate_sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00",
+    "world200_stage": "complete-hd-wasd-end-turn-1920x1080-world200-validation",
+    "world200_seed": 13,
+    "world200_candidate_sha256": "aa113e5e553e4569a14511c95e44d95aa0255c83e789eb581610db437a3ca224"
+  },
+  "installed_wrapper": {
+    "file_version": "1.0.0.5164",
+    "ddraw_sha256": "ff26f9b955899a3a68186732f6103f7f120ca3319fe06228494870d4c1322080",
+    "dxcfg_ini_sha256": "f3d03e3f2c38082e4046859e60b0968b2349ed9c1f1ce02d5f51a0ea3fa17073",
+    "configuration_trace": "Hidden x86 CDB observed all eight profile reads from dxcfg.ini beside each executable. Standard Play used a separate installation working directory. World200 ran in its private session folder. Both traces stopped after the last read.",
+    "returned_settings": {
+      "display": "application",
+      "presentation": "windowed",
+      "aspect": "enabled",
+      "scaling": "integer",
+      "vsync": "application",
+      "gamma": "1.0",
+      "anisotropic": "application",
+      "antialiasing": "application"
+    },
+    "launch_comparison": "Windowed and Windowed fullscreen had identical executable, wrapper and INI hashes within each pair. The two standard and two World200 runs reached a startup dialog on a hidden desktop. The observer stopped each retained child after 22 seconds with exit code 1. OS cursor control by the launcher was disabled.",
+    "gameplay_observed": false
+  },
+  "hidden_map_replay": {
+    "launcher_source": "0b894f3a099d1d5d629c177541441f1d90b214e5",
+    "scope": "Complete HD only. Hidden x86 CDB with non-presenting DirectDraw, private virtual DirectInput and audio disabled. The ordinary window was the control. The other three runs used the launcher session code with OS confinement and margin painting disabled.",
+    "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+    "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+    "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+    "loaded_byte_comparisons_per_run": 1815532,
+    "coordinate_system": "Physical desktop pixels, left, top, right, bottom. Right and bottom are exclusive.",
+    "measured_clients": [
+      {
+        "target": [0, 0, 2560, 1440],
+        "simulated_monitor": true,
+        "frameless_client": [320, 180, 2240, 1260]
+      },
+      {
+        "target": [-1920, 0, 0, 1080],
+        "simulated_monitor": false,
+        "frameless_client": [-1920, 0, 0, 1080]
+      },
+      {
+        "target": [0, 0, 3840, 2160],
+        "simulated_monitor": false,
+        "frameless_client": [0, 0, 3840, 2160]
+      }
+    ],
+    "runs": 4,
+    "per_run": {
+      "stable_surface_pairs": 15,
+      "map_frame_and_six_cell_audits": 10,
+      "individual_action_hovers": 6,
+      "camera": "All four WASD keys and all four arrows panned the map. Scrolling stopped when virtual input was lost with W held. The save name field accepted wasd.",
+      "minimap": "M opened the minimap. Two virtual clicks moved the camera to (36,42) then (71,59).",
+      "castle": "Opened the Hospital, returned to the castle and then to the map at (71,59).",
+      "cleanup_verified": true,
+      "live_save_digests_unchanged": true
+    },
+    "comparison": "Across all 15 matching checkpoints, the active controls and origins agreed. The top and bottom 16 rows, 32-pixel side bands and six action cell rectangles had zero differing palette indices. Interior pixels varied between runs. Hover checks did not execute all six actions."
+  },
+  "private_windows_fixture": {
+    "scope": "Launcher-owned Win32 test windows with simulated foreground, cursor restriction, minimization and disconnection.",
+    "centered_client": [320, 180, 2240, 1260],
+    "simulated_display": [0, 0, 2560, 1440],
+    "result": "A non-activating window with a black background covered the display just behind the client. Focus loss and minimization hid it and cleared the simulated restriction. The fixture replaced the game window, moved to the secondary and restored a reachable ordinary window at 1366x768. Exit and display errors released the simulated restriction."
+  },
+  "unverified": [
+    "Visible GOG composition, scaling, margins and physical pointer alignment",
+    "Real cursor confinement, Alt+Tab, monitor unplug and gameplay on the installed wrapper"
+  ],
+  "stable_stage_changed": false
+}
