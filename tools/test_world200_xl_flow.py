@@ -103,6 +103,7 @@ class CpuTests(unittest.TestCase):
         self.events, self.actions, self.depths = [], [], []
         self.resources = 0
         self.standard_result = 0
+        self.lobby = LOBBY
         self.create_failure = False
         self.load_failure = False
         self.switch_failure = False
@@ -127,7 +128,7 @@ class CpuTests(unittest.TestCase):
                      flow.UNLOAD, flow.DESTROY_MINIMAP, flow.RESET_RULES,
                      flow.pages.STEP["put-back"], 0x445360, 0x460360,
                      0x444490, 0x462480, 0x4623C0, 0x460F90,
-                     CLEANUP, VICTORY, flow.PLAY + 4)
+                     CLEANUP, VICTORY, flow.PLAY + 4, 0x44AD60)
         for address in callbacks:
             self.cpu.hook_add(unicorn.UC_HOOK_CODE, self.callback,
                               begin=address + delta, end=address + delta)
@@ -236,7 +237,7 @@ class CpuTests(unittest.TestCase):
             self.resources = 1
             self.put(flow.PALETTE, 0x2000000)
         elif site in (CREATE, flow.SCENARIO):
-            self.assertEqual(self.reg("dx"), LOBBY)
+            self.assertEqual(self.reg("dx"), self.lobby)
             self.assertEqual(mode, int(site == CREATE))
             self.events.append(("create", self.reg("ax"), mode))
             self.put_game(flow.MISSION, -1)
@@ -254,6 +255,8 @@ class CpuTests(unittest.TestCase):
         elif site == 0x444490:
             self.events.append(("legacy-load-failure",))
             return self.ret(0)
+        elif site == 0x44AD60:
+            self.cpu.mem_write(self.reg("ax"), bytes(1423))
         elif site == flow.UNLOAD:
             self.events.append(("release", mode))
             self.assertEqual(self.resources, 1)
@@ -384,6 +387,53 @@ class CpuTests(unittest.TestCase):
                     self.assertEqual(self.events[:3], [("switch", target), ("initialize", target), ("load", 3, target)])
                     self.assertEqual(self.state("last_map"), 20)
                     self.clean()
+
+    def test_completed_and_failed_entry_adapters_return_native_zero(self):
+        for delta in (0, 0x2000000):
+            for failed in (False, True):
+                self.prepare(delta)
+                self.create_failure = failed
+                self.new(21)
+                self.assertEqual(self.reg("ax"), 0)
+                self.clean()
+                self.prepare(delta)
+                self.queued(9, 1)
+                self.load_failure = failed
+                self.execute("load_and_play", ax=9)
+                self.assertEqual(self.reg("ax"), 0)
+                self.clean()
+
+    def test_authenticated_secondary_new_game_starts_standard_after_xl(self):
+        if not PARENT:
+            self.skipTest("optional authenticated local parent")
+        from src.patcher.pe_extension import _old_relocations
+        parent = PatchPlan(Path(PARENT).read_bytes())
+        fields = _old_relocations(parent.parent, parent.pe)[1]
+        for delta in (0, 0x2000000):
+            for map_id in (0, 19, 20, 21, 22, -1):
+                self.prepare(delta)
+                self.put(MODE, 1)
+                self.put(flow.SELECTED_MAP, map_id)
+                self.put(self.s["xl_last_map"], 21)
+                self.cpu.mem_write(0x544188 + delta, bytes((3, 0, 5, 5, 5)))
+                # Execute the complete native wrapper, including its 7 KiB
+                # stack roster and all original return-register restoration.
+                address, size = 0x449B2C, 0xFF
+                rva = address - parent.pe.image_base
+                self.write_code(address, parent.read(address, size),
+                                [v - rva for v in fields if rva <= v < rva + size])
+                for site in (0x449B5C, 0x449BD8):
+                    if site in self.plan.chunks:
+                        self.write_code(site, *self.plan.chunks[site])
+                self.lobby = STACK - 24 - 0x1BCC
+                self.execute(0x449B50)
+                valid = map_id in (0, 19)
+                self.assertEqual(sum(e[0] == "play" for e in self.events), int(valid))
+                self.assertEqual(self.get(MODE), 0 if valid else 1)
+                self.assertEqual(self.state("last_map"), map_id if valid else 21)
+                self.assertEqual(self.reg("ax"), 0)
+                self.assertEqual(len(self.presented), int(not valid))
+                self.clean()
 
     def test_failed_reload_restores_menu_once_and_can_start_again(self):
         for delta in (0, 0x2000000):

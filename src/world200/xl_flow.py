@@ -24,6 +24,8 @@ EPILOGUE = 0x40BAAF
 SITES = {
     0x44819C: "e89f34fcff",                       # New Game: initialize
     0x448217: "e834500000e83f34fcff",             # setup, PlayGame
+    0x449B5C: "e8df1afcff",                       # secondary New: initialize
+    0x449BD8: "e873360000e87e1afcff",             # secondary setup, PlayGame
     0x448B61: "e8da2afcff",                       # main Load: initialize
     0x448B6F: "e81cb9ffffe8e72afcff",             # load, PlayGame
     0x44A4F3: "e84811fcff",                       # secondary Load: initialize
@@ -211,11 +213,11 @@ def _run(a: _Body, s) -> None:
     _result(a, 0)  # PlayGame's original result is zero, not a success Boolean.
 
 
-def _new_prepare(a: _Body, s) -> None:
+def _new_prepare(a: _Body, s, *, standard_only=False) -> None:
     a.emit("60")
     a.transfer(s["cancel_load"])
     a.ptr("a1", SELECTED_MAP)
-    a.emit("83f815")
+    a.emit("83f813" if standard_only else "83f815")
     a.branch("0f87", "fail")
     a.emit("83f814 0f93c0 0fb6c0")
     a.transfer(s["initialize"])
@@ -260,7 +262,7 @@ def _new_game(a: _Body, s) -> None:
     a.label("fail")
     a.transfer(s["recover"])
     a.label("done")
-    a.emit("61 c3")
+    _result(a, 0)  # Match the displaced final PlayGame call, including failures.
 
 
 def _load_and_play(a: _Body, s) -> None:
@@ -270,7 +272,7 @@ def _load_and_play(a: _Body, s) -> None:
     a.branch("0f84", "done")
     a.transfer(s["run"])
     a.label("done")
-    a.emit("61 c3")
+    _result(a, 0)
 
 
 def _campaign_init(a: _Body, s) -> None:
@@ -322,6 +324,7 @@ def install(plan) -> dict[str, int]:
                        ("recover", _recover), ("initialize", _initialize),
                        ("load", _load), ("run", _run),
                        ("new_prepare", _new_prepare), ("new_game", _new_game),
+                       ("secondary_prepare", lambda a, s: _new_prepare(a, s, standard_only=True)),
                        ("load_and_play", _load_and_play), ("campaign_play", _campaign_play)):
         body, fixups = _body(lambda a, emit=emit: emit(a, s))
         s[name] = plan.code("xl_" + name, body, fixups=fixups)
@@ -333,6 +336,7 @@ def install(plan) -> dict[str, int]:
                   fixups=fixups, resume=resume)
 
     for va, name in ((0x44819C, "new_prepare"), (0x448217, "new_game"),
+                     (0x449B5C, "secondary_prepare"), (0x449BD8, "new_game"),
                      (0x448B6F, "load_and_play"), (0x44A4FA, "load_and_play"),
                      (0x4603DF, "campaign_play")):
         hook(va, lambda a, name=name: a.transfer(s[name]))
