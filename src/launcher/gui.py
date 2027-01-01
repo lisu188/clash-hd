@@ -32,7 +32,7 @@ import settings as settings_mod
 from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
                               RETAIL_FIXES_REVISIONS,
                               framed_presets, is_battle_selection, previous_retail_fixes_stage,
-                              retail_fixes_stage)
+                              retail_fixes_stage, shortcuts_preset_stage)
 
 
 STATUS_BADGES = {
@@ -823,12 +823,15 @@ class LauncherApp:
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
         castle = plan.stage in framed.CUSTOM_RECIPES or plan.stage in framed_presets()
+        shortcuts = plan.stage in (framed.CUSTOM_STAGE, shortcuts_preset_stage())
         if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, *RETAIL_FIXES_REVISIONS):
             features[0] = "WASD or arrows to pan · E to end turn"
         elif display.recipe_revision in BATTLE_COMPLETE_WASD_REVISIONS:
             features[0] = "Scroll map with WASD or arrows"
+        if shortcuts:
+            features[1] = "Tab next army · Space center · N next building"
         if renderer in ("completehd", "modalwidgets") or castle:
-            features.append("Army portraits and unit controls")
+            features.append("B build · F5 save menu · F9 load menu" if shortcuts else "Army portraits and unit controls")
             features.append("Centered castle and Barracks" if castle else "Centered menu and castle screens")
         if battle:
             features.append("Expanded tactical battles")

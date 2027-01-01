@@ -179,6 +179,8 @@ SOURCE_FILES = (
     "src/patcher/framed_custom.py",
     "src/patcher/framed_solo.py",
     "src/patcher/framed_pages.py",
+    "src/patcher/framed_shortcuts.py",
+    "src/patcher/map_shortcuts.py",
     "src/patcher/map_end_turn.py",
     "src/patcher/castle_tables.py",
     "src/patcher/framed_full_paint.py",
