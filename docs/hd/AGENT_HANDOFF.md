@@ -2,6 +2,14 @@
 
 This file intentionally contains only source-level project state.
 
+## Optional Autoscout on 2027-01-01
+
+The [Shift bar and Autoscout](AUTOSCOUT.md) standard 1080p experiment
+has its own `--autoscout` selection. Its first [hidden comparison](../../reports/autoscout-1080-20270101.json)
+uses the End Turn parent. Neither the stock six buttons nor the preset
+defaults are replaced. Keep the movement and assignment state outside
+the save. Verify both the actual x86 callbacks and the native order path.
+
 ## Direct start on 2027-01-01
 
 For 1920×1080, the main menu build `4cda6c8a` extends the End Turn

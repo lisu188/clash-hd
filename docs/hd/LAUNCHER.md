@@ -63,8 +63,8 @@ If the picture is too large, **Use once** prepares a compatible resolution
 for this game. The prompt names the new HD preset and any experimental
 status. Your selected resolution stays the same. **Cancel**, **Esc** and
 closing the prompt all return to the launcher before preparation. The
-200 × 200 skirmish and the **Gameplay and save fixes** option each need
-1920×1080. Select a larger display or choose Windowed to keep those features.
+200 × 200 skirmish, **Gameplay and save fixes** and **Shift bar and Autoscout**
+each need 1920×1080. Select a larger display or choose Windowed to keep those features.
 
 Some presets use longer folder names than others. If Windows reports a
 long output path after **Use once**, open **Launcher settings** and set
@@ -136,6 +136,15 @@ command from the GOG manifest. Inspection with `--list-resolutions` and
 `--describe-plan` works without a game. The standalone launcher and the
 source launcher use the same local checks, including for a prepared game.
 The root patcher also rejects the legacy unknown-hash override.
+
+## Optional Shift bar and Autoscout
+
+For standard maps at 1920×1080, open settings and select **Shift bar and
+Autoscout (1080p)**. Choose this build or **Gameplay and save fixes** for
+the current session. Selecting one clears the other. On the map, select an
+army, hold Shift and click the compass. Scouting starts next turn. Release
+Shift for the original six buttons, including Build. See [Autoscout](AUTOSCOUT.md)
+for the movement rules, stop conditions and command-line option.
 
 ## Optional gameplay and save fixes
 

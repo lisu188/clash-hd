@@ -595,6 +595,14 @@ class PreparedEndTurnTests(PreparedEntryFooterTests):
         self.assert_separate_bundle(PreparedCampaignTests)
 
 
+class PreparedAutoscoutTests(PreparedEntryFooterTests):
+    from src.patcher import battle_hd_complete_autoscout as module
+    metadata_hash = multires.AUTOSCOUT_METADATA_SHA256
+
+    def test_end_turn_bundle_remains_separate(self):
+        self.assert_separate_bundle(PreparedEndTurnTests)
+
+
 class PreparedSoloTests(PreparedEntryFooterTests):
     from src.patcher import battle_hd_complete_solo as module
     metadata_hash = multires.SOLO_METADATA_SHA256

@@ -4,6 +4,8 @@
 /src/patcher/autoscout.c text eol=lf
 /src/patcher/autoscout_native.py text eol=lf
 /src/patcher/map_shift_bar.py text eol=lf
+/src/patcher/map_autoscout.py text eol=lf
+/src/patcher/battle_hd_complete_autoscout.py text eol=lf
 /.codex/config.toml -text whitespace=cr-at-eol
 /.gitignore -text whitespace=cr-at-eol
 /AGENTS.md -text whitespace=cr-at-eol
