@@ -2,10 +2,32 @@
 
 This file intentionally contains only source-level project state.
 
+## Single-player turns on 2027-01-01
+
+Complete HD at 1920×1080 inherits single-player turns from
+`complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
+`-haze-solo-validation` build remains available by exact stage.
+Classic and the protected stable stage are unchanged.
+
+`src/patcher/solo_turns.py` intercepts the two announcement calls at
+`0x40ac1a` (map) and `0x42e4b2` (battle). It reads all five player records
+on each handoff. Only a sole active human matching the incoming player
+skips the window. An inactive slot may still have the human flag. Shared
+and ambiguous states take the original calls, including a human fighting
+the computer while another human is active elsewhere.
+
+The map still draws one random number in the range 1–7. Timing can
+affect subsequent outcomes. Both paths wait for a held button to clear.
+The tactical path restores the native pointer and uses the installed
+center coordinates. Keep the existing campaign gates for older builds.
+Run `python -B tools/test_solo_turns.py -v` with Unicorn installed and see
+the [turn replays](../../reports/solo-turns-1080-20270101.json) for the
+separate hidden input checks and their limits.
+
 ## Adventure map keys on 2027-01-01
 
 The automatic 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
-(`e02e8eba`), the eight automatic Framed presets and custom Framed sizes
+(`a9abc907`), the eight automatic Framed presets and custom Framed sizes
 accept **E** for End Turn. The [End Turn replay](../../reports/map-end-turn-20270101.json)
 records the input and evidence limits. The earlier `-haze-wasd-validation`
 build is still available explicitly. The protected stage is unchanged.
@@ -22,7 +44,7 @@ Run `python -B tools/test_map_end_turn.py` with Unicorn installed. Add
 keyboard and human turn branches. Use `--framed C:\Clash\clash95.exe 1366x768`
 for the same checks on an in-memory Framed build.
 
-The preceding 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
+The earlier 1920×1080 build `complete_hd_tactical_wasd_1080_v1`
 (`8e007a53`) added WASD to the two adventure map scroll loops, including
 the one used during army movement. Keep the global keyboard reader intact.
 The [before and after replay](../../reports/map-wasd-1080-20270101.json)

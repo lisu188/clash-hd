@@ -2,18 +2,18 @@
 
 from pathlib import Path
 
-from . import battle_hd_complete_wasd as parent
+from . import battle_hd_complete_solo as parent
 from . import complete_center_choice as choice, map_end_turn as keys
 
 pe, generic = parent.pe, parent.generic
 BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION, RESOLUTIONS = parent.RESOLUTION, parent.RESOLUTIONS
-STAGE = parent.STAGE.removesuffix("-wasd-validation") + "-endturn-validation"
+STAGE = parent.STAGE.removesuffix("-solo-validation") + "-endturn-validation"
 REVISION = "complete_hd_tactical_end_turn_1080_v1"
-CANDIDATE_SHA256 = "e02e8eba7e0c157fe35ea8b6063bdbead3559ae19224757a37085e76c93bfc00"
-PROBE_SHA256 = "b13f882c197aadc12f1c9efd8da9c849b44fdf1595e057dadc9af985edd0d4c4"
-# After the centered battle window, before the shaded encounter prompt.
-CODE = choice.CODE - 512
+CANDIDATE_SHA256 = "a9abc90759a70ec64edac41e49e53c60727937188cec3e070bcc2333464427a6"
+PROBE_SHA256 = "924ade54ae840bfa4634a52153bea3a0e987437ca29a9590e31c160f7fcaecc2"
+# After the solo turn adapters, before the shaded encounter prompt.
+CODE = parent.LIMIT
 STATE = choice.TOKEN + 4
 
 
@@ -26,9 +26,8 @@ def _install(image):
     pe._identity(image, parent.CANDIDATE_SHA256, "adventure map predecessor")
     view = pe.inspect_pe(image)
     code, calls = keys.emit(CODE, STATE, complete=True)
-    pe._require(choice.window.CODE + len(choice.window.emit()[0]) <= CODE
-                and CODE + len(code) <= choice.CODE and STATE + 1 <= choice.window.trim.PAINT,
-                "End Turn code or state overlaps the battle window")
+    pe._require(CODE + len(code) <= choice.CODE and STATE + 1 <= choice.window.trim.PAINT,
+                "End Turn code or state overlaps the encounter prompt or battle window")
     rva = CODE - view.image_base
     hooks = [pe.HookPatch(view.file_offset(rva, len(code)), rva, CODE, bytes(len(code)), code, keys.RATIONALE)]
     for va, old, target, purpose in calls:
