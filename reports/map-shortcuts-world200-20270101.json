@@ -1,0 +1,169 @@
+{
+  "stage": "complete-hd-map-keys-1920x1080-world200-validation",
+  "recipe_revision": "world200_completehd_1080_v16",
+  "resolution": "1920x1080",
+  "world_size": [
+    200,
+    200
+  ],
+  "seed": 13,
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "81804ba80e41eff45c5cb6ff0f6607306b1bddbf0494d85c3a45c27d2c2ce2ef",
+  "candidate_sha256": "c1808af61d83d76ae716c901fd28d0f40790dff07aab1ba20ce316cf67c27844",
+  "probe_sha256": "a19e9309d9aec51b957a4c8cb8b08d46ff3f217dede2fa1fb05de60515cd4584",
+  "validation_stage_only": true,
+  "manual_input_proof": false,
+  "promotion_ready": false,
+  "group": "adventure-map-shortcuts",
+  "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "loaded_bytes_checked_per_run": 4039168,
+  "parent_source_count": 175,
+  "parent_source_closure": "b0575830476052d85236d243009f446674bd2ff041780b90adfe511715a5dde7",
+  "previous": {
+    "run": "worldmouse-475956",
+    "candidate_sha256": "aa113e5e553e4569a14511c95e44d95aa0255c83e789eb581610db437a3ca224",
+    "recipe_revision": "world200_completehd_1080_v15",
+    "matching_skirmish_edits": 761,
+    "indexed_surface": "The new parent already supplies the 8-bit setup at 0x4013E7. Confirmed before registering the direct start hooks."
+  },
+  "navigation": {
+    "run": "worldnav-644599",
+    "compared_to_mouse": [
+      "Tab",
+      "N",
+      "B"
+    ],
+    "units": [
+      0,
+      1,
+      2,
+      3,
+      0
+    ],
+    "building": 0,
+    "builder": 2,
+    "no_builder": 0,
+    "matching_build_panel_pixels": 12288,
+    "panel_sha256": "fcc9c0e833b110680c7edccfec157fac8ccf14d4b174473a5ea144efc58d2e98",
+    "space_from": [
+      33,
+      76
+    ],
+    "space_to": [
+      39,
+      76
+    ]
+  },
+  "southeast": {
+    "run": "worldcorner-e1c627",
+    "origin": [
+      171,
+      184
+    ],
+    "space_to": [
+      39,
+      76
+    ],
+    "held_after_cancel_reads": {
+      "F5": 48,
+      "F9": 43
+    },
+    "dialog_reopened": false
+  },
+  "installed_camera_cpu": {
+    "keys": [
+      "Space",
+      "N"
+    ],
+    "tiles": [
+      [
+        0,
+        0
+      ],
+      [
+        141,
+        147
+      ],
+      [
+        199,
+        199
+      ]
+    ],
+    "expected_origins": [
+      [
+        0,
+        0
+      ],
+      [
+        127,
+        139
+      ],
+      [
+        171,
+        184
+      ]
+    ],
+    "scope": "Run to native redraw entry. Simulate completion of the button animation for Next Building."
+  },
+  "dialogs": {
+    "run": "worldsave-bf29b1",
+    "private_slots_only": true,
+    "saved_name": "be ne",
+    "private_files": {
+      "1.bin": 1299610,
+      "1.fac": 4320,
+      "1.ok": 20
+    },
+    "cancel_kept_files": true,
+    "reloaded_state_compared": [
+      "day",
+      "armies",
+      "buildings",
+      "seen",
+      "occupancy",
+      "traps",
+      "fog"
+    ],
+    "moved": [
+      33,
+      74
+    ],
+    "restored": [
+      39,
+      74
+    ]
+  },
+  "end_turn_after_reload": {
+    "run": "worldsave-bf29b1",
+    "day_after_release": [
+      2,
+      3
+    ],
+    "player_after_release": [
+      0,
+      0
+    ],
+    "press_reads": [
+      1,
+      1
+    ],
+    "held_reads_after_return": [
+      35,
+      35
+    ]
+  },
+  "ordinary_map_frames_checked": 25,
+  "surface": "Consecutive matching software surfaces. Four frame bands and six action cells checked on human maps. Build and shaded dialogs evaluated separately.",
+  "cleanup_verified": true,
+  "live_saves_unchanged": true,
+  "visible_runtime": false,
+  "checks": [
+    "python -B tools/test_map_shortcuts.py --world200 <candidate-folder> -v",
+    "python -B tools/test_map_end_turn.py --world200 <candidate-folder> -v",
+    "python -B tools/test_map_wasd.py --world200 <candidate-folder> -v",
+    "python -B tools/test_solo_turns.py --world200 <candidate-folder> -v"
+  ]
+}

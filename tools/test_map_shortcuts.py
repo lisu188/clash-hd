@@ -1,6 +1,7 @@
 """Verify human-only adventure map shortcuts with simulated DirectInput reads."""
 
 import argparse
+import json
 import struct
 import sys
 import unittest
@@ -19,7 +20,7 @@ DIALOGS = {F5: (0x51207A, 0x409CE0), F9: (0x5120A2, 0x409D00)}
 DATA, SURFACE = 0x5E0000, 0x694000
 UNIT = DATA + 0x23EE6 + 12 * 725
 BUILDING = DATA + 0x7C6EA + 2 * 467
-ORIGINAL = FRAMED = CANDIDATE = RETAIL_FIXES = None
+ORIGINAL = FRAMED = CANDIDATE = RETAIL_FIXES = WORLD200 = None
 PILOT_SHA256 = "2f2847717a93106f28ec57091827351f0210fbadf20fa3fcacd457de58d9912c"
 CODE, LIMIT = 0x5AD600, 0x5ADA00
 
@@ -217,6 +218,15 @@ class Commands(end.Keyboard):
         self.assertFalse(self.actions)
 
     def test_installed_keyboard_and_human_loop(self):
+        if WORLD200:
+            from src.world200 import candidate
+            image = (WORLD200 / candidate.FILENAME).read_bytes()
+            receipt = json.loads((WORLD200 / candidate.MANIFEST).read_bytes())
+            candidate._identity(image, receipt)
+            self.assertEqual(receipt["recipe_revision"], candidate.REVISION)
+            self.assertEqual(receipt["parent_sha256"], candidate.PARENT_SHA256)
+            self.check_installed_commands(image, CODE, end.STATE, complete=True, size=200)
+            return
         if CANDIDATE or RETAIL_FIXES:
             from src.patcher import battle_hd_complete_shortcuts, retail_shortcuts
             recipe = retail_shortcuts if RETAIL_FIXES else battle_hd_complete_shortcuts
@@ -246,7 +256,8 @@ class Commands(end.Keyboard):
                                           complete=False)
             return
         if not ORIGINAL:
-            self.skipTest("supply --candidate EXE, --retail-fixes EXE, --framed ORIGINAL WxH or --original EXE")
+            self.skipTest("supply --candidate EXE, --retail-fixes EXE, --framed ORIGINAL WxH, "
+                          "--world200 FOLDER or --original EXE")
         # Keep a reproducible reference on the same E-only build used by the mouse comparison.
         original = ORIGINAL.read_bytes()
         parent, _, _ = end.recipe.build_candidate(original, end.recipe.RESOLUTION)
@@ -264,7 +275,7 @@ class Commands(end.Keyboard):
         self.assertEqual(restored, parent)
         self.check_installed_commands(image, CODE, end.STATE, complete=True)
 
-    def check_installed_commands(self, image, base, state, *, complete):
+    def check_installed_commands(self, image, base, state, *, complete, size=100):
         # Replay E through the game's branch, then follow each other key
         # to its native widget, center routine or menu dispatch.
         self.check_installed_branches(image, state, complete=complete)
@@ -277,13 +288,13 @@ class Commands(end.Keyboard):
         vm.mem_map(data, 0x200000)
         self.put(0x5202E0, "II", data + 0x100000, data)
         self.put(0x5202EC, "I", 3)
-        self.put(data + 0x222E0, "II", 100, 100)
+        self.put(data + 0x222E0, "II", size, size)
         self.put(0x511B58, "i", 12)
-        self.put(data + UNIT - DATA, "hhBBh", 96, 17, 3, 0, 17)
-        self.put(data + BUILDING - DATA, "5B", 66, 30, 3, 0, 2)
+        self.put(data + UNIT - DATA, "hhBBh", size - 1, size - 1, 3, 0, 17)
+        self.put(data + BUILDING - DATA, "5B", size - 2, size - 3, 3, 0, 2)
         targets = {TAB: 0x409DF0, SPACE: 0x40FAD0, N: 0x409F00, B: 0x40A0E0, F5: 0x40EBF4, F9: 0x40EBF4}
-        for target in set(targets.values()):
-            vm.hook_add(uc.UC_HOOK_CODE, lambda cpu, *_: cpu.emu_stop(), begin=target, end=target)
+        stops = {target: vm.hook_add(uc.UC_HOOK_CODE, lambda cpu, *_: cpu.emu_stop(),
+                                    begin=target, end=target) for target in set(targets.values())}
         for key, target in targets.items():
             for sample, stop in (((), 0x40B10C), ((key,), target), ((key,), 0x40B10C)):
                 vm.reg_write(x86.UC_X86_REG_ESP, self.stack)
@@ -299,6 +310,41 @@ class Commands(end.Keyboard):
                     else:
                         expected = 12 if key == SPACE else WIDGETS[key][0]
                         self.assertEqual(vm.reg_read(x86.UC_X86_REG_EAX), expected)
+        if size == 200:
+            for key in (SPACE, N):
+                vm.hook_del(stops[targets[key]])
+            self.check_world_camera(data)
+
+    def check_world_camera(self, data):
+        # Execute both native center routines up to the request to redraw.
+        # Skip only the Next Building button animation and its timer loop.
+        vm = self.vm
+
+        def finish_animation(cpu, *_):
+            sp = cpu.reg_read(x86.UC_X86_REG_ESP)
+            self.assertEqual(self.word(sp), 0x409F0A)
+            cpu.reg_write(x86.UC_X86_REG_ESP, sp + 4)
+            cpu.reg_write(x86.UC_X86_REG_EIP, 0x409F0A)
+
+        vm.hook_add(uc.UC_HOOK_CODE, finish_animation, begin=0x419E60, end=0x419E60)
+        vm.hook_add(uc.UC_HOOK_CODE, lambda cpu, *_: cpu.emu_stop(), begin=0x418700, end=0x418700)
+        for key in (SPACE, N):
+            for x, y, expected in ((0, 0, (0, 0)), (141, 147, (127, 139)), (199, 199, (171, 184))):
+                with self.subTest(key=key, tile=(x, y)):
+                    self.put(0x511B54, "ii", -1, 12)
+                    self.put(data + UNIT - DATA, "hh", x, y)
+                    self.put(data + BUILDING - DATA, "BB", x, y)
+                    self.put(data + 0x222E8, "II", 20, 42)
+                    for sample, stop in (((), 0x40B10C), ((key,), 0x418700)):
+                        vm.reg_write(x86.UC_X86_REG_ESP, self.stack)
+                        vm.emu_start(end.PUMP_CALL, 0, count=100)
+                        self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), end.PUMP)
+                        self.sample(*sample)
+                        vm.emu_start(0x40B0E5, 0, count=self.dispatch_limit)
+                        self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), stop)
+                    self.assertEqual(tuple(self.word(data + off) for off in (0x222E8, 0x222EC)), expected)
+                    if key == N:
+                        self.assertEqual(self.word(0x511B54), 2)
 
 
 if __name__ == "__main__":
@@ -307,10 +353,12 @@ if __name__ == "__main__":
     local.add_argument("--original", type=Path)
     local.add_argument("--candidate", type=Path)
     local.add_argument("--retail-fixes", type=Path)
+    local.add_argument("--world200", type=Path)
     local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
     args, sys.argv[1:] = options.parse_known_args()
     ORIGINAL, FRAMED = args.original, args.framed
     CANDIDATE, RETAIL_FIXES = args.candidate, args.retail_fixes
-    if any((ORIGINAL, FRAMED, CANDIDATE, RETAIL_FIXES)) and not uc:
+    WORLD200 = args.world200
+    if any((ORIGINAL, FRAMED, CANDIDATE, RETAIL_FIXES, WORLD200)) and not uc:
         options.error("Unicorn is required for installed tests")
     unittest.main()
