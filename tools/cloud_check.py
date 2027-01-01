@@ -52,6 +52,7 @@ def main() -> int:
         ("world200 native route engine", [py, "-B", "tools/test_world200_native_routes.py"]),
         ("world200 native draw and minimap", [py, "-B", "tools/test_world200_native_draw.py"]),
         ("world200 native planes", [py, "-B", "tools/test_world200_native_planes.py"]),
+        ("Standard and XL map selection", [py, "-B", "tools/test_xl_layout.py"]),
         ("world200 native start and private slots", [py, "-B", "tools/test_world200_native_start.py"]),
         ("world200 live save conversion", [py, "-B", "tools/test_world200_live_slots.py"]),
         ("world200 x86 slot contract", [py, "-B", "tools/test_world200_slot_cpu.py"]),

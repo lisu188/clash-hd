@@ -1,0 +1,49 @@
+# Original and XL maps in one game
+
+The first 1920×1080 experiment checks which map each game routine reads.
+The launcher and the original New Game list are unchanged at this checkpoint.
+Keep the [dedicated World200 game](WORLD200.md) available for comparison.
+
+## Layout check on 1 January 2027
+
+`complete-hd-map-keys-1920x1080-xl-layout-validation` starts with
+Complete HD `81804ba8`. The two shared edits extend and initialize the
+game allocation. The fixed 586,398-byte prefix keeps the original player,
+army and building offsets. There are 733 choices between original and
+expanded code. Each one saves ECX, checks a separate mode word without
+changing flags, restores ECX and executes complete instructions. The
+reveal-all loop stays together so its two back edges land on the correct
+instructions. The selector writes only data. It accepts 0 or 1 and leaves
+the current choice intact on any other input.
+
+The [builder](../../src/world200/xl_layout.py) authenticates the original,
+parent and resulting image. Its local records include each replaced span
+and both appended sections. The image is 2,210,304 bytes with SHA-256
+`8c954190b4408e76679b74bbe7a0bf4eac4c027cce73a554eef6de5a290b5a96`.
+The 735 native edits cover 6,322 parent bytes. Added instructions and
+alignment occupy 45,979 bytes before the relocation table.
+
+Run the public fixtures first. For the private comparison, supply the
+installed original and the verified Complete HD keyboard build. Use
+Capstone 5.0.6 and Unicorn 2.1.4 for that command.
+
+```powershell
+python -B tools/test_xl_layout.py
+python -B tools/test_xl_layout.py --original $original --parent $parent --extended -v
+```
+
+The [40 local checks](../../tools/test_xl_layout.py) passed. On each of
+the two image bases, 0x400000 and 0x2400000, one CPU instance visited a
+100×100 map, a 200×200 map, then the original size again. The camera
+clamped to (71, 84), (171, 184), then (71, 84). Each step matched the
+corresponding Complete HD or World200 v16 fixture for register results,
+flags, stack, terrain costs, temporary occupancy, player five's visibility
+and the full game allocation. Mixed dimensions were rejected. A valid
+map narrower or shorter than the viewport retained the original return
+code of 2. Altering the occupancy displacement failed the image check.
+
+The suite also checked 347 displaced transfers, replay back to the parent,
+40,000-cell scans, orders, minimap and software drawing with synthetic
+inputs. These are isolated CPU checks. Neither the choice of a map in
+the menu nor the lifetime of a complete match was exercised here.
+The protected stable stage is unchanged.
