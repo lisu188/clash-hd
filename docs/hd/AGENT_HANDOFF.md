@@ -8,7 +8,9 @@ The [two five-seat landscapes](XL_GENERATOR.md) use the separate
 `world200_xl_generator_v1` revision and [v4 participant contract](XL_ROSTER.md).
 `src/world200/xl_generator.py` exports immutable terrain for IDs 20 and 21,
 five fixed starts, pre-construction roster checks and equal opening assets.
-The native constructor and menu remain separate integration work. Run
+The [native constructor](XL_START.md) now checks lobby choices and creates
+the opening through native objects; menu and runtime acceptance remain separate.
+Run
 `python -B tools/test_world200_xl_generator.py -v`; add `--parent` with the
 authenticated `81804ba8` image for native cell-cost comparisons at both bases.
 The [source report](../../reports/xl-generator-20270101.json) distinguishes
