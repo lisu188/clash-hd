@@ -32,11 +32,17 @@ The agreed first playable release is Complete HD 1920x1080, a generated
 native conquest victory, and HD-only saves. Existing campaigns are not
 resized. Native capacities remain 500 armies, 10 units per army, 100 buildings,
 and 12 garrison units per building. The parent recipe is
-`src/patcher/battle_hd_complete_wasd.py` (`8e007a53`).
+`src/patcher/battle_hd_complete_end_turn.py` (`c25d216b`).
 
-## Scrolling on 1 January 2027
+## Adventure map keys on 1 January 2027
 
-In the current source, recipe v14 reads **W**, **A**, **S** and **D**
+Press **E** on the map in recipe v15 to end your turn. Release it before
+the next press. On seed 13 the previous build ignored E. In v15 each
+of two presses gave Blue one turn. Red kept control on days 2 and 3
+while the key was still down. The [End Turn replay](../../reports/map-end-turn-world200-20270101.json)
+also compares all 762 skirmish edits with v14.
+
+Recipe v14 introduced **W**, **A**, **S** and **D**
 alongside the arrow keys on the adventure map. The standard map and
 the 200×200 skirmish use the same keyboard helpers. See the [seed 13
 comparison](../../reports/map-wasd-world200-20270101.json).
@@ -85,7 +91,7 @@ display. Physical input and release qualification are separate.
 
 ## Native World200 integration
 
-The `complete-hd-wasd-1920x1080-world200-validation` stage uses
+The `complete-hd-wasd-end-turn-1920x1080-world200-validation` stage uses
 the game's own allocation and lifetime. The fixed 586398-byte prefix and the
 500 army constructors retain their original offsets. The one allocation
 grows to 0x550000 bytes. After the fixed records, native X-major terrain
@@ -95,9 +101,10 @@ player). The route region begins at +0x150000. The file and Python formats
 remain independent. The separately allocated row-major bank fixtures below
 remain useful reference implementations and are outside this native route.
 
-Recipes v14 through v11 use generator v4 and
+Recipes v15 through v11 use generator v4 and
 `src/world200/native_end.py`. That module names the result on a scroll before
-the program closes, in the language of the game. Recipe v13 retains
+the program closes, in the language of the game. Recipe v14 retains
+the `8e007a53` parent for its original WASD stage. Recipe v13 retains
 the `d5aaf685` battle choice parent. Recipes v12 and v11 bind
 the earlier `de31739e` parent. Recipe v10 (stage
 `complete-hd-unit-table-1920x1080-world200-validation`) uses `fa27547b` with
@@ -127,7 +134,7 @@ entries for two separate RX and RW sections. Full local edit records include
 the stage, reason, old and new bytes, file offset, VA and RVA. Never publish
 these local manifests or the generated images.
 
-Run the following with the exact local 8e007a53 parent and the isolated
+Run the following with the exact local c25d216b parent and the isolated
 CPU dependencies to exercise the installed edits in memory.
 
 ```powershell
