@@ -20,8 +20,12 @@ import completehd
 import core
 import framed
 import gui
+import presentation
 import presets
 import settings
+
+LAPTOP = presentation.Monitor('monitor-' + 'a' * 64, 'Laptop', 0, 0, 1366, 768, True)
+STUDIO = presentation.Monitor('monitor-' + 'b' * 64, 'Studio', -3840, 0, 3840, 2160)
 
 
 def synthetic_title():
@@ -104,6 +108,7 @@ class SecondStartTests(unittest.TestCase):
         self.assertTrue(settings.acquire_lock())
         self.assertEqual(gui.start_gui(), 1)
         self.assertIn('window is hidden', self.info.call_args.args[1])
+        self.assertIn('windowed fullscreen', self.info.call_args.args[1].lower())
         self.front.assert_not_called()
 
     def test_lock_from_before_a_restart_does_not_block(self):
@@ -176,6 +181,142 @@ class LauncherInteractionTests(unittest.TestCase):
         self.launch.assert_not_called()
         self.assertFalse(self.app._busy)
         self.assertIn('No game was launched', self.app.status_label.configure.call_args.kwargs['text'])
+
+    def fullscreen(self, monitor=LAPTOP):
+        app = self.app
+        app.automatic, app.explicit_stage = True, None
+        app.root = Mock()
+        app.root.winfo_id.return_value = 41
+        app._monitor_id = monitor.identity
+        app.display_mode_var = SimpleNamespace(get=lambda: 'Windowed fullscreen')
+        app.environment.base_exe = SimpleNamespace(passed=True)
+        app.profile_var = SimpleNamespace(get=lambda: 'completehd')
+        app._selected_option = Mock(return_value=SimpleNamespace(is_experimental=True))
+        app._save_settings = Mock()
+        app.experimental_warned = True
+        plan = app._selected_plan.return_value
+        plan.renderer, plan.stage = presets.hd_recipe('1920x1080')
+        plan.resolution, plan.scaling_mode = '1920x1080', 'integer'
+        plan.candidates_root = Path('candidates')
+        plan.candidate_exe = plan.candidates_root / 'original' / 'game.exe'
+        self.ask = self.stack.enter_context(patch.object(gui, 'ask_choice', return_value='cancel'))
+        self.notice = self.stack.enter_context(patch.object(gui.messagebox, 'showinfo'))
+        self.monitor = self.stack.enter_context(patch.object(core, 'select_monitor',
+                                                              return_value=presentation.Selection(monitor)))
+        self.wait = self.stack.enter_context(patch.object(core, 'wait_for_game', return_value=0))
+        return plan
+
+    def test_fullscreen_cancel_precedes_deployment_and_prepare_ignores_the_monitor(self):
+        plan = self.fullscreen()
+        self.app.on_play()
+        self.assertIn('1366x768', self.ask.call_args.args[2])
+        self.assertIn('Complete HD to Modal Widgets', self.ask.call_args.args[2])
+        self.assertIn('experimental', self.ask.call_args.args[2])
+        self.assertEqual(self.ask.call_args.args[3], (('once', 'Use once'), ('cancel', 'Cancel')))
+        self.backend.ensure_candidate.assert_not_called()
+        self.app._save_settings.assert_not_called()
+        self.launch.assert_not_called()
+        self.app.on_prepare()
+        self.monitor.assert_called_once_with(LAPTOP.identity, 41)
+        self.backend.ensure_candidate.assert_called_once_with(plan, progress=self.app.log)
+        self.launch.assert_not_called()
+
+    def test_fullscreen_uses_one_matching_backend_then_the_original_plan_on_next_play(self):
+        plan = self.fullscreen()
+        self.ask.return_value = 'once'
+        temporary = Mock()
+        temporary.deploy_runtime_files.return_value = {'wrapper': 'copied'}
+        size = '1366x768'
+        profile, stage = presets.hd_recipe(size)
+        one = temporary.plan_candidate.return_value
+        one.resolution, one.renderer, one.scaling_mode, one.stage = size, profile, 'integer', stage
+        one.candidate_exe = plan.candidates_root / 'temporary' / 'game.exe'
+        self.app._backend.side_effect = lambda name=None: temporary if name == profile else self.backend
+        self.app.on_play()
+        self.error.assert_not_called()
+        temporary.plan_candidate.assert_called_once_with(resolution=size, stage=stage, scaling_mode='integer',
+            manifest=self.app.manifest, clash_dir=plan.clash_dir, candidates_root=plan.candidates_root)
+        temporary.ensure_candidate.assert_called_once_with(one, progress=self.app.log)
+        temporary.deploy_runtime_files.assert_called_once_with(one, temporary.ensure_candidate.return_value,
+                                                             progress=self.app.log)
+        temporary.verify_launch.assert_called_once_with(one)
+        self.backend.ensure_candidate.assert_not_called()
+        self.launch.assert_called_once_with(one, confirmed=True)
+        self.wait.assert_called_once_with(self.launch.return_value, LAPTOP, size, self.app.log)
+        self.monitor.return_value = presentation.Selection(STUDIO, temporary=True)
+        self.app.on_play()
+        self.notice.assert_called()
+        self.assertEqual(self.app._monitor_id, LAPTOP.identity)
+        self.assertEqual(self.ask.call_count, 1)
+        self.backend.verify_launch.assert_called_once_with(plan)
+        self.launch.assert_called_with(plan, confirmed=True)
+        self.wait.assert_called_with(self.launch.return_value, STUDIO, '1920x1080', self.app.log)
+
+    def test_fullscreen_rechecks_the_target_after_preparing_and_before_starting(self):
+        self.fullscreen(STUDIO)
+        self.monitor.side_effect = [presentation.Selection(STUDIO), presentation.Selection(LAPTOP, True)]
+        self.app.on_play()
+        self.backend.verify_launch.assert_called_once()
+        self.notice.assert_called_once()
+        self.assertIn('cannot fit', self.error.call_args.args[1])
+        self.launch.assert_not_called()
+        self.wait.assert_not_called()
+
+    def test_fullscreen_preserves_retail_fixes_and_world200_on_a_small_display(self):
+        import large_world
+        plan = self.fullscreen()
+        plan.stage = gui.retail_fixes_stage()
+        self.app.on_play()
+        self.assertIn('Gameplay and save fixes', self.error.call_args.args[1])
+        self.assertIn('requires 1920x1080', self.error.call_args.args[1])
+        self.backend.ensure_candidate.assert_not_called()
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare:
+            dialog.return_value.show.return_value = SimpleNamespace(seed=14), True
+            self.app.on_skirmish()
+            self.assertIn('World200 requires 1920x1080', self.error.call_args.args[1])
+            prepare.assert_not_called()
+        self.ask.assert_not_called()
+        self.launch.assert_not_called()
+
+    def test_world200_monitor_loss_after_prepare_finishes_without_recording_a_start(self):
+        import large_world
+        self.fullscreen(STUDIO)
+        self.monitor.side_effect = [presentation.Selection(STUDIO), presentation.Selection(LAPTOP, True)]
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare:
+            dialog.return_value.show.return_value = SimpleNamespace(seed=14), True
+            self.app.on_skirmish()
+            prepare.return_value.finish.assert_called_once()
+            prepare.return_value.started.assert_not_called()
+            prepare.return_value.collect.assert_not_called()
+            self.notice.assert_called_once()
+            self.launch.assert_not_called()
+
+    def test_fullscreen_world200_keeps_the_lock_and_collects_once_after_exit(self):
+        import large_world
+        self.fullscreen(STUDIO)
+        events = []
+        def watch(process, target, resolution, log):
+            self.assertEqual((process, target, resolution), (self.launch.return_value, STUDIO, '1920x1080'))
+            self.app.on_close()
+            self.app.root.withdraw.assert_called_once()
+            unlock.assert_not_called()
+            log('Windowed fullscreen stopped.')
+            return process.wait()
+        self.wait.side_effect = watch
+        self.launch.return_value.wait.side_effect = lambda: events.append('exit') or 23
+        with patch.object(gui, 'SkirmishDialog') as dialog, patch.object(large_world, 'prepare') as prepare, \
+                patch.object(settings, 'release_lock') as unlock:
+            dialog.return_value.show.return_value = SimpleNamespace(seed=13), True
+            session = prepare.return_value
+            session.started.side_effect = lambda: events.append('record')
+            session.collect.side_effect = lambda: events.append('save') or large_world.live_slots.Collection(())
+            session.finish.side_effect = lambda: events.append('finish')
+            self.app.on_skirmish()
+            self.wait.assert_called_once()
+            self.launch.assert_called_once_with(session.plan, confirmed=True)
+            self.assertEqual(events, ['record', 'exit', 'save', 'finish'])
+            unlock.assert_called_once()
+            self.app.root.destroy.assert_called_once()
 
     def test_game_removed_after_refresh_stops_preparation(self):
         self.installation.side_effect = core.LauncherError("Missing GOG installation")
@@ -548,6 +689,114 @@ class LauncherWidgetTests(unittest.TestCase):
         for attribute in ('renderer_combo', 'battle_toggle', 'repairs_toggle', 'executable_combo'):
             self.assertFalse(hasattr(self.app, attribute))
 
+    def test_display_mode_monitor_preference_and_reconnection_use_real_widgets(self):
+        displays = [LAPTOP, STUDIO]
+        def select(identity, launcher):
+            return presentation.choose_monitor(displays, identity)
+        with patch.object(core, 'monitors', return_value=displays), \
+                patch.object(core, 'select_monitor', side_effect=select):
+            app = self.app
+            app.show_settings()
+            self.root.update()
+            self.assertEqual(app.display_mode_combo.get(), 'Windowed')
+            self.assertFalse(app.monitor_combo.winfo_ismapped())
+            app.display_mode_combo.current(1)
+            self.root.update()
+            self.assertEqual(app.display_mode_combo.get(), 'Windowed fullscreen')
+            self.assertTrue(app.monitor_combo.winfo_ismapped())
+            self.assertEqual(app.monitor_combo.get(), 'Automatic')
+            self.assertIn('1366x768', app.scale_preview.cget('text'))
+            self.assertIn('fit', app.scale_preview.cget('text'))
+            app.monitor_combo.current(2)
+            app.monitor_combo.event_generate('<<ComboboxSelected>>')
+            self.root.update()
+            self.assertIn('Studio', app.monitor_combo.get())
+            self.assertIn('3840x2160', app.monitor_combo.get())
+            self.assertIn('2×', app.scale_preview.cget('text'))
+            self.assertIn('No margins', app.mode_note.cget('text'))
+            self.assertIn('Experimental', app.mode_note.cget('text'))
+            app.display_mode_combo.current(0)
+            app._save_settings()
+            self.assertEqual(settings.load_settings()['monitor'], STUDIO.identity)
+            app.display_mode_combo.current(1)
+            app._save_settings()
+            displays.pop()
+            self.create_app()
+            self.assertEqual(self.app.display_mode_combo.get(), 'Windowed fullscreen')
+            self.assertIn('Automatic', self.app.monitor_combo.get())
+            self.assertIn('unavailable', self.app.monitor_combo.get().lower())
+            self.app._save_settings()
+            self.assertEqual(settings.load_settings()['monitor'], STUDIO.identity)
+            displays.insert(0, STUDIO)
+            self.create_app()
+            self.assertIn('Studio', self.app.monitor_combo.get())
+            self.app.monitor_combo.current(0)
+            self.app.monitor_combo.event_generate('<<ComboboxSelected>>')
+            self.app._save_settings()
+            self.assertEqual(settings.load_settings()['monitor'], 'auto')
+
+    def test_play_once_uses_a_separate_actual_plan_and_saves_the_original_settings(self):
+        app = self.app
+        original = app._selected_plan()
+        app.environment = SimpleNamespace(base_exe=SimpleNamespace(passed=True), ready_to_patch=True,
+                                          wrapper_dll=SimpleNamespace(passed=True),
+                                          running_processes=SimpleNamespace(passed=True))
+        app.experimental_warned = True
+        with patch.object(core, 'monitors', return_value=[LAPTOP]), \
+                patch.object(core, 'select_monitor', return_value=presentation.Selection(LAPTOP)), \
+                patch.object(core, 'in_use', return_value=False), patch.object(app, 'refresh_environment'), \
+                patch.object(app, '_ready_to_start', return_value=True), patch.object(gui, 'ask_choice', return_value='once'), \
+                patch.object(app, '_prepare_deployment', return_value={'wrapper': 'copied'}) as prepare, \
+                patch.object(core, 'launch_game') as launch, patch.object(core, 'wait_for_game', return_value=0) as wait, \
+                patch.object(gui.messagebox, 'showerror') as error:
+            app.display_mode_combo.current(1)
+            app.on_play()
+            error.assert_not_called()
+            plan = prepare.call_args.args[0]
+            self.assertNotEqual(original.candidate_dir, plan.candidate_dir)
+            self.assertEqual((plan.resolution, plan.renderer), ('1366x768', 'modalwidgets'))
+            launch.assert_called_once_with(plan, confirmed=True)
+            wait.assert_called_once()
+            self.assertEqual(app._selected_plan(), original)
+            saved = settings.load_settings()
+            self.assertEqual((saved['hd_resolution'], saved['display_mode']), ('1920x1080', 'borderless'))
+
+    def test_pending_monitor_refresh_is_cancelled_when_the_window_is_destroyed(self):
+        with patch.object(core, 'monitors', return_value=[LAPTOP]), \
+                patch.object(core, 'select_monitor', return_value=presentation.Selection(LAPTOP)):
+            self.app.display_mode_combo.current(1)
+            self.app._launcher_moved(SimpleNamespace(widget=self.root))
+            timer = self.app._preview_timer
+            self.assertIsNotNone(timer)
+            root = self.root
+            root.destroy()
+            self.root = None
+            self.assertNotIn(timer, root.tk.call('after', 'info'))
+
+    def test_fullscreen_with_custom_dimensions_fits_short_and_high_dpi_desktops(self):
+        with patch.object(core, 'monitors', return_value=[STUDIO]), \
+                patch.object(core, 'select_monitor', return_value=presentation.Selection(STUDIO)):
+            for width, height, dpi in ((800, 600, 96), (1280, 720, 120), (1920, 1080, 192)):
+                with patch.object(tk.Tk, 'winfo_screenwidth', return_value=width), \
+                        patch.object(tk.Tk, 'winfo_screenheight', return_value=height):
+                    self.create_app(dpi)
+                self.app.show_settings()
+                self.app.display_mode_combo.current(1)
+                self.app.resolution_var.set('custom')
+                self.app.custom_width_var.set('1280')
+                self.app.custom_height_var.set('720')
+                self.root.update()
+                self.assertIn('3×', self.app.scale_preview.cget('text'))
+                self.assert_visible_bounds(self.app.shell)
+                for widget in (self.app.monitor_combo, self.app.custom_row, self.app.retail_toggle,
+                               self.app.scale_preview, self.app.validation_label):
+                    self.assertTrue(widget.winfo_ismapped())
+                self.app._show_home(self.directory)
+                self.app.show_settings(False)
+                self.root.update()
+                self.assertTrue(self.app.play_button.winfo_ismapped())
+                self.assert_visible_bounds(self.app.shell)
+
     def test_gameplay_option_follows_the_menu_and_play_for_one_session(self):
         from launcher_gog_fixture import installation
         game = self.directory / 'Clash'
@@ -848,7 +1097,7 @@ class LauncherWidgetTests(unittest.TestCase):
                 self.app.resolution_var.set(size)
                 self.root.update()
                 self.assertEqual(self.app.profile_var.get(), 'modalwidgets')
-                self.assertEqual(self.app._selected_plan().stage, gui.castle_preset_stage())
+                self.assertEqual(self.app._selected_plan().stage, gui.solo_preset_stage())
                 self.assertIn('Experimental', self.app.profile_badge.cget('text'))
                 self.assertIn(pixels, self.app.viewport_label.cget('text'))
                 self.assertIn(tiles, self.app.viewport_label.cget('text'))
@@ -987,6 +1236,18 @@ class LauncherWidgetTests(unittest.TestCase):
                         row[[text for _, text in buttons].index(label)].invoke()
                 self.root.after(100, press)
                 self.assertEqual(gui.ask_choice(self.root, 'Clash is already running', 'Clash is running. ' * 12, buttons), expected)
+
+    def test_escape_from_the_size_offer_cancels(self):
+        # Invoke Tk's bound callback in this test interpreter without sending desktop input.
+        bind = tk.Toplevel.bind
+        def capture_escape(top, sequence=None, func=None, add=None):
+            if sequence == '<Escape>':
+                top.after(30, lambda: func(None))
+            return bind(top, sequence, func, add)
+        with patch.object(tk.Toplevel, 'bind', capture_escape):
+            answer = gui.ask_choice(self.root, 'Choose a resolution', 'Use 1366x768 for this game?',
+                                    (('once', 'Use once'), ('cancel', 'Cancel')))
+            self.assertEqual(answer, 'cancel')
 
     def test_short_desktops_keep_the_whole_menu_after_a_monitor_change(self):
         for width, height, dpi in ((800, 600, 96), (1280, 720, 120), (1920, 1080, 192)):

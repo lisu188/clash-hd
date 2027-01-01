@@ -222,10 +222,10 @@ class Keyboard(unittest.TestCase):
 
     def test_installed_keyboard_and_human_loop(self):
         if FRAMED:
-            from src.patcher import framed_custom
+            from src.patcher import framed_solo
             path, size = FRAMED
-            preset = size in framed_custom.PRESETS
-            build = framed_custom.build_preset if preset else framed_custom.build_candidate
+            preset = size in framed_solo.PRESETS
+            build = framed_solo.build_preset if preset else framed_solo.build_candidate
             image, meta, _ = build(Path(path).read_bytes(), size)
             records = meta["patch_records" if preset else "edits"]
             self.assertEqual({e["va"] for e in records if e.get("group") == keys.GROUP},

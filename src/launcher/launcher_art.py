@@ -122,6 +122,9 @@ def theme(root, px):
     style.map("Treeview.Heading", background=[("active", "#554b38")])
     style.configure("TRadiobutton", indicatorbackground=PANEL)
     style.map("TRadiobutton", indicatorbackground=[("selected", GOLD)])
+    style.map("TCheckbutton", background=[("disabled", INK), ("active", PANEL)],
+              foreground=[("disabled", "#aaa291"), ("active", PAPER)],
+              indicatorbackground=[("disabled", PANEL), ("selected", GOLD)])
     style.map("Treeview", background=[("selected", "#68442d")], foreground=[("selected", PAPER)])
     for name in ("TCombobox", "TEntry", "TRadiobutton"):
         style.map(name, fieldbackground=[("readonly", PANEL), ("disabled", INK)],
