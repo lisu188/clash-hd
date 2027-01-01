@@ -47,3 +47,101 @@ The suite also checked 347 displaced transfers, replay back to the parent,
 inputs. These are isolated CPU checks. Neither the choice of a map in
 the menu nor the lifetime of a complete match was exercised here.
 The protected stable stage is unchanged.
+
+## Private save pairs
+
+The [session marker](../../src/world200/xl_slots.py) binds one save to
+one facts file. The two sets of ten numbered rows use different names
+in a private `slots` directory. For example, Standard row 3 has
+`s30.dat` and `s30.fac` in bank 0. Its next save goes to bank 1.
+The same XL row uses `x30.bin` and `x30.fac` in bank 0. A new session
+stages existing saves at generation 0. The generation's low bit selects
+the bank. Slot 10 is reserved.
+
+Each 52-byte `.ok` file contains the 16-byte label, `XLS1`, map type,
+slot, generation, binary length and CRC32, facts length and CRC32, then
+the CRC32 of the preceding 48 bytes. The integers are little-endian
+32-bit values. The CRCs detect accidental mismatches. The launcher
+still checks the game records. Neither public save format receives this
+marker. Run `python -B tools/test_xl_slots.py` for the framing tests.
+
+The [PE writer](../../src/world200/patch_plan.py) can reserve up to 8 MiB
+of zero-filled working memory after the 4 MiB limit for initialized data.
+It preserves the backing file size and the existing read/write, non-executable
+permissions. The loader maps the extra bytes through the virtual section
+size. No third section is needed.
+
+The extended layout run now passes 42 checks. Reserving 1,299,611 bytes
+for the largest private save and 4,194,305 bytes for facts, including one
+byte each for detecting overlong inputs, kept the layout image at
+2,210,304 bytes. Both test bases had zeros throughout the working area.
+Rebuilding the [standalone v16 seed 13 image](../../reports/map-shortcuts-world200-20270101.json)
+without those reservations reproduced all 4,117,504 bytes exactly.
+
+The [native file routines](../../src/world200/xl_files.py) construct the
+same four filenames as the [launcher](XL_SESSIONS.md) from the executable
+path. They reject invalid rows, long paths and redirected slot directories.
+A read requires the exact size measured on the same handle. The parser can
+hold a read-only handle that excludes writes and deletion. A new file
+requires an unused name and a complete write, flush and close.
+
+`python -B tools/test_xl_files.py -v` checks the 160 paths, CRC32 against
+zlib, read sharing and failures at open, seek, transfer, flush, delete and
+close. Five tests passed with Unicorn 2.1.4. They model the Windows calls
+and do not establish physical storage behavior. The save transaction and
+native dialogs have separate checks.
+
+## Interrupted saves and rejected loads
+
+`complete-hd-map-keys-1920x1080-xl-pairs-validation` combines the verified
+layout with [five save and restore hooks](../../src/world200/xl_pairs.py).
+The CPU image is 2,219,520 bytes with SHA-256
+`f140e5a8d1270a721e238311646842bdabab72dbac62dd3eeed1a9ebbf5e213c`.
+It is a local test fixture. It does not expose a launcher choice.
+
+The writer verifies the last committed pair before clearing the *other*
+bank's marker. It writes the binary and asks the original game to serialize
+its facts there. It checks both streams, flushes them, reads both back and
+verifies a temporary marker before renaming it to `.ok`. A failed operation
+leaves the previous generation available. The private directory belongs to
+one running process. Competing launchers publish through the separate
+[collection path](XL_SESSIONS.md).
+
+Preflight checks the label, dimensions, mission, turn and view owners,
+player fields, XL generation tag and original participants. It freezes the
+marker before teardown. The loader requires that exact marker and checks
+both streams again under the new layout. It reads the binary from memory
+and holds a read-only handle on the facts until the native parser returns.
+The loader never selects the next newest generation on a failed read.
+
+```powershell
+python -B tools/test_xl_pairs.py -v
+python -B tools/test_xl_pairs.py --original $original --parent $parent -v
+```
+
+The full run passed eleven tests. All 104 failed replacements, covering two
+layouts and two image bases, retained the earlier turn both immediately
+and in a fresh CPU instance. The optional run exercises the actual save
+and reload bodies, including Standard camera conversion, native army scans
+and object relinking calls. It checks loaded fog, five-seat order ownership,
+legacy layouts, a second save after defeat and rejection before redraw.
+File services and the rules engine are modeled. This does not demonstrate
+physical storage failure, real Windows sharing, dialog interaction or
+gameplay. The [session flow](XL_FLOW.md) and [picker](XL_PICKER.md) have
+their own integration checks.
+
+## Dialog decisions
+
+The [native handlers](../../src/world200/xl_dialogs.py) keep the type
+being browsed separate from the active world. The in-game dialogs start
+on the active type. Save cannot switch views. A rejected load keeps the
+selected row and the old match. A failed save leaves the title editable.
+Both failures report the problem in the selected language. Only a
+successful preflight queues a transition.
+
+Run `python -B tools/test_xl_dialogs.py --original $original --parent $parent -v`.
+Four checks passed, including Load with only XL available, matching
+labels in the same numbered row, canceling a view change, failing the
+final save rename and retrying. This fixture exercises the original OK
+handlers at both bases with a modeled message callback and invokes the
+view selector directly. No New Game constructor or live window is needed.

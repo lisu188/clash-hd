@@ -1,4 +1,4 @@
-"""Bounded HD-only save container for reference and live World200 sessions.
+"""HD-only World200 container and shared validation of Standard and XL saves.
 
 Recovered fixed-record offsets follow the documented DAT gameData layout.
 Expanded buffers are authoritative; embedded native map/fog/occupancy/trap bytes
@@ -66,21 +66,21 @@ def _json(value: object) -> bytes:
 
 def _participant_slots(mask: int) -> tuple[int, ...]:
     _require(type(mask) is int and 0 <= mask < 32 and mask.bit_count() >= 2,
-             "XL participants must name two to five original seats")
+             "participants must name two to five original seats")
     return tuple(slot for slot in range(5) if mask & 1 << slot)
 
 
 def _native_records(native: bytes, world: WorldBuffers, *,
-                    participant_mask: int | None = None) -> tuple[dict, dict, dict, dict]:
+                    participant_mask: int | None = None, mission: int = -1) -> tuple[dict, dict, dict, dict]:
     """Check recovered references without claiming complete native validation."""
     _require(type(native) is bytes and len(native) == NATIVE_STATE_BYTES, "native state size differs")
     layout = world.layout
     i32 = lambda p: struct.unpack_from("<i", native, p)[0]
     i16 = lambda p: struct.unpack_from("<h", native, p)[0]
     _require((i32(140000), i32(140004)) == (layout.width, layout.height), "native dimensions differ")
-    _require(i32(140017) == -1, "only free-game native state is supported")
+    _require(i32(140017) == mission, "native mission differs from expected type")
     _require(0 <= i32(140008) < layout.width and 0 <= i32(140012) < layout.height,
-             "native camera is outside expanded world")
+             "native camera is outside map")
     original = (0, 1) if participant_mask is None else _participant_slots(participant_mask)
     players, participants = {}, {}
     for slot in range(5):
@@ -98,19 +98,19 @@ def _native_records(native: bytes, world: WorldBuffers, *,
             else:
                 _require(i32(p + 23) in (0, 1), "invalid player minimap flag")
                 _require(0 <= i32(p + 15) < layout.width and 0 <= i32(p + 19) < layout.height,
-                         "saved participant camera is outside expanded world")
+                         f"player {slot} camera is outside map")
             participants[slot] = (mode, intelligence, religion)
         if active:
             _require(slot in participants, "world200 supports player slots 0 and 1" if participant_mask is None
                      else "active player is outside original participants")
             _require(0 <= i32(p + 15) < layout.width and 0 <= i32(p + 19) < layout.height,
-                     "saved player camera is outside expanded world")
+                     f"player {slot} camera is outside map")
             players[slot] = participants[slot]
     if participant_mask is None:
         _require(players and set(players) <= {0, 1}, "world200 supports player slots 0 and 1")
     else:
-        _require(bool(players), "XL save has no active player")
-        _require(any(fields[0] for fields in participants.values()), "XL original roster requires a human")
+        _require(bool(players), "save has no active player")
+        _require(any(fields[0] for fields in participants.values()), "original roster requires a human")
     _require(i32(147139) in players and i32(147143) in players, "turn/view owner is inactive")
     expected = [0xFFFF] * layout.cell_count
 
@@ -130,7 +130,7 @@ def _native_records(native: bytes, world: WorldBuffers, *,
 
     def footprint(x: int, y: int, size: int, value: int) -> None:
         _require(0 <= x <= layout.width - size and 0 <= y <= layout.height - size,
-                 "entity footprint is outside expanded world")
+                 "entity footprint is outside map")
         for row in range(y, y + size):
             for col in range(x, x + size):
                 index = row * layout.width + col
@@ -148,7 +148,7 @@ def _native_records(native: bytes, world: WorldBuffers, *,
         x, y, owner = i16(p), i16(p + 2), native[p + 4]
         _require(owner in players, "army owner is inactive")
         units(p + 6, 10, owner, packed=True)
-        _require(0 <= x < layout.width and 0 <= y < layout.height, "army is outside expanded world")
+        _require(0 <= x < layout.width and 0 <= y < layout.height, "army is outside map")
         count = i32(p + 316)
         _require(0 <= count <= 100, "queued native path exceeds 100 waypoints")
         for n in range(count):
@@ -179,7 +179,7 @@ def _native_records(native: bytes, world: WorldBuffers, *,
         footprint(native[p], native[p + 1], 2 if kind in (1, 2) else 1, slot | 0x8000)
         buildings[slot] = owner
     actual = struct.unpack("<" + str(layout.cell_count) + "H", world.occupancy)
-    _require(all(a == b for a, b in zip(expected, actual)), "expanded occupancy differs from active entity footprints")
+    _require(all(a == b for a, b in zip(expected, actual)), "occupancy differs from active entity footprints")
     # Native defeat clears the active flag without clearing historical traps.
     mask = sum(1 << p for p in participants)
     _require(all(not value & ~mask for value in world.traps), "trap references an unsupported participant")
@@ -188,7 +188,7 @@ def _native_records(native: bytes, world: WorldBuffers, *,
                  and (road == 65535 or road < 1024), "terrain sprite reference exceeds recovered table")
     port_x, port_y = i32(586374), i32(586378)
     _require(port_x == -1 or (0 <= port_x < layout.width and 0 <= port_y < layout.height),
-             "port reference is outside expanded world")
+             "port reference is outside map")
     return players, participants, armies, buildings
 
 
@@ -227,11 +227,12 @@ def _fac_forms(data: bytes) -> list[list[str]]:
     return forms
 
 
-def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants: dict, *,
-                  original_roster: bool = False) -> None:
-    forms = _fac_forms(data)
-    _require(forms.count(["initial-fact"]) == 1 and forms.count(["misja", "-1"]) == 1,
-             "FAC requires one initial and free-game mission fact")
+def _validate_fac(forms: list[list[str]], layout: WorldLayout, players: dict, participants: dict, *,
+                  original_roster: bool = False, standard_mission: int | None = None) -> None:
+    mission = -1 if standard_mission is None else standard_mission
+    mission_form = ["misja", str(mission)]
+    _require(forms.count(["initial-fact"]) == 1, "FAC requires one initial fact")
+    _require(forms.count(mission_form) == 1, f"FAC requires one matching mission fact ({mission})")
     expected_players = {slot: ["gameinfo", "gracz", str(slot), "komputer", str(1 - fields[0]),
                               "inteligencja", str(fields[1]), "chrzesc", str(fields[2])]
                         for slot, fields in participants.items()}
@@ -251,7 +252,8 @@ def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants:
                 _require(slot not in seen_players, "duplicate FAC participant")
             _require(form == expected_players[slot], "FAC players differ from native state")
             seen_players.add(slot)
-        elif name in ("zamek_place", "swiatynia", "skarb", "pulapka"):
+        elif name in ("zamek_place", "swiatynia", "skarb", "pulapka") or (
+                standard_mission is not None and name == "port"):
             _require(len(form) == 3, "malformed FAC site reference")
             number(form[1], layout.width); number(form[2], layout.height)
         elif name == "zamek":
@@ -270,8 +272,18 @@ def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants:
             _require(len(form) == 3, "malformed FAC destroyed-building reference")
             _require(number(form[1], 5) in participants, "FAC event owner is outside original participants")
             number(form[2], 100)
+        elif standard_mission is not None and name == "wyznaczony":
+            _require(len(form) == 4 and form[1] in ("gracz", "zamek")
+                     and mission >= 0 and form[3] == str(mission), "invalid FAC mission target")
+            if form[1] == "gracz":
+                _require(number(form[2], 5) in participants, "FAC mission target is not a participant")
+            else:
+                number(form[2], 100)
+        elif standard_mission is not None and name == "usunieto":
+            _require(len(form) == 3 and form[1] == "armie", "malformed FAC removed-army reference")
+            number(form[2], 500)
         elif name in ("initial-fact", "misja"):
-            _require(form == (["initial-fact"] if name == "initial-fact" else ["misja", "-1"]), "unsupported FAC mission")
+            _require(form == (["initial-fact"] if name == "initial-fact" else mission_form), "unsupported FAC mission")
     _require(set(participants if original_roster else players) <= seen_players,
              "FAC omits an original participant" if original_roster else "FAC omits an active player")
     # Rules_Log asserts events; native saves can contain both construction and
@@ -281,6 +293,37 @@ def _validate_fac(data: bytes, layout: WorldLayout, players: dict, participants:
     # are preserved too. Validating current-state equivalence or uniqueness
     # here would invent a rules-engine settlement guarantee. Fresh generated
     # scenarios have a separate exact FAC/content check in generator.validate_fac.
+
+
+def validate_standard(native: bytes, fac: bytes) -> None:
+    """Check a fixed-size Standard state (after its 16-byte label) and its facts."""
+    _require(type(native) is bytes and len(native) == NATIVE_STATE_BYTES, "Standard state size differs")
+    width, height = struct.unpack_from("<II", native, 140000)
+    mission, = struct.unpack_from("<i", native, 140017)
+    _require(1 <= width <= 100 and 1 <= height <= 100 and -1 <= mission <= 19,
+             "invalid Standard dimensions or mission")
+    forms = _fac_forms(fac)
+    # Standard has no XL participant tag. Initial gameinfo facts can outlive
+    # a player's defeat. Never infer these seats from the current active flags.
+    mask = 0
+    for form in forms:
+        if form[0] == "gameinfo":
+            _require(len(form) == 9 and form[2] in ("0", "1", "2", "3", "4"), "malformed FAC player reference")
+            mask |= 1 << int(form[2])
+
+    def plane(start: int, size: int) -> bytes:
+        # Native DAT planes always use the full X-major stride, even for
+        # a 50×50 mission. Only cells inside this map belong to its state.
+        return b"".join(native[i:i + size] for y in range(height) for x in range(width)
+                        for i in (start + (100 * x + y) * size,))
+
+    layout = WorldLayout(width, height)
+    # The record checker never reads visibility. Do not treat unused bits
+    # of the fixed-size native fog buffer as public XL visibility padding.
+    world = WorldBuffers(layout, plane(0, 14), plane(556374, 2), plane(576374, 1),
+                         bytes(layout.visibility_size))
+    players, participants, _, _ = _native_records(native, world, participant_mask=mask, mission=mission)
+    _validate_fac(forms, layout, players, participants, original_roster=True, standard_mission=mission)
 
 
 def native_route_summary(book: bytes, native: bytes, *, participants: int | None = None) -> tuple[dict, ...]:
@@ -378,7 +421,7 @@ def validate_snapshot(snapshot: SaveSnapshot) -> None:
         _require(snapshot.participants is None, "legacy saves cannot carry XL participants")
     players, participants, armies, _ = _native_records(snapshot.native_state, world,
                                                       participant_mask=snapshot.participants)
-    _validate_fac(snapshot.fac, world.layout, players, participants, original_roster=original_roster)
+    _validate_fac(_fac_forms(snapshot.fac), world.layout, players, participants, original_roster=original_roster)
     _require(type(snapshot.routes) is tuple and len(snapshot.routes) <= 500, "invalid route collection")
     seen = set()
     for route in snapshot.routes:

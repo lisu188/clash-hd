@@ -37,12 +37,18 @@ class Recipe(unittest.TestCase):
             self.skipTest("supply --candidate EXE for the local 1080p Autoscout build")
         import test_map_end_turn as end
         import test_map_shortcuts as keys
+        from src.patcher import complete_map_tabs as corners
 
         image = CANDIDATE.read_bytes()
         recipe.pe._identity(image, recipe.CANDIDATE_SHA256, "Autoscout candidate")
         view, layout = recipe.pe.inspect_pe(image), Layout()
         expected = {va: new for va, (_, new) in layout.sites.items()}
         expected.update({layout.code_va: layout.text, layout.data_va: layout.art})
+        code, rows = corners.tabs.emit(corners.CODE, corners.tabs.bg.STATE, 1920, corners.menu.CODE)
+        expected[corners.CODE] = code
+        for address, _, payload, _ in rows:
+            self.assertNotIn(address, expected)
+            expected[address] = payload
         for va, data in expected.items():
             offset = view.file_offset(va - view.image_base, len(data))
             self.assertEqual(image[offset : offset + len(data)], data, hex(va))

@@ -21,6 +21,99 @@ and switching between Standard and XL remain separate work.
 * If another launcher is still collecting after 30 seconds, the private
   session stays in place. A later start can try again.
 
+## Staging for the integrated experiment
+
+The [session adapter](../../src/launcher/xl_sessions.py) places both
+sets of ten rows in a fresh `slots` directory beside the running game.
+Standard and XL can use the same label and row number. Each committed
+pair starts in bank 0 at generation 0 with its own [marker](XL_MAPS.md#private-save-pairs).
+The game can continue using these files across map switches. A second
+staging attempt cannot replace them.
+
+The launch record ties each row to the private directory, installation
+save directory and HD profile. It distinguishes missing files from damaged
+or unreadable entries. A pending Standard `N.tmp` folder, a lone file or
+a hard link blocks the row. The original files stay untouched. Standard
+staging checks file sizes and the game records described below. XL also uses
+the public save validator.
+
+### Standard DAT and FAC checks
+
+The [record validator](../../src/world200/persistence.py) checks free games
+and missions 0–19. It requires the same mission in both files and compares
+the original player facts with player roles, intelligence and religion in
+the DAT. The turn and view must belong to active players. It checks each
+saved camera against the map dimensions, allowing native views close to
+the edge. A Standard DAT still uses a 100-cell column stride on small maps.
+
+The validator checks unit owners, building footprints, occupancy, queued
+waypoints, terrain references, trap masks, ports and known fact references.
+For example, a mission objective must refer to the current mission and a
+valid player or building number. Historical events can refer to objects
+that have since disappeared. The checks run both before staging and when
+choosing a private bank, even if the private checksum matches.
+
+Standard files have no shared generation marker. These checks cannot
+prove that a DAT and FAC came from the same turn, or that the game's
+rules engine will accept every fact. An inconsistent pair stays in its
+original folder. Its row is unavailable for automatic replacement.
+
+`read_slot` chooses the highest verified generation in that row. It reports
+an interrupted write or a mismatched pair even when another generation
+can be recovered. Within a row, moving an older file to a new date cannot
+make it the current generation. The executable path must round-trip through
+Windows ANSI and fit in 240 bytes so the game can construct the sibling
+paths. Run `python -B tools/test_launcher_xl_sessions.py` for the synthetic
+staging and interrupted-write fixtures. This adapter does not launch a game.
+
+### Publishing a Standard turn after exit
+
+The [Standard collector](../../src/launcher/xl_standard.py) accepts a
+completed private generation after the game exits. It can replace an
+unchanged pair or fill a row that was empty at launch. If a pair was
+skipped, changed or deleted, or a different writer holds `save\N.tmp`,
+the launcher keeps the new turn separately. The recovery directory is
+`%LOCALAPPDATA%\ClashHD\saves\standard\recovered-slot-N-<digest>\`.
+It contains both `N.dat` and `N.fac`. Keep them together.
+
+The collector verifies the new files before claiming `N.tmp`, the same
+exclusive directory as the optional [retail save fix](RETAIL_FIXES.md).
+It moves the old DAT out of view first, backs up the old FAC, installs
+the new FAC and publishes the new DAT last. Both backups stay in place
+until the collector has verified the new pair and recorded its receipt.
+An ordinary write error triggers rollback. If the launcher stops during
+the moves, the next collection can resume from each verified step.
+
+Two separate files cannot appear atomically at the numbered destination.
+After an interruption the row may be temporarily absent. Preserve the
+private session and `N.tmp` until collection finishes. Another writer's
+temporary folder or an unexpected change to the backups prevents the
+launcher from taking control of those files. Run
+`python -B tools/test_launcher_xl_standard.py` for synthetic process exits
+at each move, failed writes, conflicts and recovery.
+
+### Collection and retry for integrated sessions
+
+The [combined collector](../../src/launcher/xl_collection.py) handles
+Standard and XL rows independently under the same profile lock. It first
+checks each run's original staging record. It chooses the newest completed
+generation within each run, then compares those turns by the marker time
+for that particular row and map type across the inactive runs. A later
+Standard save cannot give an older XL save priority.
+
+An immutable receipt in the private `slots` directory identifies the run,
+map type, row, generation, private pair and exact published contents.
+Numbered and separately recovered copies have different receipts. If a
+numbered copy changes or disappears before cleanup, the collector can
+recover the private turn separately. It leaves the numbered path alone.
+An interrupted newer bank is reported even if the earlier generation
+was collected. The run stays available for inspection.
+
+Run `python -B tools/test_launcher_xl_collection.py` for retries, two runs
+with opposite save order in the same row, v2 and v4 saves, and interrupted
+receipt writes. The launcher must check that a run is inactive before
+passing it to the collector.
+
 ## How the launcher protects a completed turn
 
 The operating system locks the empty `.world200.collection.lock` file
@@ -45,10 +138,25 @@ there blocks publication and the private copy stays in place. Before removing
 a play folder, the launcher checks the recorded copies again. It can recover
 a missing copy from the private turn during the next sweep.
 
+## Five-seat saves in private slots
+
+The XL adapter writes the original participant mask to route-book bytes
+8184–8187 and the tag `W2X1` to bytes 8188–8191. They fit inside the
+existing 1,299,610-byte private slot. The adapter restores zero padding
+in the public route book and validates the mask against the player records,
+orders and facts before export. A player losing a match does not free
+that player's original seat for another participant.
+
+The older direct-start skirmish cannot load this revision. It leaves these
+files out of its private slots and explains why in **Resume**. A new turn
+written to the same numbered row is kept separately. The adapter alone
+does not enable five-seat native play.
+
 ## Source checks
 
 ```powershell
 python -B tools/test_world200_live_slots.py
+python -B tools/test_world200_xl_roster.py
 python -B tools/test_launcher_world200.py
 ```
 

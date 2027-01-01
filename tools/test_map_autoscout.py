@@ -2,6 +2,7 @@
 
 import hashlib
 from pathlib import Path
+import random
 import struct
 import sys
 import unittest
@@ -221,6 +222,23 @@ class Scouting(unittest.TestCase):
             b.put(army(0) + 316, 0)
             self.assertEqual(b.run(HINT), 1)
 
+    def test_hover_counts_the_whole_army_without_changing_click_state(self):
+        from src.patcher.map_shift_bar import HINTS
+
+        b = Board()
+        for n in range(1, 11):
+            b.stack(0, 1, 2, ap=(20,) * n)
+            prompt = HINTS[b.run(HINT)]
+            self.assertEqual(prompt[1], f"Autoscout next turn ({n} unit{'s' if n > 1 else ''})")
+            for language in prompt:
+                self.assertIn(f"({n} ", language)
+            self.assertEqual(b.run(STATUS), 1)
+            self.assertEqual(b.run(TOGGLE), 2)
+            self.assertEqual(b.run(HINT), 2)
+            self.assertEqual(b.run(TOGGLE), 1)
+        b.put(b.va(0x526F78), 1)
+        self.assertEqual(b.run(HINT), 0)
+
     def test_enemy_unhidden_on_previously_known_ground(self):
         b = self.board()
         b.stack(1, 3, 1, owner=1, hidden=1)
@@ -302,6 +320,47 @@ class Scouting(unittest.TestCase):
         b.run(TURN)
         self.assertEqual(b.charges, [(0, 2, 2, 4), (0, 3, 2, 4)])
         self.assertEqual(b.run(STATUS), 2)
+
+    def test_first_step_matches_exhaustive_known_paths(self):
+        # A three-column strip ending at x=2. At radius two, interior
+        # destinations gain three cells and corners gain two. All steps
+        # cost at least two, so continuing past a frontier cannot win.
+        rng = random.Random(95)
+        for case in range(32):
+            budget = rng.randrange(3, 10)
+            prices = {(x, y): rng.choice((0, 0, 2, 3, 4, 5, 6, 8))
+                      for x in range(3) for y in range(4)}
+            paths = []
+
+            def walk(route, spent):
+                x, y = route[-1]
+                if x == 2:
+                    paths.append((spent, y, route[1]))
+                    return
+                for (u, v), price in prices.items():
+                    if not price or (u, v) in route or max(abs(x - u), abs(y - v)) != 1:
+                        continue
+                    cost = price if x == u or y == v else price * 23 // 16
+                    if len(route) > 1 or cost <= budget:
+                        walk(route + [(u, v)], spent + cost)
+
+            walk([(0, 1)], 0)
+            b = Board(base=0x10400000 if case % 2 else 0x400000, width=5, height=4)
+            b.stack(0, 0, 1, (budget,))
+            b.reveal(2)
+            b.prices = prices
+            b.on_move = lambda game, _: game.reveal(4)
+            self.assertEqual(b.run(TOGGLE), 2)
+            b.run(TURN)
+            with self.subTest(case=case):
+                if not paths:
+                    self.assertFalse(b.orders)
+                    continue
+                cheapest = min(paths)[0]
+                _, cost, target = min((y in (0, 3), d, y) for d, y, _ in paths if d <= cheapest + 1)
+                legal = {step for d, y, step in paths if (d, y) == (cost, target)}
+                self.assertEqual(len(b.charges), 1)
+                self.assertIn(b.charges[0][1:3], legal)
 
     def test_no_useful_move_no_charge(self):
         for case in ("all explored", "too expensive", "blocked", "rejected", "expanded", "occupied", "port"):

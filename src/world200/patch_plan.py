@@ -90,6 +90,7 @@ class PatchPlan:
         self._old = frozenset(pe.image_base + x for x in _old_relocations(parent, pe)[1])
         self._code = bytearray()
         self._data = bytearray()
+        self._zero_end = 0
         self._code_fields: list[int] = []
         self._changed: set[int] = set()
         self.edits: list[Edit] = []
@@ -138,6 +139,21 @@ class PatchPlan:
         self._data.extend(bytes(start - len(self._data)))
         self._data.extend(payload)
         self._data.extend(bytes(reserve))
+        self.symbols[name] = self.data_va + start
+        return self.symbols[name]
+
+    def scratch(self, name: str, size: int) -> int:
+        """Bounded, zero-filled RW memory after all possible serialized data.
+
+        Keep the initial 4 MiB available to data() in any installer order.
+        No scratch byte or intervening gap is appended to the file. Plans
+        that do not request scratch retain their exact prior PE layout.
+        """
+        _check(type(name) is str and name and name not in self.symbols and
+               type(size) is int and size > 0, "invalid World200 scratch symbol")
+        start = _align(self._zero_end or DATA_LIMIT, 16)
+        _check(start + size <= DATA_LIMIT + 8 * 1024 * 1024, "World200 scratch overflow")
+        self._zero_end = start + size
         self.symbols[name] = self.data_va + start
         return self.symbols[name]
 
@@ -192,10 +208,11 @@ class PatchPlan:
         code_size = _align(len(code), pe.file_alignment)
         data = bytes(self._data) or b"\0"
         data_size = _align(len(data), pe.file_alignment)
+        mapped = self._zero_end or len(data)
         _check(code_size <= CODE_BYTES, "World200 code and relocations overflow")
         layout = (
             (b".w2code", CODE_BYTES, pe.image_size, code_size, code, 0x60000020),
-            (b".w2data", len(data), pe.image_size + CODE_BYTES, data_size, data, 0xC0000040),
+            (b".w2data", mapped, pe.image_size + CODE_BYTES, data_size, data, 0xC0000040),
         )
         for n, (name, virtual, rva, size, content, flags) in enumerate(layout):
             struct.pack_into("<8sIIIIIIHHI", patched, self._table + 40 * n, name, virtual,
@@ -207,7 +224,7 @@ class PatchPlan:
         struct.pack_into("<II", patched, opt + 4, pe.size_of_code + code_size,
                          initialized + data_size)
         struct.pack_into("<I", patched, opt + 56,
-                         pe.image_size + CODE_BYTES + _align(data_size, pe.section_alignment))
+                         pe.image_size + CODE_BYTES + _align(max(mapped, data_size), pe.section_alignment))
         struct.pack_into("<II", patched, opt + 136, pe.image_size + reloc_offset, len(relocations))
         result = bytes(patched)
         view = inspect_pe(result)

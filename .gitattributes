@@ -7,6 +7,12 @@
 /src/patcher/map_autoscout.py text eol=lf
 /src/patcher/battle_hd_complete_autoscout.py text eol=lf
 /src/world200/xl_layout.py text eol=lf
+/src/world200/xl_generator.py text eol=lf
+/tools/test_world200_xl_generator.py text eol=lf
+/src/world200/xl_files.py text eol=lf
+/src/world200/xl_dialogs.py text eol=lf
+/src/world200/xl_pairs.py text eol=lf
+/src/world200/xl_slots.py text eol=lf
 /.codex/config.toml -text whitespace=cr-at-eol
 /.gitignore -text whitespace=cr-at-eol
 /AGENTS.md -text whitespace=cr-at-eol
@@ -697,6 +703,9 @@
 /src/world200/native_routes.py text eol=lf
 /src/world200/native_start.py text eol=lf
 /src/world200/patch_plan.py text eol=lf
+/src/world200/xl_flow.py text eol=lf
+/src/world200/xl_picker.py text eol=lf
+/src/world200/xl_end.py text eol=lf
 /src/world200/persistence.py text eol=lf
 /src/world200/publication.py text eol=lf
 # Opt-in retail fixes are hashed as part of the launcher source inventory.
