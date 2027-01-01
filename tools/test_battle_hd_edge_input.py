@@ -51,6 +51,7 @@ from src.patcher import battle_hd_complete_window as previous_window
 from src.patcher import battle_hd_complete_choice as previous_choice
 from src.patcher import battle_hd_complete_wasd as previous_wasd
 from src.patcher import battle_hd_complete_solo as previous_solo
+from src.patcher import battle_hd_complete_campaign as previous_campaign
 from src.patcher import battle_hd_complete_end_turn as current_tactical
 
 
@@ -80,6 +81,8 @@ class BattleSelection(unittest.TestCase):
                 whole_pages = run.build_plan(run.parse_args(["--stage", previous_pages.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 window = run.build_plan(run.parse_args(["--stage", previous_window.STAGE,
+                    "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
+                campaign = run.build_plan(run.parse_args(["--stage", previous_campaign.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
                 solo = run.build_plan(run.parse_args(["--stage", previous_solo.STAGE,
                     "--profile", "completehd", "--resolution", "1920x1080", "--dry-run"]))
@@ -163,6 +166,9 @@ class BattleSelection(unittest.TestCase):
         self.assertEqual(complete.candidate_dir.relative_to(complete.candidates_root).parts,
                          ("battle", current_tactical.REVISION,
                           "bundle-" + run.multires.END_TURN_METADATA_SHA256[:16], "1920x1080"))
+        self.assertEqual(campaign.candidate_dir.relative_to(campaign.candidates_root).parts,
+                         ("battle", previous_campaign.REVISION,
+                          "bundle-" + run.multires.CAMPAIGN_METADATA_SHA256[:16], "1920x1080"))
         self.assertEqual(solo.candidate_dir.relative_to(solo.candidates_root).parts,
                          ("battle", previous_solo.REVISION,
                           "bundle-" + run.multires.SOLO_METADATA_SHA256[:16], "1920x1080"))
@@ -197,6 +203,9 @@ class BattleSelection(unittest.TestCase):
                          previous_castle.build_candidate)
         self.assertEqual(run.core.display_for_plan(window).recipe_revision, previous_window.REVISION)
         self.assertEqual(run.core.display_for_plan(choice).recipe_revision, previous_choice.REVISION)
+        self.assertEqual(run.core.display_for_plan(campaign).recipe_revision, previous_campaign.REVISION)
+        self.assertEqual(run.multires._builder("completehd", campaign.stage).build_candidate,
+                         previous_campaign.build_candidate)
         self.assertEqual(run.core.display_for_plan(solo).recipe_revision, previous_solo.REVISION)
         self.assertEqual(run.multires._builder("completehd", solo.stage).build_candidate,
                          previous_solo.build_candidate)
@@ -264,9 +273,12 @@ class BattleSelection(unittest.TestCase):
         self.assertIn("centered frame", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertIn("Lead or Auto", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertIn("WASD", run.multires.profile_layout("completehd", complete.stage)[2])
+        self.assertIn("WASD", run.multires.profile_layout("completehd", wasd.stage)[2])
         self.assertIn("single-player", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertNotIn("single-player", run.multires.profile_layout("completehd", wasd.stage)[2])
         self.assertIn("single-player", run.multires.profile_layout("completehd", solo.stage)[2])
+        self.assertIn("single-player", run.multires.profile_layout("completehd", campaign.stage)[2])
+        self.assertNotIn("Press E", run.multires.profile_layout("completehd", campaign.stage)[2])
         self.assertNotIn("Press E", run.multires.profile_layout("completehd", solo.stage)[2])
         self.assertIn("Press E", run.multires.profile_layout("completehd", complete.stage)[2])
         self.assertNotIn("Press E", run.multires.profile_layout("completehd", wasd.stage)[2])

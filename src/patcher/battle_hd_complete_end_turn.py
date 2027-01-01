@@ -2,18 +2,18 @@
 
 from pathlib import Path
 
-from . import battle_hd_complete_solo as parent
+from . import battle_hd_complete_campaign as parent
 from . import complete_center_choice as choice, map_end_turn as keys
 
 pe, generic = parent.pe, parent.generic
 BASE_SHA256 = parent.BASE_SHA256
 RESOLUTION, RESOLUTIONS = parent.RESOLUTION, parent.RESOLUTIONS
-STAGE = parent.STAGE.removesuffix("-solo-validation") + "-endturn-validation"
+STAGE = parent.STAGE.removesuffix("-campaign-validation") + "-endturn-validation"
 REVISION = "complete_hd_tactical_end_turn_1080_v1"
-CANDIDATE_SHA256 = "a9abc90759a70ec64edac41e49e53c60727937188cec3e070bcc2333464427a6"
-PROBE_SHA256 = "924ade54ae840bfa4634a52153bea3a0e987437ca29a9590e31c160f7fcaecc2"
+CANDIDATE_SHA256 = "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00"
+PROBE_SHA256 = "bcd88954eae3443d9d345495e73d0c150ae68eeed433f7b8057500d50f9035a1"
 # After the solo turn adapters, before the shaded encounter prompt.
-CODE = parent.LIMIT
+CODE = parent.parent.LIMIT
 STATE = choice.TOKEN + 4
 
 
@@ -24,23 +24,8 @@ def source_hashes():
 
 def _install(image):
     pe._identity(image, parent.CANDIDATE_SHA256, "adventure map predecessor")
-    view = pe.inspect_pe(image)
-    code, calls = keys.emit(CODE, STATE, complete=True)
-    pe._require(CODE + len(code) <= choice.CODE and STATE + 1 <= choice.window.trim.PAINT,
-                "End Turn code or state overlaps the encounter prompt or battle window")
-    rva = CODE - view.image_base
-    hooks = [pe.HookPatch(view.file_offset(rva, len(code)), rva, CODE, bytes(len(code)), code, keys.RATIONALE)]
-    for va, old, target, purpose in calls:
-        rva = va - view.image_base
-        hooks.append(pe.HookPatch(view.file_offset(rva, len(old)), rva, va, old, choice.bg._branch(va, target),
-                                  purpose, (pe.CodeRelocation(1, "rel32", target, purpose),)))
-    _, fields = pe._old_relocations(image, view)
-    edits, added, _, removed = pe._prepare_hooks(image, view, hooks, (), fields, CODE, len(code))
-    pe._require(not added and not removed, "unexpected End Turn relocation")
-    output = bytearray(image)
-    for edit in edits:
-        output[edit.offset:edit.offset + len(edit.old)] = edit.new
-    final = bytes(output)
+    pe._require(STATE + 1 <= choice.window.trim.PAINT, "End Turn state overlaps battle window")
+    final, edits = keys.install_complete(image, CODE, choice.CODE, STATE)
     pe._identity(final, CANDIDATE_SHA256, "End Turn candidate")
     return final, edits
 

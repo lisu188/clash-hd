@@ -1,6 +1,6 @@
 """Handle a fresh, unmodified E at the human adventure map's End Turn decision."""
 
-from . import complete_center_backdrop as bg, complete_center_controls as controls
+from . import complete_center_backdrop as bg, complete_center_controls as controls, pe_extension as pe
 
 SOURCE = "src/patcher/map_end_turn.py"
 GROUP = "adventure-map-end-turn"
@@ -98,3 +98,23 @@ def emit(base, state, *, complete):
         (PUMP_CALL, bg._branch(PUMP_CALL, PUMP), a.address("pump"), "Arm E during human map polling only."),
         (MENU_CALL, bg._branch(MENU_CALL, MENU), a.address("map"), RATIONALE),
     )
+
+
+def install_complete(image, base, limit, state):
+    """Install in reserved space of an authenticated Complete HD predecessor."""
+    view = pe.inspect_pe(image)
+    code, calls = emit(base, state, complete=True)
+    pe._require(base + len(code) <= limit, "End Turn code exceeds reservation")
+    rva = base - view.image_base
+    hooks = [pe.HookPatch(view.file_offset(rva, len(code)), rva, base, bytes(len(code)), code, RATIONALE)]
+    for va, old, target, purpose in calls:
+        rva = va - view.image_base
+        hooks.append(pe.HookPatch(view.file_offset(rva, len(old)), rva, va, old, bg._branch(va, target),
+                                  purpose, (pe.CodeRelocation(1, "rel32", target, purpose),)))
+    _, fields = pe._old_relocations(image, view)
+    edits, added, _, removed = pe._prepare_hooks(image, view, hooks, (), fields, base, len(code))
+    pe._require(not added and not removed, "unexpected End Turn relocation")
+    output = bytearray(image)
+    for edit in edits:
+        output[edit.offset:edit.offset + len(edit.old)] = edit.new
+    return bytes(output), edits

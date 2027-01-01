@@ -28,8 +28,8 @@ import modalwidgets
 import ini as ini_mod
 import presets
 import settings as settings_mod
-from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_SOLO_REVISION,
-                              BATTLE_COMPLETE_WASD_REVISION, RETAIL_FIXES_REVISION,
+from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
+                              RETAIL_FIXES_REVISION,
                               castle_preset_stage, is_battle_selection, retail_fixes_stage)
 
 
@@ -695,8 +695,7 @@ class LauncherApp:
         castle = plan.stage in (framed.CUSTOM_STAGE, castle_preset_stage())
         if castle or display.recipe_revision == BATTLE_COMPLETE_END_TURN_REVISION:
             features[0] = "WASD or arrows to pan · E to end turn"
-        elif display.recipe_revision in (BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION,
-                                         RETAIL_FIXES_REVISION):
+        elif display.recipe_revision in (*BATTLE_COMPLETE_WASD_REVISIONS, RETAIL_FIXES_REVISION):
             features[0] = "Scroll map with WASD or arrows"
         if renderer in ("completehd", "modalwidgets") or castle:
             features.append("Army portraits and unit controls")
