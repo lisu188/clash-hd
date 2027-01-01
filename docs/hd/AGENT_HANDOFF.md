@@ -24,7 +24,10 @@ The stable stage and RC1 download are unchanged.
 Complete HD at 1920×1080 inherits single-player turns from
 `complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
 `-haze-solo-validation` build remains available by exact stage.
-Classic and the protected stable stage are unchanged.
+The other eight automatic HD presets and supported
+custom sizes use `-turn-wasd-campaign-e-solo-pages-validation`. The previous
+`-e-solo-validation` and `-e-validation` stages still select their builders and
+directories. Classic and the protected stable stage are unchanged.
 
 `src/patcher/solo_turns.py` intercepts the two announcement calls at
 `0x40ac1a` (map) and `0x42e4b2` (battle). It reads all five player records
@@ -40,6 +43,14 @@ center coordinates. Keep the existing campaign gates for older builds.
 Run `python -B tools/test_solo_turns.py -v` with Unicorn installed and see
 the [turn replays](../../reports/solo-turns-1080-20270101.json) for the
 separate hidden input checks and their limits.
+
+For Framed, run `python -B tools/test_solo_turns.py --framed C:\Clash\clash95.exe 1366x768 -v`.
+The [Framed checks](../../reports/solo-turns-framed-20270101.json)
+separate the size and x86 tests from the hidden 1366×768 replays.
+One earlier hotseat attempt before the Campaign label change stopped
+during loading at `0x462aec` before either turn call. Two retries
+reached both battle handoffs on the same fixture. The cause of the load
+fault remains open.
 
 ## Adventure map keys on 2027-01-01
 
@@ -72,22 +83,24 @@ Run `python -B tools/test_map_wasd.py` with Unicorn installed. Supply
 `--candidate <path-to-prepared-exe>` for the additional camera tests.
 The previous `-haze-choice-validation` stage remains available explicitly.
 
-The other eight automatic HD presets and the custom builder share the
-same key helpers introduced in `-tactical-turn-wasd-validation`. Use
+The Framed presets and the custom builder retain the same key helpers
+introduced in `-tactical-turn-wasd-validation`. Use
 `python -B tools/test_map_wasd.py --framed C:\Clash\clash95.exe 1366x768 -v`
 for a local in-memory build. See the [size checks](../../reports/map-wasd-framed-20270101.json).
 The original 1366×768 probe checked both the installed vertical minimap
 helper and the padding it had replaced. The new probe checks the final
 helper and rejects comparisons that disagree with the executable.
 
-World200 v14 uses the same 1080p parent. Keep the v13 receipt bound
-to `d5aaf685`. The [seed 13 checks](../../reports/map-wasd-world200-20270101.json)
-cover the separate skirmish entry point and map camera.
+World200 v15 uses `c25d216b`. The [seed 13 End Turn replay](../../reports/map-end-turn-world200-20270101.json)
+checks two separate E presses and the return to Red while the key is held.
+Use `--world200 <candidate-folder>` with both keyboard tests for the
+installed skirmish branches. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
+bound to `8e007a53` and the v13 receipt to `d5aaf685`.
 
 ## Framed main menu on 2027-01-01
 
 The automatic Framed presets and custom sizes now end in
-`-tactical-turn-wasd-campaign-e-pages-validation`. See the [startup checks](../../reports/framed-main-menu-20270101.json).
+`-tactical-turn-wasd-campaign-e-solo-pages-validation`. See the [startup checks](../../reports/framed-main-menu-20270101.json).
 The game normally creates an indexed primary after the last intro. Create
 it at startup before skipping that call. Skipping the call alone left the
 first menu with no primary. Keep movie playback enabled for later scenes.
@@ -197,7 +210,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_pages_v13`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_v14`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

@@ -1,0 +1,79 @@
+{
+  "resolution": "1920x1080",
+  "seed": 13,
+  "world_size": [
+    200,
+    200
+  ],
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "method": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "checked_executable_bytes_per_run": 4039168,
+  "start": "Red on day 1 at camera (39,74). Press E with the pointer on the map.",
+  "baseline": {
+    "run": "worldbefore-98a7cd",
+    "stage": "complete-hd-wasd-1920x1080-world200-validation",
+    "recipe": "world200_completehd_1080_v14",
+    "parent_sha256": "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688",
+    "candidate_sha256": "c8993b870e6b96bf5c55ee5df04e3b7e02cb39b611a5ac33d687a5e5e93a19a5",
+    "probe_sha256": "90aec8492af8b45e271fc3edb90cc43d0cdf2a0881d83fbef779d181c994baa2",
+    "held_seconds": 2.578,
+    "keyboard_reads": 51,
+    "ended_turn": false
+  },
+  "current": {
+    "run": "worldafter-50b131",
+    "stage": "complete-hd-wasd-end-turn-1920x1080-world200-validation",
+    "recipe": "world200_completehd_1080_v15",
+    "parent_sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00",
+    "candidate_sha256": "aa113e5e553e4569a14511c95e44d95aa0255c83e789eb581610db437a3ca224",
+    "probe_sha256": "9785202f8729b2ac0c5573ab6fd32a4a8d15c509513c6ce95261f1a0c315b375",
+    "handoff_after_reads": 1,
+    "next_player": 1,
+    "returned_to_player": 0,
+    "day_after": 2
+  },
+  "replay": {
+    "world_edits": 762,
+    "same_edits_except_stage": true,
+    "changed_bytes": 813,
+    "differences_outside_parent": 0,
+    "scope": "Replayed each private candidate from the original through its exact parent. All changes between v14 and v15 also occur in their 1080p parents, including the solo turn and Campaign corrections."
+  },
+  "surface": "Two identical reads for each software frame. All four edges and the six map buttons passed before E and after the return to Red.",
+  "live_saves_unchanged": true,
+  "cleanup_verified": true,
+  "validation_stage_only": true,
+  "visible_runtime": false,
+  "manual_input_proof": false,
+  "promotion_ready": false,
+  "repeated_presses": {
+    "run": "worldrepeat-bde49e",
+    "turns": [
+      {
+        "day": 1,
+        "handoff_after_reads": 1,
+        "day_while_held": 2,
+        "player_while_held": 0,
+        "additional_reads_while_held": 33,
+        "cumulative_reads_at_release": 55
+      },
+      {
+        "day": 2,
+        "handoff_after_reads": 1,
+        "day_while_held": 3,
+        "player_while_held": 0,
+        "additional_reads_while_held": 35,
+        "cumulative_reads_at_release": 110
+      }
+    ]
+  },
+  "source_checks": [
+    "python -B tools/build_world200_candidate.py --original <original-exe> --parent <end-turn-1080p-exe> --seed 13 --output <isolated-folder>",
+    "python -B tools/test_map_end_turn.py --world200 <candidate-folder> -v",
+    "python -B tools/test_map_wasd.py --world200 <candidate-folder> -v",
+    "python -B tools/test_world200_candidate.py --original <original-exe> --parent <end-turn-1080p-exe> -v"
+  ]
+}

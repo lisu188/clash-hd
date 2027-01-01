@@ -13,7 +13,7 @@ from src.patcher.hd_multires_complete_peasants import STAGE as PEASANTS_STAGE
 from src.patcher.hd_multires_complete_peasants_list import STAGE as PEASANTS_LIST_STAGE
 from src.patcher.hd_multires_complete_present_bounds import STAGE as PEASANTS_PRESENT_STAGE
 from src.patcher.hd_multires_complete_castle_hud import STAGE as CASTLE_HUD_STAGE
-from src.display_plan import castle_preset_stage, latest_repair_stage, multires_repair_stage
+from src.display_plan import castle_preset_stage, latest_repair_stage, multires_repair_stage, solo_preset_stage, pages_preset_stage
 
 
 class ActionBarAuditTests(unittest.TestCase):
@@ -87,7 +87,11 @@ class ActionBarAuditTests(unittest.TestCase):
     def test_castle_preset_bar_accepts_only_the_current_exact_stage(self):
         width, height = 1366, 768
         raw = self.frame(width, height, framed=True, hover=True)
-        stage = castle_preset_stage()
+        stage = pages_preset_stage()
+        self.assertEqual(compare_cells(raw, width, height, self.sprites, stage=solo_preset_stage()),
+                         compare_cells(raw, width, height, self.sprites, stage=stage))
+        self.assertEqual(compare_cells(raw, width, height, self.sprites, stage=castle_preset_stage()),
+                         compare_cells(raw, width, height, self.sprites, stage=stage))
         cells = compare_cells(raw, width, height, self.sprites, stage=stage)
         self.assertEqual([cell["exact_source_match"] for cell in cells], [True] * 6)
         self.assertEqual(cells[0]["anchor"], [1142, 688])

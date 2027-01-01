@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).parent)]
-from src.patcher import framed_backdrop as mod
+from src.patcher import framed_backdrop as mod, framed_pages as menu_pages
 from src.patcher.framed_viewport import FramedViewport
 import test_complete_center_backdrop as fixtures
 import test_complete_center_trim as trim
@@ -64,8 +64,8 @@ class Pages(unittest.TestCase):
         for w, h in (*SIZES, (1366, 768), (1280, 720), (800, 2160), (3840, 600), (1920, 1080)):
             with self.subTest(width=w, height=h):
                 left, top = (w - 640) // 2, (h - 480) // 2
-                g = shape((w, h))
-                code, controls = mod.menus.emit_pages(0x66D000, g)
+                g = menu_pages.geometry(w, h, bg.STATE)
+                code, controls = menu_pages.emit_pages(0x66D000, g)
                 rows = {at: new for at, old, new, purpose in controls}
                 self.assertEqual(len(rows), len(controls))
                 # Multiplayer must call the installed Load adapters. The
@@ -121,8 +121,8 @@ class Pages(unittest.TestCase):
         cpu = Emulated()
         for w, h, delta in ((1366, 768, 0), (802, 602, 0x600000), (3840, 2160, 0x600000)):
             vm = cpu.memory(delta)
-            g = mod.geometry(FramedViewport(w, h), bg.PHASE, 0x66E000)
-            code, edits = mod.menus.emit_pages(0x66D000, g)
+            g = menu_pages.geometry(w, h, 0x66E000)
+            code, edits = menu_pages.emit_pages(0x66D000, g)
             vm.mem_write(0x66D000 + delta, code)
             rows = {at: new for at, _, new, _ in edits}
             for at, new in rows.items():

@@ -43,6 +43,58 @@ with both `--launch --yes-launch`. Starting the game is never part of the eviden
 The launcher never ships or downloads DLLs for the game. It uses the DirectDraw
 wrapper already in your GOG folder.
 
+## Experimental windowed fullscreen on Windows
+
+In the current source, open **Settings → Main settings → Display** and
+choose **Windowed fullscreen** under **Display mode**. Check **Scaling**
+for the expected size and margins. Choose **Back to menu** and **Play**.
+The launcher remembers your choice. Select **Windowed** there to go back
+on the next launch. There is no in-game mode switch.
+
+**Automatic** uses the display containing most of the launcher when you
+press Play. To use another screen, choose it under **Monitor**. If it is
+disconnected, the launcher explains that it will use Automatic temporarily.
+Reconnect the display before the next game to use it again.
+
+If the picture is too large, **Use once** prepares a compatible resolution
+for this game. The prompt names the new HD preset and any experimental
+status. Your selected resolution stays the same. **Cancel**, **Esc** and
+closing the prompt all return to the launcher before preparation. The
+200 × 200 skirmish and the **Gameplay and save fixes** option each need
+1920×1080. Select a larger display or choose Windowed to keep those features.
+
+Closing the launcher window during play hides it. The launcher continues
+to manage the game window and exits after the game ends and any skirmish
+saves have been collected. If a display disappears during play, it tries
+another screen. When no screen fits, it attempts to restore an ordinary
+window. Check **Diagnostics** for display errors.
+
+The command line opts into this mode for one game with both launch flags.
+Ordinary commands remain windowed, including after saving a different
+preference in the launcher.
+
+```powershell
+python -B src/launcher/run.py --display-mode borderless --resolution 1920x1080 --launch --yes-launch
+```
+
+Keep the launcher running until the game ends. The command returns the game
+exit code. It uses the saved monitor when available and the primary monitor
+for Automatic. If a saved display is disconnected, the launcher explains
+the temporary choice and remembers the original display.
+
+The launcher centers the largest whole-number image that fits. For instance,
+1920×1080 at 2× fills a 3840×2160 monitor. At 1× on 2560×1440, the black
+margins are 320 pixels on each side and 180 above and below. While the game
+has focus the cursor stays inside the picture. Alt+Tab releases it.
+The desktop resolution and `dxcfg_windowed.ini` stay unchanged.
+
+If 1× cannot fit, the command stops before preparation and suggests a
+compatible `--resolution` when possible. The launcher checks again
+before starting the game in case a monitor was disconnected during the build.
+`--prepare`, dry runs and plan inspection never manage a game window.
+`--client-size` describes a hypothetical client for `--describe-plan`.
+Use `--display-mode windowed` to return to an ordinary window on the next launch.
+
 ## Python source on Linux
 
 Run `python3 -B src/launcher/run.py` from the extracted source directory with
@@ -109,7 +161,21 @@ preferences carry over.
 | 802×602, 1024×768, 1280×720, 1280×960, 1366×768, 2560×1440, 3440×1440, 3840×2160 | Experimental framed map, castle rooms, System dialogs and battle window |
 | Other supported custom sizes | Same experimental layout as the eight presets above |
 
-In automatic HD builds from **current source**, hold **W** to scroll up,
+In automatic HD builds from **current source**, you can give orders as
+soon as your turn starts in single-player. The map skips the player
+picture and the battlefield skips “Your turn”, including after the
+computer moves. This works at all nine experimental presets and supported
+custom sizes. There is no setting to change. Lead or Auto, mission
+briefings and retreat confirmation still appear.
+
+The game checks for active human players at each turn, including after
+loading a save. With two or more, both handoff windows stay in place,
+even in battles against the computer. When only one human is left,
+the prompts stop. Classic 800×600 and the RC1 download keep both prompts.
+See the hidden replays at [1920×1080](../../reports/solo-turns-1080-20270101.json)
+and [1366×768](../../reports/solo-turns-framed-20270101.json).
+
+In these HD builds, hold **W** to scroll up,
 **A** left, **S** down or **D** right on the adventure map. The arrow
 keys still work. Pressing both keys for one direction keeps the same
 speed, and save names still accept all four letters. This applies to
@@ -121,7 +187,8 @@ same effect as choosing **End Turn** in the top menu. Release the key
 before using it again. Holding it through the other players' turns
 leaves you in control when your next turn starts. You can still type
 **E** in save names. See the [End Turn replay](../../reports/map-end-turn-20270101.json).
-The separate retail fixes and World200 builds keep their own controls.
+The [200×200 skirmish](WORLD200.md) uses the same keys from recipe v15.
+The optional gameplay and save fixes build has separate controls.
 
 At the eight Framed presets and custom sizes, **Play** opens the main
 menu without the logo or intro sequence. The game centers its 640×480
@@ -357,16 +424,6 @@ word on the button in both states. The other automatic Framed presets and
 custom Framed sizes use the same [menu correction](../../reports/campaign-label-20270101.json).
 It changes the in-memory artwork only. Classic 800×600, the optional
 gameplay fixes, large200 and the RC1 download keep their existing builds.
-
-In single-player games, you can give orders as soon as your turn starts.
-The map skips the player picture and the battlefield skips “Your turn”,
-including after the computer moves. There is no setting to change.
-Lead or Auto, mission briefings and retreat confirmation still appear.
-
-The game checks for active human players at each turn, including after
-loading a save. With two or more, both handoff windows stay in place,
-even in battles against the computer. When only one human is left,
-the prompts stop. See the [turn replays](../../reports/solo-turns-1080-20270101.json).
 
 Use the full stage ending in `-haze-campaign-validation` to request `b7522beb`.
 The previous `bd62a795` and `8e007a53` builds remain available by stages
@@ -638,8 +695,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-pages\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_pages_v13\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_v14\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

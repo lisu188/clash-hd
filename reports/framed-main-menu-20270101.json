@@ -1,12 +1,12 @@
 {
   "schema": "clash-hd/framed-main-menu/v1",
   "date": "2027-01-01",
-  "base": "839dd051498150d25c56ce2883e8c8eca66848e9",
+  "base": "0b894f3a099d1d5d629c177541441f1d90b214e5",
   "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
-  "source_files_including_builder": 91,
-  "source_closure_sha256": "4d343f1acdbb5c526378533a5e581bda1ce94ff6af0d1d12e9a8818236948aca",
-  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-pages-validation",
-  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-pages-validation",
+  "source_files_including_builder": 96,
+  "source_closure_sha256": "621f8c08dc6f0a93b635ef325be777c88ab64299194da3c20f50944655e224a7",
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-validation",
   "public_checks": [
     "python -B tools/check-public-boundary.py",
     "python -B tools/cloud_check.py --mode cloud",
@@ -15,8 +15,8 @@
   "offline": {
     "page_and_startup_edits": 104,
     "map_key_hooks": 8,
-    "hooks_per_build": 194,
-    "replayed_and_reversed": 7310,
+    "hooks_per_build": 200,
+    "replayed_and_reversed": 7400,
     "later_movie_calls_preserved": true,
     "builds": [
       {
@@ -25,9 +25,9 @@
           81,
           61
         ],
-        "records": 813,
-        "candidate_sha256": "03cceda7028b8b5a60773288423266355b1b0ece17c1ffaa1cbc7f73fa66ea3a",
-        "probe_sha256": "7e42c7f47aac3ac3423081e1522277d7454b0e150327742addcb08a6d8414310"
+        "records": 823,
+        "candidate_sha256": "9128a1bfecdda0d4ee828fdbc86e5faca48df7a1d40076d79cda4c9fcbd63fe8",
+        "probe_sha256": "01ac08a30b762552b51f5153b51df2d609f35a7a98eeee2a0be969d22758af1d"
       },
       {
         "resolution": "1024x768",
@@ -35,9 +35,9 @@
           192,
           144
         ],
-        "records": 812,
-        "candidate_sha256": "812fe21a08d69193007318ef70472a6a57da7c2a2840e15ff88a689b0eea229b",
-        "probe_sha256": "f820683f5b00f3b267554a0241db1816988a6a9225e2911be969bfb1f17bb145"
+        "records": 822,
+        "candidate_sha256": "a76daa4ba188647e6a0bde08878aa506e24ae7d74e2ca5611b916defacb99e0c",
+        "probe_sha256": "03fe477f08e093c0077b41c917be3919ffc2ef89abcd67840536ea3f88f6b098"
       },
       {
         "resolution": "1280x720",
@@ -45,9 +45,9 @@
           320,
           120
         ],
-        "records": 812,
-        "candidate_sha256": "5f760f106bac700f927a03f32feb0470927dda1df8781da2920e8e402a008b41",
-        "probe_sha256": "4cc9e205c2046dc132dcb471b3a1a29cf14b4b522c78bdfd66fa0a009f95ba66"
+        "records": 822,
+        "candidate_sha256": "f9726f05c147c731625e9f8d84958c4d6e1e9fe0b33eb391c2863f43e3367f06",
+        "probe_sha256": "22ff8eb3ed71e3f5cbde19491b0bc7844657d3a974457aba934f1e394e7348fc"
       },
       {
         "resolution": "1280x960",
@@ -55,9 +55,9 @@
           320,
           240
         ],
-        "records": 812,
-        "candidate_sha256": "6c054d571a78377f8a5674ebbd0393b98bc7db5ed9f76179d4eb7af430a7b344",
-        "probe_sha256": "987e3048665848aa0e77df561007a830f03c86c420381457fe604c26da7f592b"
+        "records": 822,
+        "candidate_sha256": "00c56d925b3d2337ed1ed8bcb21822ff99dce4616a4d4eed5ced63771d83aa36",
+        "probe_sha256": "757569680760b6fa2d46c4d1bee5968947d1500f88a0fbff13afd6c85f142a1b"
       },
       {
         "resolution": "1366x768",
@@ -65,9 +65,9 @@
           363,
           144
         ],
-        "records": 813,
-        "candidate_sha256": "00dd367df508489c8b8b23ee4959ba652ed3f061dbbbfb3b3da938add3d24c19",
-        "probe_sha256": "2e942828a3a209b6f3dd4be68383eb69abfc1968e8a231b3214b9fa0b45c1415"
+        "records": 823,
+        "candidate_sha256": "671039e8f2b200e45e1323b4b4d332df7d6865b45c92966e29e91ff77534aa2b",
+        "probe_sha256": "8ed994ea98eae12457e3b79f74189b037685ffb0137f7ecc27a909ede07c7f59"
       },
       {
         "resolution": "1918x1078",
@@ -75,9 +75,9 @@
           639,
           299
         ],
-        "records": 813,
-        "candidate_sha256": "288bc9ecf2cabfd8ef543b549944f2ead7f35def912611d3d943a87a7d177e6b",
-        "probe_sha256": "839a54d65bdd19a7cd1a697379a7b4dabb77ad705de6960328f7f076113aaded"
+        "records": 823,
+        "candidate_sha256": "5a6d7bdd817a64d7d2b4b25358aa13dad434baa0e22c75d93463090ae8e73a51",
+        "probe_sha256": "4a1f534b00cbdadd151f14cdfb5c8c9aabefc7f368cf4986adc554c12a51b0ad"
       },
       {
         "resolution": "2560x1440",
@@ -85,9 +85,9 @@
           960,
           480
         ],
-        "records": 811,
-        "candidate_sha256": "9a2578f103027f38b0b27e0e0892ee33d7069db2e2a21681ce128e87cd590077",
-        "probe_sha256": "9c0ad47b2620bd830339147bdc4387b24b04fc46b765b560263775f85d473675"
+        "records": 821,
+        "candidate_sha256": "069bfeb6612fe6c429d3a6c2c93c99f12d79600096928770c2f8be6ec4391a44",
+        "probe_sha256": "97933bfd400ccc8192d790c4e0a5c0a8c672c62bb03c00a8ce2e7dc5da99f23e"
       },
       {
         "resolution": "3440x1440",
@@ -95,9 +95,9 @@
           1400,
           480
         ],
-        "records": 812,
-        "candidate_sha256": "1842fb1d57cfeca2154336a3f2fbbe90c913b86acf791f86f0324d53f06d75c2",
-        "probe_sha256": "afefe708d2bf15eb6161befd2b7a1cc57a68b690e474b66917d2ee8049303547"
+        "records": 822,
+        "candidate_sha256": "8d924e0c9e5595a6191ed255aea720af87028e80c862f3a2fa1da9c34f4460ed",
+        "probe_sha256": "e52bd6f6230787317bc24a34d59000da8c5d743c0161fd848f5b9ca77b480ed5"
       },
       {
         "resolution": "3840x2160",
@@ -105,16 +105,16 @@
           1600,
           840
         ],
-        "records": 812,
-        "candidate_sha256": "04ad53bcd9dbf6be143fe91218be0f66613aefa8e95b74ee978d1b1f84cb44db",
-        "probe_sha256": "c6c295ac60d90e46b84ac6e0fa2abf52ff197091fe2cd988f3978719f89ee2c9"
+        "records": 822,
+        "candidate_sha256": "a08f6fd6496afa4ce92adf935691f1132bff163cc47837a7a17a578fcaa1c571",
+        "probe_sha256": "bec66fca1041445c8683b9a4f651a1c6e11bb49d062605c0c70dd402d0a2c664"
       }
     ]
   },
   "private_check": {
     "resolution": "1366x768",
     "method": "Muted hidden game with virtual DirectInput and indexed software surface captures",
-    "result_sha256": "fe6fc19507750e8fda85a914cdd423c27712087b66f98b7d047ea1557d6a019c",
+    "result_sha256": "349a3e6a2975adc7f76cd7d493e08697acc20e41cce7af21fcbb573429877874",
     "first_input_after_menu": true,
     "movie_flag": 1,
     "centered_menu": [
