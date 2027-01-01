@@ -1,13 +1,14 @@
 # Gameplay and save fixes for standard maps
 
-The optional `complete_hd_retail_fixes_1080_v3` build uses the Complete HD
+The optional `complete_hd_retail_fixes_1080_v4` build uses the Complete HD
 1920×1080 tactical window `de31739e` as its parent. It has a separate output
 directory and shares the installation's normal save files. The automatic
-1080p build `b7522beb` centers the English **Campaign** label and dims
+1080p build `c25d216b` centers the English **Campaign** label and dims
 the map behind **Lead** and **Auto**. The optional gameplay build keeps
 the earlier menu and prompt. In both builds, use **W A S D**
-or the arrow keys to scroll the adventure map. The letters still enter
-text in the save dialog. Enabling these fixes leaves the stable stage,
+or the arrow keys to scroll the adventure map. Press **E** by itself
+to end one turn. Release it before the next press. The letters still
+enter text in the save dialog. Enabling these fixes leaves the stable stage,
 automatic presets and large200 private slots unchanged.
 
 ## Try it
@@ -119,8 +120,11 @@ The parent candidate starts with `de31739e`. The patcher verifies all the
 gameplay and save repairs against the version 2 executable SHA-256
 `ede81a8481f99cf1beca6058852f0b377cf9aefe82c5721abe1cfd24b46d2e5a`.
 It then installs eight checked map calls and the shared keyboard helpers.
-Version 3 has executable SHA-256
+It checks the resulting version 3 executable against SHA-256
 `cf4b3ceb22d1011571f51ae21e4b9a4a78d6f5538acb64ea449295b98d40a3b3`.
+Version 4 adds the End Turn shortcut at the same three sites as automatic
+1080p and verifies the final SHA-256
+`d967678f7d7d1e6c1e00fdd6096155e63d417a8497766c0b1bc6e52fda088523`.
 The original executable and older launcher folders stay in place.
 
 `src/patcher/retail_fixes.py` checks the original and parent identities,
@@ -130,5 +134,6 @@ Gameplay repairs and merged relocations live in the read-only executable
 `.fix95` section. The keyboard helpers use reserved space in the parent.
 The version 2 Windows loader check matched 20,430 chunks before game entry.
 See the [version 3 map replay](../../reports/map-wasd-retail-fixes-20270101.json)
+and [version 4 End Turn replay](../../reports/map-end-turn-retail-fixes-20270101.json)
 for the hidden desktop results. Physical input, visible play, actual storage
 errors and extended AI turns still need validation.

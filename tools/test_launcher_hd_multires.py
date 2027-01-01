@@ -577,6 +577,7 @@ class PreparedRetailFixesTests(PreparedEntryFooterTests):
     def test_gameplay_fixes_keep_their_own_bundle(self):
         self.assert_separate_bundle(PreparedWindowTests)
         self.assert_separate_bundle(PreparedChoiceTests)
+        self.assert_separate_bundle(PreparedEndTurnTests)
 
 
 if __name__ == "__main__":

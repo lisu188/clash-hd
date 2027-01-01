@@ -20,7 +20,7 @@ CODE, STATE = 0x5ADC00, 0x64EB1C
 PUMP_CALL, PUMP = 0x40B0CF, 0x4605D0
 DEVICE, KEYBOARD = 0x545198, 0x5451CC
 E = 0x12
-CANDIDATE = FRAMED = WORLD200 = None
+CANDIDATE = FRAMED = WORLD200 = RETAIL_FIXES = None
 
 
 class Layout(unittest.TestCase):
@@ -239,12 +239,17 @@ class Keyboard(unittest.TestCase):
             self.assertEqual(receipt["recipe_revision"], candidate.REVISION)
             self.assertEqual(receipt["parent_sha256"], recipe.CANDIDATE_SHA256)
             state = STATE
+        elif RETAIL_FIXES:
+            from src.patcher import retail_fixes
+            image = RETAIL_FIXES.read_bytes()
+            recipe.pe._identity(image, retail_fixes.CANDIDATE_SHA256, "retail fixes candidate")
+            state = STATE
         elif CANDIDATE:
             image = CANDIDATE.read_bytes()
             recipe.pe._identity(image, recipe.CANDIDATE_SHA256, "End Turn candidate")
             state = STATE
         else:
-            self.skipTest("supply --candidate EXE, --world200 FOLDER or --framed ORIGINAL WxH")
+            self.skipTest("supply --candidate EXE, --retail-fixes EXE, --world200 FOLDER or --framed ORIGINAL WxH")
         self.check_installed_branches(image, state, complete=not FRAMED)
 
     def check_installed_branches(self, image, state, *, complete):
@@ -291,6 +296,7 @@ if __name__ == "__main__":
     local.add_argument("--candidate", type=Path)
     local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
     local.add_argument("--world200", type=Path)
+    local.add_argument("--retail-fixes", type=Path)
     args, sys.argv[1:] = options.parse_known_args()
-    CANDIDATE, FRAMED, WORLD200 = args.candidate, args.framed, args.world200
+    CANDIDATE, FRAMED, WORLD200, RETAIL_FIXES = args.candidate, args.framed, args.world200, args.retail_fixes
     unittest.main()
