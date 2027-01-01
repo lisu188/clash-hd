@@ -1,0 +1,149 @@
+{
+  "schema": "clash-hd/framed-notices/v1",
+  "date": "2027-01-01",
+  "validation_only": true,
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "source_closure_sha256": "e2823dd691fe66397de0d31050e1321ace62c6d66f2f69403224d4ffaa42e6db",
+  "source_count": 102,
+  "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys-tabs-notices-validation",
+  "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys-tabs-notices-validation",
+  "method": "Rebuilt from the local GOG executable. Replayed and reversed every edit. Removing the nine notice records recovered each keyboard and corner-controls build. Checked eight call sites and 169 bytes in the existing alignment gap. Emulated the seven map shortcuts in each resulting image.",
+  "patch_records": 7733,
+  "cases": [
+    {
+      "resolution": "802x602",
+      "previous_sha256": "c08aa4b5b1eecc3bafafe5868228d0a534405f3be532a67a8d508c05dca85e32",
+      "candidate_sha256": "d14e4ea5a71d4aa284132d889029aca73c89c6b0531237f6a409b73e9d102826",
+      "probe_sha256": "16e76d4b0ea692edc14d357bd47cea6d8c34b498f4f9fd7861101640f4dc0388",
+      "patch_records": 860
+    },
+    {
+      "resolution": "1024x768",
+      "previous_sha256": "d88dae3b7aa034c5ea2ffaafd60b009214817637da7d9e5d6d917937bba8fa37",
+      "candidate_sha256": "28a78497dc652e5808497728ae5b2e295ced0dc585cc0acf68bd2c17ada3aa42",
+      "probe_sha256": "5027b99d20f5f5e8d1486a514208001247e7c97ba4990624d5d8bb522afc98fc",
+      "patch_records": 859
+    },
+    {
+      "resolution": "1280x720",
+      "previous_sha256": "3fbaff370ed80252e97ed722f78b43e943222f76e79fdaaf568bec5f9bbf33cf",
+      "candidate_sha256": "74cf20e569fbd5195e25b438d1342820edaafbe3fd0abfb5b6141b2951df3fa7",
+      "probe_sha256": "4d7845adc365c5d2120d6465ef4eb123c6059e439384f459a155dc4e76324ee6",
+      "patch_records": 859
+    },
+    {
+      "resolution": "1280x960",
+      "previous_sha256": "a4fa6349de1c1eecc18f249a8941ac4667413a78db583333eb7f6f1136bdb47d",
+      "candidate_sha256": "cd4430a76de3c7fd6b69ec315fc202bffaac48db4615bb77c9f8f85d938eff0d",
+      "probe_sha256": "9c04445bac49f05330a39c9108f523c5b35a7ec657186193f61ed0085f8b4939",
+      "patch_records": 859
+    },
+    {
+      "resolution": "1366x768",
+      "previous_sha256": "adee859db32cbcdbbb4ec6ad230121b296fa7e0c757dc209f6e828849ad8ad1a",
+      "candidate_sha256": "b4057cce44e9b43db20462d96f6224d19ad653de64fbeeaf827f646796bde3b0",
+      "probe_sha256": "174c07a092e57ac2175a238d1dd7a2dc29425e94b9e573247e5a445fcbc41088",
+      "patch_records": 860
+    },
+    {
+      "resolution": "2560x1440",
+      "previous_sha256": "ce98d25471828bcd91e572dbdb19800815c85add4b0d9e776887f29826e3142f",
+      "candidate_sha256": "ec0695ec4aebd98a0fcca957275dbbe573c5660c6a83198fa2421da078e05295",
+      "probe_sha256": "d48106595b52334c267fc362c1248cbeeea071dcd9c211cfd80bd13f12bc99cd",
+      "patch_records": 858
+    },
+    {
+      "resolution": "3440x1440",
+      "previous_sha256": "18311f6512607b8ef85e290e56250a8d82fbb2dcae568f0804e940b56382a202",
+      "candidate_sha256": "98057ebc6dbf2f2efb5567f7a3478acd4e980ef213ed4e3613bbaa58ee64badd",
+      "probe_sha256": "c1fad08939e0e0ba841848b6a7b61569278207b5233515e9dedd8ec100b3d16a",
+      "patch_records": 859
+    },
+    {
+      "resolution": "3840x2160",
+      "previous_sha256": "fda1898ddce18c6094a364d5a71a720f4728d6b2a4e9327c4d7f3d7906510964",
+      "candidate_sha256": "f26d220c21f7c49b29f5a4d5147186317c32147fd3a9dea3151c6c890e14bab3",
+      "probe_sha256": "cfcd1ae60e7ac0460e4204103cfb0b2147348ddedc79368dcdd5793ccd16ea10",
+      "patch_records": 859
+    },
+    {
+      "resolution": "1918x1078",
+      "previous_sha256": "f2d2e10ea819be78d48bf6b9ab1fbd1f709b2aaac622763988c78b160183e917",
+      "candidate_sha256": "9ecfe081f8f12a0ba506e9ef1be08a0dbb2c5ed470f21251234c583de74ecec6",
+      "probe_sha256": "799b694b8e1764fdad1f5d6595c1451bc03b67b7a88079b6665b6dc8897c1210",
+      "patch_records": 860
+    }
+  ],
+  "private_playtest": {
+    "resolution": "1366x768",
+    "candidate_sha256": "b4057cce44e9b43db20462d96f6224d19ad653de64fbeeaf827f646796bde3b0",
+    "method": "Muted private virtual display and virtual mouse, isolated saves, native -n for turn diagnostics. Selected End Turn over the minimap at (1247, 21), resolved the first encounter with Auto and answered the next prompt. Compared six cells on each human map to the 1366x768 reference. Checked each recorded shade outside the central 640x480 rectangle.",
+    "previous_result_sha256": "226ac56ae2a88563e8ca4282e66f8440e2172a85009af211c6e553d43e12e0a2",
+    "offer_comparison": "741692 indexed pixels outside the dialog changed from the earlier bright map. No change in the sampled notice text and decline button areas.",
+    "runs": [
+      {
+        "result_sha256": "63b8d39bc43fc9c497d5b51de735d2bcfb1c835e567a1221fe9ffc2711016fb0",
+        "source_closure_sha256": "a58fc4c24145d0055760fc21ec0dfc99140f9b2c7580ff9a4732d3634ea7c408",
+        "second_prompt": "marriage offer declined",
+        "shading": [
+          {
+            "screen": "battle",
+            "checked": 741888,
+            "changed": 741720,
+            "mismatches": 0
+          },
+          {
+            "screen": "offer",
+            "checked": 741888,
+            "changed": 741692,
+            "mismatches": 0
+          }
+        ],
+        "stable_pairs": 14,
+        "tear_flags": 0,
+        "ordinary_maps": 8,
+        "action_cells_matched": 48,
+        "all_four_map_edges_filled": true,
+        "returned_to_human_day": 2,
+        "turn_counter": 2,
+        "camera_tile": [
+          74,
+          62
+        ],
+        "cleanup_verified": true,
+        "saves_unchanged": true
+      },
+      {
+        "result_sha256": "67c411a444ad90583609d955bae4393623a9e6dd4e8423c46c759f12866a9e83",
+        "source_closure_sha256": "e2823dd691fe66397de0d31050e1321ace62c6d66f2f69403224d4ffaa42e6db",
+        "second_prompt": "second battle resolved with Auto",
+        "shading": [
+          {
+            "screen": "battle",
+            "checked": 741888,
+            "changed": 741720,
+            "mismatches": 0
+          }
+        ],
+        "stable_pairs": 14,
+        "tear_flags": 0,
+        "ordinary_maps": 8,
+        "action_cells_matched": 48,
+        "all_four_map_edges_filled": true,
+        "returned_to_human_day": 2,
+        "turn_counter": 2,
+        "camera_tile": [
+          74,
+          62
+        ],
+        "cleanup_verified": true,
+        "saves_unchanged": true
+      }
+    ]
+  },
+  "rechecks": [
+    "The initial shared emitter changed the 1080p source digest used by World200. Isolating the new code restored the original source. Both adapter implementations generated identical Framed executable and probe hashes for all nine sizes.",
+    "The first split rebuild fell below the disk reserve at the final check. The complete in-memory repeat passed the reserve checks and reproduced the nine results."
+  ],
+  "limits": "Only 1366x768 has a recorded private turn on this candidate. The other sizes have construction and emulation checks. No physical input, visible desktop or stable promotion claim."
+}

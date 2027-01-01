@@ -206,6 +206,11 @@ the prompts stop. Classic 800×600 and the RC1 download keep both prompts.
 See the hidden replays at [1920×1080](../../reports/solo-turns-1080-20270101.json)
 and [1366×768](../../reports/solo-turns-framed-20270101.json).
 
+In the eight Framed presets and custom sizes, adventure notices such as
+marriage offers appear over a dimmed map. The original parchment forms
+the outline. Close the notice to return to the same map view.
+See the [1366×768 turn replay](../../reports/framed-notices-20270101.json).
+
 ### Adventure map shortcuts
 
 In these HD builds, hold **W** to scroll up,

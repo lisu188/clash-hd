@@ -235,7 +235,7 @@ class Commands(end.Keyboard):
             self.check_installed_commands(image, CODE, end.STATE, complete=True)
             return
         if FRAMED:
-            from src.patcher import framed_shortcuts as framed, framed_tabs
+            from src.patcher import framed_notices, framed_shortcuts as framed, framed_tabs
             path, size = FRAMED
             original = Path(path).read_bytes()
             preset = size in framed.PRESETS
@@ -256,16 +256,18 @@ class Commands(end.Keyboard):
             state = meta["backdrop"]["end_turn_state_va"]
             self.check_installed_commands(image, edits[0]["va"], state, complete=False)
 
-            # The current launcher adds the corner menu controls over this
-            # image. Keep the four-edit rollback above tied to its own parent.
-            build = framed_tabs.build_preset if preset else framed_tabs.build_candidate
-            current, receipt, _ = build(original, size)
-            self.assertEqual(receipt["predecessor_candidate_sha256"], keys.pe._sha(image))
-            self.assertEqual(receipt["predecessor_probe_sha256"], meta["probe_sha256"])
-            self.assertEqual(receipt["backdrop"]["end_turn_state_va"], state)
-            records = receipt["patch_records" if preset else "edits"]
-            self.assertEqual([r for r in records if r["group"] == keys.GROUP], edits)
-            self.check_installed_commands(current, edits[0]["va"], state, complete=False)
+            # Keep the four-edit rollback tied to its own parent and exercise
+            # the installed keys after both subsequent interface changes.
+            for recipe in (framed_tabs, framed_notices):
+                build = recipe.build_preset if preset else recipe.build_candidate
+                current, receipt, _ = build(original, size)
+                self.assertEqual(receipt["predecessor_candidate_sha256"], keys.pe._sha(image))
+                self.assertEqual(receipt["predecessor_probe_sha256"], meta["probe_sha256"])
+                self.assertEqual(receipt["backdrop"]["end_turn_state_va"], state)
+                records = receipt["patch_records" if preset else "edits"]
+                self.assertEqual([r for r in records if r["group"] == keys.GROUP], edits)
+                self.check_installed_commands(current, edits[0]["va"], state, complete=False)
+                image, meta = current, receipt
             return
         if not ORIGINAL:
             self.skipTest("supply --candidate EXE, --retail-fixes EXE, --framed ORIGINAL WxH, "

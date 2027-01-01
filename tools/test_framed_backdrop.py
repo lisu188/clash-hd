@@ -60,6 +60,29 @@ def expected(size, original, source, target):
 
 
 class Pages(unittest.TestCase):
+    def test_notice_adapter_matches_the_frozen_1080p_layout(self):
+        from src.patcher import framed_notices
+
+        original = framed_notices.notices
+        entries = original.choice.emit()[1]
+        code, controls = framed_notices.emit(
+            original.CODE, SimpleNamespace(encounter=original.choice.TOKEN),
+            dict(show_encounter=entries["show_choice"], close_encounter=entries["close_choice"]))
+        install, *expected = original.edits()
+        self.assertEqual(code, install[2])
+        self.assertEqual(controls, expected)
+
+    def test_notice_slot_rejects_modified_and_claimed_padding(self):
+        from src.patcher import framed_notices
+
+        region = dict(group="framed-castle-backdrop", va=0x6AFE00, offset=0x1000, old_hex="", new_hex="00"*512)
+        info = dict(code_va=0x6B0000)
+        first = dict(group="single-player-turns", offset=0x1000, new_hex="90"*277)
+        self.assertEqual(framed_notices._padding([region, first], info), (0x6AFF40, 0x6B0000))
+        for edits in ([dict(region, new_hex="00"*511+"01")], [region, dict(first, new_hex="90"*321)]):
+            with self.assertRaisesRegex(ValueError, "padding"):
+                framed_notices._padding(edits, info)
+
     def test_movies_menus_and_players_use_the_same_origin(self):
         for w, h in (*SIZES, (1366, 768), (1280, 720), (800, 2160), (3840, 600), (1920, 1080)):
             with self.subTest(width=w, height=h):
@@ -479,7 +502,7 @@ class Menus(unittest.TestCase):
         def put(va, value):
             vm.mem_write(va + delta, fixtures.dword(value))
 
-        def call(label, callback, owner=bg.MAP_OWNER):
+        def call(label, callback, owner=bg.MAP_OWNER, saved=4 + 0xE4):
             calls.clear()
             published.clear()
             regs = dict(EAX=7, EBX=8, EDX=9, ESI=10, EDI=11, EBP=12,
@@ -487,8 +510,9 @@ class Menus(unittest.TestCase):
             for key, value in regs.items():
                 vm.reg_write(getattr(x86, "UC_X86_REG_" + key), value)
             vm.mem_write(Execution.SP, fixtures.dword(Execution.STOP))
+            vm.mem_write(Execution.SP + 4, bytes(256))
             vm.mem_write(Execution.SP + 12, fixtures.dword(callback + delta if callback else 0))
-            vm.mem_write(Execution.SP + 4 + 0xE4, fixtures.dword(owner + delta))
+            vm.mem_write(Execution.SP + saved, fixtures.dword(owner + delta))
             vm.emu_start(labels[label] + delta, Execution.STOP, timeout=15_000_000)
             self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), Execution.STOP)
             regs["ESP"] += 4
@@ -564,6 +588,35 @@ class Menus(unittest.TestCase):
             self.assertEqual(vm.mem_read(g.encounter + delta, 4), bytes(4))
             call("close_encounter", 0)
             self.assertEqual(calls, [menus.pages.SHOW])
+        # Run through each native CALL, including the saved map renderer
+        # at the caller's own offset. A nested window must keep the snapshot.
+        from src.patcher import framed_notices
+
+        code, controls = framed_notices.emit(bg.CODE - 192, g, labels)
+        self.assertLessEqual(len(code), 192)
+        vm.mem_write(bg.CODE - 192 + delta, code)
+        for va, _, new, _ in controls:
+            vm.mem_write(va + delta, new + b"\xc3")
+            labels[va] = va
+        for show, close, saved in ((0x4453C8, 0x4458A8, 4), (0x4464FA, 0x44689E, 180),
+                                   (0x446963, 0x446C64, 172), (0x446FAA, 0x4472D6, 184)):
+            put(bg.RENDERER, 0x4617A0 + delta)
+            call(show, 0, 0x4617A0, saved)
+            self.assertEqual(calls, [menus.pages.HIDE])
+            call(show, 0, saved=saved)
+            self.assertEqual(published, [shaded])
+            self.assertEqual(vm.mem_read(Execution.SP + saved, 4), fixtures.dword(bg.MAP_OWNER + delta))
+            call(show, 0, saved=saved)
+            self.assertEqual(calls, [menus.pages.HIDE])
+            call(close, 0)
+            self.assertEqual(calls, [menus.pages.SHOW])
+            self.assertEqual(vm.mem_read(g.encounter + delta, 4), fixtures.dword(Execution.HEADER))
+            put(bg.RENDERER, bg.MAP_OWNER + delta)
+            call(close, 0)
+            self.assertEqual(calls, [bg.PUBLISH, menus.pages.SHOW])
+            self.assertEqual(published, [original])
+            self.assertEqual(vm.mem_read(g.encounter + delta, 4), bytes(4))
+
         put(menus.PENDING_SLOT, 9)
         call("resume_map", load)
         self.assertEqual(calls, [menus.RESTORE_RESOURCE])

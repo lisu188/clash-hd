@@ -17,8 +17,9 @@ from pathlib import Path
 from typing import Any
 
 from capture_geometry import Image, luminance, read_png
-from action_bar_surface_audit import FRAMED_STAGE, TABS_SUFFIX, framed_stage
-from src.display_plan import tabs_preset_stage
+from action_bar_surface_audit import FRAMED_STAGE, custom_stage, framed_stage
+from src.display_plan import MAP_TABS_REVISIONS, battle_revision, notices_preset_stage, tabs_preset_stage
+from src.patcher import framed_notices, framed_tabs
 from src.patcher.framed_viewport import FramedViewport
 
 
@@ -49,7 +50,8 @@ def framed_coverage_geometry(stage: str, width: int, height: int, *,
         raise ValueError("framed coverage requires observed minimap enabled state")
     masks = [("framed_commands", layout.action_bar.as_tuple())]
     # The visible tabs extend from the top trim into the first 20 terrain rows.
-    if stage in (tabs_preset_stage(), FRAMED_STAGE.removesuffix("-validation") + TABS_SUFFIX):
+    if (stage in (tabs_preset_stage(), notices_preset_stage(), custom_stage(framed_tabs), custom_stage(framed_notices))
+            or battle_revision("completehd", f"{width}x{height}", stage) in MAP_TABS_REVISIONS):
         masks.extend((("system_map", (32, 16, 223, 35)), ("end_turn", (width-214, 16, width-42, 35))))
     if minimap_enabled:
         if type(minimap_width) is not int or type(minimap_height) is not int:
