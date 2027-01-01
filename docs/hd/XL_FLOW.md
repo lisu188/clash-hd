@@ -73,8 +73,13 @@ palette pointers, which native destruction leaves behind. Calling it again has
 no effect. `xl_finish_menu()` clears pending requests and turn flags, restores
 the saved centered menu picture through the existing Complete HD adapter, and
 clears the failed mission identity. A native scroll reports failure in Polish,
-English or German; an unknown language uses Polish. `xl_error` remains 1 until
-the next successful initialization for diagnostic inspection.
+English or German; an unknown language uses Polish. Recovery sets
+`xl_notice_pending = 1` and returns to the main menu. The hook at `0x447BF1`
+shows the scroll only after the native menu has redrawn, restored its palette
+at `0x447BB2`, and presented its cursor at `0x447BEC`. It consumes the pending
+notice once while preserving registers and flags, then replays the original
+menu exit-flag read. `xl_error` remains 1 after dismissal for inspection; the
+next successful initialization clears both the error and any pending notice.
 
 The normal menu loop owns its subsequent redraw. The error path does not pretend
 that a partially restored old match can continue. A rejected preflight must stay
@@ -98,7 +103,7 @@ builds the patch plan in memory, and executes the parent's actual campaign and
 post-cleanup control spans with modeled external callbacks. No candidate file,
 game process, wrapper, display, input injection or save file is produced.
 
-All 18 checks passed with Unicorn 2.1.4 and the authenticated parent. The CPU
+All 20 checks passed with Unicorn 2.1.4 and the authenticated parent. The CPU
 checks run at preferred base `0x400000` and relocated base `0x2400000`. They cover
 valid Standard zero and sparse-offset returns; both XL IDs; invalid IDs; failed
 construction and layout switching; both menu Load callers; Standard/XL reloads;
@@ -123,8 +128,28 @@ quit and campaign continuation pass `0x40BA83`, which restores the retained
 in-game Load branches at `0x40BA7C` and retains that large picture; the next
 Play entry's width check at `0x4E988A` reuses it. Failed reload reaches the
 explicit menu restoration through `xl_recover`. The current lifecycle CPU
-fixture models that drawing callback; real pixels, palette restoration and
-the resulting camera still require the hidden integration replay.
+fixture models that drawing callback; real pixels and the resulting camera
+remain separate hidden-integration checks.
+
+The failed-Load regression executes the authenticated main-menu exit from
+`0x448B07` through the return at `0x448B79`, followed by the actual menu
+palette/cursor span `0x447B81`–`0x447BFE`. The old recovery opened its modal
+after fade-out and before any palette restoration. The fixed path returns
+without opening it, then delivers it after native fade-in and cursor setup.
+External fade, file, resource and drawing functions are modeled. A separate
+check verifies one-time delivery, unchanged registers and flags, the native
+exit-flag read, and resetting the diagnostic on a later initialization.
+
+The retained hidden diagnostic `C:\ClashTests\xl-4195\late-370c78` independently
+confirmed the earlier black-modal defect at 1920×1080 with build
+`af8c7127052115e6ece360c455e7f4a4b52049c2a0ab08bab3e16d55580ee3d4`, stage
+`complete-hd-map-keys-1920x1080-xl-views-validation`. It appended one byte to
+a private Standard FAC file after preflight. The stable failure frame's palette
+maximum was zero; after dismissing the unseen modal, the menu frame's maximum
+was 255. Those frames predate the deferred-notice fix and are failure evidence,
+not acceptance of the successor. A later capture-helper exception in that run
+does not invalidate the recorded earlier palette observations or establish
+completion of the subsequent map capture.
 
 External constructor, file, resource and drawing functions are modeled in those
 CPU checks. They do not prove a rendered menu, real allocation failure handling,

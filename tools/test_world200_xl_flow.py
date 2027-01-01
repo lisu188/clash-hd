@@ -94,7 +94,7 @@ class CpuTests(unittest.TestCase):
         self.cpu.mem_map(GAME, 0x100000)
         self.cpu.mem_map(STACK - 0x8000, 0x18000)
         self.ids = {r: getattr(x86_const, "UC_X86_REG_E" + r.upper())
-                    for r in ("ax", "bx", "cx", "dx", "si", "di", "bp", "sp", "ip")}
+                    for r in ("ax", "bx", "cx", "dx", "si", "di", "bp", "sp", "ip", "flags")}
         for address, (payload, fields) in self.plan.chunks.items():
             self.write_code(address, payload, fields)
         self.put(flow.GAME, GAME)
@@ -111,6 +111,7 @@ class CpuTests(unittest.TestCase):
         self.switch_calls = 0
         self.load_mission = -1
         self.presented = []
+        self.menu_black = False
         self.frozen = None
         self.legacy_control = False
 
@@ -271,6 +272,7 @@ class CpuTests(unittest.TestCase):
             self.put(MENU_SMALL, 0)
             self.set_reg("bx", struct.unpack("<I", self.cpu.mem_read(GAME + flow.MISSION, 4))[0])
         elif site == 0x445360:
+            self.assertFalse(self.menu_black, "error dialog opened while the palette was black")
             self.assertEqual(self.resources, 0)
             self.assertEqual(self.state("ready"), 0)
             self.assertEqual(self.get(MENU_SMALL), 0)
@@ -370,6 +372,7 @@ class CpuTests(unittest.TestCase):
                 self.new(fault if isinstance(fault, int) else 20)
                 self.assertFalse(any(x[0] == "play" for x in self.events))
                 self.assertEqual(self.state("last_map"), 19)
+                self.execute("menu_notice")
                 self.assertEqual(len(self.presented), 1)
                 self.assertEqual(sum(x[0] == "release" for x in self.events), int(fault == "constructor"))
                 self.clean()
@@ -403,6 +406,61 @@ class CpuTests(unittest.TestCase):
                 self.assertEqual(self.reg("ax"), 0)
                 self.clean()
 
+    def test_authenticated_failed_load_delivers_notice_after_native_menu_palette(self):
+        if not PARENT:
+            self.skipTest("optional authenticated local parent")
+        import unicorn
+        from src.patcher.pe_extension import _old_relocations
+        parent = PatchPlan(Path(PARENT).read_bytes())
+        fields = _old_relocations(parent.parent, parent.pe)[1]
+        for delta in (0, 0x2000000):
+            self.prepare(delta)
+            for address, size in ((0x448B07, 0x77), (0x447B81, 0x7D)):
+                rva = address - parent.pe.image_base
+                self.write_code(address, parent.read(address, size),
+                                [v - rva for v in fields if rva <= v < rva + size])
+            for site in (0x448B61, 0x448B6F, 0x447BF1):
+                if site in self.plan.chunks:
+                    self.write_code(site, *self.plan.chunks[site])
+            sequence = []
+
+            def screen_callback(_cpu, address, _size, _context):
+                site = address - delta
+                if site == 0x404F20:
+                    self.menu_black = True
+                    sequence.append("fade-out")
+                elif site == 0x405020:
+                    self.assertEqual(self.reg("ax"), 0x51D4C0 + delta)
+                    self.assertEqual(self.reg("dx"), 0x543D80 + delta)
+                    self.assertEqual(self.reg("bx"), 60)
+                    self.menu_black = False
+                    sequence.append("fade-in")
+                elif site == 0x460EA0:
+                    sequence.append("menu-cursor-present")
+                self.ret()
+                if site == 0x46F140:  # native CSS_StopSound consumes its two arguments
+                    self.set_reg("sp", self.reg("sp") + 8)
+
+            for address in (0x404F20, 0x405020, 0x405920, 0x46F140,
+                            0x419D80, 0x460CB0, 0x460D80, 0x460EA0):
+                self.cpu.hook_add(unicorn.UC_HOOK_CODE, screen_callback,
+                                  begin=address + delta, end=address + delta)
+            self.put(0x544190, 1)
+            self.put(0x5441E0, 9)
+            self.queued(9, 1)
+            self.load_failure = True
+            self.execute(0x448B07, resume=0x447D61)
+            self.assertTrue(self.menu_black)
+            self.assertEqual(self.presented, [])
+            self.assertEqual(self.state("error"), 1)
+            self.clean()
+            self.execute(0x447B81, resume=0x447BFE)
+            self.assertEqual(sequence, ["fade-out", "fade-in", "menu-cursor-present"])
+            self.assertEqual(len(self.presented), 1)
+            self.assertEqual(self.state("error"), 1)  # diagnostic survives dismissal
+            self.execute(0x447BF1, resume=0x447BF7)
+            self.assertEqual(len(self.presented), 1)
+
     def test_authenticated_secondary_new_game_starts_standard_after_xl(self):
         if not PARENT:
             self.skipTest("optional authenticated local parent")
@@ -432,6 +490,7 @@ class CpuTests(unittest.TestCase):
                 self.assertEqual(self.get(MODE), 0 if valid else 1)
                 self.assertEqual(self.state("last_map"), map_id if valid else 21)
                 self.assertEqual(self.reg("ax"), 0)
+                self.execute("menu_notice")
                 self.assertEqual(len(self.presented), int(not valid))
                 self.clean()
 
@@ -529,8 +588,37 @@ class CpuTests(unittest.TestCase):
                 self.cpu.mem_write(0x511130 + delta, bytes([language]))
                 self.create_failure = True
                 self.new(20)
+                self.assertEqual(self.presented, [])
+                self.execute("menu_notice")
                 expected = flow.ERROR_TEXTS[language if language < 3 else 0]
                 self.assertEqual(self.presented, [expected.translate(flow.LETTERS).encode("latin-1")])
+
+    def test_notice_is_one_shot_and_preserves_menu_registers_and_flags(self):
+        for delta in (0, 0x2000000):
+            self.prepare(delta)
+            registers = dict(ax=0x1234, bx=0x2345, cx=0x3456, dx=0x4567,
+                             si=0x5678, di=0x6789, bp=0x789A, flags=0x246)
+            self.execute("recover")
+            self.assertEqual(self.presented, [])
+            self.assertEqual(self.state("notice_pending"), 1)
+            self.clean()
+            for _ in range(2):
+                self.execute("menu_notice", **registers)
+                self.assertEqual({name: self.reg(name) for name in registers}, registers)
+                self.assertEqual(len(self.presented), 1)
+                self.assertEqual(self.state("notice_pending"), 0)
+                self.assertEqual(self.state("error"), 1)
+            # The normal idle gate still reads the native menu exit flag.
+            self.put(0x543D78, 7)
+            self.execute(0x447BF1, resume=0x447BF7, **registers)
+            self.assertEqual(self.reg("dx"), 7)
+            self.assertEqual(self.reg("flags"), registers["flags"])
+            self.assertEqual(len(self.presented), 1)
+            self.execute("initialize", ax=0)
+            self.assertEqual(self.state("error"), 0)
+            self.assertEqual(self.state("notice_pending"), 0)
+            self.execute("release_partial")
+            self.clean()
 
     def test_changed_new_game_choice_and_failed_campaign_continuation_recover_once(self):
         for delta in (0, 0x2000000):
@@ -539,6 +627,7 @@ class CpuTests(unittest.TestCase):
             self.execute("new_prepare")
             self.execute("new_game", ax=20, dx=LOBBY)
             self.assertFalse(any(e[0] in ("create", "play") for e in self.events))
+            self.execute("menu_notice")
             self.assertEqual(len(self.presented), 1)
             self.clean()
             self.prepare(delta)
@@ -546,6 +635,7 @@ class CpuTests(unittest.TestCase):
             self.actions = [("finish",)]
             self.execute(flow.CAMPAIGN, ax=8)
             self.assertEqual([e for e in self.events if e[0] == "mission"], [("mission", 8)])
+            self.execute("menu_notice")
             self.assertEqual(len(self.presented), 1)
             self.clean()
 
@@ -588,6 +678,7 @@ class CpuTests(unittest.TestCase):
             self.load_failure = True
             self.new(19, native_hooks=True)
             self.assertEqual(sum(e[0] == "play" for e in self.events), 1)
+            self.execute("menu_notice")
             self.assertEqual(len(self.presented), 1)
             self.clean()
             for entry, end in ((0x448B61, 0x448B79), (0x44A4F0, None)):
