@@ -10,6 +10,8 @@ from .native_start import _Body, _body
 
 SELECTED, SCROLL, NAME_EDIT = 0x5441D8, 0x5441DC, 0x544198
 NAMES, DRAW, PRESS = 0x5183D8, 0x449330, 0x419ED0
+CONTROLLERS, PLAYER_NAMES, ACCEPTED = 0x544188, 0x5441A0, 0x544190
+REQUIRED = ("xl_last_map", "xl_new_failed")
 XL_NAMES = ("Valdoren XL", "Kharadan XL")
 ROWS, STANDARD_COUNT, COUNT = 11, 20, 22
 
@@ -44,7 +46,23 @@ def _limit(a: _Body, active: int, *, count: bool) -> None:
 
 
 def _open(a: _Body, s) -> None:
-    a.emit("9c 60")
+    a.emit("9c 60 fc")
+    # Native opening has just reset controllers and assigned random names.
+    # Restore a failed XL attempt once, independently of the remembered map.
+    a.ptr("833d", s["new_failed"])
+    a.emit("01")
+    a.branch("0f85", "defaults")
+    a.ptr("833d", s["retry_valid"])
+    a.emit("01")
+    a.branch("0f85", "defaults")
+    for source, target, size in ((s["retry"], CONTROLLERS, 5),
+                                 (s["retry"] + 5, PLAYER_NAMES, 55)):
+        a.ptr("be", source)
+        a.ptr("bf", target)
+        a.copy(size)
+    a.label("defaults")
+    _store(a, s["retry_valid"], 0)
+    _store(a, s["new_failed"], 0)
     a.ptr("a1", s["last_map"])
     a.emit("83f815")
     a.branch("0f86", "valid")
@@ -62,6 +80,25 @@ def _open(a: _Body, s) -> None:
     a.label("top")
     a.ptr("a3", SCROLL)
     _store(a, s["active"], 1)
+    a.emit("61 9d c3")
+
+
+def _remember(a: _Body, s) -> None:
+    a.emit("9c 60 fc")
+    _store(a, s["retry_valid"], 0)
+    a.ptr("833d", ACCEPTED)
+    a.emit("01")
+    a.branch("0f85", "done")
+    a.ptr("a1", SELECTED)
+    a.emit("83e814 83f801")
+    a.branch("0f87", "done")
+    for source, target, size in ((CONTROLLERS, s["retry"], 5),
+                                 (PLAYER_NAMES, s["retry"] + 5, 55)):
+        a.ptr("be", source)
+        a.ptr("bf", target)
+        a.copy(size)
+    _store(a, s["retry_valid"], 1)
+    a.label("done")
     a.emit("61 9d c3")
 
 
@@ -129,20 +166,24 @@ def _scroll(a: _Body, s, down: bool) -> None:
 
 def install(plan) -> dict[str, int]:
     """Install after xl_flow; leave the original map-name table in place."""
-    remembered = plan.symbols.get("xl_last_map")
-    if type(remembered) is not int or not 0x400000 <= remembered <= 0xFFFFFFFB:
-        raise ValueError("missing or invalid XL picker dependency: xl_last_map")
+    for name in REQUIRED:
+        value = plan.symbols.get(name)
+        if type(value) is not int or not 0x400000 <= value <= 0xFFFFFFFB:
+            raise ValueError("missing or invalid XL picker dependency: " + name)
     for va, expected in SITES.items():
         if plan.read(va, len(bytes.fromhex(expected))) != bytes.fromhex(expected):
             raise ValueError(f"wrong XL picker old bytes at {va:08X}")
     names = [name.encode("ascii") for name in XL_NAMES]
     if len(names) != 2 or any(len(name) >= 13 for name in names):
         raise ValueError("XL picker requires two bounded map names")
-    s = {"last_map": remembered}
+    s = {name.removeprefix("xl_"): plan.symbols[name] for name in REQUIRED}
     s["active"] = plan.data("xl_picker_active", bytes(4))
+    s["retry_valid"] = plan.data("xl_picker_retry_valid", bytes(4))
+    s["retry"] = plan.data("xl_picker_retry", bytes(60))
     s["names"] = plan.data("xl_picker_names", b"".join(name.ljust(13, b"\0") for name in names))
     s["empty"] = s["names"] + 12
-    for name, emit in (("open", _open), ("name", _name), ("select", _select)):
+    for name, emit in (("open", _open), ("remember", _remember),
+                       ("name", _name), ("select", _select)):
         body, fixups = _body(lambda a, emit=emit: emit(a, s))
         s[name] = plan.code("xl_picker_" + name, body, fixups=fixups)
 
@@ -160,6 +201,7 @@ def install(plan) -> dict[str, int]:
     hook(0x447EE9, opening)
 
     def close(a):
+        a.transfer(s["remember"])
         _store(a, s["active"], 0)
         a.ptr("b8", 0x544CD8)
 
@@ -202,4 +244,5 @@ def install(plan) -> dict[str, int]:
 
     for va, down in ((0x4494B0, True), (0x4494E0, False)):
         hook(va, lambda a, down=down: _scroll(a, s, down), resume=False)
-    return {"xl_picker_" + name: address for name, address in s.items() if name != "last_map"}
+    return {"xl_picker_" + name: address for name, address in s.items()
+            if "xl_" + name not in REQUIRED}

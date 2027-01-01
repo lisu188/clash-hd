@@ -52,6 +52,12 @@ campaigns and failed XL construction leave it unchanged. The original Standard
 setup returns a player-record offset, including zero on a valid player-0 start.
 The flow deliberately does not interpret that result as a Boolean.
 
+`xl_new_failed` is set only when New Game preparation or construction fails.
+Successful initialization or setup clears it before Play, so a later Load
+failure cannot masquerade as a failed New Game. The picker consumes this
+outcome when reopening to restore a failed XL attempt's controller and name
+fields once; it never uses it to update `xl_last_map`.
+
 ## Lifetime and recovery
 
 `xl_phase` records resource ownership: 0 before initialization or after cleanup,
