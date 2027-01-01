@@ -47,6 +47,9 @@ remain separate. Later builds need their own results.
 
 ## Engineering guides
 
+The [experimental XL roster contract](XL_ROSTER.md) defines original player
+membership for five-seat saves and keeps the existing v2/v3 rules separate.
+
 Implementation guides under this directory document rendering, input,
 resolution, launcher, and patching work. Some historical notes describe local
 runtime observations that are no longer retained as public capture artifacts.
