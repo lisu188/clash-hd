@@ -66,6 +66,11 @@ closing the prompt all return to the launcher before preparation. The
 200 × 200 skirmish and the **Gameplay and save fixes** option each need
 1920×1080. Select a larger display or choose Windowed to keep those features.
 
+Some presets use longer folder names than others. If Windows reports a
+long output path after **Use once**, open **Launcher settings** and set
+**Candidates** to a shorter path such as `C:\ClashTests\launcher`. Choose
+**Apply folders** and retry. Leave the game folder unchanged.
+
 Closing the launcher window during play hides it. The launcher continues
 to manage the game window and exits after the game ends and any skirmish
 saves have been collected. If a display disappears during play, it tries
@@ -139,7 +144,8 @@ check **Gameplay and save fixes (1080p)**. Choose **Create HD exe** to prepare
 the separate experimental build, or **Back to menu** and **Play** to use it.
 The menu shows **1080p · Fixes on** while this build is selected. The command-line
 equivalent for preparation is `python -B src/launcher/run.py --retail-fixes --prepare`.
-The box starts unchecked. Single-player turns on the map and battlefield
+The box starts unchecked. Both builds skip the opening movies.
+Single-player turns on the map and battlefield
 start without an acknowledgement whether the box is checked or clear.
 Hotseat still asks for one. The optional build uses the earlier tactical
 window. Uncheck the box for the dimmed **Lead** and **Auto** prompt.
@@ -154,6 +160,11 @@ Choose **Play** on the main screen. The first launch selects
 castle screens, army controls and expanded tactical battles. The launcher
 asks before starting an experimental build. **Create HD exe** only prepares
 a copy. The original executable stays intact.
+
+At **1920×1080**, the current launcher starts directly at the game menu.
+Later movies stay enabled. For **800×600 Classic**, it uses the game's
+own `-n` switch. That disables all movies for this session and leaves the
+stable build unchanged. RC1 predates this change.
 
 While the launcher works, the footer shows elapsed time and a moving bar.
 The first 1080p preparation can take a few minutes. The footer reports
@@ -186,6 +197,8 @@ the prompts stop. Classic 800×600 and the RC1 download keep both prompts.
 See the hidden replays at [1920×1080](../../reports/solo-turns-1080-20270101.json)
 and [1366×768](../../reports/solo-turns-framed-20270101.json).
 
+### Adventure map shortcuts
+
 In these HD builds, hold **W** to scroll up,
 **A** left, **S** down or **D** right on the adventure map. The arrow
 keys still work. Pressing both keys for one direction keeps the same
@@ -202,6 +215,31 @@ The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
 [gameplay and save fixes](RETAIL_FIXES.md) from version 4 use the same keys.
 In single-player the skirmish also skips both turn announcements, including
 after you resume a save. You still choose **Lead** or **Auto**.
+
+The eight automatic Framed presets and custom Framed sizes add six more
+keys. Press one at a time without a modifier and release it before the next
+command.
+
+| Key | On your turn |
+| --- | --- |
+| **Tab** | Select the next army, just like Next Unit. After the last army the list wraps. |
+| **Space** | Center the map on your selected army. |
+| **N** | Go to the next eligible building you own. If there are none the camera stays put. |
+| **B** | Open the six construction choices when your selected army has a builder. |
+| **F5** | Open Save. Choose a slot, type the name and confirm. |
+| **F9** | Open Load. Choose a slot and confirm. |
+
+You can cancel either dialog without changing a save. You can still type
+these letters in save names. To leave Build without plotting a route,
+click an empty space in the army roster. Clicking terrain can plot a route,
+just as it does when you open Build with the mouse.
+See the [Framed checks](../../reports/map-shortcuts-framed-20270101.json)
+and the [1080p pilot](../../reports/map-shortcuts-pilot-20270101.json).
+
+At the eight Framed presets and custom sizes, **Play** opens the main
+menu without the logo or intro sequence. The game centers its 640×480
+menu pages and keeps the movies you can reach later. The portraits,
+names and map list on **Multi player** move with the picture.
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
@@ -426,8 +464,10 @@ at the exact stage ending in `-castle-primary-peasants-list-tactical-nativeprese
 [DirectInput observations](../../reports/hd-complete-tactical-mouse-input-1080-20261204.json)
 and [castle-return pixels](../../reports/battle-completehd-mouse-castle-map-20261204.json).
 
-At 1920×1080 the source launcher defaults to experimental build `c25d216b`.
-This adds E for End Turn to the Campaign build (`b7522beb`).
+At 1920×1080 the source launcher defaults to experimental build `4cda6c8a`.
+It opens at the main menu and keeps later movies enabled. Press **E** to end
+your turn. The earlier End Turn build `c25d216b` remains available with a
+stage ending in `-haze-endturn-validation`.
 The English main menu now spells **Campaign** correctly and centers the
 word on the button in both states. The other automatic Framed presets and
 custom Framed sizes use the same [menu correction](../../reports/campaign-label-20270101.json).
@@ -439,9 +479,9 @@ Use the full stage ending in `-haze-campaign-validation` to request `b7522beb`.
 The previous `bd62a795` and `8e007a53` builds remain available by stages
 ending in `-haze-solo-validation` and `-haze-wasd-validation` respectively. See the [keyboard replay](../../reports/map-wasd-1080-20270101.json).
 
-This build keeps the shaded prompt from `d5aaf685`.
-The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json).
-The choice keeps its parchment outline. The game restores the map when you dismiss it.
+The map dims behind [Lead and Auto](../../reports/completehd-battle-choice-1080-20261229.json)
+and [marriage proposals](../../reports/completehd-map-notices-1080-20261230.json).
+Both keep their own parchment outline. Dismissing them restores the map.
 The earlier `de31739e` stage ends in `-relative-return-haze-box-validation`.
 
 The battlefield and unit panel share one centered frame over the shaded map.
@@ -635,7 +675,7 @@ ClashHDLauncher.exe --profile completehd --resolution 1920x1080 --battle-hd --pr
 
 For the 1080p player build, omit `--profile` and inspect
 `--resolution 1920x1080 --describe-plan`. Its stage ends in
-`-relative-return-haze-endturn-validation`. An explicit profile can select a
+`-relative-return-haze-start-validation`. An explicit profile can select a
 different recipe at the same size.
 
 Use `--profile <name> --hd-repairs` with one of the eight HD presets to
@@ -705,8 +745,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_v13\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_v15\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

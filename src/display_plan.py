@@ -42,13 +42,15 @@ BATTLE_COMPLETE_UNIT_TABLE_REVISION = "complete_hd_tactical_unit_table_1080_v1"
 BATTLE_COMPLETE_WINDOW_REVISION = "complete_hd_tactical_window_1080_v1"
 BATTLE_COMPLETE_CHOICE_REVISION = "complete_hd_tactical_choice_1080_v1"
 BATTLE_COMPLETE_WASD_REVISION = "complete_hd_tactical_wasd_1080_v1"
+BATTLE_COMPLETE_NOTICES_REVISION = "complete_hd_main_menu_1080_v1"
+RETAIL_MENU_REVISION = "complete_hd_retail_menu_1080_v1"
 BATTLE_COMPLETE_SOLO_REVISION = "complete_hd_tactical_solo_1080_v1"
 BATTLE_COMPLETE_CAMPAIGN_REVISION = "complete_hd_campaign_label_1080_v1"
 BATTLE_COMPLETE_END_TURN_REVISION = "complete_hd_tactical_end_turn_1080_v1"
 AUTOSCOUT_REVISION = "complete_hd_autoscout_1080_v1"
 BATTLE_COMPLETE_WASD_REVISIONS = (
     BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_CAMPAIGN_REVISION,
-    BATTLE_COMPLETE_END_TURN_REVISION, AUTOSCOUT_REVISION,
+    BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION, AUTOSCOUT_REVISION,
 )
 BATTLE_COMPLETE_MAP_MENU_REVISION = "complete_hd_tactical_map_menu_1080_v1"
 BATTLE_COMPLETE_KEEP_RETURN_REVISION = "complete_hd_tactical_keep_return_1080_v1"
@@ -59,7 +61,7 @@ BATTLE_COMPLETE_CONTROLS_REVISION = "complete_hd_tactical_controls_1080_v1"
 BATTLE_COMPLETE_ENTRY_FOOTER_REVISION = "complete_hd_tactical_entry_footer_1080_v1"
 PREVIOUS_RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v4"
 RETAIL_FIXES_REVISION = "complete_hd_retail_fixes_1080_v5"
-RETAIL_FIXES_REVISIONS = (PREVIOUS_RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISION)
+RETAIL_FIXES_REVISIONS = (PREVIOUS_RETAIL_FIXES_REVISION, RETAIL_FIXES_REVISION, RETAIL_MENU_REVISION)
 BATTLE_COMPLETE_WALK_BATCH_REVISION = "complete_hd_tactical_walk_batch_1080_v1"
 BATTLE_COMPLETE_BRIEFING_FOOTER_REVISION = "complete_hd_tactical_briefing_footer_1080_v1"
 BATTLE_COMPLETE_MENU_BACKING_REVISION = "complete_hd_tactical_menu_backing_1080_v1"
@@ -72,6 +74,9 @@ _NATURAL_CASTLE = _BOUNDED_TACTICAL + "-castlepanel-castleentry-naturalexit-load
 _ENTRY_FOOTER_SUFFIX = (_NATURAL_CASTLE + "-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-validation")
 _CONTROLS_SUFFIX = _ENTRY_FOOTER_SUFFIX.removesuffix("-validation") + "-relative-return-validation"
 PREVIOUS_COMPLETE_BATTLE_SUFFIXES = {
+    PREVIOUS_RETAIL_FIXES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-fix4-validation",
+    RETAIL_FIXES_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-box-fix5-validation",
+    BATTLE_COMPLETE_END_TURN_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-endturn-validation",
     BATTLE_COMPLETE_CAMPAIGN_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-campaign-validation",
     BATTLE_COMPLETE_SOLO_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-solo-validation",
     BATTLE_COMPLETE_WASD_REVISION: _CONTROLS_SUFFIX.removesuffix("-validation") + "-haze-wasd-validation",
@@ -120,13 +125,15 @@ BATTLE_RECIPES = {
     ("framed", "1920x1080"): ("-edgecontrols-nativeinput-framedmap-1080-validation", BATTLE_FRAMED_1080_REVISION),
     ("completehd", "1920x1080"): (
         PREVIOUS_COMPLETE_BATTLE_SUFFIXES[BATTLE_COMPLETE_BACKDROP_REVISION].removesuffix("-validation")
-        + "-endturn-validation", BATTLE_COMPLETE_END_TURN_REVISION),
+        + "-start-validation", BATTLE_COMPLETE_NOTICES_REVISION),
 }
 HD_MULTIRES_RESOLUTIONS = ("1024x768", "1280x720", "1280x960", "1366x768",
                            "1920x1080", "2560x1440", "3440x1440", "3840x2160")
 CASTLE_PRESETS = ("802x602", "1024x768", "1280x720", "1280x960", "1366x768", "2560x1440", "3440x1440", "3840x2160")
 CASTLE_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_v12"
 SOLO_PRESET_REVISION = "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_v13"
+PAGES_PRESET_REVISION = SOLO_PRESET_REVISION.removesuffix("_v13") + "_pages_v14"
+SHORTCUTS_PRESET_REVISION = PAGES_PRESET_REVISION.removesuffix("_v14") + "_keys_v15"
 DEFAULT_BOUNDS = ((800, 600), (3840, 2160))
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 RESOLUTION_RE = re.compile(r"[1-9][0-9]{2,4}x[1-9][0-9]{2,4}")
@@ -218,11 +225,24 @@ def solo_preset_stage() -> str:
     return castle_preset_stage().removesuffix("-validation") + "-solo-validation"
 
 
+def pages_preset_stage() -> str:
+    return solo_preset_stage().removesuffix("-validation") + "-pages-validation"
+
+
+def shortcuts_preset_stage() -> str:
+    return pages_preset_stage().removesuffix("-validation") + "-keys-validation"
+
+
+def framed_presets():
+    return {castle_preset_stage(): ("framed_custom", CASTLE_PRESET_REVISION),
+            solo_preset_stage(): ("framed_solo", SOLO_PRESET_REVISION),
+            pages_preset_stage(): ("framed_pages", PAGES_PRESET_REVISION),
+            shortcuts_preset_stage(): ("framed_shortcuts", SHORTCUTS_PRESET_REVISION)}
+
+
 def multires_revision(renderer: str, stage: str | None) -> str:
-    if renderer == "modalwidgets" and stage == solo_preset_stage():
-        return SOLO_PRESET_REVISION
-    if renderer == "modalwidgets" and stage == castle_preset_stage():
-        return CASTLE_PRESET_REVISION
+    if renderer == "modalwidgets" and stage in (presets := framed_presets()):
+        return presets[stage][1]
     if stage == latest_repair_stage(renderer):
         return MODAL_WIDGETS_REPAIR_REVISION if renderer == "modalwidgets" else MINIMAP_BOUNDS_REVISION
     if stage == multires_repair_stage(renderer):
@@ -244,13 +264,17 @@ def autoscout_stage() -> str:
 
 
 def previous_retail_fixes_stage() -> str:
-    window = previous_complete_battle_stage(BATTLE_COMPLETE_WINDOW_REVISION)
-    return window.removesuffix("-validation") + "-fix4-validation"
+    return previous_complete_battle_stage(PREVIOUS_RETAIL_FIXES_REVISION)
+
+
+def is_retail_fixes_stage(stage) -> bool:
+    return stage in (retail_fixes_stage(), previous_retail_fixes_stage(),
+                     previous_complete_battle_stage(RETAIL_FIXES_REVISION))
 
 
 def retail_fixes_stage() -> str:
-    window = previous_complete_battle_stage(BATTLE_COMPLETE_WINDOW_REVISION)
-    return window.removesuffix("-validation") + "-fix5-validation"
+    fixes = previous_complete_battle_stage(RETAIL_FIXES_REVISION)
+    return fixes.removesuffix("-box-fix5-validation") + "-fix5-ui-validation"
 
 
 def previous_complete_battle_stage(revision=BATTLE_COMPLETE_1080_REVISION) -> str:
@@ -267,9 +291,7 @@ def battle_revision(renderer, resolution, stage):
         if stage == autoscout_stage():
             return AUTOSCOUT_REVISION
         if stage == retail_fixes_stage():
-            return RETAIL_FIXES_REVISION
-        if stage == previous_retail_fixes_stage():
-            return PREVIOUS_RETAIL_FIXES_REVISION
+            return RETAIL_MENU_REVISION
         return next((revision for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES
                      if stage == previous_complete_battle_stage(revision)), None)
     return None
@@ -287,7 +309,7 @@ def is_multires_selection(renderer: str, resolution: str, stage: str | None = No
     standard = renderer in RECIPE_REVISION and resolution in HD_MULTIRES_RESOLUTIONS
     if stage is None:
         return standard
-    if renderer == "modalwidgets" and stage in (castle_preset_stage(), solo_preset_stage()):
+    if renderer == "modalwidgets" and stage in framed_presets():
         return resolution in CASTLE_PRESETS
     return is_battle_selection(renderer, resolution, stage) or (
         standard and stage in (multires_stage(renderer), multires_repair_stage(renderer), latest_repair_stage(renderer)))
@@ -339,7 +361,8 @@ class DisplayPlan:
 
     @property
     def centers_small_maps(self) -> bool:
-        return self.bounded_world_renderer and (self.recipe_revision in (CASTLE_PRESET_REVISION, SOLO_PRESET_REVISION)
+        return self.bounded_world_renderer and (
+            self.recipe_revision in (rev for _, rev in framed_presets().values())
             or self.renderer == "framed" and is_custom_size(self.resolution))
 
     def world_view(self, map_width: int, map_height: int, scroll_x: int = 0, scroll_y: int = 0) -> WorldPlan:
@@ -385,9 +408,10 @@ def resolve_display_plan(*, renderer: str = "classic", resolution: str = "800x60
             if renderer == "framed" and is_custom_size(resolution) and stage != required_stage:
                 _require(minimap, "invalid_feature", "The custom Framed recipe requires the corrected minimap.")
                 base = required_stage.removesuffix("-validation")
-                custom = importlib.import_module("src.patcher.framed_custom")
-                if stage != base + custom.SUFFIX:
-                    custom = importlib.import_module("src.patcher.framed_solo")
+                for name, _ in framed_presets().values():
+                    custom = importlib.import_module("src.patcher." + name)
+                    if stage == base + custom.SUFFIX:
+                        break
                 required_stage = base + custom.SUFFIX
                 selected_revision = custom.REVISION
                 bounded_world = True

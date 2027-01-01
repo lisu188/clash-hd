@@ -1,0 +1,63 @@
+{
+  "schema": "clash95_map_notices_v1",
+  "recipe": "complete_hd_notices_1080_v1",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-notices-validation",
+  "resolution": "1920x1080",
+  "parent_sha256": "d5aaf685dcaa6914f51a1107438645017cb9b7470ed722cb32ac546759546be0",
+  "candidate_sha256": "81c88be5ee453662ba0a86cbfbe07820340882deb7b7ffd0941c9fd3ac634999",
+  "probe_sha256": "2fbbcf7b5c65c85b19a185e945526e63e491d07e880d998ef39095263b210985",
+  "source_count": 162,
+  "source_hashes_sha256": "abdfb6c8c73ae18092f713f341226df8adf2718d5f11ee6c3486477638ac5e9e",
+  "patch_manifest_sha256": "8a998f4a54df087ee15989918d8a4dbcf9f31881d8dbbfddefd70ac6c8e1beae",
+  "patch_manifest_bytes": 16586956,
+  "patch": {
+    "records": 14591,
+    "stage_edits": 9,
+    "changed_bytes": 143,
+    "parchment_frame": false,
+    "entry_sites": 4
+  },
+  "local_check": {
+    "launch": "Hidden x86 CDB on a private Windows desktop",
+    "display": "DirectDraw software surface proxy with presentation off",
+    "input": "Virtual DirectInput mouse only",
+    "audio": "Muted, no wave devices or DirectSound",
+    "entry": "End the turn in a 100x100 scenario, choose Auto, acknowledge day two and decline the marriage proposal.",
+    "installed_and_private_saves_unchanged": true,
+    "process_cleanup_verified": true,
+    "receipt_sha256": "b1d7fdd9886fb9d612a32d8041696517c9dc3a2285e230625c0bf5ec3702aa50",
+    "private_compact_manifest_sha256": "f71cc29a8b856e689a489d21d135ebe38a823292a3c410fa9d3a4cd6b95a8392",
+    "frames": 12,
+    "stable_pairs": 12,
+    "tear_flags": 0
+  },
+  "exterior": [
+    {
+      "dialog": "battle choice",
+      "pixels": 1766400,
+      "changed": 1766375,
+      "mismatches": 0
+    },
+    {
+      "dialog": "proposal",
+      "pixels": 1766400,
+      "changed": 1766361,
+      "mismatches": 0
+    }
+  ],
+  "map_return": {
+    "day": 2,
+    "player_index": 0,
+    "backdrop_released": true,
+    "frames_checked": 2,
+    "edges_per_frame": 4,
+    "action_cells_per_frame": 6,
+    "edge_and_action_differences": 0,
+    "empty_caption_match_on_return": true
+  },
+  "limits": [
+    "The initial map has a text caption. The four frame bands exclude the separate 324x15 nameplate.",
+    "Only the proposal was played through among the four new entry sites. CPU tests cover all four, including nested and battle exclusions.",
+    "No physical input, visible wrapper, World200 validation or stable promotion is claimed."
+  ]
+}

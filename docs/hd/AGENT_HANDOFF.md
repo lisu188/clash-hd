@@ -2,6 +2,15 @@
 
 This file intentionally contains only source-level project state.
 
+## Direct start on 2027-01-01
+
+For 1920×1080, the main menu build `4cda6c8a` extends the End Turn
+build with shaded map notices. The optional gameplay build `b5854e10`
+keeps the v5 gameplay fixes, E shortcut and immediate single-player
+turns. Both create the indexed primary before skipping only
+the startup movie call. Keep earlier stages replayable. Classic 800×600
+uses the game's own `-n` argument for the whole session.
+
 ## Windowed fullscreen on 2027-01-01
 
 The [Windows launcher](LAUNCHER.md#experimental-windowed-fullscreen-on-windows)
@@ -44,8 +53,8 @@ Complete HD at 1920×1080 inherits single-player turns from
 `complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
 `-haze-solo-validation` build remains available by exact stage.
 The other eight automatic HD presets and supported
-custom sizes use `-turn-wasd-campaign-e-solo-validation`. The previous Framed
-`-turn-wasd-campaign-e-validation` stages still select the earlier builders and
+custom sizes use `-turn-wasd-campaign-e-solo-pages-keys-validation`. The earlier
+`-e-solo-pages-validation`, `-e-solo-validation` and `-e-validation` stages still select their builders and
 directories. Classic and the protected stable stage are unchanged.
 
 `src/patcher/solo_turns.py` intercepts the two announcement calls at
@@ -73,7 +82,24 @@ fault remains open.
 
 ## Adventure map keys on 2027-01-01
 
-The automatic 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
+The [1080p shortcut pilot](../../reports/map-shortcuts-pilot-20270101.json)
+compares plain Tab, Space, N, B, F5 and F9 against the End Turn build.
+`src/patcher/map_shortcuts.py` shares one state byte and the three End Turn
+calls. Keep Shift and other modified chords free. With Unicorn installed,
+run `python -B tools/test_map_shortcuts.py -v`. Add
+`--original C:\Clash\clash95.exe` to rebuild the pilot in memory, reject
+altered bytes, and replay the installed calls. This reference is independent
+of the launcher's active build.
+
+The [Framed keyboard checks](../../reports/map-shortcuts-framed-20270101.json)
+cover the eight presets and one custom size. Keep the helper's leading
+zero padding in the bounded-world append separate from the later backdrop
+and menu extensions. The edit history contains the End Turn calls and their
+replacements. The probe checks only the installed targets. Run
+`python -B tools/test_map_shortcuts.py --framed C:\Clash\clash95.exe 1366x768 -v`
+to check the installed calls and reverse the four keyboard edits in memory.
+
+The earlier 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
 (`c25d216b`), the eight automatic Framed presets and custom Framed sizes
 accept **E** for End Turn. The [End Turn replay](../../reports/map-end-turn-20270101.json)
 records the input and evidence limits. Use the full stage ending in
@@ -121,6 +147,20 @@ wait for playable controls with a sole human on the patched build. Earlier
 builds and shared games still require the card before each dismissal.
 Run `python -B tools/test_world200_play.py` to check both paths. Keep the [v14 camera checks](../../reports/map-wasd-world200-20270101.json)
 bound to `8e007a53` and the v13 receipt to `d5aaf685`.
+
+## Framed main menu on 2027-01-01
+
+The Framed shortcuts inherit the menu from the stage ending in
+`-tactical-turn-wasd-campaign-e-solo-pages-validation`. See the [startup checks](../../reports/framed-main-menu-20270101.json).
+The game normally creates an indexed primary after the last intro. Create
+it at startup before skipping that call. Skipping the call alone left the
+first menu with no primary. Keep movie playback enabled for later scenes.
+Use the Framed Load adapters for Multiplayer names, portraits and map rows.
+The corresponding 1080p pointer address contains data in these builds.
+
+Run `python -B tools/test_framed_backdrop.py Pages` with Unicorn installed.
+The private surface captures and simulated inputs do not establish physical
+input, wrapper presentation or stable promotion.
 
 ## Centered battle window on 2026-12-29
 
@@ -208,14 +248,14 @@ proves no visible window, no real mouse and no promotion.
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
-`complete_hd_retail_fixes_1080_v5` build. It extends the `de31739e` window,
+main menu build based on `complete_hd_retail_fixes_1080_v5`. It extends the `de31739e` window,
 verifies the version 2 repairs and [version 3 WASD controls](../../reports/map-wasd-retail-fixes-20270101.json),
 then adds [E for End Turn](../../reports/map-end-turn-retail-fixes-20270101.json).
 Version 5 keeps those edits and adds the [single-player turn calls](../../reports/solo-turns-retail-fixes-20270101.json).
 The exact `-box-fix4-validation` stage still selects the previous builder.
 Use `--retail-fixes <prepared-exe>` with both keyboard tests and
 `python -B tools/test_solo_turns.py --retail-fixes <prepared-exe> -v` on v5.
-The automatic `c25d216b` build also has the dimmed
+The automatic `4cda6c8a` build also has the dimmed
 prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
@@ -226,7 +266,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_v13`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_v15`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle
@@ -283,6 +323,19 @@ Keep Wine gameplay, installed-wrapper testing and manual input open.
 The public [frame fixtures](FRAMED_OFFLINE_VALIDATION.md) use PyPNG and
 NumPy. Separately authorized client capture uses MSS. The player ZIP
 requires no image-processing packages.
+
+## Map notices at 1920×1080 on 2026-12-30
+
+The December 30 validation build used `complete_hd_notices_1080_v1` (`81c88be5`).
+It shades the map behind native notices and leaves the parchment edges alone.
+It skips notices owned by a battle or another window. The separate player
+handoff still covers the previous map.
+
+The [private display results](../../reports/completehd-map-notices-1080-20261230.json)
+cover Auto, the next day, a marriage proposal and the map after declining it.
+All four edges and six actions matched on both ordinary maps. The other
+three notice entry points have CPU coverage only. Run
+`python -B tools/test_complete_center_backdrop.py` with Unicorn installed.
 
 ## Shaded battle choice at 1920×1080 on 2026-12-29
 

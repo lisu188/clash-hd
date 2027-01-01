@@ -203,7 +203,7 @@ def test_launch_gate(fixture: Path) -> None:
     with installation(clash_dir, BASE_BYTES):
         process = core.launch_game(plan, confirmed=True, popen=fake_starter)
     assert process.pid == 4242
-    assert recorded["argv"] == [str(plan.candidate_exe)], recorded
+    assert recorded["argv"] == [str(plan.candidate_exe), "-n"], recorded
     assert recorded["cwd"] == str(plan.clash_dir), recorded
 
 

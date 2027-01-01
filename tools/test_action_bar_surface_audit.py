@@ -13,7 +13,8 @@ from src.patcher.hd_multires_complete_peasants import STAGE as PEASANTS_STAGE
 from src.patcher.hd_multires_complete_peasants_list import STAGE as PEASANTS_LIST_STAGE
 from src.patcher.hd_multires_complete_present_bounds import STAGE as PEASANTS_PRESENT_STAGE
 from src.patcher.hd_multires_complete_castle_hud import STAGE as CASTLE_HUD_STAGE
-from src.display_plan import castle_preset_stage, latest_repair_stage, multires_repair_stage, solo_preset_stage
+from src.display_plan import (castle_preset_stage, latest_repair_stage, multires_repair_stage,
+                              solo_preset_stage, pages_preset_stage, shortcuts_preset_stage)
 
 
 class ActionBarAuditTests(unittest.TestCase):
@@ -71,9 +72,10 @@ class ActionBarAuditTests(unittest.TestCase):
 
     def test_complete_battle_uses_the_framed_bar_only_at_its_bound_size(self):
         from src.patcher import battle_hd_complete_choice as choice
+        from src.patcher import battle_hd_complete_notices as notices
 
         raw = self.frame(1920, 1080, framed=True, hover=True)
-        for stage in (choice.STAGE, choice.parent.STAGE):
+        for stage in (notices.STAGE, notices.parent.STAGE, choice.STAGE, choice.parent.STAGE):
             cells = compare_cells(raw, 1920, 1080, self.sprites, stage=stage)
             self.assertEqual([cell["exact_source_match"] for cell in cells], [True] * 6)
             self.assertEqual(cells[0]["anchor"], [1696, 1000])
@@ -87,7 +89,11 @@ class ActionBarAuditTests(unittest.TestCase):
     def test_castle_preset_bar_accepts_only_the_current_exact_stage(self):
         width, height = 1366, 768
         raw = self.frame(width, height, framed=True, hover=True)
-        stage = solo_preset_stage()
+        stage = shortcuts_preset_stage()
+        self.assertEqual(compare_cells(raw, width, height, self.sprites, stage=pages_preset_stage()),
+                         compare_cells(raw, width, height, self.sprites, stage=stage))
+        self.assertEqual(compare_cells(raw, width, height, self.sprites, stage=solo_preset_stage()),
+                         compare_cells(raw, width, height, self.sprites, stage=stage))
         self.assertEqual(compare_cells(raw, width, height, self.sprites, stage=castle_preset_stage()),
                          compare_cells(raw, width, height, self.sprites, stage=stage))
         cells = compare_cells(raw, width, height, self.sprites, stage=stage)

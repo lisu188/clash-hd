@@ -30,9 +30,9 @@ import presentation
 import presets
 import settings as settings_mod
 from src.display_plan import (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
-                              AUTOSCOUT_REVISION, RETAIL_FIXES_REVISIONS, autoscout_stage,
-                              castle_preset_stage, is_battle_selection, previous_retail_fixes_stage,
-                              retail_fixes_stage, solo_preset_stage)
+                              BATTLE_COMPLETE_NOTICES_REVISION, RETAIL_FIXES_REVISIONS,
+                              AUTOSCOUT_REVISION, autoscout_stage, framed_presets, is_battle_selection, is_retail_fixes_stage,
+                              retail_fixes_stage, shortcuts_preset_stage)
 
 
 STATUS_BADGES = {
@@ -827,14 +827,17 @@ class LauncherApp:
             features = ["Classic adventure map", "Centered main menu", "Right-aligned minimap"]
         else:
             features = ["Framed adventure map", "Minimap viewport outline"]
-        castle = plan.stage in (*framed.CUSTOM_RECIPES, castle_preset_stage(), solo_preset_stage())
-        if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, AUTOSCOUT_REVISION,
-                                                *RETAIL_FIXES_REVISIONS):
+        castle = plan.stage in framed.CUSTOM_RECIPES or plan.stage in framed_presets()
+        shortcuts = plan.stage in (framed.CUSTOM_STAGE, shortcuts_preset_stage())
+        if castle or display.recipe_revision in (BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_NOTICES_REVISION,
+                                                AUTOSCOUT_REVISION, *RETAIL_FIXES_REVISIONS):
             features[0] = "WASD or arrows to pan · E to end turn"
         elif display.recipe_revision in BATTLE_COMPLETE_WASD_REVISIONS:
             features[0] = "Scroll map with WASD or arrows"
+        if shortcuts:
+            features[1] = "Tab next army · Space center · N next building"
         if renderer in ("completehd", "modalwidgets") or castle:
-            features.append("Army portraits and unit controls")
+            features.append("B build · F5 save menu · F9 load menu" if shortcuts else "Army portraits and unit controls")
             features.append("Centered castle and Barracks" if castle else "Centered menu and castle screens")
         if battle:
             features.append("Expanded tactical battles")
@@ -1107,7 +1110,7 @@ class LauncherApp:
             stage=None if self.automatic else self.explicit_stage,
             required=("The ‘Shift bar and Autoscout’ option" if plan.stage == autoscout_stage() else
                       "The ‘Gameplay and save fixes’ option"
-                      if plan.stage in (retail_fixes_stage(), previous_retail_fixes_stage()) else ""))
+                      if is_retail_fixes_stage(plan.stage) else ""))
         if offer is None:
             return plan
         message = (f"{plan.resolution} cannot fit on {monitor.name} ({monitor.size}) at integer scale.\n\n"

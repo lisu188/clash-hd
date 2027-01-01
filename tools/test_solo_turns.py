@@ -250,11 +250,11 @@ if __name__ == "__main__":
             parser.error("expected the current World200 revision")
         TurnCalls.center = (896, 540)
     if args.framed:
-        from src.patcher import framed_solo
+        from src.patcher import framed_shortcuts
 
         path, size = args.framed
-        preset = size in framed_solo.PRESETS
-        build = framed_solo.build_preset if preset else framed_solo.build_candidate
+        preset = size in framed_shortcuts.PRESETS
+        build = framed_shortcuts.build_preset if preset else framed_shortcuts.build_candidate
         TurnCalls.image, meta, _ = build(Path(path).read_bytes(), size)
         records = meta["patch_records" if preset else "edits"]
         if sum(r.get("group") == solo_turns.GROUP for r in records) != 3:

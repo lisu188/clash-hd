@@ -36,9 +36,9 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_MOUSE_REVISION, BATTLE_COMPLETE_PANEL_REVISION, BATTLE_COMPLETE_LOAD_ROWS_REVISION,
     PREVIOUS_COMPLETE_BATTLE_SUFFIXES,
     BATTLE_RECIPES, HD_MULTIRES_RESOLUTIONS,
-    PresentationTransform, battle_resolution, battle_stage, castle_preset_stage, latest_repair_stage, multires_repair_stage,
-    previous_complete_battle_stage, previous_retail_fixes_stage, retail_fixes_stage, solo_preset_stage,
-    AUTOSCOUT_REVISION, RETAIL_FIXES_REVISION, autoscout_stage)
+    PresentationTransform, battle_resolution, battle_stage, framed_presets, latest_repair_stage, multires_repair_stage,
+    previous_complete_battle_stage, is_retail_fixes_stage, retail_fixes_stage,
+    AUTOSCOUT_REVISION, RETAIL_MENU_REVISION, autoscout_stage)
 
 
 class _ProfileSelection(argparse.Action):
@@ -166,7 +166,7 @@ def build_plan(args: argparse.Namespace) -> core.CandidatePlan:
 
 def _experimental_stage(profile, stage):
     return (battle_resolution(profile, stage) is not None
-            or (profile == "modalwidgets" and stage in (castle_preset_stage(), solo_preset_stage()))
+            or (profile == "modalwidgets" and stage in framed_presets())
             or stage in (multires_repair_stage(profile), latest_repair_stage(profile)))
 
 
@@ -266,7 +266,7 @@ def package_selftest(report_path: Path) -> int:
 
     battle_checks = {(profile, size): check_battle(profile, size, battle_stage(profile, size), revision)
                      for (profile, size), (_, revision) in BATTLE_RECIPES.items()}
-    retail = check_battle("completehd", "1920x1080", retail_fixes_stage(), RETAIL_FIXES_REVISION)
+    retail = check_battle("completehd", "1920x1080", retail_fixes_stage(), RETAIL_MENU_REVISION)
     scouting = check_battle("completehd", "1920x1080", autoscout_stage(), AUTOSCOUT_REVISION)
     previous_battles = {revision: check_battle("completehd", "1920x1080", previous_complete_battle_stage(revision), revision)
                         for revision in PREVIOUS_COMPLETE_BATTLE_SUFFIXES}
@@ -372,7 +372,7 @@ def _play_monitor(args: argparse.Namespace, resolution: str) -> presentation.Mon
         _display_notice(selected.notice)
     required = ("World200" if args.world_mode == "large200" else
                 "Shift bar and Autoscout" if args.stage == autoscout_stage() else
-                "Gameplay and save fixes" if args.stage in (retail_fixes_stage(), previous_retail_fixes_stage()) else "")
+                "Gameplay and save fixes" if is_retail_fixes_stage(args.stage) else "")
     offer = presentation.check_fit(selected.monitor, resolution, required=required,
                                    profile=None if args.automatic else args.profile,
                                    stage=None if args.automatic else args.stage)

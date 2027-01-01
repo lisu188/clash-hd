@@ -1,11 +1,11 @@
 # Gameplay and save fixes for standard maps
 
-The optional `complete_hd_retail_fixes_1080_v5` build uses the Complete HD
-1920×1080 tactical window `de31739e` as its parent. It has a separate output
+The optional 1920×1080 build starts at the main menu. It applies the
+version 5 fixes to the tactical window `de31739e` and uses a separate output
 directory and shares the installation's normal save files. The automatic
-1080p build `c25d216b` centers the English **Campaign** label and dims
+1080p build `4cda6c8a` centers the English **Campaign** label and dims
 the map behind **Lead** and **Auto**. The optional gameplay build keeps
-the earlier menu and prompt. In both builds, use **W A S D**
+the earlier menu artwork and prompt. In both builds, use **W A S D**
 or the arrow keys to scroll the adventure map. Press **E** by itself
 to end one turn. Release it before the next press. The letters still
 enter text in the save dialog. Enabling these fixes leaves the stable stage,
@@ -134,8 +134,12 @@ Version 4 adds the End Turn shortcut at the same three sites as automatic
 Version 5 adds the two announcement calls and their shared helper in
 `src/patcher/retail_fixes_solo.py`. It verifies SHA-256
 `6dfa1afae19bb5d3f5716f604bfb858f10b04395e372aa31b13c64784d759af8`.
-The full stage ending in `-box-fix4-validation` selects the previous
-version. The original executable and older launcher folders stay in place.
+The launcher adds two startup edits to skip the opening movies and keep
+later movies enabled. It verifies the resulting `complete_hd_retail_menu_1080_v1`
+build against SHA-256
+`b5854e10d53c116744a5dcb2827885d74ce1dcf9d8e1f52d7bb24d2bfd33c6f9`.
+The full stages ending in `-box-fix4-validation` and `-box-fix5-validation`
+still select the earlier versions. The original executable stays in place.
 
 `src/patcher/retail_fixes.py` checks the original and parent identities,
 expected instruction bytes and relocation coverage. The emitted candidate
