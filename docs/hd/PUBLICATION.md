@@ -83,9 +83,9 @@ and verify that a missing game is rejected before sharing a copy.
 
 ## Approved screenshot gallery
 
-The exception covers the thirteen listed PNGs on the [preview release](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images). The [gallery list](../../tools/update_readme_screenshots.py) records the release ID, tag, filenames and SHA-256 values. Compare each attachment with that list before publication. Leave the preview as a separate prerelease. A new or modified image needs a separate rights review and explicit authorization.
+The exception covers the fifteen listed PNGs on the [preview release](https://github.com/lisu188/clash-hd/releases/tag/hd-1080p-preview-images). The [gallery list](../../tools/update_readme_screenshots.py) records the release ID, tag, filenames and SHA-256 values. Compare each attachment with that list before publication. Leave the preview as a separate prerelease. A new or modified image needs a separate rights review and explicit authorization.
 
-The README displays eight images by link. The other five stay on the preview page for comparison. Regenerate the links with `python -B tools/update_readme_screenshots.py`. Use `--check` to verify the two image sections offline. The history check accepts the generated sections only in the root README and still checks the surrounding text. The two previous root READMEs with the seven-view gallery are recognized by whole-file SHA-256. Changing either breaks that historical match. These checks do not contact GitHub or verify remote content. Keep all image bytes out of Git.
+The README displays ten images by link. The other five stay on the preview page for comparison. Regenerate the links with `python -B tools/update_readme_screenshots.py`. Use `--check` to verify the two image sections offline. The history check accepts the generated sections only in the root README and still checks the surrounding text. The previous eight-view layout still has to match its generated sections exactly. The two older root READMEs with the seven-view gallery are recognized by whole-file SHA-256. Changing either breaks that historical match. These checks do not contact GitHub or verify remote content. Keep all image bytes out of Git.
 
 ## What stays private
 
