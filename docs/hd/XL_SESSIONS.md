@@ -99,7 +99,10 @@ Standard and XL rows independently under the same profile lock. It first
 checks each run's original staging record. It chooses the newest completed
 generation within each run, then compares those turns by the marker time
 for that particular row and map type across the inactive runs. A later
-Standard save cannot give an older XL save priority.
+Standard save cannot give an older XL save priority. The joint sweep
+compares direct-start skirmish and integrated XL markers in the same
+queue. Running the two collectors in sequence would favor whichever
+format ran first, even if the other had a newer turn in that row.
 
 An immutable receipt in the private `slots` directory identifies the run,
 map type, row, generation, private pair and exact published contents.
