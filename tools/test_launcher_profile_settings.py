@@ -274,6 +274,7 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
                 plan = app._selected_plan()
                 self.assertEqual(plan.resolution, size)
                 self.assertEqual("WASD" in app.component_list.cget("text"), size != "800x600")
+                self.assertEqual("E to end turn" in app.component_list.cget("text"), size != "800x600")
                 if size == "800x600":
                     self.assertEqual(plan.renderer, "classic")
                     self.assertEqual(plan.stage, run.core.patch_clash95_hd.DEFAULT_STAGE)
@@ -300,6 +301,7 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
         self.assertEqual(custom._selected_plan().resolution, "804x602")
         self.assertEqual(custom._selected_plan().renderer, "framed")
         self.assertIn("WASD", custom.component_list.cget("text"))
+        self.assertIn("E to end turn", custom.component_list.cget("text"))
         self.assertEqual(custom.display_hint.cget("text"), "Battles open over the shaded map.")
         custom.custom_width_var.set("803")
         self.assertFalse(custom._plan_valid)

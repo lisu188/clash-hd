@@ -31,7 +31,7 @@ from src.display_plan import (BATTLE_COMPLETE_1080_REVISION, BATTLE_COMPLETE_FAC
     BATTLE_COMPLETE_CASTLE_BUILD_REVISION,
     BATTLE_COMPLETE_UNIT_TABLE_REVISION,
     BATTLE_COMPLETE_WINDOW_REVISION, BATTLE_COMPLETE_CHOICE_REVISION, BATTLE_COMPLETE_WASD_REVISION,
-    BATTLE_COMPLETE_CAMPAIGN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
+    BATTLE_COMPLETE_CAMPAIGN_REVISION, BATTLE_COMPLETE_END_TURN_REVISION, BATTLE_COMPLETE_WASD_REVISIONS,
     BATTLE_COMPLETE_SOLO_REVISION, RETAIL_FIXES_REVISION,
     BATTLE_FRAMED_1080_REVISION, BATTLE_FRAMED_REVISION,
     BATTLE_INPUT_REVISION, HD_MULTIRES_RESOLUTIONS, RECIPE_REVISION, battle_resolution, battle_revision,
@@ -57,6 +57,7 @@ CHOICE_METADATA_SHA256 = "b78a6e69f8cedfdb95c1fffe8841567703f9dc9c6ac9151c431269
 WASD_METADATA_SHA256 = "63d2ce0cc473f8f1624cc02881850546beecd1d97d56bcf0512b28a9cc770a48"
 SOLO_METADATA_SHA256 = "ab2132b5e861f48ab7785790e363afbd1d66ec3f5d950aa5b961de9da4c2db2f"
 CAMPAIGN_METADATA_SHA256 = "ed82421eb5462a298b950db1fda139aaa13c986c0d738cadd367eb80fcb956b7"
+END_TURN_METADATA_SHA256 = "2170cf26aab4827628615e389a4727a5b4b5767de7e33035f3ff7c64c6a0ec25"
 RETAIL_FIXES_METADATA_SHA256 = "70b80b71f96e4b829bb9e4755f01c1a101e7e48079230aa1cf2b1e7a2592c66e"
 # Bound reads by the actual serialized length for each pinned digest.
 # Some records exceed 16 MiB. Keep smaller recipes bounded too.
@@ -77,6 +78,7 @@ _REPLAY_1080 = {
     BATTLE_COMPLETE_WASD_REVISION: ("battle_hd_complete_wasd", 16_323_472, WASD_METADATA_SHA256),
     BATTLE_COMPLETE_SOLO_REVISION: ("battle_hd_complete_solo", 16_467_957, SOLO_METADATA_SHA256),
     BATTLE_COMPLETE_CAMPAIGN_REVISION: ("battle_hd_complete_campaign", 16_717_364, CAMPAIGN_METADATA_SHA256),
+    BATTLE_COMPLETE_END_TURN_REVISION: ("battle_hd_complete_end_turn", 16_457_784, END_TURN_METADATA_SHA256),
     RETAIL_FIXES_REVISION: ("retail_fixes", 18_018_365, RETAIL_FIXES_METADATA_SHA256),
 }
 REPLAY_1080_MODULES = {rev: name for rev, (name, _, _) in _REPLAY_1080.items()}
@@ -155,8 +157,11 @@ def profile_layout(profile, stage=None):
                 description += " The map dims while you choose Lead or Auto."
             if revision in (*BATTLE_COMPLETE_WASD_REVISIONS, RETAIL_FIXES_REVISION):
                 description += " Scroll the adventure map with WASD or the arrow keys."
-        if revision in (BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_CAMPAIGN_REVISION):
+        if revision in (BATTLE_COMPLETE_SOLO_REVISION, BATTLE_COMPLETE_CAMPAIGN_REVISION,
+                        BATTLE_COMPLETE_END_TURN_REVISION):
             description += " Skip map and battle turn prompts in single-player games."
+        if revision == BATTLE_COMPLETE_END_TURN_REVISION:
+            description += " Press E to end your turn on the adventure map."
         if revision == RETAIL_FIXES_REVISION:
             description += " Includes experimental gameplay and save fixes on standard maps."
         directory = Path("battle") / revision

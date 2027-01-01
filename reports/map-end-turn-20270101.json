@@ -1,0 +1,142 @@
+{
+  "resolution": "1920x1080",
+  "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-endturn-validation",
+  "recipe_revision": "complete_hd_tactical_end_turn_1080_v1",
+  "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
+  "parent_sha256": "b7522beb6ecdbf93a66b2caefc07dc871a082872c292d01546a2f7f5792dd7bf",
+  "candidate_sha256": "c25d216b8527357da7458b681485c9926d4a1accbe3a156e8a798d5740618b00",
+  "probe_sha256": "bcd88954eae3443d9d345495e73d0c150ae68eeed433f7b8057500d50f9035a1",
+  "group": "adventure-map-end-turn",
+  "scope": "A fresh E press during the human adventure map input loop returns the same result as End Turn in the top menu. The army, save and battle commands keep their own readers.",
+  "source_checks": [
+    "python -B tools/test_map_end_turn.py -v",
+    "python -B tools/test_map_end_turn.py --candidate <prepared-1080p-exe> -v",
+    "python -B tools/test_map_wasd.py --candidate <prepared-1080p-exe> -v",
+    "python -B tools/test_map_end_turn.py --framed <original-exe> 1366x768 -v",
+    "python -B tools/test_map_wasd.py --framed <original-exe> 1366x768 -v"
+  ],
+  "x86": "Unicorn checked the native human turn branches, repeated reads and taps, a held key, activation after release, modifiers, failed reads, inactive input and menu transitions. Both adapter variants ran at the preferred and a relocated base.",
+  "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "loaded_bytes_checked_per_1080p_run": 1815532,
+  "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+  "parent_run": "campaign-f8a08b",
+  "save_run": "save-9851b7",
+  "save_dialog": "Typed eae into an empty slot in the isolated copy. Read eae from that save and returned to the same map position on day 1.",
+  "surface": "Consecutive identical software surfaces. All four edges and the six action cells passed on the 1080p human maps. Checked the save dialog separately.",
+  "live_saves_unchanged": true,
+  "cleanup_verified": true,
+  "validation_stage_only": true,
+  "visible_runtime": false,
+  "manual_input_proof": false,
+  "promotion_ready": false,
+  "parent": {
+    "revision": "complete_hd_campaign_label_1080_v1",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-campaign-validation",
+    "day": 1,
+    "player": 0,
+    "held_seconds": 2.531,
+    "keyboard_reads": 77,
+    "turn_ended": false
+  },
+  "replay": "Load the same 100x100 day 1 save as Red at (70,59). Press E with the cursor below the menu and observe the active player.",
+  "earlier_hold_replay": {
+    "candidate_sha256": "a9abc90759a70ec64edac41e49e53c60727937188cec3e070bcc2333464427a6",
+    "parent_sha256": "bd62a7954d61457b37c3ed8427146869a44dd32cfd850cfd9d19e433f90f0da7",
+    "run": "after-4ed9bc",
+    "method": "Load the same 100x100 day 1 save as Red at (70,59). Hold E on the map with the cursor below the menu. Use the private virtual mouse for any encounters and notices. Leave E down through the return to Red.",
+    "result": {
+      "first_handoff_after_reads": 1,
+      "initial_player": 0,
+      "next_player": 1,
+      "encounters": 1,
+      "notices": 1,
+      "held_seconds": 596.938,
+      "keyboard_reads": 3823,
+      "day_at_release": 2,
+      "player_at_release": 0,
+      "remained_on_day_2_after_release": true,
+      "notice_kind": "Day 2 marriage offer, dismissed with the decline button while E remained down."
+    }
+  },
+  "framed": {
+    "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-validation",
+    "preset_revision": "modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_v12",
+    "custom_revision": "framed_custom_relative_loadrows_focus_cursor_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_v16",
+    "custom_suffix": "-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-validation",
+    "method": "Built each from the authenticated original and replayed the installed human pump, keyboard result, menu and WASD camera branches in Unicorn.",
+    "candidates": [
+      {
+        "resolution": "1366x768",
+        "candidate_sha256": "1c09659feef6c7d45fb30a6314b64d5201173cf7eb427f6cf9655581c4150607",
+        "probe_sha256": "327f821453c50e97b194f8729f7e76021e170b8f347b8db6e1506c972172135f",
+        "branch_cases": 9,
+        "camera_tests": 3
+      },
+      {
+        "resolution": "802x602",
+        "candidate_sha256": "5554e020aecb472b6abac09c91455f48960303f033c7f57551ae02c35cde7099",
+        "probe_sha256": "e9ae48cc514431c5cb797bc374fe4822dcce2e1886794c7a3bf30bea228e3cc9",
+        "branch_cases": 9,
+        "camera_tests": 3
+      },
+      {
+        "resolution": "1024x768",
+        "candidate_sha256": "3e93598f560fb2ce665da36cfe209fc74ca656c643f9ef547125dff9db7ad5a6",
+        "probe_sha256": "f5da23a9a204ae9ebe476e2faa09296cda8e989cfc00ee62469daefb90df75db",
+        "branch_cases": 9,
+        "camera_tests": 3
+      },
+      {
+        "resolution": "1280x720",
+        "candidate_sha256": "7b662f327dff10e758740f6ac008d2da4a27abaac7baf7e2dab50d2f0df257aa",
+        "probe_sha256": "527306e1baf2a7d640f960756a9c28b25269787a726f321a45b51854dae7b339",
+        "branch_cases": 9,
+        "camera_tests": 3
+      },
+      {
+        "resolution": "1280x960",
+        "candidate_sha256": "176b56f33682cbf17ba3c9752bb64993a43f0b75e2ec794cf0497b72274f97a2",
+        "probe_sha256": "6b0a394f8aeec017b80ee983f4811e4702fb6f8fa55df87eb2fa582efecba7f5",
+        "branch_cases": 9,
+        "camera_tests": 3
+      },
+      {
+        "resolution": "2560x1440",
+        "candidate_sha256": "e66fabdc7ffa04200c4a6e1130d8e9fffe582bf0779d33e9b6d52d1acf8a19d7",
+        "probe_sha256": "d14a5907790cb28f1317ee758efe2e891cced5a456726f5a29809d785f882c4e",
+        "branch_cases": 9,
+        "camera_tests": 3
+      },
+      {
+        "resolution": "3440x1440",
+        "candidate_sha256": "b0064a96ff6e23d7217b5111a583484afc7bac25b11bf74cf6c1a04a632ed814",
+        "probe_sha256": "4e2c27e756c9dcb5dc15ab18ee7da5c549fba88625851d5b4b29bd363906a877",
+        "branch_cases": 9,
+        "camera_tests": 3
+      }
+    ],
+    "hidden_replay": {
+      "run": "framed-tap-f118c0",
+      "resolution": "1366x768",
+      "checked_executable_bytes": 1738752,
+      "method": "Same save, hidden x86 CDB, muted non-presenting DirectDraw and private DirectInput as at 1080p. A single E tap passed control from Red to Blue. All four edges and six buttons passed on the human map. Stopped at the handoff.",
+      "handoff_after_reads": 1
+    }
+  },
+  "solo_turns": "The same 220 changed file bytes implement E on the WASD, solo and Campaign builds. They are disjoint from all 225 bytes changed by the solo patch. Replayed the installed solo, shared, inactive and unknown player cases in Unicorn with the 1080p field center.",
+  "campaign_label": "All 368 differing bytes from the Campaign correction match before and after the shortcut.",
+  "earlier_tap_attempt": {
+    "run": "tap-76e567",
+    "outcome": "The keyboard handoff succeeded but no pair of identical frames was obtained during the fast AI transition. Repeated with a longer capture window.",
+    "handoff_player": 1
+  },
+  "tap": {
+    "run": "tap-f2735d",
+    "first_handoff_after_reads": 1,
+    "initial_player": 0,
+    "next_player": 1
+  }
+}
