@@ -66,6 +66,21 @@ Windows ANSI and fit in 240 bytes so the game can construct the sibling
 paths. Run `python -B tools/test_launcher_xl_sessions.py` for the synthetic
 staging and interrupted-write fixtures. This adapter does not launch a game.
 
+### Loading a copy into one row
+
+The session adapter can use a renamed or recovered save for one launch.
+Choose a Standard `.dat` alongside its matching `.fac`, or an XL
+`.chdsav`, and a slot from 0 to 9. Slot 0 is the first row in the
+selected Load view. The adapter checks the chosen files again immediately
+before staging and stops if their contents changed.
+
+The copy occupies that row only inside this game. Closing the game
+without saving leaves the numbered original alone. Starting another
+game uses the normal rows again. Saving to the same slot during play
+can replace the numbered original after exit if it still matches the
+preparation record. A damaged or changed original stays in place and
+the new turn goes to a recovery file or folder.
+
 ### Publishing a Standard turn after exit
 
 The [Standard collector](../../src/launcher/xl_standard.py) accepts a
