@@ -187,8 +187,8 @@ same effect as choosing **End Turn** in the top menu. Release the key
 before using it again. Holding it through the other players' turns
 leaves you in control when your next turn starts. You can still type
 **E** in save names. See the [End Turn replay](../../reports/map-end-turn-20270101.json).
-The [200×200 skirmish](WORLD200.md) uses the same keys from recipe v15.
-The optional gameplay and save fixes build has separate controls.
+The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
+[gameplay and save fixes](RETAIL_FIXES.md) from version 4 use the same keys.
 
 For a custom size, enter even numbers for both dimensions. Width can range
 from 800 to 3840 pixels and height from 600 to 2160. The game centers native
