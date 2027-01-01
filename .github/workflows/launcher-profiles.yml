@@ -69,7 +69,7 @@ jobs:
       - name: 200x200 saves, sessions and maps that the launcher reads and writes
         if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
         run: |
-          for suite in live_slots persistence xl_roster session scenario generator landscape_v4; do
+          for suite in live_slots persistence xl_roster xl_generator session scenario generator landscape_v4; do
             echo "Running $suite"
             python tools/test_world200_$suite.py
           done

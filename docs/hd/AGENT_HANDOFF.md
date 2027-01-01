@@ -2,6 +2,19 @@
 
 This file intentionally contains only source-level project state.
 
+## XL generator on 2027-01-01
+
+The [two five-seat landscapes](XL_GENERATOR.md) use the separate
+`world200_xl_generator_v1` revision and [v4 participant contract](XL_ROSTER.md).
+`src/world200/xl_generator.py` exports immutable terrain for IDs 20 and 21,
+five fixed starts, pre-construction roster checks and equal opening assets.
+The native constructor and menu remain separate integration work. Run
+`python -B tools/test_world200_xl_generator.py -v`; add `--parent` with the
+authenticated `81804ba8` image for native cell-cost comparisons at both bases.
+The [source report](../../reports/xl-generator-20270101.json) distinguishes
+structural and cell-cost results from gameplay acceptance. Earlier standalone
+generator encodings and the protected stable stage remain unchanged.
+
 ## Optional Autoscout on 2027-01-01
 
 The [Shift bar and Autoscout](AUTOSCOUT.md) standard 1080p experiment

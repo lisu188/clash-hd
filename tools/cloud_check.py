@@ -66,6 +66,7 @@ def main() -> int:
         ("world200 landscape v4", [py, "-B", "tools/test_world200_landscape_v4.py"]),
         ("world200 HD save container", [py, "-B", "tools/test_world200_persistence.py"]),
         ("world200 XL participant contract", [py, "-B", "tools/test_world200_xl_roster.py"]),
+        ("world200 XL generator", [py, "-B", "tools/test_world200_xl_generator.py"]),
         ("world200 native inventory fixtures", [py, "-B", "tools/test_world200_native_audit.py"]),
         ("world200 direct transition caller fixtures", [py, "-B", "tools/test_world200_transition_callers.py"]),
         ("world200 consumer review fixtures", [py, "-B", "tools/test_world200_consumer_audit.py"]),
