@@ -132,6 +132,28 @@ class CollectionTests(Fixture):
         self.assertTrue(self.settled(self.session))
         self.assertTrue(self.settled(other))
 
+    def test_direct_skirmish_and_integrated_game_compete_by_turn_in_each_xl_row(self):
+        session = self.session
+        legacy = session.run.parent / "legacy"
+        live.prepare_slots(legacy, session.saves)
+        session.stage()
+        for slot in (3, 4):
+            live.stage_slot(legacy, slot, replace(self.sample, seed=100 + slot))
+            self.put_bank(1, slot, 1, self.large(200 + slot))
+            earlier, later = (500, 200) if slot == 3 else (250, 600)
+            os.utime(legacy / f"{slot}.ok", (earlier, earlier))
+            os.utime(self.folder / f"x{slot}1.ok", (later, later))
+        with live.collection_lock(session.saves):
+            games, old = collection.collect_together_locked([session], session.saves, [legacy])
+            self.assertTrue(live.settled(legacy, session.saves))
+            self.assertTrue(collection.settled_locked(session))
+        self.assertEqual(old[legacy].written, (session.saves / "3.chdsav",))
+        self.assertEqual(games[session.run].written, (self.public,))
+        self.assertEqual([persistence.load_save(session.saves / f"{slot}.chdsav").seed for slot in (3, 4)],
+                         [103, 204])
+        self.assertEqual(persistence.load_save(old[legacy].recovered[0][1]).seed, 104)
+        self.assertEqual(persistence.load_save(games[session.run].recovered[0][1]).seed, 203)
+
     def test_skipped_rows_and_receipt_retry_protect_files(self):
         self.public.write_bytes(b"malformed XL input")
         self.put_standard(4, (standard(1)[0], standard(0)[1]))
