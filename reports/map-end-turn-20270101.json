@@ -25,7 +25,7 @@
   "parent_run": "campaign-f8a08b",
   "save_run": "save-9851b7",
   "save_dialog": "Typed eae into an empty slot in the isolated copy. Read eae from that save and returned to the same map position on day 1.",
-  "surface": "Consecutive identical software surfaces. All four edges and the six action cells passed on the 1080p human maps. Checked the save dialog separately.",
+  "surface": "Consecutive identical software surfaces. All four frame edges and the six action cells passed on the 1080p human maps. Encounter and notice controls were inspected separately.",
   "live_saves_unchanged": true,
   "cleanup_verified": true,
   "validation_stage_only": true,
@@ -41,7 +41,22 @@
     "keyboard_reads": 77,
     "turn_ended": false
   },
-  "replay": "Load the same 100x100 day 1 save as Red at (70,59). Press E with the cursor below the menu and observe the active player.",
+  "replay": "Load the same 100x100 day 1 save as Red at (70,59). Hold E on the map with the cursor below the menu. Use the private virtual mouse for any encounters and notices. Leave E down through the return to Red.",
+  "candidate_run": "after-a6b3c9",
+  "candidate": {
+    "first_handoff_after_reads": 1,
+    "initial_player": 0,
+    "next_player": 1,
+    "encounters": 1,
+    "notices": 1,
+    "held_seconds": 444.672,
+    "keyboard_reads": 3395,
+    "day_at_release": 2,
+    "player_at_release": 0,
+    "remained_on_day_2_after_release": true,
+    "day_2_turn_picture": false,
+    "notice_kind": "Day 2 marriage offer, dismissed with the decline button while E remained down."
+  },
   "earlier_hold_replay": {
     "candidate_sha256": "a9abc90759a70ec64edac41e49e53c60727937188cec3e070bcc2333464427a6",
     "parent_sha256": "bd62a7954d61457b37c3ed8427146869a44dd32cfd850cfd9d19e433f90f0da7",
@@ -114,6 +129,20 @@
         "resolution": "3440x1440",
         "candidate_sha256": "b0064a96ff6e23d7217b5111a583484afc7bac25b11bf74cf6c1a04a632ed814",
         "probe_sha256": "4e2c27e756c9dcb5dc15ab18ee7da5c549fba88625851d5b4b29bd363906a877",
+        "branch_cases": 9,
+        "camera_tests": 3
+      },
+      {
+        "resolution": "3840x2160",
+        "candidate_sha256": "fdf0c21d10cc66ac8dc581dddca20dfb66d0369986f6339b44b30883f1552c7e",
+        "probe_sha256": "bcf29b69eb388d1e13e7cdff8468f407061ef246ad912bf5d9ad27515d8b1761",
+        "branch_cases": 9,
+        "camera_tests": 3
+      },
+      {
+        "resolution": "1918x1078",
+        "candidate_sha256": "3ed50318c12a3e6e2919308d93a61599cf11a5188131d1be78afb2d8b67d02d0",
+        "probe_sha256": "b78b218595b64f86f4a9e5f292ba792915925e8ee693cc3f405e5592d7982088",
         "branch_cases": 9,
         "camera_tests": 3
       }
