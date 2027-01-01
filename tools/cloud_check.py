@@ -53,6 +53,7 @@ def main() -> int:
         ("world200 native draw and minimap", [py, "-B", "tools/test_world200_native_draw.py"]),
         ("world200 native planes", [py, "-B", "tools/test_world200_native_planes.py"]),
         ("world200 native start and private slots", [py, "-B", "tools/test_world200_native_start.py"]),
+        ("Standard and XL session flow", [py, "-B", "tools/test_world200_xl_flow.py"]),
         ("world200 live save conversion", [py, "-B", "tools/test_world200_live_slots.py"]),
         ("world200 x86 slot contract", [py, "-B", "tools/test_world200_slot_cpu.py"]),
         ("world200 image contract", [py, "-B", "tools/test_world200_candidate.py"]),
