@@ -34,9 +34,29 @@ The launch record ties each row to the private directory, installation
 save directory and HD profile. It distinguishes missing files from damaged
 or unreadable entries. A pending Standard `N.tmp` folder, a lone file or
 a hard link blocks the row. The original files stay untouched. Standard
-staging checks file sizes, map dimensions, mission range and that the facts
-are nonempty and contain no NUL. The game's rules parser remains a separate
-check. XL also uses the public save validator.
+staging checks file sizes and the game records described below. XL also uses
+the public save validator.
+
+### Standard DAT and FAC checks
+
+The [record validator](../../src/world200/persistence.py) checks free games
+and missions 0–19. It requires the same mission in both files and compares
+the original player facts with player roles, intelligence and religion in
+the DAT. The turn and view must belong to active players. It checks each
+saved camera against the map dimensions, allowing native views close to
+the edge. A Standard DAT still uses a 100-cell column stride on small maps.
+
+The validator checks unit owners, building footprints, occupancy, queued
+waypoints, terrain references, trap masks, ports and known fact references.
+For example, a mission objective must refer to the current mission and a
+valid player or building number. Historical events can refer to objects
+that have since disappeared. The checks run both before staging and when
+choosing a private bank, even if the private checksum matches.
+
+Standard files have no shared generation marker. These checks cannot
+prove that a DAT and FAC came from the same turn, or that the game's
+rules engine will accept every fact. An inconsistent pair stays in its
+original folder. Its row is unavailable for automatic replacement.
 
 `read_slot` chooses the highest verified generation in that row. It reports
 an interrupted write or a mismatched pair even when another generation
