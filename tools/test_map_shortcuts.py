@@ -235,11 +235,12 @@ class Commands(end.Keyboard):
             self.check_installed_commands(image, CODE, end.STATE, complete=True)
             return
         if FRAMED:
-            from src.patcher import framed_shortcuts as framed
+            from src.patcher import framed_shortcuts as framed, framed_tabs
             path, size = FRAMED
+            original = Path(path).read_bytes()
             preset = size in framed.PRESETS
             build = framed.build_preset if preset else framed.build_candidate
-            image, meta, _ = build(Path(path).read_bytes(), size)
+            image, meta, _ = build(original, size)
             records = meta["patch_records" if preset else "edits"]
             edits = [r for r in records if r["group"] == keys.GROUP]
             self.assertEqual(len(edits), 4)
@@ -252,8 +253,19 @@ class Commands(end.Keyboard):
                 self.assertEqual(len(old), len(new))
                 restored[offset:offset + len(new)] = old
             self.assertEqual(keys.pe._sha(restored), meta["predecessor_candidate_sha256"])
-            self.check_installed_commands(image, edits[0]["va"], meta["backdrop"]["end_turn_state_va"],
-                                          complete=False)
+            state = meta["backdrop"]["end_turn_state_va"]
+            self.check_installed_commands(image, edits[0]["va"], state, complete=False)
+
+            # The current launcher adds the corner menu controls over this
+            # image. Keep the four-edit rollback above tied to its own parent.
+            build = framed_tabs.build_preset if preset else framed_tabs.build_candidate
+            current, receipt, _ = build(original, size)
+            self.assertEqual(receipt["predecessor_candidate_sha256"], keys.pe._sha(image))
+            self.assertEqual(receipt["predecessor_probe_sha256"], meta["probe_sha256"])
+            self.assertEqual(receipt["backdrop"]["end_turn_state_va"], state)
+            records = receipt["patch_records" if preset else "edits"]
+            self.assertEqual([r for r in records if r["group"] == keys.GROUP], edits)
+            self.check_installed_commands(current, edits[0]["va"], state, complete=False)
             return
         if not ORIGINAL:
             self.skipTest("supply --candidate EXE, --retail-fixes EXE, --framed ORIGINAL WxH, "
