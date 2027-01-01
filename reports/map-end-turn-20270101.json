@@ -3,9 +3,9 @@
   "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-endturn-validation",
   "recipe_revision": "complete_hd_tactical_end_turn_1080_v1",
   "original_sha256": "500055d77d03d514e8d3168506bd10f67cd8569bcc450604ff8192f46cdaf3ae",
-  "parent_sha256": "8e007a53eac45a97885bc684eb9174988edf775531f04bd575c4e8bbec349688",
-  "candidate_sha256": "e02e8eba7e0c157fe35ea8b6063bdbead3559ae19224757a37085e76c93bfc00",
-  "probe_sha256": "b13f882c197aadc12f1c9efd8da9c849b44fdf1595e057dadc9af985edd0d4c4",
+  "parent_sha256": "bd62a7954d61457b37c3ed8427146869a44dd32cfd850cfd9d19e433f90f0da7",
+  "candidate_sha256": "a9abc90759a70ec64edac41e49e53c60727937188cec3e070bcc2333464427a6",
+  "probe_sha256": "924ade54ae840bfa4634a52153bea3a0e987437ca29a9590e31c160f7fcaecc2",
   "group": "adventure-map-end-turn",
   "scope": "A fresh E press during the human adventure map input loop returns the same result as End Turn in the top menu. The army, save and battle commands keep their own readers.",
   "source_checks": [
@@ -23,28 +23,31 @@
   "loaded_bytes_checked_per_1080p_run": 1815532,
   "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
   "replay": "Load the same 100x100 day 1 save as Red at (70,59). Hold E on the map with the cursor below the menu. Use the private virtual mouse for any encounters and notices. Leave E down through the return to Red.",
-  "parent_run": "wasd-759bdb",
+  "parent_run": "solo-2c080b",
   "parent": {
     "day": 1,
     "player": 0,
-    "held_seconds": 2.5,
-    "keyboard_reads": 119,
-    "turn_ended": false
+    "held_seconds": 2.516,
+    "keyboard_reads": 77,
+    "turn_ended": false,
+    "revision": "complete_hd_tactical_solo_1080_v1",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-solo-validation"
   },
-  "candidate_run": "after-e932d8",
+  "candidate_run": "after-4ed9bc",
   "candidate": {
     "first_handoff_after_reads": 1,
     "initial_player": 0,
     "next_player": 1,
-    "encounters": 2,
+    "encounters": 1,
     "notices": 1,
-    "held_seconds": 407.438,
-    "keyboard_reads": 2374,
+    "held_seconds": 596.938,
+    "keyboard_reads": 3823,
     "day_at_release": 2,
     "player_at_release": 0,
-    "remained_on_day_2_after_release": true
+    "remained_on_day_2_after_release": true,
+    "notice_kind": "Day 2 marriage offer, dismissed with the decline button while E remained down."
   },
-  "save_run": "save-236dcc",
+  "save_run": "save-c8d2f6",
   "save_dialog": "Typed eae into an empty slot in the isolated copy. Read eae from that save and returned to the same map position on day 1.",
   "surface": "Consecutive identical software surfaces. All four frame edges and the six action cells passed on the 1080p human maps. Encounter and notice controls were inspected separately.",
   "framed": {
@@ -131,5 +134,12 @@
   "validation_stage_only": true,
   "visible_runtime": false,
   "manual_input_proof": false,
-  "promotion_ready": false
+  "promotion_ready": false,
+  "solo_turns": "The same 220 changed file bytes implement E on the WASD and solo builds. They are disjoint from all 225 bytes changed by the solo patch. Replayed the installed solo, shared, inactive and unknown player cases in Unicorn with the 1080p field center.",
+  "tap": {
+    "run": "tap-a885a2",
+    "first_handoff_after_reads": 1,
+    "initial_player": 0,
+    "next_player": 1
+  }
 }

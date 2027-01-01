@@ -1,0 +1,51 @@
+{
+  "validation_only": true,
+  "resolution": "1920x1080",
+  "mode": "hidden x86 CDB, non-presenting DD, private virtual keyboard",
+  "sound": "muted",
+  "ddraw_sha256": "f23a02375a92e35b198dcc7fc328140ee8f681e519739e2d2bb3059888bffd9a",
+  "dinput_sha256": "1e5353ee82a21758179c1ec89be5e7aa965efeeaf45e42c9a7987cbffb896a84",
+  "before": {
+    "run": "before-e31323",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-fix2-validation",
+    "candidate_sha256": "ede81a8481f99cf1beca6058852f0b377cf9aefe82c5721abe1cfd24b46d2e5a",
+    "loaded_bytes_checked": 1887724,
+    "start": [60, 59],
+    "end_by_key": {
+      "w": [60, 59],
+      "a": [60, 59],
+      "s": [60, 59],
+      "d": [60, 59],
+      "up": [60, 56],
+      "left": [57, 56],
+      "down": [57, 59],
+      "right": [60, 59]
+    },
+    "stable_ordinary_map_pairs": 2
+  },
+  "after": {
+    "run": "retailwasd-95d823",
+    "stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-completehd-hd-multires-repairs-minimap-bounds-castle-primary-peasants-list-presentbounds-tactical-nativepresent-mousepoll-castlepanel-castleentry-naturalexit-loadrows-castleoverlays-savereturn-centered-army-polish-cursor-aipresent-turn-slotcursor-camera-pointer-south-mapfocus-grouppreview-leadinfo-mapbatch-mapcaption-menubacking-briefingfooter-walkbatch-entryfooter-relative-return-haze-box-fix3-validation",
+    "candidate_sha256": "cf4b3ceb22d1011571f51ae21e4b9a4a78d6f5538acb64ea449295b98d40a3b3",
+    "loaded_bytes_checked": 1887724,
+    "start": [60, 59],
+    "end_by_key": {
+      "w": [60, 56],
+      "a": [57, 56],
+      "s": [57, 59],
+      "d": [60, 59],
+      "up": [60, 56],
+      "left": [57, 56],
+      "down": [57, 59],
+      "right": [60, 59]
+    },
+    "stable_ordinary_map_pairs": 4
+  },
+  "observations": "The four letter keys began scrolling in the same directions as the arrows. The driver released each key after observing three changes or reaching the observation limit. Sample timing can include an extra step. All keys stopped on release. The day, army positions and action points stayed unchanged.",
+  "limits": "Stable frames from the hidden software surface. Four frame bands and six action cells checked on each ordinary map frame. No physical input, visible wrapper or promotion claim.",
+  "save_slot": 9,
+  "save_sha256": "72cb62fc5ed3d05ad9ba0205fe706bfbe644f6a7f484ac1b9b52cb7ecd4d7c91",
+  "dialog": "Typed wasd into a blank private save slot. Verified the name in the isolated slot and returned to the same camera. Live saves were unchanged.",
+  "comparison": "The gameplay hooks and prior stage edits are identical apart from the stage label. The nine WASD edits change the same 92 bytes as the standard 1080p update.",
+  "cpu_checks": "Ran the two native map polls for all 16 key combinations at three positions. Replayed verify_retail_fixes.verify on the candidate, including the route matrix and simulated save failures."
+}

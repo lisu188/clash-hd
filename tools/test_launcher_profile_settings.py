@@ -19,6 +19,31 @@ import run
 
 
 class ProfileSettingsTests(unittest.TestCase):
+    def test_display_preferences_are_independent_and_survive_a_disconnected_monitor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "settings.json"
+            device = "monitor-" + "a" * 64
+            for mode, monitor, expected in (
+                    ("borderless", device, ("borderless", device)),
+                    ("windowed", device, ("windowed", device)),
+                    ("invalid", device, ("windowed", device)),
+                    ("borderless", "DISPLAY1", ("borderless", "auto")),
+                    ("borderless", 2, ("borderless", "auto")),
+                    (None, {}, ("windowed", "auto"))):
+                with self.subTest(mode=mode, monitor=monitor):
+                    saved = dict(settings.defaults(), display_mode=mode, monitor=monitor,
+                                 hd_resolution="1918x1078", clash_dir=directory)
+                    settings.remember_selection(saved, "completehd", "1920x1080", battle=True)
+                    settings.save_settings(saved, path)
+                    restored, folder = settings.load_with_folder(path)
+                    self.assertEqual((restored["display_mode"], restored["monitor"]), expected)
+                    self.assertTrue(folder)
+                    self.assertEqual(restored["hd_resolution"], "1918x1078")
+                    self.assertEqual(restored["battle_resolutions"], {"completehd": "1920x1080"})
+            path.write_text('{"schema": 1}', encoding="utf-8")
+            restored = settings.load_settings(path)
+            self.assertEqual((restored["display_mode"], restored["monitor"]), ("windowed", "auto"))
+
     def test_native_defaults_plan_full_hd_outside_the_checkout(self):
         from src.world200 import publication
         with tempfile.TemporaryDirectory() as directory:
