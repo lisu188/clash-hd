@@ -209,7 +209,8 @@ class _Transaction:
         return result
 
 
-def publish_locked(session: sessions.Session, slot: int, turn: sessions.Turn, record) -> Published:
+def publish_locked(session: sessions.Session, slot: int, turn: sessions.Turn, record, *,
+                   preserve_numbered: bool = False) -> Published:
     """Install a verified turn, retaining both backups until record(result) succeeds."""
     slots.encode_marker(slots.STANDARD, slot, turn.generation, turn.binary, turn.fac)
     before = session.baselines()[(slots.STANDARD, slot)]
@@ -218,7 +219,9 @@ def publish_locked(session: sessions.Session, slot: int, turn: sessions.Turn, re
     if before.destination is not None:
         transaction = _Transaction(session, slot, turn, before.destination)
         ready = transaction.owned()
-        if not ready:
+        # A previous receipt protects the numbered path even if it is empty
+        # again. Always finish an owned transaction interrupted after receipt.
+        if not ready and not preserve_numbered:
             try:
                 current = sessions._standard(session.standard, slot)
             except (ValueError, OSError):
