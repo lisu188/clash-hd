@@ -192,6 +192,8 @@ the prompts stop. Classic 800×600 and the RC1 download keep both prompts.
 See the hidden replays at [1920×1080](../../reports/solo-turns-1080-20270101.json)
 and [1366×768](../../reports/solo-turns-framed-20270101.json).
 
+### Adventure map shortcuts
+
 In these HD builds, hold **W** to scroll up,
 **A** left, **S** down or **D** right on the adventure map. The arrow
 keys still work. Pressing both keys for one direction keeps the same
@@ -208,6 +210,26 @@ The [200×200 skirmish](WORLD200.md) from recipe v15 and the optional
 [gameplay and save fixes](RETAIL_FIXES.md) from version 4 use the same keys.
 In single-player the skirmish also skips both turn announcements, including
 after you resume a save. You still choose **Lead** or **Auto**.
+
+The eight automatic Framed presets and custom Framed sizes add six more
+keys. Press one at a time without a modifier and release it before the next
+command.
+
+| Key | On your turn |
+| --- | --- |
+| **Tab** | Select the next army, just like Next Unit. After the last army the list wraps. |
+| **Space** | Center the map on your selected army. |
+| **N** | Go to the next eligible building you own. If there are none the camera stays put. |
+| **B** | Open the six construction choices when your selected army has a builder. |
+| **F5** | Open Save. Choose a slot, type the name and confirm. |
+| **F9** | Open Load. Choose a slot and confirm. |
+
+You can cancel either dialog without changing a save. You can still type
+these letters in save names. To leave Build without plotting a route,
+click an empty space in the army roster. Clicking terrain can plot a route,
+just as it does when you open Build with the mouse.
+See the [Framed checks](../../reports/map-shortcuts-framed-20270101.json)
+and the [1080p pilot](../../reports/map-shortcuts-pilot-20270101.json).
 
 At the eight Framed presets and custom sizes, **Play** opens the main
 menu without the logo or intro sequence. The game centers its 640×480
@@ -718,8 +740,8 @@ the launcher checks the full hash and replays the patches on your GOG copy.
 | Classic scalar path | `<WxH>\` |
 | Classic wide-menu extension | `classic-menu-validation\<WxH>\` |
 | Framed | `framed-minimap\<WxH>\` |
-| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages\<WxH>\` |
-| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_v14\modalwidgets\<WxH>\` |
+| Custom size from current source | `framed-custom-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys\<WxH>\` |
+| Automatic castle presets from current source | `multires\modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_v15\modalwidgets\<WxH>\` |
 | Complete HD | `completehd-validation\<WxH>\` |
 | Modal widgets | `modalwidgets-validation\<WxH>\` |
 

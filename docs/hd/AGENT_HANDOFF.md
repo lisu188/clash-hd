@@ -53,8 +53,8 @@ Complete HD at 1920×1080 inherits single-player turns from
 `complete_hd_tactical_solo_1080_v1` (`bd62a795`). The earlier
 `-haze-solo-validation` build remains available by exact stage.
 The other eight automatic HD presets and supported
-custom sizes use `-turn-wasd-campaign-e-solo-pages-validation`. The previous
-`-e-solo-validation` and `-e-validation` stages still select their builders and
+custom sizes use `-turn-wasd-campaign-e-solo-pages-keys-validation`. The earlier
+`-e-solo-pages-validation`, `-e-solo-validation` and `-e-validation` stages still select their builders and
 directories. Classic and the protected stable stage are unchanged.
 
 `src/patcher/solo_turns.py` intercepts the two announcement calls at
@@ -90,6 +90,14 @@ run `python -B tools/test_map_shortcuts.py -v`. Add
 `--original C:\Clash\clash95.exe` to rebuild the pilot in memory, reject
 altered bytes, and replay the installed calls. This reference is independent
 of the launcher's active build.
+
+The [Framed keyboard checks](../../reports/map-shortcuts-framed-20270101.json)
+cover the eight presets and one custom size. Keep the helper's leading
+zero padding in the bounded-world append separate from the later backdrop
+and menu extensions. The edit history contains the End Turn calls and their
+replacements. The probe checks only the installed targets. Run
+`python -B tools/test_map_shortcuts.py --framed C:\Clash\clash95.exe 1366x768 -v`
+to check the installed calls and reverse the four keyboard edits in memory.
 
 The earlier 1920×1080 build `complete_hd_tactical_end_turn_1080_v1`
 (`c25d216b`), the eight automatic Framed presets and custom Framed sizes
@@ -142,7 +150,7 @@ bound to `8e007a53` and the v13 receipt to `d5aaf685`.
 
 ## Framed main menu on 2027-01-01
 
-The automatic Framed presets and custom sizes now end in
+The Framed shortcuts inherit the menu from the stage ending in
 `-tactical-turn-wasd-campaign-e-solo-pages-validation`. See the [startup checks](../../reports/framed-main-menu-20270101.json).
 The game normally creates an indexed primary after the last intro. Create
 it at startup before skipping that call. Skipping the call alone left the
@@ -258,7 +266,7 @@ input, native save recovery and stable promotion remain open.
 
 ## Centered map edges, army previews and rooms on 2026-12-27
 
-Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_v14`
+Automatic selection uses `modalwidgets_castle_canvas_haze_system_commands_groups_entry_edges_encounter_tactical_turn_wasd_campaign_e_solo_pages_keys_v15`
 for the eight presets in `src/display_plan.py`, including 1280×720. Custom
 sizes use the same builder. Keep 800×600 Classic and 1920×1080 Complete HD
 separate. Explicit older profiles, including the previous 720p battle

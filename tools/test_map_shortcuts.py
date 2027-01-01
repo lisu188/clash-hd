@@ -19,7 +19,7 @@ DIALOGS = {F5: (0x51207A, 0x409CE0), F9: (0x5120A2, 0x409D00)}
 DATA, SURFACE = 0x5E0000, 0x694000
 UNIT = DATA + 0x23EE6 + 12 * 725
 BUILDING = DATA + 0x7C6EA + 2 * 467
-ORIGINAL = None
+ORIGINAL = FRAMED = None
 PILOT_SHA256 = "2f2847717a93106f28ec57091827351f0210fbadf20fa3fcacd457de58d9912c"
 CODE, LIMIT = 0x5AD600, 0x5ADA00
 
@@ -202,8 +202,29 @@ class Commands(end.Keyboard):
         self.assertFalse(self.actions)
 
     def test_installed_keyboard_and_human_loop(self):
+        if FRAMED:
+            from src.patcher import framed_shortcuts as framed
+            path, size = FRAMED
+            preset = size in framed.PRESETS
+            build = framed.build_preset if preset else framed.build_candidate
+            image, meta, _ = build(Path(path).read_bytes(), size)
+            records = meta["patch_records" if preset else "edits"]
+            edits = [r for r in records if r["group"] == keys.GROUP]
+            self.assertEqual(len(edits), 4)
+            self.assertEqual([r["va"] for r in edits[1:]], [0x47BFFC, 0x40B0CF, 0x40B0E5])
+            self.assertTrue(all(r["stage"] == meta["stage"] for r in edits))
+            restored = bytearray(image)
+            for r in reversed(edits):
+                offset, old, new = r["offset"], bytes.fromhex(r["old_hex"]), bytes.fromhex(r["new_hex"])
+                self.assertEqual(restored[offset:offset + len(new)], new)
+                self.assertEqual(len(old), len(new))
+                restored[offset:offset + len(new)] = old
+            self.assertEqual(keys.pe._sha(restored), meta["predecessor_candidate_sha256"])
+            self.check_installed_commands(image, edits[0]["va"], meta["backdrop"]["end_turn_state_va"],
+                                          complete=False)
+            return
         if not ORIGINAL:
-            self.skipTest("supply --original EXE for the in-memory 1080p pilot")
+            self.skipTest("supply --original EXE for the in-memory 1080p pilot or --framed ORIGINAL WxH")
         # Keep a reproducible reference on the same E-only build used by the mouse comparison.
         original = ORIGINAL.read_bytes()
         parent, _, _ = end.recipe.build_candidate(original, end.recipe.RESOLUTION)
@@ -260,7 +281,9 @@ class Commands(end.Keyboard):
 
 if __name__ == "__main__":
     options = argparse.ArgumentParser(add_help=False)
-    options.add_argument("--original", type=Path)
+    local = options.add_mutually_exclusive_group()
+    local.add_argument("--original", type=Path)
+    local.add_argument("--framed", nargs=2, metavar=("ORIGINAL", "WxH"))
     args, sys.argv[1:] = options.parse_known_args()
-    ORIGINAL = args.original
+    ORIGINAL, FRAMED = args.original, args.framed
     unittest.main()
