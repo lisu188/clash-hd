@@ -66,6 +66,32 @@ Windows ANSI and fit in 240 bytes so the game can construct the sibling
 paths. Run `python -B tools/test_launcher_xl_sessions.py` for the synthetic
 staging and interrupted-write fixtures. This adapter does not launch a game.
 
+### Publishing a Standard turn after exit
+
+The [Standard collector](../../src/launcher/xl_standard.py) accepts a
+completed private generation after the game exits. It can replace an
+unchanged pair or fill a row that was empty at launch. If a pair was
+skipped, changed or deleted, or a different writer holds `save\N.tmp`,
+the launcher keeps the new turn separately. The recovery directory is
+`%LOCALAPPDATA%\ClashHD\saves\standard\recovered-slot-N-<digest>\`.
+It contains both `N.dat` and `N.fac`. Keep them together.
+
+The collector verifies the new files before claiming `N.tmp`, the same
+exclusive directory as the optional [retail save fix](RETAIL_FIXES.md).
+It moves the old DAT out of view first, backs up the old FAC, installs
+the new FAC and publishes the new DAT last. Both backups stay in place
+until the collector has verified the new pair and recorded its receipt.
+An ordinary write error triggers rollback. If the launcher stops during
+the moves, the next collection can resume from each verified step.
+
+Two separate files cannot appear atomically at the numbered destination.
+After an interruption the row may be temporarily absent. Preserve the
+private session and `N.tmp` until collection finishes. Another writer's
+temporary folder or an unexpected change to the backups prevents the
+launcher from taking control of those files. Run
+`python -B tools/test_launcher_xl_standard.py` for synthetic process exits
+at each move, failed writes, conflicts and recovery.
+
 ## How the launcher protects a completed turn
 
 The operating system locks the empty `.world200.collection.lock` file
