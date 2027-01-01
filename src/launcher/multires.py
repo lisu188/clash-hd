@@ -55,7 +55,7 @@ WINDOW_METADATA_SHA256 = "b538c257a56bed23d5d27c5317579daaae331a31308c67ff70f39f
 CHOICE_METADATA_SHA256 = "b78a6e69f8cedfdb95c1fffe8841567703f9dc9c6ac9151c431269aedc94a832"
 WASD_METADATA_SHA256 = "63d2ce0cc473f8f1624cc02881850546beecd1d97d56bcf0512b28a9cc770a48"
 SOLO_METADATA_SHA256 = "ab2132b5e861f48ab7785790e363afbd1d66ec3f5d950aa5b961de9da4c2db2f"
-RETAIL_FIXES_METADATA_SHA256 = "e8cb55977aeba4fe63b6a6793e8a6789d657bb82cf3fba28c7540bcb0c64f23c"
+RETAIL_FIXES_METADATA_SHA256 = "70b80b71f96e4b829bb9e4755f01c1a101e7e48079230aa1cf2b1e7a2592c66e"
 # Bound reads by the actual serialized length for each pinned digest.
 # Some records exceed 16 MiB. Keep smaller recipes bounded too.
 _REPLAY_1080 = {
@@ -74,7 +74,7 @@ _REPLAY_1080 = {
     BATTLE_COMPLETE_CHOICE_REVISION: ("battle_hd_complete_choice", 16_516_506, CHOICE_METADATA_SHA256),
     BATTLE_COMPLETE_WASD_REVISION: ("battle_hd_complete_wasd", 16_323_472, WASD_METADATA_SHA256),
     BATTLE_COMPLETE_SOLO_REVISION: ("battle_hd_complete_solo", 16_467_957, SOLO_METADATA_SHA256),
-    RETAIL_FIXES_REVISION: ("retail_fixes", 17_798_263, RETAIL_FIXES_METADATA_SHA256),
+    RETAIL_FIXES_REVISION: ("retail_fixes", 18_018_365, RETAIL_FIXES_METADATA_SHA256),
 }
 REPLAY_1080_MODULES = {rev: name for rev, (name, _, _) in _REPLAY_1080.items()}
 REPLAY_1080_METADATA_BYTES = {rev: size for rev, (_, size, _) in _REPLAY_1080.items()}
@@ -150,7 +150,7 @@ def profile_layout(profile, stage=None):
                            "Battles open in a centered frame with commands beside the field.")
             if revision in (BATTLE_COMPLETE_CHOICE_REVISION, BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION):
                 description += " The map dims while you choose Lead or Auto."
-            if revision in (BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION):
+            if revision in (BATTLE_COMPLETE_WASD_REVISION, BATTLE_COMPLETE_SOLO_REVISION, RETAIL_FIXES_REVISION):
                 description += " Scroll the adventure map with WASD or the arrow keys."
         if revision == BATTLE_COMPLETE_SOLO_REVISION:
             description += " Skip map and battle turn prompts in single-player games."

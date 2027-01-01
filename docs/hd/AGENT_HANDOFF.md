@@ -134,10 +134,10 @@ proves no visible window, no real mouse and no promotion.
 
 The [gameplay and save fixes](RETAIL_FIXES.md) now use the compact battle
 window as their parent. Select `--retail-fixes` for the separate
-`complete_hd_retail_fixes_1080_v2` build. It extends the `de31739e` window.
-Automatic selection inherits the `d5aaf685` dimmed prompt. Keep their stages,
-metadata and output directories separate. The earlier opt-in build predates
-the barracks repair.
+`complete_hd_retail_fixes_1080_v3` build. It extends the `de31739e` window,
+verifies the version 2 repairs and adds the [same WASD controls](../../reports/map-wasd-retail-fixes-20270101.json)
+as automatic 1080p. The automatic `bd62a795` build also has the dimmed
+prompt. Keep their stages, metadata and output directories separate.
 
 Run `python -B tools/test_retail_fixes.py` with Unicorn installed. With a
 local original, `python -B tools/verify_retail_fixes.py --original C:\Clash\clash95.exe`
