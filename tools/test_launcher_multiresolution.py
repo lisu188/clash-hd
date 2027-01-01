@@ -212,16 +212,21 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         import completehd
         import multires
         from src import display_plan
-        from src.patcher import framed_custom, framed_pages, framed_solo, framed_tabs
+        from src.patcher import framed_custom, framed_pages, framed_shortcuts, framed_solo, framed_tabs
 
         stage = display_plan.tabs_preset_stage()
+        shortcuts = display_plan.shortcuts_preset_stage()
         pages = display_plan.pages_preset_stage()
         solo = display_plan.solo_preset_stage()
         revision = display_plan.TABS_PRESET_REVISION
-        self.assertTrue(stage.endswith("-turn-wasd-campaign-e-solo-pages-tabs-validation"))
+        self.assertTrue(stage.endswith("-turn-wasd-campaign-e-solo-pages-keys-tabs-validation"))
+        self.assertTrue(shortcuts.endswith("-turn-wasd-campaign-e-solo-pages-keys-validation"))
+        self.assertTrue(pages.endswith("-turn-wasd-campaign-e-solo-pages-validation"))
         self.assertTrue(solo.endswith("-turn-wasd-campaign-e-solo-validation"))
         previous = display_plan.castle_preset_stage()
         self.assertLess(framed_solo.extra_sources().items(), framed_pages.extra_sources().items())
+        self.assertLess(framed_pages.extra_sources().items(), framed_shortcuts.extra_sources().items())
+        self.assertIn("src/patcher/map_shortcuts.py", framed_shortcuts.extra_sources())
         self.assertIn("src/patcher/menu_start.py", framed_pages.extra_sources())
         self.assertLess(framed_pages.extra_sources().items(), framed_tabs.extra_sources().items())
         self.assertIn("src/patcher/map_tabs.py", framed_tabs.extra_sources())
@@ -256,7 +261,8 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
                 adapter = multires._builder(profile, stage)
                 self.assertIs(adapter.build_candidate, framed_tabs.build_preset)
                 self.assertIs(adapter.source_hashes, framed_tabs.extra_sources)
-                for historic, module in ((pages, framed_pages), (solo, framed_solo), (previous, framed_custom)):
+                for historic, module in ((shortcuts, framed_shortcuts), (pages, framed_pages),
+                                         (solo, framed_solo), (previous, framed_custom)):
                     prior = multires.plan_candidate(**kwargs, stage=historic)
                     self.assertNotEqual(prior.candidate_dir, directory)
                     self.assertTrue(self.core.display_for_plan(prior).centers_small_maps)
@@ -279,11 +285,11 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertNotEqual(presets.hd_recipe(key)[1], stage)
                 self.assertFalse(multires.selected("modalwidgets", key, stage, self.manifest))
-                for module in (framed_solo, framed_pages, framed_tabs):
+                for module in (framed_solo, framed_pages, framed_shortcuts, framed_tabs):
                     with self.assertRaisesRegex(ValueError, "unsupported castle preset"):
                         module.build_preset(b"", key)
         for key in ("800x600", "1920x1080", *expected):
-            for module in (framed_solo, framed_pages, framed_tabs):
+            for module in (framed_solo, framed_pages, framed_shortcuts, framed_tabs):
                 with self.subTest(key=key), self.assertRaisesRegex(ValueError, "reserved Framed size"):
                     module.build_candidate(b"", key)
         for profile in ("classic", "framed", "completehd"):
@@ -312,10 +318,15 @@ class LauncherDisplayIntegrationTests(unittest.TestCase):
         self.assertNotEqual(solo.candidate_dir, custom.candidate_dir)
         pages = self.framed.plan_candidate(stage=self.framed.PAGES_CUSTOM_STAGE, **kwargs)
         self.assertEqual(self.core.display_for_plan(pages).recipe_revision, self.framed.framed_pages.REVISION)
-        self.assertEqual(pages.candidate_dir, self.root / "builds" / (self.framed.PREVIOUS_CUSTOM_DIRECTORY + "-solo-pages") / "1918x1078")
-        self.assertNotEqual(pages.candidate_dir, custom.candidate_dir)
-        self.assertTrue(custom.stage.endswith("-turn-wasd-campaign-e-solo-pages-tabs-validation"))
-        self.assertEqual(custom.candidate_dir, self.root / "builds" / (self.framed.PREVIOUS_CUSTOM_DIRECTORY + "-solo-pages-tabs") / "1918x1078")
+        self.assertTrue(pages.stage.endswith("-turn-wasd-campaign-e-solo-pages-validation"))
+        self.assertEqual(pages.candidate_dir, self.root / "builds" / self.framed.PAGES_CUSTOM_DIRECTORY / "1918x1078")
+        keys = self.framed.plan_candidate(stage=self.framed.SHORTCUTS_CUSTOM_STAGE, **kwargs)
+        self.assertEqual(self.core.display_for_plan(keys).recipe_revision, self.framed.framed_shortcuts.REVISION)
+        self.assertTrue(keys.stage.endswith("-turn-wasd-campaign-e-solo-pages-keys-validation"))
+        self.assertEqual(keys.candidate_dir, self.root / "builds" / (self.framed.PAGES_CUSTOM_DIRECTORY + "-keys") / "1918x1078")
+        self.assertTrue(custom.stage.endswith("-turn-wasd-campaign-e-solo-pages-keys-tabs-validation"))
+        self.assertEqual(custom.candidate_dir, self.root / "builds" / (self.framed.PAGES_CUSTOM_DIRECTORY + "-keys-tabs") / "1918x1078")
+        self.assertEqual(len({pages.candidate_dir, keys.candidate_dir, custom.candidate_dir}), 3)
         self.assertNotEqual(previous.candidate_dir, custom.candidate_dir)
         self.assertNotEqual(custom.candidate_dir, legacy.candidate_dir)
         self.assertFalse(self.core.display_for_plan(legacy).bounded_world_renderer)

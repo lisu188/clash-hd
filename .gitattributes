@@ -462,6 +462,7 @@
 /src/patcher/framed_custom.py text eol=lf
 /src/patcher/framed_solo.py text eol=lf
 /src/patcher/framed_pages.py text eol=lf
+/src/patcher/framed_shortcuts.py text eol=lf
 /src/patcher/framed_tabs.py text eol=lf
 /src/patcher/map_tabs.py text eol=lf
 /src/patcher/map_end_turn.py text eol=lf

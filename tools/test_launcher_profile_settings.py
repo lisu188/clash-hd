@@ -288,6 +288,8 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
                 else:
                     self.assertEqual(plan.renderer, "modalwidgets")
                     self.assertEqual(plan.stage, tabs_preset_stage())
+                    for hint in ("Tab next army", "Space center", "N next building", "B build", "F5 save menu", "F9 load menu"):
+                        self.assertIn(hint, app.component_list.cget("text"))
                     self.assertIn("Shaded map behind the castle", app.component_list.cget("text"))
                     self.assertIn("Centered Save, Load and Options", app.component_list.cget("text"))
                     self.assertIn("Battles open over the shaded map", app.display_hint.cget("text"))
@@ -307,6 +309,7 @@ class HiddenWidgetRoundtripTests(unittest.TestCase):
         self.assertEqual(custom._selected_plan().renderer, "framed")
         self.assertIn("WASD", custom.component_list.cget("text"))
         self.assertIn("E to end turn", custom.component_list.cget("text"))
+        self.assertIn("Tab next army", custom.component_list.cget("text"))
         self.assertEqual(custom.display_hint.cget("text"), "Battles open over the shaded map.")
         custom.custom_width_var.set("803")
         self.assertFalse(custom._plan_valid)

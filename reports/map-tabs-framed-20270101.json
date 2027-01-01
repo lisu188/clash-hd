@@ -77,5 +77,70 @@
     "minimap_clicks_reaching_expected_camera": 6,
     "overlap": "At 1366x768 the click at (1247,21) reached End Turn. After Auto and dismissal the same human map at (74,62) showed day 2. The battle question dimmed the map. The marriage proposal left it bright."
   },
-  "limits": "Validation only. No physical input, final wrapper or stable promotion claim."
+  "limits": "Validation only. No physical input, final wrapper or stable promotion claim.",
+  "combined_with_shortcuts": {
+    "parent": "e9605ac427e942f2125effd16a078a75fe2bc0e2",
+    "preset_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-modalwidgets-hd-multires-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys-tabs-validation",
+    "custom_stage": "gameplay-menu640-centered-map12-dynorigin-mapsurface-scrollclamp-presentbounds-minimapright-dynvswitch-combinedui-partialtiles-initialpaint-framed-nativepresent-relative-loadrows-focus-cursor-castle-canvas-haze-system-commands-groups-entry-edges-encounter-tactical-turn-wasd-campaign-e-solo-pages-keys-tabs-validation",
+    "source_files_including_builder": 100,
+    "source_closure_sha256": "ef4e9db4b104ade059d58fd840a537127cae53323ae0cba42e2bae15124026f5",
+    "records_replayed_and_reversed": 7652,
+    "isolated_deltas": "Reversing the 24 tab records restored the shortcuts parent. Reversing only the four shortcut records restored the corresponding tab build above. All seven keys were exercised on each combined image under CPU emulation.",
+    "candidate_sha256_by_resolution": {
+      "802x602": "c08aa4b5b1eecc3bafafe5868228d0a534405f3be532a67a8d508c05dca85e32",
+      "1024x768": "d88dae3b7aa034c5ea2ffaafd60b009214817637da7d9e5d6d917937bba8fa37",
+      "1280x720": "3fbaff370ed80252e97ed722f78b43e943222f76e79fdaaf568bec5f9bbf33cf",
+      "1280x960": "a4fa6349de1c1eecc18f249a8941ac4667413a78db583333eb7f6f1136bdb47d",
+      "1366x768": "adee859db32cbcdbbb4ec6ad230121b296fa7e0c757dc209f6e828849ad8ad1a",
+      "2560x1440": "ce98d25471828bcd91e572dbdb19800815c85add4b0d9e776887f29826e3142f",
+      "3440x1440": "18311f6512607b8ef85e290e56250a8d82fbb2dcae568f0804e940b56382a202",
+      "3840x2160": "fda1898ddce18c6094a364d5a71a720f4728d6b2a4e9327c4d7f3d7906510964",
+      "1918x1078": "f2d2e10ea819be78d48bf6b9ab1fbd1f709b2aaac622763988c78b160183e917"
+    },
+    "sessions": [
+      {
+        "resolution": "802x602",
+        "route": "System, Map, Options and three minimap clicks",
+        "game_arguments": [],
+        "stable_frames": 24,
+        "tear_flags": 0,
+        "ordinary_map_frames_with_all_six_cells_matching": 20,
+        "map_frames_with_matching_edges": 20,
+        "result_sha256": "a7442010280b481b0a2f48da4904e91def0a84f67444805663b6d1c41fe47387"
+      },
+      {
+        "resolution": "1366x768",
+        "route": "System, Map, Options and three minimap clicks",
+        "game_arguments": [],
+        "stable_frames": 24,
+        "tear_flags": 0,
+        "ordinary_map_frames_with_all_six_cells_matching": 20,
+        "map_frames_with_matching_edges": 20,
+        "result_sha256": "37d0e2e7283c882faef971766dbdfe4bc756340f5971b1de1ac790a042afa624"
+      },
+      {
+        "resolution": "1366x768",
+        "route": "End Turn, Auto, marriage proposal and day 2",
+        "game_arguments": [
+          "-n"
+        ],
+        "stable_frames": 14,
+        "tear_flags": 0,
+        "ordinary_map_frames_with_all_six_cells_matching": 8,
+        "map_frames_with_matching_edges": 8,
+        "result_sha256": "226ac56ae2a88563e8ca4282e66f8440e2172a85009af211c6e553d43e12e0a2"
+      }
+    ],
+    "original_color_index_differences": [
+      0,
+      0
+    ],
+    "minimap_clicks_reaching_expected_camera": 6,
+    "overlap": "End Turn at (1247,21) advanced the day to 2 on the 1366x768 replay. The proposal still left the map bright.",
+    "failed_attempt": {
+      "resolution": "1366x768",
+      "reason": "The surface pitch was zero during Options dismissal. The subsequent diagnostic frame showed the map. A separate complete run passed.",
+      "result_sha256": "a20d260d93a00af2cf22dfdfe3f4f472410f5aa7ee70b9b75fb6b089c0b7d8c9"
+    }
+  }
 }

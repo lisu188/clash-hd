@@ -5,11 +5,11 @@ import struct
 
 from src.display_plan import tabs_preset_stage
 
-from . import framed_pages as parent, map_tabs as tabs, pe_extension as pe
+from . import framed_pages, framed_shortcuts as parent, map_tabs as tabs, pe_extension as pe
 
 PRESETS = parent.PRESETS
-PRESET_REVISION = parent.PRESET_REVISION.removesuffix("_v14") + "_tabs_v15"
-REVISION = parent.REVISION.removesuffix("_v18") + "_tabs_v19"
+PRESET_REVISION = parent.PRESET_REVISION.removesuffix("_v15") + "_tabs_v16"
+REVISION = parent.REVISION.removesuffix("_v19") + "_tabs_v20"
 SUFFIX = parent.SUFFIX.removesuffix("-validation") + "-tabs-validation"
 
 
@@ -34,6 +34,6 @@ def _emit(start, g, image, info):
     return code, rows
 
 
-_build = parent.FramedExtension(parent, SUFFIX, REVISION, PRESET_REVISION, tabs_preset_stage,
+_build = framed_pages.FramedExtension(parent, SUFFIX, REVISION, PRESET_REVISION, tabs_preset_stage,
                                 extra_sources, tabs.GROUP, _emit)
 build_candidate, build_preset = _build.build_candidate, _build.build_preset
