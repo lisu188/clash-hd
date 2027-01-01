@@ -1,30 +1,33 @@
-name: Bounded map mouse patcher
+name: Framed controls and camera
 on:
   pull_request:
-    paths:
+    paths: &inputs
       - 'src/patcher/**'
       - 'tools/build_framed*'
-      - 'tools/test_framed_bounded_input.py'
+      - 'tools/framed_loaded_probe.py'
+      - 'tools/test_framed_bounded*.py'
+      - 'tools/test_framed_camera.py'
+      - 'tools/test_framed_loaded_probe.py'
       - 'tools/test_framed_smallworld_input.py'
-      - 'tools/test_framed_bounded_paint.py'
+      - 'tools/test_framed_input.py'
+      - 'tools/test_framed_recipe.py'
+      - 'tools/test_framed_viewport.py'
+      - 'tools/test_display_plan.py'
+      - 'tools/test_patch_resolution.py'
+      - 'tools/launcher_policy_guard.py'
+      - '.gitattributes'
       - '.github/workflows/framed-bounded-input.yml'
   push:
     branches: [main]
-    paths:
-      - 'src/patcher/**'
-      - 'tools/build_framed*'
-      - 'tools/test_framed_bounded_input.py'
-      - 'tools/test_framed_smallworld_input.py'
-      - 'tools/test_framed_bounded_paint.py'
-      - '.github/workflows/framed-bounded-input.yml'
+    paths: *inputs
 permissions:
   contents: read
 concurrency:
-  group: bounded-map-input-${{ github.ref }}
+  group: framed-controls-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   native:
-    name: Bounded input bytes and native x86 (${{ matrix.os }})
+    name: Bounded controls, camera and loaded image (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
@@ -38,23 +41,39 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - name: Execute new native mouse and byte contracts without skips
+      - name: Check mouse, repaint, dispatch, camera and loaded bytes without skips
         run: |
-          python - <<'PY'
-          import sys
+          python -B - <<'PY'
           import unittest
-          suite = unittest.defaultTestLoader.discover('tools', pattern='test_framed_bounded_input.py')
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          sys.exit(0 if result.wasSuccessful() and result.testsRun >= 22 and not result.skipped else 1)
+
+          passed = True
+          for name, minimum in (
+              ("bounded_input", 22),
+              ("bounded_paint", 17),
+              ("bounded_cli", 3),
+              ("camera", 18),
+              ("loaded_probe", 21),
+          ):
+              suite = unittest.defaultTestLoader.discover("tools", pattern=f"test_framed_{name}.py")
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              if not result.wasSuccessful() or result.testsRun < minimum or result.skipped:
+                  print(f"::error::{name} needs at least {minimum} passing tests and no skips")
+                  passed = False
+          raise SystemExit(0 if passed else 1)
           PY
-      - name: Existing bounded renderer and camera regression suites
+      - name: Check existing geometry, small-world and launcher contracts
+        if: ${{ !cancelled() && steps.python.outcome == 'success' }}
         run: |
-          python tools/test_framed_bounded_paint.py
-          python tools/test_framed_camera.py
-          python tools/test_framed_input.py
-          python tools/test_display_plan.py
-      - name: Full-wrapper small-world regressions (original-dependent cases report skips)
-        run: python tools/test_framed_smallworld_input.py -v
+          status=0
+          python tools/test_framed_input.py || status=1
+          python tools/test_framed_smallworld_input.py -v || status=1
+          python tools/test_display_plan.py || status=1
+          python tools/test_patch_resolution.py || status=1
+          python tools/test_framed_recipe.py || status=1
+          python tools/test_framed_viewport.py || status=1
+          python tools/launcher_policy_guard.py --require-pass || status=1
+          exit "$status"
