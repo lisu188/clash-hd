@@ -1,4 +1,4 @@
-"""Exercise framed castles and unframed parchment dialogs on synthetic displays."""
+"""Exercise framed castles, parchment dialogs and encounters on synthetic displays."""
 from pathlib import Path
 import struct
 import sys
@@ -71,7 +71,9 @@ class Geometry(unittest.TestCase):
             code, edits = mod.menus.emit_controls(0x61A000, FramedViewport(w, h))
             self.assertLessEqual(len(code), 0x200)
             rows = {va: (old, new) for va, old, new, _ in edits}
-            self.assertEqual(len(rows), 49)
+            self.assertEqual(len(rows), 51)
+            for va, old, size in ((0x41C969, 640, w), (0x41C993, 480, h)):
+                self.assertEqual(rows[va], (struct.pack("<BI", 0xB8, old), struct.pack("<BI", 0xB8, size)))
             self.assertEqual(len(rows), len(edits))
             for va in (0x512348, 0x51234C, 0x512354, 0x512358):
                 before, after = (int.from_bytes(b, "little") for b in rows[va])
@@ -90,14 +92,15 @@ class Geometry(unittest.TestCase):
                     self.assertEqual(after, (before[0]+x, before[0]+x+150, before[2]+dy))
 
     def test_system_menu_matches_the_1080p_coordinates(self):
-        from src.patcher import complete_center_options as options
+        from src.patcher import complete_center_options as options, complete_center_lead as lead
 
         def offset(va, call, base):
             return va + 5 + struct.unpack("<i", call[1:])[0] - base
 
         _, edits = mod.menus.emit_controls(mod.menus.top.CODE, FramedViewport(1920, 1080))
         rows = {va: (old, new) for va, old, new, _ in edits}
-        for va, old, new, _ in options.coordinate_edits()[:-2] + mod.menus.slots.coordinate_edits():
+        for va, old, new, _ in (*options.coordinate_edits()[:-2], *mod.menus.slots.coordinate_edits(),
+                                *lead.coordinate_edits()):
             if va in (0x444807, 0x444826):
                 # The custom startup list has the same two entry points at a
                 # different address. Compare targets relative to that list.
@@ -110,6 +113,34 @@ class Geometry(unittest.TestCase):
         reference = mod.menus.top.coordinate_edits()[:-1] + mod.menus.backing.coordinate_edits()[:-1]
         for va, new in {va: new for va, _, new, _ in reference}.items():
             self.assertEqual(rows[va][1], new)
+
+    def test_battle_frame_and_six_descriptors_on_every_axis(self):
+        for i in range(1521):
+            w, h = 800 + i*2, 600 + (i % 781)*2
+            g = shape((w, h))
+            labels = dict(tactical_enter=0x613000, tactical_leave=0x613100, tactical_frame=0x613200,
+                          tactical_setup=0x613300)
+            _, calls, edits = mod.tactical.emit(0x614000, g, labels)
+            x, y = (w-640)//2, (h-480)//2
+            records = {va: (old, new) for va, old, new, _ in edits}
+            self.assertEqual(len(set(records) | {c[0] for c in calls}), len(calls)+len(edits))
+            # The native announcement and retreat prompt share the same inset.
+            for horizontal, vertical in ((0x42D7E8, 0x42D80F), (0x42DB54, 0x42DB81)):
+                self.assertEqual(records[horizontal][1], struct.pack("<BI", 0xB8, w - 64))
+                self.assertEqual(records[vertical][1], struct.pack("<BI", 0xB8, h))
+            for j in range(6):
+                old, new = records[0x514B78 + j*53]
+                u, v = struct.unpack("<ii", old)
+                self.assertEqual(struct.unpack("<ii", new), (x+u, y+v))
+                self.assertTrue(480 <= u < 640 and 0 <= v < 464)
+            self.assertEqual(g.window, (x, y, x+640, y+480))
+            for columns in range(1, 21):
+                left, top, right, bottom = mod.tactical.window(g, columns)
+                self.assertEqual((left + right, top + bottom), (w, h))
+                self.assertEqual(bottom - top, 480)
+                self.assertGreaterEqual(right - left, 640)
+                self.assertLessEqual(right - left - 160, w - 160 - 12)
+                self.assertEqual(right-left, 192+64*max(7, min(columns, (w-204)//64)))
 
     def test_every_even_width_and_height(self):
         for index in range(1521):
@@ -315,6 +346,7 @@ class Menus(unittest.TestCase):
                 vm.reg_write(getattr(x86, "UC_X86_REG_" + key), value)
             vm.mem_write(Execution.SP, fixtures.dword(Execution.STOP))
             vm.mem_write(Execution.SP + 12, fixtures.dword(callback + delta if callback else 0))
+            vm.mem_write(Execution.SP + 4 + 0xE4, fixtures.dword(owner + delta))
             vm.emu_start(labels[label] + delta, Execution.STOP, timeout=15_000_000)
             self.assertEqual(vm.reg_read(x86.UC_X86_REG_EIP), Execution.STOP)
             regs["ESP"] += 4
@@ -368,6 +400,28 @@ class Menus(unittest.TestCase):
             call("resume_map", action)
             self.assertEqual(calls, [menus.RESTORE_RESOURCE, menus.pages.HIDE,
                                      mod.maps.controls.REPAINT, menus.pages.SHOW])
+        # The prompt borrows the shaded display until its native mouse-show
+        # call. The saved renderer on the stack is the only owner at entry.
+        put(menus.pages.VISIBLE, 0)
+        put(bg.RENDERER, 0x4617A0 + delta)
+        call("show_encounter", 0, 0x4617A0)
+        self.assertEqual(calls, [menus.pages.HIDE])
+        for field in (g.phase, g.active, 0x532048):
+            put(field, 1)
+            call("show_encounter", 0)
+            self.assertEqual(calls, [menus.pages.HIDE])
+            put(field, 0)
+        for restored in (False, True):
+            call("show_encounter", 0)
+            self.assertEqual(calls, [menus.pages.HIDE, menus.pages.HIDE, bg.PUBLISH])
+            self.assertTrue(published == [shaded])
+            put(bg.RENDERER, (bg.MAP_OWNER if restored else 0x4617A0) + delta)
+            call("close_encounter", 0)
+            self.assertEqual(calls, ([bg.PUBLISH] if restored else []) + [menus.pages.SHOW])
+            self.assertTrue(published == ([original] if restored else []))
+            self.assertEqual(vm.mem_read(g.encounter + delta, 4), bytes(4))
+            call("close_encounter", 0)
+            self.assertEqual(calls, [menus.pages.SHOW])
         put(menus.PENDING_SLOT, 9)
         call("resume_map", load)
         self.assertEqual(calls, [menus.RESTORE_RESOURCE])
@@ -378,6 +432,189 @@ class Menus(unittest.TestCase):
     def test_parchment_uses_only_the_shaded_map_and_restores_it(self):
         for size, base in (((802, 602), 0), ((1918, 1078), 0x600000)):
             self.execute(size, base)
+
+
+@unittest.skipUnless(fixtures.uc, "Unicorn x86 CPU required")
+class Tactical(unittest.TestCase):
+    def execute(self, size, delta, columns):
+        t = mod.tactical
+        uc, x86 = fixtures.uc, fixtures.x86
+        g = shape(size)
+        x, y, right, _ = t.window(g, columns)
+        width = 64 * min(columns, t.capacity(g.width))
+        side = right - 160
+        n, sp, stop = g.pixels, Execution.SP, Execution.STOP
+        header, data = Execution.HEADER, Execution.DATA
+        vm = uc.Uc(uc.UC_ARCH_X86, uc.UC_MODE_32)
+        vm.mem_map(bg.BASE + delta, (g.end - bg.BASE + 4095) & ~4095)
+        vm.mem_map(stop, 0xA00000)
+        code, labels, _ = mod.emit(g, bg.CODE, ENTRIES)
+        combat, calls, edits = t.emit(bg.CODE + len(code), g, labels)
+        vm.mem_write(bg.CODE + delta, code + combat)
+        for va, _, new, _ in edits:
+            vm.mem_write(va + delta, new)
+        entry = {va: target for va, _, target, _ in calls}
+        events, published, cells = [], [], []
+
+        def put(va, value):
+            vm.mem_write(va + delta, fixtures.dword(value))
+
+        def get(reg):
+            return vm.reg_read(getattr(x86, "UC_X86_REG_" + reg))
+
+        def observe(vm, address, _length, _context):
+            if address == 0x42FFB0 + delta:
+                cells.append((get("EAX"), get("EDX")))
+                return
+            events.append(address - delta)
+            if address == t.HELP + delta:
+                self.assertEqual((get("EAX"), get("EBX"), get("EDX")),
+                                 (g.width//2 - 221, y+465, g.width//2+92))
+            if address == bg.PUBLISH + delta:
+                self.assertEqual(get("EAX"), header)
+                published.append(bytes(vm.mem_read(data, n)))
+            if address == bg.BLIT + delta:
+                self.assertEqual(get("EAX"), header)
+                self.assertEqual((get("EBX"), get("ECX")), (32, 16))
+                self.assertEqual(struct.unpack("<4I", vm.mem_read(get("ESP")+4, 16)),
+                                 (width+31, 463, x+32, y+16))
+
+        for va in (bg.PUBLISH, bg.BLIT, t.SWITCH, t.RELEASE, t.SHOW, 0x460F90,
+                   0x42FFB0, t.FRAME_RESOURCE, t.HELP, t.BUTTONS):
+            cleanup = {bg.BLIT: 16, t.HELP: 4}.get(va, 0)
+            vm.mem_write(va + delta, struct.pack("<BH", 0xC2, cleanup))
+            vm.hook_add(uc.UC_HOOK_CODE, observe, begin=va + delta, end=va + delta)
+
+        def run(site, end=stop, **regs):
+            events.clear()
+            cells.clear()
+            published.clear()
+            for reg, value in dict(dict(EAX=7, EBX=8, EDX=9, ESI=10, EDI=11, EBP=12,
+                                        ESP=sp, ECX=6), **regs).items():
+                vm.reg_write(getattr(x86, "UC_X86_REG_" + reg), value & 0xFFFFFFFF)
+            vm.mem_write(sp, fixtures.dword(stop))
+            addr = entry[site] if isinstance(site, int) else labels[site]
+            vm.emu_start(addr + delta, end, timeout=45_000_000)
+            self.assertEqual(get("EIP"), end)
+            self.assertTrue(vm.mem_read(data-1, 1) == b"L" and vm.mem_read(data+n, 1) == b"R")
+
+        original = (bytes(range(253)) * (n // 253 + 1))[:n]
+        palette = fixtures.palette(3)
+        vm.mem_write(data-1, b"L" + original + b"R")
+        vm.mem_write(header, struct.pack("<HHI", *size, data))
+        vm.mem_write(header + 0xB8, fixtures.dword(bg.MEMORY_VTABLE + delta))
+        vm.mem_write(bg.PRIMARY + delta, struct.pack("<HH", *size))
+        vm.mem_write(Execution.PALETTE, palette)
+        put(t.PALETTE, Execution.PALETTE)
+        put(bg.MAP, header)
+        put(bg.PRIMARY + 0xD4, 8)
+        put(bg.RENDERER, bg.MAP_OWNER + delta)
+        for field, rejected, restore in ((g.active, 1, 0), (g.phase, 1, 0), (t.BOARD, 1, 0),
+                                         (t.PALETTE, 0, Execution.PALETTE),
+                                         (bg.RENDERER, 0x4617A0+delta, bg.MAP_OWNER+delta)):
+            put(field, rejected)
+            run(0x42EA3D)
+            self.assertEqual(events, [t.SWITCH])
+            self.assertEqual(vm.mem_read(g.active + delta, 4), fixtures.dword(int(field == g.active)))
+            put(field, restore)
+        run(0x42EA3D)
+        self.assertEqual(vm.mem_read(g.active + delta, 4), fixtures.dword(3))
+        self.assertTrue(vm.mem_read(g.snapshot + delta, n) == original)
+        self.assertEqual(vm.mem_read(g.source + delta, 1024), palette)
+        expected = bytearray(original.translate(fixtures.reference(palette, palette)))
+        dim = trim.lookup(palette, palette, dim=True)
+        for row in range(y-6, y+486):
+            for col in range(x-6, right+6):
+                pos = row*g.width + col
+                gap = max(x-col, col-right+1, y-row, row-y-479)
+                if gap <= 0:
+                    expected[pos] = 0
+                else:
+                    for _ in range(1 + (gap <= 3) + (gap == 1)):
+                        expected[pos] = dim[expected[pos]]
+        board = header + 0x3000
+        vm.mem_write(board + 0x320, struct.pack("<4I", 7, columns, 0, 0))
+        template = bytes(1+i % 246 for i in range(640))
+        for row in range(480):
+            rail = row < 16 or row >= 464
+            strip = template[32:480] if row < 16 else template[32:116]
+            length = side-x-32
+            middle = (strip * (length//len(strip)+1))[:length] if rail else bytes(length)
+            pos = (row+y)*g.width+x
+            expected[pos:pos+right-x] = template[:32] + middle + template[480:]
+            if row >= 464:
+                plate = (row+y)*g.width+g.width//2-226
+                expected[plate:plate+324] = template[154:478]
+        for setup, command in ((0x42EB74, 0x42EF77), (0x42E8D1, 0x42E9AA)):
+            vm.mem_write(data, b"\xd2"*n)
+            run(setup)
+            self.assertEqual(events, [t.FRAME_RESOURCE])
+            self.assertEqual(vm.mem_read(t.TARGET + delta, 4), fixtures.dword(header))
+            self.assertTrue(vm.mem_read(data, n) == bytes(n))
+            for row in range(480):
+                vm.mem_write(data + g.width*row, template)
+            put(t.BOARD, board)
+            run(command)
+            self.assertEqual(events, [bg.PUBLISH, t.HELP, t.BUTTONS])
+            self.assertEqual(vm.mem_read(t.TARGET + delta, 4), fixtures.dword(bg.PRIMARY+delta))
+            self.assertTrue(published == [expected])
+            self.assertTrue(vm.mem_read(data, n) == bytes(n))
+            self.assertEqual(get("ESP"), sp+4)
+            for i, (sx, sy) in enumerate(t.COMMANDS):
+                self.assertEqual(vm.mem_read(0x514B78 + i*53 + delta, 8), struct.pack("<II", side+sx-480, y+sy))
+        for left, top, reject in t.PICKS:
+            for site, origin, extent in ((left, x+32, width), (top, y+16, 448)):
+                for p in (-1, 0, 63, 64, extent-1, extent):
+                    inside = 0 <= p < extent
+                    run(site, stop if inside else reject + delta, EDX=(origin+p)*64 + 63)
+                    self.assertEqual(get("ESP"), sp+4)
+                    self.assertEqual(get("EDX"), p & 0xFFFFFFFF)
+        table = header + 0x5000
+        vm.mem_write(table + 0x34, fixtures.dword(stop))
+        for site in (0x431015, 0x431049):
+            run(site, EBP=table, EDI=table)
+            self.assertEqual(get("EBX"), g.width-305)
+            self.assertEqual(struct.unpack("<4I", vm.mem_read(sp+4, 16)), (g.width-160, 0, g.width-1, 367))
+        for visible in (0, 1):
+            # Only a cropped field may pan. Reject stale camera offsets.
+            last = columns - width//64
+            vm.mem_write(board + 0x328, struct.pack("<ii", -3 if not visible else 44, 5))
+            put(t.MOUSE + 0x38, visible)
+            run(t.FULL, 0x430E82 + delta)
+            start = last if visible else 0
+            self.assertEqual(cells, [(i+start, j) for i in range(width//64) for j in range(7)])
+            self.assertEqual(events, [0x460F90, bg.BLIT] + ([t.SHOW] if visible else []))
+            self.assertEqual(get("ESP"), sp)
+            for cell, row in ((start-1, 0), (start, -1), (start, 0), (start+width//64-1, 6),
+                              (start+width//64, 6), (start, 7)):
+                run(0x42C0F0, EAX=cell, EDX=row)
+                self.assertEqual(get("EAX"), int(
+                    start <= cell < start+width//64 and 0 <= row < 7))
+        for col in (0, columns-1):
+            vm.mem_write(board + 0x358, struct.pack("<HH", col, 3))
+            run(0x426E20, EAX=0)
+            self.assertEqual(get("EAX"), board)
+            self.assertEqual(struct.unpack("<ii", vm.mem_read(board+0x328, 8)), (last if col else 0, 0))
+        run(0x42F53D)
+        self.assertEqual(events, [t.RELEASE])
+        self.assertEqual(vm.mem_read(g.active + delta, 4), fixtures.dword(3))
+        put(t.BOARD, 0)
+        vm.mem_write(data, b"\xa4"*n)
+        run(0x42F53D)
+        self.assertEqual(events, [bg.PUBLISH, t.RELEASE])
+        self.assertTrue(published == [bytes(n)])
+        self.assertEqual(vm.mem_read(g.active + delta, 8), bytes(8))
+        run(0x42EB74)
+        put(t.BOARD, board)
+        run(0x42EF77)
+        self.assertTrue(published == [bytes(n)])
+
+    def test_battle_entry_grid_redraw_and_release(self):
+        for size, base, columns in (((1366, 768), 0, 16), ((802, 602), 0x600000, 14),
+                                    ((1280, 960), 0x600000, 16), ((1024, 768), 0, 6),
+                                    ((844, 768), 0, 20)):
+            with self.subTest(size=size, columns=columns):
+                self.execute(size, base, columns)
 
 
 if __name__ == "__main__":

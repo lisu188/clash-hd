@@ -64,7 +64,7 @@ The [source ZIP](https://github.com/lisu188/clash-hd/archive/refs/heads/main.zip
 
 The [new launcher menu](docs/hd/LAUNCHER.md#menu-in-the-current-source) in the current source asks you to choose your GOG folder once. It loads the Clash title picture from your installation and keeps **Play** and **200 × 200 skirmish…** on the main screen.
 
-In the [current source](docs/hd/LAUNCHER.md), seven more presets and custom sizes have framed castle rooms. Save, Load and Options keep their original parchment outlines over the dimmed map. Small maps sit in the center and fade into the empty space around them. Army previews move to the other side of the pointer near an edge. These experimental changes came after RC1.
+In the [current source](docs/hd/LAUNCHER.md), eight more presets and custom sizes have framed castles and battles. At 1280×720 and 1366×768, a 16-column battlefield and its controls fit in one centered window. Save, Load and Options keep their original parchment outlines over the dimmed map. Small maps sit in the center and fade into the empty space around them. Army previews move to the other side of the pointer near an edge. These experimental changes came after RC1.
 
 [Developer guide](docs/hd/DEVELOPMENT.md) · [Windows build](docs/hd/PUBLICATION.md#windows-player-zip) · [Compact source ZIP](docs/hd/PUBLICATION.md#compact-source-zip) · [Documentation index](docs/hd/README.md) · [Contributor rules](AGENTS.md) · [Report a security issue](SECURITY.md)
 

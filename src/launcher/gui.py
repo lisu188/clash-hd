@@ -714,8 +714,8 @@ class LauncherApp:
                 hint = "The map opens centered on your saved position, within the map edges."
             elif renderer == "classic":
                 hint = "800 × 600 uses the original map layout."
-            elif renderer == "framed" and not battle:
-                hint = "Custom sizes use a framed map and the original battle screen."
+            elif castle:
+                hint = "Battles open over the shaded map."
         else:
             hint = "This session uses your command-line selection."
         self.display_hint.configure(text=hint)
